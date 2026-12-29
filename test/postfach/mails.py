@@ -86,6 +86,24 @@ for i in range(90):
     tief = f'Content-Type: multipart/mixed; boundary="t{i}"\n\n--t{i}\n{tief}\n--t{i}--\n'
 rein((kopf(betreff="Matroschka") + tief).encode(), marken="(\\Seen)", alter=57)
 
+# 13 HTML, das PHP und Browser verschieden lesen. In den Unterschieden stecken Ladebefehle. Dazu ein falscher Zeichensatz.
+list_ = '<link rel="prerender" href="https://example.net/list{0}"><link rel="preconnect" href="https://example.net:44{0}"><img src="https://example.net/list{0}.png">'
+tricks = """<html><head><meta charset="iso-8859-1"></head><body><p>Übergröße für 5 €</p>
+<style><!--</style>""" + list_.format(1) + """--></style><xmp><p title="</xmp>""" + list_.format(2) + """">x</p></xmp>
+<noscript><p title="</noscript>""" + list_.format(3) + """">y</p></noscript><!-->""" + list_.format(4) + """--><textarea><p title="</textarea>""" + list_.format(5) + """"></textarea>
+<svg><style><a title="</style>""" + list_.format(6) + """"></a></style></svg><math><mtext><table><mglyph><style><!--</style><i title="-->""" + list_.format(7) + """"></i></style></mglyph></table></mtext></math>
+<![CDATA[>""" + list_.format(8) + """]]><p>Ende der Tricks</p></body></html>"""
+rein((kopf("Trick <trick@example.net>", "Zaubertrick") + "Content-Type: text/html; charset=utf-8\n\n" + tricks).encode(), marken="(\\Seen)", alter=51)
+
+# 14 Kontaktformular: schreibt im Namen des Blogs, der Leser steht nur als Antwortadresse darin
+rein(("From: Fohlendaten <kontakt@example.org>\nReply-To: Besucherin <besuch@example.com>\nTo: kontakt@example.org\nSubject: Kontaktformular\nMessage-ID: <formular@example.org>\nContent-Type: text/plain; charset=utf-8\n\nNachricht aus dem Formular\n").encode(), marken="(\\Seen)", alter=52)
+
+# 15 Der einzige Text hat einen Dateinamen
+rein((kopf(betreff="Text mit Namen") + 'Content-Type: text/plain; charset=utf-8; name="nachricht.txt"\nContent-Disposition: inline; filename="nachricht.txt"\n\nIch bin der Text.\n').encode(), marken="(\\Seen)", alter=53)
+
+# 16 Tabelle und Link nur in HTML
+rein((kopf(betreff="Bestellung") + 'Content-Type: text/html; charset=utf-8\n\n<table><tr><td>Trikot</td><td>90 €</td></tr></table><p>Mehr <a href="https://example.com/mehr?a=1&amp;b=2">steht hier</a>.</p>').encode(), marken="(\\Seen)", alter=54)
+
 rein((kopf("Gewinnspiel <gewinn@example.net>", "Sie haben gewonnen") + "Content-Type: text/plain\n\nKlicken Sie hier.\n").encode(), ordner="Spam", alter=60)
 im.logout()
 print("Mails sind drin:", nr)

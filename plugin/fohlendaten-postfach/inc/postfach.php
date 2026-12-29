@@ -97,11 +97,11 @@ function fdp_ordner( FDP_Imap $imap ) {
 			$vergeben[ $rolle ] = true;
 		}
 	}
-	// Wo der Server keine Rollen nennt, entscheidet der Name.
+	// Wo der Server keine Rollen nennt, entscheidet der Name. Unterordner wie „Archiv/Papierkorb“ zählen nicht.
 	foreach ( $namen as $rolle => $moeglich ) {
 		foreach ( $moeglich as $name ) {
 			foreach ( $liste as $i => $o ) {
-				$kurz = $o['trenner'] !== '' ? substr( (string) strrchr( $o['trenner'] . $o['titel'], $o['trenner'] ), 1 ) : $o['titel'];
+				$kurz = $o['trenner'] !== '' ? preg_replace( '/^INBOX' . preg_quote( $o['trenner'], '/' ) . '/i', '', $o['titel'] ) : $o['titel'];
 				if ( ! isset( $vergeben[ $rolle ] ) && $o['rolle'] === '' && mb_strtolower( $kurz ) === $name ) {
 					$liste[ $i ]['rolle'] = $rolle;
 					$vergeben[ $rolle ]   = true;
@@ -138,7 +138,7 @@ function fdp_mail( FDP_Imap $imap, $uid ) {
 	$mail['uid']     = (int) $uid;
 	$mail['marken']  = array_map( 'strtolower', array_filter( (array) ( $roh['FLAGS'] ?? array() ), 'is_string' ) );
 	$mail['zeit']    = (int) strtotime( (string) ( $roh['INTERNALDATE'] ?? '' ) );
-	$mail['teile']   = fdp_teile( $roh['BODYSTRUCTURE'] ?? null );
+	$mail['teile']   = fdp_aufbau( $roh['BODYSTRUCTURE'] ?? null );
 	return $mail;
 }
 

@@ -92,6 +92,9 @@ function fdp_ablauf() {
 
 	$post = isset( $_SERVER['REQUEST_METHOD'] ) && $_SERVER['REQUEST_METHOD'] === 'POST';
 	$tun  = $post ? fdp_feld( $_POST, 'fdp_tun' ) : '';
+	if ( $post && ! $_POST && (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 ) {
+		fdp_melden( 'fehler', 'Die Anhänge waren zu groß für den Webserver, deshalb kam nichts an. Geh im Browser einen Schritt zurück, dort steht dein Text meist noch.' );
+	}
 
 	if ( $tun === 'einrichten' || $tun === 'trennen' ) {
 		check_admin_referer( 'fdp-einrichten' );
@@ -164,7 +167,7 @@ function fdp_zeige_liste( FDP_Imap $imap ) {
 			$m['uid']    = $uid;
 			$m['marken'] = array_map( 'strtolower', array_filter( (array) ( $roh[ $uid ]['FLAGS'] ?? array() ), 'is_string' ) );
 			$m['zeit']   = (int) strtotime( (string) ( $roh[ $uid ]['INTERNALDATE'] ?? '' ) );
-			$m['anhang'] = fdp_hat_anhang( fdp_teile( $roh[ $uid ]['BODYSTRUCTURE'] ?? null ) );
+			$m['anhang'] = fdp_hat_anhang( fdp_aufbau( $roh[ $uid ]['BODYSTRUCTURE'] ?? null ) );
 			$mails[]     = $m;
 		}
 	}
@@ -280,10 +283,13 @@ function fdp_zeige_antwort( FDP_Imap $imap ) {
 	$zeit   = wp_date( 'd.m.Y \u\m H:i', $mail['zeit'] );
 	$von    = $mail['von'][0] ?? array( 'name' => '', 'adresse' => 'unbekannt' );
 	$rein   = trim( preg_replace( '/^(\s*(re|aw|antw|antwort|fwd?|wg)\s*(\[\d+\])?\s*:)+/iu', '', $mail['betreff'] ) );
-	$alt    = mb_substr( $inhalt['text'], 0, 100000 );
+	$alt    = $inhalt['text'];
+	if ( $inhalt['gekuerzt'] || mb_strlen( $alt ) > 100000 ) {
+		$alt = mb_substr( $alt, 0, 100000 ) . "\n[… gekürzt]";
+	}
 
 	$brief['art']   = $art;
-	$brief['bezug'] = array( 'ordner' => $mail['ordner'], 'uid' => $mail['uid'], 'uv' => $mail['gueltigkeit'] );
+	$brief['bezug'] = array( 'ordner' => $mail['ordner'], 'uid' => $mail['uid'], 'uv' => $mail['gueltigkeit'] ) + ( $art === 'weiter' ? array( 'id' => '', 'kette' => '' ) : fdp_kette( $imap, $mail ) );
 	if ( $art === 'weiter' ) {
 		$brief['betreff'] = 'Fwd: ' . $rein;
 		$brief['text']   .= "\n\n---------- Weitergeleitete Mail ----------\nVon: " . fdp_adresse_text( $von ) . "\nDatum: " . $zeit . "\nBetreff: " . $mail['betreff']
@@ -294,7 +300,11 @@ function fdp_zeige_antwort( FDP_Imap $imap ) {
 	} else {
 		// Bei eigenen, schon gesendeten Mails geht die Antwort an die damaligen Empfänger.
 		$selbst = strtolower( $von['adresse'] ) === $eigen;
-		$an     = $selbst ? $mail['an'] : ( $mail['antwort'] ? $mail['antwort'] : $mail['von'] );
+		// Kontaktformulare schreiben im Namen des Blogs und nennen den Leser nur als Antwortadresse.
+		$an     = array_values( array_filter( $mail['antwort'], function ( $a ) use ( $eigen ) {
+			return strtolower( $a['adresse'] ) !== $eigen;
+		} ) );
+		$an     = $an ? $an : ( $selbst ? $mail['an'] : $mail['von'] );
 		$cc     = array();
 		if ( $art === 'alle' ) {
 			$bekannt = array_map( 'strtolower', array_column( $an, 'adresse' ) );
@@ -320,29 +330,68 @@ function fdp_zitat( $text ) {
 }
 
 /**
+ * Merkt sich jede Mail beim Absenden, damit sie bei Doppelklick oder Neuladen nicht zweimal rausgeht.
+ * Der Schlüssel hängt am Formular und am Inhalt. Gibt null zurück, wenn sie neu ist, sonst
+ * „laeuft“ (ungewiss) oder „raus“.
+ */
+function fdp_sperre_setzen( $schluessel ) {
+	global $wpdb;
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- add_option() prüft und schreibt nicht in einem Schritt.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->options WHERE option_name LIKE %s AND option_value < %s", $wpdb->esc_like( 'fdp_weg_' ) . '%', (string) ( time() - DAY_IN_SECONDS ) ) );
+	$neu = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $schluessel, time() . '|laeuft' ) );
+	if ( $neu ) {
+		return null;
+	}
+	$stand = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $schluessel ) );
+	// phpcs:enable
+	return substr( $stand, -5 ) === '|raus' ? 'raus' : 'laeuft';
+}
+
+function fdp_sperre_aendern( $schluessel, $verschickt ) {
+	global $wpdb;
+	if ( $verschickt ) {
+		$wpdb->update( $wpdb->options, array( 'option_value' => time() . '|raus' ), array( 'option_name' => $schluessel ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} else {
+		$wpdb->delete( $wpdb->options, array( 'option_name' => $schluessel ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+}
+
+/**
  * Verschickt die Mail aus dem Formular. Klappt etwas nicht, steht das Formular samt Text wieder da.
  *
  * @return bool true, wenn danach die Liste gezeigt werden soll.
  */
 function fdp_tun_senden() {
 	$daten = fdp_tresor_lesen();
-	$bezug = fdp_feld( $_POST, 'bezug_uid' ) !== '' ? array( 'ordner' => fdp_feld( $_POST, 'bezug_ordner' ), 'uid' => (int) fdp_feld( $_POST, 'bezug_uid' ), 'uv' => (int) fdp_feld( $_POST, 'bezug_uv' ) ) : null;
+	$bezug = null;
+	if ( fdp_feld( $_POST, 'bezug_uid' ) !== '' ) {
+		$bezug = array(
+			'ordner' => fdp_feld( $_POST, 'bezug_ordner' ),
+			'uid'    => (int) fdp_feld( $_POST, 'bezug_uid' ),
+			'uv'     => (int) fdp_feld( $_POST, 'bezug_uv' ),
+			'id'     => implode( '', array_slice( fdp_kennungen( fdp_feld( $_POST, 'bezug_id' ) ), 0, 1 ) ),
+			'kette'  => implode( ' ', fdp_kennungen( fdp_feld( $_POST, 'bezug_kette' ) ) ),
+		);
+	}
 	$brief = array( 'art' => fdp_feld( $_POST, 'art', 'neu' ), 'bezug' => $bezug, 'mitnehmen' => array() );
 	foreach ( array( 'an', 'cc', 'bcc', 'betreff', 'text' ) as $f ) {
 		$brief[ $f ] = fdp_feld( $_POST, $f );
 	}
 	$brief['betreff'] = trim( preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $brief['betreff'] ) );
-	$gewaehlt         = array_filter( isset( $_POST['mitnehmen'] ) && is_array( $_POST['mitnehmen'] ) ? wp_unslash( $_POST['mitnehmen'] ) : array(), 'is_string' );
-	$imap             = null;
-	$sperre           = 'fdp_weg_' . md5( fdp_feld( $_POST, 'zettel' ) );
+	// Die Anhänge des Originals stehen im Formular, damit sie auch nach einem Fehler noch angeboten werden.
+	$gewaehlt = array_filter( isset( $_POST['mitnehmen'] ) && is_array( $_POST['mitnehmen'] ) ? wp_unslash( $_POST['mitnehmen'] ) : array(), 'is_string' );
+	foreach ( isset( $_POST['original'] ) && is_array( $_POST['original'] ) ? wp_unslash( $_POST['original'] ) : array() as $nummer => $name ) {
+		if ( is_string( $name ) ) {
+			$brief['mitnehmen'][] = array( 'nummer' => (string) $nummer, 'name' => fdp_dateiname( mb_scrub( $name, 'UTF-8' ) ), 'an' => in_array( (string) $nummer, $gewaehlt, true ) );
+		}
+	}
+	$hochgeladen = '';
+	$sperre      = '';
+	$verschickt  = false;
 
 	try {
 		if ( ! wp_verify_nonce( fdp_feld( $_POST, '_wpnonce' ), 'fdp-senden' ) ) {
 			throw new FDP_Fehler( 'Die Seite war zu lange offen. Dein Text ist noch da, bitte klick noch einmal auf „Senden“.' );
-		}
-		if ( get_transient( $sperre ) ) {
-			fdp_melden( 'hinweise', 'Diese Mail war schon verschickt und ging nicht noch einmal raus.' );
-			return true;
 		}
 		$fertig = array();
 		foreach ( array( 'an' => 'An', 'cc' => 'Cc', 'bcc' => 'Bcc' ) as $f => $titel ) {
@@ -354,60 +403,46 @@ function fdp_tun_senden() {
 		if ( ! $fertig['an'] && ! $fertig['cc'] && ! $fertig['bcc'] ) {
 			throw new FDP_Fehler( 'Es fehlt noch eine Adresse im Feld „An“.' );
 		}
-
 		$anhaenge = fdp_hochgeladenes();
-		$groesse  = array_sum( array_column( $anhaenge, 'groesse' ) );
-		$original = null;
-		if ( $bezug ) {
-			$imap     = fdp_imap( $daten );
-			$quelle   = array_map( 'strval', $bezug );
-			$original = fdp_mail_aus_adresse( $imap, wp_slash( $quelle ), true );
-			foreach ( $original['teile'] as $t ) {
-				if ( $brief['art'] === 'weiter' && ! $t['text'] ) {
-					$dabei                = in_array( $t['nummer'], $gewaehlt, true );
-					$brief['mitnehmen'][] = $t + array( 'an' => $dabei );
-					$groesse             += $dabei ? (int) ( $t['groesse'] * ( $t['kodierung'] === 'base64' ? 0.74 : 1 ) ) : 0;
-				}
-			}
+		foreach ( $anhaenge as $a ) {
+			$hochgeladen .= '|' . $a['name'] . '|' . $a['groesse'];
 		}
-		if ( $groesse > FDP_ANHANG_MAX ) {
+
+		$schluessel = 'fdp_weg_' . md5( wp_json_encode( array( fdp_feld( $_POST, 'zettel' ), $fertig, $brief['betreff'], $brief['text'], $gewaehlt, $hochgeladen ) ) );
+		$stand      = fdp_sperre_setzen( $schluessel );
+		if ( $stand === 'raus' ) {
+			fdp_melden( 'hinweise', 'Diese Mail war schon verschickt und ging nicht noch einmal raus.' );
+			return true;
+		}
+		if ( $stand === 'laeuft' ) {
+			throw new FDP_Fehler( 'Diese Mail wurde gerade schon einmal abgeschickt, das Ergebnis ist noch offen. Sieh bitte erst unter „Gesendet“ nach. Steht sie dort nicht, klick noch einmal auf „Senden“.' );
+		}
+		$sperre = $schluessel;
+
+		foreach ( fdp_originalanhaenge( $daten, $bezug, $gewaehlt ) as $a ) {
+			$anhaenge[] = $a;
+		}
+		if ( array_sum( array_column( $anhaenge, 'groesse' ) ) > FDP_ANHANG_MAX ) {
 			throw new FDP_Fehler( 'Die Anhänge sind zusammen größer als 20 MB. Viele Postfächer nehmen das nicht an.' );
 		}
-		foreach ( $brief['mitnehmen'] as $t ) {
-			if ( $t['an'] ) {
-				$anhaenge[] = array( 'name' => $t['name'], 'inhalt' => fdp_entpacken( $imap->teil( $original['uid'], $t['nummer'] ), $t['kodierung'] ) );
-			}
-		}
-
 		$post = $fertig + array( 'betreff' => $brief['betreff'], 'text' => $brief['text'], 'anhaenge' => $anhaenge );
-		if ( $original && $brief['art'] !== 'weiter' ) {
-			$post['bezug'] = fdp_kette( $imap, $original );
+		if ( $bezug ) {
+			$post['bezug']    = $bezug;
+			$post['original'] = $bezug + array( 'marke' => $brief['art'] === 'weiter' ? '$Forwarded' : '\Answered' );
 		}
-		set_transient( $sperre, 1, DAY_IN_SECONDS );
-		try {
-			$hinweise = fdp_senden( $daten, $post );
-		} catch ( FDP_Fehler $e ) {
-			delete_transient( $sperre );
-			throw $e;
-		}
-		if ( $original ) {
-			try {
-				$imap->markieren( array( $original['uid'] ), $brief['art'] === 'weiter' ? '$Forwarded' : '\Answered' );
-			} catch ( FDP_Fehler $e ) {
-				unset( $e ); // Nur eine Markierung, die Mail ist raus.
-			}
-		}
+		$hinweise   = fdp_senden( $daten, $post );
+		$verschickt = true;
+		fdp_sperre_aendern( $sperre, true );
 	} catch ( FDP_Fehler $e ) {
+		if ( $sperre !== '' && ! $verschickt && $e->art !== 'unklar' ) {
+			fdp_sperre_aendern( $sperre, false );
+		}
 		fdp_melden( 'fehler', $e->getMessage() );
 		if ( ! empty( $_FILES['anhaenge']['name'][0] ) ) {
 			fdp_melden( 'fehler', 'Hochgeladene Anhänge musst du aus Sicherheitsgründen noch einmal auswählen.' );
 		}
 		fdp_lage( array( 'ansicht' => 'schreiben', 'brief' => $brief ) );
 		return false;
-	} finally {
-		if ( $imap ) {
-			$imap->schliessen();
-		}
 	}
 	if ( ! $hinweise ) {
 		wp_safe_redirect( fdp_url( array( 'info' => 'gesendet' ) + ( $bezug ? array( 'ordner' => $bezug['ordner'] ) : array() ) ) );
@@ -419,19 +454,62 @@ function fdp_tun_senden() {
 	return true;
 }
 
+/** Holt die gewählten Anhänge der weitergeleiteten Mail. Fehlt einer, geht die Mail nicht unvollständig raus. */
+function fdp_originalanhaenge( #[\SensitiveParameter] array $daten, $bezug, array $gewaehlt ) {
+	if ( ! $gewaehlt || ! $bezug ) {
+		return array();
+	}
+	$anhaenge = array();
+	$imap     = fdp_imap( $daten );
+	try {
+		$mail    = fdp_mail_aus_adresse( $imap, wp_slash( array_map( 'strval', $bezug ) ) );
+		$groesse = 0;
+		foreach ( $mail['teile'] as $t ) {
+			if ( ! $t['text'] && in_array( $t['nummer'], $gewaehlt, true ) ) {
+				$groesse += (int) ( $t['groesse'] * ( $t['kodierung'] === 'base64' ? 0.73 : 1 ) );
+				if ( $groesse > FDP_ANHANG_MAX ) {
+					throw new FDP_Fehler( 'Die Anhänge sind zusammen größer als 20 MB. Viele Postfächer nehmen das nicht an.' );
+				}
+				$inhalt     = fdp_entpacken( $imap->teil( $mail['uid'], $t['nummer'] ), $t['kodierung'] );
+				$anhaenge[] = array( 'name' => $t['name'], 'inhalt' => $inhalt, 'groesse' => strlen( $inhalt ) );
+			}
+		}
+	} catch ( FDP_Fehler $e ) {
+		throw $e->art !== 'befehl' ? $e : new FDP_Fehler( $e->getMessage() . ' Ohne die Anhänge des Originals lässt sich die Mail verschicken, wenn du dort die Häkchen entfernst.' );
+	} finally {
+		$imap->schliessen();
+	}
+	if ( count( $anhaenge ) < count( array_unique( $gewaehlt ) ) ) {
+		throw new FDP_Fehler( 'Ein Anhang des Originals ist nicht mehr da. Bitte öffne die Mail neu und leite sie noch einmal weiter.' );
+	}
+	return $anhaenge;
+}
+
+/** Nachrichtenkennungen wie <abc@example.org> aus einer Kopfzeile. */
+function fdp_kennungen( $text ) {
+	preg_match_all( '/<[^<>\s]{3,250}>/', (string) $text, $m );
+	return array_values( array_unique( preg_grep( '/^[\x21-\x7E]+$/', $m[0] ) ) );
+}
+
 /** Bezug auf die beantwortete Mail, damit Mailprogramme beide als Gespräch zusammen anzeigen. */
 function fdp_kette( FDP_Imap $imap, array $mail ) {
-	preg_match( '/<[^<>\s]{3,250}>/', $mail['id'], $id );
-	if ( ! $id ) {
-		return null;
+	$id = fdp_kennungen( $mail['id'] )[0] ?? '';
+	if ( $id === '' ) {
+		return array( 'id' => '', 'kette' => '' );
 	}
-	preg_match_all( '/<[^<>\s]{3,250}>/', $imap->teil( $mail['uid'], 'HEADER.FIELDS (REFERENCES)', 20000 ), $m );
-	$kette = array_slice( array_unique( array_merge( $m[0], array( $id[0] ) ) ), -8 );
-	return array( 'id' => $id[0], 'kette' => implode( ' ', $kette ) );
+	$kette = $id;
+	foreach ( array_reverse( fdp_kennungen( $imap->teil( $mail['uid'], 'HEADER.FIELDS (REFERENCES)', 20000 ) ) ) as $k ) {
+		// Ab knapp 1000 Zeichen würde die Zeile kodiert und damit unbrauchbar.
+		if ( $k !== $id && strlen( $kette ) + strlen( $k ) < 850 ) {
+			$kette = $k . ' ' . $kette;
+		}
+	}
+	return array( 'id' => $id, 'kette' => $kette );
 }
 
 function fdp_hochgeladenes() {
 	$dateien = array();
+	$gemeint = (int) fdp_feld( $_POST, 'dateizahl' );
 	$f       = $_FILES['anhaenge'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	foreach ( is_array( $f ) && is_array( $f['name'] ) ? array_keys( $f['name'] ) : array() as $i ) {
 		if ( (int) $f['error'][ $i ] === UPLOAD_ERR_NO_FILE ) {
@@ -442,6 +520,9 @@ function fdp_hochgeladenes() {
 			throw new FDP_Fehler( sprintf( '„%s“ ließ sich nicht hochladen. Vielleicht ist die Datei zu groß.', $name ) );
 		}
 		$dateien[] = array( 'name' => $name !== '' ? $name : 'Anhang', 'pfad' => $f['tmp_name'][ $i ], 'groesse' => (int) $f['size'][ $i ] );
+	}
+	if ( $gemeint > count( $dateien ) ) {
+		throw new FDP_Fehler( sprintf( 'Von %d Dateien kamen nur %d an. Mehr nimmt der Webserver auf einmal nicht.', $gemeint, count( $dateien ) ) );
 	}
 	return $dateien;
 }

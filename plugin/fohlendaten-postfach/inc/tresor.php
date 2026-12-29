@@ -13,11 +13,15 @@ function fdp_schluessel() {
 	$teile = array();
 	foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'AUTH_SALT', 'SECURE_AUTH_SALT' ) as $name ) {
 		$wert = defined( $name ) ? (string) constant( $name ) : '';
-		// Ohne eigene Werte würde WordPress Ersatzwerte in der Datenbank ablegen, direkt neben dem Block.
-		if ( strlen( $wert ) < 16 || $wert === 'put your unique phrase here' ) {
+		if ( strlen( $wert ) < 16 ) {
 			return null;
 		}
 		$teile[] = $wert;
+	}
+	// Doppelte Werte sind die Platzhalter aus der Vorlage („put your unique phrase here“, auf Deutsch
+	// „Füge hier deine Zeichenkette ein“). Die kennt jeder, damit wäre die Verschlüsselung wertlos.
+	if ( count( array_unique( $teile ) ) < count( $teile ) ) {
+		return null;
 	}
 	return hash_hmac( 'sha256', 'fohlendaten-postfach|v1', implode( '|', $teile ), true );
 }

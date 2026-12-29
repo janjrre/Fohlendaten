@@ -1,12 +1,14 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-/** Fehler mit einem Text, der so angezeigt werden darf. „art“: verbindung, anmeldung, befehl. */
+/** Fehler mit einem Text, der so angezeigt werden darf. „art“: verbindung, anmeldung, befehl, unklar. */
 class FDP_Fehler extends Exception {
 	public $art;
-	public function __construct( $text, $art = 'befehl' ) {
+	public $antwort; // Was der Mailserver wörtlich gesagt hat, nur zur Auswertung.
+	public function __construct( $text, $art = 'befehl', $antwort = '' ) {
 		parent::__construct( $text );
-		$this->art = $art;
+		$this->art     = $art;
+		$this->antwort = $antwort;
 	}
 }
 
@@ -65,6 +67,9 @@ class FDP_Imap {
 			$this->befehl( 'LOGIN', array( self::text( $name ), self::text( $passwort ) ) );
 		} catch ( FDP_Fehler $e ) {
 			if ( $e->art === 'befehl' ) {
+				if ( preg_match( '/\[(UNAVAILABLE|INUSE|LIMIT|SERVERBUG|CONTACTADMIN)\]/i', $e->antwort ) ) {
+					throw new FDP_Fehler( 'Der Mailserver ist gerade gestört. Bitte versuch es in ein paar Minuten noch einmal.', 'verbindung' );
+				}
 				throw new FDP_Fehler( 'Der Mailserver nimmt Adresse oder Passwort nicht an.', 'anmeldung' );
 			}
 			throw $e;
@@ -155,8 +160,8 @@ class FDP_Imap {
 		}
 		$uids = array();
 		foreach ( $antworten as $antwort ) {
-			if ( preg_match( '/^\* (?:SORT|SEARCH)((?: \d+)+)/i', $antwort, $m ) ) {
-				$uids = array_merge( $uids, array_map( 'intval', explode( ' ', trim( $m[1] ) ) ) );
+			if ( preg_match( '/^\* (?:SORT|SEARCH) (?=\d)/i', $antwort, $m ) ) {
+				$uids = array_merge( $uids, array_filter( array_map( 'intval', explode( ' ', trim( substr( $antwort, strlen( $m[0] ) ) ) ) ) ) );
 			}
 		}
 		if ( ! $sortiert ) {
@@ -283,7 +288,7 @@ class FDP_Imap {
 			return true;
 		}
 		$grund = trim( preg_replace( '/^\S+ (NO|BAD)\s*(\[[^\]]*\])?/i', '', $antwort ) );
-		throw new FDP_Fehler( 'Der Mailserver hat abgelehnt: ' . mb_substr( fdp_utf8( $grund ), 0, 200 ) );
+		throw new FDP_Fehler( 'Der Mailserver hat abgelehnt: ' . mb_substr( fdp_utf8( $grund ), 0, 200 ), 'befehl', $antwort );
 	}
 
 	private function senden( #[\SensitiveParameter] $daten ) {
@@ -387,10 +392,11 @@ function fdp_utf8( $text, $zeichensatz = '' ) {
 	$text = (string) $text;
 	$satz = strtolower( trim( (string) $zeichensatz, " \t\"'" ) );
 	if ( $satz === '' || in_array( $satz, array( 'utf-8', 'utf8', 'us-ascii', 'ascii', 'unknown-8bit' ), true ) ) {
-		if ( mb_check_encoding( $text, 'UTF-8' ) ) {
-			return $text;
+		// Ausdrücklich UTF-8, aber zum Beispiel mitten im Umlaut abgeschnitten: nur das kaputte Zeichen ersetzen.
+		if ( strpos( $satz, 'utf' ) === 0 || mb_check_encoding( $text, 'UTF-8' ) ) {
+			return mb_scrub( $text, 'UTF-8' );
 		}
-		$satz = strpos( $satz, 'utf' ) === 0 ? 'utf-8' : 'windows-1252';
+		$satz = 'windows-1252';
 	}
 	// Viele Programme schreiben „iso-8859-1“ und meinen Windows-1252 (Anführungszeichen, Euro).
 	$satz = in_array( $satz, array( 'iso-8859-1', 'latin1', 'iso8859-1' ), true ) ? 'windows-1252' : $satz;

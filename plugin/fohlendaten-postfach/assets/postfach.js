@@ -22,14 +22,23 @@
 	// Der Rahmen einer HTML-Mail wird so hoch wie ihr Inhalt.
 	const rahmen = eins( 'iframe.fdp-html' );
 	if ( rahmen ) {
+		let breite = 0;
 		const messen = () => {
 			const inhalt = rahmen.contentDocument;
-			if ( inhalt && inhalt.body ) {
-				rahmen.style.height = '0';
-				rahmen.style.height = Math.min( 30000, inhalt.documentElement.scrollHeight + 4 ) + 'px';
+			// Am Handy meldet schon die Adressleiste eine neue Größe. Neu messen nur, wenn sich die Breite ändert.
+			if ( ! inhalt || ! inhalt.body || rahmen.clientWidth === breite ) {
+				return;
 			}
+			const ort = window.scrollY;
+			breite = rahmen.clientWidth;
+			rahmen.style.height = '0';
+			rahmen.style.height = Math.min( 60000, inhalt.documentElement.scrollHeight + 4 ) + 'px';
+			window.scrollTo( 0, ort );
 		};
-		rahmen.addEventListener( 'load', messen );
+		rahmen.addEventListener( 'load', () => {
+			breite = 0;
+			messen();
+		} );
 		window.addEventListener( 'resize', messen );
 		messen();
 	}
@@ -70,14 +79,20 @@
 		}
 		brief.addEventListener( 'input', () => ( geaendert = true ) );
 		brief.addEventListener( 'submit', ( e ) => {
-			const summe = Array.from( dateien.files ).reduce( ( s, d ) => s + d.size, 0 );
-			if ( sendet || summe > Number( brief.dataset.hoechstens ) ) {
+			const summe = Array.from( dateien.files ).reduce( ( g, d ) => g + d.size, 0 );
+			const grenze = Number( brief.dataset.hoechstens );
+			let problem = '';
+			if ( summe > grenze ) {
+				problem = 'Die Anhänge sind zusammen größer als ' + Math.floor( grenze / 1048576 ) + ' MB.';
+			} else if ( Number( brief.dataset.dateien ) && dateien.files.length > Number( brief.dataset.dateien ) ) {
+				problem = 'Mehr als ' + brief.dataset.dateien + ' Dateien auf einmal nimmt der Webserver nicht an.';
+			}
+			if ( sendet || problem ) {
 				e.preventDefault();
-				if ( ! sendet ) {
-					meldung.textContent = 'Die Anhänge sind zusammen größer als 20 MB.';
-				}
+				meldung.textContent = sendet ? meldung.textContent : problem;
 				return;
 			}
+			brief.elements.dateizahl.value = dateien.files.length;
 			sendet = true;
 			knopf.setAttribute( 'aria-disabled', 'true' );
 			knopf.classList.add( 'disabled' );

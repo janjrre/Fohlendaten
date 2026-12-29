@@ -119,7 +119,8 @@ function fdp_punycode( $mail ) {
 /**
  * Verschickt eine Mail und legt sie unter „Gesendet“ ab.
  *
- * @param array $brief an, cc, bcc (Adresslisten), betreff, text, anhaenge (name + pfad oder inhalt), bezug (id, kette).
+ * @param array $brief an, cc, bcc (Adresslisten), betreff, text, anhaenge (name + pfad oder inhalt),
+ *                     bezug (id, kette), original (ordner, uid, uv, marke) zum Markieren nach dem Versand.
  * @return array Hinweise, die nach dem Versand angezeigt werden.
  */
 function fdp_senden( #[\SensitiveParameter] array $daten, array $brief ) {
@@ -149,18 +150,25 @@ function fdp_senden( #[\SensitiveParameter] array $daten, array $brief ) {
 		$m->action_function = function ( $klappt ) use ( &$angenommen ) {
 			$angenommen += $klappt ? 1 : 0;
 		};
+		$m->AllowEmpty = true; // Nur ein Foto ohne Text ist auch eine Mail.
 		$m->setSMTPInstance( $smtp );
 		$m->send();
 	} catch ( \PHPMailer\PHPMailer\Exception $e ) {
 		if ( $angenommen === 0 ) {
-			$grund = fdp_smtp_grund( $smtp->getError() );
+			$fehler = $smtp->getError();
+			$grund  = fdp_smtp_grund( $fehler );
 			$smtp->close();
+			if ( strpos( (string) ( $fehler['error'] ?? '' ), 'DATA END' ) !== false && (int) ( $fehler['smtp_code'] ?? 0 ) < 400 ) {
+				// Die Mail war vollständig übertragen, nur die Bestätigung fehlt.
+				throw new FDP_Fehler( 'Die Verbindung brach ab, als die Mail schon übertragen war. Vielleicht ist sie angekommen, vielleicht nicht. Frag im Zweifel nach, bevor du noch einmal auf „Senden“ klickst.', 'unklar' );
+			}
 			throw new FDP_Fehler( 'Die Mail wurde nicht verschickt. ' . ( $grund !== '' ? $grund : mb_substr( wp_strip_all_tags( fdp_utf8( $e->getMessage() ) ), 0, 300 ) ) );
 		}
 		// Einzelne Adressen wurden abgelehnt, an die übrigen ist die Mail schon unterwegs.
 		$hinweise[] = 'Nicht an alle Adressen ging die Mail raus. ' . trim( mb_substr( wp_strip_all_tags( fdp_utf8( $e->getMessage() ) ), 0, 300 ) );
 	}
 
+	$imap = null;
 	try {
 		$kopie = $m->getSentMIMEMessage();
 		if ( $brief['bcc'] ) {
@@ -173,9 +181,21 @@ function fdp_senden( #[\SensitiveParameter] array $daten, array $brief ) {
 			throw new FDP_Fehler( 'kein Ordner' );
 		}
 		$imap->ablegen( $ordner, preg_replace( '/\r\n|\r|\n/', "\r\n", $kopie ) );
-		$imap->schliessen();
 	} catch ( FDP_Fehler $e ) {
 		$hinweise[] = 'Die Kopie im Ordner „Gesendet“ konnte nicht abgelegt werden. Die Mail selbst ist raus, bitte nicht noch einmal senden.';
+	}
+	if ( $imap && ! empty( $brief['original'] ) ) {
+		try {
+			$imap->oeffnen( $brief['original']['ordner'], true );
+			if ( $imap->gueltigkeit === (int) $brief['original']['uv'] ) {
+				$imap->markieren( array( $brief['original']['uid'] ), $brief['original']['marke'] );
+			}
+		} catch ( FDP_Fehler $e ) {
+			unset( $e ); // Nur eine Markierung. Vielleicht wurde das Original inzwischen gelöscht.
+		}
+	}
+	if ( $imap ) {
+		$imap->schliessen();
 	}
 	return $hinweise;
 }
