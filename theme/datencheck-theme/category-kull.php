@@ -18,7 +18,7 @@ $dct_liste = dct_kull_geschichten();
 		<div class="kacheln kacheln--alle">
 			<?php
 			foreach ( $dct_liste as $dct_i => $dct_p ) {
-				dct_kachel( $dct_p, 0 === $dct_i, 'h2' );
+				dct_kachel( $dct_p, 0 === $dct_i, 'h2', in_array( count( $dct_liste ), array( 4, 5, 8 ), true ) ? 'halb' : 'mittel' );
 			}
 			?>
 		</div>

@@ -63,7 +63,7 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 				<div class="kacheln<?php echo count( $dct_kull ) < 3 ? ' kacheln--wenige' : ''; ?>">
 					<?php
 					foreach ( $dct_kull as $dct_i => $dct_p ) {
-						dct_kachel( $dct_p, 0 === $dct_i );
+						dct_kachel( $dct_p, 0 === $dct_i, 'h3', in_array( count( $dct_kull ), array( 4, 5, 8 ), true ) ? 'halb' : 'mittel' );
 					}
 					?>
 				</div>
