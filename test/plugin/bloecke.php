@@ -9,6 +9,7 @@ $html = do_blocks( '<!-- wp:dcw/kurzfazit {"leitfrage":"\u003cscript\u003ealert(
 gleich( 'Leitfrage wird maskiert', str_contains( $html, '<script>alert' ), false );
 $html = do_blocks( '<!-- wp:dcw/diagramm {"titel":"Tore","quelle":"Testdaten","daten":"Rot; 3\nBlau; 5","dezimalen":0} /-->' );
 gleich( 'Diagramm zeigt Titel, Reihen und Quelle', str_contains( $html, 'Tore' ) && str_contains( $html, 'Rot' ) && str_contains( $html, 'Blau' ) && str_contains( $html, 'Testdaten' ), true );
+gleich( 'Tabelle nennt keinen Platzhalter als Spaltennamen', str_contains( $html, 'Wert 1' ), false );
 $html = do_blocks( '<!-- wp:dcw/diagramm {"titel":"\u003cimg src=x onerror=alert(1)\u003e","daten":"\u003cb\u003eA\u003c/b\u003e; 1"} /-->' );
 gleich( 'Diagramm maskiert Eingaben', str_contains( $html, '<img src=x' ) || str_contains( $html, '<b>A</b>' ), false );
 ende();

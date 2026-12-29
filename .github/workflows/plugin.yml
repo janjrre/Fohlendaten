@@ -41,6 +41,15 @@ jobs:
         run: php test/plugin/newsletter.php "$RUNNER_TEMP/website"
       - if: always()
         run: php test/plugin/website.php "$RUNNER_TEMP/website"
+      - if: matrix.php == '8.3'
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Cookie-Fenster und Inhaltsverzeichnis im Browser
+        if: matrix.php == '8.3'
+        run: |
+          npm install --no-save --prefix test playwright
+          (cd test && npx playwright install --with-deps chromium)
+          node test/plugin/fenster.mjs
       - name: PHP-Meldungen des Plugins
         if: always()
         run: if grep "datencheck-werkzeuge" "$RUNNER_TEMP/website/wp-content/debug.log"; then exit 1; fi
