@@ -256,11 +256,8 @@ function dcw_seo_kopf() {
 		} else {
 			$typ = 'NewsArticle';
 		}
-		$autor   = array(
-			'@type' => 'Person',
-			'name'  => dcw_seo_text( get_the_author_meta( 'display_name', $post->post_author ) ),
-			'url'   => get_author_posts_url( $post->post_author ),
-		);
+		// Als Autor gilt der Blog. Der Name des Betreibers steht nur im Impressum und in der Datenschutzerklärung.
+		$autor   = array( '@id' => $start . '#organization' );
 		$artikel = array(
 			'@type'            => $typ,
 			'@id'              => get_permalink( $post ) . '#artikel',
