@@ -11,7 +11,9 @@ const GROESSEN = ( process.env.BREITEN || '320x568 360x740 375x667 390x844 412x9
 const BILDER = process.env.BILDER || '';
 if ( BILDER ) fs.mkdirSync( BILDER, { recursive: true } );
 
-const jobs = SEITEN.flatMap( s => GROESSEN.map( g => [ s, g ] ) );
+// TEIL=2/3 prüft nur jedes dritte Paar, damit sich die Arbeit auf mehrere Rechner verteilen lässt.
+const [ teil, teile ] = ( process.env.TEIL || '1/1' ).split( '/' ).map( Number );
+const jobs = SEITEN.flatMap( s => GROESSEN.map( g => [ s, g ] ) ).filter( ( _, i ) => i % teile === teil - 1 );
 let fehler = 0, geprueft = 0;
 
 const pruefe = () => {

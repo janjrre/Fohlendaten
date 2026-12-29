@@ -9,8 +9,13 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 <main id="main" class="liste">
 	<header class="liste__kopf">
 		<?php if ( is_search() ) : ?>
-			<p class="rubrik">Suche</p>
-			<h1>„<?php echo esc_html( get_search_query() ); ?>“</h1>
+			<?php $dct_suche = trim( get_search_query( false ) ); ?>
+			<?php if ( $dct_suche === '' ) : ?>
+				<h1>Suche</h1>
+			<?php else : ?>
+				<p class="rubrik">Suche</p>
+				<h1>„<?php echo esc_html( $dct_suche ); ?>“</h1>
+			<?php endif; ?>
 		<?php elseif ( is_archive() ) : ?>
 			<h1><?php echo esc_html( is_category() ? ( $dct_plural[ get_queried_object()->slug ] ?? single_cat_title( '', false ) ) : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
 			<?php the_archive_description( '<div class="vor">', '</div>' ); ?>

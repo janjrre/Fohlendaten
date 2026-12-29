@@ -19,6 +19,27 @@
 		addEventListener( 'resize', pruefe );
 		document.fonts?.ready.then( pruefe );
 	}
+	/* Ist das Inhaltsverzeichnis höher als der Bildschirm, rückt das aktuelle Kapitel mit. */
+	const inhalt = document.querySelector( '.dcw-toc' );
+	if ( inhalt && 'MutationObserver' in window ) {
+		new MutationObserver( () => {
+			const a = inhalt.querySelector( '.ist-aktiv' );
+			if ( a && inhalt.scrollHeight > inhalt.clientHeight + 8 && getComputedStyle( inhalt ).overflowY === 'auto' ) {
+				inhalt.scrollTop += a.getBoundingClientRect().top - inhalt.getBoundingClientRect().top - inhalt.clientHeight / 2;
+			}
+		} ).observe( inhalt, { subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
+	}
 	/* Nach dem Aufklappen soll der Fokus nicht verloren gehen. */
-	document.querySelector( '.kommentare__neu' )?.addEventListener( 'toggle', ( e ) => { if ( e.target.open ) e.target.querySelector( 'textarea' )?.focus( { preventScroll: true } ); } );
+	const neu = document.querySelector( '.kommentare__neu' );
+	if ( neu ) {
+		let selbst = false;
+		neu.addEventListener( 'toggle', () => {
+			if ( neu.open && ! selbst ) neu.querySelector( 'textarea' )?.focus( { preventScroll: true } );
+			selbst = false;
+		} );
+		/* Kommt jemand nach einer Fehlermeldung zurück, steht der Kommentar noch im Feld. Dann bleibt das Formular offen. */
+		addEventListener( 'pageshow', () => setTimeout( () => {
+			if ( ! neu.open && neu.querySelector( 'textarea' )?.value.trim() ) selbst = neu.open = true;
+		}, 60 ) );
+	}
 } )();

@@ -227,11 +227,13 @@ function dct_nachweis( $id, $mit_links = true ) {
 }
 
 /**
- * Auf den Kacheln steht kurz dabei, was das Foto zeigt (Beschreibung in der Mediathek).
+ * Beim Aufmacher steht kurz dabei, was das Foto zeigt (Beschreibung in der Mediathek).
+ * Ist es älter als der Beitrag, heißt es „Archivbild“.
  */
-function dct_im_bild( $id ) {
+function dct_im_bild( $id, $post = null ) {
 	$text = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
-	return $text !== '' ? 'Im Bild: ' . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
+	$alt  = $post && ! dct_ist_kull( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
+	return $text !== '' ? ( $alt ? 'Archivbild: ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
 }
 
 /**
@@ -269,7 +271,7 @@ function dct_aufmacher( $post ) {
 				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 				<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			</div>
-			<?php if ( $foto ) : ?><p class="bildtext"><?php echo dct_im_bild( $foto[0] ) . dct_nachweis( $foto[0], false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
+			<?php if ( $foto ) : ?><p class="bildtext"><?php echo dct_im_bild( $foto[0], $post ) . dct_nachweis( $foto[0], false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
 		</div>
 	</section>
 	<?php
@@ -318,11 +320,18 @@ function dct_zeitstrahl( $aktuell = 0 ) {
 	if ( count( $liste ) < 3 ) {
 		return;
 	}
+	$jahre = array_map( 'dct_jahr', $liste );
+	$oft   = array_count_values( $jahre );
 	?>
 	<nav class="strahl" aria-label="Geschichten nach Jahren">
 		<ol style="--n:<?php echo count( $liste ); ?>">
-			<?php foreach ( $liste as $g ) : ?>
-				<li><a href="<?php echo esc_url( get_permalink( $g ) ); ?>"<?php echo $aktuell === $g->ID ? ' aria-current="page"' : ''; ?> title="<?php echo esc_attr( dct_kurztitel( $g ) ); ?>"><span><?php echo esc_html( dct_jahr( $g ) ); ?></span><i class="screen-reader-text"><?php echo esc_html( dct_kurztitel( $g ) ); ?></i></a></li>
+			<?php
+			foreach ( $liste as $i => $g ) :
+				// Zwei Geschichten aus demselben Jahr unterscheidet der Monat. Große Sprünge sind gestrichelt.
+				$monat = $oft[ $jahre[ $i ] ] > 1 && preg_match( '/\d{1,2}\. (\p{Lu}\p{L}+) \d{4}/u', dct_feld( $g, 'stand' ), $m ) ? $m[1] : '';
+				$weit  = (int) ( $jahre[ $i + 1 ] ?? 0 ) - (int) $jahre[ $i ] > 15;
+				?>
+				<li<?php echo $weit ? ' class="ist-weit"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $g ) ); ?>"<?php echo $aktuell === $g->ID ? ' aria-current="page"' : ''; ?> title="<?php echo esc_attr( dct_kurztitel( $g ) ); ?>"><span><?php echo esc_html( $jahre[ $i ] ); ?></span><?php echo $monat !== '' ? ' <small>' . esc_html( $monat ) . '</small>' : ''; ?><i class="screen-reader-text"> <?php echo esc_html( dct_kurztitel( $g ) ); ?></i></a></li>
 			<?php endforeach; ?>
 		</ol>
 	</nav>
@@ -344,9 +353,12 @@ function dct_fotozeile( $beitraege ) {
 	}
 	$namen = array_unique( array_filter( $namen ) );
 	$seite = get_page_by_path( 'bildnachweise' );
-	if ( $namen ) {
-		echo '<p class="bildtext">Fotos: ' . implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Bildnachweise</a>' : '' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
+	if ( ! $namen ) {
+		return;
 	}
+	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Bildnachweise</a>' : '' );
+	// Mehr als drei Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
+	echo count( $namen ) > 3 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">Fotos: ' . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
 }
 
 /**

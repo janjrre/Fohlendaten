@@ -25,8 +25,12 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	}
 	$html  = '';
 	$offen = false;
-	foreach ( array_reverse( $reihen ) as $reihe ) {
-		$html .= '<li><ul>';
+	$reihen = array_values( $reihen );
+	$zahl   = count( $reihen );
+	// Der Torwart steht unten im Fünfmeterraum, die anderen Reihen verteilen sich davor.
+	$schritt = min( 38, 74 / ( $zahl - 1 ) );
+	foreach ( array_reverse( $reihen, true ) as $nr => $reihe ) {
+		$html .= '<li style="--y:' . esc_attr( round( 86 - $schritt * $nr, 1 ) ) . '%"><ul>';
 		foreach ( array_filter( array_map( 'trim', explode( ',', $reihe ) ) ) as $name ) {
 			$frage = str_ends_with( $name, '?' );
 			$offen = $offen || $frage;
@@ -36,11 +40,13 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 		$html .= '</ul></li>';
 	}
 	$quelle = trim( ( $offen ? 'Gestrichelt: Platz noch offen. ' : '' ) . ( $attr['quelle'] !== '' ? 'Quelle: ' . rtrim( $attr['quelle'], '. ' ) : '' ) );
-	$linien = '<svg viewBox="0 0 68 88" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H67V87H1ZM1 44H67M14 1V15H54V1M14 87V73H54V87M25 1V6H43V1M25 87V82H43V87"/><ellipse cx="34" cy="44" rx="9.15" ry="9.15"/></svg>';
+	// Gezeichnet wird nur die eigene Hälfte, in Metern. Ab vier Reihen kommt oben ein Stück der anderen dazu.
+	$oben   = $zahl > 3 ? 20 : 0;
+	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . 'M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>';
 	return '<figure class="einschub einschub--aufstellung">'
 		. ( $attr['titel'] !== '' ? '<p class="einschub__titel">' . esc_html( $attr['titel'] ) . '</p>' : '' )
 		. dct_grafik_unterzeile( $attr['text'] )
-		. '<div class="feld">' . $linien . '<ol aria-label="Aufstellung, Angriff zuerst">' . $html . '</ol></div>'
+		. '<div class="feld' . ( $oben ? ' feld--hoch' : '' ) . '">' . $linien . '<ol aria-label="Aufstellung, Angriff zuerst">' . $html . '</ol></div>'
 		. ( $quelle !== '' ? '<p class="klein">' . esc_html( $quelle ) . '</p>' : '' ) . '</figure>';
 }
 add_shortcode( 'aufstellung', 'dct_aufstellung' );

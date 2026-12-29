@@ -12,7 +12,7 @@ $dct_liste = dct_kull_geschichten();
 		<?php if ( category_description() ) : ?>
 			<div class="kull__text"><?php echo wp_kses_post( category_description() ); ?></div>
 		<?php else : ?>
-			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der das Stadion am Bökelberg wurde. Hier stehen Geschichten aus dieser Zeit, von 1919 bis 2004.</p>
+			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der das Stadion am Bökelberg wurde. Hier stehen Geschichten aus dieser Zeit.</p>
 		<?php endif; ?>
 		<?php dct_zeitstrahl(); ?>
 		<div class="kacheln kacheln--alle">
