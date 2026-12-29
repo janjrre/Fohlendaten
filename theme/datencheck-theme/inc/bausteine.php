@@ -101,11 +101,14 @@ function dct_auszug( $post ) {
 }
 
 function dct_kurztitel( $post ) {
-	$kurz = dct_feld( $post, 'kurz' );
+	$kurz = post_password_required( $post ) ? '' : dct_feld( $post, 'kurz' );
 	return $kurz !== '' ? $kurz : wp_strip_all_tags( dct_titel( $post ) );
 }
 
 function dct_kurztext( $post ) {
+	if ( post_password_required( $post ) ) {
+		return '';
+	}
 	$kurz = dct_feld( $post, 'anreisser' );
 	return $kurz !== '' ? $kurz : dct_auszug( $post );
 }
@@ -170,7 +173,7 @@ function dct_foto( $post, $feld = 'foto' ) {
  * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
  */
 function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
-	$groessen = array( 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'gross' => '(min-width:900px) 46rem, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
+	$groessen = array( 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'halb' => '(min-width:900px) 38rem, 50vw', 'gross' => '(min-width:960px) 55vw, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
 	$attr     = array( 'sizes' => $groessen[ $form ] ?? '100vw' );
 	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
 		$attr['style'] = '--ausschnitt:' . $ausschnitt;
@@ -294,10 +297,10 @@ function dct_zeile( $post, $ebene = 'h2', $text = false ) {
 /**
  * Kachel für eine Geschichte: Foto, Jahr, Titel.
  */
-function dct_kachel( $post, $gross = false, $ebene = 'h3' ) {
+function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel' ) {
 	?>
 	<article class="kachel<?php echo $gross ? ' kachel--gross' : ''; ?>">
-		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : 'mittel' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : $form ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<div class="kachel__text">
 			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( dct_jahr( $post ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
@@ -327,14 +330,16 @@ function dct_zeitstrahl( $aktuell = 0 ) {
 }
 
 /**
- * Urheber der Fotos eines Abschnitts in einer Zeile. Ausführlich stehen sie auf der Seite „Bildnachweise“.
+ * Was die Fotos eines Abschnitts zeigen und von wem sie sind. Ausführlich steht es auf der Seite „Bildnachweise“.
  */
 function dct_fotozeile( $beitraege ) {
 	$namen = array();
 	foreach ( $beitraege as $p ) {
 		$foto = dct_foto( $p );
 		if ( $foto ) {
-			$namen[] = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $foto[0], false ) );
+			$von     = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $foto[0], false ) );
+			$was     = rtrim( trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $foto[0] ) ) ), '.' );
+			$namen[] = $was !== '' ? esc_html( $was ) . ' (' . $von . ')' : $von;
 		}
 	}
 	$namen = array_unique( array_filter( $namen ) );
@@ -364,7 +369,7 @@ function dct_kopf() {
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
-				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
+				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
 			<?php if ( $links ) : ?>
 				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>

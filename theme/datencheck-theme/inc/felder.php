@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 function dct_felder() {
 	return array(
-		'fd_kurz'        => array( 'Titel auf der Startseite', 'Kurz und mit der Aussage, zum Beispiel: Nach den Zahlen spielen Diks und Chiarodia. Er steht auch über der Grafik. Leer = normaler Titel.' ),
+		'fd_kurz'        => array( 'Überschrift', 'Kurz und mit der Aussage, zum Beispiel: Nach den Zahlen spielen Diks und Chiarodia. Er steht auch als Überschrift über dem Beitrag, der lange Titel gilt für Suchmaschinen. Leer = normaler Titel.' ),
 		'fd_anreisser'   => array( 'Text auf der Startseite', 'Ein bis zwei Sätze. Leer = Auszug.' ),
 		'fd_grafik'      => array( 'Grafik', 'namen Diks 59; Chiarodia 58; Sander 48 oder punkte 43 vergeben; 22 genutzt oder minuten 24 Wimmer; 94 Netzer oder verlauf (zeichnet die Werte je Spieltag von unten). Leer = verlauf, falls Werte da sind.' ),
 		'fd_grafik_text' => array( 'Was die Grafik zeigt', 'Zum Beispiel: Gewonnene Zweikämpfe nach 14 Spieltagen.' ),
@@ -18,7 +18,6 @@ function dct_felder() {
 		'fd_treppe_2'    => array( 'Vergleichswerte', 'Optional, gleiche Schreibweise. Sie erscheinen gepunktet, zum Beispiel erwartete Punkte.' ),
 		'fd_zahl_2'      => array( 'Zahl der Vergleichswerte', 'Optional, zum Beispiel 15,8.' ),
 		'fd_zahl_2_text' => array( 'Was die Vergleichszahl zählt', 'Optional, zum Beispiel: Punkte nach Chancen.' ),
-		'fd_spanne'      => array( 'Länge des Spiels', 'Nur bei Toren mit Minute: 90 oder 120.' ),
 		'fd_achse'       => array( 'Beschriftung unten', 'Links und rechts, mit | getrennt: 1. Spieltag | 14. Spieltag.' ),
 		'fd_linie'       => array( 'Vergleichslinie', 'Wert und Text mit | getrennt: 29 | So viele Gegentore hatte der Meister 1970.' ),
 		'fd_bild'        => array( 'Große Zahl statt Foto', 'Nur ohne Foto: erscheint groß auf Grün, zum Beispiel 91.' ),
@@ -26,6 +25,7 @@ function dct_felder() {
 		'fd_foto_2'      => array( 'Zweites Foto', 'Nummer und Bildunterschrift mit | getrennt. In Geschichten steht es nach dem ersten Absatz, in Datenchecks in der Mitte.' ),
 		'fd_vergleich'   => array( 'Vergleich zum Schieben', 'Vier Zeilen: die Nummern der beiden Bilder mit | getrennt, ihre Beschriftung mit | getrennt (1951 | heute), die Bildunterschrift und die Textstelle, nach deren Absatz der Vergleich steht. Beide Bilder brauchen denselben Ausschnitt.' ),
 		'fd_jahr'        => array( 'Jahr', 'Nur für „Aus der Kull“. Fehlt es, nimmt das Theme die Jahreszahl am Anfang des Titels.' ),
+		'fd_gross'       => array( 'Große Kachel', 'Nur für „Aus der Kull“: ja zeigt die Geschichte auf der Startseite groß. Sonst ist es die neueste.' ),
 		'fd_jahr_stil'   => array( 'Besonderheit', 'gestrichen: Das Ergebnis erscheint riesig und durchgestrichen im Text.' ),
 		'fd_stand'       => array( 'Mitlaufender Spielstand', 'Erste Zeile: Gladbach : Inter | Bökelberg, 20. Oktober 1971. Danach je Zeile die Textstelle, ab der ein neuer Stand gilt, ein Pfeil und der Stand: Gladbach führte 2:1 => 2:1 | Beim Dosenwurf. Die Stelle muss wortgleich im Text stehen. Mit | gestrichen am Ende wird der Abschnitt grün und das Ergebnis durchgestrichen.' ),
 		'fd_gegenstueck' => array( 'Gegenstück', 'Titelform (Slug) des Beitrags, der dazugehört: beim Datencheck die Geschichte, bei der Geschichte der Datencheck.' ),

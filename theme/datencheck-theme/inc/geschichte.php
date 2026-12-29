@@ -32,7 +32,7 @@ function dct_stand( $post ) {
 function dct_geschichte_teilen( $post, $inhalt ) {
 	$stand    = dct_stand( $post );
 	$schritte = $stand ? $stand['schritte'] : array();
-	$grafik   = dct_feld( $post, 'jahr_stil' ) === 'gestrichen' ? null : dct_grafik( $post, 'beitrag' );
+	$grafik   = dct_feld( $post, 'jahr_stil' ) === 'gestrichen' ? null : dct_grafik( $post );
 	$seite_1  = (int) get_query_var( 'page' ) < 2;
 	$bild     = $seite_1 ? true : null;
 	$grafik   = $seite_1 ? $grafik : null;
@@ -158,11 +158,11 @@ function dct_zweites_foto( $post, $inhalt ) {
  * Datenchecks: Grafik mit der Aussage als Titel vor der ersten Zwischenüberschrift.
  */
 function dct_grafik_vorn( $post, $inhalt ) {
-	$grafik = (int) get_query_var( 'page' ) < 2 ? dct_grafik( $post, 'beitrag' ) : null;
+	$grafik = (int) get_query_var( 'page' ) < 2 ? dct_grafik( $post ) : null;
 	if ( ! $grafik ) {
 		return $inhalt;
 	}
-	$html  = '<figure class="einschub einschub--' . esc_attr( $grafik[0] ) . '"><p class="einschub__titel">' . esc_html( dct_kurztitel( $post ) ) . '</p>' . $grafik[1] . '</figure>';
+	$html  = '<figure class="einschub einschub--' . esc_attr( $grafik[0] ) . '">' . $grafik[1] . '</figure>';
 	$teile = preg_split( '/(?=<h2[\s>])/', $inhalt, 2 );
 	return count( $teile ) === 2 ? $teile[0] . $html . $teile[1] : $html . $inhalt;
 }

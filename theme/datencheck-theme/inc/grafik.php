@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 function dct_zahl( $text ) {
 	$text = str_replace( array( ',', '−' ), array( '.', '-' ), trim( (string) $text ) );
-	return is_numeric( $text ) ? (float) $text : null;
+	return is_numeric( $text ) && abs( (float) $text ) <= 9999 ? (float) $text : null;
 }
 
 /**
@@ -69,18 +69,13 @@ function dct_grafik_unterzeile( $text ) {
 
 /**
  * Welche Grafik passt? Rückgabe: array( art, html ) oder null.
- *
- * @param string $ort 'start' für die Startseite, 'beitrag' für den Kopf des Beitrags.
  */
-function dct_grafik( $post, $ort = 'start' ) {
+function dct_grafik( $post ) {
 	if ( post_password_required( $post ) ) {
 		return null;
 	}
 	$wunsch = dct_feld( $post, 'grafik' );
 	$werte  = dct_werte( dct_feld( $post, 'treppe' ) );
-	if ( $ort === 'beitrag' && $werte && ! str_starts_with( $wunsch, 'minuten ' ) ) {
-		$wunsch = 'verlauf';
-	}
 	if ( $wunsch === '' && $werte ) {
 		$wunsch = 'verlauf';
 	}
@@ -189,9 +184,11 @@ function dct_grafik_verlauf( $post, $a ) {
 	$max = max( array_merge( $sa, $sb, array( $grenze ?? 0, 1 ) ) );
 
 	// Runde Schritte für die Hilfslinien: höchstens vier.
-	$schritt = 1;
-	foreach ( array( 1, 2, 5, 10, 20, 25, 50, 100 ) as $schritt ) {
-		if ( $max / $schritt <= 4 ) {
+	$zehner  = 10 ** max( 0, floor( log10( $max / 4 ) ) );
+	$schritt = $zehner * 10;
+	foreach ( array( 1, 2, 2.5, 5 ) as $mal ) {
+		if ( $max / ( $zehner * $mal ) <= 4 && ! fmod( $zehner * $mal, 1 ) ) {
+			$schritt = $zehner * $mal;
 			break;
 		}
 	}
@@ -236,7 +233,7 @@ function dct_grafik_verlauf( $post, $a ) {
 
 	$achse = dct_feld_teile( $post, 'achse' );
 	$vor   = implode( ', ', array_map( fn( $e ) => trim( $e[2] . ' ' . $e[3] ), $enden ) );
-	return '<div class="verlauf" role="img" aria-label="' . esc_attr( 'Kurve vom ' . $achse[0] . ' bis zum ' . $achse[1] . ': ' . $vor ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse"><span>' . esc_html( $achse[0] ) . '</span><span>' . esc_html( $achse[1] ) . '</span></p></div>' . dct_grafik_zeile( $post, '' );
+	return dct_grafik_unterzeile( rtrim( dct_feld( $post, 'grafik_text' ), '. ' ) ) . '<div class="verlauf" role="img" aria-label="' . esc_attr( 'Kurve vom ' . $achse[0] . ' bis zum ' . $achse[1] . ': ' . $vor ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse"><span>' . esc_html( $achse[0] ) . '</span><span>' . esc_html( $achse[1] ) . '</span></p></div>' . dct_grafik_zeile( $post, '' );
 }
 
 /**
@@ -265,7 +262,7 @@ function dct_grafik_minuten( $post, $minuten, $namen = array() ) {
 		$vor[] = (int) $m . ( $name !== '' ? ' ' . $name : '' );
 	}
 	if ( $namen ) {
-		return dct_grafik_unterzeile( 'Die Minuten der Gladbacher Tore' ) . '<div class="minuten minuten--namen" role="img" aria-label="' . esc_attr( 'Gladbacher Tore in Minute ' . implode( ', ', $vor ) ) . '">' . trim( $html ) . '</div>' . dct_grafik_zeile( $post, '' );
+		return dct_grafik_unterzeile( 'Die Minuten der Gladbacher Tore' ) . '<div class="minuten minuten--namen' . ( count( $minuten ) > 6 ? ' minuten--viele' : '' ) . '" role="img" aria-label="' . esc_attr( 'Gladbacher Tore in Minute ' . implode( ', ', $vor ) ) . '">' . trim( $html ) . '</div>' . dct_grafik_zeile( $post, '' );
 	}
 	return dct_grafik_unterzeile( 'Die Minuten der Gladbacher Tore' ) . '<div class="minuten' . ( count( $minuten ) > 6 ? ' minuten--viele' : '' ) . '" role="img" aria-label="' . esc_attr( 'Gladbacher Tore in Minute ' . implode( ', ', $minuten ) ) . '">' . trim( $html ) . '</div>' . dct_grafik_zeile( $post, '' );
 }

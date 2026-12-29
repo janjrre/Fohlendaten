@@ -19,18 +19,18 @@ while ( have_posts() ) :
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<?php if ( $dct_stand ) : ?>
 				<noscript><style>.stand{display:none!important}</style></noscript>
-				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort><?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
+				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort>Anpfiff, <?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
 			<?php endif; ?>
-			<header class="auftakt<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
+			<header class="auftakt auftakt--dunkel<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
 				<div class="auftakt__text">
 					<?php if ( $dct_rubrik[0] ) : ?><p class="rubrik"><a href="<?php echo esc_url( $dct_rubrik[1] ); ?>"><?php echo esc_html( $dct_rubrik[0] ); ?></a></p><?php endif; ?>
 					<?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><p class="auftakt__jahr" aria-hidden="true"><?php echo esc_html( dct_jahr( $dct_p ) ); ?></p><?php endif; ?>
-					<h1><?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><span class="screen-reader-text"><?php echo esc_html( dct_jahr( $dct_p ) ); ?>: </span><?php endif; ?><?php echo esc_html( wp_strip_all_tags( dct_titel( $dct_p ) ) ); ?></h1>
+					<h1><?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><span class="screen-reader-text"><?php echo esc_html( dct_jahr( $dct_p ) ); ?>: </span><?php endif; ?><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></h1>
 					<?php if ( has_excerpt() ) : ?><p class="auftakt__vor"><?php echo esc_html( dct_auszug( $dct_p ) ); ?></p><?php endif; ?>
 					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</div>
 				<?php if ( $dct_foto || $dct_kull ) : ?>
-					<figure class="auftakt__bild"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'text', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
+					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
 				<?php endif; ?>
 			</header>
 			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?></div>
@@ -42,16 +42,16 @@ while ( have_posts() ) :
 		if ( $dct_kull ) :
 			$dct_liste  = array_reverse( dct_kull_geschichten() );
 			$dct_stelle = array_search( $dct_p->ID, wp_list_pluck( $dct_liste, 'ID' ), true );
-			$dct_danach = array_filter( array( $dct_liste[ $dct_stelle - 1 ] ?? null, $dct_liste[ $dct_stelle + 1 ] ?? null ) );
+			$dct_danach = $dct_stelle === false ? array() : array_filter( array( $dct_liste[ $dct_stelle - 1 ] ?? null, $dct_liste[ $dct_stelle + 1 ] ?? null ) );
 			?>
 			<section class="kull" aria-labelledby="mehr-titel">
 				<div class="kull__innen">
 					<h2 class="ueberschrift" id="mehr-titel">Davor und danach</h2>
 					<?php dct_zeitstrahl( $dct_p->ID ); ?>
-					<div class="kacheln kacheln--wenige">
+					<div class="kacheln kacheln--nachbarn">
 						<?php
 						foreach ( $dct_danach as $dct_g ) {
-							dct_kachel( $dct_g );
+							dct_kachel( $dct_g, false, 'h3', 'halb' );
 						}
 						?>
 					</div>
