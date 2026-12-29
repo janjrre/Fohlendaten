@@ -60,7 +60,7 @@ function dcw_ew_einstellungen() {
 	return wp_parse_args( is_array( $d ) ? $d : array(), array(
 		'banner'  => '1',
 		'version' => '1',
-		'text'    => 'Wir nutzen keine Tracker und keine Werbung. Unsere Grafiken laufen ohne externe Dienste. Einige Beiträge enthalten aber Inhalte von anderen Anbietern. Wenn du zustimmst, laden Inhalte von YouTube, X, Vimeo, Instagram, Spotify und Bluesky automatisch, und deine IP-Adresse geht an diese Dienste. Sie können Daten in die USA übermitteln, wo Behörden darauf zugreifen können, ohne dass du dich wirksam dagegen wehren kannst. Deine Auswahl kannst du jederzeit über „Cookie-Einstellungen“ ändern.',
+		'text'    => 'Wir nutzen keine Tracker und keine Werbung. Inhalte von YouTube, X, Vimeo, Instagram, Spotify und Bluesky laden erst, wenn du zustimmst. Dann geht deine IP-Adresse an diese Dienste. Sie können Daten in die USA übermitteln, wo Behörden darauf zugreifen können, ohne dass du dich wirksam dagegen wehren kannst. Deine Auswahl kannst du jederzeit über „Cookie-Einstellungen“ ändern.',
 	) );
 }
 
@@ -262,17 +262,17 @@ add_action( 'wp_footer', function () {
 	?>
 	<div class="dcw-einwilligung" role="dialog" aria-modal="false" aria-labelledby="dcw-ew-titel" hidden>
 		<div class="dcw-einwilligung__innen">
-			<p id="dcw-ew-titel" class="dcw-einwilligung__titel">Datenschutz-Einstellungen</p>
+			<p id="dcw-ew-titel" class="dcw-einwilligung__titel">Cookie-Einstellungen</p>
 			<p class="dcw-einwilligung__text"><?php echo esc_html( $d['text'] ); ?></p>
 			<div class="dcw-einwilligung__auswahl" hidden>
-				<label><input type="checkbox" checked disabled> <strong>Notwendig</strong>: speichert nur deine Auswahl (Cookie „dcw_einwilligung“, 180 Tage).</label>
+				<label><input type="checkbox" checked disabled> <span><strong>Notwendig</strong>: speichert nur deine Auswahl (Cookie „dcw_einwilligung“, 180 Tage).</span></label>
 				<?php
 			$alle = dcw_ew_anbieter();
 			$usa  = array_keys( array_filter( $alle, function ( $a ) {
 				return $a['usa'];
 			} ) );
 			?>
-			<label><input type="checkbox" class="dcw-einwilligung__medien"> <span><strong>Externe Medien</strong>: Inhalte von <?php echo esc_html( dcw_ew_aufzaehlung( array_keys( $alle ) ) ); ?> laden automatisch. Dabei werden Daten wie deine IP-Adresse an diese Dienste übertragen, sie können eigene Cookies setzen.<?php if ( $usa ) : ?> <?php echo esc_html( dcw_ew_aufzaehlung( $usa ) ); ?> können Daten in die USA übermitteln, wo Behörden darauf zugreifen können, ohne dass du dich wirksam dagegen wehren kannst.<?php endif; ?> Einzelheiten zu jedem Dienst in der Datenschutzerklärung.</span></label>
+			<label><input type="checkbox" class="dcw-einwilligung__medien"> <span><strong>Externe Medien</strong>: Inhalte von <?php echo esc_html( dcw_ew_aufzaehlung( array_keys( $alle ) ) ); ?> laden automatisch. Dabei werden Daten wie deine IP-Adresse an diese Dienste übertragen, sie können eigene Cookies setzen.<?php if ( $usa && strpos( $d['text'], 'USA' ) === false ) : // Steht der Hinweis schon oben im Text, hier nicht wiederholen. ?> <?php echo esc_html( dcw_ew_aufzaehlung( $usa ) ); ?> können Daten in die USA übermitteln, wo Behörden darauf zugreifen können, ohne dass du dich wirksam dagegen wehren kannst.<?php endif; ?> Einzelheiten zu jedem Dienst stehen in der Datenschutzerklärung.</span></label>
 			</div>
 			<div class="dcw-einwilligung__knoepfe">
 				<button type="button" class="dcw-einwilligung__knopf" data-dcw-wahl="alle">Alle akzeptieren</button>
