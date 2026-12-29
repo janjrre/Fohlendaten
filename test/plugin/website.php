@@ -14,6 +14,12 @@ foreach ( array( "/?p=$p", '/', '/feed/', '/comments/feed/', "/?p=$p&feed=rss2",
 	gleich( "Kein Name und kein Serverfehler: $pfad", array( preg_match_all( '/geheimname|erika/i', $a['kopf'] . $a['text'] ), $a['code'] > 0 && $a['code'] < 500 ), array( 0, true ) );
 }
 
+// Ein Beitrag mit Passwort darf seinen Inhalt nicht im Seitenkopf verraten.
+$g = wp_insert_post( array( 'post_title' => 'Mit Passwort', 'post_content' => 'Verborgener Haupttext', 'post_excerpt' => 'Verborgener Auszug', 'post_status' => 'publish', 'post_password' => 'nur-fuer-tests' ) );
+$a = holen( "/?p=$g" );
+gleich( 'Geschützter Beitrag verrät nichts', array( $a['code'], preg_match( '/Verborgener/', $a['text'] ) ), array( 200, 0 ) );
+wp_delete_post( $g, true );
+
 // Firewall: Angriffe raus, normale Suche rein.
 gleich( 'Suche nach Umlauten geht', holen( '/?s=M%C3%B6nchengladbach' )['code'], 200 );
 gleich( 'SQL-Angriff wird gesperrt', holen( '/?x=1%20UNION%20SELECT%20user_pass%20FROM%20wp_users' )['code'], 403 );
