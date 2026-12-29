@@ -13,7 +13,7 @@ Das Plugin sucht den passenden verschlüsselten Weg zum Mailserver selbst. Klapp
 ## Was es mit den Daten macht
 
 - Die Mails bleiben beim Mailanbieter. Das Plugin holt sie beim Öffnen und speichert keine davon in WordPress, auch nicht zwischendurch.
-- Adresse und Passwort liegen verschlüsselt in der Datenbank. Der Schlüssel entsteht aus den Sicherheitswerten in der `wp-config.php`. Ändern sich diese Werte, muss das Passwort neu eingegeben werden.
+- Adresse und Passwort liegen verschlüsselt in der Datenbank. Der Schlüssel entsteht aus den Sicherheitswerten in der `wp-config.php`. Ändern sich diese Werte oder das WordPress-Passwort des Besitzers, muss das Postfach-Passwort neu eingegeben werden. So hilft es niemandem, das WordPress-Passwort des Besitzers zurückzusetzen.
 - Lesen kann nur das Konto, das das Postfach eingerichtet hat, und nur angemeldet im Browser. Andere Administratoren, Anwendungspasswörter und KI-Zugänge (MCP) kommen nicht hinein. Es gibt keine REST-Route und keinen WP-CLI-Befehl.
 - Offen in der Datenbank stehen nur die Zahl der ungelesenen Mails, das Ergebnis der Port-Prüfung und je verschickter Mail eine Prüfsumme gegen doppeltes Senden. Die Prüfsummen verraten nichts über den Inhalt und werden nach einem Tag beim nächsten Senden gelöscht.
 

@@ -252,7 +252,7 @@ const schicken = async (mehr) => (await kontext.request.post(PF + '&ansicht=schr
 const n4 = raus().length;
 const zwei = await Promise.all([schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' }), new Promise((r) => setTimeout(r, 900)).then(() => schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' }))]);
 ok(raus().length === n4 + 1 && zwei.filter((h) => h.includes('gerade schon einmal abgeschickt')).length === 1, 'Zweimal zugleich abgeschickt geht nur einmal raus', raus().length - n4);
-ok((await schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' })).includes('war schon verschickt') && raus().length === n4 + 1, 'Noch einmal danach auch nicht');
+ok((await schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' })).includes('ist schon verschickt') && raus().length === n4 + 1, 'Noch einmal danach auch nicht');
 const riss = await schicken({ zettel: 'p2' + lauf, an: 'abbruch@example.com', text: 'Wichtiger Text' });
 ok(riss.includes('Vielleicht ist sie angekommen') && riss.includes('Wichtiger Text'), 'Abbruch nach der Übertragung wird ehrlich gemeldet', riss.match(/notice-error[\s\S]{0,300}/)?.[0]);
 ok((await schicken({ zettel: 'p2' + lauf, an: 'abbruch@example.com', text: 'Wichtiger Text' })).includes('gerade schon einmal abgeschickt'), 'Und nicht einfach wiederholt');
@@ -263,8 +263,23 @@ ok(raus().length === n5 + 1, 'Mail ohne Text geht raus');
 const riesig = await kontext.request.post(PF + '&ansicht=schreiben', { multipart: { ...form, zettel: 'p5' + lauf, 'anhaenge[]': { name: 'riesig.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(26e6) } } });
 ok((await riesig.text()).includes('zu groß für den Webserver'), 'Zu große Anhänge werden gemeldet');
 const n3 = raus().length;
-const alt = await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, zettel: 'neu2' + lauf, _wpnonce: 'falsch' } });
+const falsch = { ...form, zettel: 'neu2' + lauf, _wpnonce: 'falsch' };
+const alt = await kontext.request.post(PF + '&ansicht=schreiben', { form: falsch, headers: { Origin: basis } });
+const boese = await kontext.request.post(PF + '&ansicht=schreiben', { form: falsch, headers: { Origin: 'https://example.net' } });
+ok(boese.status() === 403 && !(await boese.text()).includes('einmal@example.com'), 'Eine fremde Seite kann keine fertige Mail vorlegen', boese.status());
 ok(raus().length === n3 && (await alt.text()).includes('noch einmal auf „Senden“'), 'Ohne gültigen Schlüssel wird nichts verschickt');
+
+// Senden, zurück, noch einmal senden
+await s.goto(PF + '&ansicht=schreiben');
+await s.fill('#fdp-an', 'zurueck@example.com'); await s.fill('#fdp-betreff', 'Zurück ' + lauf);
+await klick('.fdp-senden button');
+const n6 = raus().length;
+await s.goBack(); await s.waitForSelector('#fdp-an');
+await s.fill('#fdp-an', 'zurueck@example.com'); await s.fill('#fdp-betreff', 'Zurück ' + lauf);
+await klick('.fdp-senden button');
+ok(raus().length === n6 && (await text('.notice-error')).includes('ist schon verschickt'), 'Nach „Zurück“ geht dieselbe Mail nicht noch einmal raus');
+await klick('.fdp-senden button');
+ok(raus().length === n6 + 1 && s.url().includes('info=gesendet'), 'Ein zweiter Klick verschickt sie bewusst');
 
 console.log('Weiterleiten');
 await mail('Tabelle und Fotos');
@@ -329,6 +344,14 @@ php('$b=base64_decode(get_option("fdp_tresor")); $b[40]=chr(ord($b[40])^1); upda
 await s.goto(PF);
 ok((await text('.notice-error')).includes('lassen sich nicht mehr lesen'), 'Veränderte Zugangsdaten werden erkannt');
 php('update_option("fdp_tresor",get_option("fdp_sicher")); delete_option("fdp_sicher");');
+
+// Ein anderer Administrator setzt dem Besitzer ein neues Passwort und meldet sich damit an.
+php('$u=get_user_by("login","test"); update_option("fdp_sicher",$u->user_pass); wp_set_password("untergeschoben",$u->ID);');
+const dieb = await (await browser.newContext()).newPage();
+await anmelden(dieb, 'test', 'untergeschoben'); await dieb.goto(PF);
+t = await dieb.innerText('body');
+ok(t.includes('lassen sich nicht mehr lesen') && !t.includes('Posteingang') && !t.includes('kontakt@example.org'), 'Mit untergeschobenem WordPress-Passwort bleibt das Postfach zu', t.slice(0, 400));
+php('global $wpdb; $id=get_user_by("login","test")->ID; $wpdb->update($wpdb->users,array("user_pass"=>get_option("fdp_sicher")),array("ID"=>$id)); clean_user_cache($id); delete_option("fdp_sicher");');
 
 console.log('Einfacher Mailserver ohne Zusatzfunktionen');
 await s.goto(PF + '&ansicht=einstellungen');

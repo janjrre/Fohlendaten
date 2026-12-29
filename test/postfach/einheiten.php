@@ -37,6 +37,25 @@ foreach ( array( 1, 1900 ) as $kb ) {
 	$h = '<head><title>T</title><style>' . str_repeat( 'p{color:red} ', $kb * 79 ) . '</style></head><p>Hallo</p><script>x("<b>")</script><p>Text</p>';
 	$ok( fdp_html_zu_text( $h ) === "Hallo\nText", "HTML zu Text mit $kb KB Stilangaben", substr( fdp_html_zu_text( $h ), 0, 80 ) );
 }
+foreach ( array( 'unicode', 'ucs-2', 'utf-32', 'iso-8859-1', 'gibtsnicht' ) as $satz ) {
+	$ok( $sauber( '<meta http-equiv="Content-Type" content="text/html; charset=' . $satz . '"><p>Übung €</p>' )['html'] === '<p>Übung €</p>', "Zeichensatz $satz steht in der Mail", $sauber( '<meta http-equiv="Content-Type" content="text/html; charset=' . $satz . '"><p>Übung €</p>' ) );
+}
+$ok( $sauber( '<style media="only screen and (max-width:600px)">.a{display:none}</style>' )['html'] === '<style media="only screen and (max-width:600px)">.a{display:none}</style>', 'Handyregeln gelten nur am Handy' );
+$ok( $sauber( '<p><![if !supportLists]>·<![endif]>Punkt</p>' )['html'] === '<p>·Punkt</p>', 'Keine Reste aus Outlook' );
+$ok( fdp_html_zu_text( '<p>Ich <3 euren Blog</p><?xml:namespace prefix = o ns = "x" /><p>Ende <- hier</p>' ) === "Ich <3 euren Blog\nEnde <- hier", 'HTML zu Text verliert nichts', fdp_html_zu_text( '<p>Ich <3 euren Blog</p><?xml:namespace prefix = o ns = "x" /><p>Ende <- hier</p>' ) );
+$beginn = microtime( true );
+$viele  = '';
+for ( $i = 0; $i < 250000; $i++ ) {
+	$viele .= ' a' . $i;
+}
+$sauber( '<p' . $viele . '>x</p>' );
+$ok( microtime( true ) - $beginn < 5, 'Element mit 250.000 Angaben bremst nicht', microtime( true ) - $beginn );
+$ok( substr( fdp_dateiname( str_repeat( 'ä', 200 ) . '.pdf' ), -4 ) === '.pdf' && mb_strlen( fdp_dateiname( str_repeat( 'ä', 200 ) . '.pdf' ) ) === 150, 'Lange Dateinamen behalten ihre Endung' );
+
+// Eingegebene Adressen
+$ok( fdp_eingabe_adressen( 'Anna <a@example.org> Bernd <b@example.org>' )[1] !== array(), 'Fehlendes Komma fällt auf' );
+$ok( fdp_eingabe_adressen( 'a@example.org Bernd <b@example.org>' )[1] !== array(), 'Fehlendes Komma ohne Namen fällt auf' );
+$ok( array_column( fdp_eingabe_adressen( '"Tor <Shop> @ Co, KG" <s@example.org>; b@example.org' )[0], 'adresse' ) === array( 's@example.org', 'b@example.org' ), 'Zeichen in Anführungszeichen sind erlaubt' );
 
 // Zeichensätze und Kopfzeilen
 $ok( fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) === 'Grü?' || fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) === "Grü\u{FFFD}", 'Mitten im Umlaut abgeschnitten', fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) );

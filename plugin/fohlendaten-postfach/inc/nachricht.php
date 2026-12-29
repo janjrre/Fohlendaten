@@ -174,7 +174,12 @@ function fdp_teile( $b, $nummer = '', $alternativ = false ) {
 
 function fdp_dateiname( $name ) {
 	$name = preg_replace( '/[\x00-\x1F\x7F\/\\\\:*?"<>|]+|[\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '_', (string) $name );
-	return mb_substr( trim( (string) $name, " .\t" ), 0, 150 );
+	$name = trim( (string) $name, " .\t" );
+	if ( mb_strlen( $name ) <= 150 ) {
+		return $name;
+	}
+	$endung = preg_match( '/\.[A-Za-z0-9]{1,10}$/', $name, $m ) ? $m[0] : '';
+	return mb_substr( $name, 0, 150 - strlen( $endung ) ) . $endung;
 }
 
 function fdp_entpacken( $inhalt, $kodierung ) {
@@ -241,22 +246,8 @@ function fdp_inhalt( FDP_Imap $imap, $uid, array $teile ) {
 }
 
 function fdp_html_zu_text( $html ) {
-	// Stile, Skripte und Titel weglassen. Stück für Stück, weil Stilblöcke manchmal größer sind, als ein Suchmuster am Stück verträgt.
-	$innen = '';
-	$rest  = '';
-	foreach ( preg_split( '#(</?(?:style|script|title)\b[^>]*>)#i', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $i => $s ) {
-		if ( $i % 2 === 0 ) {
-			$rest .= $innen === '' ? $s : '';
-			continue;
-		}
-		$name = strtolower( substr( ltrim( $s, '</' ), 0, 5 ) );
-		if ( $s[1] !== '/' && $innen === '' ) {
-			$innen = $name;
-		} elseif ( $s[1] === '/' && $name === $innen ) {
-			$innen = '';
-		}
-	}
-	$html = $rest;
+	// Erst säubern: Danach ist jedes „<“ wirklich ein Element, und strip_tags() verschluckt keinen Text wie „<3“.
+	$html = preg_replace( '#<style[^>]*>[^<]*+</style>#', '', fdp_html_saeubern( $html )['html'] );
 	$html = preg_replace( '/\s+/u', ' ', $html ) ?? $html;
 	// Linkziele mitnehmen, sonst bleibt beim Zitieren nur „hier klicken“ übrig.
 	$html = preg_replace_callback( '#<a\b[^>]*?\bhref\s*=\s*(["\'])(https?://[^"\']+)\1[^>]*>(.*?)</a\s*>#is', function ( $m ) {
@@ -302,12 +293,20 @@ function fdp_text_anzeigen( $text ) {
  * @return array html, bilder (Anzahl zurückgehaltener Bilder)
  */
 function fdp_html_saeubern( $html, array $eingebettet = array(), $bilder_laden = false ) {
-	$html = str_replace( "\0", '', (string) $html );
-	// Umlaute als Zahlen schreiben. Sonst wandelt libxml sie ein zweites Mal um, wenn in der Mail ein anderer Zeichensatz steht.
+	$html = preg_replace( '/<!\[(?:if|endif)\b[^>]*>/i', '', str_replace( "\0", '', (string) $html ) ); // Reste aus Word und Outlook.
+	$ohne_stil = (string) preg_replace( '#<style\b[^>]{0,500}>[^<]*+</style#i', '', $html );
+	foreach ( preg_split( '/[<>]/', $ohne_stil ) as $stueck ) {
+		if ( strlen( $stueck ) > 60000 && preg_match_all( '/[\s\/]/', $stueck ) > 60000 ) {
+			// Ein Element mit Zehntausenden Angaben gibt es nur, um Programme lahmzulegen.
+			return array( 'html' => '<p>' . fdp_h( strip_tags( $ohne_stil ) ) . '</p>', 'bilder' => 0 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+	}
+	// Der Text ist schon UTF-8. Umlaute als Zahlen schreiben und eine Zeichensatzangabe in der Mail ignorieren, sonst wandelt libxml noch einmal um.
+	$ohne_zeichensatz = 1 << 21; // HTML_PARSE_IGNORE_ENC, in PHP ohne eigenen Namen.
 	$html   = mb_encode_numericentity( $html, array( 0x80, 0x10FFFF, 0, 0x1FFFFF ), 'UTF-8' );
 	$dom    = new DOMDocument();
 	$vorher = libxml_use_internal_errors( true );
-	$dom->loadHTML( '<html><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE );
+	$dom->loadHTML( '<html><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE | $ohne_zeichensatz );
 	libxml_clear_errors();
 	libxml_use_internal_errors( $vorher );
 	$lage = array( 'eingebettet' => $eingebettet, 'laden' => $bilder_laden, 'gesperrt' => 0, 'html' => '' );
@@ -347,7 +346,8 @@ function fdp_html_schreiben_knoten( DOMNode $knoten, array &$lage, $tiefe = 0 ) 
 		}
 		if ( $name === 'style' ) {
 			// Ohne „<“ kann der Stilblock nicht vorzeitig enden.
-			$neu .= '<style>' . str_replace( '<', '', fdp_css_saeubern( $k->textContent, $lage ) ) . '</style>';
+			$medium = $k->getAttribute( 'media' ); // Regeln nur fürs Handy oder den Druck sollen nicht überall gelten.
+			$neu   .= '<style' . ( $medium !== '' ? ' media="' . fdp_h( $medium ) . '"' : '' ) . '>' . str_replace( '<', '', fdp_css_saeubern( $k->textContent, $lage ) ) . '</style>';
 			continue;
 		}
 		$neu .= '<' . $name;

@@ -95,6 +95,10 @@ function fdp_eingabe_adressen( $eingabe ) {
 		if ( preg_match( '/^(.*)<([^<>]+)>$/su', $s, $m ) ) {
 			$name = trim( str_replace( '\\', '', $m[1] ), " \t\"'" );
 			$mail = trim( $m[2] );
+			if ( strpbrk( preg_replace( '/"(?:[^"\\\\]|\\\\.)*"/', '', $m[1] ), '<>@' ) !== false ) {
+				$falsch[] = $s; // Zwei Adressen ohne Komma dazwischen. Sonst ginge die erste stillschweigend unter.
+				continue;
+			}
 		}
 		$name = trim( preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $name ) );
 		if ( PHPMailer::validateAddress( fdp_punycode( $mail ), 'html5' ) && strpos( (string) strrchr( $mail, '@' ), '.' ) !== false ) {

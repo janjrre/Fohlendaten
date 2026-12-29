@@ -251,7 +251,7 @@ function fdp_html_schreiben( array $lage ) {
 	echo '<h2>' . esc_html( $titel ) . '</h2>';
 	echo '<form method="post" enctype="multipart/form-data" class="fdp-brief" action="' . esc_url( fdp_url( array( 'ansicht' => 'schreiben' ) ) ) . '" data-hoechstens="' . (int) min( FDP_ANHANG_MAX, wp_max_upload_size() ) . '" data-dateien="' . (int) ini_get( 'max_file_uploads' ) . '">';
 	wp_nonce_field( 'fdp-senden', '_wpnonce', false );
-	fdp_versteckt( array( 'fdp_tun' => 'senden', 'art' => $b['art'], 'zettel' => bin2hex( random_bytes( 16 ) ), 'dateizahl' => '' ) );
+	fdp_versteckt( array( 'fdp_tun' => 'senden', 'art' => $b['art'], 'zettel' => $b['zettel'] ?? '', 'dateizahl' => '' ) );
 	if ( $b['bezug'] ) {
 		fdp_versteckt( array( 'bezug_ordner' => $b['bezug']['ordner'], 'bezug_uid' => $b['bezug']['uid'], 'bezug_uv' => $b['bezug']['uv'], 'bezug_id' => $b['bezug']['id'], 'bezug_kette' => $b['bezug']['kette'] ) );
 	}
