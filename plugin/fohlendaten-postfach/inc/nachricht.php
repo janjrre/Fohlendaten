@@ -241,7 +241,22 @@ function fdp_inhalt( FDP_Imap $imap, $uid, array $teile ) {
 }
 
 function fdp_html_zu_text( $html ) {
-	$html = preg_replace( '#<(style|script|head|title)\b[^>]*>.*?</\1\s*>#is', '', $html ) ?? $html;
+	// Stile, Skripte und Titel weglassen. Stück für Stück, weil Stilblöcke manchmal größer sind, als ein Suchmuster am Stück verträgt.
+	$innen = '';
+	$rest  = '';
+	foreach ( preg_split( '#(</?(?:style|script|title)\b[^>]*>)#i', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $i => $s ) {
+		if ( $i % 2 === 0 ) {
+			$rest .= $innen === '' ? $s : '';
+			continue;
+		}
+		$name = strtolower( substr( ltrim( $s, '</' ), 0, 5 ) );
+		if ( $s[1] !== '/' && $innen === '' ) {
+			$innen = $name;
+		} elseif ( $s[1] === '/' && $name === $innen ) {
+			$innen = '';
+		}
+	}
+	$html = $rest;
 	$html = preg_replace( '/\s+/u', ' ', $html ) ?? $html;
 	// Linkziele mitnehmen, sonst bleibt beim Zitieren nur „hier klicken“ übrig.
 	$html = preg_replace_callback( '#<a\b[^>]*?\bhref\s*=\s*(["\'])(https?://[^"\']+)\1[^>]*>(.*?)</a\s*>#is', function ( $m ) {
@@ -255,7 +270,7 @@ function fdp_html_zu_text( $html ) {
 	$html = preg_replace( '#<br\s*/?>#i', "\n", $html );
 	$html = preg_replace( '#</t[dh]\s*>#i', '  ', $html );
 	$html = preg_replace( '#</(p|div|tr|h[1-6]|li|blockquote|table)>#i', "\n", $html );
-	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = html_entity_decode( strip_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	$text = str_replace( "\u{00A0}", ' ', $text );
 	return trim( preg_replace( array( '/[ \t]*\n[ \t]*/', '/\n{3,}/' ), array( "\n", "\n\n" ), $text ) );
 }

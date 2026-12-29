@@ -38,11 +38,12 @@ jobs:
           sudo systemctl stop dovecot.socket dovecot || true
           sudo python3 -m pip install --break-system-packages -q aiosmtpd
       - run: npm install --no-save --prefix test playwright && cd test && npx playwright install --with-deps chromium
-      - run: sudo env "PATH=$PATH" test/postfach/aufbau.sh "$RUNNER_TEMP/postfach"
-      - run: sudo env "PATH=$PATH" php test/postfach/einheiten.php "$RUNNER_TEMP/postfach"
-      - run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" LAUT=1 node test/postfach/pruefen.mjs "$RUNNER_TEMP/postfach"
-      - run: sudo chmod -R a+rX "$RUNNER_TEMP/postfach"
+      # Unter /tmp, weil Dovecot mit eigenen Benutzern läuft und in den Ordner des Runners nicht hineinkommt.
+      - run: sudo env "PATH=$PATH" test/postfach/aufbau.sh /tmp/postfach
+      - run: sudo env "PATH=$PATH" php test/postfach/einheiten.php /tmp/postfach
+      - run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" LAUT=1 node test/postfach/pruefen.mjs /tmp/postfach
+      - run: sudo chmod -R a+rX /tmp/postfach
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'postfach-php${{ matrix.php }}', path: '${{ runner.temp }}/postfach/bilder', retention-days: 5 }
+        with: { name: 'postfach-php${{ matrix.php }}', path: '/tmp/postfach/bilder', retention-days: 5 }

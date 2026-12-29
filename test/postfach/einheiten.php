@@ -33,6 +33,10 @@ $ok( microtime( true ) - $beginn < 10, 'Extrem verschachteltes HTML bremst nicht
 $ok( is_string( $tief ), 'Extrem verschachteltes HTML' );
 $ok( strpos( $sauber( str_repeat( '<div>', 600 ) . 'Innen' )['html'], 'Innen' ) !== false, 'Übliche Newsletter-Tiefe bleibt lesbar' );
 $ok( fdp_html_zu_text( '<table><tr><td>A</td><td>B</td></tr><tr><td>C</td></tr></table><a href="https://example.com/">example.com</a>' ) === "A  B\nC\n\nexample.com", 'HTML zu Text', fdp_html_zu_text( '<table><tr><td>A</td><td>B</td></tr><tr><td>C</td></tr></table><a href="https://example.com/">example.com</a>' ) );
+foreach ( array( 1, 1900 ) as $kb ) {
+	$h = '<head><title>T</title><style>' . str_repeat( 'p{color:red} ', $kb * 79 ) . '</style></head><p>Hallo</p><script>x("<b>")</script><p>Text</p>';
+	$ok( fdp_html_zu_text( $h ) === "Hallo\nText", "HTML zu Text mit $kb KB Stilangaben", substr( fdp_html_zu_text( $h ), 0, 80 ) );
+}
 
 // Zeichensätze und Kopfzeilen
 $ok( fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) === 'Grü?' || fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) === "Grü\u{FFFD}", 'Mitten im Umlaut abgeschnitten', fdp_kopf( '=?utf-8?Q?Gr=C3=BC=C3?=' ) );
