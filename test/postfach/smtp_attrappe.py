@@ -1,5 +1,5 @@
 """Test-Ausgangsserver mit Verschlüsselung und Anmeldung. Legt jede Mail samt Empfängern in <ordner>/raus ab."""
-import json, ssl, sys, time
+import asyncio, json, ssl, sys, time
 from pathlib import Path
 from aiosmtpd.controller import Controller
 from aiosmtpd.smtp import SMTP, AuthResult
@@ -19,6 +19,11 @@ class Annahme:
         return "250 OK"
 
     async def handle_DATA(self, server, session, envelope):
+        if "abbruch@example.com" in envelope.rcpt_tos:
+            server.transport.abort()  # Mail ist übertragen, aber die Bestätigung kommt nie an.
+            return "421 weg"
+        if "langsam@example.com" in envelope.rcpt_tos:
+            await asyncio.sleep(3)
         name = raus / f"{time.time_ns()}"
         name.with_suffix(".eml").write_bytes(envelope.original_content)
         name.with_suffix(".json").write_text(json.dumps({"von": envelope.mail_from, "an": envelope.rcpt_tos, "helo": session.host_name}))

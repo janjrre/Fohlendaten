@@ -10,6 +10,7 @@ const basis = `http://127.0.0.1:${process.argv[3] || 8098}`;
 const bilder = process.env.BILDER || path.join(ziel, 'bilder');
 fs.mkdirSync(bilder, { recursive: true });
 const GEHEIM = 'geheim "ä" \\ 1';
+const lauf = Date.now(); // Damit der Schutz vor Doppelversand nicht den vorigen Testlauf wiedererkennt.
 let fehler = 0, anzahl = 0;
 const ok = (gut, was, mehr = '') => { anzahl++; if (!gut) fehler++; if (!gut || process.env.LAUT) console.log(gut ? '  ok    ' : '  FEHLER', was, gut ? '' : mehr); };
 const php = (code) => execFileSync('php', ['-r', `$_SERVER["HTTP_HOST"]="127.0.0.1"; require $argv[1]; ${code}`, `${ziel}/web/wp-load.php`], { encoding: 'utf8' });
@@ -73,7 +74,7 @@ ok(await s.locator('.fdp-mails li', { hasText: 'Tabelle und Fotos' }).locator('.
 ok(await s.locator('.fdp-mails li', { hasText: 'HTML mit Bildern' }).locator('.dashicons-paperclip').count() === 0, 'Keine Büroklammer bei eingebettetem Bild');
 await foto('02-liste');
 await klick('text=Ältere');
-ok((await text('.fdp-blaettern')).includes('Seite 2 von 3'), 'Blättern');
+ok((await text('.fdp-blaettern')).includes('Seite 2 von 4'), 'Blättern');
 await s.goto(PF); await s.fill('#fdp-suche', 'Schöne Grüße'); await klick('.fdp-suche button');
 ok(await s.locator('.fdp-mails li').count() === 1, 'Suche mit Umlaut im Text');
 await s.fill('#fdp-suche', '" OR ALL \\ )'); await klick('.fdp-suche button');
@@ -144,6 +145,15 @@ t = await s.frameLocator('iframe.fdp-html').locator('body').innerText();
 ok(t.includes('Zeile zwei') && t.includes('Fusszeile'), 'HTML mit Fußzeile', t);
 await mail('Matroschka');
 ok(await s.locator('.fdp-text').count() === 1, 'Tief verschachtelte Mail stört nicht');
+fremd.length = 0;
+await mail('Zaubertrick');
+t = await s.frameLocator('iframe.fdp-html').locator('body').innerText();
+await s.waitForTimeout(500);
+ok(t.includes('Übergröße für 5 €') && t.includes('Ende der Tricks'), 'HTML mit falscher Zeichensatzangabe', t);
+const lader = await s.evaluate(() => Array.from(document.querySelector('iframe.fdp-html').contentDocument.querySelectorAll('body link, body meta, body script, body [src], body base, head link')).map((e) => e.outerHTML));
+ok(lader.length === 0 && fremd.length === 0, 'In kaputtem HTML versteckt sich kein Ladebefehl', lader.concat(fremd).join('\n'));
+await mail('Text mit Namen');
+ok((await text('.fdp-text')) === 'Ich bin der Text.' && await s.locator('.fdp-anhaenge').count() === 0, 'Einziger Text mit Dateinamen wird angezeigt');
 await mail('Großer Anhang');
 const [gross] = await Promise.all([s.waitForEvent('download'), s.locator('.fdp-anhaenge a').first().click()]);
 ok(fs.statSync(await gross.path()).size === 12000000, 'Großer Anhang kommt vollständig an', fs.statSync(await gross.path()).size);
@@ -179,6 +189,21 @@ ok((await text('.fdp-mails li:first-child .fdp-wer')).includes('An: Redaktion'),
 await klick(s.locator('.fdp-mails a').first());
 await klick('text=Antworten');
 ok((await s.inputValue('#fdp-an')).includes('antwort@example.com'), 'Antwort auf eigene Mail geht an den Empfänger', await s.inputValue('#fdp-an'));
+
+await mail('Bestellung'); await klick('text=Antworten');
+t = await s.inputValue('#fdp-text');
+ok(t.includes('Trikot 90 €') || /Trikot\s{2,}90 €/.test(t), 'Tabellenzellen kleben im Zitat nicht aneinander', t);
+ok(t.includes('steht hier (https://example.com/mehr?a=1&b=2)'), 'Links stehen im Zitat', t);
+await mail('Kontaktformular'); await klick('text=Antworten');
+ok(await s.inputValue('#fdp-an') === 'Besucherin <besuch@example.com>', 'Kontaktformular: Antwort geht an den Besucher', await s.inputValue('#fdp-an'));
+await s.fill('#fdp-text', 'Danke!');
+{ // Währenddessen räumt jemand das Original weg.
+	const zwei = await kontext.newPage();
+	await zwei.goto(PF); await zwei.locator('.fdp-mails li', { hasText: 'Kontaktformular' }).locator('input').check();
+	await Promise.all([zwei.waitForNavigation(), zwei.click('button[value="papierkorb"]')]); await zwei.close();
+}
+await klick('.fdp-senden button');
+ok(s.url().includes('info=gesendet') && /^In-Reply-To: <formular@example\.org>\r?$/m.test(letzte().roh), 'Antwort geht raus, auch wenn das Original schon weg ist', s.url());
 
 console.log('Neue Mail');
 fs.writeFileSync(`${ziel}/Übersicht für dich.txt`, 'Inhalt äöü');
@@ -221,17 +246,34 @@ const n2 = raus().length;
 await kontext.request.post(PF + '&ansicht=schreiben', { form });
 await kontext.request.post(PF + '&ansicht=schreiben', { form });
 ok(raus().length === n2 + 1, 'Doppeltes Absenden verschickt nur einmal', raus().length - n2);
-await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, zettel: 'neu1', betreff: 'Zeile\r\nBcc: boese@example.net', an: 'a@example.com\r\nBcc: boese@example.net' } });
+await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, zettel: 'neu1' + lauf, betreff: 'Zeile\r\nBcc: boese@example.net', an: 'a@example.com\r\nBcc: boese@example.net' } });
 ok(!letzte().an.includes('boese@example.net') && !/^Bcc:/mi.test(letzte().roh.split('\r\n\r\n')[0]), 'Keine eingeschmuggelten Kopfzeilen', letzte().roh.split('\r\n\r\n')[0]);
+const schicken = async (mehr) => (await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, ...mehr } })).text();
+const n4 = raus().length;
+const zwei = await Promise.all([schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' }), new Promise((r) => setTimeout(r, 900)).then(() => schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' }))]);
+ok(raus().length === n4 + 1 && zwei.filter((h) => h.includes('gerade schon einmal abgeschickt')).length === 1, 'Zweimal zugleich abgeschickt geht nur einmal raus', raus().length - n4);
+ok((await schicken({ zettel: 'p1' + lauf, an: 'langsam@example.com' })).includes('war schon verschickt') && raus().length === n4 + 1, 'Noch einmal danach auch nicht');
+const riss = await schicken({ zettel: 'p2' + lauf, an: 'abbruch@example.com', text: 'Wichtiger Text' });
+ok(riss.includes('Vielleicht ist sie angekommen') && riss.includes('Wichtiger Text'), 'Abbruch nach der Übertragung wird ehrlich gemeldet', riss.match(/notice-error[\s\S]{0,300}/)?.[0]);
+ok((await schicken({ zettel: 'p2' + lauf, an: 'abbruch@example.com', text: 'Wichtiger Text' })).includes('gerade schon einmal abgeschickt'), 'Und nicht einfach wiederholt');
+ok((await schicken({ zettel: 'p3' + lauf, dateizahl: '3' })).includes('Von 3 Dateien kamen nur 0 an'), 'Fehlende Anhänge fallen auf');
+const n5 = raus().length;
+await schicken({ zettel: 'p4' + lauf, betreff: 'Leer', text: '' });
+ok(raus().length === n5 + 1, 'Mail ohne Text geht raus');
+const riesig = await kontext.request.post(PF + '&ansicht=schreiben', { multipart: { ...form, zettel: 'p5' + lauf, 'anhaenge[]': { name: 'riesig.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(26e6) } } });
+ok((await riesig.text()).includes('zu groß für den Webserver'), 'Zu große Anhänge werden gemeldet');
 const n3 = raus().length;
-const alt = await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, zettel: 'neu2', _wpnonce: 'falsch' } });
+const alt = await kontext.request.post(PF + '&ansicht=schreiben', { form: { ...form, zettel: 'neu2' + lauf, _wpnonce: 'falsch' } });
 ok(raus().length === n3 && (await alt.text()).includes('noch einmal auf „Senden“'), 'Ohne gültigen Schlüssel wird nichts verschickt');
 
 console.log('Weiterleiten');
 await mail('Tabelle und Fotos');
 await klick('text=Weiterleiten');
-ok(await s.locator('.fdp-mitnehmen input:checked').count() === 3, 'Anhänge sind zum Mitschicken gewählt');
-await s.locator('.fdp-mitnehmen input').nth(2).uncheck();
+ok(await s.locator('.fdp-mitnehmen input[type=checkbox]:checked').count() === 3, 'Anhänge sind zum Mitschicken gewählt');
+await s.locator('.fdp-mitnehmen input[type=checkbox]').nth(2).uncheck();
+await s.fill('#fdp-an', 'keine-adresse');
+await klick('.fdp-senden button');
+ok(await s.locator('.fdp-mitnehmen input[type=checkbox]').count() === 3 && await s.locator('.fdp-mitnehmen input[type=checkbox]:checked').count() === 2 && (await text('.fdp-mitnehmen')).includes('Grüße aus Mönchengladbach.pdf'), 'Nach einem Fehler sind die Anhänge noch da');
 await s.fill('#fdp-an', 'weiter@example.com');
 await foto('07-weiterleiten');
 await klick('.fdp-senden button');
@@ -249,10 +291,10 @@ await klick('button[value="papierkorb"]');
 await s.waitForSelector('.fdp-mails');
 ok(await zeile('Leere Mail').count() === 0 && await zeile('Text Bild Text').count() === 0, 'Gelöschte Mails sind weg');
 await klick('.fdp-ordner >> text=Papierkorb');
-ok(await s.locator('.fdp-mails li').count() === 2, 'Sie liegen im Papierkorb');
+ok(await zeile('Leere Mail').count() === 1 && await zeile('Text Bild Text').count() === 1, 'Sie liegen im Papierkorb');
 await zeile('Text Bild Text').locator('input').check(); await klick('button[value="eingang"]');
 await s.goto(PF + '&ordner=Papierkorb');
-await zeile('Leere Mail').locator('input').check(); await klick('button[value="endgueltig"]');
+await zeile('Leere Mail').locator('input').check(); await zeile('Kontaktformular').locator('input').check(); await klick('button[value="endgueltig"]');
 await s.waitForSelector('.fdp-leer');
 ok(true, 'Endgültig gelöscht');
 await s.goto(PF);
@@ -310,6 +352,12 @@ for (const [name, q] of [['08-handy-liste', PF], ['10-handy-schreiben', PF + '&a
 }
 await mail('HTML mit Bildern'); await s.waitForTimeout(400); await foto('09-handy-mail');
 ok(await s.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Mail am Handy: nichts ragt heraus');
+await s.setViewportSize({ width: 390, height: 500 }); await s.evaluate(() => window.scrollTo(0, 250)); await s.waitForTimeout(200);
+const stelle = await s.evaluate(() => window.scrollY);
+await s.setViewportSize({ width: 390, height: 560 }); await s.waitForTimeout(300);
+ok(stelle > 100 && await s.evaluate(() => window.scrollY) === stelle, 'Beim Scrollen springt die Mail nicht', stelle);
+
+ok(php('global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM $wpdb->options WHERE option_name LIKE \'fdp_weg_%\' AND option_value LIKE \'%example%\'");') === '0', 'Der Schutz vor Doppelversand merkt sich keine Inhalte');
 
 console.log('Trennen');
 await s.goto(PF + '&ansicht=einstellungen');

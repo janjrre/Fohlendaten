@@ -15,7 +15,7 @@ Das Plugin sucht den passenden verschlüsselten Weg zum Mailserver selbst. Klapp
 - Die Mails bleiben beim Mailanbieter. Das Plugin holt sie beim Öffnen und speichert keine davon in WordPress, auch nicht zwischendurch.
 - Adresse und Passwort liegen verschlüsselt in der Datenbank. Der Schlüssel entsteht aus den Sicherheitswerten in der `wp-config.php`. Ändern sich diese Werte, muss das Passwort neu eingegeben werden.
 - Lesen kann nur das Konto, das das Postfach eingerichtet hat, und nur angemeldet im Browser. Andere Administratoren, Anwendungspasswörter und KI-Zugänge (MCP) kommen nicht hinein. Es gibt keine REST-Route und keinen WP-CLI-Befehl.
-- Offen in der Datenbank stehen nur die Zahl der ungelesenen Mails und das Ergebnis der Port-Prüfung.
+- Offen in der Datenbank stehen nur die Zahl der ungelesenen Mails, das Ergebnis der Port-Prüfung und je verschickter Mail eine Prüfsumme gegen doppeltes Senden. Die Prüfsummen verraten nichts über den Inhalt und werden nach einem Tag beim nächsten Senden gelöscht.
 
 Grenze: Wer Dateien auf dem Webserver ändern kann, kann auch dieses Plugin verändern. Das gilt für jedes WordPress-Plugin.
 
@@ -33,6 +33,7 @@ Entwürfe speichern, Mails mit Schriftarten und Farben schreiben, mehrere Postf�
 
 ```bash
 sudo test/postfach/aufbau.sh /tmp/postfach    # WordPress, IMAP- und SMTP-Testserver, erfundene Mails
+php test/postfach/einheiten.php /tmp/postfach # prüft einzelne Bausteine
 node test/postfach/pruefen.mjs /tmp/postfach  # bedient das Postfach im Browser und prüft das Ergebnis
 ```
 

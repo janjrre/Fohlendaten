@@ -112,6 +112,20 @@ function fdp_angaben( $liste ) {
 	return $klar;
 }
 
+/** Alle Teile einer Mail. Hat der einzige Text einen Dateinamen, zählt er trotzdem als Text. */
+function fdp_aufbau( $b ) {
+	$teile = fdp_teile( $b );
+	if ( ! in_array( true, array_column( $teile, 'text' ), true ) ) {
+		foreach ( $teile as $i => $t ) {
+			if ( in_array( $t['typ'], array( 'text/plain', 'text/html' ), true ) && $t['ablage'] !== 'attachment' ) {
+				$teile[ $i ]['text'] = true;
+				break;
+			}
+		}
+	}
+	return $teile;
+}
+
 /** Macht aus BODYSTRUCTURE eine flache Liste aller Teile mit ihren Nummern. */
 function fdp_teile( $b, $nummer = '', $alternativ = false ) {
 	if ( ! is_array( $b ) || ! $b ) {
@@ -229,7 +243,17 @@ function fdp_inhalt( FDP_Imap $imap, $uid, array $teile ) {
 function fdp_html_zu_text( $html ) {
 	$html = preg_replace( '#<(style|script|head|title)\b[^>]*>.*?</\1\s*>#is', '', $html ) ?? $html;
 	$html = preg_replace( '/\s+/u', ' ', $html ) ?? $html;
+	// Linkziele mitnehmen, sonst bleibt beim Zitieren nur „hier klicken“ übrig.
+	$html = preg_replace_callback( '#<a\b[^>]*?\bhref\s*=\s*(["\'])(https?://[^"\']+)\1[^>]*>(.*?)</a\s*>#is', function ( $m ) {
+		$titel = trim( html_entity_decode( wp_strip_all_tags( $m[3] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$ziel  = html_entity_decode( $m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$nackt = function ( $adresse ) {
+			return strtolower( rtrim( preg_replace( '#^https?://(www\.)?#i', '', $adresse ), '/' ) );
+		};
+		return $titel === '' ? '' : ( $nackt( $titel ) === $nackt( $ziel ) ? $m[3] : $m[3] . ' (' . $m[2] . ')' );
+	}, $html ) ?? $html;
 	$html = preg_replace( '#<br\s*/?>#i', "\n", $html );
+	$html = preg_replace( '#</t[dh]\s*>#i', '  ', $html );
 	$html = preg_replace( '#</(p|div|tr|h[1-6]|li|blockquote|table)>#i', "\n", $html );
 	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = str_replace( "\u{00A0}", ' ', $text );
@@ -255,98 +279,120 @@ function fdp_text_anzeigen( $text ) {
  * Sicherheitsregel (CSP). Bilder aus dem Netz bleiben aus, bis der Knopf gedrückt wird, weil
  * Absender sonst sehen, wann und wo die Mail geöffnet wurde.
  *
+ * Die Mail wird nicht gefiltert, sondern neu geschrieben: Nur bekannte Elemente und Angaben kommen
+ * durch, jeder Text wird maskiert. PHP und Browser lesen kaputtes HTML nämlich verschieden, und in
+ * diesen Unterschieden lässt sich sonst etwas verstecken.
+ *
  * @param array $eingebettet Bilder aus der Mail selbst: Kennung => data-Adresse.
  * @return array html, bilder (Anzahl zurückgehaltener Bilder)
  */
 function fdp_html_saeubern( $html, array $eingebettet = array(), $bilder_laden = false ) {
-	$html   = preg_replace( '/<\?xml[^>]*>|\x00/i', '', (string) $html );
+	$html = str_replace( "\0", '', (string) $html );
+	// Umlaute als Zahlen schreiben. Sonst wandelt libxml sie ein zweites Mal um, wenn in der Mail ein anderer Zeichensatz steht.
+	$html   = mb_encode_numericentity( $html, array( 0x80, 0x10FFFF, 0, 0x1FFFFF ), 'UTF-8' );
 	$dom    = new DOMDocument();
 	$vorher = libxml_use_internal_errors( true );
-	$dom->loadHTML( '<?xml encoding="UTF-8"><html><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_COMPACT );
+	$dom->loadHTML( '<html><body>' . $html . '</body></html>', LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE );
 	libxml_clear_errors();
 	libxml_use_internal_errors( $vorher );
-
-	$weg     = array( 'script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'meta', 'link', 'base', 'svg', 'math', 'audio', 'video', 'source', 'track', 'template', 'noscript', 'input', 'button', 'select', 'textarea', 'title', 'portal', 'dialog' );
-	$gesperrt = 0;
-	$knoten  = array();
-	foreach ( ( new DOMXPath( $dom ) )->query( '//*|//comment()|//processing-instruction()' ) as $k ) {
-		$knoten[] = $k;
+	$lage = array( 'eingebettet' => $eingebettet, 'laden' => $bilder_laden, 'gesperrt' => 0, 'html' => '' );
+	if ( $dom->documentElement ) {
+		fdp_html_schreiben_knoten( $dom->documentElement, $lage );
 	}
-	foreach ( $knoten as $k ) {
-		if ( ! $k instanceof DOMElement || in_array( strtolower( $k->nodeName ), $weg, true ) || strpos( $k->nodeName, ':' ) !== false ) {
-			if ( $k->parentNode && $k->parentNode !== $dom ) {
-				$k->parentNode->removeChild( $k );
-			}
+	return array( 'html' => $lage['html'], 'bilder' => $lage['gesperrt'] );
+}
+
+/** Hängt den Inhalt eines Elements an $lage['html'] an. */
+function fdp_html_schreiben_knoten( DOMNode $knoten, array &$lage, $tiefe = 0 ) {
+	static $erlaubt = null, $weg = null, $angaben = null;
+	if ( $erlaubt === null ) {
+		$erlaubt = array_flip( explode( ' ', 'a abbr address article aside b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font footer h1 h2 h3 h4 h5 h6 header hr i img ins kbd li main mark nav ol p pre q s samp section small span strike strong style sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr' ) );
+		$weg     = array_flip( explode( ' ', 'script iframe frame frameset noframes noembed noscript object embed applet param meta link base title svg math audio video source track template input button select option textarea portal dialog xmp plaintext' ) );
+		$angaben = array_flip( explode( ' ', 'style class dir lang title align valign width height bgcolor color border cellpadding cellspacing colspan rowspan face size hspace vspace nowrap start type value alt' ) );
+	}
+	if ( $tiefe > 5000 ) {
+		return; // So tief verschachtelt nur, wer Programme lahmlegen will.
+	}
+	$neu = &$lage['html'];
+	foreach ( $knoten->childNodes as $k ) {
+		if ( $k instanceof DOMText ) { // Auch CDATA.
+			$neu .= fdp_h( $k->nodeValue );
+			continue;
+		}
+		if ( ! $k instanceof DOMElement ) {
 			continue;
 		}
 		$name = strtolower( $k->nodeName );
-		if ( $name === 'form' ) {
-			// Formulare auflösen, ihr Text bleibt stehen.
-			while ( $k->firstChild ) {
-				$k->parentNode->insertBefore( $k->firstChild, $k );
-			}
-			$k->parentNode->removeChild( $k );
+		if ( isset( $weg[ $name ] ) ) {
 			continue;
 		}
-		if ( ! $bilder_laden && $name === 'style' ) {
-			$k->textContent = fdp_css_ohne_netz( $k->textContent, $gesperrt );
+		if ( ! isset( $erlaubt[ $name ] ) || ( $tiefe > 400 && $name !== 'style' ) ) {
+			fdp_html_schreiben_knoten( $k, $lage, $tiefe + 1 ); // Unbekannt oder viel zu tief: Nur der Inhalt zählt.
+			continue;
 		}
-		foreach ( iterator_to_array( $k->attributes ) as $a ) {
+		if ( $name === 'style' ) {
+			// Ohne „<“ kann der Stilblock nicht vorzeitig enden.
+			$neu .= '<style>' . str_replace( '<', '', fdp_css_saeubern( $k->textContent, $lage ) ) . '</style>';
+			continue;
+		}
+		$neu .= '<' . $name;
+		foreach ( $k->attributes as $a ) {
 			$an   = strtolower( $a->nodeName );
-			$wert = trim( preg_replace( '/[\x00-\x20]+/', ' ', $a->nodeValue ) );
-			if ( strpos( $an, 'on' ) === 0 || in_array( $an, array( 'srcset', 'srcdoc', 'action', 'formaction', 'ping', 'background', 'poster', 'data', 'target', 'rel', 'usemap', 'autofocus', 'contenteditable', 'xmlns' ), true ) || strpos( $an, ':' ) !== false ) {
-				$k->removeAttribute( $a->nodeName );
-			} elseif ( $an === 'style' ) {
-				if ( ! $bilder_laden ) {
-					$k->setAttribute( 'style', fdp_css_ohne_netz( $a->nodeValue, $gesperrt ) );
-				}
-			} elseif ( $an === 'href' ) {
-				if ( ! in_array( $name, array( 'a', 'area' ), true ) || ! preg_match( '#^(https?://|mailto:|tel:)#i', $wert ) ) {
-					$k->removeAttribute( $a->nodeName );
-				}
-			} elseif ( $an === 'src' ) {
-				$k->removeAttribute( $a->nodeName );
-				if ( $name !== 'img' ) {
-					continue;
-				}
-				if ( stripos( $wert, 'cid:' ) === 0 ) {
-					$kennung = rawurldecode( substr( $wert, 4 ) );
-					if ( isset( $eingebettet[ $kennung ] ) ) {
-						$k->setAttribute( 'src', $eingebettet[ $kennung ] );
-					}
-				} elseif ( preg_match( '#^data:image/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/= ]+$#i', $wert ) ) {
-					$k->setAttribute( 'src', $wert );
-				} elseif ( preg_match( '#^(https?:)?//#i', $wert ) ) {
-					if ( $bilder_laden ) {
-						$k->setAttribute( 'src', preg_replace( '#^(https?:)?//#i', 'https://', $wert ) );
-					} else {
-						++$gesperrt;
-					}
-				}
+			$wert = $a->nodeValue;
+			if ( $an === 'style' ) {
+				$wert = fdp_css_saeubern( $wert, $lage );
+			}
+			if ( isset( $angaben[ $an ] ) && ! ( $name === 'a' && $an === 'title' ) ) {
+				$neu .= ' ' . $an . '="' . fdp_h( $wert ) . '"';
 			}
 		}
-		if ( $name === 'a' && $k->hasAttribute( 'href' ) ) {
-			$k->setAttribute( 'target', '_blank' );
-			$k->setAttribute( 'rel', 'noopener noreferrer' );
-			// Beim Darüberfahren zeigen, wohin der Link wirklich führt.
-			$k->setAttribute( 'title', $k->getAttribute( 'href' ) );
+		if ( $name === 'a' ) {
+			$ziel = trim( preg_replace( '/[\x00-\x20]+/', ' ', $k->getAttribute( 'href' ) ) );
+			if ( preg_match( '#^(https?://|mailto:|tel:)#i', $ziel ) ) {
+				// Der Titel zeigt beim Darüberfahren, wohin der Link wirklich führt.
+				$neu .= ' href="' . fdp_h( $ziel ) . '" title="' . fdp_h( $ziel ) . '" target="_blank" rel="noopener noreferrer"';
+			}
+		} elseif ( $name === 'img' ) {
+			$bild = fdp_bild_adresse( $k->getAttribute( 'src' ), $lage );
+			$neu .= $bild !== '' ? ' src="' . fdp_h( $bild ) . '"' : '';
+		}
+		$neu .= '>';
+		if ( ! in_array( $name, array( 'br', 'hr', 'img', 'col', 'wbr' ), true ) ) {
+			fdp_html_schreiben_knoten( $k, $lage, $tiefe + 1 );
+			$neu .= '</' . $name . '>';
 		}
 	}
-	$body   = $dom->getElementsByTagName( 'body' )->item( 0 );
-	$sauber = '';
-	foreach ( $body ? iterator_to_array( $body->childNodes ) : array() as $k ) {
-		$sauber .= $dom->saveHTML( $k );
-	}
-	return array( 'html' => $sauber, 'bilder' => $gesperrt );
 }
 
-/** Nimmt Adressen aus Stilangaben. Die Regel des Rahmens würde sie ohnehin nicht laden, doppelt hält besser. */
-function fdp_css_ohne_netz( $css, &$gesperrt ) {
+/** Erlaubte Bildadresse oder leer. Zurückgehaltene Bilder werden gezählt. */
+function fdp_bild_adresse( $adresse, array &$lage ) {
+	$adresse = trim( preg_replace( '/[\x00-\x20]+/', ' ', $adresse ) );
+	if ( stripos( $adresse, 'cid:' ) === 0 ) {
+		return $lage['eingebettet'][ rawurldecode( substr( $adresse, 4 ) ) ] ?? '';
+	}
+	if ( preg_match( '#^data:image/(png|jpe?g|gif|webp);base64,#i', $adresse ) ) {
+		return $adresse;
+	}
+	if ( ! preg_match( '#^(https?:)?//#i', $adresse ) ) {
+		return '';
+	}
+	if ( $lage['laden'] ) {
+		return preg_replace( '#^(https?:)?//#i', 'https://', $adresse );
+	}
+	++$lage['gesperrt'];
+	return '';
+}
+
+/** Nimmt Netzadressen aus Stilangaben. Die Regel des Rahmens würde sie ohnehin nicht laden, doppelt hält besser. */
+function fdp_css_saeubern( $css, array &$lage ) {
 	$css = preg_replace( '/@import[^;]*;?/i', '', (string) $css );
-	return (string) preg_replace_callback( '/url\(\s*(["\']?)(?!\s*["\']?data:image\/)[^)]*\)?/i', function () use ( &$gesperrt ) {
-		++$gesperrt;
+	if ( $lage['laden'] ) {
+		return (string) $css;
+	}
+	return (string) preg_replace_callback( '/url\(\s*(["\']?)(?!\s*["\']?data:image\/)[^)]*\)?/i', function () use ( &$lage ) {
+		++$lage['gesperrt'];
 		return 'none';
-	}, $css );
+	}, (string) $css );
 }
 
 /** Ganze Seite für den Rahmen. */
@@ -354,7 +400,7 @@ function fdp_rahmen_seite( $html, $bilder_laden ) {
 	$regel = "default-src 'none'; style-src 'unsafe-inline'; img-src data:" . ( $bilder_laden ? ' https:' : '' ) . "; form-action 'none'; base-uri 'none'";
 	return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
 		. '<meta http-equiv="Content-Security-Policy" content="' . $regel . '">'
-		. '<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">'
+		. '<meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="viewport" content="width=device-width,initial-scale=1">'
 		. '<style>html{overflow-x:auto}body{margin:0;padding:2px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2327;background:#fff;overflow-wrap:anywhere}img{max-width:100%;height:auto}blockquote{margin:0 0 0 .5em;padding-left:.8em;border-left:2px solid #c3c4c7}pre{white-space:pre-wrap}</style>'
 		. '</head><body>' . $html . '</body></html>';
 }

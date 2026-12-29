@@ -112,8 +112,8 @@ nohup python3 "$HIER/test/postfach/smtp_attrappe.py" "$ZIEL" > "$ZIEL/smtp.log" 
 sleep 1
 python3 "$HIER/test/postfach/mails.py" "$ZIEL/tls/ca.pem"
 
-pkill -f "[p]hp -S 127.0.0.1:$PORT" || true
+pkill -f "^php .*-S 127.0.0.1:$PORT" || true
 cd "$ZIEL/web"
-PHP_CLI_SERVER_WORKERS=4 nohup php -d openssl.cafile="$ZIEL/tls/ca.pem" -d upload_max_filesize=64M -d post_max_size=200M -S "127.0.0.1:$PORT" > "$ZIEL/php.log" 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 nohup php -d openssl.cafile="$ZIEL/tls/ca.pem" -d upload_max_filesize=64M -d post_max_size=24M -S "127.0.0.1:$PORT" > "$ZIEL/php.log" 2>&1 &
 sleep 1
 curl -fsS "http://127.0.0.1:$PORT/wp-login.php" -o /dev/null && echo "Testwebsite steht."
