@@ -104,7 +104,7 @@ function fdp_ablauf() {
 	if ( ! fdp_darf_lesen() ) {
 		fdp_lage( array( 'ansicht' => 'einstellungen' ) );
 		if ( get_option( 'fdp_tresor' ) ) {
-			fdp_melden( 'fehler', 'Die gespeicherten Zugangsdaten lassen sich nicht mehr lesen, zum Beispiel weil sich die Sicherheitsschlüssel in der wp-config.php geändert haben. Bitte richte das Postfach neu ein.' );
+			fdp_melden( 'fehler', 'Die gespeicherten Zugangsdaten lassen sich nicht mehr lesen, meist weil sich dein WordPress-Passwort oder die Sicherheitsschlüssel in der wp-config.php geändert haben. Bitte trag das Passwort des Postfachs noch einmal ein.' );
 		}
 		return;
 	}
@@ -330,9 +330,9 @@ function fdp_zitat( $text ) {
 }
 
 /**
- * Merkt sich jede Mail beim Absenden, damit sie bei Doppelklick oder Neuladen nicht zweimal rausgeht.
- * Der Schlüssel hängt am Formular und am Inhalt. Gibt null zurück, wenn sie neu ist, sonst
- * „laeuft“ (ungewiss) oder „raus“.
+ * Merkt sich jede Mail beim Absenden, damit sie bei Doppelklick, Neuladen oder nach „Zurück“ nicht zweimal
+ * rausgeht. Der Schlüssel hängt am Inhalt. Erst nach einer Rückfrage kommt ein Zufallswert dazu („zettel“).
+ * Gibt null zurück, wenn sie neu ist, sonst „laeuft“ (ungewiss) oder „raus“.
  */
 function fdp_sperre_setzen( $schluessel ) {
 	global $wpdb;
@@ -373,7 +373,7 @@ function fdp_tun_senden() {
 			'kette'  => implode( ' ', fdp_kennungen( fdp_feld( $_POST, 'bezug_kette' ) ) ),
 		);
 	}
-	$brief = array( 'art' => fdp_feld( $_POST, 'art', 'neu' ), 'bezug' => $bezug, 'mitnehmen' => array() );
+	$brief = array( 'art' => fdp_feld( $_POST, 'art', 'neu' ), 'bezug' => $bezug, 'mitnehmen' => array(), 'zettel' => fdp_feld( $_POST, 'zettel' ) );
 	foreach ( array( 'an', 'cc', 'bcc', 'betreff', 'text' ) as $f ) {
 		$brief[ $f ] = fdp_feld( $_POST, $f );
 	}
@@ -391,6 +391,10 @@ function fdp_tun_senden() {
 
 	try {
 		if ( ! wp_verify_nonce( fdp_feld( $_POST, '_wpnonce' ), 'fdp-senden' ) ) {
+			if ( ! fdp_von_hier() ) {
+				// Eine fremde Seite darf keine fertige Mail vorlegen, die nur noch einen Klick braucht.
+				wp_die( 'Diese Mail kam nicht aus dem Postfach und wurde nicht verschickt.', 403 );
+			}
 			throw new FDP_Fehler( 'Die Seite war zu lange offen. Dein Text ist noch da, bitte klick noch einmal auf „Senden“.' );
 		}
 		$fertig = array();
@@ -410,9 +414,11 @@ function fdp_tun_senden() {
 
 		$schluessel = 'fdp_weg_' . md5( wp_json_encode( array( fdp_feld( $_POST, 'zettel' ), $fertig, $brief['betreff'], $brief['text'], $gewaehlt, $hochgeladen ) ) );
 		$stand      = fdp_sperre_setzen( $schluessel );
+		if ( $stand !== null ) {
+			$brief['zettel'] = bin2hex( random_bytes( 16 ) ); // Der nächste Klick ist Absicht und darf durch.
+		}
 		if ( $stand === 'raus' ) {
-			fdp_melden( 'hinweise', 'Diese Mail war schon verschickt und ging nicht noch einmal raus.' );
-			return true;
+			throw new FDP_Fehler( 'Genau diese Mail ist schon verschickt und ging nicht noch einmal raus. Soll sie wirklich ein zweites Mal raus, klick noch einmal auf „Senden“.' );
 		}
 		if ( $stand === 'laeuft' ) {
 			throw new FDP_Fehler( 'Diese Mail wurde gerade schon einmal abgeschickt, das Ergebnis ist noch offen. Sieh bitte erst unter „Gesendet“ nach. Steht sie dort nicht, klick noch einmal auf „Senden“.' );
@@ -434,7 +440,9 @@ function fdp_tun_senden() {
 		$verschickt = true;
 		fdp_sperre_aendern( $sperre, true );
 	} catch ( FDP_Fehler $e ) {
-		if ( $sperre !== '' && ! $verschickt && $e->art !== 'unklar' ) {
+		if ( $e->art === 'unklar' ) {
+			$brief['zettel'] = bin2hex( random_bytes( 16 ) );
+		} elseif ( $sperre !== '' && ! $verschickt ) {
 			fdp_sperre_aendern( $sperre, false );
 		}
 		fdp_melden( 'fehler', $e->getMessage() );
@@ -450,6 +458,18 @@ function fdp_tun_senden() {
 	}
 	foreach ( $hinweise as $h ) {
 		fdp_melden( 'fehler', $h );
+	}
+	return true;
+}
+
+/** Kommt die Anfrage von einer Seite dieser Website? Ohne Angabe des Browsers gilt sie als fremd. */
+function fdp_von_hier() {
+	$her  = wp_parse_url( (string) ( $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '' ) );
+	$hier = wp_parse_url( admin_url() );
+	foreach ( array( 'scheme', 'host', 'port' ) as $teil ) {
+		if ( ( $her[ $teil ] ?? '' ) !== ( $hier[ $teil ] ?? '' ) ) {
+			return false;
+		}
 	}
 	return true;
 }

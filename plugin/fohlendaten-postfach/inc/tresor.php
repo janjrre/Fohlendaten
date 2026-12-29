@@ -26,6 +26,15 @@ function fdp_schluessel() {
 	return hash_hmac( 'sha256', 'fohlendaten-postfach|v1', implode( '|', $teile ), true );
 }
 
+/**
+ * Bindet den Tresor an das WordPress-Passwort des Besitzers. Setzt jemand anderes dort ein neues Passwort,
+ * um sich als Besitzer anzumelden, bleibt das Postfach zu, bis auch das Postfach-Passwort eingegeben ist.
+ */
+function fdp_siegel( $besitzer ) {
+	$konto = get_userdata( (int) $besitzer );
+	return $konto ? hash( 'sha256', 'fdp|' . $konto->user_pass ) : '';
+}
+
 /** Einstellungen lesen. Null heißt: noch nichts eingerichtet oder nicht lesbar. */
 function fdp_tresor_lesen() {
 	static $merker = array();
@@ -47,7 +56,10 @@ function fdp_tresor_lesen() {
 		$schluessel
 	);
 	$daten = $klar === false ? null : json_decode( $klar, true );
-	if ( ! is_array( $daten ) || empty( $daten['adresse'] ) || empty( $daten['besitzer'] ) ) {
+	if ( ! is_array( $daten ) || empty( $daten['adresse'] ) || empty( $daten['besitzer'] ) || empty( $daten['siegel'] ) ) {
+		return null;
+	}
+	if ( ! hash_equals( $daten['siegel'], fdp_siegel( $daten['besitzer'] ) ) ) {
 		return null;
 	}
 	$merker[ $roh ] = $daten;
@@ -59,6 +71,7 @@ function fdp_tresor_schreiben( #[\SensitiveParameter] array $daten ) {
 	if ( ! $schluessel ) {
 		return false;
 	}
+	$daten['siegel'] = fdp_siegel( $daten['besitzer'] );
 	$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 	$block = $nonce . sodium_crypto_secretbox( wp_json_encode( $daten ), $nonce, $schluessel );
 	update_option( 'fdp_tresor', base64_encode( $block ), false );
