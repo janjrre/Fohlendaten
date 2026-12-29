@@ -20,11 +20,13 @@ $dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 7, 'category' => $
 if ( $dct_oben ) {
 	$dct_kull = array_values( array_filter( $dct_kull, fn( $p ) => $p->ID !== $dct_oben->ID ) );
 }
+// Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste.
+usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_feld( $a, 'gross' ) !== '' ) );
 
 // Der neueste Beitrag mit einer Kurve über die Saison.
 $dct_kurve = null;
 foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $dct_p ) {
-	$dct_g = dct_feld( $dct_p, 'treppe_2' ) !== '' ? dct_grafik( $dct_p, 'beitrag' ) : null;
+	$dct_g = dct_feld( $dct_p, 'treppe_2' ) !== '' ? dct_grafik( $dct_p ) : null;
 	if ( $dct_g && 'verlauf' === $dct_g[0] ) {
 		$dct_kurve = array( $dct_p, $dct_g[1] );
 		break;

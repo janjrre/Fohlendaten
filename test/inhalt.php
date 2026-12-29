@@ -23,10 +23,14 @@ update_option( 'posts_per_page', 10 );
 update_option( 'permalink_structure', '/%postname%/' );
 update_option( 'show_on_front', 'posts' );
 switch_theme( 'datencheck-theme' );
-$fehler = activate_plugin( 'datencheck-werkzeuge/datencheck-werkzeuge.php' );
-if ( is_wp_error( $fehler ) ) {
-	fwrite( STDERR, $fehler->get_error_message() . "\n" );
-	exit( 1 );
+// Alle eigenen Plugins aus dem Ordner plugin/ einschalten.
+foreach ( glob( dirname( __DIR__ ) . '/plugin/*', GLOB_ONLYDIR ) as $dct_p ) {
+	$dct_n  = basename( $dct_p );
+	$fehler = activate_plugin( "$dct_n/$dct_n.php" );
+	if ( is_wp_error( $fehler ) ) {
+		fwrite( STDERR, $dct_n . ': ' . $fehler->get_error_message() . "\n" );
+		exit( 1 );
+	}
 }
 foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'numberposts' => -1, 'post_status' => 'any' ) ) as $alt ) {
 	wp_delete_post( $alt->ID, true );

@@ -13,7 +13,7 @@ unzip -q -o /tmp/sqlite.zip -d wp-content/plugins
 sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$ZIEL/wp-content/plugins/sqlite-database-integration#" -e "s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" wp-content/plugins/sqlite-database-integration/db.copy > wp-content/db.php
 mkdir -p wp-content/mu-plugins wp-content/uploads
 cp -R "$HIER/theme/datencheck-theme" wp-content/themes/
-cp -R "$HIER/plugin/datencheck-werkzeuge" wp-content/plugins/
+for p in "$HIER"/plugin/*/; do n="$(basename "$p")"; rm -rf "wp-content/plugins/$n"; cp -R "${p%/}" wp-content/plugins/; done
 cp "$HIER"/test/mu/*.php wp-content/mu-plugins/
 cat > wp-config.php <<PHP
 <?php

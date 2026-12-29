@@ -18,6 +18,7 @@ require get_template_directory() . '/inc/bausteine.php';
 require get_template_directory() . '/inc/geschichte.php';
 require get_template_directory() . '/inc/saison.php';
 require get_template_directory() . '/inc/bloecke.php';
+require get_template_directory() . '/inc/tabellen.php';
 require get_template_directory() . '/inc/vorschau.php';
 
 add_action( 'after_setup_theme', function () {
@@ -58,6 +59,7 @@ $GLOBALS['content_width'] = 680;
 add_action( 'wp_enqueue_scripts', function () {
 	$basis = get_template_directory_uri();
 	wp_enqueue_style( 'dct-stil', get_stylesheet_uri(), array(), DCT_VERSION );
+	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	if ( $skript ) {
 		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
@@ -79,12 +81,22 @@ add_action( 'wp_head', function () {
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen.svg' ) );
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen-180.png' ) );
-		// Beiträge haben ihr eigenes Vorschaubild (Beitragsbild), für alles andere gilt dieses.
-		if ( ! is_singular( 'post' ) && ! ( is_singular() && has_post_thumbnail() ) ) {
-			printf( '<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n", esc_url( get_template_directory_uri() . '/bilder/teilen.jpg' ) );
-		}
+	}
+	// Mit Beitragsbild schreibt das Plugin die Angaben. Sonst gilt das Foto des Beitrags oder das Bild des Blogs.
+	if ( ! ( is_singular() && has_post_thumbnail() ) ) {
+		$foto = is_singular( 'post' ) ? dct_foto( get_queried_object_id() ) : null;
+		$bild = $foto ? wp_get_attachment_image_src( $foto[0], 'dct-teilen-16x9' ) : null;
+		$bild = $bild ? $bild : array( get_template_directory_uri() . '/bilder/teilen.jpg', 1200, 630 );
+		printf( '<meta property="og:image" content="%s"><meta property="og:image:width" content="%d"><meta property="og:image:height" content="%d">' . "\n", esc_url( $bild[0] ), (int) $bild[1], (int) $bild[2] );
 	}
 }, 2 );
+
+// Die Suche findet Beiträge, keine Pflichtseiten.
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( $q->is_main_query() && $q->is_search() && ! is_admin() ) {
+		$q->set( 'post_type', 'post' );
+	}
+}, 5 );
 
 /**
  * Ein Fußzeilen-Menü bekommt den Link zu den Cookie-Einstellungen automatisch dazu.

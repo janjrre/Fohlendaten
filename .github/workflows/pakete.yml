@@ -1,0 +1,61 @@
+# Prüft den Code von Theme und Plugins und packt sie als ZIP zum Einspielen.
+# Ein Tag wie theme-4.0.0 oder werkzeuge-1.4.4 legt zusätzlich eine Veröffentlichung mit den ZIPs an.
+name: Pakete
+
+on:
+  push:
+    branches: ['**']
+    tags: ['*-[0-9]*']
+    paths: ['theme/**', 'plugin/**', '.github/workflows/pakete.yml', 'phpcs.xml.dist']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pakete-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer, coverage: none }
+      - name: Syntax
+        run: |
+          find theme plugin -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v '^No syntax' || true
+          find theme plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          find theme plugin -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: WordPress-Regeln für sicheren Code
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --quiet wp-coding-standards/wpcs:^3 phpcompatibility/phpcompatibility-wp:*
+          "$(composer global config bin-dir --absolute --quiet)/phpcs" --standard=phpcs.xml.dist --report=full,summary
+
+  zip:
+    name: ZIP packen
+    needs: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packen
+        run: |
+          mkdir -p zip
+          for ordner in theme/*/ plugin/*/; do
+            name="$(basename "$ordner")"
+            (cd "$(dirname "$ordner")" && zip -qr "$GITHUB_WORKSPACE/zip/$name.zip" "$name" -x '*/.*')
+          done
+          ls -la zip
+      - uses: actions/upload-artifact@v4
+        with: { name: pakete, path: zip, retention-days: 14 }
+      - name: Veröffentlichen
+        if: github.ref_type == 'tag'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" zip/*.zip --title "$GITHUB_REF_NAME" --notes "Zum Einspielen in WordPress." --verify-tag
