@@ -1,0 +1,29 @@
+<?php
+/**
+ * Alle Geschichten aus der Kull mit Zeitstrahl, das jüngste Jahr zuerst.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+$dct_liste = dct_kull_geschichten();
+?>
+<main id="main" class="kull kull--seite">
+	<div class="kull__innen">
+		<h1 class="ueberschrift">Aus der Kull</h1>
+		<?php if ( category_description() ) : ?>
+			<div class="kull__text"><?php echo wp_kses_post( category_description() ); ?></div>
+		<?php else : ?>
+			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der das Stadion am Bökelberg wurde. Hier stehen Geschichten aus dieser Zeit, von 1919 bis 2004.</p>
+		<?php endif; ?>
+		<?php dct_zeitstrahl(); ?>
+		<div class="kacheln kacheln--alle">
+			<?php
+			foreach ( $dct_liste as $dct_i => $dct_p ) {
+				dct_kachel( $dct_p, 0 === $dct_i, 'h2' );
+			}
+			?>
+		</div>
+		<?php dct_fotozeile( $dct_liste ); ?>
+	</div>
+</main>
+<?php
+get_footer();

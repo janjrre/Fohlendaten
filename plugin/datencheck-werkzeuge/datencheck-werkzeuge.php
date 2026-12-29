@@ -1,0 +1,60 @@
+<?php
+/**
+ * Plugin Name:       Datencheck-Werkzeuge
+ * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Sicherheit und Sicherung.
+ * Version:           1.4.1
+ * Requires at least: 6.4
+ * Requires PHP:      8.0
+ * Author:            Fohlendaten
+ * License:           GPL-2.0-or-later
+ * Text Domain:       datencheck-werkzeuge
+ * Update URI:        false
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'DCW_VERSION', '1.4.1' );
+define( 'DCW_DIR', plugin_dir_path( __FILE__ ) );
+define( 'DCW_URL', plugin_dir_url( __FILE__ ) );
+
+require_once DCW_DIR . 'inc/helpers.php';
+require_once DCW_DIR . 'inc/blocks.php';
+require_once DCW_DIR . 'inc/diagramm.php';
+require_once DCW_DIR . 'inc/inhalt.php';
+require_once DCW_DIR . 'inc/spieltag.php';
+require_once DCW_DIR . 'inc/seo.php';
+require_once DCW_DIR . 'inc/newsletter.php';
+require_once DCW_DIR . 'inc/kommentare.php';
+require_once DCW_DIR . 'inc/einwilligung.php';
+require_once DCW_DIR . 'inc/schutz.php';
+require_once DCW_DIR . 'inc/sicherung.php';
+require_once DCW_DIR . 'inc/aufraeumen.php';
+require_once DCW_DIR . 'inc/start.php';
+
+/**
+ * Formate als Kategorien anlegen, wenn das Plugin aktiviert wird.
+ */
+register_activation_hook( __FILE__, 'dcw_aktivieren' );
+function dcw_aktivieren() {
+	foreach ( dcw_formate() as $slug => $name ) {
+		if ( ! term_exists( $slug, 'category' ) ) {
+			wp_insert_term( $name, 'category', array( 'slug' => $slug ) );
+		}
+	}
+	dcw_sz_uploads_sperren();
+	dcw_sg_ordner();
+}
+
+register_deactivation_hook( __FILE__, function () {
+	foreach ( array( 'dcw_sz_taeglich', 'dcw_sg_taeglich', 'dcw_sg_woechentlich', 'dcw_af_taeglich' ) as $hook ) {
+		wp_clear_scheduled_hook( $hook );
+	}
+} );
+
+add_action( 'wp_enqueue_scripts', 'dcw_frontend_assets' );
+function dcw_frontend_assets() {
+	wp_enqueue_style( 'dcw-frontend', DCW_URL . 'assets/frontend.css', array(), DCW_VERSION );
+	if ( is_singular( 'post' ) ) {
+		wp_enqueue_script( 'dcw-frontend', DCW_URL . 'assets/frontend.js', array(), DCW_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
+}

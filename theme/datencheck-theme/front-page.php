@@ -1,0 +1,89 @@
+<?php
+/**
+ * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Geschichten aus der Kull, Saison in einer Kurve.
+ */
+defined( 'ABSPATH' ) || exit;
+
+get_header();
+
+$dct_kat  = get_category_by_slug( 'kull' );
+$dct_ohne = $dct_kat ? array( $dct_kat->term_id ) : array();
+
+// Ein oben gehaltener Beitrag gewinnt, sonst der neueste, der keine Geschichte ist.
+$dct_oben = get_option( 'sticky_posts' );
+$dct_oben = $dct_oben ? dct_beitraege( array( 'numberposts' => 1, 'post__in' => $dct_oben ) ) : array();
+$dct_oben = $dct_oben ?: dct_beitraege( array( 'numberposts' => 1, 'category__not_in' => $dct_ohne ) );
+$dct_oben = $dct_oben ? $dct_oben[0] : null;
+$dct_neu  = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => $dct_ohne, 'post__not_in' => $dct_oben ? array( $dct_oben->ID ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+
+$dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 7, 'category' => $dct_kat->term_id ) ) : array();
+if ( $dct_oben ) {
+	$dct_kull = array_values( array_filter( $dct_kull, fn( $p ) => $p->ID !== $dct_oben->ID ) );
+}
+
+// Der neueste Beitrag mit einer Kurve über die Saison.
+$dct_kurve = null;
+foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $dct_p ) {
+	$dct_g = dct_feld( $dct_p, 'treppe_2' ) !== '' ? dct_grafik( $dct_p, 'beitrag' ) : null;
+	if ( $dct_g && 'verlauf' === $dct_g[0] ) {
+		$dct_kurve = array( $dct_p, $dct_g[1] );
+		break;
+	}
+}
+?>
+<main id="main">
+	<?php if ( $dct_oben ) : ?>
+		<?php dct_aufmacher( $dct_oben ); ?>
+	<?php else : ?>
+		<section class="aufmacher aufmacher--leer"><div class="aufmacher__innen"><div class="aufmacher__text"><h1>Hier geht es bald los</h1><p class="aufmacher__vor"><?php bloginfo( 'description' ); ?></p></div></div></section>
+	<?php endif; ?>
+
+	<?php dct_spielbereich(); ?>
+
+	<?php if ( $dct_neu ) : ?>
+		<section class="neu" aria-labelledby="neu-titel">
+			<h2 class="ueberschrift" id="neu-titel">Neu im Blog</h2>
+			<?php
+			foreach ( $dct_neu as $dct_p ) {
+				dct_zeile( $dct_p, 'h3' );
+			}
+			dct_fotozeile( $dct_neu );
+			?>
+		</section>
+	<?php endif; ?>
+
+	<?php if ( $dct_kull ) : ?>
+		<section class="kull" aria-labelledby="kull-titel">
+			<div class="kull__innen">
+				<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
+				<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand. Hier stehen die Geschichten von dort.</p>
+				<?php dct_zeitstrahl(); ?>
+				<div class="kacheln<?php echo count( $dct_kull ) < 3 ? ' kacheln--wenige' : ''; ?>">
+					<?php
+					foreach ( $dct_kull as $dct_i => $dct_p ) {
+						dct_kachel( $dct_p, 0 === $dct_i );
+					}
+					?>
+				</div>
+				<?php dct_fotozeile( $dct_kull ); ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php if ( $dct_kurve ) : ?>
+		<section class="kurve" aria-labelledby="kurve-titel">
+			<div class="kurve__text">
+				<h2 class="ueberschrift" id="kurve-titel">Die Saison in einer Kurve</h2>
+				<p><?php echo esc_html( dct_kurztext( $dct_kurve[0] ) ); ?></p>
+				<p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_kurve[0] ) ); ?>">Zum Datencheck</a></p>
+			</div>
+			<div class="kurve__grafik"><?php echo $dct_kurve[1]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Grafik escaped ?></div>
+		</section>
+	<?php endif; ?>
+
+	<?php if ( dct_newsletter_bereit() ) : ?>
+		<div class="anmelden"><?php echo dcw_nl_formular(); // phpcs:ignore WordPress.Security.EscapeOutput -- im Plugin escaped ?></div>
+	<?php endif; ?>
+</main>
+<?php
+get_footer();

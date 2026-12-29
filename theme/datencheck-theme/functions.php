@@ -1,0 +1,179 @@
+<?php
+/**
+ * Theme für fohlendaten.de.
+ *
+ * Leitidee: Eine Zeitung unter Flutlicht. Oben steht der wichtigste Beitrag mit einem echten Foto,
+ * darunter das nächste Spiel und die Tabelle. Geschichten aus der Kull haben einen eigenen, dunklen
+ * Bereich mit Zeitstrahl. Grün ist immer Gladbach. Alle Kurven kommen aus echten Werten, alle
+ * Fotos liegen mit Urheber und Lizenz in der Mediathek.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'DCT_VERSION', '4.0.0' );
+
+require get_template_directory() . '/inc/felder.php';
+require get_template_directory() . '/inc/grafik.php';
+require get_template_directory() . '/inc/bausteine.php';
+require get_template_directory() . '/inc/geschichte.php';
+require get_template_directory() . '/inc/saison.php';
+require get_template_directory() . '/inc/bloecke.php';
+require get_template_directory() . '/inc/vorschau.php';
+
+add_action( 'after_setup_theme', function () {
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' ) );
+	add_theme_support( 'custom-logo', array( 'height' => 80, 'width' => 320, 'flex-height' => true, 'flex-width' => true ) );
+	add_theme_support( 'align-wide' );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'editor-styles' );
+	add_editor_style( 'editor.css' );
+
+	add_image_size( 'dct-aufmacher', 1400, 788, true );
+	add_image_size( 'dct-karte', 720, 405, true );
+	// Für Vorschaubilder in Suche und sozialen Netzwerken (16:9, 4:3, 1:1).
+	add_image_size( 'dct-teilen-16x9', 1200, 675, true );
+	add_image_size( 'dct-teilen-4x3', 1200, 900, true );
+	add_image_size( 'dct-teilen-1x1', 1200, 1200, true );
+
+	register_nav_menus( array(
+		'haupt' => 'Hauptmenü',
+		'fuss'  => 'Fußzeile',
+	) );
+
+	// Farbpalette im Editor auf die Blogfarben begrenzen.
+	add_theme_support( 'editor-color-palette', array(
+		array( 'name' => 'Grün', 'slug' => 'gruen', 'color' => '#00803c' ),
+		array( 'name' => 'Schwarz', 'slug' => 'text', 'color' => '#0d1411' ),
+		array( 'name' => 'Grau', 'slug' => 'grau', 'color' => '#435048' ),
+		array( 'name' => 'Weiß', 'slug' => 'weiss', 'color' => '#ffffff' ),
+	) );
+	add_theme_support( 'disable-custom-colors' );
+} );
+
+$GLOBALS['content_width'] = 680;
+
+add_action( 'wp_enqueue_scripts', function () {
+	$basis = get_template_directory_uri();
+	wp_enqueue_style( 'dct-stil', get_stylesheet_uri(), array(), DCT_VERSION );
+	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
+	if ( $skript ) {
+		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
+	}
+	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+		wp_enqueue_script( 'comment-reply' );
+	}
+} );
+
+/**
+ * Schriften liegen im Theme und werden nicht von fremden Servern geladen.
+ */
+add_action( 'wp_head', function () {
+	$basis = get_template_directory_uri() . '/fonts/';
+	foreach ( array( 'sofia-latin.woff2', 'instrument-latin.woff2' ) as $datei ) {
+		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $basis . $datei ) );
+	}
+	echo '<meta name="theme-color" content="#0a1210">' . "\n";
+	if ( ! has_site_icon() ) {
+		printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen.svg' ) );
+		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen-180.png' ) );
+		// Beiträge haben ihr eigenes Vorschaubild (Beitragsbild), für alles andere gilt dieses.
+		if ( ! is_singular( 'post' ) && ! ( is_singular() && has_post_thumbnail() ) ) {
+			printf( '<meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n", esc_url( get_template_directory_uri() . '/bilder/teilen.jpg' ) );
+		}
+	}
+}, 2 );
+
+/**
+ * Ein Fußzeilen-Menü bekommt den Link zu den Cookie-Einstellungen automatisch dazu.
+ */
+add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
+	if ( 'fuss' === ( $args->theme_location ?? '' ) && function_exists( 'dcw_einwilligung_link' ) ) {
+		$items .= '<li class="menu-item">' . dcw_einwilligung_link() . '</li>';
+	}
+	return $items;
+}, 10, 2 );
+
+add_filter( 'excerpt_length', function () {
+	return 28;
+} );
+add_filter( 'excerpt_more', function () {
+	return ' …';
+} );
+
+// Archivtitel ohne "Kategorie:"-Vorsatz.
+add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+
+// Block-CSS nur für Blöcke laden, die auf der Seite wirklich vorkommen (ab WordPress 6.8).
+add_filter( 'should_load_block_assets_on_demand', '__return_true' );
+add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+
+/**
+ * Body-Klasse für Geschichten aus der Kull und für einen noch nicht eingerichteten Newsletter.
+ */
+add_filter( 'body_class', function ( $klassen ) {
+	if ( is_singular( 'post' ) && has_category( 'kull', get_queried_object_id() ) ) {
+		$klassen[] = 'ist-kull';
+	}
+	if ( ! dct_newsletter_bereit() ) {
+		$klassen[] = 'ohne-newsletter';
+	}
+	return $klassen;
+} );
+
+/**
+ * Breite Tabellen lassen sich auf dem Handy seitlich schieben. Damit das auch mit der
+ * Tastatur geht, müssen sie den Fokus bekommen können.
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! str_contains( $inhalt, 'wp-block-table' ) ) {
+		return $inhalt;
+	}
+	// Eine leere Ecke ist keine Überschrift.
+	$inhalt = preg_replace( '#<th([^>]*)></th>#', '<td$1></td>', $inhalt );
+	$html   = new WP_HTML_Tag_Processor( $inhalt );
+	while ( $html->next_tag( array( 'tag_name' => 'figure', 'class_name' => 'wp-block-table' ) ) ) {
+		$html->set_attribute( 'tabindex', '0' );
+		$html->set_attribute( 'aria-label', 'Tabelle' );
+	}
+	return $html->get_updated_html();
+}, 30 );
+
+/**
+ * Geschichten: Text in Abschnitte teilen, damit der Spielstand oben mitläuft, und nach dem
+ * ersten Absatz das zweite Bild oder die Grafik einsetzen. Läuft vor do_blocks().
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || ! dct_ist_kull( get_post() ) || ! has_blocks( $inhalt ) ) {
+		return $inhalt;
+	}
+	return dct_geschichte_teilen( get_post(), $inhalt );
+}, 8 );
+
+/**
+ * Datenchecks: Die Grafik aus den Feldern steht vor dem ersten Kapitel, das zweite Foto in der Mitte.
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_ist_kull( get_post() ) ) {
+		return $inhalt;
+	}
+	return dct_grafik_vorn( get_post(), dct_zweites_foto( get_post(), $inhalt ) );
+}, 31 );
+
+// Kleinere Fassungen der Fotos etwas stärker komprimieren, am Handy fällt das nicht auf.
+add_filter( 'wp_editor_set_quality', function ( $qualitaet, $typ ) {
+	return 'image/webp' === $typ ? 70 : $qualitaet;
+}, 10, 2 );
+
+// Die Fotos füllen ihren Rahmen (object-fit: cover), der Browser würde mit "auto" zu kleine Dateien wählen.
+add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
+
+// Die Startseite hat keine zweite Seite.
+add_action( 'template_redirect', function () {
+	if ( is_front_page() && is_paged() ) {
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
+	}
+} );

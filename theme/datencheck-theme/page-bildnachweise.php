@@ -1,0 +1,39 @@
+<?php
+/**
+ * Seite „Bildnachweise“: Text der Seite und darunter alle Fotos aus den Beiträgen mit Urheber,
+ * Lizenz und Quelle. Die Liste entsteht aus den Beschriftungen in der Mediathek.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+
+$dct_fotos = array();
+foreach ( dct_beitraege( array( 'numberposts' => 300 ) ) as $dct_p ) {
+	foreach ( dct_fotos( $dct_p ) as $dct_id ) {
+		$dct_fotos[ $dct_id ][ $dct_p->ID ] = $dct_p;
+	}
+}
+while ( have_posts() ) :
+	the_post();
+	?>
+	<main id="main" class="beitrag beitrag--seite">
+		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+			<header class="auftakt auftakt--seite"><div class="auftakt__text"><h1><?php the_title(); ?></h1></div></header>
+			<div class="entry-content">
+				<?php the_content(); ?>
+				<?php if ( $dct_fotos ) : ?>
+					<ul class="nachweise">
+						<?php foreach ( array( 'abend' => array( home_url( '/' ), 'Startseite' ), 'nordkurve' => array( home_url( '/ueber/' ), 'Über den Blog' ) ) as $dct_m => $dct_wo ) : ?>
+							<li><?php echo dct_motiv( $dct_m, 'klein' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p><?php echo dct_motiv_nachweis( $dct_m ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><br>In: <a href="<?php echo esc_url( $dct_wo[0] ); ?>"><?php echo esc_html( $dct_wo[1] ); ?></a></p></li>
+						<?php endforeach; ?>
+						<?php foreach ( $dct_fotos as $dct_id => $dct_wo ) : ?>
+							<li><?php echo wp_get_attachment_image( $dct_id, 'medium', false, array( 'sizes' => '9rem' ) ); ?><p><b><?php echo esc_html( get_the_title( $dct_id ) ); ?></b><br><?php echo dct_nachweis( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion bereinigt ?><br>In: <?php echo implode( ', ', array_map( fn( $p ) => '<a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a>', $dct_wo ) ); // phpcs:ignore ?></p></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+		</article>
+	</main>
+	<?php
+endwhile;
+
+get_footer();
