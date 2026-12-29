@@ -16,14 +16,15 @@
 /* Hinweis beim ersten Besuch: unten, blockiert die Seite nicht */
 .dcw-einwilligung { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 9999; display: flex; justify-content: center; pointer-events: none; }
 .dcw-einwilligung[hidden] { display: none; }
-.dcw-einwilligung__innen { pointer-events: auto; max-width: 44rem; width: 100%; background: #fff; color: var(--dcw-text, #16181a); border: 1px solid var(--dcw-linie, #dde2dc); border-radius: 8px; box-shadow: 0 8px 30px rgba(0, 0, 0, .12); padding: 1.25rem 1.5rem; font-family: var(--dcw-ui, system-ui, sans-serif); font-size: .875rem; line-height: 1.5; }
+.dcw-einwilligung__innen { pointer-events: auto; max-width: 44rem; width: 100%; background: #fff; color: var(--dcw-text, #16181a); border: 1px solid var(--dcw-linie, #dde2dc); border-radius: 8px; box-shadow: 0 8px 30px rgba(0, 0, 0, .12); padding: 1.25rem 1.5rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; font-family: var(--dcw-ui, system-ui, sans-serif); font-size: .875rem; line-height: 1.5; }
 .dcw-einwilligung__titel { font-weight: 700; font-size: 1rem; margin: 0 0 .4rem; }
 .dcw-einwilligung__text { margin: 0 0 1rem; color: #33393c; }
 .dcw-einwilligung__auswahl { display: grid; gap: .6rem; margin: 0 0 1rem; padding: .8rem 1rem; background: var(--dcw-flaeche, #f3f5f2); border-radius: 6px; }
 .dcw-einwilligung__auswahl[hidden] { display: none; }
 .dcw-einwilligung__auswahl label { display: flex; gap: .5rem; align-items: flex-start; }
 .dcw-einwilligung__auswahl input { margin-top: .25rem; }
-.dcw-einwilligung__knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Die Knöpfe bleiben sichtbar, auch wenn der Text darüber gescrollt werden muss. */
+.dcw-einwilligung__knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; position: sticky; bottom: -1.25rem; background: #fff; padding: .5rem 0; }
 /* Akzeptieren und Ablehnen sehen absichtlich gleich aus. */
 .dcw-einwilligung__knopf { flex: 1 1 10rem; font: inherit; font-weight: 600; font-size: .875rem; padding: .7rem 1rem; border-radius: 4px; cursor: pointer; background: var(--dcw-text, #16181a); color: #fff; border: 1px solid var(--dcw-text, #16181a); }
 .dcw-einwilligung__knopf:hover { background: var(--dcw-akzent, #1d5c3a); border-color: var(--dcw-akzent, #1d5c3a); }
@@ -35,3 +36,11 @@
 
 /* Link "Cookie-Einstellungen" sieht aus wie ein normaler Link */
 .dcw-einwilligung-oeffnen { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (max-width: 30rem), (max-height: 26rem) {
+	.dcw-einwilligung { left: .5rem; right: .5rem; bottom: .5rem; }
+	.dcw-einwilligung__innen { padding: 1rem; max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem); }
+	.dcw-einwilligung__auswahl { padding: .7rem; }
+	.dcw-einwilligung__knoepfe { bottom: -1rem; }
+	.dcw-einwilligung__knopf { flex-basis: 7.5rem; padding: .7rem .5rem; }
+}
