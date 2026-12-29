@@ -1,0 +1,47 @@
+# Prüft das Postfach-Plugin mit einem eigenen kleinen Mailserver und erfundenen Mails.
+name: Postfach
+
+on:
+  push:
+    paths: ['plugin/fohlendaten-postfach/**', 'test/postfach/**', '.github/workflows/postfach.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postfach-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', extensions: 'sqlite3, pdo_sqlite, dom, mbstring, intl, sodium', coverage: none }
+      - name: Syntax
+        run: |
+          find plugin/fohlendaten-postfach -name '*.php' -print0 | xargs -0 -n1 php -l
+          find plugin/fohlendaten-postfach -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Mailserver holen
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q dovecot-imapd
+          sudo systemctl stop dovecot.socket dovecot || true
+          sudo python3 -m pip install --break-system-packages -q aiosmtpd
+      - run: npm install --no-save --prefix test playwright && cd test && npx playwright install --with-deps chromium
+      - run: sudo env "PATH=$PATH" test/postfach/aufbau.sh "$RUNNER_TEMP/postfach"
+      - run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" LAUT=1 node test/postfach/pruefen.mjs "$RUNNER_TEMP/postfach"
+      - run: sudo chmod -R a+rX "$RUNNER_TEMP/postfach"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'postfach-php${{ matrix.php }}', path: '${{ runner.temp }}/postfach/bilder', retention-days: 5 }
