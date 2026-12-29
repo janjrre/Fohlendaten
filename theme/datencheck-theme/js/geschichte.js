@@ -25,9 +25,16 @@ document.querySelectorAll( '[data-vergleich]' ).forEach( ( f ) => {
 	} );
 	feld.addEventListener( 'pointermove', ( e ) => {
 		if ( ! start ) return;
-		if ( ! zieht && Math.abs( e.clientX - start[0] ) > 6 ) {
-			zieht = true;
-			feld.setPointerCapture( e.pointerId );
+		if ( ! zieht ) {
+			const quer = Math.abs( e.clientX - start[0] ), hoch = Math.abs( e.clientY - start[1] );
+			if ( hoch > 8 && hoch > quer ) {
+				start = null;
+				return;
+			}
+			if ( quer > 8 && quer > 1.5 * hoch ) {
+				zieht = true;
+				feld.setPointerCapture( e.pointerId );
+			}
 		}
 		if ( zieht ) nach( e );
 	} );
@@ -50,8 +57,12 @@ document.querySelectorAll( '[data-vergleich]' ).forEach( ( f ) => {
 	let jetzt, offen = false;
 	const lies = () => {
 		offen = false;
-		let k = null;
-		for ( const t of teile ) if ( t.getBoundingClientRect().top < innerHeight * .45 ) k = t;
+		/* Stehen zwei Tore dicht hintereinander im Text, rückt das zweite ein Stück nach unten, sonst sieht man das erste nie. */
+		let k = null, davor = -Infinity;
+		for ( const t of teile ) {
+			davor = Math.max( t.getBoundingClientRect().top, davor + 90 );
+			if ( davor < innerHeight * .4 ) k = t;
+		}
 		if ( k === jetzt ) return;
 		jetzt = k;
 		const neu = k ? k.dataset.stand : '0:0';
@@ -62,6 +73,8 @@ document.querySelectorAll( '[data-vergleich]' ).forEach( ( f ) => {
 			if ( ! ruhig ) tore.animate?.( [ { transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 } ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' } );
 		}
 	};
-	addEventListener( 'scroll', () => { if ( ! offen ) { offen = true; requestAnimationFrame( lies ); } }, { passive: true } );
+	const bald = () => { if ( ! offen ) { offen = true; requestAnimationFrame( lies ); } };
+	addEventListener( 'scroll', bald, { passive: true } );
+	addEventListener( 'resize', bald );
 	lies();
 } )();

@@ -102,17 +102,27 @@ function dct_tabelle_punkte( $t ) {
 	foreach ( $t['zeilen'] as $z ) {
 		$punkte = '';
 		$vor    = array();
+		$werte  = array();
 		foreach ( $namen as $i => $n ) {
 			$w = dct_zahl( rtrim( $z[ $i + 1 ] ?? '', ' %' ) );
 			if ( $w === null || $w < 0 || $w > 100 ) {
 				continue;
 			}
-			$punkte .= '<i class="reihe-' . $i . '" style="--x:' . esc_attr( round( $w / 100, 3 ) ) . '"></i>';
-			$vor[]   = $n . ' ' . $z[ $i + 1 ];
+			$werte[ $i ] = $w;
+			$vor[]       = $n . ' ' . $z[ $i + 1 ];
+		}
+		foreach ( $werte as $i => $w ) {
+			// Fast gleiche Werte liegen leicht versetzt, damit kein Punkt den anderen verdeckt.
+			$nah     = array_keys( array_filter( $werte, fn( $v ) => abs( $v - $w ) < 4 ) );
+			$hoehe   = count( $nah ) > 1 ? round( array_search( $i, $nah, true ) - ( count( $nah ) - 1 ) / 2, 2 ) : 0;
+			$punkte .= '<i class="reihe-' . $i . '" style="--x:' . esc_attr( round( $w / 100, 3 ) ) . ( $hoehe ? ';--v:' . esc_attr( $hoehe ) : '' ) . '"></i>';
 		}
 		$html .= '<li><b>' . esc_html( $z[0] ) . '</b><span class="screen-reader-text">: ' . esc_html( implode( ', ', $vor ) ) . '</span><span class="skala" aria-hidden="true">' . $punkte . '</span></li>';
 	}
-	return dct_grafik_unterzeile( $t['kopf'][0] ?? '' ) . dct_reihen_legende( $namen ) . '<ul class="skalen">' . $html . '</ul><p class="skalen__achse" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p>';
+	$mitte = str_contains( $t['kopf'][0] ?? '', '100 ist' ) ? '50: Mittel der Liga' : '50';
+	// Steht im Tabellenkopf eine Erklärung in Klammern, kommt sie grau unter den Titel.
+	$titel = preg_match( '/^(.+?)\s*\((.+)\)$/u', $t['kopf'][0] ?? '', $m ) ? dct_grafik_unterzeile( $m[1] ) . '<p class="unterzeile unterzeile--zwei">' . esc_html( $m[2] ) . '</p>' : dct_grafik_unterzeile( $t['kopf'][0] ?? '' );
+	return $titel . dct_reihen_legende( $namen ) . '<ul class="skalen">' . $html . '</ul><p class="skalen__achse" aria-hidden="true"><span>0</span><span>' . $mitte . '</span><span>100</span></p>';
 }
 
 /**
@@ -166,6 +176,18 @@ function dct_tabelle_linien( $t ) {
 	$art = is_numeric( $von ) ? '. Spieltag' : '';
 	return dct_reihen_legende( $namen ) . '<div class="verlauf verlauf--reihen" role="img" aria-label="' . esc_attr( 'Verlauf von ' . implode( ', ', $namen ) . '. Alle Werte stehen in der Tabelle darunter.' ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse"><span>' . esc_html( $von . $art ) . '</span><span>' . esc_html( $bis . $art ) . '</span></p></div>';
 }
+
+/**
+ * Beginnt jeder Punkt einer Liste mit einer fetten Zahl, stehen die Zahlen groß daneben.
+ */
+add_filter( 'render_block_core/list', function ( $html ) {
+	$punkte = substr_count( $html, '<li' );
+	if ( $punkte < 2 || $punkte > 6 || substr_count( $html, '<ul' ) !== 1 || preg_match_all( '#<li[^>]*>\s*<strong>[\d.,:]{1,5}</strong>\s*(.*?)</li>#s', $html ) !== $punkte ) {
+		return $html;
+	}
+	$html = preg_replace( '#(<li[^>]*>\s*<strong>[^<]+</strong>)\s*(.*?)</li>#s', '$1<span> $2</span></li>', $html );
+	return str_contains( $html, '<ul class="' ) ? preg_replace( '/<ul class="/', '<ul class="zahlen ', $html, 1 ) : preg_replace( '/<ul/', '<ul class="zahlen"', $html, 1 );
+} );
 
 /**
  * Ein Kasten steht manchmal vor der ersten Zwischenüberschrift. Damit Vorlesegeräte keine Ebene
