@@ -1,0 +1,10 @@
+/* Der Editor zeigt Texte so, wie sie auf der Seite erscheinen. */
+@font-face { font-family: Sofia; font-display: swap; font-weight: 100 1000; src: url("fonts/sofia-latin.woff2") format("woff2"); }
+@font-face { font-family: Instrument; font-display: swap; font-weight: 400 700; src: url("fonts/instrument-latin.woff2") format("woff2"); }
+@font-face { font-family: Instrument; font-style: italic; font-display: swap; font-weight: 400 700; src: url("fonts/instrument-latin-kursiv.woff2") format("woff2"); }
+
+body { font-family: Instrument, "Helvetica Neue", Arial, sans-serif; font-size: 19px; line-height: 1.6; color: #0d1411; }
+h1, h2, h3, h4, .editor-post-title__input { font-family: Sofia, "Arial Narrow", sans-serif; font-weight: 800; line-height: .92; letter-spacing: 0; }
+h2 { font-size: 54px; }
+h3 { font-size: 40px; }
+a { color: inherit; text-decoration-color: #00803c; text-decoration-thickness: 2px; }

@@ -1,0 +1,85 @@
+<?php
+/**
+ * Einzelner Beitrag. Geschichten aus der Kull beginnen dunkel und haben den mitlaufenden Spielstand.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+
+while ( have_posts() ) :
+	the_post();
+	$dct_p       = get_post();
+	$dct_kull    = dct_ist_kull( $dct_p );
+	$dct_rubrik  = dct_rubrik( $dct_p );
+	$dct_foto    = dct_foto( $dct_p );
+	$dct_stand   = $dct_kull ? dct_stand( $dct_p ) : null;
+	$dct_partner = dct_gegenstueck( $dct_p );
+	$dct_format  = $dct_foto ? trim( dct_foto_format( $dct_foto[0] ) ) : '';
+	?>
+	<main id="main" class="beitrag<?php echo $dct_kull ? ' geschichte' : ''; ?>">
+		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+			<?php if ( $dct_stand ) : ?>
+				<noscript><style>.stand{display:none!important}</style></noscript>
+				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort><?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
+			<?php endif; ?>
+			<header class="auftakt<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
+				<div class="auftakt__text">
+					<?php if ( $dct_rubrik[0] ) : ?><p class="rubrik"><a href="<?php echo esc_url( $dct_rubrik[1] ); ?>"><?php echo esc_html( $dct_rubrik[0] ); ?></a></p><?php endif; ?>
+					<?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><p class="auftakt__jahr" aria-hidden="true"><?php echo esc_html( dct_jahr( $dct_p ) ); ?></p><?php endif; ?>
+					<h1><?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><span class="screen-reader-text"><?php echo esc_html( dct_jahr( $dct_p ) ); ?>: </span><?php endif; ?><?php echo esc_html( wp_strip_all_tags( dct_titel( $dct_p ) ) ); ?></h1>
+					<?php if ( has_excerpt() ) : ?><p class="auftakt__vor"><?php echo esc_html( dct_auszug( $dct_p ) ); ?></p><?php endif; ?>
+					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+				</div>
+				<?php if ( $dct_foto || $dct_kull ) : ?>
+					<figure class="auftakt__bild"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'text', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
+				<?php endif; ?>
+			</header>
+			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?></div>
+		</article>
+		<?php
+		if ( comments_open() || get_comments_number() ) {
+			comments_template();
+		}
+		if ( $dct_kull ) :
+			$dct_liste  = array_reverse( dct_kull_geschichten() );
+			$dct_stelle = array_search( $dct_p->ID, wp_list_pluck( $dct_liste, 'ID' ), true );
+			$dct_danach = array_filter( array( $dct_liste[ $dct_stelle - 1 ] ?? null, $dct_liste[ $dct_stelle + 1 ] ?? null ) );
+			?>
+			<section class="kull" aria-labelledby="mehr-titel">
+				<div class="kull__innen">
+					<h2 class="ueberschrift" id="mehr-titel">Davor und danach</h2>
+					<?php dct_zeitstrahl( $dct_p->ID ); ?>
+					<div class="kacheln kacheln--wenige">
+						<?php
+						foreach ( $dct_danach as $dct_g ) {
+							dct_kachel( $dct_g );
+						}
+						?>
+					</div>
+					<?php dct_fotozeile( $dct_danach ); ?>
+				</div>
+			</section>
+			<?php
+		endif;
+		$dct_kat    = get_category_by_slug( 'kull' );
+		$dct_andere = dct_beitraege( array( 'numberposts' => 3, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => $dct_kat ? array( $dct_kat->term_id ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+		if ( $dct_partner ) {
+			array_unshift( $dct_andere, $dct_partner );
+		}
+		$dct_andere = array_slice( $dct_andere, 0, 3 );
+		if ( $dct_andere ) :
+			?>
+			<section class="neu" aria-labelledby="weiter-titel">
+				<h2 class="ueberschrift" id="weiter-titel">Weiterlesen</h2>
+				<?php
+				foreach ( $dct_andere as $dct_a ) {
+					dct_zeile( $dct_a, 'h3' );
+				}
+				dct_fotozeile( $dct_andere );
+				?>
+			</section>
+		<?php endif; ?>
+	</main>
+	<?php
+endwhile;
+
+get_footer();

@@ -1,0 +1,5 @@
+.editor-styles-wrapper .dcw-box { margin: 1.5rem 0; padding: 1rem 1.25rem; background: #f3f5f2; border-radius: 6px; }
+.editor-styles-wrapper .dcw-kurzfazit { border-left: 4px solid #1d5c3a; }
+.editor-styles-wrapper .dcw-zwischenfazit { background: transparent; border-top: 2px solid #1d5c3a; border-bottom: 1px solid #dde2dc; border-radius: 0; }
+.editor-styles-wrapper .dcw-box__kopf { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #1d5c3a; margin-bottom: 8px; }
+.editor-styles-wrapper .dcw-grafik-editor { padding: 1rem; border: 1px dashed #b8c2b9; border-radius: 6px; font-family: system-ui, sans-serif; }

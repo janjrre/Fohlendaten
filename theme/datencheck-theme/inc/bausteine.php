@@ -1,0 +1,420 @@
+<?php
+/**
+ * Bausteine, die mehrere Vorlagen brauchen.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/* ---------- Beiträge finden ---------- */
+
+function dct_beitraege( $args ) {
+	return get_posts( wp_parse_args( $args, array(
+		'post_status'         => 'publish',
+		'ignore_sticky_posts' => true,
+		'has_password'        => false,
+		'suppress_filters'    => false,
+	) ) );
+}
+
+function dct_ist_kull( $post ) {
+	return has_category( 'kull', $post );
+}
+
+/**
+ * Geschichten aus der Kull, das jüngste Jahr zuerst.
+ */
+function dct_kull_geschichten() {
+	static $liste = null;
+	if ( $liste === null ) {
+		$liste = dct_beitraege( array( 'numberposts' => 60, 'category_name' => 'kull', 'orderby' => 'date', 'order' => 'DESC' ) );
+		usort( $liste, function ( $x, $y ) {
+			$unterschied = dct_jahr( $y ) <=> dct_jahr( $x );
+			return $unterschied ? $unterschied : strcmp( $y->post_date, $x->post_date );
+		} );
+	}
+	return $liste;
+}
+
+function dct_jahr( $post ) {
+	$jahr = dct_feld( $post, 'jahr' );
+	if ( $jahr === '' && preg_match( '/^(\d{4}):/', get_post( $post )->post_title, $m ) ) {
+		$jahr = $m[1];
+	}
+	return $jahr;
+}
+
+/**
+ * Titel ohne die Jahreszahl am Anfang, weil sie daneben groß steht.
+ */
+function dct_titel( $post ) {
+	return preg_replace( '/^\d{4}:\s*/', '', get_the_title( $post ) );
+}
+
+/**
+ * Der Beitrag, der dazugehört: zum Datencheck die Geschichte und umgekehrt.
+ */
+function dct_gegenstueck( $post ) {
+	$slug = dct_feld( $post, 'gegenstueck' );
+	if ( $slug === '' ) {
+		return null;
+	}
+	$partner = get_page_by_path( sanitize_title( $slug ), OBJECT, 'post' );
+	if ( ! $partner ) {
+		return null;
+	}
+	return get_post_status( $partner ) === 'publish' || current_user_can( 'edit_post', $partner->ID ) ? $partner : null;
+}
+
+/* ---------- Texte ---------- */
+
+/**
+ * "28. Dezember 2026, 12 Minuten Lesezeit"
+ */
+function dct_metasatz( $post, $jahr = true ) {
+	$post = get_post( $post );
+	$satz = '<time datetime="' . esc_attr( get_the_date( 'c', $post ) ) . '">' . esc_html( get_the_date( $jahr ? 'j. F Y' : 'j. F', $post ) ) . '</time>';
+	if ( function_exists( 'dcw_lesezeit' ) ) {
+		$min   = dcw_lesezeit( $post );
+		$satz .= ', ' . esc_html( $min ) . ( 1 === $min ? '&nbsp;Minute' : '&nbsp;Minuten' ) . ' Lesezeit';
+	}
+	return $satz;
+}
+
+/**
+ * Rubrik des Beitrags als array( Name, Adresse ).
+ */
+function dct_rubrik( $post ) {
+	foreach ( array( 'kull' => 'Aus der Kull', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'meinung' => 'Meinung' ) as $slug => $name ) {
+		if ( has_category( $slug, $post ) ) {
+			return array( $name, get_category_link( get_category_by_slug( $slug ) ) );
+		}
+	}
+	return array( '', '' );
+}
+
+function dct_auszug( $post ) {
+	global $wp_query;
+	$schleife = $wp_query->in_the_loop;
+	$wp_query->in_the_loop = false;
+	$text = wp_strip_all_tags( get_the_excerpt( $post ) );
+	$wp_query->in_the_loop = $schleife;
+	return $text;
+}
+
+function dct_kurztitel( $post ) {
+	$kurz = dct_feld( $post, 'kurz' );
+	return $kurz !== '' ? $kurz : wp_strip_all_tags( dct_titel( $post ) );
+}
+
+function dct_kurztext( $post ) {
+	$kurz = dct_feld( $post, 'anreisser' );
+	return $kurz !== '' ? $kurz : dct_auszug( $post );
+}
+
+/* ---------- Bilder ---------- */
+
+/**
+ * Zwei Fotos liegen im Ordner bilder/ des Themes, als name.webp und größer als name-breit.webp.
+ * Name => array( Alternativtext, Breite, Höhe, Nachweis ).
+ */
+function dct_motive() {
+	return array(
+		'abend'     => array( 'Der Borussia-Park leuchtet in der Dämmerung grün, davor liegt ein leerer Parkplatz.', 960, 552, '<b>Der Borussia-Park nach Sonnenuntergang, 2011</b><br>Foto: Käthe und Bernd Limburg, www.limburg-bernd.de, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.de" rel="license noopener">CC BY-SA 3.0 DE</a>, Ausschnitt, <a href="https://commons.wikimedia.org/wiki/File:Stadion_im_Borussiapark_01.JPG" rel="noopener">Quelle</a>' ),
+		'nordkurve' => array( 'Choreografie der Nordkurve im Borussia-Park bei Flutlicht, auf dem Unterrang steht in weißen Buchstaben VFL', 960, 973, '<b>Nordkurve vor dem Spiel gegen Lazio Rom, 14. Februar 2013</b><br>Foto: Clemens Vasters, <a href="https://creativecommons.org/licenses/by/2.0/deed.de" rel="license noopener">CC BY 2.0</a>, Ausschnitt, <a href="https://commons.wikimedia.org/wiki/File:Choreografie_Nordkurve_-_Borussia_gegen_Lazio_am_14.2.2013_(8485250739).jpg" rel="noopener">Quelle</a>' ),
+	);
+}
+
+function dct_bild_url( $name ) {
+	return get_template_directory_uri() . '/bilder/' . $name . '.webp?v=' . DCT_VERSION;
+}
+
+/**
+ * Foto aus dem Theme in zwei Größen.
+ */
+function dct_motiv( $name, $form = 'gross', $eilig = false ) {
+	$m = dct_motive()[ $name ] ?? null;
+	if ( ! $m ) {
+		return '';
+	}
+	return sprintf(
+		'<img src="%1$s" srcset="%1$s 960w, %2$s 1920w" sizes="%3$s" alt="%4$s" width="%5$d" height="%6$d"%7$s>',
+		esc_url( dct_bild_url( $name ) ),
+		esc_url( dct_bild_url( $name . '-breit' ) ),
+		'klein' === $form ? '10rem' : '100vw',
+		esc_attr( $m[0] ),
+		$m[1],
+		$m[2],
+		$eilig ? ' fetchpriority="high"' : ' loading="lazy"'
+	);
+}
+
+/**
+ * Bildunterschrift mit Nachweis zu einem Foto aus dem Theme.
+ */
+function dct_motiv_nachweis( $name ) {
+	return dct_motive()[ $name ][3] ?? '';
+}
+
+/**
+ * Foto aus der Mediathek: array( Nummer, zweiter Teil des Feldes ) oder null.
+ */
+function dct_foto( $post, $feld = 'foto' ) {
+	if ( post_password_required( $post ) ) {
+		return null;
+	}
+	$teile = $feld === 'foto' ? dct_feld_teile( $post, $feld, 3 ) : array_merge( dct_feld_teile( $post, $feld ), array( '' ) );
+	$id    = (int) $teile[0];
+	return $id && wp_attachment_is_image( $id ) ? array( $id, $teile[1], $teile[2] === 'unten' ) : null;
+}
+
+/**
+ * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
+ */
+function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
+	$groessen = array( 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'gross' => '(min-width:900px) 46rem, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
+	$attr     = array( 'sizes' => $groessen[ $form ] ?? '100vw' );
+	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
+		$attr['style'] = '--ausschnitt:' . $ausschnitt;
+	}
+	$attr += $eilig ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' );
+	return wp_get_attachment_image( $id, '2048x2048', false, $attr );
+}
+
+/**
+ * Unter dem Bild: erst was zu sehen ist (Titel in der Mediathek), dann Urheber und Lizenz.
+ */
+function dct_unterschrift( $id, $text = null ) {
+	$text = trim( $text ?? get_the_title( $id ) );
+	return ( $text !== '' ? '<span>' . esc_html( $text ) . '</span> ' : '' ) . '<small>' . dct_nachweis( $id ) . '</small>';
+}
+
+/**
+ * Zwei Aufnahmen derselben Stelle zum Übereinanderschieben. Ohne Skript stehen sie untereinander.
+ */
+function dct_vergleich( $post ) {
+	$z = array_map( 'trim', ( preg_split( '/\R/u', trim( dct_feld( $post, 'vergleich' ) ), 4 ) ?: array() ) + array( '', '', '', '' ) );
+	$b = array_map( 'intval', array_pad( explode( '|', $z[0], 2 ), 2, 0 ) );
+	if ( ! $b[0] || ! $b[1] || ! wp_attachment_is_image( $b[0] ) || ! wp_attachment_is_image( $b[1] ) ) {
+		return null;
+	}
+	$t    = array_pad( array_map( 'trim', explode( '|', $z[1], 2 ) ), 2, '' );
+	$html = '<figure class="vergleich" data-vergleich><div class="vergleich__feld">';
+	foreach ( array( 1, 0 ) as $i ) {
+		$html .= '<div class="vergleich__bild vergleich__bild--' . ( $i ? 'neu' : 'alt' ) . '">' . dct_foto_html( $b[ $i ], 'text' ) . '<b>' . esc_html( $t[ $i ] ) . '</b></div>';
+	}
+	$html .= '<input type="range" min="0" max="100" value="72" step="1" hidden aria-label="' . esc_attr( "Zwischen $t[0] und $t[1] schieben" ) . '"></div>';
+	$html .= '<figcaption><span>' . esc_html( $z[2] ) . '</span> <small>' . dct_nachweis( $b[0] ) . '<br>' . dct_nachweis( $b[1] ) . '</small></figcaption></figure>';
+	return array( 'html' => $html, 'nach' => $z[3], 'bilder' => $b );
+}
+
+/**
+ * Alle Fotos eines Beitrags, für die Seite „Bildnachweise“.
+ */
+function dct_fotos( $post ) {
+	$v = dct_vergleich( $post );
+	return array_unique( array_filter( array_merge( array( dct_foto( $post )[0] ?? 0, dct_foto( $post, 'foto_2' )[0] ?? 0 ), $v ? $v['bilder'] : array() ) ) );
+}
+
+/**
+ * Urheber und Lizenz stehen als Beschriftung am Bild in der Mediathek.
+ */
+function dct_nachweis( $id, $mit_links = true ) {
+	$text = trim( (string) wp_get_attachment_caption( $id ) );
+	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
+	return $mit_links ? wp_kses( $text, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ) : esc_html( wp_strip_all_tags( $text ) );
+}
+
+/**
+ * Auf den Kacheln steht kurz dabei, was das Foto zeigt (Beschreibung in der Mediathek).
+ */
+function dct_im_bild( $id ) {
+	$text = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+	return $text !== '' ? 'Im Bild: ' . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
+}
+
+/**
+ * Bild zu einem Beitrag: Foto, sonst Beitragsbild, sonst eine große Zahl auf Grün.
+ */
+function dct_bild( $post, $form = 'gross', $eilig = false ) {
+	$foto = dct_foto( $post );
+	if ( $foto ) {
+		return dct_foto_html( $foto[0], $form, $foto[1], $eilig );
+	}
+	$text = dct_feld( $post, 'bild' );
+	$text = preg_match( '/\d/', $text ) ? $text : '';
+	if ( $text === '' && has_post_thumbnail( $post ) ) {
+		return get_the_post_thumbnail( $post, 'dct-aufmacher', $eilig ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array() );
+	}
+	$text = $text !== '' ? $text : ( dct_feld( $post, 'zahl' ) ?: dct_jahr( $post ) );
+	return '<span class="schriftbild" style="--n:' . max( 2, mb_strlen( $text ) ) . '" aria-hidden="true">' . esc_html( $text ) . '</span>';
+}
+
+/* ---------- Beiträge auf Übersichten ---------- */
+
+/**
+ * Aufmacher der Startseite.
+ */
+function dct_aufmacher( $post ) {
+	$foto   = dct_foto( $post );
+	$rubrik = dct_rubrik( $post );
+	?>
+	<section class="aufmacher" aria-label="Aktuell">
+		<div class="aufmacher__innen">
+			<a class="aufmacher__bild" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a>
+			<div class="aufmacher__text">
+				<?php if ( $rubrik[0] ) : ?><p class="rubrik"><?php echo esc_html( $rubrik[0] ); ?></p><?php endif; ?>
+				<h1><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
+				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
+				<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			</div>
+			<?php if ( $foto ) : ?><p class="bildtext"><?php echo dct_im_bild( $foto[0] ) . dct_nachweis( $foto[0], false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
+		</div>
+	</section>
+	<?php
+}
+
+/**
+ * Zeile mit kleinem Bild: Startseite, Archive, "Weiterlesen".
+ */
+function dct_zeile( $post, $ebene = 'h2', $text = false ) {
+	$rubrik = dct_rubrik( $post );
+	$jahr   = dct_ist_kull( $post ) ? dct_jahr( $post ) : '';
+	?>
+	<article class="zeile">
+		<div class="zeile__text">
+			<?php if ( $rubrik[0] && ! ( is_category() && ! $jahr ) ) : ?><p class="rubrik"><?php echo esc_html( $rubrik[0] . ( $jahr !== '' ? ', ' . $jahr : '' ) ); ?></p><?php endif; ?>
+			<<?php echo $ebene; // phpcs:ignore ?> class="zeile__titel"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
+			<p class="zeile__vor<?php echo $text ? ' zeile__vor--immer' : ''; ?>"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
+			<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+		</div>
+		<div class="zeile__bild"><?php echo dct_bild( $post, 'klein' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+	</article>
+	<?php
+}
+
+/**
+ * Kachel für eine Geschichte: Foto, Jahr, Titel.
+ */
+function dct_kachel( $post, $gross = false, $ebene = 'h3' ) {
+	?>
+	<article class="kachel<?php echo $gross ? ' kachel--gross' : ''; ?>">
+		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : 'mittel' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="kachel__text">
+			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( dct_jahr( $post ) ); ?></p><?php endif; ?>
+			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
+			<p class="kachel__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
+		</div>
+	</article>
+	<?php
+}
+
+/**
+ * Zeitstrahl durch die Geschichten, das älteste Jahr zuerst.
+ */
+function dct_zeitstrahl( $aktuell = 0 ) {
+	$liste = array_reverse( dct_kull_geschichten() );
+	if ( count( $liste ) < 3 ) {
+		return;
+	}
+	?>
+	<nav class="strahl" aria-label="Geschichten nach Jahren">
+		<ol style="--n:<?php echo count( $liste ); ?>">
+			<?php foreach ( $liste as $g ) : ?>
+				<li><a href="<?php echo esc_url( get_permalink( $g ) ); ?>"<?php echo $aktuell === $g->ID ? ' aria-current="page"' : ''; ?> title="<?php echo esc_attr( dct_kurztitel( $g ) ); ?>"><span><?php echo esc_html( dct_jahr( $g ) ); ?></span><i class="screen-reader-text"><?php echo esc_html( dct_kurztitel( $g ) ); ?></i></a></li>
+			<?php endforeach; ?>
+		</ol>
+	</nav>
+	<?php
+}
+
+/**
+ * Urheber der Fotos eines Abschnitts in einer Zeile. Ausführlich stehen sie auf der Seite „Bildnachweise“.
+ */
+function dct_fotozeile( $beitraege ) {
+	$namen = array();
+	foreach ( $beitraege as $p ) {
+		$foto = dct_foto( $p );
+		if ( $foto ) {
+			$namen[] = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $foto[0], false ) );
+		}
+	}
+	$namen = array_unique( array_filter( $namen ) );
+	$seite = get_page_by_path( 'bildnachweise' );
+	if ( $namen ) {
+		echo '<p class="bildtext">Fotos: ' . implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Bildnachweise</a>' : '' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
+	}
+}
+
+/**
+ * Newsletter-Formular, aber nur, wenn der Versand eingerichtet ist.
+ */
+function dct_newsletter_bereit() {
+	return function_exists( 'dcw_nl_formular' ) && dcw_nl_schluessel() !== '' && (int) dcw_nl_einstellungen()['liste'] > 0 && (int) dcw_nl_einstellungen()['vorlage'] > 0;
+}
+
+/* ---------- Marke und Menüs ---------- */
+
+/**
+ * Kopfzeile. Auf dem Handy steckt das Menü hinter einem Knopf, ganz ohne Skript.
+ */
+function dct_kopf() {
+	$links = has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : dct_hauptlinks();
+	?>
+	<header class="kopf">
+		<div class="kopf__innen">
+			<?php if ( has_custom_logo() ) : ?>
+				<?php the_custom_logo(); ?>
+			<?php else : ?>
+				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a>
+			<?php endif; ?>
+			<?php if ( $links ) : ?>
+				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
+			<?php endif; ?>
+			<details class="menue">
+				<summary><span class="nur-schmal">Menü</span><span class="nur-breit">Suche</span></summary>
+				<div class="menue__inhalt">
+					<?php if ( $links ) : ?><nav aria-label="Menü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput ?></ul></nav><?php endif; ?>
+					<?php get_search_form(); ?>
+				</div>
+			</details>
+		</div>
+	</header>
+	<?php
+}
+
+/**
+ * Menüpunkte, solange kein eigenes Hauptmenü angelegt ist.
+ */
+function dct_hauptlinks() {
+	$html = '';
+	foreach ( array( 'datencheck' => 'Datenchecks', 'vorbericht' => 'Vorberichte', 'gegner' => 'Gegner', 'kull' => 'Aus der Kull' ) as $slug => $name ) {
+		$kat = get_category_by_slug( $slug );
+		if ( dct_rubrik_voll( $kat ) ) {
+			$aktiv = is_category( $kat->term_id ) || ( is_singular( 'post' ) && has_category( $slug, get_queried_object_id() ) );
+			$html .= '<li><a href="' . esc_url( get_category_link( $kat ) ) . '"' . ( $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
+		}
+	}
+	foreach ( array( 'saison' => 'Saison', 'ueber' => 'Über den Blog' ) as $slug => $name ) {
+		$seite = get_page_by_path( $slug );
+		if ( $seite && 'publish' === get_post_status( $seite ) ) {
+			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
+		}
+	}
+	return $html;
+}
+
+/**
+ * Pflichtlinks für die Fußzeile, falls kein Fußzeilen-Menü angelegt ist.
+ */
+function dct_pflichtlinks() {
+	$html = '';
+	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $name ) {
+		$seite = get_page_by_path( $slug );
+		if ( $seite ) {
+			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $name ) . '</a></li>';
+		}
+	}
+	if ( function_exists( 'dcw_einwilligung_link' ) ) {
+		$html .= '<li>' . dcw_einwilligung_link() . '</li>';
+	}
+	return $html;
+}
