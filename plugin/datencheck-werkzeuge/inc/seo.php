@@ -56,6 +56,10 @@ add_action( 'save_post', function ( $post_id ) {
 function dcw_beschreibung() {
 	if ( is_singular() ) {
 		$post = get_queried_object();
+		// Geschützte Beiträge verraten weder Auszug noch Text.
+		if ( post_password_required( $post ) ) {
+			return '';
+		}
 		$text = get_post_meta( $post->ID, 'dcw_beschreibung', true );
 		if ( $text === '' ) {
 			$text = has_excerpt( $post ) ? $post->post_excerpt : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30, '…' );
