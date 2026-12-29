@@ -55,11 +55,11 @@ add_filter( 'block_categories_all', function ( $kategorien ) {
 
 function dcw_render_kurzfazit( $attr, $inhalt ) {
 	$frage = trim( (string) ( $attr['leitfrage'] ?? '' ) );
-	$html  = '<aside class="dcw-box dcw-kurzfazit" aria-label="Kurzfazit">';
+	$html  = '<aside class="dcw-box dcw-kurzfazit" aria-label="Das Wichtigste">';
 	if ( $frage !== '' ) {
 		$html .= '<p class="dcw-kurzfazit__frage"><span>Die Frage</span>' . esc_html( $frage ) . '</p>';
 	}
-	$html .= '<div class="dcw-box__kopf">Kurzfazit</div><div class="dcw-box__inhalt">' . $inhalt . '</div></aside>';
+	$html .= '<div class="dcw-box__kopf">Das Wichtigste</div><div class="dcw-box__inhalt">' . $inhalt . '</div></aside>';
 	return $html;
 }
 

@@ -17,6 +17,16 @@ npm install --prefix test playwright axe-core
 BASIS=http://127.0.0.1:8099 node test/geraete.mjs chromium / /saison/
 ```
 
+Das Plugin hat eigene Tests. Sie brauchen dieselbe Testwebsite:
+
+```bash
+php test/plugin/bloecke.php /tmp/website
+php test/plugin/newsletter.php /tmp/website
+php test/plugin/website.php /tmp/website
+```
+
+Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
+
 Bei jedem Push laufen dieselben Prüfungen auf GitHub: Chrome, Firefox und Safaris WebKit in 18 Bildschirmgrößen, Safari auf simulierten iPhones und iPads, Chrome auf einem Android-Emulator, dazu Barrierefreiheit und Ladezeit.
 
 ## Lizenzen
