@@ -166,3 +166,14 @@ function dct_tabelle_linien( $t ) {
 	$art = is_numeric( $von ) ? '. Spieltag' : '';
 	return dct_reihen_legende( $namen ) . '<div class="verlauf verlauf--reihen" role="img" aria-label="' . esc_attr( 'Verlauf von ' . implode( ', ', $namen ) . '. Alle Werte stehen in der Tabelle darunter.' ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse"><span>' . esc_html( $von . $art ) . '</span><span>' . esc_html( $bis . $art ) . '</span></p></div>';
 }
+
+/**
+ * Ein Kasten steht manchmal vor der ersten Zwischenüberschrift. Damit Vorlesegeräte keine Ebene
+ * vermissen, gilt sein Titel als zweite Ebene. Am Aussehen ändert das nichts.
+ */
+add_filter( 'render_block_core/group', function ( $html, $block ) {
+	if ( str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'is-style-kasten' ) ) {
+		$html = preg_replace( '/<h3(?![^>]*aria-level)/', '<h3 aria-level="2"', $html );
+	}
+	return $html;
+}, 10, 2 );

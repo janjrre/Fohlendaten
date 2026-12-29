@@ -183,7 +183,7 @@ figcaption span { color: var(--schwarz); }
 figcaption small { font-size: inherit; }
 .auftakt--dunkel { background: var(--schwarz); color: #fff; padding-bottom: 1.4rem; }
 .auftakt--dunkel :is(.meta, .bildtext) { color: #aebab3; }
-.auftakt--dunkel figcaption span { color: #fff; }
+.auftakt--dunkel figcaption :is(span, b) { color: #fff; font-weight: 400; }
 .auftakt--dunkel .auftakt__vor { font-weight: 400; color: #e3eae5; }
 .beitrag:not(.geschichte) .auftakt--dunkel .auftakt__foto::after { content: ""; display: block; height: 1rem; background: var(--streifen-q); }
 .auftakt--hoch .auftakt__bild img { aspect-ratio: 4/5; object-fit: cover; object-position: var(--ausschnitt, 50% 30%); }
@@ -475,6 +475,8 @@ figcaption small { font-size: inherit; }
 .suche__zeile { display: flex; }
 .suche input { flex: 1; min-width: 0; }
 .liste > .suche { margin-top: 1.4rem; }
+.fehlt__neu { margin-top: 3.4rem; }
+.fehlt__neu .ueberschrift { margin-bottom: .9rem; }
 .menue .suche input { border-color: #fff; color: var(--schwarz); }
 .kommentare { padding: 1.5rem var(--rand) 3rem; }
 .kommentare__titel, .comment-reply-title { font: 900 clamp(2.2rem, 9vw, 2.9rem)/1 var(--titel); margin-bottom: .8rem; }
@@ -584,15 +586,21 @@ figcaption small { font-size: inherit; }
 	.strahl { margin-top: 2.4rem; }
 	.strahl a { min-height: 4rem; }
 	.kacheln { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.6rem 1.6rem; margin-top: 2.8rem; }
-	.kachel, .kacheln:not(.kacheln--wenige) .kachel:last-child:nth-child(even) { grid-column: span 3; }
+	.kachel, .kachel:last-child:nth-child(even) { grid-column: span 3; }
 	.kachel--gross { grid-column: span 8; grid-row: span 2; }
 	.kacheln .kachel:nth-child(2), .kacheln .kachel:nth-child(3), .kacheln:not(.kacheln--wenige) .kachel:nth-child(2):last-child { grid-column: span 4; }
+	/* Unter der großen Kachel füllt jede Reihe die ganze Breite, egal wie viele Geschichten es gibt. */
+	.kachel:nth-child(4):nth-last-child(1) { grid-column: 1 / -1; }
+	.kachel:nth-child(4):nth-last-child(1) .kachel__bild img { aspect-ratio: 5/2; }
+	.kachel:nth-child(4):nth-last-child(2), .kachel:nth-child(4):nth-last-child(2) + .kachel, .kachel:nth-child(4):nth-last-child(5), .kachel:nth-child(4):nth-last-child(5) + .kachel { grid-column: span 6; }
+	.kachel:nth-child(4):nth-last-child(3), .kachel:nth-child(4):nth-last-child(3) ~ .kachel, .kachel:nth-child(4):nth-last-child(6), .kachel:nth-child(4):nth-last-child(6) ~ .kachel, .kachel:nth-child(4):nth-last-child(5) + .kachel ~ .kachel, .kachel:nth-child(4):nth-last-child(7), .kachel:nth-child(4):nth-last-child(7) + .kachel, .kachel:nth-child(4):nth-last-child(7) + .kachel + .kachel { grid-column: span 4; }
 	.kachel--gross .kachel__jahr { font-size: 5rem; }
 	.kachel--gross :is(h2, h3) { font-size: 3.6rem; }
 	.kachel__vor { display: block; }
 	.kacheln:not(.kacheln--wenige) .kachel:not(.kachel--gross) .kachel__vor { display: none; }
 	.kacheln.kacheln--wenige .kachel, .kacheln.kacheln--nachbarn .kachel, .kacheln.kacheln--nachbarn .kachel:nth-child(2):last-child { grid-column: span 6; grid-row: auto; }
-	.kacheln.kacheln--nachbarn .kachel:only-child { grid-column: 1 / -1; }
+	.kacheln.kacheln--nachbarn .kachel:only-child, .kacheln.kacheln--wenige .kachel:only-child { grid-column: 1 / -1; }
+	.kacheln--wenige:not(.kacheln--nachbarn) .kachel:only-child .kachel__bild img { aspect-ratio: 5/2; }
 	.kacheln--nachbarn .kachel :is(h2, h3) { font-size: 2.4rem; }
 	.kacheln--nachbarn .kachel__jahr { font-size: 2.6rem; }
 	.kurve { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; padding-block: 4.5rem; }
@@ -628,8 +636,6 @@ figcaption small { font-size: inherit; }
 	.auftakt__jahr { font-size: clamp(11rem, 19vw, 18rem); }
 	.auftakt--seite .auftakt__text { max-width: none; margin: 0; padding: 3rem var(--links) 2rem; }
 	.auftakt--seite h1 { font-size: clamp(3.8rem, 5.4vw, 5rem); }
-	.auftakt--seite .auftakt__bild { padding: 0 var(--seite); }
-	.auftakt--seite .auftakt__bild img { aspect-ratio: 5/2; object-fit: cover; object-position: 50% 60%; }
 	.entry-content { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41rem) minmax(0, 1fr); padding: 2.8rem var(--seite) 1rem; }
 	.entry-content:has(> .dcw-toc) { grid-template-columns: 14rem minmax(0, 41rem) minmax(0, 1fr); column-gap: 3rem; }
 	.entry-content > * { grid-column: 2; min-width: 0; }
