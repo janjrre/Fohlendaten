@@ -108,9 +108,9 @@ function dct_minuten_satz( $minute ) {
 	return dct_menge( count( $liste ), 'Tor', 'Tore' ) . ', das letzte ' . dct_minuten_her( $liste[0]['tag'] );
 }
 
-/** „4:0 gegen Mainz, 21. Oktober 2018“ */
+/** „beim 4:0 gegen Mainz, 21. Oktober 2018“. Das „beim“ sagt, dass die Zahl das Endergebnis ist und nicht der Stand nach dem Tor. */
 function dct_minuten_spiel( $t ) {
-	return $t['tore'] . ':' . $t['gegen'] . ' ' . dct_gegen( $t ) . ', ' . wp_date( 'j. F Y', dct_minuten_zeit( $t['tag'] ) );
+	return 'beim ' . $t['tore'] . ':' . $t['gegen'] . ( $t['heim'] ? '' : ' auswärts' ) . ' gegen ' . dct_gegner_den( $t['gegner'] ) . ', ' . wp_date( 'j. F Y', dct_minuten_zeit( $t['tag'] ) );
 }
 
 function dct_minuten_name( $t ) {

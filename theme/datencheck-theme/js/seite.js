@@ -37,7 +37,8 @@
 		// Nur wer schieben muss, braucht hier einen Halt für die Tabtaste.
 		if ( ! breit ) return [ 'tabindex', 'role', 'aria-label', 'aria-labelledby' ].forEach( ( a ) => t.removeAttribute( a ) );
 		t.tabIndex = 0;
-		t.setAttribute( 'role', 'group' );
+		// Eine figure mit Bildunterschrift hat ihre Rolle schon.
+		if ( ! t.querySelector( 'figcaption' ) ) t.setAttribute( 'role', 'group' );
 		if ( name ) t.setAttribute( 'aria-labelledby', name ); else t.setAttribute( 'aria-label', 'Tabelle, lässt sich seitlich schieben' );
 	} );
 	if ( tabellen.length ) {

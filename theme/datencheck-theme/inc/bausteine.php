@@ -51,6 +51,33 @@ function dct_ist_kull( $post ) {
 	return has_category( 'kull', $post );
 }
 
+function dct_ist_fans( $post ) {
+	return has_category( 'fans', $post );
+}
+
+/**
+ * Das Jahr, das bei Geschichten groß über dem Titel steht, bei allen anderen Beiträgen leer.
+ */
+function dct_erzaehljahr( $post ) {
+	return dct_ist_kull( $post ) || dct_ist_fans( $post ) ? dct_jahr( $post ) : '';
+}
+
+/**
+ * Beiträge der Rubrik „Fans“, der neueste zuerst.
+ */
+function dct_fans_beitraege() {
+	static $liste = null;
+	$liste ??= dct_beitraege( array( 'numberposts' => 60, 'category_name' => 'fans' ) );
+	return $liste;
+}
+
+/**
+ * Überschrift der Rubrik „Fans“ auf einem gestrickten Schal, mit Fransen am rechten Ende.
+ */
+function dct_schal( $ebene, $text, $link = '', $id = '' ) {
+	return '<' . $ebene . ' class="schal"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><span>' . ( $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text ) ) . '</span></' . $ebene . '>';
+}
+
 /**
  * Geschichten aus der Kull, das jüngste Jahr zuerst.
  */
@@ -123,7 +150,7 @@ function dct_metasatz( $post, $jahr = true ) {
  * Rubrik des Beitrags als array( Name, Adresse ).
  */
 function dct_rubrik( $post ) {
-	foreach ( array( 'kull' => 'Aus der Kull', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'meinung' => 'Meinung' ) as $slug => $name ) {
+	foreach ( array( 'kull' => 'Aus der Kull', 'fans' => 'Fans', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'meinung' => 'Meinung' ) as $slug => $name ) {
 		if ( has_category( $slug, $post ) ) {
 			return array( $name, get_category_link( get_category_by_slug( $slug ) ) );
 		}
@@ -276,7 +303,7 @@ function dct_nachweis( $id, $mit_links = true ) {
  * Liegt das Jahr in der Bildbeschreibung deutlich vor dem Beitrag? Bei den Geschichten versteht sich das von selbst.
  */
 function dct_ist_alt( $text, $post ) {
-	return ! dct_ist_kull( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
+	return ! dct_ist_kull( $post ) && '' === dct_erzaehljahr( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
 }
 
 /**
@@ -320,7 +347,7 @@ function dct_aufmacher( $post ) {
 		<div class="aufmacher__innen">
 			<a class="aufmacher__bild" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a>
 			<div class="aufmacher__text">
-				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
+				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?> style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $post ) ); ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
 				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 				<p class="meta"><?php echo $rubrik[0] ? '<b>' . esc_html( $rubrik[0] ) . '</b>, ' : ''; ?><?php echo esc_html( get_the_date( '', $post ) ); ?></p>
 			</div>
@@ -335,7 +362,7 @@ function dct_aufmacher( $post ) {
  */
 function dct_zeile( $post, $ebene = 'h2', $text = false, $form = 'klein' ) {
 	$rubrik = dct_rubrik( $post );
-	$jahr   = dct_ist_kull( $post ) ? dct_jahr( $post ) : '';
+	$jahr   = dct_erzaehljahr( $post );
 	?>
 	<article class="zeile">
 		<div class="zeile__text">
@@ -451,11 +478,16 @@ function dct_weiter_ausprobieren( $post ) {
 	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
 		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
-		: array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' );
+		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Auswärts seit 1965: alle Fahrten auf einer Karte', 'geschichte' => 'Rauf und runter: Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) );
 	foreach ( $links as $slug => $text ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
 	return dct_wege( $wege );
+}
+
+/** Zeichen des längsten Worts. Danach richtet sich die größte Schrift, in der es noch in eine Zeile passt. */
+function dct_wort( $titel ) {
+	return max( array_map( 'mb_strlen', preg_split( '/[\s\x{00AD}–-]+/u', $titel ) ) );
 }
 
 /**
@@ -473,6 +505,19 @@ function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel', $ei
 		</div>
 	</article>
 	<?php
+}
+
+/**
+ * Bis zu drei Beiträge der Rubrik „Fans“ als Kacheln, unter dem Schal.
+ */
+function dct_fans_reihe( $liste, $kopf, $id ) {
+	echo '<section class="fans" aria-labelledby="' . esc_attr( $id ) . '">' . $kopf . '<div class="fans__reihe" style="--n:' . count( $liste ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput -- in dct_schal() escaped
+	foreach ( $liste as $p ) {
+		dct_kachel( $p, false, 'h3', 1 === count( $liste ) ? 'gross' : 'halb' );
+	}
+	echo '</div>';
+	dct_fotozeile( $liste );
+	echo '</section>';
 }
 
 /**
@@ -586,7 +631,7 @@ function dct_kopf() {
  */
 function dct_hauptlinks( $ort = 'menue' ) {
 	$html = '';
-	foreach ( array( 'datencheck' => 'Datenchecks', 'vorbericht' => 'Vorberichte', 'gegner' => 'Gegner', 'kull' => 'Aus der Kull' ) as $slug => $name ) {
+	foreach ( array( 'datencheck' => 'Datenchecks', 'vorbericht' => 'Vorberichte', 'gegner' => 'Gegner', 'kull' => 'Aus der Kull', 'fans' => 'Fans' ) as $slug => $name ) {
 		$kat = get_category_by_slug( $slug );
 		if ( dct_rubrik_voll( $kat ) ) {
 			$aktiv = is_category( $kat->term_id ) || ( is_singular( 'post' ) && has_category( $slug, get_queried_object_id() ) );

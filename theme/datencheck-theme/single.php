@@ -9,6 +9,8 @@ while ( have_posts() ) :
 	the_post();
 	$dct_p       = get_post();
 	$dct_kull    = dct_ist_kull( $dct_p );
+	$dct_fans    = ! $dct_kull && dct_ist_fans( $dct_p );
+	$dct_jahr    = dct_erzaehljahr( $dct_p );
 	$dct_rubrik  = dct_rubrik( $dct_p );
 	$dct_foto    = dct_foto( $dct_p );
 	$dct_stand   = $dct_kull ? dct_stand( $dct_p ) : null;
@@ -23,9 +25,9 @@ while ( have_posts() ) :
 			<?php endif; ?>
 			<header class="auftakt auftakt--dunkel<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
 				<div class="auftakt__text">
-					<?php if ( $dct_rubrik[0] ) : ?><p class="rubrik"><a href="<?php echo esc_url( $dct_rubrik[1] ); ?>"><?php echo esc_html( $dct_rubrik[0] ); ?></a></p><?php endif; ?>
-					<?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><p class="auftakt__jahr" aria-hidden="true"><?php echo esc_html( dct_jahr( $dct_p ) ); ?></p><?php endif; ?>
-					<h1><?php if ( $dct_kull && dct_jahr( $dct_p ) !== '' ) : ?><span class="screen-reader-text"><?php echo esc_html( dct_jahr( $dct_p ) ); ?>: </span><?php endif; ?><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></h1>
+					<?php if ( $dct_rubrik[0] ) : ?><p class="rubrik<?php echo $dct_fans ? ' schal schal--klein' : ''; ?>"><a href="<?php echo esc_url( $dct_rubrik[1] ); ?>"><?php echo esc_html( $dct_rubrik[0] ); ?></a></p><?php endif; ?>
+					<?php if ( '' !== $dct_jahr ) : ?><p class="auftakt__jahr" aria-hidden="true"><?php echo esc_html( $dct_jahr ); ?></p><?php endif; ?>
+					<h1 style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $dct_p ) ); ?>"><?php if ( '' !== $dct_jahr ) : ?><span class="screen-reader-text"><?php echo esc_html( $dct_jahr ); ?>: </span><?php endif; ?><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></h1>
 					<?php if ( has_excerpt() ) : ?><p class="auftakt__vor"><?php echo esc_html( dct_auszug( $dct_p ) ); ?></p><?php endif; ?>
 					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</div>
@@ -64,8 +66,12 @@ while ( have_posts() ) :
 			</section>
 			<?php
 		endif;
-		$dct_kat    = get_category_by_slug( 'kull' );
-		$dct_andere = dct_beitraege( array( 'numberposts' => 60, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => $dct_kat ? array( $dct_kat->term_id ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+		$dct_mehr   = $dct_fans ? array_slice( array_values( array_filter( dct_fans_beitraege(), fn( $p ) => $p->ID !== $dct_p->ID ) ), 0, 3 ) : array();
+		if ( $dct_mehr ) {
+			dct_fans_reihe( $dct_mehr, dct_schal( 'h2', 'Mehr von den Fans', $dct_rubrik[1], 'mehr-titel' ), 'mehr-titel' );
+		}
+		$dct_kat    = array_filter( array( get_category_by_slug( 'kull' ), $dct_mehr ? get_category_by_slug( 'fans' ) : null ) );
+		$dct_andere = dct_beitraege( array( 'numberposts' => 60, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => array_column( $dct_kat, 'term_id' ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 		$dct_andere = array_slice( array_merge( $dct_partner ? array( $dct_partner ) : array(), dct_verwandte( $dct_p, $dct_andere ) ), 0, $dct_kull ? 2 : 3 );
 		if ( $dct_andere ) :
 			?>

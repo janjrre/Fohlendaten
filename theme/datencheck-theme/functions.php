@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.36.0' );
+define( 'DCT_VERSION', '4.37.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -40,6 +40,7 @@ require get_template_directory() . '/inc/jedes-spiel.php';
 require get_template_directory() . '/inc/minuten.php';
 require get_template_directory() . '/inc/auswaerts.php';
 require get_template_directory() . '/inc/chronik.php';
+require get_template_directory() . '/inc/transfers.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/teilbild.php';
 require get_template_directory() . '/inc/teilkarten.php';

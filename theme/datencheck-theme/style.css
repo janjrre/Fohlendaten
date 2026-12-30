@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.36.0
+Version: 4.37.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -130,8 +130,10 @@ button, summary { cursor: pointer; }
 .aufmacher__bild::after { content: ""; display: block; height: 1rem; background: var(--streifen-q); }
 .aufmacher__text { padding: 1rem var(--rand) 1.5rem; }
 .aufmacher .rubrik, .kull .rubrik, .auftakt--dunkel .rubrik, .saison__kopf .rubrik { color: var(--gruen-hell); }
-.aufmacher h1 { font-size: var(--g7); line-height: 1; text-wrap: balance; }
-.aufmacher h1.ist-lang { font-size: var(--g6); }
+/* Der Titel wird höchstens so groß, dass sein längstes Wort in eine Zeile passt. */
+.aufmacher__text { container-type: inline-size; }
+.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 235cqw / var(--wort, 8)); line-height: 1; text-wrap: balance; }
+.aufmacher h1.ist-lang { --gross: var(--g6); }
 .aufmacher__vor { margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
 .aufmacher .meta { margin-top: .75rem; color: var(--d-leise); }
 .aufmacher .meta b { color: #fff; }
@@ -1669,7 +1671,7 @@ mark.offen { padding: 0 .25rem; }
 .torzeit__achse span:first-child { left: 0; translate: none; } .torzeit__achse span:last-child { right: 0; left: auto; translate: none; }
 .torzeit__knopf { margin-top: .5rem; }
 .torzeit__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); list-style: none; }
-.torzeit__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
+.torzeit__legende li:not(.ist-luecke)::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
 .torzeit__legende :is(.ist-alt, .ist-wir) { --f: var(--gruen); } .torzeit__legende .ist-die { --f: var(--schwarz); } .torzeit__legende .ist-neu { --f: var(--gruen-hell); }
 .torzeit__klein .ist-alt { --f: var(--gruen); } .torzeit__klein .ist-neu { --f: var(--gruen-hell); } .torzeit__klein .ist-da { --f: #fff; }
 .torzeit__liste { padding: 2.5rem var(--seite) 2rem; }
@@ -1710,12 +1712,17 @@ mark.offen { padding: 0 .25rem; }
 }
 @media (min-width: 60rem) {
 	.torzeit__kopf { --k: 5px; padding-block: 3rem 2.5rem; }
-	.torzeit__uhr b { font-size: var(--g8); } .torzeit__anzeige h2 { font-size: var(--g5); } .torzeit__anzeige h2 + p { font-size: var(--t4); }
+	/* Satz neben dem Titel, Text neben der Uhr: So steht auch auf niedrigen Laptops der Regler beim Öffnen im Bild. */
+	.torzeit__kopf > header { display: grid; grid-template-columns: auto minmax(0, 32em); gap: 3rem; align-items: center; justify-content: space-between; } .torzeit__kopf .titelkopf__satz { margin: 0; }
+	.torzeit__anzeige { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 2.5rem; } .torzeit__uhr { grid-row: span 2; }
+	.torzeit__uhr b { font-size: var(--g8); } .torzeit__anzeige h2 { align-self: end; margin: 0; font-size: var(--g5); } .torzeit__anzeige h2 + p { font-size: var(--t4); }
 	.torzeit__liste { padding-block: 3.5rem 2.5rem; } .torzeit__liste ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.torzeit__warten { padding-block: 3.5rem; }
 	.torzeit__viertel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3rem; align-items: center; padding-block: 3.5rem; } .torzeit__viertel ol { gap: 1rem; margin: 0; }
 }
-@media (max-height: 30rem) { .torzeit__kopf { --k: 3px; } }
+@media (min-width: 60rem) and (max-height: 56rem) { .torzeit__kopf { --k: 4px; padding-top: 2.5rem; } }
+@media (max-height: 30rem), (min-width: 60rem) and (max-height: 46rem) { .torzeit__kopf { --k: 3px; } }
+@media (min-width: 60rem) and (max-height: 46rem) { .torzeit__kopf { padding-top: 1.5rem; } .torzeit h1 { font-size: var(--g6); } .torzeit__feld { margin-top: 1rem; } }
 @media (min-width: 48rem), (min-width: 35rem) and (orientation: landscape) and (max-height: 30rem) {
 	.jedes { --linie-bei: .62; }
 	.jedes__raster { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); padding-top: 0; }
@@ -2580,7 +2587,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.stand p > span { text-align: left; }
 	.zeile { grid-template-columns: minmax(0, 1fr); }
 	.zeile__bild { display: none; }
-	.kacheln, .kacheln.kacheln--nachbarn { grid-template-columns: minmax(0, 1fr); }
+	.kacheln, .kacheln.kacheln--nachbarn, .fans__reihe { grid-template-columns: minmax(0, 1fr); }
 	.namen { grid-template-columns: minmax(0, 1fr); } .namen__mitte { grid-column: 1; }
 	.dcw-diagramm { overflow-x: clip; overflow-y: visible; }
 	.dcw-diagramm__wert { padding-inline: .2rem; font-size: var(--t1); }
@@ -2594,7 +2601,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.aufmacher__bild img { height: 100%; aspect-ratio: auto; }
 	.aufmacher__bild::after { height: auto; background: var(--streifen-h); }
 	.aufmacher__text { padding: .75rem var(--rand) .75rem 1.5rem; }
-	.aufmacher h1 { font-size: var(--g4); }
+	.aufmacher h1 { --gross: var(--g4); }
 	.aufmacher__vor { font-size: var(--t3); }
 	.aufmacher .bildtext { padding-top: .5rem; }
 	.aufmacher__innen > .bildtext { grid-column: 1 / -1; }
@@ -2608,6 +2615,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	@media (hover: hover) { .kopf__breit a:hover { text-decoration: underline; } }
 	.kopf__breit a[aria-current] { box-shadow: 0 .25rem 0 -.05rem var(--gruen-hell); }
 	.menue { margin-left: clamp(.2rem, 4vw - 2.2rem, 1rem); }
+	/* Mit „Fans“ sind es sieben Punkte: Auf schmalen Laptops weicht dafür der Zusatz unter dem Namen. */
+	@media (max-width: 73.99rem) { .kopf__innen:has(.kopf__live):has(.kopf__breit li:nth-child(7)) .marke__zusatz { display: none; } }
+	@media (max-width: 65.99rem) { .kopf__innen:has(.kopf__breit li:nth-child(7)) .marke__zusatz { display: none; } .kopf__breit:has(li:nth-child(7)) a, .kopf__breit:has(li:nth-child(7)) ~ .menue summary { font-size: var(--t2); } }
 	.nur-schmal, .menue nav { display: none; } .nur-breit { display: inline; }
 	.nur-offen { display: none; } .menue:not([open]) summary::after { width: 1.1rem; height: 1.1rem; border: 0; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Ccircle cx='7.2' cy='7.2' r='5.7'/%3E%3Cpath d='m11.5 11.5 5.3 5.3'/%3E%3C/svg%3E") 0 0 / 100% no-repeat; }
 	.menue__inhalt { padding-block: 1.5rem 2rem; }
@@ -2619,8 +2629,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.aufmacher__bild::after { height: auto; background: var(--streifen-h); }
 	.aufmacher__text { padding: 1.5rem 0 0; }
 	.aufmacher__innen:not(:has(.bildtext)) .aufmacher__text { padding-bottom: 2.75rem; }
-	.aufmacher h1 { font-size: var(--g7); line-height: 1; text-wrap: wrap; }
-	.aufmacher h1.ist-lang { font-size: var(--g6); }
+	.aufmacher h1 { text-wrap: wrap; }
 	.aufmacher__vor { max-width: 34em; font-size: var(--t4); margin-top: 1.5rem; }
 	.aufmacher .bildtext { padding: .5rem 0 .75rem var(--seite); }
 
@@ -2729,7 +2738,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	/* Das Luftbild ist quadratisch und soll ganz auf den Bildschirm passen. */
 	.entry-content > .vergleich.laeuft.laeuft.laeuft { grid-column: 2; justify-self: start; width: min(100%, 100svh - 8rem); }
 	.kopf.ist-da ~ main .dcw-toc { top: calc(5rem + var(--leiste)); max-height: calc(100vh - 6.6rem); }
-	.auftakt--dunkel .auftakt__text { container-type: inline-size; } .auftakt--dunkel h1 { font-size: min(var(--g6), 18.2cqw); } .auftakt__jahr + h1 { font-size: var(--g5); }
+	.auftakt--dunkel .auftakt__text { container-type: inline-size; } .auftakt--dunkel h1 { font-size: min(var(--g6), 235cqw / var(--wort, 13)); } .auftakt--dunkel .auftakt__jahr + h1 { font-size: min(var(--g5), 235cqw / var(--wort, 13)); }
 	.auftakt--dunkel .auftakt__vor { font-size: var(--t4); margin-top: 1rem; }
 	.auftakt--hoch:has(.auftakt__bild) { grid-template-columns: minmax(0, 1fr) 40vw; }
 	.auftakt__jahr { font-size: var(--g9); }
@@ -2912,4 +2921,169 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.auftakt__foto img { position: static !important; height: auto !important; max-height: 9cm; width: auto !important; }
 	.auftakt__bild figcaption { padding: .3rem 0 1rem !important; }
 	.entry-content { font-size: 11pt; }
+}
+
+/* ---------- Fans ---------- */
+
+/* Der Schal: grünes Mittelstück, weiße und schwarze Randstreifen, rechts die Fransen. Die feinen senkrechten Linien sind die Maschen. */
+.schal { --h: 5.5rem; --aussen: var(--schwarz); --innen: #fff; position: relative; width: fit-content; min-width: min(78%, 34rem); margin: 0 0 0 calc(var(--seite) * -1); padding-right: 2.6rem; }
+.schal > :is(span, a) { display: flex; align-items: center; min-height: var(--h); padding: calc(var(--h) * .2) 2rem calc(var(--h) * .2) var(--seite); color: #fff; font: 900 var(--g6)/1 var(--titel);
+	background: repeating-linear-gradient(90deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 5px), linear-gradient(var(--aussen) 0 7%, var(--innen) 7% 14%, var(--gruen) 14% 86%, var(--innen) 86% 93%, var(--aussen) 93%); }
+.schal::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 2.6rem; background: repeating-linear-gradient(var(--gruen) 0 3px, transparent 3px 5px, var(--innen) 5px 8px, transparent 8px 10px); clip-path: polygon(0 0, 88% 0, 100% 9%, 86% 18%, 97% 29%, 90% 38%, 100% 49%, 85% 60%, 96% 70%, 88% 81%, 100% 91%, 92% 100%, 0 100%); }
+.schal a, .auftakt .schal--klein a { color: #fff; text-decoration: none; }
+@media (hover: hover) { .schal a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .1em; } }
+.schal :focus-visible { outline-color: #fff; outline-offset: 4px; }
+.schal--klein { --h: 2.75rem; min-width: 0; margin-bottom: .5rem; padding-right: 1.4rem; } .auftakt--dunkel .schal--klein, .fans--seite .schal { --aussen: #fff; --innen: var(--schwarz); }
+.schal--klein > a { padding-right: 1.25rem; font-size: var(--g1); } .schal--klein::after { width: 1.4rem; }
+
+@media (forced-colors: active) { .schal { forced-color-adjust: none; } }
+@media print { .schal { margin-left: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .schal, .fans .kachel { break-inside: avoid; } .fans { padding-inline: 0; } .fans--seite { background: none !important; } .schal.schal.schal :is(a, span) { color: #fff !important; } .fans--seite .schal, .auftakt--dunkel .schal--klein { --aussen: var(--schwarz) !important; --innen: #fff !important; } .fans--seite :is(.kachel, .titelkopf__satz) * , .fans--seite .titelkopf__satz { color: #000 !important; background: none !important; } }
+
+.fans { padding: 3rem var(--seite) 2rem; background: #fff; }
+.fans__reihe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: 2rem; }
+.fans .kachel, .fans .kachel:last-child:nth-child(even) { grid-column: auto; }
+.fans .kachel:first-child, .fans .kachel:last-child:nth-child(even) { grid-column: 1 / -1; }
+.fans .kachel:is(:first-child, :last-child:nth-child(even)) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
+.fans .kachel:first-child :is(h2, h3) { font-size: var(--g5); } .fans .kachel:first-child .kachel__vor { display: block; }
+.fans .kachel__jahr { background: #fff; color: var(--schwarz); } .fans .kachel__bild:has(.schriftbild:not(.schriftbild--streifen)) + .kachel__text .kachel__jahr { display: none; } .fans .kachel__text > :is(h2, h3):first-child { margin-top: .75rem; }
+.fans :is(.kachel__vor, .kachel__bildzeile, .bildtext) { color: var(--grau); }
+.fans .bildtext { margin-top: 1.5rem; }
+.fans--seite { padding-top: 2rem; background: var(--schwarz); color: #fff; } .fans--seite .kachel__jahr { background: var(--schwarz); color: #fff; }
+.fans--seite :is(.kachel__vor, .titelkopf__satz) { color: var(--d-text); } .fans--seite :is(.kachel__bildzeile, .bildtext) { color: var(--d-leise); }
+.fans--seite .titelkopf__satz { max-width: 32em; margin-top: 1.5rem; font-size: var(--t4); line-height: 1.5; }
+@media (min-width: 60rem) {
+	.schal { --h: 8rem; min-width: min(60%, 46rem); padding-right: 3.6rem; } .schal::after { width: 3.6rem; } .schal--klein { --h: 2.75rem; min-width: 0; padding-right: 1.4rem; } .schal--klein::after { width: 1.4rem; }
+	.fans { padding-block: 4rem 3rem; } .fans--seite { padding-top: 3rem; }
+	.fans__reihe { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem 1.5rem; margin-top: 3rem; }
+	.fans .kachel, .fans .kachel:last-child:nth-child(even) { grid-column: span 3; } .fans .kachel:first-child { grid-column: span 6; }
+	.fans .kachel:not(:first-child) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 1; } .fans .kachel:not(:first-child) .kachel__vor { display: none; }
+	/* Ab dem vierten Beitrag drei in einer Reihe. Bleibt einer übrig, füllt er die Breite, bei zweien jeder die Hälfte. */
+	.fans .kachel:nth-child(n+4) { grid-column: span 4; } .fans .kachel:nth-child(n+4) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
+	.fans .kachel:nth-child(4):nth-last-child(3n+2), .fans .kachel:nth-child(4):nth-last-child(3n+2) + .kachel { grid-column: span 6; }
+	.fans .kachel:nth-child(4):nth-last-child(3n+1) { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: center; } .fans .kachel:nth-child(4):nth-last-child(3n+1) .kachel__jahr { margin: 0; padding: 0; font-size: var(--g4); } .fans .kachel:nth-child(4):nth-last-child(3n+1) h2 { font-size: var(--g5); } .fans .kachel:nth-child(4):nth-last-child(3n+1) .kachel__vor { display: block; }
+	.fans .kachel:nth-child(2):last-child { grid-column: span 6; } .fans .kachel:nth-child(2):last-child .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; } .fans .kachel:nth-child(2):last-child :is(h2, h3) { font-size: var(--g5); } .fans .kachel:nth-child(2):last-child .kachel__vor { display: block; }
+	.fans .kachel:only-child { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; } .fans .kachel:only-child .kachel__jahr { margin: 0; padding: 0; font-size: var(--g7); }
+}
+
+/* ---------- Transfers und Gerüchte ---------- */
+
+/* Der Hinweis auf der Startseite, auf demselben Grund wie das nächste Spiel darüber */
+.markt { padding: 0 var(--seite) 1.75rem; background: var(--hell); }
+.markt__innen { display: grid; gap: 1.25rem; padding-top: 1.25rem; border-top: 3px solid var(--schwarz); }
+.markt .ueberschrift { margin-top: .25rem; font-size: var(--g4); } .markt .ueberschrift a { text-decoration: none; }
+.markt .pfeil { margin-top: .5rem; }
+.markt ul { display: grid; gap: 1rem; list-style: none; }
+.markt li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .1rem 1rem; }
+.markt li > a { font: 900 var(--g2)/1.15 var(--titel); text-decoration: none; } .markt li > a::after { content: ""; position: absolute; inset: -.5rem 0; }
+.markt li > span:not(.geruecht__balken) { font-weight: 600; } .markt .geruecht__balken { grid-column: 1 / -1; max-width: none; }
+@media (hover: hover) { .markt :is(.ueberschrift a, li > a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
+@media (min-width: 60rem) {
+	.markt__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 3rem; align-items: start; } .markt { padding-bottom: 2.5rem; }
+	.markt ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding-top: 1.6rem; } .markt li { grid-template-columns: minmax(0, 1fr); }
+}
+/* Grün kommt, Weiß geht. Die Leiter steht am Handy als Liste, auf breiten Schirmen als Spalten: über der Linie wer kommt, darunter wer geht. */
+.transfers__kopf { display: grid; gap: 2rem; }
+.leiter__legende { display: flex; gap: 1.25rem; margin-bottom: .5rem; font-size: var(--t2); color: var(--d-text); }
+.leiter__legende span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--gruen-hell); }
+.leiter__legende .ist-geht::before { background: none; border: 2px solid #fff; }
+.leiter > ol { list-style: none; }
+.leiter > ol > li { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); align-items: start; gap: .5rem 1rem; padding: .5rem 0; border-top: 1px solid var(--d-linie); }
+.leiter > ol > li > p { grid-row: 1 / span 2; padding-top: .55rem; font: 900 var(--g1)/1.1 var(--titel); }
+.leiter > ol > li > :not(p) { grid-column: 2; }
+.leiter ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; }
+.leiter ul > li { min-width: 0; }
+.leiter a { position: relative; display: block; min-height: 2.75rem; padding: calc((2.75rem - 1.2em) / 2) .7rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.leiter a i { margin-left: .35em; font-style: normal; }
+.leiter__kommt a { background: var(--gruen-hell); color: var(--schwarz); }
+.leiter__geht a { padding-block: calc((2.75rem - 1.2em) / 2 - 2px); border: 2px solid #fff; }
+@media (hover: hover) { .leiter a:hover { text-decoration: underline; } }
+.leiter__leer { padding-top: .5rem; color: var(--d-leise); }
+.ist-leer > p { color: var(--d-leise); }
+:is(.transfers__lage, .transfers__teil, .transfers__regeln) { padding: 2rem var(--seite) 0; }
+.transfers__lage p + p { margin-top: .75rem; }
+.transfers__lage > div { max-width: 42em; margin-top: 1rem; }
+.transfers__lage h3 { margin: 1.5rem 0 .5rem; font-size: var(--g1); }
+.transfers__inhalt { padding-top: 2rem; padding-bottom: 0; }
+.transfers__inhalt :is(td, th) a { display: inline-block; padding-block: .15rem; }
+.transfers__regeln { padding-bottom: 3rem; }
+.transfers__regeln > p { max-width: 42em; margin-top: 1rem; }
+
+.geruecht { display: grid; gap: 1rem; margin-top: 1.25rem; padding: 1rem 0 1.5rem; border-top: 3px solid var(--schwarz); scroll-margin-top: 1rem; }
+.geruecht h3 { font-size: var(--g4); }
+.geruecht h4 { margin-bottom: .5rem; font-size: var(--g1); }
+.geruecht__wer { margin-top: .35rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
+.geruecht__stufe { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; margin-top: .75rem; }
+.geruecht__stufe b { font: 900 var(--g3)/1 var(--titel); }
+.geruecht__marke { padding: .15rem .45rem; border: 1.5px solid var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.3; }
+.geruecht__marke.ist-fest { border-color: var(--gruen); background: var(--gruen); color: #fff; }
+.geruecht__balken { --f: var(--gruen); display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; max-width: 17rem; margin-top: .25rem; }
+.geruecht--geht .geruecht__balken { --f: var(--schwarz); }
+.geruecht__balken :is(i, u) { height: .7rem; background: var(--f); }
+.geruecht__balken u { background: var(--linie); }
+.geruecht__text > p + p { margin-top: .75rem; }
+.geruecht__text > * + :is(div, h4) { margin-top: 1.25rem; }
+.geruecht__gruende { display: grid; gap: 1.25rem; }
+.geruecht__gruende ul { list-style: none; }
+.geruecht__gruende li { position: relative; padding-left: 1.4rem; }
+.geruecht__gruende li + li { margin-top: .5rem; }
+/* Plus und Minus sind gezeichnet, damit sie in jeder Schrift gleich stehen. */
+.geruecht__gruende li::before { content: ""; position: absolute; left: 0; top: .72em; width: .8rem; height: .18rem; background: var(--gruen); }
+.geruecht__gruende .ist-dafuer li::after { content: ""; position: absolute; left: .31rem; top: calc(.72em - .31rem); width: .18rem; height: .8rem; background: var(--gruen); }
+.geruecht__gruende .ist-dagegen li::before { background: var(--schwarz); }
+.geruecht__verlauf ol { list-style: none; }
+.belege { list-style: none; font-size: var(--t2); line-height: 1.4; }
+.belege li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: .45rem 0; border-top: 1px solid var(--linie); }
+.belege time { color: var(--grau); font-variant-numeric: tabular-nums; }
+.belege a { font-weight: 700; }
+/* Unwahrscheinliches und Erledigtes nimmt weniger Platz ein. */
+:is(.transfers__weg .geruecht, .geruecht.ist-klein) { border-top-width: 1px; }
+.transfers__weg .geruecht h3 { font-size: var(--g2); }
+.geruecht.ist-klein { row-gap: .75rem; margin-top: .5rem; padding-bottom: 1rem; }
+.geruecht.ist-klein h3 { font-size: var(--g3); }
+.geruecht.ist-klein .geruecht__stufe b { font-size: var(--g2); }
+.geruecht.ist-klein summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+.geruecht.ist-klein details { margin-top: .25rem; }
+.geruecht.ist-klein details .geruecht__gruende { padding: .5rem 0 .75rem; }
+.geruecht.ist-klein .geruecht__text h4 { margin-top: .5rem; }
+
+.stufen { max-width: 62rem; margin: 1.5rem 0 0; border-bottom: 1px solid var(--linie); }
+.stufen > div { display: grid; gap: .35rem 2rem; padding: .85rem 0; border-top: 1px solid var(--linie); }
+.stufen dt { font: 900 var(--g2)/1.05 var(--titel); }
+.stufen dd { margin: 0; }
+.stufen__zehn b { display: block; font-size: var(--t2); }
+.stufen__zehn span { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; max-width: 12rem; margin-top: .3rem; }
+.stufen__zehn :is(i, u) { height: .7rem; background: var(--grau); }
+.stufen__zehn u { background: var(--linie); }
+/* Bei sehr großer Schrift steht die Stufe über den Namen. */
+@media (max-width: 19.99rem) { .leiter > ol > li { grid-template-columns: minmax(0, 1fr); } .leiter > ol > li > :is(p, :not(p)) { grid-area: auto; } }
+@media (min-width: 40rem) {
+	.geruecht__gruende { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; }
+	.stufen > div { grid-template-columns: 11rem 12rem minmax(0, 1fr); }
+}
+@media (min-width: 60rem) {
+	.transfers__kopf { gap: 2.5rem; }
+	.leiter > ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 1fr auto auto; column-gap: 1rem; }
+	.leiter > ol > li { grid-row: 1 / span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; gap: 0; padding: 0; border: 0; }
+	.leiter > ol > li > p { grid-area: 2 / 1; margin-block: .5rem; padding-top: .5rem; border-top: 3px solid var(--d-linie); }
+	.leiter > ol > li > :is(.leiter__geht, .leiter__leer) { grid-area: 3 / 1; align-self: start; padding-top: 0; }
+	.leiter > ol > li > .leiter__kommt { grid-area: 1 / 1; align-self: end; }
+	.leiter ul { flex-direction: column; align-items: stretch; gap: 3px; }
+	.leiter__kommt { flex-direction: column-reverse !important; }
+	:is(.transfers__lage, .transfers__teil, .transfers__regeln) { padding-top: 3.5rem; }
+	.transfers__lage, .geruecht { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; }
+	.transfers__lage { display: grid; }
+	.transfers__lage > div { margin-top: 0; }
+	.geruecht__kopf { position: sticky; top: 1.5rem; align-self: start; }
+	.transfers__weg .geruecht__kopf { position: static; }
+	.geruecht { padding-bottom: 2rem; }
+	/* Der Text der Seite steht in denselben zwei Spalten wie die Einträge. */
+	.transfers__inhalt.transfers__inhalt { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; padding: 3.5rem var(--seite) 0; }
+	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; max-width: 42rem; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; font-size: var(--g5); } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
+}
+@media print {
+	.transfers__kopf { background: none !important; } .transfers__kopf * { color: #000 !important; } .leiter a { background: none !important; border: 1px solid #000 !important; } .leiter__kommt a { border: 3px solid var(--gruen) !important; }
+	:is(.geruecht__balken, .stufen__zehn) :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
+}
+@media (forced-colors: active) {
+	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } :is(.geruecht__balken, .stufen__zehn) i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } :is(.geruecht__balken, .stufen__zehn) u { outline: 1px solid GrayText; }
 }

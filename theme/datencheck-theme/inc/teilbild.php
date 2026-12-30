@@ -176,7 +176,7 @@ function dct_tb_beitrag( $post ) {
 	return array(
 		'titel'  => html_entity_decode( wp_strip_all_tags( dct_titel( $post ) ), ENT_QUOTES, 'UTF-8' ),
 		'rubrik' => dct_rubrik( $post )[0],
-		'jahr'   => dct_ist_kull( $post ) ? dct_jahr( $post ) : '',
+		'jahr'   => dct_erzaehljahr( $post ),
 		'fuss'   => preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) ),
 		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
 		'spur'   => array( $foto, get_post_field( 'post_modified', $foto[0] ) ),
