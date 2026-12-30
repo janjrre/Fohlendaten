@@ -16,7 +16,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /geschichte/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /category/fans/ /fans-trommel/ /fans-reise/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
+  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /deine-spiele/ /geschichte/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /category/fans/ /fans-trommel/ /fans-reise/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
 
 jobs:
   browser:
@@ -43,7 +43,7 @@ jobs:
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: Bedienung
         if: always() && (startsWith(matrix.teil, '1/'))
-        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' MINUTEN='/minute-fuer-minute/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
+        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' DEINE='/deine-spiele/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
       - name: Pfeile hinter Links
         if: always() && (startsWith(matrix.teil, '1/'))
         run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}

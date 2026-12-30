@@ -138,6 +138,34 @@ function dct_tb_jedes_spiel() {
 	);
 }
 
+/** „Deine Spiele“: das ganze Feld dunkel, hell nur die Heimspiele aus den Meisterjahren, wie auf der Seite. */
+function dct_tb_deine_spiele() {
+	$alle = dct_dein_alle();
+	$hell = dct_dein_beispiel()[0];
+	if ( count( $alle ) < 2000 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Bei welchen Spielen warst du im Stadion?',
+		'rubrik' => 'Deine Spiele',
+		'jahr'   => '',
+		'fuss'   => 'Antippen und die eigene Bilanz sehen, ' . number_format( count( $alle ), 0, ',', '.' ) . " Spiele seit\u{a0}1965",
+		'rechts' => function ( $bild ) use ( $alle, $hell ) {
+			$h    = 570 / dct_feld_hoch();
+			$zahl = array();
+			foreach ( $alle as $s ) {
+				$x = $zahl[ $s['saison'] ][ $s['reihe'] ] = ( $zahl[ $s['saison'] ][ $s['reihe'] ] ?? -1 ) + 1;
+				$y = dct_feld_zeilen()[ $s['saison'] ] ?? null;
+				if ( null !== $y ) {
+					$art = in_array( $s['tag'], $hell, true ) ? DCT_TB_AUSGANG[ dct_duell_art( $s ) ][0] : '#25332c';
+					dct_tb_flaeche( $bild, 640 + ( $x + ( $s['reihe'] ? DCT_DEIN_POKAL : 0 ) ) * 8.7, 30 + $y * $h, 7.4, $h * .8, $art );
+				}
+			}
+		},
+		'spur'   => array( count( $alle ), $hell ),
+	);
+}
+
 /** „Minute für Minute“: neunzig Säulen, jedes Kästchen ein Tor. Unten die Tore bis 1999, darüber die seit 2009. */
 function dct_tb_minuten() {
 	$tore = dct_minuten_tore();
