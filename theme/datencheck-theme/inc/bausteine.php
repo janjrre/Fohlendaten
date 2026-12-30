@@ -487,6 +487,7 @@ function dct_wege_dazu() {
 		'spielzeiten'    => 'Alle Spielzeiten seit 1965',
 		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
 		'pokal'          => 'Pokal und Europa',
+		'grosse-abende'  => 'Große Abende in Pokal und Europa',
 		'geschichte'     => 'Gladbachs Geschichte seit 1900',
 		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
@@ -505,9 +506,10 @@ function dct_wege_dazu() {
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'deine-spiele', 'raetsel', 'spielzeiten' ),
 		'geschichte'      => array( 'spielzeiten', 'jedes-spiel', 'quiz' ),
+		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
 		'jedes-spiel'     => array( 'deine-spiele', 'minute-fuer-minute', 'auswaerts' ),
 		'minute-fuer-minute' => array( 'abpfiff', 'jedes-spiel', 'spielarchiv' ),
-		'pokal'           => array( 'geschichte', 'auswaerts', 'spielzeiten' ),
+		'pokal'           => array( 'grosse-abende', 'geschichte', 'auswaerts', 'spielzeiten' ),
 		'quiz'            => array( 'raetsel', 'geschichte', 'geburtstag' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
 		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
@@ -519,7 +521,7 @@ function dct_wege_dazu() {
 	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
-	$html = dct_wege( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ) );
+	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
 	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'auswaerts', 'deine-elf', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 

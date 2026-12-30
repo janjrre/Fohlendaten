@@ -17,6 +17,8 @@ $dct_titel   = count( array_filter( $dct_ende, fn( $e ) => $e[2] ) );
 $dct_elfer   = dct_pokal_elfmeter();
 $dct_drin    = count( array_filter( $dct_elfer, fn( $s ) => $s['elfer'][0] > $s['elfer'][1] ) );
 $dct_europa  = dct_pokal_europa();
+$dct_dfb     = dct_pokal_dfb();
+$dct_wie     = array_map( 'count', $dct_dfb );
 $dct_oft     = array_map( 'count', $dct_europa );
 arsort( $dct_oft );
 $dct_oft     = array_keys( $dct_oft );
@@ -90,16 +92,15 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		</details>
 		<?php endforeach; ?>
 	</section>
+	<section class="europaweit" aria-labelledby="p-dfb">
+		<h2 class="ueberschrift" id="p-dfb"><?php echo esc_html( count( $dct_dfb ) . ' Gegner im DFB-Pokal' ); ?></h2>
+		<p><?php echo esc_html( 'Am häufigsten ging es gegen ' . array_search( max( $dct_wie ), $dct_wie, true ) . ', nämlich ' . dct_mal( max( $dct_wie ) ) . '. Gegen ' . count( array_filter( array_keys( $dct_dfb ), fn( $n ) => ! dct_pokal_gegner_url( $n ) ) ) . ' der ' . count( $dct_dfb ) . ' hat Gladbach seit ' . $dct_ab . ' nie in der Liga gespielt.' ); ?></p>
+		<?php echo dct_pokal_gegnerliste( $dct_dfb, 'd-' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	</section>
 	<section class="europaweit" aria-labelledby="p-europa">
 		<h2 class="ueberschrift" id="p-europa"><?php echo esc_html( count( $dct_europa ) . ' Gegner in Europa' ); ?></h2>
 		<p><?php echo esc_html( 'Am häufigsten ging es gegen ' . implode( ', ', array_slice( $dct_oft, 0, 3 ) ) . ' und ' . $dct_oft[3] . '. Ein Tipp auf den Namen zeigt die Spiele.' ); ?></p>
-		<details class="europaweit__alle klapp"><summary><?php echo esc_html( 'Alle von ' . array_key_first( $dct_europa ) . ' bis ' . array_key_last( $dct_europa ) ); ?></summary>
-		<ul>
-			<?php foreach ( $dct_europa as $dct_name => $dct_l ) : ?>
-			<li><details id="<?php echo esc_attr( 'g-' . dct_duell_kurz( $dct_name ) ); ?>"><summary><b><?php echo esc_html( $dct_name ); ?></b> <span class="duellpunkte" aria-hidden="true"><?php foreach ( $dct_l as $dct_s ) : ?><i class="ist-<?php echo esc_attr( dct_duell_art( $dct_s ) ); ?>"></i><?php endforeach; ?></span><span class="screen-reader-text"><?php echo esc_html( dct_menge( count( $dct_l ), 'Spiel', 'Spiele' ) ); ?></span></summary><ol><?php foreach ( $dct_l as $dct_s ) : ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_s ) ); ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo esc_html( $dct_s['runde'] . ', ' . dct_pokal_wo( $dct_s ) ); ?><small><?php echo esc_html( dct_pokal_tag( $dct_s ) . ( $dct_s['elfer'] ? ', ' . $dct_s['elfer'][0] . ':' . $dct_s['elfer'][1] . ' im Elfmeterschießen' : ( $dct_s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $dct_s['zaehlt'] ? '' : ', nicht gewertet' ) ); ?></small></p></li><?php endforeach; ?></ol></details></li>
-			<?php endforeach; ?>
-		</ul>
-		</details>
+		<?php echo dct_pokal_gegnerliste( $dct_europa, 'g-' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<div class="pokale__fuss">
 		<p class="klein"><?php echo esc_html( 'Alle Spiele seit ' . $dct_ab . ' aus Gladbacher Sicht. Der erste Pokalsieg von 1960 ist nur bei den Endspielen dabei. Wo bloß der Monat steht, nennen die Quellen verschiedene Tage. „n. V.“ heißt nach Verlängerung, „i. E.“ im Elfmeterschießen. Stand es nach Hin- und Rückspiel gleich, zählten im Europapokal bis 2021 die Tore auswärts mehr.' ); ?> <?php echo dct_pokal_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>

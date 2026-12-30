@@ -122,7 +122,8 @@ function dct_suche_spiele( $spiele, $frage ) {
 }
 
 /**
- * Gegner aus dem Europapokal, die es in der Liga nie gab: „Real Madrid“, „Inter“, „Lissabon“.
+ * Gegner aus Europapokal und DFB-Pokal, die es in der Liga nie gab: „Real Madrid“, „Inter“, „Lissabon“, „Viersen“.
+ * Im DFB-Pokal muss der ganze Name dastehen, sonst käme bei „Bayern“ auch Hof.
  */
 function dct_suche_europa( $q, $hat ) {
 	$seite = dct_pokal_seite();
@@ -131,12 +132,14 @@ function dct_suche_europa( $q, $hat ) {
 	}
 	$stadt = array( 'Benfica' => 'lissabon', 'Juventus' => 'turin', 'Feyenoord' => 'rotterdam', 'Fenerbahçe' => 'istanbul', 'Başakşehir' => 'istanbul', 'Celtic' => 'glasgow', 'AC Mailand' => 'milan', 'Barcelona' => 'barca' );
 	$aus   = array();
-	foreach ( dct_pokal_europa() as $name => $spiele ) {
-		$worte = array_filter( explode( '-', dct_duell_kurz( $name ) . '-' . ( $stadt[ $name ] ?? '' ) ), fn( $w ) => strlen( $w ) > 2 );
-		$gut   = count( array_filter( $worte, $hat ) );
-		if ( $gut && ! isset( dct_duell_vereine()[ $name ] ) ) {
-			$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
-			$aus[] = array( $gut, array( 'Europapokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#g-' . dct_duell_kurz( $name ) ) );
+	foreach ( array( 'g' => dct_pokal_europa(), 'd' => dct_pokal_dfb() ) as $vor => $liste ) {
+		foreach ( $liste as $name => $spiele ) {
+			$worte = array_filter( explode( '-', dct_duell_kurz( $name ) . '-' . ( $stadt[ $name ] ?? '' ) ), fn( $w ) => strlen( $w ) > 2 );
+			$gut   = count( array_filter( $worte, $hat ) );
+			if ( $gut && ( 'g' === $vor || count( $worte ) === $gut ) && ! isset( dct_duell_vereine()[ $name ] ) ) {
+				$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
+				$aus[] = array( $gut, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ) ) );
+			}
 		}
 	}
 	// „Real Madrid“ meint nicht auch Saragossa: Wer die meisten Wörter trifft, gewinnt.

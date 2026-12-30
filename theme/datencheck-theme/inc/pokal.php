@@ -347,14 +347,42 @@ function dct_pokal_auffaellig() {
  * Alle Gegner in Europa nach dem Alphabet: Name => Spiele.
  */
 function dct_pokal_europa() {
+	return dct_pokal_nach_gegner( fn( $s ) => 'DFB-Pokal' !== $s['wett'] );
+}
+
+/**
+ * Dasselbe für den DFB-Pokal. Zweite Mannschaften wie „Bayern Amateure“ sind eigene Gegner.
+ */
+function dct_pokal_dfb() {
+	return dct_pokal_nach_gegner( fn( $s ) => 'DFB-Pokal' === $s['wett'] );
+}
+
+function dct_pokal_nach_gegner( $welche ) {
 	$aus = array();
-	foreach ( dct_pokal() as $s ) {
-		if ( 'DFB-Pokal' !== $s['wett'] ) {
-			$aus[ $s['gegner'] ][] = $s;
-		}
+	foreach ( array_filter( dct_pokal(), $welche ) as $s ) {
+		$aus[ $s['gegner'] ][] = $s;
 	}
 	uksort( $aus, fn( $a, $b ) => strnatcasecmp( dct_duell_kurz( $a ), dct_duell_kurz( $b ) ) );
 	return $aus;
+}
+
+/**
+ * Die Gegner zum Aufklappen, darunter jeweils ihre Spiele. $vor steht vor dem Anker, denn Frankfurt oder Schalke gab es in beiden Wettbewerben.
+ */
+function dct_pokal_gegnerliste( $gegner, $vor ) {
+	$html = '';
+	foreach ( $gegner as $name => $liste ) {
+		$punkte = '';
+		$spiele = '';
+		foreach ( $liste as $s ) {
+			$art     = esc_attr( dct_duell_art( $s ) );
+			$zusatz  = $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' );
+			$punkte .= '<i class="ist-' . $art . '"></i>';
+			$spiele .= '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( $s['runde'] . ', ' . dct_pokal_wo( $s ) ) . '<small>' . esc_html( dct_pokal_tag( $s ) . $zusatz . ( $s['zaehlt'] ? '' : ', nicht gewertet' ) ) . '</small></p></li>';
+		}
+		$html .= '<li><details id="' . esc_attr( $vor . dct_duell_kurz( $name ) ) . '"><summary><b>' . esc_html( $name ) . '</b> <span class="duellpunkte" aria-hidden="true">' . $punkte . '</span><span class="screen-reader-text">' . esc_html( dct_menge( count( $liste ), 'Spiel', 'Spiele' ) ) . '</span></summary><ol>' . $spiele . '</ol></details></li>';
+	}
+	return '<details class="europaweit__alle klapp"><summary>' . esc_html( 'Alle von ' . array_key_first( $gegner ) . ' bis ' . array_key_last( $gegner ) ) . '</summary><ul>' . $html . '</ul></details>';
 }
 
 function dct_pokal_zeile( $weg ) {

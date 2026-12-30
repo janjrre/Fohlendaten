@@ -65,7 +65,7 @@ function dct_archiv_satz( $s ) {
  * Den HSV und die Kickers nennt man mit Artikel, alle anderen ohne.
  */
 function dct_gegner_den( $name ) {
-	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
+	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'Bonner SC' => 'den Bonner SC', 'BV 04 Düsseldorf' => 'den BV 04 Düsseldorf', 'FSV Frankfurt' => 'den FSV Frankfurt', 'Greifswalder SC' => 'den Greifswalder SC', 'OSV Hannover' => 'den OSV Hannover', 'VfR Mannheim' => 'den VfR Mannheim', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
 }
 
 /**

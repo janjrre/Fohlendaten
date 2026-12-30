@@ -26,6 +26,7 @@ function dct_werkzeuge() {
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
 		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter titel', 'dunkel' ),
+		'grosse-abende'   => array( 'Große Abende', 'Pokal und Europa, mit dem Spielstand als Kurve', 'abend abende pokal pokalsieg europa europapokal uefa champions league landesmeister finale endspiel halbfinale legendaer unvergessen spielstand kurve', 'dunkel' ),
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Reicht das noch?', 'Tipp das Restprogramm im Rettungsrechner', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
 		'abpfiff'         => array( 'Wann müsste Schluss sein?', 'Die Tabelle für jede Minute', 'abpfiff minute schlussphase nachspielzeit pause halbzeit tabelle gegentore spaet uhr', 'gruen' ),
@@ -119,6 +120,9 @@ function dct_werkzeug_bild( $slug ) {
 			foreach ( $weg as $i => $s ) {
 				$svg .= '<rect class="ist-' . ( 'Finale' === $s['runde'] ? 'weiss' : 's' ) . '" x="' . $i * 27 . '" y="' . ( 70 - $i * 14 ) . '" width="25.4" height="' . ( 20 + $i * 14 ) . '"/>';
 			}
+			break;
+		case 'grosse-abende':
+			$svg = dct_abende_kachel();
 			break;
 		case 'trainer':
 			$zeiten = dct_trainer_amtszeiten();
@@ -248,6 +252,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'pokal':
 			$e = dct_pokal_endspiele();
 			return ucfirst( dct_zahlwort( count( $e ) ) ) . ' Endspiele, ' . dct_zahlwort( count( array_filter( array_column( $e, 2 ) ) ) ) . ' davon gewonnen. Und wie weit es in den anderen Jahren ging.';
+		case 'grosse-abende':
+			return 'In Florenz lag Gladbach 2017 insgesamt drei Tore zurück und kam trotzdem weiter. Dazu ' . ( count( dct_abende() ) - 1 ) . ' andere Abende, jeder mit seiner Kurve.';
 		case 'geburtstag':
 			$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['sicher'] && wp_date( 'md', $s['datum'] ) === wp_date( 'md' ) ) );
 			return 'An einem ' . wp_date( 'j. F' ) . ' hat Gladbach ' . ( $n ? 'schon ' . $mal( $n ) : 'noch nie' ) . ' in der Liga gespielt. Und an deinem Geburtstag?';

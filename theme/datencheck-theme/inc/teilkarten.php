@@ -192,6 +192,34 @@ function dct_tb_minuten() {
 	);
 }
 
+/** „Große Abende“: der Abend von Florenz 2017 als Kurve, unter der Linie liegt Gladbach hinten. */
+function dct_tb_abende() {
+	$da = dct_abende_florenz();
+	if ( ! $da ) {
+		return null;
+	}
+	list( $stuecke, $laenge, $hoch, $tief ) = $da;
+	return array(
+		'titel'  => 'Große Abende',
+		'rubrik' => count( dct_abende() ) . ' Abende im DFB-Pokal und im Europapokal',
+		'jahr'   => '',
+		'fuss'   => "Hin- und Rückspiel gegen Florenz 2017: erst drei\u{a0}Tore\u{a0}hinten, am\u{a0}Ende eins\u{a0}vorn",
+		'rechts' => function ( $bild ) use ( $stuecke, $laenge, $hoch, $tief ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$b   = 540 / $laenge;
+			$tor = 480 / ( $hoch + $tief );
+			for ( $i = 0; $i <= $hoch + $tief; $i++ ) {
+				dct_tb_flaeche( $bild, 630, 75 + $i * $tor - 1, 540, 2, '#dfe5e1' );
+			}
+			foreach ( $stuecke as list( $von, $bis, $stand ) ) {
+				dct_tb_flaeche( $bild, 630 + $von * $b, 75 + ( $hoch - max( 0, $stand ) ) * $tor, ( $bis - $von ) * $b + .5, abs( $stand ) * $tor, $stand > 0 ? '#00803c' : '#0a1210' );
+			}
+			dct_tb_flaeche( $bild, 630, 75 + $hoch * $tor - 3, 540, 6, '#0a1210' );
+		},
+		'spur'   => array( $stuecke, count( dct_abende() ) ),
+	);
+}
+
 /** „Geschichte“: die Kurve durch alle Tabellenplätze, Meisterschaften als Punkte, die laufende Saison weiß. */
 function dct_tb_geschichte() {
 	$zeiten = dct_profil_zeiten();

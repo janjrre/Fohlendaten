@@ -158,6 +158,13 @@ foreach ( array(
 $transfers .= "\n== Sven Ohnequelle\nart: gerücht\nrichtung: kommt\nstufe: 5\nworum: Darf nicht erscheinen.\nquelle: gestern | Hörensagen | keine Adresse | nichts\n";
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'transfers', 'post_title' => 'Transfers und Gerüchte', 'post_content' => wp_slash( $h2( 'Die Neuen vom Sommer' ) . $p( $absatz[0] ) ) ) );
 update_post_meta( $seite, 'fd_transfers', wp_slash( $transfers ) );
+// Große Abende: Titel, Niederlage, drei Spiele in zwei Teilen, zwei Abende in einem Jahr, ein Foto und ein Jahr ohne Spielstand
+$jahre = $p( 'Ein erfundener Vorspann, der die Kurven erklärt.' );
+foreach ( array( '1960: Der erste Pokal', '1960: Eine hohe Niederlage', '1971: Drei Spiele', '1973: Regen am Abend', '1973: Einer wechselt sich selbst ein', '1975: Fünf Tore auswärts', '1999: Ein Abend ohne Kurve', '2017: Drei Tore hinten und trotzdem weiter' ) as $j => $t ) {
+	$jahre .= $h2( $t ) . $p( $absatz[ $j % 4 ] ) . ( 2 === $j ? $p( '<a href="/kull-1971/">Das gestrichene Ergebnis</a>' ) : '' );
+}
+$seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'grosse-abende', 'post_title' => 'Große Abende', 'post_content' => wp_slash( $jahre . $quellen ) ) );
+update_post_meta( $seite, 'fd_kapitel', '1973 | ' . test_bild( 44, 1920, 1280, true ) . " | 50% 40%\n1975 | " . test_bild( 45, 1200, 1600, true ) . ' | 50% 40%' );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );

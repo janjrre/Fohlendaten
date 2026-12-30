@@ -216,6 +216,35 @@ $pruefe( 'Pokal: Wie es ausging', array( $wie( 1985, 'europa' ), $wie( 1991, 'df
 $pruefe( 'Pokal: Amateure sind ein anderer Gegner', array( dct_pokal_gegner_url( 'Bayern Amateure' ), (bool) dct_pokal_gegner_url( 'Bayern' ), str_contains( dct_pokal_duelle( 'Bayern' ), 'Amateure' ) ), array( '', true, false ) );
 $pruefe( 'Kalenderblatt kennt auch Europa', array_map( 'dct_archiv_satz', array_slice( dct_tag_spiele( 11, 27, 2026 ), 0, 2 ) ), array( '5:0 zu Hause gegen Real Saragossa im UEFA-Cup', '5:1 in Düsseldorf gegen Real Madrid im UEFA-Cup' ) );
 $pruefe( 'Suche findet Gegner aus Europa', array_map( fn( $q ) => implode( ',', array_column( dct_suche_treffer( $q ), 1 ) ), array( 'Real Madrid', 'Lissabon', 'Elfmeterschießen' ) ), array( 'Gladbach gegen Real Madrid', 'Gladbach gegen Benfica', 'Pokal und Europa' ) );
+$pruefe( 'Suche findet Gegner aus dem DFB-Pokal nur mit ganzem Namen', array_map( fn( $q ) => implode( ',', array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'DFB-Pokal' === $t[0] ), 1 ) ), array( 'Viersen', 'Bayern', 'Bayern Hof' ) ), array( 'Gladbach gegen Viersen', '', 'Gladbach gegen Bayern Hof' ) );
+$pruefe( 'Pokal: 95 Gegner im DFB-Pokal, jedes Spiel steht in einer der beiden Listen', array( count( dct_pokal_dfb() ), array_sum( array_map( 'count', dct_pokal_dfb() ) ), array_sum( array_map( 'count', dct_pokal_europa() ) ) ), array( 95, 200, 176 ) );
+// Große Abende: Tore, Ergebnisse und Minuten passen zusammen und stehen so auch in pokal.json
+$pokal  = array();
+$falsch = array();
+$zahl   = 0;
+foreach ( dct_pokal() as $s ) {
+	$pokal[ wp_date( 'Y-m-d', $s['datum'] ) ] = $s;
+}
+foreach ( dct_abende() as $a ) {
+	foreach ( $a['partien'] as $p ) {
+		foreach ( $p['spiele'] as $i => $s ) {
+			++$zahl;
+			$wir = count( array_filter( array_column( $s['tore'], 1 ) ) );
+			$min = array_map( fn( $t ) => array_sum( array_map( 'intval', explode( '+', $t[0] ) ) ), $s['tore'] );
+			$auf = $min;
+			sort( $auf );
+			$q = $pokal[ $s['datum'] ] ?? null;
+			if ( array( $wir, count( $s['tore'] ) - $wir ) !== $s['stand'] || $auf !== $min || ( $a['jahr'] > 1960 && ( ! $q || array( $q['tore'], $q['gegen'], $q['lang'] ) !== array( ...$s['stand'], 120 === $s['dauer'] ) || ( $q['elfer'] && $q['elfer'] !== ( $p['elfer'] ?? null ) ) ) ) ) {
+				$falsch[] = $s['datum'];
+			}
+		}
+	}
+}
+$pruefe( 'Große Abende: 22 Abende, 40 Spiele, alle Tore passen zum Ergebnis', array( count( dct_abende() ), $zahl, $falsch ), array( 22, 40, array() ) );
+$florenz = array_values( array_filter( dct_abende(), fn( $a ) => 2017 === $a['jahr'] ) )[0];
+$pruefe( 'Große Abende: Das Rückspiel beginnt mit dem Stand aus dem Hinspiel', array( array_map( fn( $s ) => array_column( $s, 2 ), dct_abende_stufen( $florenz['partien'][0] ) ), dct_abende_spanne( $florenz['partien'] ) ), array( array( array( 0, -1 ), array( -1, -2, -3, -2, -1, 0, 1 ) ), array( 1, 3 ) ) );
+$k = dct_abende_kapitel( '<p>Vorspann</p><h2 class="wp-block-heading">1973: Regen</h2><p>Text</p><h2>1973: Netzer</h2><p>Text</p><h2>1999: Ohne</h2><p>Text</p><section class="dcw-quellen">Quellen</section>' );
+$pruefe( 'Große Abende: Der zweite Abend eines Jahres bekommt den zweiten Eintrag', array( $k[0], array_column( $k[1], 'id' ), array_map( fn( $a ) => $a['daten']['name'] ?? '', $k[1] ), $k[2] ), array( '<p>Vorspann</p>', array( 'abend-1973', 'abend-1973-2', 'abend-1999' ), array( 'Liverpool', 'Köln', '' ), '<section class="dcw-quellen">Quellen</section>' ) );
 // Abpfiff: Minuten, Tabellen und Kalender
 $tor   = fn( $a, $b, $m ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m );
 $spiel = fn( $hz, $ende, $tore ) => array( 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => $hz[0], 'pointsTeam2' => $hz[1] ), array( 'resultTypeID' => 2, 'pointsTeam1' => $ende[0], 'pointsTeam2' => $ende[1] ) ), 'goals' => $tore );

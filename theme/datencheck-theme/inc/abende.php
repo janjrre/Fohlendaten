@@ -1,0 +1,244 @@
+<?php
+/**
+ * Seite „Große Abende“ (slug grosse-abende): Spiele im DFB-Pokal und im Europapokal, dazu der Spielstand als Stufen über die Minuten.
+ * Die Texte stehen in WordPress. Jede Zwischenüberschrift der Form „1975: Fünf Tore in Enschede“ beginnt einen Abend, der n-te Abend
+ * eines Jahres bekommt den n-ten Eintrag dieses Jahres aus daten/abende.json. Fotos stehen im Feld fd_kapitel (inc/chronik.php).
+ */
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Alle Abende, der älteste zuerst.
+ */
+function dct_abende() {
+	static $abende = null;
+	if ( null === $abende ) {
+		$d      = wp_json_file_decode( get_template_directory() . '/daten/abende.json', array( 'associative' => true ) );
+		$abende = $d['abende'] ?? array();
+	}
+	return $abende;
+}
+
+function dct_abende_seite() {
+	$seite = get_page_by_path( 'grosse-abende' );
+	return $seite && 'publish' === get_post_status( $seite ) && dct_abende() ? $seite : null;
+}
+
+/**
+ * Wie ein Abend ausging: titel, weiter oder aus.
+ */
+function dct_abende_art( $abend ) {
+	return end( $abend['partien'] )['art'];
+}
+
+/**
+ * Zerlegt den Text der Seite: array( Vorspann, Abende, Rest ). Je Abend jahr, titel, text, id, daten.
+ */
+function dct_abende_kapitel( $inhalt ) {
+	$ab    = preg_split( '#(?=<section\b[^>]*\bdcw-quellen\b)#', $inhalt, 2 );
+	$rest  = $ab[1] ?? '';
+	$teile = preg_split( DCT_ABSCHNITTE, $ab[0] );
+	$vor   = (string) array_shift( $teile );
+	$daten = array();
+	foreach ( dct_abende() as $a ) {
+		$daten[ $a['jahr'] ][] = $a;
+	}
+	$abende = array();
+	$zahl   = array();
+	foreach ( $teile as $teil ) {
+		if ( ! preg_match( '#^<h2[^>]*>\s*(\d{4}):\s*(.*?)</h2>(.*)$#s', $teil, $m ) ) {
+			$rest = $teil . $rest;
+			continue;
+		}
+		$jahr          = (int) $m[1];
+		$zahl[ $jahr ] = ( $zahl[ $jahr ] ?? 0 ) + 1;
+		$abende[]      = array(
+			'jahr'  => $jahr,
+			'titel' => $m[2],
+			'text'  => dct_chronik_wege( trim( $m[3] ) ),
+			'id'    => 'abend-' . $jahr . ( $zahl[ $jahr ] > 1 ? '-' . $zahl[ $jahr ] : '' ),
+			'daten' => $daten[ $jahr ][ $zahl[ $jahr ] - 1 ] ?? null,
+		);
+	}
+	return array( $vor, $abende, $rest );
+}
+
+/**
+ * Wie lang ein Spiel auf der Achse ist. Hinter der letzten Minute bleibt Platz, damit auch ein Tor in der Nachspielzeit eine Stufe ergibt.
+ */
+function dct_abende_laenge( $spiel ) {
+	return $spiel['dauer'] + 4;
+}
+
+/**
+ * Wo ein Tor auf der Achse liegt: „90+4“ kommt hinter der 90., vor einer Verlängerung bleibt es bei der 90.
+ */
+function dct_abende_minute( $tor, $spiel ) {
+	$m = array_map( 'intval', explode( '+', $tor[0] ) );
+	return $m[0] + ( $m[0] === $spiel['dauer'] ? min( 2, $m[1] ?? 0 ) : 0 );
+}
+
+/**
+ * Der Spielstand einer Partie als Stücke, je Spiel array( von, bis, Vorsprung ). Das Rückspiel fängt da an, wo das Hinspiel aufgehört hat.
+ */
+function dct_abende_stufen( $partie ) {
+	$stand = 0;
+	$aus   = array();
+	foreach ( $partie['spiele'] as $s ) {
+		$ab      = 0;
+		$stuecke = array();
+		foreach ( $s['tore'] as $t ) {
+			$m = dct_abende_minute( $t, $s );
+			if ( $m > $ab ) {
+				$stuecke[] = array( $ab, $m, $stand );
+				$ab        = $m;
+			}
+			$stand += $t[1] ? 1 : -1;
+		}
+		$stuecke[] = array( $ab, dct_abende_laenge( $s ), $stand );
+		$aus[]     = $stuecke;
+	}
+	return $aus;
+}
+
+/**
+ * Wie weit die Kurven nach oben und nach unten reichen, in Toren: array( hoch, tief ).
+ */
+function dct_abende_spanne( $partien ) {
+	$alle = array( 0 );
+	foreach ( $partien as $p ) {
+		foreach ( dct_abende_stufen( $p ) as $stuecke ) {
+			$alle = array_merge( $alle, array_column( $stuecke, 2 ) );
+		}
+	}
+	return array( max( $alle ), -min( $alle ) );
+}
+
+/**
+ * Zwei Flächen zum Strecken: über der Mitte liegt Gladbach vorn, darunter hinten.
+ */
+function dct_abende_svg( $stuecke, $laenge, $hoch, $tief ) {
+	$oben  = 'M0 0';
+	$unten = 'M0 0';
+	foreach ( $stuecke as list( $von, $bis, $stand ) ) {
+		$oben  .= 'V' . -max( 0, $stand ) . 'H' . $bis;
+		$unten .= 'V' . -min( 0, $stand ) . 'H' . $bis;
+	}
+	return '<svg viewBox="0 ' . -$hoch . ' ' . $laenge . ' ' . ( $hoch + $tief ) . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+		. ( $hoch ? '<path class="ist-vorn" d="' . $oben . 'V0Z"/>' : '' ) . ( $tief ? '<path class="ist-hinten" d="' . $unten . 'V0Z"/>' : '' ) . '</svg>';
+}
+
+/**
+ * Die kleine Kurve im Verzeichnis, alle Spiele des Abends hintereinander. Ein Tor ist überall gleich hoch.
+ */
+function dct_abende_klein( $abend ) {
+	$stuecke = array();
+	$x       = 0;
+	foreach ( $abend['partien'] as $p ) {
+		foreach ( dct_abende_stufen( $p ) as $i => $spiel ) {
+			foreach ( $spiel as list( $von, $bis, $stand ) ) {
+				$stuecke[] = array( $x + $von, $x + $bis, $stand );
+			}
+			$x += dct_abende_laenge( $p['spiele'][ $i ] );
+		}
+	}
+	list( $hoch, $tief ) = dct_abende_spanne( $abend['partien'] );
+	return '<span class="abende__klein" style="--hoch:' . $hoch . ';--tief:' . $tief . '">' . dct_abende_svg( $stuecke, $x, $hoch, $tief ) . '</span>';
+}
+
+/**
+ * Unter der Kurve: Ergebnis, Datum, Zuschauer und alle Tore eines Spiels.
+ */
+function dct_abende_spiel( $s, $partie, $i ) {
+	$elfer = $i === array_key_last( $partie['spiele'] ) ? ( $partie['elfer'] ?? null ) : null;
+	$dazu  = array( wp_date( 'j. F Y', strtotime( $s['datum'] . ' 12:00 UTC' ) ) );
+	if ( $s['leute'] ) {
+		$dazu[] = number_format( $s['leute'], 0, ',', '.' ) . ' Zuschauer';
+	}
+	if ( 120 === $s['dauer'] ) {
+		$dazu[] = 'nach Verlängerung';
+	}
+	if ( $elfer ) {
+		$dazu[] = $elfer[0] . ':' . $elfer[1] . ' im Elfmeterschießen';
+	}
+	$stand = array( 0, 0 );
+	$tore  = '';
+	foreach ( $s['tore'] as $t ) {
+		++$stand[ $t[1] ? 0 : 1 ];
+		$tore .= '<li' . ( $t[1] ? ' class="ist-wir"' : '' ) . '><b>' . $stand[0] . ':' . $stand[1] . '</b> <span>' . esc_html( $t[2] ) . ( empty( $t[3] ) ? '' : ' <small>' . esc_html( $t[3] ) . '</small>' ) . '</span> <i>' . esc_html( $t[0] ) . '.</i></li>';
+	}
+	return '<div><h4><b>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b> <span>' . esc_html( $s['wo'] ) . '</span></h4><p>' . esc_html( implode( ', ', $dazu ) ) . '</p>'
+		. ( $tore ? '<ol aria-label="Tore">' . $tore . '</ol>' : '' ) . '</div>';
+}
+
+/**
+ * Alle Partien eines Abends: Überschrift, Kurve, Spiele. Nebeneinander liegen ihre Mittellinien auf einer Höhe.
+ */
+function dct_abende_partien( $abend ) {
+	// Über und unter der Mitte bleibt mindestens Platz für ein Tor, sonst sieht man nicht, was oben und was unten ist.
+	$spanne = fn( $partien ) => array_map( fn( $n ) => max( 1, $n ), dct_abende_spanne( $partien ) );
+	$html   = '';
+	foreach ( $abend['partien'] as $p ) {
+		list( $hoch, $tief ) = $spanne( array( $p ) );
+		$felder = '';
+		$spiele = '';
+		$breit  = array();
+		foreach ( dct_abende_stufen( $p ) as $i => $stuecke ) {
+			$s       = $p['spiele'][ $i ];
+			$breit[] = dct_abende_laenge( $s ) . 'fr';
+			$felder .= '<div>' . dct_abende_svg( $stuecke, dct_abende_laenge( $s ), $hoch, $tief ) . '</div>';
+			$spiele .= dct_abende_spiel( $s, $p, $i );
+		}
+		$html .= '<div class="partie" style="--h:' . $hoch . ';--t:' . $tief . ';--spalten:' . implode( ' ', $breit ) . '"><div class="partie__kopf"><h3>' . esc_html( $p['wett'] . ', ' . $p['runde'] . ' gegen ' . $p['gegen'] ) . '</h3>'
+			. ( $p['ausgang'] ? '<p' . ( $p['art'] ? ' class="ist-' . esc_attr( $p['art'] ) . '"' : '' ) . '>' . esc_html( $p['ausgang'] ) . '</p>' : '' ) . '</div>'
+			. '<div class="partie__kurve" aria-hidden="true">' . $felder . '</div><div class="partie__spiele">' . $spiele . '</div></div>';
+	}
+	list( $hoch, $tief ) = $spanne( $abend['partien'] );
+	return '<div class="festabend__partien" style="--hoch:' . $hoch . ';--tief:' . $tief . ';--partien:' . implode( ' ', array_map( fn( $p ) => count( $p['spiele'] ) . 'fr', $abend['partien'] ) ) . '">' . $html . '</div>';
+}
+
+/**
+ * „22 Abende im DFB-Pokal und im Europapokal. Fünf endeten mit einem Titel, zwölf mit einer Enttäuschung.“
+ */
+function dct_abende_satz( $abende ) {
+	$art = array_count_values( array_map( 'dct_abende_art', $abende ) );
+	$n   = count( $abende );
+	return ( $n < 13 ? dct_zahlwort( $n, true ) : $n ) . ' Abende im DFB-Pokal und im Europapokal. ' . dct_zahlwort( $art['titel'] ?? 0, true ) . ' endeten mit einem Titel, ' . dct_zahlwort( $art['aus'] ?? 0 ) . ' mit einer Enttäuschung.';
+}
+
+/**
+ * Der Abend von Florenz 2017 als Rechtecke, erst drei Tore hinten, am Ende eins vorn: je Stück von, bis, Stand, dazu die Länge und die Spanne.
+ */
+function dct_abende_florenz() {
+	$abend = array_values( array_filter( dct_abende(), fn( $a ) => 2017 === $a['jahr'] ) )[0] ?? null;
+	if ( ! $abend ) {
+		return null;
+	}
+	$partie = $abend['partien'][0];
+	$aus    = array();
+	$x      = 0;
+	foreach ( dct_abende_stufen( $partie ) as $i => $stuecke ) {
+		foreach ( $stuecke as list( $von, $bis, $stand ) ) {
+			$aus[] = array( $x + $von, $x + $bis, $stand );
+		}
+		$x += dct_abende_laenge( $partie['spiele'][ $i ] );
+	}
+	return array( array_values( array_filter( $aus, fn( $s ) => $s[2] ) ), $x, ...dct_abende_spanne( $abend['partien'] ) );
+}
+
+/**
+ * Dieselbe Kurve für die Kacheln zum Stöbern. Feld 160 mal 90.
+ */
+function dct_abende_kachel() {
+	$da = dct_abende_florenz();
+	if ( ! $da ) {
+		return '';
+	}
+	list( $stuecke, $laenge, $hoch, $tief ) = $da;
+	$tor = 88 / ( $hoch + $tief );
+	$b   = 160 / $laenge;
+	$svg = '';
+	foreach ( $stuecke as list( $von, $bis, $stand ) ) {
+		$svg .= '<rect class="ist-' . ( $stand > 0 ? 's' : 'n' ) . '" x="' . round( $von * $b, 1 ) . '" y="' . round( ( $hoch - max( 0, $stand ) ) * $tor + 1, 1 ) . '" width="' . round( ( $bis - $von ) * $b + .2, 1 ) . '" height="' . round( abs( $stand ) * $tor, 1 ) . '"/>';
+	}
+	return $svg . '<rect class="ist-weiss" y="' . round( $hoch * $tor, 1 ) . '" width="160" height="2"/>';
+}

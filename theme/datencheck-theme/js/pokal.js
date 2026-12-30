@@ -1,7 +1,7 @@
 /* Pokal: Regler über den Säulen, daneben die Spielzeit. Was dort steht, kommt aus der Liste „Jahr für Jahr“. */
 ( () => {
 	const feld = document.querySelector( '.jahre' ), regler = feld?.querySelector( 'input' );
-	const auf = () => { const d = location.hash.startsWith( '#g-' ) && document.getElementById( location.hash.slice( 1 ) ); if ( d ) { d.parentElement.closest( 'details' ).open = true; d.open = true; d.scrollIntoView(); } };
+	const auf = () => { const d = /^#[gd]-/.test( location.hash ) && document.getElementById( location.hash.slice( 1 ) ); if ( d ) { d.parentElement.closest( 'details' ).open = true; d.open = true; d.scrollIntoView(); } };
 	addEventListener( 'hashchange', auf );
 	auf();
 	if ( ! regler ) return;

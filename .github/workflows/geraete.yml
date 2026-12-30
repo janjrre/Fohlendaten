@@ -16,7 +16,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /deine-spiele/ /geschichte/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /category/fans/ /fans-trommel/ /fans-reise/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
+  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /deine-spiele/ /geschichte/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /category/fans/ /fans-trommel/ /fans-reise/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
 
 jobs:
   browser:
