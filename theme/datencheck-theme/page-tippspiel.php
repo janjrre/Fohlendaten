@@ -34,8 +34,8 @@ while ( have_posts() ) :
 					<?php endforeach; ?>
 				</fieldset>
 				<p class="tipp__knoepfe" data-abgabe><button class="knopf" disabled>Tipp abgeben</button></p>
-				<div class="tipp__steht" data-steht tabindex="-1" hidden>
-					<p data-antwort></p>
+				<div class="tipp__steht" data-steht role="group" aria-labelledby="t-antwort" tabindex="-1" hidden>
+					<p data-antwort id="t-antwort"></p>
 					<p class="tipp__knoepfe"><button type="button" class="knopf" data-weiter></button> <button type="button" class="tipp__leise" data-teilen>Als Bild teilen</button> <button type="button" class="tipp__leise" data-weg>Tipp zurücknehmen</button></p>
 				</div>
 				<p class="tipp__hinweis" data-hinweis role="alert" hidden></p>
