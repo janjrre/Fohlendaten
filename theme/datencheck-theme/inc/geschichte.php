@@ -17,16 +17,23 @@ function dct_stand( $post ) {
 	}
 	$kopf  = array_pad( array_map( 'trim', explode( '|', array_shift( $zeilen ), 2 ) ), 2, '' );
 	$teams = array_pad( array_map( 'trim', explode( ':', $kopf[0], 2 ) ), 2, '' );
-	$s     = array( 'heim' => $teams[0], 'gast' => $teams[1], 'ort' => $kopf[1], 'schritte' => array() );
+	$s     = array( 'heim' => $teams[0], 'gast' => $teams[1], 'ort' => dct_fest( $kopf[1] ), 'schritte' => array() );
 	foreach ( $zeilen as $z ) {
 		$paar = preg_split( '/\s*=>\s*/', trim( $z ), 2 );
 		if ( count( $paar ) < 2 || $paar[0] === '' ) {
 			continue;
 		}
 		$t               = array_pad( array_map( 'trim', explode( '|', $paar[1], 3 ) ), 3, '' );
-		$s['schritte'][] = array( 'anfang' => $paar[0], 'stand' => $t[0], 'ort' => $t[1], 'weg' => $t[2] === 'gestrichen' );
+		$s['schritte'][] = array( 'anfang' => $paar[0], 'stand' => $t[0], 'ort' => dct_fest( $t[1] ), 'weg' => $t[2] === 'gestrichen' );
 	}
 	return $s;
+}
+
+/**
+ * „1. Dezember“ und „34. Minute“ brechen nicht um.
+ */
+function dct_fest( $text ) {
+	return preg_replace( '/(\d{1,2}\.) (?=\p{L})/u', "$1\u{A0}", $text );
 }
 
 function dct_geschichte_teilen( $post, $inhalt ) {
@@ -108,7 +115,7 @@ function dct_geschichte_teilen( $post, $inhalt ) {
 				// Direkt nach dem ersten Absatz.
 				$foto = dct_foto( $post, 'foto_2' );
 				if ( $foto ) {
-					$html .= '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null ) . '</figcaption></figure>';
+					$html .= '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
 				}
 				$frei = ! $foto;
 				$bild = null;
@@ -149,7 +156,7 @@ function dct_zweites_foto( $post, $inhalt ) {
 		return $inhalt;
 	}
 	$mitte = intdiv( count( $teile ), 2 );
-	$bild  = '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null ) . '</figcaption></figure>';
+	$bild  = '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
 	array_splice( $teile, $mitte, 0, array( $bild ) );
 	return implode( '', $teile );
 }

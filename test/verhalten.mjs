@@ -62,6 +62,29 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Escape schließt es` );
 	await p.close();
 }
+// Die Kopfzeile verschwindet beim Lesen und kommt beim Hochscrollen wieder. In den Geschichten bleibt der Platz dem Spielstand.
+for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [ x, true ] ), ...liste( 'SPIELE' ).slice( 0, 1 ).map( ( x ) => [ x, false ] ) ] ) {
+	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const roll = async ( weg, mal ) => { for ( let i = 0; i < mal; i++ ) { await p.evaluate( ( d ) => scrollBy( { top: d, behavior: 'instant' } ), weg ); await p.waitForTimeout( 30 ); } await p.waitForTimeout( 400 ); };
+	const da = () => p.evaluate( () => document.querySelector( '.kopf' ).getBoundingClientRect().bottom > 20 );
+	await roll( 200, 10 );
+	const unten = await da();
+	await roll( -50, 4 );
+	const hoch = await da();
+	await roll( 50, 4 );
+	melde( ! unten && hoch === soll && ! await da(), `${ s }: Kopfzeile ${ soll ? 'kommt beim Hochscrollen und geht wieder' : 'bleibt weg' }` );
+	await p.close();
+}
+{
+	const p = await b.newPage( { viewport: { width: 1366, height: 768 } } );
+	await p.goto( BASIS + '/', { waitUntil: 'load' } );
+	await p.click( '.menue > summary' );
+	await p.waitForTimeout( 150 );
+	await p.keyboard.type( 'Test' );
+	melde( await p.evaluate( () => document.querySelector( '.menue input[type="search"]' ).value ) === 'Test', 'Suche: Nach dem Öffnen kann man gleich tippen' );
+	await p.close();
+}
 // Zeitstrahl: Jahre in der richtigen Folge, bei gleichem Jahr entscheidet der Monat, und nichts klebt aneinander.
 {
 	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );

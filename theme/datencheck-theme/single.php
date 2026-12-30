@@ -19,7 +19,7 @@ while ( have_posts() ) :
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<?php if ( $dct_stand ) : ?>
 				<noscript><style>.stand{display:none!important}</style></noscript>
-				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort>Anpfiff, <?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
+				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort><?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
 			<?php endif; ?>
 			<header class="auftakt auftakt--dunkel<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
 				<div class="auftakt__text">
@@ -30,7 +30,7 @@ while ( have_posts() ) :
 					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</div>
 				<?php if ( $dct_foto || $dct_kull ) : ?>
-					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
+					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0], null, $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
 				<?php endif; ?>
 			</header>
 			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?></div>

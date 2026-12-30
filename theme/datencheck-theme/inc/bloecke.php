@@ -10,7 +10,22 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'init', function () {
 	register_block_style( 'core/group', array( 'name' => 'kasten', 'label' => 'Kasten' ) );
 	register_block_style( 'core/group', array( 'name' => 'zahl', 'label' => 'Zahlenkarte' ) );
+	// Bei zwei Reihen ist sonst die erste grün. Grün gehört Gladbach oder dem, worum es in der Überschrift geht.
+	register_block_style( 'dcw/diagramm', array( 'name' => 'gegner', 'label' => 'Gegner (Schwarz statt Grün)' ) );
+	register_block_style( 'dcw/diagramm', array( 'name' => 'zweite-gruen', 'label' => 'Zweite Reihe grün' ) );
 } );
+
+// Das Diagramm schreibt seine Klassen selbst, der gewählte Stil kommt deshalb hier dazu.
+add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
+	if ( preg_match( '/\bis-style-[\w-]+/', $block['attrs']['className'] ?? '', $m ) ) {
+		$p = new WP_HTML_Tag_Processor( $html );
+		if ( $p->next_tag( 'figure' ) ) {
+			$p->add_class( $m[0] );
+			$html = $p->get_updated_html();
+		}
+	}
+	return $html;
+}, 10, 2 );
 
 /**
  * Eine Reihe je Mannschaftsteil, hinten angefangen und mit | getrennt. Spieler von links nach rechts,

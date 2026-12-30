@@ -153,11 +153,28 @@ function dct_grafik_punkte( $post, $text ) {
 			: '<circle cx="' . $x . '" cy="' . $y . '" r="8.6" fill="none" stroke="var(--gegen)" stroke-width="3.4"/>';
 	}
 	$titel = rtrim( dct_feld( $post, 'grafik_text' ), '. ' );
+	// Steht Gladbach gegen einen anderen Verein, bekommt jeder seine eigene Reihe. In einer gemeinsamen läse man „9 von 10“.
+	if ( $leer && str_contains( $paare[0][0], 'Gladbach' ) ) {
+		return dct_grafik_unterzeile( $titel ) . dct_grafik_duell( $paare, $titel ) . dct_grafik_zeile( $post, '' );
+	}
 	$html  = '<svg class="punkte" viewBox="0 0 ' . ( 24 + ( $spalten - 1 ) * 25.9 ) . ' ' . ( 24 + ( $zeilen - 1 ) * 30.4 ) . '" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . $paare[0][2] . ' ' . $paare[0][0] . ( $leer ? ', ' . $paare[1][2] . ' ' . $paare[1][0] : '' ) ) . '">' . $kreise . '</svg>';
 	$html .= '<p class="legende legende--punkte" aria-hidden="true"><span>' . esc_html( $paare[0][2] . ' ' . $paare[0][0] ) . '</span>' . ( $leer ? '<span>' . esc_html( $paare[1][2] . ' ' . $paare[1][0] ) . '</span>' : '' ) . '</p>';
 	// Steht Gladbach vorn, sind die gefüllten Punkte grün.
 	$wir = str_contains( $paare[0][0], 'Gladbach' ) ? ' punkte-paar--wir' : '';
 	return dct_grafik_unterzeile( $titel ) . '<div class="punkte-paar' . $wir . '">' . $html . '</div>' . dct_grafik_zeile( $post, '' );
+}
+
+/**
+ * Zwei Vereine untereinander, ein Punkt je Ereignis.
+ */
+function dct_grafik_duell( $paare, $titel ) {
+	$html = '';
+	$vor  = array();
+	foreach ( $paare as $p ) {
+		$vor[] = $p[2] . ' ' . $p[0];
+		$html .= '<div class="duell__reihe' . ( str_contains( $p[0], 'Gladbach' ) ? ' ist-wir' : '' ) . '"><p><b>' . esc_html( $p[2] ) . '</b> ' . esc_html( $p[0] ) . '</p><div>' . str_repeat( '<i></i>', min( 40, (int) $p[1] ) ) . '</div></div>';
+	}
+	return '<div class="duell" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . implode( ', ', $vor ) ) . '">' . $html . '</div>';
 }
 
 /**
@@ -233,7 +250,7 @@ function dct_grafik_verlauf( $post, $a ) {
 
 	$achse = dct_feld_teile( $post, 'achse' );
 	$vor   = implode( ', ', array_map( fn( $e ) => trim( $e[2] . ' ' . $e[3] ), $enden ) );
-	return dct_grafik_unterzeile( rtrim( dct_feld( $post, 'grafik_text' ), '. ' ) ) . '<div class="verlauf" role="img" aria-label="' . esc_attr( 'Kurve vom ' . $achse[0] . ' bis zum ' . $achse[1] . ': ' . $vor ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse"><span>' . esc_html( $achse[0] ) . '</span><span>' . esc_html( $achse[1] ) . '</span></p></div>' . dct_grafik_zeile( $post, '' );
+	return dct_grafik_unterzeile( rtrim( dct_feld( $post, 'grafik_text' ), '. ' ) ) . '<div class="verlauf" role="img" aria-label="' . esc_attr( 'Kurve vom ' . $achse[0] . ' bis zum ' . $achse[1] . ': ' . $vor ) . '"><div class="verlauf__feld"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">' . $g . '</svg>' . $marke . '</div><p class="verlauf__achse" style="--n:' . (int) $n . '"><span>' . esc_html( $achse[0] ) . '</span><span>' . esc_html( $achse[1] ) . '</span></p></div>' . dct_grafik_zeile( $post, '' );
 }
 
 /**
