@@ -270,10 +270,10 @@ function dct_tabellen( $d ) {
 	$knopf = '';
 	$arten = array(
 		'alle'  => array( 'Alle', 'Alle Spiele' ),
-		'heim'  => array( 'Heim', 'Nur Heimspiele' ),
-		'aus'   => array( 'Auswärts', 'Nur Auswärtsspiele' ),
-		'pause' => array( 'Pause', 'Stand zur Pause' ),
-		'fuenf' => array( 'Letzte 5', 'Nur die letzten fünf Spiele jedes Vereins' ),
+		'heim'  => array( 'Heim', 'Heim, nur die Heimspiele' ),
+		'aus'   => array( 'Auswärts', 'Auswärts, nur die Auswärtsspiele' ),
+		'pause' => array( 'Pause', 'Pause, Stand nach jeder ersten Halbzeit' ),
+		'fuenf' => array( 'Letzte 5', 'Letzte 5 Spiele jedes Vereins' ),
 	);
 	foreach ( $l ? $arten : array() as $art => $namen ) {
 		$knopf .= '<button type="button" data-art="' . $art . '" aria-pressed="' . ( 'alle' === $art ? 'true' : 'false' ) . '" aria-label="' . esc_attr( $namen[1] ) . '">' . esc_html( $namen[0] ) . '</button>';

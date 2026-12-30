@@ -5,6 +5,12 @@
 	const fragen = [ ...q.querySelectorAll( '.frage' ) ], stand = q.querySelector( '.quiz__stand' ), tafel = stand.querySelector( '.tore' );
 	const weiter = q.querySelector( '.quiz__weiter' ), knopf = weiter.querySelector( 'button' ), ende = q.querySelector( '.quiz__ende' ), meldung = ende.querySelector( '[role="status"]' );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches;
+	/* Wer die Farben nicht sieht, hört am Knopf, ob es stimmte und was dahintersteckt. */
+	const auskunft = document.createElement( 'p' );
+	auskunft.id = 'quiz-auskunft';
+	auskunft.hidden = true;
+	weiter.append( auskunft );
+	knopf.setAttribute( 'aria-describedby', auskunft.id );
 	let nr = 0, tore = [ 0, 0 ], folge = [];
 
 	const zaehle = () => {
@@ -57,6 +63,7 @@
 		folge.push( gut );
 		merken( nr + 1 );
 		zaehle();
+		auskunft.textContent = `${ gut ? 'Richtig' : 'Falsch, richtig ist' }: ${ f.querySelector( 'details p' ).firstChild.textContent } ${ f.querySelector( 'details p' ).childNodes[ 1 ].textContent.trim() } Es steht ${ tore.join( ':' ) }.`;
 		knopf.textContent = nr + 1 < fragen.length ? 'Nächste Frage' : 'Zum Endstand';
 		weiter.hidden = false;
 		knopf.focus( { preventScroll: true } );

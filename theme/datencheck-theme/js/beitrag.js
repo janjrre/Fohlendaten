@@ -16,6 +16,7 @@ document.querySelectorAll( 'a.begriff' ).forEach( ( link ) => {
 	link.addEventListener( 'click', ( e ) => {
 		if ( e.ctrlKey || e.metaKey || e.shiftKey ) return;
 		e.preventDefault();
+		karte.wort = link;
 		karte.showPopover();
 		if ( matchMedia( '(min-width:40rem)' ).matches ) {
 			const l = link.getClientRects()[ 0 ], k = karte.getBoundingClientRect(), unten = l.bottom + k.height + 20 < innerHeight;
@@ -25,4 +26,13 @@ document.querySelectorAll( 'a.begriff' ).forEach( ( link ) => {
 		karte.focus( { preventScroll: true } );
 	} );
 	karte.querySelector( 'button' ).addEventListener( 'click', () => karte.hidePopover() );
+	/* Die Karten stehen am Ende des Beitrags. Mit der Tabtaste geht es trotzdem am Wort weiter. */
+	karte.addEventListener( 'keydown', ( e ) => {
+		if ( e.key !== 'Tab' ) return;
+		const ziele = karte.querySelectorAll( 'a, button' ), raus = e.shiftKey ? [ karte, ziele[ 0 ] ].includes( document.activeElement ) : document.activeElement === ziele[ ziele.length - 1 ];
+		if ( ! raus ) return;
+		karte.hidePopover();
+		karte.wort.focus( { preventScroll: true } );
+		if ( e.shiftKey ) e.preventDefault();
+	} );
 } );

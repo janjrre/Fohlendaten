@@ -34,7 +34,7 @@ $dct_reihe = function ( $s, $offen ) {
 		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
 		$url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $paarung ) . '</a>' : esc_html( $paarung ), // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped
 		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
-		$a ? '<b title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
+		$a ? '<b role="img" aria-label="' . esc_attr( $a[1] ) . '" title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
 	);
 };
 while ( have_posts() ) :

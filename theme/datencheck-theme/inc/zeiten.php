@@ -233,7 +233,7 @@ function dct_duelle( $name, $stufe = 'h2' ) {
 		$ort = $s['heim'] ? 'zu Hause' : 'auswärts';
 		if ( $i < 5 ) {
 			$url    = $s['sicher'] ? dct_zettel_am( $s['datum'] ) : '';
-			$fuenf .= '<li class="ist-' . strtolower( $a[0] ) . '"><b title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</b><span>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</span><small>' . ( $url ? '<a href="' . esc_url( $url ) . '">' : '' ) . $ort . '<br>' . esc_html( $zeit( $s ) ) . ( $url ? '</a>' : '' ) . '</small></li>';
+			$fuenf .= '<li class="ist-' . strtolower( $a[0] ) . '"><b role="img" aria-label="' . esc_attr( $a[1] ) . '" title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</b><span>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</span><small>' . ( $url ? '<a href="' . esc_url( $url ) . '">' : '' ) . $ort . '<br>' . esc_html( $zeit( $s ) ) . ( $url ? '</a>' : '' ) . '</small></li>';
 		}
 		$alle .= '<li class="ist-' . strtolower( $a[0] ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b> ' . $ort . ' <small>' . esc_html( $zeit( $s ) ) . '</small></li>';
 	}

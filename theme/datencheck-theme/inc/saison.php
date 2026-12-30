@@ -336,7 +336,7 @@ function dct_saisonleiste( $d ) {
 		$paarung = $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] : $s['gegner'] . ' gegen Gladbach';
 		if ( $s['tore'] ) {
 			$a     = dct_ausgang( $s );
-			$html .= '<li class="ist-' . strtolower( $a[0] ) . '" title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ': ' . $a[1] ) . '</span><b aria-hidden="true">' . $a[0] . '</b></li>';
+			$html .= '<li class="ist-' . strtolower( $a[0] ) . '" title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] . ', ' . $a[1] ) . '</span><b aria-hidden="true">' . $a[0] . '</b></li>';
 		} else {
 			$html .= '<li title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ': noch nicht gespielt' ) . '</span></li>';
 		}
@@ -406,7 +406,7 @@ function dct_spielbereich() {
 					<h2 class="rubrik"><?php echo count( $gespielt ) < 5 ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
 					<ol>
 						<?php foreach ( $gespielt as $s ) : $a = dct_ausgang( $s ); ?>
-							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><span><?php echo esc_html( $s['heim'] ? 'gegen' : ( 'HSV' === $s['gegner'] ? 'beim' : 'bei' ) ); ?></span> <?php echo esc_html( $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
+							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b role="img" aria-label="<?php echo esc_attr( $a[1] ); ?>" title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><span><?php echo esc_html( $s['heim'] ? 'gegen' : ( 'HSV' === $s['gegner'] ? 'beim' : 'bei' ) ); ?></span> <?php echo esc_html( $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
 						<?php endforeach; ?>
 					</ol>
 					<?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

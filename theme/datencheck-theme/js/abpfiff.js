@@ -21,6 +21,11 @@
 	const gross = ( s ) => s[ 0 ].toUpperCase() + s.slice( 1 );
 	const satz = ( m ) => `${ gross( nach( m ) ) } ${ m === ENDE ? 'ist' : 'wäre' } Gladbach ${ d.worte[ d.reihe[ m - 1 ][ 0 ] - 1 ] }.`;
 	const lauf = $( '.abpfiff__lauf' ), knoepfe = [ ...kopf.querySelectorAll( '[data-schritt]' ) ];
+	const ansage = document.createElement( 'p' );
+	ansage.className = 'screen-reader-text';
+	ansage.setAttribute( 'role', 'status' );
+	lauf.append( ansage );
+	let gleich = 0;
 	const zeige = () => {
 		const m = +regler.value, [ platz, pkt ] = d.reihe[ m - 1 ];
 		lauf.style.setProperty( '--i', m - 1 );
@@ -53,7 +58,11 @@
 	regler.hidden = false;
 	regler.addEventListener( 'input', zeige );
 	regler.addEventListener( 'change', () => setze( regler.value ) );
-	knoepfe.forEach( ( k ) => { k.hidden = false; k.addEventListener( 'click', () => setze( +regler.value + +k.dataset.schritt ) ); } );
+	knoepfe.forEach( ( k ) => { k.hidden = false; k.addEventListener( 'click', () => {
+		setze( +regler.value + +k.dataset.schritt );
+		clearTimeout( gleich );
+		gleich = setTimeout( () => { ansage.textContent = regler.getAttribute( 'aria-valuetext' ); }, 400 );
+	} ); } );
 	addEventListener( 'hashchange', ausAdresse );
 	zeige();
 	ausAdresse();

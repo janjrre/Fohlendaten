@@ -28,13 +28,13 @@ while ( have_posts() ) :
 			<header class="titelkopf">
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__satz">Gib ein Datum ein. Wir suchen den Tabellenplatz von diesem Tag und die Spiele davor und danach.</p>
-				<form class="geburt__form" autocomplete="off" novalidate>
-					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" maxlength="2" placeholder="TT" required></p>
-					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" maxlength="2" placeholder="MM" required></p>
-					<p><label for="g-jahr">Jahr</label><input id="g-jahr" type="text" inputmode="numeric" maxlength="4" placeholder="JJJJ" required></p>
+				<form class="geburt__form" novalidate>
+					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" autocomplete="bday-day" maxlength="2" placeholder="TT" required></p>
+					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" autocomplete="bday-month" maxlength="2" placeholder="MM" required></p>
+					<p><label for="g-jahr">Jahr</label><input id="g-jahr" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" placeholder="JJJJ" required></p>
 					<button class="knopf">Nachsehen</button>
 				</form>
-				<p class="geburt__fehler" role="alert"></p>
+				<p class="geburt__fehler" id="g-fehler" role="alert"></p>
 				<noscript><p>Dafür braucht die Seite JavaScript. Die Tabelle mit allen Spielzeiten weiter unten geht auch ohne.</p></noscript>
 				<p class="geburt__privat">Dein Datum bleibt in deinem Browser.</p>
 			</header>

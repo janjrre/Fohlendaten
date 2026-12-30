@@ -201,6 +201,12 @@ for ( const s of liste( 'QUIZ' ) ) {
 		}
 		return p.locator( '.quiz__ende h2' ).textContent();
 	};
+	await p.locator( '.frage:not([hidden]) .frage__antworten button:not([data-richtig]) >> nth=0' ).click();
+	const ansage = await p.evaluate( () => document.getElementById( document.querySelector( '.quiz__weiter button' ).getAttribute( 'aria-describedby' ) ).textContent );
+	melde( ansage.startsWith( 'Falsch, richtig ist: ' ) && ansage.endsWith( 'Es steht 0:1.' ), `${ s }: Beim Vorlesen sagt der Knopf, ob es stimmte (${ ansage })` );
+	await p.reload( { waitUntil: 'load' } );
+	await p.evaluate( () => history.replaceState( null, '' ) );
+	await p.reload( { waitUntil: 'load' } );
 	const a = await runde( true );
 	await p.locator( '[data-nochmal]' ).click();
 	const v = await runde( false );
@@ -229,6 +235,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 	};
 	const leer = await frage( '30', '2', '1980' );
 	melde( leer.fehler === 'Dieses Datum gibt es nicht.' && ! leer.da, `${ s }: Den 30. Februar gibt es nicht` );
+	melde( await p.locator( '.geburt__form [aria-invalid="true"][aria-describedby~="g-fehler"]' ).count() === 3, `${ s }: Der Fehler hängt an den Feldern` );
 	for ( const [ d, zahl, titel, text ] of [
 		[ '29.4.1978', '2', 'letzte Spieltag', '12:0 zu Hause gegen Dortmund' ],
 		[ '6.1.1996', '4', 'Januar 1996', 'Bernd Krauss' ],
@@ -494,6 +501,8 @@ for ( const s of liste( 'ABPFIFF' ) ) {
 	const nach = await lies();
 	const naechste = +vor.min + 1;
 	melde( nach.min === ( naechste > 90 ? '90+' : `${ naechste }` ) && passt( nach ) && new URL( p.url() ).hash === `#${ naechste }`, `${ s }: Plus geht eine Minute weiter und steht in der Adresse (${ nach.min })` );
+	await p.waitForTimeout( 600 );
+	melde( ( await p.locator( '.abpfiff__lauf [role="status"]' ).textContent() ).startsWith( nach.satz ), `${ s }: Plus wird angesagt` );
 	await p.focus( '.abpfiff input' );
 	await p.keyboard.press( 'End' );
 	const ende = await lies();
@@ -751,6 +760,14 @@ for ( const s of liste( 'BEGRIFF' ) ) {
 		await p.waitForTimeout( 100 );
 		const zu = await p.evaluate( () => [ ! document.querySelector( '.begriff-karte:popover-open' ), location.hash ] );
 		melde( auf && zu[ 0 ] && ! zu[ 1 ], `${ s } ${ w }: Fachbegriff geht im Bild auf und wieder zu` );
+		// Safari überspringt Links mit der Tabtaste, wenn man es nicht umstellt.
+		if ( art !== 'webkit' ) {
+			await l.focus();
+			await p.keyboard.press( 'Enter' );
+			for ( let i = 0; i < 3; i++ ) await p.keyboard.press( 'Tab' );
+			const raus = await p.evaluate( () => { const wort = document.querySelector( 'a.begriff' ), da = document.activeElement; return [ ! document.querySelector( '.begriff-karte:popover-open' ), ! da.closest( '.begriff-karte' ) && da !== document.body && !! ( wort.compareDocumentPosition( da ) & 4 ), [ ...document.querySelectorAll( '.entry-content a' ) ].indexOf( da ) === 1 || ! document.querySelectorAll( '.entry-content a' )[ 1 ] ].join(); } );
+			melde( raus.startsWith( 'true,true' ), `${ s } ${ w }: Mit Tab geht es hinter dem Wort weiter (${ raus })` );
+		}
 		await p.close();
 	}
 }

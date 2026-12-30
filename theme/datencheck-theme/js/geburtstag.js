@@ -43,6 +43,20 @@
 	} );
 
 	/* ---------- Datum ---------- */
+	const hinweis = el( 'span', 'Danach geht es von selbst ins nächste Feld.' );
+	hinweis.id = 'g-weiter';
+	hinweis.hidden = true;
+	form.append( hinweis );
+	const melde = ( text = '', falsch = [] ) => {
+		fehler.textContent = text;
+		felder.forEach( ( f, i ) => {
+			f.removeAttribute( 'aria-invalid' );
+			if ( falsch.includes( f ) ) f.setAttribute( 'aria-invalid', 'true' );
+			const dazu = [ falsch.includes( f ) && fehler.id, i < 2 && hinweis.id ].filter( Boolean ).join( ' ' );
+			if ( dazu ) f.setAttribute( 'aria-describedby', dazu ); else f.removeAttribute( 'aria-describedby' );
+		} );
+	};
+	melde();
 	felder.forEach( ( f, i ) => f.addEventListener( 'input', () => {
 		f.value = f.value.replace( /\D/g, '' );
 		// Zwei Ziffern sind voll, eine 4 beim Tag oder eine 2 beim Monat auch. Dann geht es ins nächste Feld.
@@ -158,7 +172,8 @@
 	form.addEventListener( 'submit', ( e ) => {
 		e.preventDefault();
 		const tag = lies();
-		fehler.textContent = typeof tag === 'string' ? tag : '';
+		const leer = felder.filter( ( f ) => ! f.value );
+		melde( typeof tag === 'string' ? tag : '', typeof tag === 'string' ? ( leer.length ? leer : felder ) : [] );
 		if ( typeof tag === 'string' ) { aus.hidden = du.hidden = true; ( felder.find( ( f ) => ! f.value ) || felder[ 0 ] ).focus(); return; }
 		hole().then( () => ergebnis( tag ), () => { fehler.textContent = 'Die Spiele ließen sich gerade nicht laden. Versuch es bitte noch einmal.'; } );
 	} );
