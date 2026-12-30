@@ -28,6 +28,7 @@ $dct_neu = dct_beitraege( array( 'numberposts' => 3 ) );
 			</section>
 		<?php endif; ?>
 	</div>
+	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>
 <?php
 get_footer();

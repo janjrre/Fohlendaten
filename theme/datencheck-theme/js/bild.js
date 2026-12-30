@@ -29,6 +29,15 @@ window.dctBild = ( () => {
 		c.font = '600 46px Instrument';
 		let y = schreibe( c, umbruch( c, k.ueber, BREIT ), 128, 60 );
 
+		// Ohne Zahl steht der Satz oben und die Grafik füllt den Rest.
+		if ( ! k.zahl ) {
+			let g = 132;
+			do { g -= 4; c.font = `900 ${ g }px Sofia`; } while ( c.measureText( k.satz ).width > BREIT && g > 76 );
+			const gy = schreibe( c, umbruch( c, k.satz, BREIT ), y + 26 + g * .74, g * .95 ) + 44;
+			c.save(); c.translate( L, gy ); k.grafik( c, BREIT, H - 142 - gy, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF } ); c.restore();
+			return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
+		}
+
 		// Über der Adresse die Grafik, darüber der Satz. Was dazwischen bleibt, bekommt die Zahl.
 		const unten = H - 150, gh = k.grafikHoehe || 250, gy = unten - gh;
 		c.save(); c.translate( L, gy ); k.grafik( c, BREIT, gh, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF } ); c.restore();
@@ -65,7 +74,7 @@ window.dctBild = ( () => {
 		document.body.append( fenster );
 	};
 
-	/* k: ueber, zahl, satz, grafik( c, b, h, farben ), text, url, datei. Liefert false, wenn der Browser das nicht kann. */
+	/* k: ueber, zahl (oder leer), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
 	return async ( k ) => {
 		if ( ! window.HTMLDialogElement ) return false;
 		let blob;
@@ -79,7 +88,7 @@ window.dctBild = ( () => {
 		fenster.querySelector( '[role="status"]' ).textContent = '';
 		const bild = fenster.querySelector( 'img' );
 		bild.src = URL.createObjectURL( blob );
-		bild.alt = `${ k.ueber }: ${ k.zahl.replace( /\.$/, '' ) }. ${ k.satz }`;
+		bild.alt = k.alt || `${ k.ueber }: ${ k.zahl.replace( /\.$/, '' ) }. ${ k.satz }`;
 		fenster.showModal();
 		return true;
 	};

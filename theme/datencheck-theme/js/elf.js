@@ -1,0 +1,132 @@
+/* Seite „Deine Elf“: Formation wählen, elf Plätze besetzen, als Bild oder Link teilen. Die Aufstellung steht nur in der Adresse, gespeichert wird nichts. */
+( () => {
+	const seite = document.querySelector( '[data-elf]' );
+	if ( ! seite ) return;
+	const d = JSON.parse( seite.dataset.elf ), $ = ( s ) => seite.querySelector( s ), $$ = ( s ) => [ ...seite.querySelectorAll( s ) ];
+	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ) } ] ) );
+	if ( leute.size < 11 ) return;
+	const knoepfe = $$( '[data-formation]' ), feld = $( '.elf__feld ol' ), wahl = $( '.elf__wahl' ), fertig = $( '.elf__fertig' ), wer = $( '#elf-wer' ), mehr = $( 'details' );
+	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0;
+
+	const plaetze = () => d.formationen[ form ], wort = ( i ) => d.plaetze[ plaetze()[ i ][ 0 ] ][ 0 ], voll = () => elf.every( Boolean );
+	/* Je kleiner, desto besser passt der Spieler: seine erste Position zählt mehr als seine dritte. */
+	const passt = ( p, kurz ) => Math.min( ...d.plaetze[ kurz ][ 1 ].map( ( q, i ) => p.pos.includes( q ) ? p.pos.indexOf( q ) * 2 + i : 99 ) );
+
+	/* Adresse: #4-2-3-1_33.22.6.… mit Rückennummern, 0 heißt frei */
+	const lesen = () => {
+		const m = decodeURIComponent( location.hash ).match( /^#([\d-]+)_([\d.]+)$/ );
+		if ( ! m || ! d.formationen[ m[ 1 ] ] ) return false;
+		const da = new Set();
+		form = m[ 1 ];
+		elf = Array.from( { length: 11 }, ( _, i ) => { const n = +( m[ 2 ].split( '.' )[ i ] || 0 ), gut = leute.has( n ) && ! da.has( n ); da.add( n ); return gut ? n : 0; } );
+		return elf.some( Boolean );
+	};
+	const anker = () => elf.some( Boolean ) ? `#${ form }_${ elf.join( '.' ) }` : '';
+	const merken = () => history.replaceState( null, '', location.pathname + location.search + anker() );
+
+	/* Das Feld */
+	feld.innerHTML = elf.map( ( _, i ) => `<li><button type="button" data-platz="${ i }"><i aria-hidden="true"></i><b aria-hidden="true"></b><span class="screen-reader-text"></span></button></li>` ).join( '' );
+	const punkte = [ ...feld.children ];
+	const zeichne = () => {
+		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-pressed', k.dataset.formation === form ) );
+		punkte.forEach( ( li, i ) => {
+			const [ kurz, x, y ] = plaetze()[ i ], p = leute.get( elf[ i ] ), k = li.firstChild;
+			li.style.cssText = `--x:${ x }%;--y:${ y }%`;
+			li.className = ( p ? 'ist-da' : 'ist-frei' ) + ( i === platz ? ' ist-dran' : '' );
+			k.children[ 0 ].textContent = p ? p.nr : kurz;
+			k.children[ 1 ].textContent = p ? p.kurz : '';
+			k.children[ 2 ].textContent = `${ p ? p.name : 'Noch frei' }, ${ wort( i ) }`;
+			k.setAttribute( 'aria-pressed', i === platz );
+		} );
+	};
+
+	/* Die Auswahl zum Platz */
+	const zeile = ( p ) => {
+		const i = elf.indexOf( p.nr ), hier = i === platz;
+		return `<li><button type="button" data-wer="${ p.nr }"${ hier ? ' aria-pressed="true"' : '' }><b>${ p.nr }</b><span>${ p.name }${ i < 0 ? '' : `<small>${ hier ? 'wieder rausnehmen' : 'schon aufgestellt' }</small>` }</span></button></li>`;
+	};
+	const auswahl = () => {
+		fertig.hidden = ! voll();
+		wahl.hidden = platz < 0;
+		if ( platz < 0 ) return;
+		// Wer schon auf einem anderen Platz steht, kommt ans Ende.
+		const weg = ( [ p ] ) => elf.includes( p.nr ) && elf[ platz ] !== p.nr;
+		const kurz = plaetze()[ platz ][ 0 ], alle = [ ...leute.values() ].map( ( p ) => [ p, passt( p, kurz ) ] ).sort( ( a, b ) => weg( a ) - weg( b ) || a[ 1 ] - b[ 1 ] || a[ 0 ].nr - b[ 0 ].nr );
+		const gut = alle.filter( ( [ , n ] ) => n < 99 ), rest = alle.filter( ( [ , n ] ) => n === 99 );
+		wer.textContent = `Wer spielt ${ wort( platz ) }?`;
+		$( '[data-passend]' ).innerHTML = gut.map( ( [ p ] ) => zeile( p ) ).join( '' );
+		$( '[data-andere]' ).innerHTML = rest.map( ( [ p ] ) => zeile( p ) ).join( '' );
+		$( 'summary' ).textContent = `Jemand anderes (${ rest.length })`;
+		mehr.open = rest.some( ( [ p ] ) => p.nr === elf[ platz ] );
+	};
+	const neu = () => { zeichne(); auswahl(); merken(); };
+	const zeigen = ( ziel ) => {
+		ziel.focus( { preventScroll: true } );
+		const r = ziel.parentElement.getBoundingClientRect();
+		if ( r.top < 0 || r.top > innerHeight - 160 ) ziel.parentElement.scrollIntoView( { block: r.height > innerHeight * .8 ? 'start' : 'nearest', behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+	};
+	const naechster = () => { for ( let i = 1; i <= 11; i++ ) { const p = ( Math.max( platz, 0 ) + i ) % 11; if ( ! elf[ p ] ) return p; } return -1; };
+
+	seite.addEventListener( 'click', ( e ) => {
+		const k = e.target.closest( 'button' );
+		if ( ! k ) return;
+		if ( k.dataset.platz ) { platz = platz === +k.dataset.platz && voll() ? -1 : +k.dataset.platz; neu(); zeigen( platz < 0 ? $( '#elf-steht' ) : wer ); }
+		if ( k.dataset.wer ) {
+			const nr = +k.dataset.wer, alt = elf.indexOf( nr );
+			if ( alt === platz ) elf[ platz ] = 0;
+			else { if ( alt >= 0 ) elf[ alt ] = elf[ platz ]; elf[ platz ] = nr; platz = naechster(); }
+			neu();
+			zeigen( platz < 0 ? $( '#elf-steht' ) : wer );
+		}
+		if ( k.dataset.formation && k.dataset.formation !== form ) umstellen( k.dataset.formation );
+		if ( 'neu' in k.dataset ) { elf.fill( 0 ); platz = 0; neu(); zeigen( wer ); }
+		if ( 'link' in k.dataset ) { const url = adresse(), s = $( '.elf__fertig [role="status"]' ); ( navigator.clipboard?.writeText( url ) ?? Promise.reject() ).then( () => { s.textContent = 'Der Link ist kopiert.'; }, () => { s.textContent = url; } ); }
+		if ( 'bild' in k.dataset ) bild();
+	} );
+
+	/* Beim Wechsel der Formation geht jeder auf den nächstgelegenen freien Platz, der Torwart bleibt im Tor. */
+	const umstellen = ( neue ) => {
+		const alt = plaetze(), ziel = d.formationen[ neue ], paare = [], von = new Set(), nach = new Set(), n = Array( 11 ).fill( 0 );
+		elf.forEach( ( nr, i ) => { if ( nr ) ziel.forEach( ( [ kurz, x, y ], j ) => paare.push( [ Math.hypot( alt[ i ][ 1 ] - x, ( alt[ i ][ 2 ] - y ) * 1.4 ) + ( ( i === 0 ) === ( j === 0 ) ? 0 : 500 ) + ( passt( leute.get( nr ), kurz ) < 99 ? 0 : 12 ), i, j ] ) ); } );
+		paare.sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).forEach( ( [ , i, j ] ) => { if ( von.has( i ) || nach.has( j ) ) return; von.add( i ); nach.add( j ); n[ j ] = elf[ i ]; } );
+		form = neue; elf = n;
+		if ( ! voll() && ( platz < 0 || elf[ platz ] ) ) platz = elf.indexOf( 0 );
+		neu();
+	};
+
+	const adresse = () => ( document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname ) + anker();
+	const bild = async () => {
+		const titel = `Meine Elf ${ d.gegen || 'für Gladbach' }`, meldung = $( '.elf__fertig [role="status"]' );
+		meldung.textContent = '';
+		const ging = await window.dctBild?.( {
+			ueber: `Formation ${ form }`, zahl: '', satz: titel, text: `${ titel }. Wen würdest du aufstellen?`, url: adresse(), datei: 'meine-elf',
+			alt: `${ titel }, ${ form }: ${ elf.map( ( nr ) => leute.get( nr ).kurz ).join( ', ' ) }`,
+			grafik: ( c, b, h, f ) => {
+				const m = b / 70, r = 37;
+				c.fillStyle = '#00803c'; c.fillRect( 0, 0, b, h );
+				c.save(); c.beginPath(); c.rect( 0, 0, b, h ); c.clip();
+				c.translate( m, h - 53.5 * m ); c.scale( m, m ); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3 / m;
+				c.stroke( new Path2D( 'M0 -40V52.5H68V-40M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36M24.85 0a9.15 9.15 0 1 0 18.3 0a9.15 9.15 0 1 0 -18.3 0' ) );
+				c.restore();
+				c.textAlign = 'center';
+				plaetze().forEach( ( [ , x, y ], i ) => {
+					const p = leute.get( elf[ i ] ), px = Math.min( b - 74, Math.max( 74, x / 100 * b ) ), py = y / 100 * h;
+					c.fillStyle = f.WEISS; c.beginPath(); c.arc( px, py, r, 0, 7 ); c.fill();
+					c.fillStyle = f.SCHWARZ; c.font = '900 50px Sofia'; c.fillText( p.nr, px, py + 17 );
+					c.font = '800 40px Sofia';
+					const w = c.measureText( p.kurz ).width + 16;
+					c.fillRect( px - w / 2, py + r + 7, w, 42 );
+					c.fillStyle = f.WEISS; c.fillText( p.kurz, px, py + r + 41 );
+				} );
+			},
+		} );
+		if ( ! ging ) meldung.textContent = 'Das Bild ließ sich in deinem Browser nicht erstellen. Der Link funktioniert.';
+	};
+
+	const start = () => { platz = lesen() && voll() ? -1 : Math.max( 0, elf.indexOf( 0 ) ); zeichne(); auswahl(); };
+	addEventListener( 'hashchange', start );
+	start();
+	$$( '.elf__tafel, .elf__seite, [data-hinweis]' ).forEach( ( t ) => { t.hidden = false; } );
+	$( '.elf__kader' ).hidden = true;
+	seite.classList.add( 'ist-bereit' );
+} )();

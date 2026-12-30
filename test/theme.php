@@ -108,6 +108,13 @@ $pruefe( 'Bilanzen bis 2026', array_map( fn( $n ) => implode( '-', array_slice( 
 $pruefe( 'Kurze Adressen', array_map( 'dct_duell_kurz', array( '1860 München', 'Fürth', 'St. Pauli', 'Blau-Weiß 90 Berlin' ) ), array( '1860-muenchen', 'fuerth', 'st-pauli', 'blau-weiss-90-berlin' ) );
 $pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
 
+// Deine Elf
+$k_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Kaderprobe', 'post_content' => "<p>Tor: 1 Anton Ast</p><p>Abwehr: 5 Jan-Uwe Łąka (CB, RM), 14 Bo Ü. Dorn (LB)<br>Sturm: 9 Čaj</p><p>Ein Satz ohne Spieler.</p><p>Stand: 3. Januar 2027</p><p>Quelle: FotMob</p>" ) );
+$k    = dct_kader( $k_id );
+wp_delete_post( $k_id, true );
+$pruefe( 'Kader aus dem Text der Seite', array( array_map( fn( $l ) => array_map( fn( $p ) => $p['nr'] . ' ' . $p['kurz'] . ' ' . implode( '/', $p['pos'] ), $l ), $k['gruppen'] ), $k['stand'], $k['quelle'] ), array( array( 'Tor' => array( '1 Ast GK' ), 'Abwehr' => array( '5 Łąka CB/RM', '14 Dorn LB' ), 'Sturm' => array( '9 Čaj ' ) ), '3. Januar 2027', 'FotMob' ) );
+$pruefe( 'Jede Formation hat elf bekannte Plätze und stimmt mit ihrem Namen überein', array_filter( dct_formationen(), fn( $f, $n ) => count( $f ) !== 11 || array_sum( explode( '-', $n ) ) !== 10 || 'TW' !== $f[0][0] || array_diff( array_column( $f, 0 ), array_keys( dct_elf_plaetze() ) ), ARRAY_FILTER_USE_BOTH ), array() );
+
 // Suche: Seiten zum Nachschlagen stehen über den Beiträgen.
 $treffer = fn( $q ) => array_map( fn( $t ) => $t[0] . ' ' . $t[1], array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => ! in_array( $t[0], array( 'Begriff', 'Seite' ), true ) ) ) );
 if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {

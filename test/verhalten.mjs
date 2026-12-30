@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -341,6 +341,38 @@ for ( const s of liste( 'DUELLE' ) ) {
 	await p.locator( '.gegen__feld b', { hasText: '4:2' } ).click();
 	const k = await p.evaluate( () => { const e = document.querySelector( '.gegen__karte' ), z = document.querySelector( '.gegen__feld .ist-da' ).getBoundingClientRect(); return [ e.innerText, e.getBoundingClientRect().bottom <= z.top + 1, document.querySelectorAll( '.gegen__feld .ist-da' ).length ]; } );
 	melde( /4:2/.test( k[ 0 ] ) && /1985/.test( k[ 0 ] ) && k[ 1 ] && k[ 2 ] === 1, `${ s }: Angetipptes Spiel steht oben und verdeckt nichts (${ k[ 0 ].replace( /\s+/g, ' ' ).slice( 0, 60 ) })` );
+	await p.close();
+}
+// Deine Elf: elf Plätze besetzen, Formation wechseln, tauschen, neu laden. Nichts überdeckt sich.
+for ( const s of liste( 'ELF' ) ) {
+	const p = await seite( { viewport: { width: 320, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const steht = () => p.evaluate( () => location.hash.split( '_' )[ 1 ]?.split( '.' ) || [] ), frage = () => p.evaluate( () => document.querySelector( '#elf-wer' ).textContent );
+	const erste = await frage();
+	for ( let i = 0; i < 11; i++ ) await p.click( '[data-passend] li:not(:has(small)) button' );
+	const elf = await steht();
+	melde( erste === 'Wer spielt im Tor?' && new Set( elf ).size === 11 && ! elf.includes( '0' ) && await p.isVisible( '[data-bild]' ) && ! await p.isVisible( '#elf-wer' ), `${ s }: Elf Plätze nacheinander besetzt (${ elf.join( ', ' ) })` );
+	const eng = [];
+	for ( const f of await p.evaluate( () => [ ...document.querySelectorAll( '[data-formation]' ) ].map( ( k ) => k.dataset.formation ) ) ) {
+		await p.click( `[data-formation="${ f }"]` );
+		await p.waitForTimeout( 600 );
+		const n = await steht(), eck = await p.evaluate( () => {
+			const r = [ ...document.querySelectorAll( '.elf__feld li' ) ].flatMap( ( li, i ) => [ ...li.querySelectorAll( 'i, b' ) ].map( ( e ) => [ i, e.getBoundingClientRect() ] ) ), f = document.querySelector( '.elf__feld' ).getBoundingClientRect();
+			return r.filter( ( [ i, a ] ) => a.left < f.left - 1 || a.right > f.right + 1 || a.bottom > f.bottom + 1 || r.some( ( [ j, c ] ) => i < j && a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2 ) ).length;
+		} );
+		if ( eck || n[ 0 ] !== elf[ 0 ] || new Set( n ).size !== 11 ) eng.push( `${ f }: ${ eck } ${ n }` );
+	}
+	melde( ! eng.length, `${ s }: In jeder Formation stehen alle elf, der Torwart im Tor, nichts überdeckt sich ${ eng.join( '; ' ) }` );
+	const vor = await steht();
+	await p.click( '[data-platz="1"]' );
+	await p.click( `.elf__wahl [data-wer="${ vor[ 2 ] }"]` );
+	const nach = await steht();
+	melde( nach[ 1 ] === vor[ 2 ] && nach[ 2 ] === vor[ 1 ], `${ s }: Zwei Spieler tauschen die Plätze` );
+	await p.reload( { waitUntil: 'load' } );
+	melde( JSON.stringify( await steht() ) === JSON.stringify( nach ) && await p.evaluate( ( n ) => [ ...document.querySelectorAll( '.elf__feld i' ) ].map( ( i ) => i.textContent ).join() === n.join(), nach ), `${ s }: Der Link bringt dieselbe Elf zurück` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).split( ',' ).length === 12, `${ s }: Bild zum Teilen mit allen Namen` );
 	await p.close();
 }
 // Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.

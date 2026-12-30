@@ -340,11 +340,15 @@ function dct_verwandte( $post, $liste, $anzahl = 3 ) {
 }
 
 /**
- * Unter den Geschichten: Wer bis hierher gelesen hat, darf spielen und stöbern.
+ * Unter den Beiträgen: Wer bis hierher gelesen hat, darf spielen und stöbern.
  */
-function dct_weiter_ausprobieren( $post = null ) {
-	$html = $post ? dct_spielzeit_link( $post ) : '';
-	foreach ( array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' ) as $slug => $text ) {
+function dct_weiter_ausprobieren( $post ) {
+	$kull  = dct_ist_kull( $post );
+	$html  = $kull ? dct_spielzeit_link( $post ) : '';
+	$links = $kull
+		? array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' )
+		: array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison war das?' );
+	foreach ( $links as $slug => $text ) {
 		$seite = get_page_by_path( $slug );
 		$html .= $seite && 'publish' === get_post_status( $seite ) ? '<li><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $text ) . '</a></li>' : '';
 	}

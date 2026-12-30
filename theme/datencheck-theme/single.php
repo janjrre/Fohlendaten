@@ -72,7 +72,7 @@ while ( have_posts() ) :
 				foreach ( $dct_andere as $dct_a ) {
 					dct_zeile( $dct_a, 'h3' );
 				}
-				echo $dct_kull ? dct_weiter_ausprobieren( $dct_p ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+				echo dct_weiter_ausprobieren( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 				dct_fotozeile( $dct_andere );
 				?>
 			</section>

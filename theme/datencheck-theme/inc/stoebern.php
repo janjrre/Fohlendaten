@@ -21,6 +21,7 @@ function dct_werkzeuge() {
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Rettungsrechner', 'Reicht das noch für den Klassenerhalt?', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'hell' ),
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt', 'gruen' ),
+		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel spiel', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'dunkel' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'hell' ),
@@ -95,6 +96,12 @@ function dct_werkzeug_bild( $slug ) {
 		case 'geburtstag':
 			$svg = '<rect class="ist-weiss" x="44" y="4" width="72" height="84"/><rect class="ist-schwarz" x="44" y="4" width="72" height="20"/><text x="80" y="19" class="klein">April</text><text x="80" y="77" class="tag">29</text>';
 			break;
+		case 'deine-elf':
+			foreach ( dct_formationen()['3-4-2-1'] as $p ) {
+				$svg .= '<circle class="ist-weiss" cx="' . round( ( 100 - $p[2] ) * 1.62 - 6, 1 ) . '" cy="' . round( $p[1] * .86 + 2, 1 ) . '" r="6"/>';
+			}
+			$svg = '<path class="linie duenn" d="M1 1H159V89H1ZM106 1V89M1 20H27V70H1M1 34H10V56H1"/><circle class="linie duenn" cx="106" cy="45" r="15"/>' . $svg;
+			break;
 		case 'raetsel':
 			$r   = dct_raetsel();
 			$svg = $r ? '<path class="linie dick" transform="translate(2 4) scale(' . round( 156 / count( $r['zeit']['plaetze'] ), 3 ) . ' ' . round( 80 / $r['zeit']['vereine'], 3 ) . ')" d="' . dct_platzlinie( $r['zeit']['plaetze'] ) . '"/>' : '';
@@ -131,7 +138,7 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2' ) {
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	$html  = dct_stoebern_kacheln( array( 'duelle', 'spielzeiten', 'trainer', 'geburtstag' ), 'h3' );
+	$html  = dct_stoebern_kacheln( array( 'duelle', 'deine-elf', 'trainer', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
 	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
 }
