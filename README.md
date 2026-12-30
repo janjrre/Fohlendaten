@@ -1,2 +1,41 @@
 # Fohlendaten
-Fohlendaten Blog Theme usw
+
+Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhängigen Fanblog mit Datenchecks und Geschichten über Borussia Mönchengladbach. Der Blog ist nicht mit dem Verein verbunden.
+
+| Ordner | Inhalt |
+|---|---|
+| `theme/datencheck-theme` | Das WordPress-Theme |
+| `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite |
+| `test` | Baut eine Testwebsite mit erfundenen Texten und prüft sie auf vielen Geräten |
+
+## Testen
+
+```bash
+test/aufbau.sh /tmp/website http://127.0.0.1:8099
+(cd /tmp/website && php -S 127.0.0.1:8099)
+npm install --prefix test playwright axe-core
+BASIS=http://127.0.0.1:8099 node test/geraete.mjs chromium / /saison/
+```
+
+Das Plugin hat eigene Tests. Sie brauchen dieselbe Testwebsite:
+
+```bash
+php test/plugin/bloecke.php /tmp/website
+php test/plugin/newsletter.php /tmp/website
+php test/plugin/website.php /tmp/website
+```
+
+Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
+
+Bei jedem Push laufen dieselben Prüfungen auf GitHub: Chrome, Firefox und Safaris WebKit in 18 Bildschirmgrößen, Safari auf simulierten iPhones und iPads, Chrome auf einem Android-Emulator, dazu Barrierefreiheit und Ladezeit.
+
+## Lizenzen
+
+Der Code steht unter der GPL 2.0 oder neuer. Die Schriften Sofia Sans Extra Condensed und Instrument Sans stehen unter der SIL Open Font License 1.1.
+
+Zwei Fotos liegen im Theme:
+
+- `bilder/abend*.webp`, darin auch in `bilder/teilen.jpg` und `screenshot.png`: Käthe und Bernd Limburg, www.limburg-bernd.de, [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Stadion_im_Borussiapark_01.JPG), verkleinert
+- `bilder/nordkurve*.webp`: Clemens Vasters, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Choreografie_Nordkurve_-_Borussia_gegen_Lazio_am_14.2.2013_(8485250739).jpg), Ausschnitt
+
+Spieldaten holt das Theme bei [OpenLigaDB](https://www.openligadb.de/) ([ODbL 1.0](https://www.openligadb.de/lizenz)). In den Tests sind Vereine, Namen und Zahlen erfunden.

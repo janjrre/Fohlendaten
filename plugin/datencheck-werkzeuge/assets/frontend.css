@@ -1,0 +1,102 @@
+/* Datencheck-Werkzeuge: Grundgestaltung. Farben und Schriften kommen aus dem Theme (CSS-Variablen). */
+:root {
+	--dcw-akzent: var(--dc-gruen, #1d5c3a);
+	--dcw-text: var(--dc-text, #16181a);
+	--dcw-leise: var(--dc-grau, #5d6468);
+	--dcw-flaeche: var(--dc-flaeche, #f3f5f2);
+	--dcw-linie: var(--dc-linie, #dde2dc);
+	--dcw-ui: var(--dc-schrift-ui, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+/* Kopfzeile eines Beitrags */
+.dcw-meta { font-family: var(--dcw-ui); font-size: .875rem; color: var(--dcw-leise); display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; margin: .5rem 0 1.5rem; }
+.dcw-meta__format { color: var(--dcw-akzent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; }
+.dcw-meta__trenner { color: var(--dcw-linie); }
+
+/* Boxen */
+.dcw-box { margin: 2rem 0; padding: 1.25rem 1.5rem; background: var(--dcw-flaeche); border-radius: 6px; }
+.dcw-box__kopf { font-family: var(--dcw-ui); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dcw-akzent); margin-bottom: .6rem; }
+.dcw-box__inhalt > :last-child { margin-bottom: 0; }
+.dcw-kurzfazit { border-left: 4px solid var(--dcw-akzent); border-radius: 0 6px 6px 0; }
+.dcw-kurzfazit__frage { font-family: var(--dcw-ui); font-size: 1.125rem; font-weight: 600; line-height: 1.4; margin: 0 0 1rem; color: var(--dcw-text); }
+.dcw-kurzfazit__frage span { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dcw-leise); margin-bottom: .25rem; }
+.dcw-zwischenfazit { background: transparent; border-top: 2px solid var(--dcw-akzent); border-bottom: 1px solid var(--dcw-linie); border-radius: 0; padding: 1rem 0; }
+.dcw-quellen { font-size: .9375rem; }
+.dcw-quellen__stand { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--dcw-leise); margin-left: .4rem; }
+.dcw-quellen ul, .dcw-quellen ol { margin-left: 1.2rem; }
+
+/* Diagramme (Block dcw/diagramm) */
+.dcw-diagramm { margin: 2.25rem 0; font-family: var(--dcw-ui); }
+.dcw-diagramm__kopf { border-top: 2px solid var(--dcw-text); padding-top: .6rem; margin-bottom: .9rem; }
+.dcw-diagramm__titel { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; margin: 0; color: var(--dcw-text); }
+.dcw-diagramm__unterzeile { font-size: .875rem; line-height: 1.45; margin: .2rem 0 0; color: var(--dcw-leise); }
+.dcw-diagramm__legende { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: .8125rem; color: var(--dcw-leise); margin-bottom: .7rem; }
+.dcw-diagramm__schluessel::before { content: ""; display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; background: var(--dcw-akzent); }
+.dcw-diagramm__schluessel--2::before { background: #a9b3ac; }
+.dcw-diagramm__zeile { display: grid; grid-template-columns: minmax(6.5rem, 32%) 1fr; align-items: center; gap: .75rem; padding: .3rem 0; border-bottom: 1px solid var(--dcw-linie); }
+.dcw-diagramm__zeile:last-child { border-bottom: 0; }
+.dcw-diagramm__label { font-size: .875rem; line-height: 1.3; color: var(--dcw-text); }
+.dcw-diagramm__zeile.ist-markiert .dcw-diagramm__label { font-weight: 700; }
+.dcw-diagramm__balken-gruppe { display: flex; flex-direction: column; gap: 3px; }
+.dcw-diagramm__spur { position: relative; display: block; height: 1.15rem; }
+.dcw-diagramm--zwei .dcw-diagramm__spur { height: .95rem; }
+.dcw-diagramm--null .dcw-diagramm__spur::before { content: ""; position: absolute; top: -.3rem; bottom: -.3rem; left: var(--dcw-null); border-left: 1px solid var(--dcw-leise); }
+.dcw-diagramm__balken { position: absolute; top: 0; bottom: 0; background: var(--dcw-akzent); opacity: .55; border-radius: 0 2px 2px 0; }
+.dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { opacity: 1; }
+.dcw-diagramm:not(.dcw-diagramm--zwei):not(:has(.ist-markiert)) .dcw-diagramm__balken--1 { opacity: .9; }
+.dcw-diagramm--zwei .dcw-diagramm__balken--1 { opacity: 1; }
+.dcw-diagramm__balken--2 { background: #a9b3ac; opacity: 1; }
+.dcw-diagramm__balken.ist-negativ { background: #a4452f; border-radius: 2px 0 0 2px; }
+.dcw-diagramm__wert { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 .35rem; font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dcw-text); }
+.dcw-diagramm__zeile.ist-markiert .dcw-diagramm__wert { font-weight: 700; }
+.dcw-diagramm__quelle { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .75rem; color: var(--dcw-leise); border-top: 1px solid var(--dcw-linie); margin-top: .5rem; padding-top: .4rem; }
+.dcw-diagramm__marke { font-weight: 700; color: var(--dcw-akzent); }
+.dcw-unsichtbar { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 520px) {
+	.dcw-diagramm__zeile { grid-template-columns: 1fr; gap: .2rem; }
+}
+.dcw-hinweis { font-family: var(--dcw-ui); background: #fff6db; padding: .75rem 1rem; border-radius: 4px; font-size: .875rem; }
+
+/* Inhaltsverzeichnis */
+.dcw-toc { font-family: var(--dcw-ui); margin: 2rem 0; border-top: 1px solid var(--dcw-linie); border-bottom: 1px solid var(--dcw-linie); }
+.dcw-toc summary { cursor: pointer; padding: .9rem 0; font-weight: 700; font-size: .9375rem; list-style: none; display: flex; justify-content: space-between; }
+.dcw-toc summary::-webkit-details-marker { display: none; }
+.dcw-toc summary span { font-weight: 400; color: var(--dcw-leise); }
+.dcw-toc ol { margin: 0 0 1rem 1.3rem; padding: 0; font-size: .9375rem; line-height: 1.5; }
+.dcw-toc li { margin: .3rem 0; }
+.dcw-toc a { color: var(--dcw-text); text-decoration: none; }
+.dcw-toc a:hover, .dcw-toc a.ist-aktiv { color: var(--dcw-akzent); text-decoration: underline; }
+.dcw-langformat .entry-content h2[id] { scroll-margin-top: 1.5rem; }
+
+/* Lesefortschritt */
+.dcw-fortschritt { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000; pointer-events: none; }
+.admin-bar .dcw-fortschritt { top: 32px; }
+@media (max-width: 782px) { .admin-bar .dcw-fortschritt { top: 46px; } }
+.dcw-fortschritt__balken { height: 100%; width: 100%; background: var(--dcw-akzent); transform: scaleX(0); transform-origin: left; }
+
+/* Spieltagsleiste */
+.dcw-spieltag { font-family: var(--dcw-ui); background: var(--dcw-text); color: #fff; font-size: .875rem; }
+.dcw-spieltag__innen { max-width: var(--dc-breite-seite, 1200px); margin: 0 auto; padding: .6rem 1.25rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; }
+.dcw-spieltag__label { text-transform: uppercase; letter-spacing: .08em; font-size: .6875rem; font-weight: 700; color: #a9d5b8; }
+.dcw-spieltag__paarung { font-weight: 700; }
+.dcw-spieltag__termin, .dcw-spieltag__wettbewerb { color: #cfd4d6; }
+.dcw-spieltag__link, .dcw-spieltag__link:hover, .dcw-spieltag__link:focus { margin-left: auto; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.dcw-spieltag :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dcw-newsletter__knopf:hover, .dcw-newsletter__knopf:focus { color: #fff; }
+
+/* Newsletter */
+.dcw-newsletter { font-family: var(--dcw-ui); margin: 3rem 0 1rem; padding: 1.5rem; border: 1px solid var(--dcw-linie); border-radius: 6px; }
+.dcw-newsletter__titel { font-size: 1.25rem; margin: 0 0 .4rem; }
+.dcw-newsletter__text { color: var(--dcw-leise); font-size: .9375rem; margin: 0 0 1rem; }
+.dcw-newsletter__zeile { display: flex; gap: .5rem; flex-wrap: wrap; }
+.dcw-newsletter__zeile input[type="email"] { flex: 1 1 14rem; padding: .65rem .8rem; border: 1px solid #8a9196; border-radius: 4px; font-size: 1rem; }
+.dcw-newsletter__knopf { margin-top: .8rem; padding: .65rem 1.2rem; background: var(--dcw-akzent); color: #fff; border: 0; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.dcw-newsletter__einwilligung { display: flex; gap: .5rem; align-items: flex-start; font-size: .8125rem; color: var(--dcw-leise); margin-top: .75rem; }
+.dcw-newsletter__meldung { padding: .6rem .8rem; border-radius: 4px; font-size: .875rem; }
+.dcw-newsletter__meldung--ok { background: #e4f2e8; }
+.dcw-newsletter__meldung--fehler, .dcw-newsletter__meldung--voll { background: #fbe9e7; }
+
+/* Unsichtbare Spamfallen */
+.dcw-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

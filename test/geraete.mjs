@@ -1,0 +1,102 @@
+// Prüft jede Seite in vielen Bildschirmgrößen: node geraete.mjs [chromium|webkit|firefox] [Seiten…]
+// Umgebung: BASIS (Adresse), KEKS ("name=wert") und PROXY für geschützte Seiten, BREITEN ("390x844 …"), PLAYWRIGHT (Pfad zum Modul), CHROME (Programm), BILDER (Ordner für Aufnahmen)
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const laden = createRequire( import.meta.url );
+const pw = laden( process.env.PLAYWRIGHT || 'playwright' );
+const [ , , art = 'chromium', ...eigene ] = process.argv;
+const BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
+const SEITEN = eigene.length ? eigene : ( process.env.SEITEN || '/' ).split( ' ' );
+const GROESSEN = ( process.env.BREITEN || '320x568 360x740 375x667 390x844 412x915 430x932 568x320 740x360 844x390 768x1024 820x1180 1024x768 1180x820 1280x720 1366x768 1440x900 1920x1080 2560x1440' ).split( ' ' ).map( x => x.split( 'x' ).map( Number ) );
+const BILDER = process.env.BILDER || '';
+if ( BILDER ) fs.mkdirSync( BILDER, { recursive: true } );
+
+// TEIL=2/3 prüft nur jedes dritte Paar, damit sich die Arbeit auf mehrere Rechner verteilen lässt.
+const [ teil, teile ] = ( process.env.TEIL || '1/1' ).split( '/' ).map( Number );
+const jobs = SEITEN.flatMap( s => GROESSEN.map( g => [ s, g ] ) ).filter( ( _, i ) => i % teile === teil - 1 );
+let fehler = 0, geprueft = 0;
+
+const pruefe = () => {
+	const W = document.documentElement.clientWidth, o = [];
+	if ( document.documentElement.scrollWidth > W + 1 ) o.push( 'Seite ist breiter als der Bildschirm: ' + document.documentElement.scrollWidth + ' statt ' + W );
+	const darf = '.wp-block-table,.strahl,.screen-reader-text,.dcw-unsichtbar,.dcw-hp,.kopf__breit,.vergleich,[aria-hidden=true],svg';
+	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
+		const r = e.getBoundingClientRect();
+		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() ) continue;
+		if ( r.right > W + 1 || r.left < -1 ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
+		if ( e.scrollWidth > e.clientWidth + 2 && ! [ 'inline', 'contents' ].includes( getComputedStyle( e ).display ) && e.clientWidth ) o.push( 'Text läuft über: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
+	}
+	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
+	for ( const e of document.querySelectorAll( 'a,button,summary,input' ) ) {
+		const r = e.getBoundingClientRect();
+		if ( r.width && e.checkVisibility() && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
+	}
+	for ( const b of document.images ) {
+		const r = b.getBoundingClientRect();
+		if ( ! r.width || ! b.complete ) continue;
+		if ( ! b.naturalWidth ) o.push( 'Bild fehlt: ' + b.currentSrc );
+		if ( ! b.hasAttribute( 'alt' ) ) o.push( 'Bild ohne Alternativtext: ' + b.currentSrc );
+		const zoom = Math.max( r.width / b.naturalWidth, getComputedStyle( b ).objectFit === 'cover' ? r.height / b.naturalHeight : 0 );
+		// Bei srcset meldet naturalWidth die Breite geteilt durch die Dichte, deshalb zählt die geladene Datei.
+		if ( b.naturalWidth && zoom > 1.35 && ! b.srcset ) o.push( 'Bild ' + zoom.toFixed( 2 ) + '-fach vergrößert: ' + b.currentSrc.split( '/' ).pop() );
+	}
+	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
+	return [ ...new Set( o ) ];
+};
+
+const starte = () => pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ], proxy: process.env.PROXY ? { server: process.env.PROXY } : undefined } : {} );
+let browser = await starte();
+await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'webkit' ? 1 : 4 ) }, async () => {
+	let j;
+	while ( ( j = jobs.shift() ) ) {
+		const [ s, [ b, h ] ] = j, handy = Math.min( b, h ) < 700, f = new Set();
+		// Stürzt der Browser selbst ab, startet er einmal neu, statt den Lauf zu beenden.
+		if ( ! browser.isConnected() ) browser = await starte();
+		const ctx = await browser.newContext( { viewport: { width: b, height: h }, hasTouch: handy, ...( art !== 'firefox' && handy ? { isMobile: true } : {} ), reducedMotion: 'reduce', locale: 'de-DE' } );
+		if ( process.env.KEKS ) await ctx.addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] );
+		const p = await ctx.newPage();
+		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter.
+		const wecker = setTimeout( () => { f.add( 'Seite hängt länger als eine Minute' ); ctx.close().catch( () => 0 ); }, 60000 );
+		p.on( 'pageerror', e => f.add( 'Skriptfehler: ' + e.message ) );
+		p.on( 'console', m => m.type() === 'error' && ! ( s.includes( 'gibtsnicht' ) && m.text().includes( '404' ) ) && f.add( 'Konsole: ' + m.text().slice( 0, 140 ) ) );
+		p.on( 'response', r => r.status() > 399 && ! s.includes( 'gibtsnicht' ) && f.add( r.status() + ' ' + r.url() ) );
+		p.on( 'request', r => ! r.url().startsWith( BASIS ) && ! /^(data|blob|about):/.test( r.url() ) && f.add( 'fremder Server: ' + r.url() ) );
+		try {
+			await p.goto( BASIS + s, { waitUntil: 'load', timeout: 45000 } );
+			await p.evaluate( () => document.fonts.ready.then( () => 1 ) );
+			// Einmal durchscrollen, damit nachgeladene Bilder da sind.
+			await p.evaluate( async () => {
+				for ( let y = 0; y < document.documentElement.scrollHeight; y += innerHeight ) {
+					scrollTo( 0, y );
+					await new Promise( r => setTimeout( r, 40 ) );
+				}
+				scrollTo( 0, 0 );
+				// Manche Browser antworten bei einem Bild nie. Darauf wartet die Prüfung höchstens vier Sekunden.
+				await Promise.race( [ Promise.all( [ ...document.images ].map( x => x.decode().catch( () => 0 ) ) ), new Promise( r => setTimeout( r, 4000 ) ) ] );
+			} );
+			( await p.evaluate( pruefe ) ).forEach( x => f.add( x ) );
+			const menue = p.locator( '.menue summary' );
+			if ( await menue.isVisible() ) {
+				await menue.click();
+				if ( await p.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 ) ) f.add( 'Offenes Menü macht die Seite breiter' );
+				if ( ! await p.locator( '.menue__inhalt' ).isVisible() ) f.add( 'Menü geht nicht auf' );
+				if ( BILDER && s === '/' ) await p.screenshot( { path: `${ BILDER }/${ art }-menue-${ b }x${ h }.png` } );
+				await menue.click();
+			}
+			if ( BILDER ) await p.screenshot( { path: `${ BILDER }/${ art }-${ s.replace( /\W+/g, '-' ).replace( /^-|-$/g, '' ) || 'start' }-${ b }x${ h }.png`, fullPage: process.env.GANZ === '1' } );
+		} catch ( e ) {
+			f.add( 'Abbruch: ' + e.message.split( '\n' )[ 0 ] );
+		}
+		clearTimeout( wecker );
+		geprueft++;
+		if ( process.env.LAUT ) console.log( art, b + 'x' + h, s, 'nach', Math.round( performance.now() / 1000 ), 's' );
+		if ( [ ...f ].length ) {
+			fehler++;
+			console.log( `${ art } ${ b }x${ h } ${ s }\n   ` + [ ...f ].slice( 0, 12 ).join( '\n   ' ) );
+		}
+		await ctx.close().catch( () => 0 );
+	}
+} ) );
+await browser.close();
+console.log( `${ art }: ${ geprueft } Ansichten geprüft, ${ fehler } mit Auffälligkeiten` );
+process.exit( fehler ? 1 : 0 );
