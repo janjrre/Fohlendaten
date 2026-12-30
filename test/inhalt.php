@@ -123,6 +123,9 @@ foreach ( $beitraege as $i => $b ) {
 foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrechner' => 'Reicht das noch?', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $titel ) {
 	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
+// Quiz: Die letzte Frage gehört zu einem Entwurf und darf nicht erscheinen.
+$entwurf = wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'quiz', 'post_title' => 'Ein Quiz', 'post_content' => "<!-- wp:shortcode -->[quiz]\nWie viele Tore zählt ein Tor? | *Eins | Zwei | Drei | Eins, auch im Test. | {$ids[0]}\nWelche Farbe hat der Rasen in dieser etwas längeren Frage? | Blau | *Grün, und zwar überall | Rot | Grün ist er. | {$ids[0]}\nUnd noch eine? | Nein | Vielleicht | *Ja | Das war die letzte. | {$ids[0]}\nNicht zu sehen? | *A | B | C. | $entwurf\n[/quiz]<!-- /wp:shortcode -->" ) );
 wp_insert_comment( array( 'comment_post_ID' => $ids[0], 'comment_author' => 'Testleser', 'comment_content' => 'Ein erfundener Kommentar.', 'comment_approved' => 1 ) );
 
 // Erfundene Liga: Nur die Nummer von Gladbach ist echt, weil das Theme danach sucht.

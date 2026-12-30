@@ -16,7 +16,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /rettungsrechner/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /?s=gladbach /gibtsnicht/
+  SEITEN: / /saison/ /rettungsrechner/ /quiz/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /?s=gladbach /gibtsnicht/
 
 jobs:
   browser:
@@ -43,7 +43,7 @@ jobs:
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: Bedienung
         if: always() && (startsWith(matrix.teil, '1/'))
-        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' node test/verhalten.mjs ${{ matrix.art }}
+        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' node test/verhalten.mjs ${{ matrix.art }}
       - name: Rechnungen im Theme
         if: always() && matrix.art == 'chromium'
         run: php test/theme.php "$RUNNER_TEMP/website"

@@ -13,7 +13,7 @@ const nimm = muster => geraete.filter( g => muster.test( g.name ) ).pop();
 const alle = [ /^iPhone \d+ Pro Max$/, /^iPhone \d+$/, /^iPhone (SE|\d+e)/, /^iPad mini/, /^iPad Pro/ ].map( nimm ).filter( Boolean );
 const wahl = process.env.GERAET ? [ alle[ +process.env.GERAET ] ].filter( Boolean ) : alle;
 console.log( 'Geräte:', wahl.map( g => g.name ).join( ', ' ) );
-const seiten = [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/rettungsrechner/', '/category/kull/' ];
+const seiten = [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/rettungsrechner/', '/quiz/', '/category/kull/' ];
 let fehler = 0;
 
 async function oeffne( g, weg, lauf ) {
