@@ -28,6 +28,9 @@
 			else if ( strecke < -60 ) kopf.classList.add( 'ist-da' );
 		}, { passive: true } );
 	}
+	/* Der Zeitstrahl ist auf dem Handy breiter als der Schirm. Die Geschichte, die man gerade liest, steht darin in der Mitte. */
+	const jahr = document.querySelector( '.strahl [aria-current]' ), strahl = jahr?.closest( '.strahl' );
+	if ( strahl ) strahl.scrollLeft += jahr.getBoundingClientRect().left + jahr.offsetWidth / 2 - strahl.getBoundingClientRect().left - strahl.clientWidth / 2;
 	const tabellen = document.querySelectorAll( '.wp-block-table' );
 	const pruefe = () => tabellen.forEach( ( t ) => t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ) );
 	if ( tabellen.length ) {

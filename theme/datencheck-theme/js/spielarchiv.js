@@ -29,7 +29,7 @@
 	};
 	const rechne = () => {
 		const g = gegner.value, z = +zeit.value, o = ort();
-		const auswahl = spiele.filter( ( s ) => ( ! g || s[ 2 ] === g ) && ( ! o || ( o === 'h' ) === !! s[ 1 ] ) && ( ! z || Math.floor( Math.abs( s[ 0 ] ) / 100000 ) * 10 === z ) );
+		const auswahl = spiele.filter( ( s ) => ( ! g || s[ 2 ] === g || ( g === 'Duisburg' && s[ 2 ] === 'Meiderich' ) ) && ( ! o || ( o === 'h' ) === !! s[ 1 ] ) && ( ! z || Math.floor( Math.abs( s[ 0 ] ) / 100000 ) * 10 === z ) );
 		const je = {}, b = [ 0, 0, 0, 0, 0 ];
 		auswahl.forEach( ( s ) => { je[ feld( s ) ] = ( je[ feld( s ) ] || 0 ) + 1; b[ s[ 3 ] > s[ 4 ] ? 0 : s[ 3 ] === s[ 4 ] ? 1 : 2 ]++; b[ 3 ] += s[ 3 ]; b[ 4 ] += s[ 4 ]; } );
 		if ( wahl && ! je[ wahl ] ) wahl = '';
@@ -61,7 +61,7 @@
 	zellen.forEach( ( k ) => k.addEventListener( 'click', () => { wahl = wahl === k.dataset.e ? '' : k.dataset.e; los( () => wahl && hin( kopf ) ); } ) );
 	mehr.addEventListener( 'click', () => { const n = offen; offen += SCHRITT; zeige(); const l = liste.children[ n ]; if ( l ) { l.tabIndex = -1; l.focus( { preventScroll: true } ); } } );
 	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = ''; };
-	leeren.addEventListener( 'click', () => { leer(); los( () => $( '.archiv__titel' ).scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ) ); } );
+	leeren.addEventListener( 'click', () => { leer(); los( () => { titel.focus( { preventScroll: true } ); titel.scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ); } ); } );
 	main.querySelectorAll( '[data-gegner]' ).forEach( ( k ) => k.addEventListener( 'click', () => { leer(); gegner.value = k.dataset.gegner; los( () => { $( '.archiv__suche' ).scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); gegner.focus( { preventScroll: true } ); } ); } ) );
 	alsBild.addEventListener( 'click', () => {
 		const g = gegner.value, z = zeit.value, wo = [ g ? `gegen ${ den( g ) }` : '', { h: 'zu Hause', a: 'auswärts' }[ ort() ], z ? `in den ${ z.slice( 2 ) === '00' ? '2000ern' : z.slice( 2 ) + 'ern' }` : 'seit 1965' ].filter( Boolean ).join( ' ' );

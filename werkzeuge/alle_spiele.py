@@ -2,7 +2,7 @@
 """Gladbachs Ligaspiele seit 1965/66 mit Datum, Ergebnis, Torschützen und Tabellenplatz.
 
 Quellen: RSSSF (1965/66 bis 2004/05), football-data.co.uk (1999/2000, 2001/02, 2005/06 bis 2007/08),
-OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv).
+OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv) und der Vereinsspielplan des DFB.
 
 Aufruf: alle_spiele.py quellordner zielordner
 """
@@ -13,6 +13,23 @@ MON = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov D
 LIGA2 = {1999, 2000, 2007}
 FD = {1999: 'fd_9900', 2000: 'fd_0001', 2001: 'fd_0102', 2005: 'fd_0506', 2006: 'fd_0607', 2007: 'fd_0708'}
 WIR = 'Bor. Monchengladbach'
+# Hier nennen die beiden Quellen verschiedene Tage. Es gilt der Termin im Vereinsspielplan des DFB (datencenter.dfb.de).
+DFB = {
+    (1965, 'H', 'TSV 1860 Munchen'): '1965-12-29', (1965, 'H', 'Karlsruher SC'): '1966-01-29', (1965, 'A', 'Eintracht Braunschweig'): '1966-05-28',
+    (1966, 'H', '1. FC Koln'): '1967-05-12', (1967, 'H', 'FC Schalke 04'): '1968-01-06', (1967, 'A', 'VfB Stuttgart'): '1968-01-13',
+    (1967, 'H', 'Werder Bremen'): '1968-01-20', (1968, 'H', 'FC Schalke 04'): '1969-03-22', (1969, 'H', 'Alemannia Aachen'): '1969-10-31',
+    (1970, 'A', 'Hertha BSC'): '1970-11-07', (1970, 'H', 'Borussia Dortmund'): '1970-11-13', (1970, 'A', 'VfB Stuttgart'): '1971-05-08',
+    (1971, 'H', 'VfB Stuttgart'): '1971-08-31', (1971, 'A', 'Bayern Munchen'): '1971-09-03', (1971, 'H', 'Hamburger SV'): '1971-09-24',
+    (1971, 'A', 'Fortuna Dusseldorf'): '1971-10-30', (1971, 'H', 'Rot-Weiss Oberhausen'): '1971-11-27', (1971, 'A', 'Hertha BSC'): '1972-05-27',
+    (1973, 'H', '1. FC Koln'): '1973-09-29', (1973, 'H', 'Werder Bremen'): '1974-02-15', (1974, 'H', 'MSV Duisburg'): '1974-09-21',
+    (1974, 'A', 'Eintracht Braunschweig'): '1975-01-18', (1974, 'A', 'MSV Duisburg'): '1975-03-01', (1974, 'A', 'FC Schalke 04'): '1975-05-31',
+    (1976, 'A', 'Borussia Dortmund'): '1976-09-04', (1976, 'H', 'TeBe Berlin'): '1976-10-29', (1977, 'H', '1. FC Koln'): '1977-10-01',
+    (1977, 'H', 'VfL Bochum'): '1977-12-09', (1978, 'H', 'Hamburger SV'): '1979-02-09', (1979, 'A', 'VfB Stuttgart'): '1979-12-01',
+    (1982, 'H', 'Eintracht Frankfurt'): '1982-10-01', (1982, 'H', '1. FC Kaiserslautern'): '1983-05-28', (1982, 'A', 'Borussia Dortmund'): '1983-06-04',
+    (1984, 'H', 'Eintracht Braunschweig'): '1984-10-11', (1984, 'A', '1. FC Koln'): '1984-11-13', (1984, 'H', 'Bayern Munchen'): '1984-12-11',
+    (1986, 'A', 'FC 08 Homburg'): '1987-05-02', (1989, 'H', '1. FC Nurnberg'): '1990-03-09', (1991, 'A', '1. FC Nurnberg'): '1992-04-18',
+    (1998, 'H', 'SC Freiburg'): '1998-11-22', (1999, 'A', '1. FC Nurnberg'): '2000-05-26', (2004, 'A', 'Arminia Bielefeld'): '2004-08-08',
+}
 SP = re.compile(r'^\s{0,3}(\S.*?)(?:\s+|(?<=[a-z])(?=1\d))(\d{1,2})\s*[-:]\s*(\d{1,2})\s+(\S.*)$')
 DAT = re.compile(r'\[\s*(' + '|'.join(MON) + r')[a-z]*\.?\s+(\d+)')
 
@@ -146,7 +163,9 @@ def main():
             mitte = statistics.median(rest) if len(rest) >= 3 else None
             a, b = (abs(d.toordinal() - mitte) if d and mitte else 999), (abs(d2.toordinal() - mitte) if mitte else 999)
             wahl = d if a <= 2 < b - 3 else d2 if b <= 2 < a - 3 or d is None else None
-            if wahl is None: offen.add(k); wahl = d if d and d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
+            fest = DFB.get((jahr, 'H' if k[0] == WIR else 'A', k[1] if k[0] == WIR else k[0])) if WIR in k else None
+            if fest: wahl = datetime.date.fromisoformat(fest); zwei[k] = (wahl, x, y)
+            elif wahl is None: offen.add(k); wahl = d if d and d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
             gut[k] = (wahl, x, y)
         platz, e = tabelle(gut, jahr)
         if (platz, e[1], e[2]) != (soll[0], soll[5], soll[6]): schief.append((jahr, 'Abschlusstabelle', platz, e, soll))

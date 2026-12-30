@@ -13,6 +13,8 @@ KURZ = {'Bayern Munchen': 'Bayern', '1. FC Kaiserslautern': 'Kaiserslautern', 'H
 OL = {6: 'Leverkusen', 7: 'Dortmund', 9: 'Schalke', 16: 'Stuttgart', 31: 'Paderborn', 40: 'Bayern', 54: 'Hertha', 55: 'Hannover', 65: 'Köln', 74: 'Braunschweig', 76: 'Kaiserslautern', 79: 'Nürnberg', 80: 'Union Berlin', 81: 'Mainz', 83: 'Bielefeld', 91: 'Frankfurt', 93: 'Cottbus',
  95: 'Augsburg', 98: 'St. Pauli', 100: 'HSV', 104: 'Kiel', 105: 'Karlsruhe', 112: 'Freiburg', 115: 'Fürth', 118: 'Darmstadt', 123: 'Hoffenheim', 129: 'Bochum', 131: 'Wolfsburg', 134: 'Bremen', 171: 'Ingolstadt', 175: 'Hoffenheim', 185: 'Düsseldorf', 199: 'Heidenheim', 1635: 'Leipzig', 198: 'Elversberg'}
 ROH = {'Del 2': None}
+# Ein Hinweis statt der Torschützen, ohne Ziffern
+HINWEIS = {'1971-04-03': 'gewertet nach dem Pfostenbruch'}
 # Tore, bei denen die Quelle einen anderen Schützen nennt als der DFB: (Tag, Minute) -> Name
 SCHUETZE = {('1978-04-29', 32): 'Heynckes'}
 NAME = {'M. Amoura': 'Amoura', 'Hahn, André': 'Hahn', 'Rafael Caetano de Araujo': 'Rafael', 'Carmargo': 'De Camargo', 'De Camargo': 'De Camargo', 'Deams': 'Daems', 'Drimic': 'Drmić', 'Drmic': 'Drmić', 'Josip Drmic': 'Drmić', 'Mere, J.': 'Meré', 'Hermann': 'Herrmann', 'L. de Jong': 'de Jong', 'De Jong': 'de Jong',
@@ -28,13 +30,13 @@ def tore_text(w):
         n = 'Eigentor' if art == 'O' else nachname(n)
         if not n: return ''
         g.setdefault(n, []).append(f"{mi}" + (' E' if art == 'E' else ''))
-    return '; '.join(f"{n} {', '.join(m)}" for n, m in g.items())
+    return '; '.join(f"{n} {', '.join(sorted(m, key=lambda x: int(x.split()[0])))}" for n, m in g.items())
 
 d = json.load(open(ALT)); spiele = d['spiele']; saisons = d['saisons']; staende = d['staende']; hin = []
 zweit = collections.defaultdict(dict)
 for r in csv.DictReader(open(Q / 'germany.csv', encoding='utf-8')):
     if int(r['Season']) >= 2008 and r['tier'] == '1' and 'gladbach' in (r['home'] + r['visitor']): zweit[int(r['Season'])][r['Date']] = (int(r['hgoal']), int(r['vgoal']))
-for s in spiele: s['g'] = KURZ[s['g']]
+for s in spiele: s['g'] = 'Duisburg' if KURZ[s['g']] == 'Meiderich' and s['d'] > '1967-01-09' else KURZ[s['g']]  # Seit Januar 1967 heißt der Meidericher SV MSV Duisburg.
 for jahr in range(2008, 2026):
     m = [x for x in json.load(open(Q / f'liga/{jahr}.json'))]; alle = []
     for x in m:
@@ -68,6 +70,7 @@ for jahr in range(2008, 2026):
     staende[str(jahr)] = folge
 print('Spiele', len(spiele), 'Spielzeiten', len(saisons)); print('Hinweise', len(hin)); [print(' ', h) for h in hin[:30]]
 for s in spiele: s['w'] = [(SCHUETZE.get((s['d'], mi), n), mi, art) for n, mi, art in s['w']] if s['w'] else s['w']; s['x'] = tore_text(s['w']).replace('Del Haye', 'Del’Haye') if s['w'] else ''
+for s in spiele: s['x'] = HINWEIS.get(s['d'], s['x'])
 print('mit Torschützen', sum(bool(s['x']) or s['t'] == 0 for s in spiele))
 tz = collections.Counter()
 for s in spiele:

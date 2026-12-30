@@ -4,7 +4,7 @@
  *
  * daten/alle-spiele.json enthält nur abgeschlossene Spielzeiten. Gebaut und geprüft wird die Datei mit
  * werkzeuge/alle_spiele.py und werkzeuge/spiele_ausgabe.py, am besten jeden Juni.
- * Ein Minus vor dem Datum heißt: Die Quellen nennen verschiedene Tage.
+ * Ein Minus vor dem Datum hieße: Der Tag steht nicht fest. Zurzeit gibt es kein solches Spiel.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ function dct_archiv() {
 }
 
 function dct_archiv_quelle() {
-	return 'Ergebnisse: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Lars Kubusch, Roberto di Maggio, Anthony Zea), <a href="https://www.football-data.co.uk/" rel="noopener">football-data.co.uk</a> und ab 2008/09 <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>.';
+	return 'Ergebnisse: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Lars Kubusch, Roberto di Maggio, Anthony Zea), <a href="https://www.football-data.co.uk/" rel="noopener">football-data.co.uk</a> und ab 2008/09 <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Spieltage abgeglichen mit dem <a href="https://datencenter.dfb.de/" rel="noopener">DFB</a>.';
 }
 
 /**
@@ -165,7 +165,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		$html .= '<' . $stufe . ' id="blatt-titel"><a href="' . esc_url( get_permalink( $g[0] ) ) . '">' . esc_html( dct_kurztitel( $g[0] ) ) . '</a></' . $stufe . '><p>' . esc_html( dct_kurztext( $g[0] ) ) . '</p>';
 	} else {
 		$html .= '<' . $stufe . ' id="blatt-titel">' . esc_html( $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
-			. '<p>' . esc_html( ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) . '.' : '' ) ) . '</p>';
+			. '<p>' . esc_html( ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) ) . '</p>';
 	}
 	$rest = $g ? $f['spiele'] : array_slice( $f['spiele'], 1 );
 	if ( $rest ) {
@@ -203,20 +203,22 @@ function dct_titel_liste() {
 }
 
 /**
- * Alle Spielzeiten für das Profil: jahr, liga, platz, S, U, N, tore, gegen, punkte, zusatz, laeuft.
+ * Alle Spielzeiten für das Profil: jahr, liga, platz, S, U, N, tore, gegen, punkte, titel, laeuft, neu.
+ * „neu“ ist die Saison von OpenLigaDB, die noch nicht im Archiv steht. Sie läuft, solange Spiele offen sind.
  */
 function dct_profil_zeiten() {
 	$liste = array();
 	foreach ( dct_archiv()['zeiten'] as $z ) {
 		$extra = array_values( array_unique( array_map( fn( $t ) => $t[1], array_filter( dct_titel_liste(), fn( $t ) => $t[2] === $z[0] ) ) ) );
-		$liste[] = array( 'jahr' => $z[0], 'liga' => $z[1], 'platz' => $z[2], 's' => $z[3], 'u' => $z[4], 'n' => $z[5], 'tore' => $z[6], 'gegen' => $z[7], 'punkte' => $z[8], 'titel' => $extra, 'laeuft' => false );
+		$liste[] = array( 'jahr' => $z[0], 'liga' => $z[1], 'platz' => $z[2], 's' => $z[3], 'u' => $z[4], 'n' => $z[5], 'tore' => $z[6], 'gegen' => $z[7], 'punkte' => $z[8], 'titel' => $extra, 'laeuft' => false, 'neu' => false );
 	}
 	$d = dct_saison();
 	$p = dct_platz( $d );
 	$j = $d ? (int) ( $d['jahr'] ?? 0 ) : 0;
 	if ( $p && $liste && $j > end( $liste )['jahr'] ) {
 		$w = $d['tabelle'][ $p - 1 ];
-		$liste[] = array( 'jahr' => $j, 'liga' => ( $d['liga'] ?? 'bl1' ) === 'bl1' ? 1 : 2, 'platz' => $p, 's' => null, 'u' => null, 'n' => null, 'tore' => $w['tore'], 'gegen' => $w['gegen'], 'punkte' => $w['punkte'], 'titel' => array(), 'laeuft' => true );
+		$a = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], dct_ligaspiele( $d ) ) );
+		$liste[] = array( 'jahr' => $j, 'liga' => ( $d['liga'] ?? 'bl1' ) === 'bl1' ? 1 : 2, 'platz' => $p, 's' => $a['S'] ?? 0, 'u' => $a['U'] ?? 0, 'n' => $a['N'] ?? 0, 'tore' => $w['tore'], 'gegen' => $w['gegen'], 'punkte' => $w['punkte'], 'titel' => 1 === $p && ! dct_ligaspiele( $d, false ) && ( $d['liga'] ?? 'bl1' ) === 'bl1' ? array( 'Meister' ) : array(), 'laeuft' => (bool) dct_ligaspiele( $d, false ), 'neu' => true );
 	}
 	return $liste;
 }

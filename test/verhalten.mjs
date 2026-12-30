@@ -141,6 +141,25 @@ for ( const s of liste( 'RECHNER' ) ) {
 		await p.close();
 	}
 }
+// Rettungsrechner nach einer Spielverlegung: Das erste offene Spiel trägt eine spätere Spieltagsnummer. Der Link muss trotzdem stimmen.
+for ( const s of liste( 'RECHNER' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	let erste = 0;
+	await p.route( ( u ) => u.pathname + u.search === s, async ( r ) => {
+		const a = await r.fetch(), html = await a.text();
+		erste = +/data-tag="(\d+)"/.exec( html )[ 1 ];
+		await r.fulfill( { response: a, body: html.replace( `data-tag="${ erste }"`, `data-tag="${ erste + 3 }"` ).replace( new RegExp( `(data-tag="${ erste + 3 }"[\\s\\S]*?)data-tag="${ erste + 3 }"` ), `$1data-tag="${ erste }"` ) } );
+	} );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => [ ...document.querySelectorAll( '.tipps li' ) ].map( ( l ) => l.dataset.tag + ( l.querySelector( ':checked' )?.value || '-' ) ).join( ' ' ) );
+	await p.locator( '.tipps li' ).nth( 0 ).locator( '.ist-s' ).click();
+	await p.locator( '.tipps li' ).nth( 1 ).locator( '.ist-u' ).click();
+	const vor = await lies(), hash = await p.evaluate( () => location.hash );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + hash, { waitUntil: 'load' } );
+	melde( vor.startsWith( `${ erste + 3 }S ${ erste + 1 }U` ) && await lies() === vor && hash.startsWith( `#${ erste }-U-S` ), `${ s }: Der Link stimmt auch nach einer Verlegung (${ hash })` );
+	await p.close();
+}
 // Saison: Auswahl der Vergleichssaison
 for ( const s of liste( 'SAISON' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
@@ -211,6 +230,26 @@ for ( const s of liste( 'GEBURT' ) ) {
 	melde( await p.evaluate( () => document.querySelector( '.profil__karte b' ).textContent ) === '1965/66', `${ s }: Regler springt mit der Tastatur auf 1965/66` );
 	await p.close();
 }
+// Geburtstag, wenn die Saison noch nicht im Archiv steht oder gerade zu Ende ist
+for ( const s of liste( 'GEBURT' ) ) {
+	for ( const [ was, um, titel, zahl ] of [
+		[ 'ohne aktuelle Saison', ( x ) => { x.zeiten = x.zeiten.filter( ( z ) => z[ 0 ] < 2026 ); x.start = 99999999; x.laufend = []; }, 'fehlt uns gerade der Tabellenplatz', '' ],
+		[ 'nach dem letzten Spieltag', ( x ) => { x.zeiten.at( -1 )[ 10 ] = false; }, 'Gladbach wurde am Ende Platz', null ],
+	] ) {
+		const p = await seite( { viewport: { width: 390, height: 844 } } );
+		await p.route( ( u ) => u.pathname + u.search === s, async ( r ) => {
+			const a = await r.fetch(), html = await a.text();
+			await r.fulfill( { response: a, body: html.replace( /(id="g-extra">)([\s\S]*?)(<\/script>)/, ( _, v, d, n ) => { const x = JSON.parse( d ); um( x ); return v + JSON.stringify( x ) + n; } ) } );
+		} );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		for ( const [ id, w ] of [ [ 'tag', '10' ], [ 'monat', '10' ], [ 'jahr', '2026' ] ] ) await p.fill( '#g-' + id, w );
+		await p.click( '.geburt__form button' );
+		await p.waitForSelector( '.geburt__ergebnis:not([hidden])', { timeout: 5000 } ).catch( () => {} );
+		const r = await p.evaluate( () => [ document.querySelector( '.geburt__ergebnis h2' ).textContent, document.querySelector( '.geburt__zahl' ).textContent ] );
+		melde( r[ 0 ].includes( titel ) && ( zahl === null ? /^\d+$/.test( r[ 1 ] ) : r[ 1 ] === zahl ), `${ s }: ${ was } (${ r[ 0 ] })` );
+		await p.close();
+	}
+}
 // Spielarchiv: Ergebnis antippen, filtern, Adresse, aufheben. Das Feld muss immer so viele Spiele zählen wie der Titel.
 for ( const s of liste( 'ARCHIV' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
@@ -237,6 +276,12 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await p.locator( '[data-leer]' ).click();
 	const z = await lies();
 	melde( ! z.hash && z.zeilen === 8 && z.summe > 2000, `${ s }: Aufheben zeigt wieder alles` );
+	melde( await p.evaluate( () => document.activeElement?.classList.contains( 'archiv__titel' ) ), `${ s }: Der Fokus steht danach auf der Überschrift` );
+	await p.selectOption( '#a-gegner', 'Duisburg' );
+	await p.waitForFunction( () => document.querySelector( '.archiv__titel' ).textContent.includes( 'Duisburg' ) );
+	const du = await p.evaluate( () => [ document.querySelector( '#a-gegner' ).selectedOptions[ 0 ].text, document.querySelector( '.archiv__titel' ).textContent, [ ...document.querySelectorAll( '.bilanzen li' ) ].find( ( l ) => l.textContent.startsWith( 'Duisburg' ) ).querySelector( 'small' ).textContent ] );
+	const zahlen = [ /\((\d+)\)/, /^(\d+)/, /von (\d+)/ ].map( ( r, i ) => r.exec( du[ i ] )[ 1 ] );
+	melde( new Set( zahlen ).size === 1, `${ s }: Duisburg zählt überall gleich viele Spiele (${ zahlen.join( ', ' ) })` );
 	await p.close();
 }
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.

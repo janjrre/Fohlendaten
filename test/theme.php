@@ -44,6 +44,7 @@ foreach ( $archiv['spiele'] as $z ) {
 $pruefe( '61 Spielzeiten, 2078 Ligaspiele', dct_archiv_umfang(), array( 1965, 61, 2078 ) );
 $pruefe( 'Siege, Remis, Niederlagen und Tore stimmen in jeder Spielzeit', array_map( fn( $z ) => array_slice( $z, 3, 5 ), array_column( $archiv['zeiten'], null, 0 ) ), $summen );
 $pruefe( 'Meister wurde Gladbach nur auf Platz 1', array_values( array_map( fn( $z ) => $z['jahr'], array_filter( dct_profil_zeiten(), fn( $z ) => 1 === $z['platz'] && 1 === $z['liga'] ) ) ), array( 1969, 1970, 1974, 1975, 1976 ) );
+$pruefe( 'Jeder Spieltag steht fest', count( array_filter( $archiv['spiele'], fn( $s ) => $s[0] < 0 ) ), 0 );
 $pruefe( 'Der Platz nach dem letzten Spiel ist der Platz am Saisonende', array_keys( array_filter( array_column( $archiv['zeiten'], 2, 0 ), fn( $platz, $jahr ) => ! in_array( $platz, array_slice( end( $archiv['stand'][ $jahr ] ), 1 ), true ), ARRAY_FILTER_USE_BOTH ) ), array() );
 $bilanz = fn( $l ) => count( array_filter( $l, fn( $s ) => $s['tore'] > $s['gegen'] ) ) . ' von ' . count( $l );
 $bis    = fn( $v ) => array_filter( dct_duell_liste( $v ), fn( $s ) => $s['datum'] < strtotime( '2026-07-01' ) );
@@ -87,5 +88,21 @@ $pruefe( 'Nur die Halbzeit ist noch kein Ergebnis', dct_live_lesen( array( 'goal
 $e = dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 2, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel );
 $pruefe( 'Endstand 0:0', array( $e['stand'], $e['fertig'] ), array( array( 0, 0 ), true ) );
 $pruefe( 'Namen werden sicher ausgegeben', str_contains( dct_live_html( $spiel, dct_live_lesen( array( 'goals' => array( $tor( 1, 0, 3, '<img src=x>A' ) ) ), $spiel ) ), '<img' ), false );
+// Merkzettel für offene Stellen
+foreach ( array(
+	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',
+	'<p>Vorher.</p><p>[<strong>NACH DEM SPIEL ERGÄNZEN:</strong> Ergebnis]</p>' => '<p>Vorher.</p>',
+	'<p>Vorher.</p><p><strong>[KADER PRÜFEN: Wer fehlt?]</strong></p>' => '<p>Vorher.</p>',
+	'<p>Vorher [STAND NEUER UND MÜLLER AM 6. JANUAR PRÜFEN], nachher.</p>' => '<p>Vorher, nachher.</p>',
+	'<p>Vorher.</p><p>[BAYERN-AUSFÄLLE VOR DEM SPIEL PRÜFEN: eins.</p><p>Zwei.]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',
+	'<p>Vorher. [NACH DEM SPIEL: nie zugemacht</p><p>Nachher.</p>' => '<p>Vorher. </p><p>Nachher.</p>',
+	'<p>Unser Anbieter ist [E-MAIL-ANBIETER].</p>' => '<p>Unser Anbieter ist.</p>',
+	'[ÜBERSICHT ERGÄNZEN] Der Rest' => 'Der Rest',
+	'<p>[SID] Erst das, dann das. [1]</p>' => null,
+	'<p>Im Rückspiel [UEFA-Cup-Finale] sagte er: „Wir […] waren gut [sic].“ [Anm. d. Red.]</p>' => null,
+	'<p>[DFB-Pokal: Die Gegner nach dem Finale]</p>' => null,
+) as $vor => $soll ) {
+	$pruefe( 'Merkzettel: ' . wp_strip_all_tags( $vor ), dct_ohne_offene( $vor ), $soll ?? $vor );
+}
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

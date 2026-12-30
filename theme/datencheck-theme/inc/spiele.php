@@ -27,6 +27,13 @@ function dct_alle_spiele() {
 }
 
 /**
+ * Der heutige Name eines Vereins: Der MSV Duisburg hieß bis Januar 1967 Meidericher SV.
+ */
+function dct_gegner_heute( $name ) {
+	return 'Meiderich' === $name ? 'Duisburg' : $name;
+}
+
+/**
  * Die längste Serie von Spielen, die eine Bedingung erfüllen, bei Gleichstand die jüngere.
  */
 function dct_serie( $spiele, $gilt ) {
@@ -90,8 +97,8 @@ function dct_serien() {
 function dct_gegner_bilanzen( $mindestens = 20 ) {
 	$liste = array();
 	foreach ( dct_alle_spiele() as $s ) {
-		$n                   = 'Meiderich' === $s['gegner'] ? 'Duisburg' : $s['gegner'];
-		$liste[ $n ]       ??= array( 0, 0, 0 );
+		$n             = dct_gegner_heute( $s['gegner'] );
+		$liste[ $n ] ??= array( 0, 0, 0 );
 		$liste[ $n ][ $s['tore'] > $s['gegen'] ? 0 : ( $s['tore'] === $s['gegen'] ? 1 : 2 ) ]++;
 	}
 	$liste = array_filter( $liste, fn( $b ) => array_sum( $b ) >= $mindestens );

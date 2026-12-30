@@ -8,6 +8,11 @@
 	const basis = +f.dataset.punkte, von = +bild.dataset.von, bis = +bild.dataset.bis, wert = { S: 3, U: 1, N: 0 };
 	const tipp = ( li ) => li.querySelector( 'input:checked' )?.value || '';
 	const setze = ( li, w ) => li.querySelectorAll( 'input' ).forEach( ( i ) => { i.checked = i.value === w; } );
+	/* Der Link zählt nach Spieltagen, damit er auch nach verlegten Spielen noch stimmt. */
+	const link = ( alle ) => {
+		const tage = spiele.map( ( li ) => +li.dataset.tag ), a = Math.min( ...tage ), b = Math.max( ...tage );
+		return a + Array.from( { length: b - a + 1 }, ( _, i ) => alle[ tage.indexOf( a + i ) ] || '-' ).join( '' );
+	};
 	const mal = ( n ) => n === 1 ? 'einer' : n;
 	let text = '';
 
@@ -30,7 +35,7 @@
 		f.classList.toggle( 'ist-getippt', offen < alle.length );
 		teilen.hidden = offen === alle.length;
 		meldung.textContent = '';
-		if ( merken ) history.replaceState( null, '', offen === alle.length ? location.pathname + location.search : '#' + spiele[ 0 ].dataset.tag + alle.map( ( t ) => t || '-' ).join( '' ) );
+		if ( merken ) history.replaceState( null, '', offen === alle.length ? location.pathname + location.search : '#' + link( alle ) );
 	};
 
 	/* Ein zweiter Klick auf dieselbe Antwort nimmt sie zurück. */

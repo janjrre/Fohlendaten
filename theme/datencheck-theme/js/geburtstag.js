@@ -9,7 +9,7 @@
 	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
 	const el = ( name, text, klasse ) => { const e = document.createElement( name ); if ( text ) e.textContent = text; if ( klasse ) e.className = klasse; return e; };
-	let daten = null, laden = null, karteK = null;
+	let daten = null, laden = null, karteK = null, fehlt = false;
 
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => daten = d ).catch( ( e ) => { laden = null; throw e; } );
 	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^HSV$/, 'den HSV' ) }`;
@@ -58,9 +58,10 @@
 	const ergebnis = ( tag ) => {
 		const sp = daten.spiele, erstes = sp[ 0 ], letztes = sp[ sp.length - 1 ], dl = $( 'dl', aus ), h = $( 'h2', aus ), gz = $( '.geburt__zahl', aus ), seit = $( '.geburt__seit', aus );
 		const zeile = ( was, text, mehr ) => { const d = el( 'div' ), dd = el( 'dd' ); dd.append( el( 'b', text ) ); if ( mehr ) dd.append( el( 'span', mehr ) ); d.append( el( 'dt', was ), dd ); dl.append( d ); };
-		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : '' }` );
+		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? ( /\d/.test( s[ 5 ] ) ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : `, ${ s[ 5 ] }` ) : '' }` );
 		dl.replaceChildren(); seit.replaceChildren(); gz.textContent = '';
 		let kurz = '', stelle = -1;
+		fehlt = false;
 		extra.titel.filter( ( t ) => t[ 0 ] === tag ).forEach( ( t ) => zeile( 'An genau diesem Tag', `Gladbach wurde ${ t[ 1 ] === 'Meister' ? 'Deutscher Meister' : t[ 1 ] }` ) );
 		const alle = sp.concat( extra.laufend );
 		const vor = alle.filter( ( s ) => Math.abs( s[ 0 ] ) <= tag ).pop(), nach = alle.find( ( s ) => Math.abs( s[ 0 ] ) > tag );
@@ -71,12 +72,20 @@
 			if ( jahre > 0 ) zeile( 'Dein Alter damals', jahre === 1 ? 'ein Jahr' : `${ WORT[ jahre ] || jahre } Jahre` );
 			kurz = 'Als ich geboren wurde, war Gladbach noch gar nicht in der Bundesliga. Und bei dir?';
 		} else {
-			const jahr = saisonVon( tag ), z = extra.zeiten.find( ( x ) => x[ 0 ] === jahr ), folge = daten.stand[ jahr ] || [], stand = folge.filter( ( x ) => x[ 0 ] <= tag ).pop();
+			const jahr = saisonVon( tag ), z = extra.zeiten.find( ( x ) => x[ 0 ] === jahr ), l = extra.zeiten.at( -1 ), neu = tag >= extra.start && jahr === l[ 0 ], folge = daten.stand[ jahr ] || [], stand = folge.filter( ( x ) => x[ 0 ] <= tag ).pop();
 			const ende = Math.max( 0, ...sp.filter( ( s ) => saisonVon( Math.abs( s[ 0 ] ) ) === jahr ).map( ( s ) => Math.abs( s[ 0 ] ) ) );
-			const vorbei = ! stand || tag >= ende, zv = vorbei ? extra.zeiten.find( ( x ) => x[ 0 ] === ( stand ? jahr : jahr - 1 ) ) : z;
-			const liga = zv[ 1 ] === 2 ? ' in der zweiten Liga' : '';
-			if ( tag >= extra.start ) {
-				const l = extra.zeiten[ extra.zeiten.length - 1 ];
+			const vorbei = ! stand || tag >= ende, zv = neu ? l : vorbei ? extra.zeiten.find( ( x ) => x[ 0 ] === ( stand ? jahr : jahr - 1 ) ) : z;
+			// Fehlt die Saison noch im Archiv, sagt die Seite das. Der Juli danach ist sicher Sommerpause.
+			fehlt = ! neu && ( ! zv || ( ! z && tag % 10000 > 731 ) || ( ! z && tag % 10000 < 701 ) );
+			const liga = zv?.[ 1 ] === 2 ? ' in der zweiten Liga' : '';
+			if ( fehlt ) {
+				h.textContent = `Für den ${ datum( tag ) } fehlt uns gerade der Tabellenplatz`;
+			} else if ( neu && ! l[ 10 ] ) {
+				gz.textContent = l[ 2 ];
+				h.textContent = `Am ${ datum( tag ) } lief die Saison ${ zeit( jahr ) }. Gladbach wurde am Ende ${ l[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ l[ 2 ] }${ liga }` }`;
+				kurz = `Als ich geboren wurde, lief die Saison ${ zeit( jahr ) }. Gladbach landete am Ende${ liga } auf Platz ${ l[ 2 ] }. Und bei dir?`;
+				stelle = extra.zeiten.length - 1;
+			} else if ( neu ) {
 				gz.textContent = l[ 2 ];
 				h.textContent = `Diese Saison läuft noch. Gerade steht Gladbach auf Platz ${ l[ 2 ] }`;
 				kurz = `Gladbach steht gerade auf Platz ${ l[ 2 ] }. Wo stand die Mannschaft, als du geboren wurdest?`;
@@ -96,8 +105,8 @@
 			}
 			if ( Math.abs( vor[ 0 ] ) === tag ) spiel( 'Das Spiel an diesem Tag', vor ); else spiel( 'Das letzte Spiel davor', vor );
 			if ( nach ) spiel( 'Das nächste Spiel danach', nach );
-			if ( ! vorbei && ! zv[ 10 ] ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
-			( extra.storys[ zv[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
+			if ( ! fehlt && ! neu && ! vorbei ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
+			( extra.storys[ zv?.[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
 		}
 		/* Was seitdem war */
 		const danach = sp.filter( ( s ) => Math.abs( s[ 0 ] ) > tag ), siege = danach.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, titel = extra.titel.filter( ( t ) => t[ 0 ] >= tag );
@@ -116,6 +125,7 @@
 			seit.append( d );
 		} else seit.append( el( 'p', `An einem ${ tm } hat Gladbach noch nie in der Liga gespielt. ${ tag % 10000 > 600 && tag % 10000 < 810 ? 'Im Sommer hat man den Geburtstag für sich.' : 'Da ist Winterpause.' }` ) );
 		teilen.dataset.text = kurz;
+		teilen.hidden = fehlt;
 		const letztes1 = vor && `${ Math.abs( vor[ 0 ] ) === tag ? 'Das Spiel an dem Tag' : 'Das Spiel davor' }: ${ satz( vor ).replace( ' zu Hause', '' ).replace( ' auswärts', '' ) }`;
 		karteK = {
 			ueber: stelle < 0 ? 'Ich war schon da, als Gladbach in die Bundesliga kam' : kurz.startsWith( 'Als' ) ? kurz.replace( /( gerade)? auf Platz.*$/, ( _, g ) => g ? ' gerade beendet, auf Platz' : ' auf Platz' ) : 'Gladbach steht gerade auf Platz',

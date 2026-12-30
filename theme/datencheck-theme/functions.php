@@ -10,8 +10,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.4.0' );
+define( 'DCT_VERSION', '4.5.0' );
 
+require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
 require get_template_directory() . '/inc/grafik.php';
 require get_template_directory() . '/inc/bausteine.php';
@@ -164,20 +165,6 @@ add_filter( 'the_content', function ( $inhalt ) {
 }, 30 );
 
 /**
- * Offene Stellen: Ein Absatz wie „[NACH DEM SPIEL ERGÄNZEN: …]“ ist ein Merkzettel für den Entwurf. In der Vorschau
- * ist er markiert, Besucher und Feeds bekommen ihn nie zu sehen, auch wenn ein Beitrag damit online geht.
- */
-add_filter( 'the_content', function ( $inhalt ) {
-	if ( ! str_contains( $inhalt, '[' ) ) {
-		return $inhalt;
-	}
-	$zeigen = ! is_feed() && ( dct_vorschau() || current_user_can( 'edit_post', get_the_ID() ) );
-	$inhalt = preg_replace_callback( '#<p(?:\s[^>]*)?>\s*(\[\p{Lu}{2,}(?:(?!</p>).)*\])\s*</p>#us', fn( $m ) => $zeigen ? '<p class="offen"><b>Noch offen</b> ' . $m[1] . '</p>' : '', $inhalt ) ?? $inhalt;
-	// Steht so ein Merkzettel mitten im Satz, verschwindet nur die Klammer.
-	return preg_replace_callback( '#(?<!</b> )\[\p{Lu}{4,}[^\]<>]*\]#u', fn( $m ) => $zeigen ? '<mark class="offen">' . $m[0] . '</mark>' : '', $inhalt ) ?? $inhalt;
-}, 12 );
-
-/**
  * Geschichten: Text in Abschnitte teilen, damit der Spielstand oben mitläuft, und nach dem
  * ersten Absatz das zweite Bild oder die Grafik einsetzen. Läuft vor do_blocks().
  */
@@ -187,6 +174,34 @@ add_filter( 'the_content', function ( $inhalt ) {
 	}
 	return dct_geschichte_teilen( get_post(), $inhalt );
 }, 8 );
+
+/**
+ * Ein Zitat aus dem Text steht noch einmal groß in der Nähe seines Absatzes. Wer die Seite vorgelesen bekommt, hört es nur einmal.
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_feld( get_post(), 'zitat' ) === '' ) {
+		return $inhalt;
+	}
+	list( $satz, $wer ) = dct_feld_teile( get_post(), 'zitat' );
+	$satz   = trim( $satz, " \n\t„“\"" );
+	$glatt  = fn( $t ) => preg_replace( '/[^\p{L}\p{N}]+/u', ' ', html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) );
+	$kasten = '<figure class="zitat-gross" aria-hidden="true"><blockquote><p>„' . esc_html( $satz ) . '“</p></blockquote>' . ( $wer !== '' ? '<figcaption>' . esc_html( $wer ) . '</figcaption>' : '' ) . '</figure>';
+	preg_match_all( '#<(figure|table|ul|ol|details)\b.*?</\1>|<p(?:\s[^>]*)?>.*?</p>|<h[2-4]\b|</section>#us', $inhalt, $m, PREG_OFFSET_CAPTURE );
+	$ist_p = fn( $i ) => str_starts_with( $m[0][ $i ][0] ?? '', '<p' );
+	foreach ( $m[0] as $i => $stueck ) {
+		if ( ! $ist_p( $i ) || ! str_contains( $glatt( $stueck[0] ), trim( $glatt( $satz ) ) ) ) {
+			continue;
+		}
+		// Einen Absatz Abstand halten, sonst liest man denselben Satz zweimal direkt nacheinander.
+		if ( $ist_p( $i - 1 ) ) {
+			$stelle = $m[0][ $i - 1 ][1];
+		} else {
+			$stelle = $ist_p( $i + 1 ) ? $m[0][ $i + 1 ][1] + strlen( $m[0][ $i + 1 ][0] ) : $stueck[1] + strlen( $stueck[0] );
+		}
+		return substr_replace( $inhalt, $kasten, $stelle, 0 );
+	}
+	return $inhalt;
+}, 29 );
 
 /**
  * Datenchecks: Die Grafik aus den Feldern steht vor dem ersten Kapitel, das zweite Foto in der Mitte.

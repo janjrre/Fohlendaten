@@ -312,6 +312,46 @@ function dct_zeile( $post, $ebene = 'h2', $text = false ) {
 }
 
 /**
+ * Woran man das Thema eines Beitrags erkennt: Namen und Hauptwörter aus Titel, Vorspann und Anreißer, auf sieben Buchstaben gekürzt.
+ */
+function dct_stichworte( $post ) {
+	$text = html_entity_decode( wp_strip_all_tags( get_post_field( 'post_title', $post ) . ' ' . get_post_field( 'post_excerpt', $post ) . ' ' . dct_feld( $post, 'kurz' ) . ' ' . dct_feld( $post, 'anreisser' ) ), ENT_QUOTES, 'UTF-8' );
+	preg_match_all( '/\p{Lu}[\p{L}-]{4,}/u', $text, $m );
+	return array_unique( array_map( fn( $w ) => mb_substr( mb_strtolower( $w ), 0, 7 ), $m[0] ) );
+}
+
+/**
+ * Die Beiträge, die am besten zu diesem passen. Seltene gemeinsame Stichworte zählen viel, häufige fast nichts.
+ * Bei Gleichstand steht der neuere vorn.
+ */
+function dct_verwandte( $post, $liste, $anzahl = 3 ) {
+	$worte = array();
+	foreach ( $liste as $p ) {
+		$worte[ $p->ID ] = dct_stichworte( $p );
+	}
+	$oft   = array_count_values( array_merge( ...array_values( $worte ) ?: array( array() ) ) );
+	$eigen = dct_stichworte( $post );
+	$wert  = array();
+	foreach ( array_values( $liste ) as $i => $p ) {
+		$wert[ $p->ID ] = array_sum( array_map( fn( $w ) => log( ( count( $liste ) + 1 ) / $oft[ $w ] ), array_intersect( $worte[ $p->ID ], $eigen ) ) ) - $i / 1000;
+	}
+	usort( $liste, fn( $a, $b ) => $wert[ $b->ID ] <=> $wert[ $a->ID ] );
+	return array_slice( $liste, 0, $anzahl );
+}
+
+/**
+ * Unter den Geschichten: Wer bis hierher gelesen hat, darf spielen und stöbern.
+ */
+function dct_weiter_ausprobieren() {
+	$html = '';
+	foreach ( array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' ) as $slug => $text ) {
+		$seite = get_page_by_path( $slug );
+		$html .= $seite && 'publish' === get_post_status( $seite ) ? '<li><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $text ) . '</a></li>' : '';
+	}
+	return $html ? '<ul class="ausprobieren">' . $html . '</ul>' : '';
+}
+
+/**
  * Kachel für eine Geschichte: Foto, Jahr, Titel.
  */
 function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel' ) {

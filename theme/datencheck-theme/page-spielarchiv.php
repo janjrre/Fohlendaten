@@ -13,7 +13,8 @@ foreach ( $dct_alle as $dct_s ) {
 	++$dct_zahl[ $dct_s['tore'] > $dct_s['gegen'] ? 0 : ( $dct_s['tore'] === $dct_s['gegen'] ? 1 : 2 ) ];
 	$dct_zahl[3] += $dct_s['tore'];
 	$dct_zahl[4] += $dct_s['gegen'];
-	$dct_gegner[ $dct_s['gegner'] ] = ( $dct_gegner[ $dct_s['gegner'] ] ?? 0 ) + 1;
+	$dct_v                = dct_gegner_heute( $dct_s['gegner'] );
+	$dct_gegner[ $dct_v ] = ( $dct_gegner[ $dct_v ] ?? 0 ) + 1;
 }
 ksort( $dct_gegner, SORT_NATURAL | SORT_FLAG_CASE );
 foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
@@ -38,13 +39,14 @@ while ( have_posts() ) :
 		</header>
 		<?php if ( $dct_n ) : ?>
 		<section class="archiv__suche" aria-label="Spiele suchen">
+			<noscript><p>Zum Antippen und Filtern braucht diese Seite JavaScript. Die Zahlen im Feld stimmen auch so.</p></noscript>
 			<form class="archiv__filter" autocomplete="off">
 				<p><label for="a-gegner">Gegner</label><select id="a-gegner"><option value="">Alle Gegner</option><?php foreach ( $dct_gegner as $dct_g => $dct_m ) : ?><option value="<?php echo esc_attr( $dct_g ); ?>"><?php echo esc_html( $dct_g . ' (' . $dct_m . ')' ); ?></option><?php endforeach; ?></select></p>
 				<p><label for="a-zeit">Zeit</label><select id="a-zeit"><option value="">Seit 1965</option><?php foreach ( array( '2020er' => 2020, '2010er' => 2010, '2000er' => 2000, '90er' => 1990, '80er' => 1980, '70er' => 1970, '60er' => 1960 ) as $dct_name => $dct_j ) : ?><option value="<?php echo (int) $dct_j; ?>"><?php echo esc_html( $dct_name ); ?></option><?php endforeach; ?></select></p>
 				<fieldset><legend>Wo</legend><?php foreach ( array( '' => 'Überall', 'h' => 'Zu Hause', 'a' => 'Auswärts' ) as $dct_w => $dct_name ) : ?><label><input type="radio" name="a-ort" value="<?php echo esc_attr( $dct_w ); ?>"<?php checked( $dct_w, '' ); ?>><span><?php echo esc_html( $dct_name ); ?></span></label><?php endforeach; ?></fieldset>
 			</form>
 			<div class="archiv__bild">
-				<h2 class="archiv__titel" aria-live="polite"><?php echo esc_html( $dct_punkt( $dct_n ) . ' Spiele, ' . $dct_zahl[0] . ' Siege' ); ?></h2>
+				<h2 class="archiv__titel" aria-live="polite" tabindex="-1"><?php echo esc_html( $dct_punkt( $dct_n ) . ' Spiele, ' . $dct_zahl[0] . ' Siege' ); ?></h2>
 				<p class="unterzeile" data-summe><?php echo esc_html( $dct_zahl[1] . ' Remis, ' . $dct_zahl[2] . ' Niederlagen, ' . $dct_punkt( $dct_zahl[3] ) . ':' . $dct_punkt( $dct_zahl[4] ) . ' Tore' ); ?></p>
 				<p class="ergebnisse__oben" aria-hidden="true">Tore Gladbach</p>
 				<div class="ergebnisse__rahmen"><p class="ergebnisse__seite" aria-hidden="true">Gegentore</p><?php echo dct_ergebnisfeld( $dct_alle ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
@@ -76,7 +78,7 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 fehlen die Torschützen. Steht nur ein Monat da, nennen die Quellen verschiedene Tage.</p>
+			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 fehlen die Torschützen. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
 			<?php if ( dct_geburtstag_link() ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_geburtstag_link() ); ?>">Wo stand Gladbach, als du geboren wurdest?</a></p><?php endif; ?>
 		</div>
 		<script type="application/json" id="a-extra"><?php echo wp_json_encode( array( 'laufend' => $dct_neu, 'storys' => (object) array_map( fn( $p ) => array( dct_kurztitel( $p ), get_permalink( $p ) ), $dct_storys ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>

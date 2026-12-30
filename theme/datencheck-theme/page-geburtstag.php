@@ -6,14 +6,14 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 $dct_zeiten = dct_profil_zeiten();
 $dct_n      = count( $dct_zeiten );
-$dct_fertig = array_values( array_filter( $dct_zeiten, fn( $z ) => ! $z['laeuft'] ) );
+$dct_fertig = array_values( array_filter( $dct_zeiten, fn( $z ) => ! $z['neu'] ) );
 $dct_letzte = end( $dct_zeiten );
 $dct_umfang = dct_archiv_umfang();
 $dct_oben   = count( array_filter( $dct_fertig, fn( $z ) => 1 === $z['liga'] ) );
 $dct_stelle = fn( $jahr ) => $jahr - $dct_umfang[0];
 $dct_storys = array();
 $dct_spiele = array_merge( dct_ligaspiele( dct_saison() ), dct_ligaspiele( dct_saison(), false ) );
-$dct_start  = $dct_letzte && $dct_letzte['laeuft'] && $dct_spiele ? (int) wp_date( 'Ymd', $dct_spiele[0]['zeit'] ) : 99999999;
+$dct_start  = $dct_letzte && $dct_letzte['neu'] && $dct_spiele ? (int) wp_date( 'Ymd', $dct_spiele[0]['zeit'] ) : 99999999;
 $dct_neu    = 99999999 === $dct_start ? array() : array_map( fn( $s ) => array( (int) wp_date( 'Ymd', $s['zeit'] ), (int) $s['heim'], $s['gegner'], $s['tore'][ $s['heim'] ? 0 : 1 ], $s['tore'][ $s['heim'] ? 1 : 0 ] ), dct_ligaspiele( dct_saison() ) );
 foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 	foreach ( $dct_g as $dct_p ) {
@@ -66,8 +66,8 @@ while ( have_posts() ) :
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<h2>Was dahintersteckt</h2>
-			<p><?php echo esc_html( 'Wir haben alle ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele von Borussia seit dem Aufstieg 1965 gesammelt, mitsamt den drei Jahren in der zweiten Liga. Den Tabellenplatz an deinem Tag rechnen wir aus allen Ergebnissen bis zum Abend dieses Tages aus. Bis 1995 gab es zwei Punkte für einen Sieg, bis 1969 entschied der Torquotient.' ); ?></p>
-			<p>Jedes Ergebnis steht in zwei voneinander unabhängigen Quellen, die Abschlusstabellen haben wir mit einer dritten verglichen. Bei 36 Spielen nennen die Quellen verschiedene Tage. Dort schreiben wir nur den Monat dazu.</p>
+			<p><?php echo esc_html( 'Wir haben alle ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele von Borussia seit dem Aufstieg 1965 gesammelt, mitsamt den drei Jahren in der zweiten Liga. Den Tabellenplatz an deinem Tag rechnen wir aus allen Ergebnissen bis zum Abend dieses Tages aus. Stehen zwei Plätze da, kennen wir von einem anderen Spiel nicht sicher den Tag. Bis 1995 gab es zwei Punkte für einen Sieg, bis 1969 entschied der Torquotient.' ); ?></p>
+			<p>Jedes Ergebnis steht in zwei voneinander unabhängigen Quellen, die Abschlusstabellen haben wir mit einer dritten verglichen. Wo zwei Quellen verschiedene Spieltage nannten, das war 42-mal so, gilt der Spielplan des DFB.</p>
 			<details class="rechner__liste"><summary>Alle Spielzeiten als Tabelle</summary>
 				<table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Platz</th><th scope="col">Tore</th><th scope="col">Punkte</th></tr></thead><tbody>
 					<?php foreach ( array_reverse( $dct_zeiten ) as $dct_z ) : ?><tr<?php echo $dct_z['titel'] ? ' class="ist-drin"' : ''; ?>><th scope="row"><?php echo esc_html( dct_zeit_name( $dct_z['jahr'] ) ); ?><?php echo $dct_z['titel'] || 2 === $dct_z['liga'] || $dct_z['laeuft'] ? ' <small>' . esc_html( $dct_z['laeuft'] ? 'läuft' : ( 2 === $dct_z['liga'] ? 'zweite Liga' : implode( ', ', $dct_z['titel'] ) ) ) . '</small>' : ''; ?></th><td><b><?php echo (int) $dct_z['platz']; ?></b></td><td><?php echo (int) $dct_z['tore'] . ':' . (int) $dct_z['gegen']; ?></td><td><?php echo (int) $dct_z['punkte']; ?></td></tr><?php endforeach; ?>

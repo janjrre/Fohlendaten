@@ -56,6 +56,22 @@ function dct_aehnliche( $n, $punkte ) {
 }
 
 /**
+ * Was bis zur Zielmarke fehlt, als Satz mit Leerzeichen davor: $fehlt Punkte in $n Spielen, bisher $schnitt pro Spiel.
+ */
+function dct_ziel_satz( $fehlt, $n, $schnitt ) {
+	if ( $fehlt <= 0 ) {
+		return ' So viele hat Gladbach schon.';
+	}
+	if ( $fehlt > 3 * $n ) {
+		return ' So viele kann Gladbach nicht mehr erreichen.';
+	}
+	if ( 1 === $n ) {
+		return 1 === $fehlt ? ' Dafür braucht Gladbach im letzten Spiel noch einen Punkt.' : ' Dafür muss Gladbach das letzte Spiel gewinnen.';
+	}
+	return ' Dafür braucht Gladbach noch ' . number_format( $fehlt / $n, 1, ',', '' ) . ' Punkte pro Spiel. Bisher sind es ' . number_format( $schnitt, 1, ',', '' ) . '.';
+}
+
+/**
  * Der Punktestand, der in mindestens drei von vier Spielzeiten zum direkten Klassenerhalt gereicht hätte.
  *
  * Wer von einem Abstiegsplatz kommt, braucht mehr Punkte als der damalige 15.: Den 16. zu überholen genügt nicht,

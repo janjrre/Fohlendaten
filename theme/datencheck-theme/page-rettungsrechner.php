@@ -43,7 +43,7 @@ while ( have_posts() ) :
 					<p class="unterzeile">Jedes Kästchen ist eine Spielzeit seit <?php echo esc_html( $dct_seit ); ?>.</p>
 					<?php echo dct_grenzbild( $dct_grenzen, $dct_wir['punkte'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					<ul class="grenze__legende"><li class="ist-drin">drin</li><li class="ist-relegation">Platz 16</li><li>abgestiegen</li></ul>
-					<p class="rechner__ziel"><?php echo esc_html( "{$dct_ziel[0]} Punkte hätten in {$dct_ziel[1]} von $dct_jahre Spielzeiten direkt gereicht." . ( $dct_ziel[0] > $dct_wir['punkte'] ? ' Dafür braucht Gladbach noch ' . number_format( ( $dct_ziel[0] - $dct_wir['punkte'] ) / $dct_n, 1, ',', '' ) . ' Punkte pro Spiel. Bisher sind es ' . number_format( $dct_wir['punkte'] / max( 1, $dct_wir['spiele'] ), 1, ',', '' ) . '.' : '' ) ); ?></p>
+					<p class="rechner__ziel"><?php echo esc_html( "{$dct_ziel[0]} Punkte hätten in {$dct_ziel[1]} von $dct_jahre Spielzeiten direkt gereicht." . dct_ziel_satz( $dct_ziel[0] - $dct_wir['punkte'], $dct_n, $dct_wir['punkte'] / max( 1, $dct_wir['spiele'] ) ) ); ?></p>
 				</section>
 				</div>
 				<section class="rechner__spiele" aria-labelledby="r-spiele">

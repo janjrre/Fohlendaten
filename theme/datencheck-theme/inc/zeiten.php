@@ -99,9 +99,10 @@ function dct_saisonvergleich( $d ) {
 		$titel = "Nach $n Spielen hatte Gladbach seit $seit noch nie so wenige Punkte";
 	} elseif ( $tiefer === count( $frueh ) ) {
 		$titel = "Nach $n Spielen hatte Gladbach seit $seit noch nie so viele Punkte";
-	} elseif ( $tiefer <= $hoeher ) {
-		$titel = "Nur " . dct_menge( $tiefer, 'Saison', 'Spielzeiten' ) . " seit $seit " . ( 1 === $tiefer ? 'begann' : 'begannen' ) . ' für Gladbach noch schlechter';
-		$titel = $tiefer ? $titel : "So wenige Punkte hatte Gladbach nach $n Spielen seit $seit nur selten";
+	} elseif ( ! $tiefer ) {
+		$titel = "Weniger Punkte hatte Gladbach nach $n Spielen seit $seit nie";
+	} elseif ( $tiefer * 4 <= count( $frueh ) ) {
+		$titel = 'Nur ' . dct_menge( $tiefer, 'Saison', 'Spielzeiten' ) . " seit $seit " . ( $n < 18 ? ( 1 === $tiefer ? 'begann' : 'begannen' ) . ' für Gladbach noch schlechter' : ( 1 === $tiefer ? 'war' : 'waren' ) . " nach $n Spielen noch schlechter" );
 	} else {
 		$titel = "In $tiefer von " . count( $frueh ) . " Spielzeiten seit $seit hatte Gladbach nach $n Spielen weniger Punkte";
 	}
@@ -162,7 +163,10 @@ function dct_saisonvergleich( $d ) {
  * Alle Ligaspiele gegen einen Verein seit 1965, das jüngste zuerst, im Format von dct_archiv_spiel().
  * Der MSV Duisburg hieß bis 1967 Meidericher SV.
  */
-function dct_duell_liste( $verein ) {
+function dct_duell_liste( $name ) {
+	// Wer noch nie in der Liga gegen Gladbach gespielt hat, steht nicht im Archiv. Dann zählt der Name selbst.
+	$kenne  = fn( $n ) => dct_archiv_verein( $n ) ?: mb_strtolower( trim( $n ) );
+	$verein = $kenne( $name );
 	$d     = dct_saison();
 	$liste = array();
 	$namen = 'Duisburg' === $verein ? array( 'Duisburg', 'Meiderich' ) : array( $verein );
@@ -175,7 +179,7 @@ function dct_duell_liste( $verein ) {
 		}
 	}
 	foreach ( $d ? dct_ligaspiele( $d ) : array() as $s ) {
-		if ( $s['zeit'] > $bis + DAY_IN_SECONDS && dct_archiv_verein( $s['gegner'] ) === $verein ) {
+		if ( $s['zeit'] > $bis + DAY_IN_SECONDS && $kenne( $s['gegner'] ) === $verein ) {
 			$liste[] = dct_laufendes_spiel( $s );
 		}
 	}
@@ -191,7 +195,7 @@ function dct_laufendes_spiel( $s ) {
 }
 
 function dct_duelle( $name, $stufe = 'h2' ) {
-	$liste = dct_duell_liste( dct_archiv_verein( $name ) );
+	$liste = dct_duell_liste( $name );
 	$n     = count( $liste );
 	if ( $n < 2 ) {
 		return '';

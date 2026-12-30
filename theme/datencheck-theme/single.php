@@ -62,11 +62,8 @@ while ( have_posts() ) :
 			<?php
 		endif;
 		$dct_kat    = get_category_by_slug( 'kull' );
-		$dct_andere = dct_beitraege( array( 'numberposts' => 3, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => $dct_kat ? array( $dct_kat->term_id ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
-		if ( $dct_partner ) {
-			array_unshift( $dct_andere, $dct_partner );
-		}
-		$dct_andere = array_slice( $dct_andere, 0, 3 );
+		$dct_andere = dct_beitraege( array( 'numberposts' => 60, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => $dct_kat ? array( $dct_kat->term_id ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+		$dct_andere = array_slice( array_merge( $dct_partner ? array( $dct_partner ) : array(), dct_verwandte( $dct_p, $dct_andere ) ), 0, $dct_kull ? 2 : 3 );
 		if ( $dct_andere ) :
 			?>
 			<section class="neu" aria-labelledby="weiter-titel">
@@ -75,6 +72,7 @@ while ( have_posts() ) :
 				foreach ( $dct_andere as $dct_a ) {
 					dct_zeile( $dct_a, 'h3' );
 				}
+				echo $dct_kull ? dct_weiter_ausprobieren() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 				dct_fotozeile( $dct_andere );
 				?>
 			</section>
