@@ -533,6 +533,7 @@ foreach ( array_keys( $ch ) as $i ) {
 	$ch_ende = $unten[0][2] ?? '';
 }
 $pruefe( 'Geschichte: Ihre Fotos stehen auch bei den Bildnachweisen', array_values( array_diff( array_filter( array_column( dct_chronik_feld( get_post( $ch_id ) ), 0 ) ), dct_fotos( get_post( $ch_id ) ) ) ), array() );
+$pruefe( 'Geschichte: Jeder Punkt nennt beim Vorlesen Spielzeit und Platz', preg_match_all( '#<i class="screen-reader-text">\d{4}/\d{2}, \S#u', implode( '', array_map( fn( $i ) => dct_chronik_bahn( $ch, $i ), array_keys( $ch ) ) ) ), count( $ch_zeiten ) );
 $pruefe( 'Geschichte: Satz über Titel und Abstiege', dct_chronik_satz(), 'Fünfmal Meister, dreimal Pokalsieger, zweimal UEFA-Cup-Sieger und zweimal abgestiegen.' );
 wp_delete_post( $ch_id, true );
 // Verweise auf Beiträge, die erst später erscheinen

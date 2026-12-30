@@ -138,17 +138,18 @@ function dct_chronik_bahn( $kapitel, $i ) {
 	}
 	// Zweimal dieselbe Linie: Die graue zeigt, wo es hingeht, die grüne wächst beim Lesen darüber.
 	$linie = fn( $art ) => '<svg class="' . $art . '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . ( $fest ? '<path d="' . $fest . '"/>' : '' ) . ( $offen ? '<path class="ist-offen" d="' . $offen . '"/>' : '' ) . '</svg>';
-	return '<div class="kapitel__bahn">' . ( $fest || $offen ? $linie( 'bahn__grund' ) . $linie( 'bahn__gruen' ) : '' ) . dct_chronik_gabel( end( $punkte ), $j / $n ) . '<ol aria-label="Spielzeiten">' . $marken . '</ol></div>';
+	return '<div class="kapitel__bahn">' . ( $fest || $offen ? $linie( 'bahn__grund' ) . $linie( 'bahn__gruen' ) : '' ) . dct_chronik_gabel( end( $punkte ), $j / $n ) . '<ol aria-label="' . ( 1 === $n ? 'Spielzeit' : 'Spielzeiten' ) . ' im Kapitel ' . (int) $kapitel[ $i ]['jahr'] . '">' . $marken . '</ol></div>';
 }
 
 function dct_chronik_marke( $z, $x, $y ) {
 	$ort = ' style="--x:' . $x . '%;--y:' . $y . '%"';
 	if ( ! $z['platz'] ) {
-		return '<li class="ist-start"' . $ort . '><span>Aufstieg</span></li>';
+		return '<li class="ist-start"' . $ort . '><span aria-hidden="true">Aufstieg</span><i class="screen-reader-text">Aufstieg</i></li>';
 	}
 	$art = array_filter( array( in_array( 'Meister', $z['titel'], true ) ? 'ist-meister' : ( $z['titel'] ? 'ist-pokal' : '' ), 2 === $z['liga'] ? 'ist-zweite' : '', $z['laeuft'] ? 'ist-jetzt' : '' ) );
 	$url = $z['neu'] ? dct_seite_url( 'saison' ) : dct_spielzeit_url( $z['jahr'] );
-	$in  = '<b aria-hidden="true">' . (int) $z['platz'] . '</b><span>' . esc_html( dct_zeit_name( $z['jahr'] ) ) . '</span><i class="screen-reader-text">' . esc_html( ', ' . dct_spielzeit_rang( $z ) . ( $z['laeuft'] ? ', läuft noch' : '' ) ) . '</i>'
+	// Am Handy fehlt neben dem Punkt der Platz für die Spielzeit. Vorgelesen wird sie immer.
+	$in  = '<b aria-hidden="true">' . (int) $z['platz'] . '</b><span aria-hidden="true">' . esc_html( dct_zeit_name( $z['jahr'] ) ) . '</span><i class="screen-reader-text">' . esc_html( dct_zeit_name( $z['jahr'] ) . ', ' . dct_spielzeit_rang( $z ) . ( $z['laeuft'] ? ', läuft noch' : '' ) ) . '</i>'
 		. ( $z['titel'] ? '<em aria-hidden="true">' . esc_html( implode( ', ', array_reverse( $z['titel'] ) ) ) . '</em>' : '' );
 	return '<li' . ( $art ? ' class="' . implode( ' ', $art ) . '"' : '' ) . $ort . '>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $in . '</a>' : $in ) . '</li>';
 }

@@ -18,6 +18,11 @@ for ( const [ b, h ] of [ [ 390, 844 ], [ 1440, 900 ] ] ) {
 			fehler++;
 			console.log( art, b, s, v.id, v.impact, v.nodes.slice( 0, 3 ).map( n => '\n   ' + n.html.slice( 0, 160 ) + '\n   ' + ( n.any[ 0 ] || n.all[ 0 ] || n.none[ 0 ] || {} ).message ).join( '' ) );
 		}
+		// Blendet das Handy den Anfang eines Links aus, wird nur noch der Rest vorgelesen, zum Beispiel „, Platz 13“.
+		for ( const [ n ] of ( await p.locator( 'body' ).ariaSnapshot() ).matchAll( /(link|button) "[,.;:)][^"]*"/g ) ) {
+			fehler++;
+			console.log( art, b, s, 'Name ohne Anfang:', n );
+		}
 	}
 }
 await browser.close();
