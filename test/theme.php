@@ -440,6 +440,7 @@ foreach ( array(
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
 $dein = array_column( dct_dein_alle(), null, 'tag' );
 $pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );
+$pruefe( 'Deine Spiele: Zu jedem Geisterspiel gehört ein Spiel in der Liste', array( count( DCT_OHNE_ZUSCHAUER ), array_diff( DCT_OHNE_ZUSCHAUER, array_column( $dein, 'tag' ) ) ), array( 50, array() ) );
 $pruefe( 'Deine Spiele: Alle Ligaspiele sind dabei', count( array_filter( $dein, fn( $s ) => ! $s['reihe'] ) ), count( dct_trainer_spiele() ) );
 $pruefe( 'Deine Spiele: Pokal, Europapokal und Relegation fehlen nicht', count( array_filter( $dein, fn( $s ) => $s['reihe'] && $s['saison'] < 2026 ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < 2026 ) ) + 2 );
 $ohne = array();

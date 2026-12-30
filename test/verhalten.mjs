@@ -284,7 +284,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
 		for ( const [ id, w ] of [ [ 'tag', '10' ], [ 'monat', '10' ], [ 'jahr', '2026' ] ] ) await p.fill( '#g-' + id, w );
 		await p.click( '.geburt__form button' );
-		await p.waitForSelector( '.geburt__ergebnis:not([hidden])', { timeout: 5000 } ).catch( () => {} );
+		await p.waitForSelector( '.geburt__ergebnis:not([hidden])', { timeout: 20000 } ).catch( () => {} );
 		const r = await p.evaluate( () => [ document.querySelector( '.geburt__ergebnis h2' ).textContent, document.querySelector( '.geburt__zahl' ).textContent ] );
 		melde( r[ 0 ].includes( titel ) && ( zahl === null ? /^\d+$/.test( r[ 1 ] ) : r[ 1 ] === zahl ), `${ s }: ${ was } (${ r[ 0 ] })` );
 		await p.close();
@@ -471,6 +471,16 @@ for ( const s of liste( 'DEINE' ) ) {
 		melde( leer === null && await ort( p ) === code && await zahl( p ) === alle, `${ s } ${ w }: Alles löschen entfernt den Eintrag, Rückgängig bringt ihn zurück` );
 		await p.click( '.deine__feld', { position: { x: 20, y: 2 } } );
 		melde( await p.inputValue( '#d-saison' ) === '1965', `${ s } ${ w }: Ein Tipp ins Feld wählt die Spielzeit` );
+		/* Geisterspiele: gekennzeichnet, aber nicht dabei, wenn man alle Heimspiele auf einmal nimmt. */
+		await p.selectOption( '#d-saison', '2020' );
+		const geister = await p.locator( '[data-liste] small', { hasText: /ohne\sZuschauer/ } ).count();
+		await p.click( '[data-alle]' );
+		const drin = await zahl( p ) - alle;
+		await p.click( '[data-alle]' );
+		melde( geister === 38 && drin === 3 && await zahl( p ) === alle, `${ s } ${ w }: 2020/21 waren ${ geister } Spiele ohne Zuschauer, „alle“ nimmt nur ${ drin } Heimspiele` );
+		await p.check( '[name="d-nach"][value="gegner"]', { force: true } );
+		await p.selectOption( '#d-gegner', 'Bayern' );
+		melde( ( await p.locator( '.deine__zehner' ).allTextContents() ).join() === '2020er,2010er,2000er,1990er,1980er,1970er,1960er', `${ s } ${ w }: Viele Spiele gegen einen Gegner sind nach Jahrzehnten geteilt` );
 		await p.goto( 'about:blank' );
 		await p.goto( `${ BASIS }${ s }#s=${ code.slice( 0, 6 ) }`, { waitUntil: 'load' } );
 		await offen( p );

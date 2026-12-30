@@ -12,7 +12,7 @@ const auf = async ( b, opt ) => {
 	return c.newPage();
 };
 
-// Schrift und Linien müssen sich im Kontrastmodus vom Grund abheben, auch wenn eine Grafik ihre eigenen Farben behält.
+// Schrift und Linien müssen sich im Kontrastmodus vom Grund abheben, auch wenn eine Grafik ihre eigenen Farben behält. Gesperrte Knöpfe dürfen grau sein, dafür hat das System eine eigene Farbe (WCAG 1.4.3 nimmt sie aus).
 const blass = () => {
 	const zahlen = ( s ) => { const m = s.match( /[\d.]+/g ) || [ 0, 0, 0, 0 ]; return [ +m[ 0 ], +m[ 1 ], +m[ 2 ], m[ 3 ] === undefined ? 1 : +m[ 3 ] ]; };
 	const hell = ( c ) => { const [ r, g, b ] = c.map( ( x ) => ( x /= 255, x <= .04045 ? x / 12.92 : ( ( x + .055 ) / 1.055 ) ** 2.4 ) ); return .2126 * r + .7152 * g + .0722 * b; };
@@ -21,7 +21,7 @@ const blass = () => {
 	const name = ( e ) => `${ e.parentElement.className } > ${ e.tagName.toLowerCase() }.${ e.getAttribute( 'class' ) || '' }`, raus = new Set();
 	const lauf = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
 	while ( lauf.nextNode() ) {
-		const e = lauf.currentNode.parentElement, g = lauf.currentNode.data.trim() && e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) && ! e.closest( 'svg, script, style, noscript, option, .screen-reader-text, [aria-pressed="true"], :checked + *' ) && grund( e );
+		const e = lauf.currentNode.parentElement, g = lauf.currentNode.data.trim() && e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) && ! e.closest( 'svg, script, style, noscript, option, .screen-reader-text, [aria-pressed="true"], [aria-disabled="true"], :checked + *' ) && grund( e );
 		if ( g && kontrast( zahlen( getComputedStyle( e ).color ), g ) < 4.5 ) raus.add( `${ name( e ) } „${ lauf.currentNode.data.trim().slice( 0, 30 ) }“` );
 	}
 	for ( const p of document.querySelectorAll( ':is(.raetsel__linie, .abpfiff__feld, .lage__linie) path:not(.hilfe, .ist-danach, .ist-danach *)' ) ) {

@@ -10,10 +10,10 @@
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ), name = ( j ) => `${ j }/${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }`;
 
 	/* ---------- Spiele ---------- */
-	const platz = {}, oben = {};
+	const platz = {}, oben = {}, ohne = new Set( d.ohne );
 	const spiele = d.spiele.map( ( z ) => {
 		const tag = Math.abs( z[ 0 ] ), jahr = Math.floor( tag / 1e4 ) - ( tag % 1e4 < 701 ? 1 : 0 ), reihe = z[ 8 ] || 0, i = platz[ `${ jahr } ${ reihe }` ] = ( platz[ `${ jahr } ${ reihe }` ] ?? -1 ) + 1;
-		return { tag, jahr, reihe, x: i + reihe * POKAL, sicher: z[ 0 ] > 0, wo: z[ 1 ], gegner: d.gegner[ z[ 2 ] ], tore: z[ 3 ], gegen: z[ 4 ], art: d.arten[ z[ 5 ] || 0 ], ort: d.orte[ z[ 6 ] || 0 ], km: z[ 1 ] === 1 ? 0 : d.km[ z[ 6 ] || 0 ], dazu: d.dazu[ z[ 7 ] || 0 ], wie: z[ 3 ] > z[ 4 ] ? 's' : z[ 3 ] === z[ 4 ] ? 'u' : 'n' };
+		return { tag, jahr, reihe, x: i + reihe * POKAL, sicher: z[ 0 ] > 0, leer: ohne.has( tag ), wo: z[ 1 ], gegner: d.gegner[ z[ 2 ] ], tore: z[ 3 ], gegen: z[ 4 ], art: d.arten[ z[ 5 ] || 0 ], ort: d.orte[ z[ 6 ] || 0 ], km: z[ 1 ] === 1 ? 0 : d.km[ z[ 6 ] || 0 ], dazu: d.dazu[ z[ 7 ] || 0 ], wie: z[ 3 ] > z[ 4 ] ? 's' : z[ 3 ] === z[ 4 ] ? 'u' : 'n' };
 	} );
 	const jahre = [ ...new Set( spiele.map( ( s ) => s.jahr ) ) ], am = new Map( spiele.map( ( s ) => [ s.tag, s ] ) );
 	let hoch = 0;
@@ -62,7 +62,8 @@
 		$( '[data-summe]' ).textContent = n ? `${ menge( n, 'Spiel', 'Spiele' ) }, ${ menge( b.s, 'Sieg', 'Siege' ) }` : 'Noch kein Spiel angetippt';
 		$( '[data-hin]' ).hidden = ! n;
 		$( '.deine__bilanz' ).hidden = ! n;
-		$( '[data-wahl]' ).hidden = !! fremd;
+		$( '[data-wahl]' ).hidden = $( '[data-los]' ).hidden = !! fremd;
+		$( '[data-los] a' ).textContent = n ? 'Weitere Spiele auswählen' : 'Spiele auswählen';
 		$( '[data-fremd]' ).hidden = ! fremd;
 		$( '[data-leer]' ).hidden = $( '[data-link]' ).hidden = $( '[data-meldung]' ).hidden = !! fremd;
 		if ( fremd ) {
@@ -84,14 +85,16 @@
 	const werte = ( l, b ) => {
 		const aus = [], n = l.length, siege = l.filter( ( s ) => s.wie === 's' ), pleiten = l.filter( ( s ) => s.wie === 'n' ), weit = l.filter( ( s ) => s.km );
 		aus.push( karte( 'Gladbacher Tore', zahl( b.tore ), `${ b.gegen ? `Die Gegner trafen ${ mal( b.gegen ) }.` : 'Die Gegner trafen nie.' }${ n > 1 ? ` Zusammen sind das ${ zahl( ( b.tore + b.gegen ) / n, 1 ) } Tore pro Spiel.` : '' }` ) );
-		if ( n > 1 ) aus.push( karte( 'Dein erstes Spiel', `${ l[ 0 ].tore }:${ l[ 0 ].gegen }`, gross( spielsatz( l[ 0 ] ) ), zettel( l[ 0 ] ) ) );
+		aus.push( karte( n > 1 ? 'Dein erstes Spiel' : 'Dein Spiel', `${ l[ 0 ].tore }:${ l[ 0 ].gegen }`, gross( spielsatz( l[ 0 ] ) ), zettel( l[ 0 ] ) ) );
 		const weiteste = ( liste, v ) => liste.reduce( ( a, s ) => ( ! a || v * ( s.tore - s.gegen ) > v * ( a.tore - a.gegen ) || ( s.tore - s.gegen === a.tore - a.gegen && s.tore + s.gegen > a.tore + a.gegen ) ? s : a ), null );
-		if ( siege.length ) { const s = weiteste( siege, 1 ); aus.push( karte( 'Höchster Sieg', `${ s.tore }:${ s.gegen }`, gross( spielsatz( s ) ), zettel( s ) ) ); }
-		if ( pleiten.length ) { const s = weiteste( pleiten, -1 ); aus.push( karte( 'Höchste Niederlage', `${ s.tore }:${ s.gegen }`, gross( spielsatz( s ) ), zettel( s ) ) ); }
+		if ( n > 1 && siege.length ) { const s = weiteste( siege, 1 ); aus.push( karte( 'Höchster Sieg', `${ s.tore }:${ s.gegen }`, gross( spielsatz( s ) ), zettel( s ) ) ); }
+		if ( n > 1 && pleiten.length ) { const s = weiteste( pleiten, -1 ); aus.push( karte( 'Höchste Niederlage', `${ s.tore }:${ s.gegen }`, gross( spielsatz( s ) ), zettel( s ) ) ); }
 		const je = new Map();
 		l.forEach( ( s ) => je.set( heute( s.gegner ), [ ...( je.get( heute( s.gegner ) ) || [] ), s ] ) );
-		const [ oft, duelle ] = [ ...je ].sort( ( x, y ) => y[ 1 ].length - x[ 1 ].length )[ 0 ];
-		if ( duelle.length > 1 ) { const g = bilanz( duelle ); aus.push( karte( 'Häufigster Gegner', oft, `${ gross( mal( duelle.length ) ) } gesehen: ${ inWorten( g ) }` ) ); }
+		const [ oft, duelle ] = [ ...je ].sort( ( x, y ) => y[ 1 ].length - x[ 1 ].length )[ 0 ], gleich = [ ...je ].filter( ( x ) => x[ 1 ].length === duelle.length ).map( ( x ) => x[ 0 ] );
+		if ( duelle.length > 1 && gleich.length === 1 ) aus.push( karte( 'Häufigster Gegner', oft, `${ gross( mal( duelle.length ) ) } gesehen: ${ inWorten( bilanz( duelle ) ) }` ) );
+		/* Bei Gleichstand stehen alle da, ab fünf nur die Anzahl. */
+		else if ( duelle.length > 1 ) aus.push( karte( 'Häufigste Gegner', `${ duelle.length }\u00a0Spiele`, gleich.length < 5 ? `Jeweils gegen ${ gleich.slice( 0, -1 ).map( den ).join( ', ' ) } und ${ den( gleich.at( -1 ) ) }.` : `So oft hast du ${ WORT[ gleich.length ] || gleich.length } verschiedene Gegner gesehen.` ) );
 		if ( weit.length ) {
 			const fern = weit.reduce( ( a, s ) => ( s.km > a.km ? s : a ) );
 			aus.push( karte( 'Unterwegs', `${ zahl( 2 * weit.reduce( ( k, s ) => k + s.km, 0 ) ) }\u00a0km`, `Luftlinie hin und zurück für ${ weit.length === 1 ? `das Spiel in ${ fern.ort }` : `${ WORT[ weit.length ] || zahl( weit.length ) } Fahrten. Am weitesten war es nach ${ fern.ort }` }.` ) );
@@ -108,11 +111,13 @@
 		const topf = {};
 		spiele.filter( ( s ) => ! s.reihe ).forEach( ( s ) => { const t = topf[ `${ s.jahr } ${ s.wo }` ] ||= [ [], [] ]; t[ ( fremd || mein ).has( s.tag ) ? 0 : 1 ].push( s ); } );
 		const gilt = Object.values( topf ).filter( ( t ) => t[ 0 ].length && t[ 1 ].length ), da = gilt.flatMap( ( t ) => t[ 0 ] ), kasten = $( '[data-glueck]' );
-		kasten.hidden = da.length < 5;
+		kasten.hidden = da.length < 10;
 		if ( ! kasten.hidden ) {
-			const mit = punkte( da ), ohne = gilt.reduce( ( p, t ) => p + punkte( t[ 1 ] ) * t[ 0 ].length, 0 ) / da.length, plus = mit - ohne;
-			const zeile = ( wort, wert, art ) => { const p = el( 'p', art ), i = el( 'i' ); i.style.setProperty( '--w', `${ wert / Math.max( mit, ohne, .1 ) * 100 }%` ); p.append( el( 'span', '', wort ), i, el( 'b', '', zahl( wert, 2 ) ) ); return p; };
-			kasten.replaceChildren( el( 'h3', '', fremd ? 'Punkte pro Ligaspiel' : plus > .15 ? 'Du bringst Glück' : plus < -.15 ? 'Ohne dich läuft es besser' : 'An dir liegt es nicht' ), zeile( fremd ? 'Dabei' : 'Mit dir', mit, 'ist-wir' ), zeile( fremd ? 'Nicht dabei' : 'Ohne dich', ohne, '' ), el( 'p', 'klein', `Punkte pro Ligaspiel, ein Sieg zählt immer drei. Verglichen mit den Spielen derselben Spielzeiten, ${ fremd ? 'die nicht dabei sind' : 'die du verpasst hast' }, Heimspiele mit Heimspielen. Mit Glück hat das natürlich nichts zu tun.` ) );
+			const mit = punkte( da ), sonst = gilt.reduce( ( p, t ) => p + punkte( t[ 1 ] ) * t[ 0 ].length, 0 ) / da.length, verpasst = gilt.reduce( ( k, t ) => k + t[ 1 ].length, 0 );
+			/* Je weniger Spiele, desto größer muss der Unterschied sein: Bei zehn Spielen sagt erst mehr als ein Viertelpunkt etwas. */
+			const plus = mit - sonst, genug = Math.max( .15, .9 / Math.sqrt( da.length ) );
+			const zeile = ( wort, wert, art ) => { const p = el( 'p', art ), i = el( 'i' ); i.style.setProperty( '--w', `${ wert / Math.max( mit, sonst, .1 ) * 100 }%` ); p.append( el( 'span', '', wort ), i, el( 'b', '', zahl( wert, 2 ) ) ); return p; };
+			kasten.replaceChildren( el( 'h3', '', fremd ? 'Punkte pro Ligaspiel' : plus > genug ? 'Du bringst Glück' : plus < -genug ? 'Ohne dich läuft es besser' : 'An dir liegt es nicht' ), zeile( fremd ? 'Dabei' : 'Mit dir', mit, 'ist-wir' ), zeile( fremd ? 'Nicht dabei' : 'Ohne dich', sonst, '' ), el( 'p', 'klein', `Punkte pro Ligaspiel, ein Sieg zählt immer drei. ${ zahl( da.length ) }\u00a0Spiele mit ${ fremd ? 'dieser Auswahl' : 'dir' } gegen ${ zahl( verpasst ) } aus denselben Spielzeiten${ fremd ? '' : ', die du verpasst hast' }, Heimspiele mit Heimspielen verglichen. Mit Glück hat das natürlich nichts\u00a0zu\u00a0tun.` ) );
 		}
 
 		const storys = l.filter( ( s ) => d.storys[ s.tag ] ), box = $( '[data-storys]' );
@@ -134,25 +139,33 @@
 		const li = el( 'li', `ist-${ s.wie }` ), l = el( 'label' ), k = el( 'input' ), wer = el( 'span', 'deine__wer' ), daheim = s.wo > 0, jahr = nach() === 'gegner';
 		k.type = 'checkbox'; k.value = s.tag; k.checked = mein.has( s.tag );
 		wer.append( el( 'b', '', daheim ? `Gladbach – ${ s.gegner }` : `${ s.gegner } – Gladbach` ) );
-		const unter = [ jahr ? datum( s ) : '', s.art, s.wo === 2 || ( s.wo === 1 && s.ort ) ? `in ${ s.ort }` : '', s.dazu ].filter( Boolean ).join( ', ' );
+		const unter = [ jahr ? datum( s ) : '', s.art, s.wo === 2 || ( s.wo === 1 && s.ort ) ? `in ${ s.ort }` : '', s.dazu, s.leer ? 'ohne\u00a0Zuschauer' : '' ].filter( Boolean ).join( ', ' );
 		if ( unter ) wer.append( el( 'small', '', unter ) );
 		l.append( k, ...( jahr ? [] : [ el( 'span', 'deine__tag', kurz( s ) ) ] ), wer, el( 'b', 'deine__erg', daheim ? `${ s.tore }:${ s.gegen }` : `${ s.gegen }:${ s.tore }` ) );
 		li.append( l );
 		return li;
 	};
 	const auswahl = () => `${ nach() === 'saison' ? `Saison ${ name( +saison.value ) }` : `Gegen ${ den( gegner.value ) }` }${ { h: ' zu Hause', a: ' auswärts' }[ ort() ] || '' }`, sagListe = () => sag( `${ auswahl() }: ${ menge( passend().length, 'Spiel', 'Spiele' ) }` );
-	const heimspiele = () => passend().filter( ( s ) => ( ort() === 'a' ? s.wo !== 1 : s.wo === 1 ) );
+	/* Alle auf einmal: Geisterspiele bleiben außen vor. Wer trotzdem drin war, tippt sie einzeln an. */
+	const heimspiele = () => passend().filter( ( s ) => ( ort() === 'a' ? s.wo !== 1 : s.wo === 1 ) && ! s.leer );
 	const knopf = () => {
 		const h = heimspiele(), was = ort() === 'a' ? [ 'Auswärtsspiel', 'Auswärtsspiele' ] : [ 'Heimspiel', 'Heimspiele' ];
 		alle.parentNode.hidden = h.length < 2;
-		alle.textContent = h.every( ( s ) => mein.has( s.tag ) ) ? `${ was[ 1 ] } wieder abwählen` : `Alle ${ h.length } ${ was[ 1 ] } antippen`;
+		alle.textContent = h.every( ( s ) => mein.has( s.tag ) ) ? `${ was[ 1 ] } wieder abwählen` : `Alle ${ h.length } ${ was[ 1 ] }${ passend().some( ( s ) => s.leer ) ? ' mit Zuschauern' : '' } antippen`;
 	};
 	const male = () => {
 		const l = passend(), j = +saison.value, i = jahre.indexOf( j ), nachSaison = nach() === 'saison';
 		$$( '[data-nach]' ).forEach( ( e ) => { e.hidden = e.dataset.nach !== nach(); } );
 		liste.classList.toggle( 'ist-lang', ! nachSaison );
 		liste.setAttribute( 'aria-label', auswahl() );
-		liste.replaceChildren( ...( l.length ? ( nachSaison ? l : [ ...l ].reverse() ).map( zeile ) : [ el( 'li', 'deine__nichts', 'Hier gibt es kein Spiel.' ) ] ) );
+		/* Bei einem Gegner mit vielen Spielen teilen Jahrzehnte die Liste. */
+		const zehner = ( s ) => Math.floor( s.tag / 1e5 ), geteilt = ! nachSaison && l.length > 14;
+		liste.replaceChildren( ...( l.length ? ( nachSaison ? l : [ ...l ].reverse() ).flatMap( ( s, k, a ) => {
+			if ( ! geteilt || ( k && zehner( a[ k - 1 ] ) === zehner( s ) ) ) return zeile( s );
+			const li = el( 'li', 'deine__zehner' );
+			li.append( el( 'h3', '', `${ zehner( s ) }0er` ) );
+			return [ li, zeile( s ) ];
+		} ) : [ el( 'li', 'deine__nichts', 'Hier gibt es kein Spiel.' ) ] ) );
 		knopf();
 		$( '[data-weiter]' ).hidden = ! nachSaison;
 		$$( '[data-schritt]' ).forEach( ( k ) => {
@@ -217,7 +230,7 @@
 				const w = breit / 60.5, z = h / hoch, meine = fremd || mein;
 				spiele.forEach( ( s ) => {
 					const da = meine.has( s.tag ), weg = da && s.wie === 'u' ? z * .22 : 0;
-					c.fillStyle = ! da ? '#1d2923' : { s: f.GRUEN, u: f.GRAU, n: f.DUMPF }[ s.wie ];
+					c.fillStyle = ! da ? '#1d2923' : { s: f.GRUEN, u: f.GRAU, n: '#667c70' }[ s.wie ];
 					c.fillRect( s.x * w, oben[ s.jahr ] * z + weg, w * .86, z * .8 - 2 * weg );
 				} );
 			},

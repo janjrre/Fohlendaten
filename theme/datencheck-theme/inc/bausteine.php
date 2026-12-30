@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 function dct_zusammen( $text ) {
 	static $fertig = null;
 	static $muster = array(
-		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
+		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde|Bundesliga|FC|FSV)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
 		'/(?<=\d-)(?=mal\b)/u',
 		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=Mio\.|Mrd\.) (?=€|Euro\b)/u',
 		'/\bBY-(?=SA\b)/',
@@ -169,7 +169,7 @@ function dct_metasatz( $post, $jahr = true ) {
  * Rubrik des Beitrags als array( Name, Adresse ).
  */
 function dct_rubrik( $post ) {
-	foreach ( array( 'kull' => 'Aus der Kull', 'fans' => 'Fans', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'meinung' => 'Meinung' ) as $slug => $name ) {
+	foreach ( array( 'kull' => 'Aus der Kull', 'fans' => 'Fans', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'kader' => 'Kader-News', 'meinung' => 'Meinung' ) as $slug => $name ) {
 		if ( has_category( $slug, $post ) ) {
 			return array( $name, get_category_link( get_category_by_slug( $slug ) ) );
 		}

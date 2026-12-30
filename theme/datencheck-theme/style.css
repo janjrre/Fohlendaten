@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.41.0
+Version: 4.42.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1665,7 +1665,7 @@ mark.offen { padding: 0 .25rem; }
 .deine__kopf { display: grid; gap: 1.75rem; padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); color: #fff; }
 .deine__kopf :focus-visible { outline-color: #fff; }
 .deine h1 { font-size: var(--g7); }
-.deine__kopf { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); }
+.deine__kopf { --s: var(--gruen-hell); --u: var(--d-remis); --n: #667c70; } /* Niederlagen heller als sonst auf Schwarz: Hier müssen sie sich von einem leeren Kästchen abheben. */
 .deine .ist-s { --f: var(--s, var(--gruen)); --t: #fff; } .deine .ist-u { --f: var(--u, var(--remis)); --t: var(--schwarz); } .deine .ist-n { --f: var(--n, var(--schwarz)); --t: #fff; }
 .deine__stand { margin-top: 2.25rem; outline: 0; }
 .deine__zahl { font: 900 var(--g4)/1 var(--titel); } .deine__zahl b { font-size: var(--g8); line-height: .8; font-variant-numeric: tabular-nums; }
@@ -1673,13 +1673,14 @@ mark.offen { padding: 0 .25rem; }
 .deine__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .75rem; font-size: var(--t2); list-style: none; }
 .deine__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); } .deine__legende .ist-u::before { height: .36rem; vertical-align: .17rem; }
 .deine__fremd { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--d-linie); } .deine__fremd p + p { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1rem; }
+.deine__los { display: none; }
 .deine__leise { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.2 var(--text); text-align: left; text-decoration: underline; text-underline-offset: .2em; }
 .deine__bild { min-width: 0; max-width: 39rem; margin: 0; }
 .deine__achse { display: grid; grid-template-columns: 39.5fr 21fr; margin-left: 2.5rem; font-size: var(--t1); line-height: 1.5rem; color: var(--d-leise); white-space: nowrap; }
 .deine__feld { position: relative; aspect-ratio: 1 / 1.1; margin-left: 2.5rem; }
 .deine.ist-bereit .deine__feld { cursor: pointer; }
 .deine__feld svg { display: block; width: 100%; height: 100%; }
-.deine__feld path { fill: var(--f); stroke: var(--f); stroke-width: 1.2; } .deine__feld .ist-matt { fill: #25332c; stroke: none; } .deine__feld .fugen { fill: none; stroke: var(--schwarz); stroke-width: 1.4; }
+.deine__feld path { fill: var(--f); stroke: var(--f); stroke-width: 1.2; } .deine__feld .ist-matt { fill: #1f2c26; stroke: none; } .deine__feld .fugen { fill: none; stroke: var(--schwarz); stroke-width: 1.4; }
 .deine__jahr { position: absolute; right: 100%; margin-right: .5rem; font-size: var(--t1); line-height: 1; font-variant-numeric: tabular-nums; color: var(--d-leise); transform: translateY(-50%); }
 .deine__jahr--hell { font-weight: 700; color: #fff; } .deine__jahr.ist-weg { visibility: hidden; }
 .deine__bild figcaption { margin: .75rem 0 0 2.5rem; font-size: var(--t2); line-height: 1.4; color: var(--d-text); }
@@ -1698,7 +1699,7 @@ mark.offen { padding: 0 .25rem; }
 .kopf.ist-da ~ .deine .deine__leiste { top: calc(var(--leiste) + 3.75rem); } .deine__leiste a { color: #fff; } .deine__leiste :focus-visible { outline-color: #fff; }
 .deine__alle { margin-top: 1rem; } :is(.deine__alle, .deine__weiter) button { min-height: 2.75rem; padding: .5rem 1rem; border: 2px solid var(--schwarz); background: #fff; color: inherit; font: 700 var(--t3)/1.2 var(--text); } @media (hover: hover) { :is(.deine__alle, .deine__weiter, .deine__was) button:not([aria-disabled="true"]):hover { background: var(--schwarz); color: #fff; } }
 .deine__liste { margin-top: 1rem; border-bottom: 1px solid var(--linie); list-style: none; }
-.deine__liste li { border-top: 1px solid var(--linie); break-inside: avoid; } .deine__nichts { padding-block: 1rem; }
+.deine__liste li { border-top: 1px solid var(--linie); break-inside: avoid; } .deine__nichts { padding-block: 1rem; } .deine__liste .deine__zehner { padding: 1.5rem 0 .5rem; border-top: 0; break-after: avoid; } .deine__liste .deine__zehner:first-child { padding-top: 0; } .deine__zehner h3 { font-size: var(--g3); } .deine__zehner + li { border-top: 3px solid var(--schwarz); }
 .deine__liste label { position: relative; display: grid; grid-template-columns: 1.5rem 2.9rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 3.25rem; padding: .4rem 0; cursor: pointer; } .deine__liste.ist-lang label { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
 /* Beim Zurückspringen mit der Tabtaste hält die mitlaufende Leiste Abstand zum Kästchen. */
 :is(.deine__liste input, .deine__alle button, .deine__weiter button) { scroll-margin-top: 4.5rem; }
@@ -1728,7 +1729,9 @@ mark.offen { padding: 0 .25rem; }
 .deine__zurueck { padding: 1rem var(--seite); background: var(--hell); } .deine__fuss { padding: 2.5rem var(--seite); } .deine__fuss h2 { font-size: var(--g4); } .deine__fuss > p { max-width: 40em; margin-top: .75rem; }
 @media (min-width: 40rem) { .deine__liste { columns: 2; column-gap: 2.5rem; border: 0; } .deine__filter { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } .deine__wo { grid-column: 1 / -1; } } @media (min-width: 48rem) { .deine__filter { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.4fr); } .deine__filter .deine__wo { grid-column: auto; } }
 @media (min-width: 60rem) {
-	.deine__kopf { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 5rem); padding-block: 3rem; } .deine__bild { max-width: none; } .deine__feld { aspect-ratio: auto; height: min(36rem, 100svh - 12rem); min-height: 24rem; }
+	.deine__kopf { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 5rem); padding-block: 3rem; } .deine__bild { max-width: none; } .deine__feld { aspect-ratio: auto; height: min(36rem, 100svh - 13.5rem); min-height: 24rem; }
+	/* Hier liegt die Auswahl unter dem ersten Bildschirm. */
+	.deine__los:not([hidden]) { display: block; margin-top: 2rem; } .deine__wahl > h2 { scroll-margin-top: calc(var(--leiste) + 1.5rem); }
 	.deine__wahl, .deine__bilanz { padding-block: 3.5rem; } .deine__fakten { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2rem; } .deine__fakten b { font-size: var(--g5); }
 }
 @media (min-width: 75rem) { .deine__liste { columns: 3; } }
@@ -2414,7 +2417,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .spieltag__werte { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 1.5rem; list-style: none; line-height: 1.35; }
 .spieltag__werte b { display: block; font: 900 var(--g6)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .spieltag__werte i { font-style: normal; }
-.spieltag__werte span { color: var(--leise); font-size: var(--t2); }
+.spieltag__werte span { display: block; color: var(--leise); font-size: var(--t2); }
 .spieltag__werte [data-rechnet] b { opacity: .45; }
 .spieltag__rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 1.5rem; }
 .spieltag__spiele h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.35 var(--text); letter-spacing: 0; }
