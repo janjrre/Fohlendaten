@@ -364,6 +364,19 @@ for ( const s of liste( 'SAISON' ) ) {
 	melde( await p.locator( '.zettel h1' ).count() === 1 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Zurückblättern führt zum Spiel davor` );
 	await p.close();
 }
+for ( const s of liste( 'SAISON' ) ) {
+	// Vor dem Anpfiff: Vom nächsten Spiel zum Spielzettel, die drei Chancen ergeben 100, die Streifen sind volle Spiele.
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s );
+	const link = p.locator( '.saison__naechstes a', { hasText: 'Chancen, Form und Vergleich' } );
+	if ( ! await link.count() ) { console.log( `${ s }: kein nächstes Spiel, übersprungen` ); await p.close(); continue; }
+	await Promise.all( [ p.waitForURL( /\/\d{4}-\d\d\/|spielzettel=/ ), link.click() ] );
+	const z = await p.evaluate( () => ( { h1: document.querySelector( 'h1' ).textContent, chancen: [ ...document.querySelectorAll( '.chancen b' ) ].map( ( b ) => +b.textContent ), streifen: [ ...document.querySelectorAll( '.vor__form .fuehrung__balken' ) ].map( ( b ) => [ ...b.children ].reduce( ( a, i ) => a + +i.style.flexGrow, 0 ) ), spalten: new Set( [ ...document.querySelectorAll( '.vor__vergleich tr' ) ].map( ( r ) => r.children.length ) ).size } ) );
+	melde( ( ! z.chancen.length || ( z.chancen.reduce( ( a, b ) => a + b, 0 ) === 100 && z.h1.includes( `in ${ z.chancen[ 0 ] } von` ) ) ) && z.streifen.every( ( n ) => n === 90 ) && z.spalten <= 1, `${ s }: Spielzettel vor dem Anpfiff stimmt (${ z.chancen.join( ', ' ) }, ${ z.streifen.length } Streifen)` );
+	await Promise.all( [ p.waitForNavigation(), p.locator( '.blaettern [rel="prev"]' ).first().click() ] );
+	melde( await p.locator( '.zettel .uhr, .zettel__verlauf, .zettel__raster' ).count() > 0 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Davor steht das letzte gespielte Spiel` );
+	await p.close();
+}
 for ( const s of liste( 'ABPFIFF' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );

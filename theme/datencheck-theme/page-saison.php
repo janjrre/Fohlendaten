@@ -7,7 +7,7 @@ get_header();
 $dct_zettel = dct_zettel_gewaehlt();
 if ( $dct_zettel ) {
 	the_post();
-	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $dct_zettel ) );
+	get_template_part( $dct_zettel['tore'] ? 'teile/spielzettel' : 'teile/vorschau', null, array( 'zettel' => $dct_zettel ) );
 	get_footer();
 	return;
 }
@@ -24,7 +24,7 @@ $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0],
 $dct_reihe = function ( $s, $offen ) {
 	$paarung = $s['heim'] ? 'Gladbach – ' . $s['gegner'] : $s['gegner'] . ' – Gladbach';
 	$a       = $offen ? null : dct_ausgang( $s );
-	$url     = $offen ? '' : dct_zettel_url( $s );
+	$url     = dct_zettel_url( $s );
 	printf(
 		'<li%s><time datetime="%s">%s</time><span><b>%s</b><small>%s</small></span><i>%s</i></li>',
 		$a ? ' class="ist-' . esc_attr( strtolower( $a[0] ) ) . '"' : '',
@@ -62,6 +62,7 @@ while ( have_posts() ) :
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?><?php if ( $dct_n['link'] ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a><?php endif; ?></p>
+						<?php echo dct_vorschau_link( $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</div>
 				<?php endif; ?>
 			</div>

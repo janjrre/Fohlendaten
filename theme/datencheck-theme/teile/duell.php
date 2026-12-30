@@ -49,6 +49,7 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 		<div class="gegen__balken" aria-hidden="true"><?php echo dct_bilanz_balken( $dct_b, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<p class="gegen__satz"><?php echo esc_html( dct_menge( $dct_b[0], 'Sieg', 'Siege' ) . ', ' . $dct_b[1] . ' Remis, ' . dct_menge( $dct_b[2], 'Niederlage', 'Niederlagen' ) ); ?></p>
 		<p><?php echo esc_html( dct_menge( $dct_n, 'Ligaspiel', 'Ligaspiele' ) . $dct_wann . ', ' . $dct_b[3] . ':' . $dct_b[4] . ' Tore.' ); ?><?php if ( $dct_naechst ) : ?> <?php echo esc_html( 'Das nächste Duell: ' . wp_date( 'l, j. F, G:i', $dct_naechst['zeit'] ) . "\u{a0}Uhr, " . $dct_naechst['ort'] . '.' ); ?><?php endif; ?></p>
+		<?php echo dct_vorschau_link( $dct_naechst ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</div>
 	<section class="gegen__spiele" aria-labelledby="d-feld">
 		<h2 class="ueberschrift" id="d-feld"><?php echo esc_html( 1 === $dct_n ? 'Das einzige Duell' : ( 2 === $dct_n ? 'Beide Duelle' : 'Jedes Duell' ) ); ?></h2>

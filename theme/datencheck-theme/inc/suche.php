@@ -51,10 +51,10 @@ function dct_suche_gegner( $q, $hat ) {
 	$wahl   = array_slice( array_values( $wahl ), 0, 3 );
 	$jahr   = (int) ( dct_saison()['jahr'] ?? 0 );
 	$letzte = array();
-	foreach ( array_reverse( dct_zettel( $jahr ) ) as $z ) {
+	foreach ( array_reverse( dct_zettel_kette( $jahr ) ) as $z ) {
 		$name = dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) );
 		if ( in_array( $name, $wahl, true ) && ! isset( $letzte[ $name ] ) ) {
-			$letzte[ $name ] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ), dct_zettel_titel( $z ), dct_zettel_url( $z, $jahr ) );
+			$letzte[ $name ] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : wp_date( ' \\a\\m j. F', $z['zeit'] ) ), $z['tore'] ? dct_zettel_titel( $z ) : dct_vorschau_titel( $z ), dct_zettel_url( $z, $jahr ) );
 		}
 	}
 	return array_merge( array_map( function ( $name ) use ( $vereine ) {

@@ -332,6 +332,29 @@ if ( $al ) {
 		$pruefe( 'Vorschaubild: Spielzettel', array( str_starts_with( $k['name'], 'spiel-' . $d['jahr'] . '-' . array_key_last( $al ) ), imagesx( dct_tb_karte( $k ) ) ), array( true, 1200 ) );
 	}
 }
+// Spielzettel vor dem Anpfiff: Chancen, Abstiegsgefahr und Vergleich gegen die Rechnung und die Tabelle gehalten
+$summe = array_map( fn( $c ) => round( array_sum( $c ), 6 ), array( dct_spiel_chancen( 1.4, 1.4 ), dct_spiel_chancen( .6, 3.4 ) ) );
+$gleich = dct_spiel_chancen( 1.4, 1.4 );
+$pruefe( 'Chancen: ergeben zusammen eins, gleich starke Teams gleich viel', array( $summe, abs( $gleich[0] - $gleich[2] ) < .000001 ), array( array( 1.0, 1.0 ), true ) );
+$bald = dct_zettel_kommende();
+if ( $bald ) {
+	$pruefe( 'Vorschau: das nächste Spiel ist dabei, kein gespieltes', array( current( $bald )['zeit'], array_filter( $bald, fn( $s ) => $s['tore'] ) ), array( dct_naechstes_spiel()['zeit'], array() ) );
+	$p = dct_prognose();
+	foreach ( $bald as $kurz => $s ) {
+		$c = dct_vorschau_chancen( $s );
+		if ( ! $c ) {
+			continue;
+		}
+		// Gewichtet man die Gefahr nach jedem Ausgang mit seiner Chance, muss die Gefahr von heute herauskommen.
+		$probe = $c['ab'] ? array_sum( array_map( fn( $a, $b ) => $a / 100 * $b, $c['chancen'], $c['ab'] ) ) : $c['jetzt'];
+		$pruefe( "Vorschau $kurz: Chancen ergeben 100 und passen zur Abstiegsrechnung", array( array_sum( $c['chancen'] ), abs( $probe - $c['jetzt'] ) < .015 ), array( 100, true ) );
+		$z = dct_zettel_finden( $d['jahr'] . '-' . sprintf( '%02d', ( $d['jahr'] + 1 ) % 100 ) . '/' . $kurz );
+		$pruefe( "Vorschau $kurz: Adresse und Titel", array( $z['zeit'], str_contains( dct_zettel_url( $s ), $kurz ) ), array( $s['zeit'], true ) );
+		$v = dct_vorschau_vergleich( $s, dct_liga() );
+		$t = array_column( $d['tabelle'], null, 'id' );
+		$pruefe( "Vorschau $kurz: Vergleich hat für beide Werte", array( count( $v ) >= 5, array_filter( $v, fn( $x ) => '' === $x[1] || '' === $x[2] ) ), array( true, array() ) );
+	}
+}
 // Merkzettel für offene Stellen
 foreach ( array(
 	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',

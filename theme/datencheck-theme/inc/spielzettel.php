@@ -290,6 +290,31 @@ function dct_zettel( $jahr ) {
 	return is_array( $z ) ? $z : array();
 }
 
+/**
+ * Alle Spiele zum Blättern, die gespielten und die nächsten.
+ */
+function dct_zettel_kette( $jahr ) {
+	$alle = dct_zettel( $jahr ) + ( (int) ( dct_saison()['jahr'] ?? 0 ) === (int) $jahr ? dct_zettel_kommende() : array() );
+	uasort( $alle, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
+	return $alle;
+}
+
+/**
+ * Leiste zum Blättern: das Spiel davor, alle Spiele, das Spiel danach.
+ */
+function dct_zettel_blaettern( $z, $unten = false ) {
+	$alle = dct_zettel_kette( $z['jahr'] );
+	$k    = array_keys( $alle );
+	$i    = array_search( $z['kurz'], $k, true );
+	$html = '';
+	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+		$s     = $alle[ $k[ $i + $d ] ?? '' ] ?? null;
+		$html .= $s ? '<a class="' . $klasse . '" href="' . esc_url( dct_zettel_url( $s, $z['jahr'] ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( $s['gegner'] ) . '</a>' : '<span></span>';
+		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( get_page_by_path( 'saison' ) ) ) . '">Alle Spiele</a>' : '';
+	}
+	return '<nav class="blaettern" aria-label="' . ( $unten ? 'Spiele, unten' : 'Spiele' ) . '">' . $html . '</nav>';
+}
+
 /* ---------- Adressen ---------- */
 
 add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'spielzettel' ) ) );
@@ -298,13 +323,16 @@ add_action( 'init', function () {
 } );
 
 /**
- * Zu „2026-27/schalke-gladbach“ der Zettel mit jahr und kurz, null, wenn es ihn nicht gibt.
+ * Zu „2026-27/schalke-gladbach“ der Zettel mit jahr und kurz, null, wenn es ihn nicht gibt. Vor dem Abpfiff ist „tore“ leer.
  */
 function dct_zettel_finden( $wert ) {
 	if ( ! preg_match( '/^(\d{4})-(\d{2})\/([a-z0-9-]+)$/', (string) $wert, $m ) || ( (int) $m[1] + 1 ) % 100 !== (int) $m[2] ) {
 		return null;
 	}
 	$z = dct_zettel( $m[1] )[ $m[3] ] ?? null;
+	if ( ! $z && (int) $m[1] === (int) ( dct_saison()['jahr'] ?? 0 ) ) {
+		$z = dct_zettel_kommende()[ $m[3] ] ?? null;
+	}
 	return $z ? $z + array( 'jahr' => (int) $m[1], 'kurz' => $m[3] ) : null;
 }
 
@@ -329,7 +357,7 @@ function dct_zettel_url( $s, $jahr = null ) {
 	$seite = get_page_by_path( 'saison' );
 	$jahr  = (int) ( $jahr ?? dct_saison()['jahr'] ?? 0 );
 	$kurz  = dct_zettel_kurz( $s );
-	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! isset( dct_zettel( $jahr )[ $kurz ] ) ) {
+	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! ( isset( dct_zettel( $jahr )[ $kurz ] ) || ( (int) ( dct_saison()['jahr'] ?? 0 ) === $jahr && isset( dct_zettel_kommende()[ $kurz ] ) ) ) ) {
 		return '';
 	}
 	$wert = $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz;
@@ -350,7 +378,7 @@ function dct_zettel_runde( $z ) {
 
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$z = $post && 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
-	return $z ? dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ) . ': ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] ) : $titel;
+	return $z ? dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : ': Chancen, Form und Vergleich' ) . ', ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$z = 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
@@ -367,6 +395,10 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	if ( ! $z ) {
 		return $wert;
 	}
+	if ( ! $z['tore'] ) {
+		$text = ( $z['pokal'] ? '' : dct_vorschau_titel( $z ) . '. ' ) . 'Chancen, Form und alle Duelle vor dem Spiel ' . dct_zettel_paarung( $z ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr.';
+		return $einzeln ? $text : array( $text );
+	}
 	$text = dct_zettel_titel( $z ) . '. ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ) . ' am ' . wp_date( 'j. F Y', $z['zeit'] ) . ': ' . ( $z['lauf'] ? 'alle Tore, wer wann vorn lag' : 'das Ergebnis' ) . ' und was es für Gladbach bedeutet.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
@@ -376,7 +408,7 @@ add_action( 'init', function () {
 		wp_register_sitemap_provider( 'spielzettel', new DCT_Sitemap( 'spielzettel', function () {
 			$liste = array();
 			for ( $jahr = 2026; $jahr <= dct_saison_beginn(); $jahr++ ) {
-				$liste = array_merge( $liste, array_values( array_map( fn( $z ) => dct_zettel_url( $z, $jahr ), dct_zettel( $jahr ) ) ) );
+				$liste = array_merge( $liste, array_values( array_map( fn( $z ) => dct_zettel_url( $z, $jahr ), dct_zettel_kette( $jahr ) ) ) );
 			}
 			return $liste;
 		} ) );
@@ -544,13 +576,13 @@ function dct_saison_minuten( $d ) {
 }
 
 /**
- * Link nach dem Abpfiff, für die Seite „Spieltag live“.
+ * Link für die Seite „Spieltag live“, vor dem Anpfiff und nach dem Abpfiff.
  */
-function dct_zettel_link( $nummer ) {
+function dct_zettel_link( $nummer, $fertig ) {
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
-		$url = ! $s['pokal'] && $s['tore'] && $s['nummer'] === $nummer ? dct_zettel_url( $s ) : '';
+		$url = ! $s['pokal'] && (bool) $s['tore'] === $fertig && $s['nummer'] === $nummer ? dct_zettel_url( $s ) : '';
 		if ( $url ) {
-			return '<a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a>';
+			return '<a class="pfeil" href="' . esc_url( $url ) . '">' . ( $fertig ? 'Zum Spielzettel' : 'Gladbachs Chancen in diesem Spiel' ) . '</a>';
 		}
 	}
 	return '';

@@ -289,13 +289,26 @@ function dct_tb_tafel( $bild, $teams, $stand, $daheim ) {
 
 /** Spielzettel: die Überschrift aus der Torfolge, dazu das Ergebnis und die Torschützen. */
 function dct_tb_zettel( $z ) {
+	$teams = $z['heim'] ? array( 'Gladbach', $z['gegner'] ) : array( $z['gegner'], 'Gladbach' );
+	if ( ! $z['tore'] ) {
+		$c = dct_vorschau_chancen( $z );
+		return array(
+			'titel'  => dct_vorschau_titel( $z ),
+			'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F, G:i', $z['zeit'] ) . "\u{a0}Uhr",
+			'jahr'   => '',
+			'fuss'   => ( $c ? "Remis in {$c['chancen'][1]}, Niederlage in {$c['chancen'][2]} von 100 Fällen. " : '' ) . 'Dazu Form, Vergleich und alle Duelle',
+			'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, null, $z['heim'] ),
+			'spur'   => array( $z['gegner'], $z['heim'], $z['zeit'] ),
+			'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
+		);
+	}
 	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? $t[3] : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
 	return array(
 		'titel'  => dct_zettel_titel( $z ),
 		'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F Y', $z['zeit'] ),
 		'jahr'   => '',
 		'fuss'   => implode( ', ', count( $tore ) < 8 ? array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), $tore ) : array() ) . ( 'n. E.' === $z['zusatz'] ? '. Danach Elfmeterschießen' : '' ),
-		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $z['heim'] ? array( 'Gladbach', $z['gegner'] ) : array( $z['gegner'], 'Gladbach' ), $z['tore'], $z['heim'] ),
+		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, $z['tore'], $z['heim'] ),
 		'spur'   => array( $z['tore'], $z['gegner'], $z['heim'] ),
 		'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
 	);

@@ -7,28 +7,15 @@ $dct_z     = $args['zettel'];
 $dct_tab   = $dct_z['tabelle'];
 $dct_wir   = $dct_z['tore'][ $dct_z['heim'] ? 0 : 1 ];
 $dct_die   = $dct_z['tore'][ $dct_z['heim'] ? 1 : 0 ];
-$dct_seite = get_queried_object();
 $dct_name  = dct_gegner_heute( dct_archiv_verein( $dct_z['gegner'] ) ?: $dct_z['gegner'] );
 $dct_fakt  = dct_zettel_fakten( $dct_z );
 $dct_dazu  = dct_duell_beitraege( $dct_name );
-$dct_alle  = dct_zettel( $dct_z['jahr'] );
-$dct_folge = array_keys( $dct_alle );
-$dct_stelle = array_search( $dct_z['kurz'], $dct_folge, true );
 $dct_archiv = get_page_by_path( 'spielarchiv' );
 $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $dct_z['pokal'] ? get_permalink( $dct_archiv ) . '#' . http_build_query( array( 'ergebnis' => "$dct_wir-$dct_die" ) ) : '';
-$dct_blatt = function ( $ort ) use ( $dct_alle, $dct_folge, $dct_stelle, $dct_seite, $dct_z ) {
-	$html = '';
-	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
-		$s     = $dct_alle[ $dct_folge[ $dct_stelle + $d ] ?? '' ] ?? null;
-		$html .= $s ? '<a class="' . $klasse . '" href="' . esc_url( dct_zettel_url( $s, $dct_z['jahr'] ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( $s['gegner'] ) . '</a>' : '<span></span>';
-		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( $dct_seite ) ) . '">' . 'Alle Spiele' . '</a>' : '';
-	}
-	return '<nav class="blaettern" aria-label="' . esc_attr( 'Spiele' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
-};
 ?>
 <main id="main" class="zettel">
 	<header class="zettel__kopf">
-		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . wp_date( 'l, j. F Y', $dct_z['zeit'] ) ); ?></p>
 			<h1><?php echo esc_html( dct_zettel_titel( $dct_z ) ); ?></h1>
@@ -76,5 +63,5 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_folge, $dct_stelle, $dct_se
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
 		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>.<?php echo $dct_tab ? ' Rechnung: Fohlendaten.' : ''; ?></p>
 	</div>
-	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>
