@@ -52,7 +52,8 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 <?php
 if ( ! empty( $dct_nichts ) ) {
 	echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+} elseif ( is_category() && ! is_paged() && count( $dct_alle ?? array() ) < 3 ) {
+	// Solange eine Rubrik fast leer ist, geht es darunter mit Gladbachs Lage weiter.
+	echo dct_lage(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped
 }
-?>
-<?php
 get_footer();

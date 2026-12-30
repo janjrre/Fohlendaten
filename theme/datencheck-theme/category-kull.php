@@ -8,14 +8,18 @@ $dct_liste = dct_kull_geschichten();
 ?>
 <main id="main" class="kull kull--seite">
 	<div class="kull__innen">
+		<div class="kull__oben">
+		<div>
 		<h1 class="ueberschrift">Aus der Kull</h1>
 		<?php if ( category_description() ) : ?>
 			<div class="kull__text"><?php echo wp_kses_post( category_description() ); ?></div>
 		<?php else : ?>
-			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der das Stadion am Bökelberg wurde. Hier stehen Geschichten aus dieser Zeit.</p>
+			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der der Bökelberg wurde, Gladbachs Stadion bis 2004. Hier stehen Geschichten aus dieser Zeit.</p>
 		<?php endif; ?>
-		<?php dct_zeitstrahl(); ?>
+		</div>
 		<?php echo dct_kalenderblatt( 'h2' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		</div>
+		<?php dct_zeitstrahl(); ?>
 		<div class="kacheln kacheln--alle">
 			<?php
 			foreach ( $dct_liste as $dct_i => $dct_p ) {

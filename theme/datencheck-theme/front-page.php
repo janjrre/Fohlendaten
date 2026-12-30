@@ -1,6 +1,6 @@
 <?php
 /**
- * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Geschichten aus der Kull, Ergebnistafel.
+ * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Gladbachs Lage, Rätsel, Geschichten aus der Kull, Ergebnistafel.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -45,6 +45,8 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 		</section>
 	<?php endif; ?>
 
+	<?php echo dct_lage(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+
 	<?php echo dct_raetsel_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php if ( $dct_kull ) : ?>
@@ -53,7 +55,7 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 				<div class="kull__oben">
 					<div>
 						<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
-						<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand. Hier stehen die Geschichten von dort.</p>
+						<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand, Gladbachs Stadion bis 2004. Hier stehen die Geschichten von dort.</p>
 					</div>
 					<?php echo dct_kalenderblatt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>
@@ -69,8 +71,6 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 			</div>
 		</section>
 	<?php endif; ?>
-
-	<?php echo dct_prognose_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php echo dct_spielarchiv_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 

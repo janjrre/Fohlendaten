@@ -365,19 +365,19 @@ function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel' ) {
 			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( dct_jahr( $post ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
 			<p class="kachel__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
-			<?php echo dct_kachel_bildzeile( $post, $gross ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo dct_kachel_bildzeile( $post ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 	</article>
 	<?php
 }
 
 /**
- * Was das Foto zeigt. In kleinen Kacheln nur, wenn es aus einem anderen Jahr stammt als die Geschichte.
+ * Was das Foto zeigt.
  */
-function dct_kachel_bildzeile( $post, $gross ) {
+function dct_kachel_bildzeile( $post ) {
 	$foto = dct_foto( $post );
 	$text = $foto ? trim( dct_im_bild( $foto[0] ) ) : '';
-	return $text !== '' && ( $gross || ! str_contains( $text, dct_jahr( $post ) ) ) ? '<p class="kachel__bildzeile">' . rtrim( $text, '.' ) . '</p>' : '';
+	return $text !== '' ? '<p class="kachel__bildzeile">' . rtrim( $text, '.' ) . '</p>' : '';
 }
 
 /**
@@ -427,7 +427,7 @@ function dct_fotozeile( $beitraege ) {
 	}
 	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Bildnachweise</a>' : '' );
 	// Mehr als drei Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
-	echo count( $namen ) > 3 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">Fotos: ' . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
+	echo count( $namen ) > 3 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">' . ( count( $namen ) > 1 ? 'Fotos: ' : 'Foto: ' ) . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
 }
 
 /**
@@ -499,9 +499,18 @@ function dct_hauptlinks( $ort = 'menue' ) {
 function dct_extralinks() {
 	$html = '';
 	foreach ( dct_werkzeuge() as $w ) {
-		$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
+		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'deine-elf', 'raetsel' ), true ) ) {
+			$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
+		}
 	}
-	return $html;
+	return $html . ( dct_saison() ? '<li><a href="' . esc_url( preg_replace( '/^https?:/', 'webcal:', dct_kalender_url() ), array( 'webcal' ) ) . '">Spielplan-Abo</a></li>' : '' ) . '<li><a href="' . esc_url( get_feed_link() ) . '">RSS-Feed</a></li>';
+}
+
+/**
+ * Knopf zum Teilen. Das Skript zeigt ihn, wenn das Gerät es kann.
+ */
+function dct_teilen() {
+	return '<p class="teilen"><button type="button" hidden>Beitrag teilen</button> <span role="status"></span></p>';
 }
 
 /**

@@ -59,6 +59,23 @@
 			else navigator.clipboard.writeText( link ).then( () => { meldung.textContent = 'Link kopiert.'; }, () => { meldung.textContent = link; } );
 		} );
 	}
+	/* Wer das Rätsel des Tages schon angefangen hat, sieht auf der Startseite, wie es steht. */
+	const raetsel = document.querySelector( '[data-raetsel-nr]' );
+	if ( raetsel ) {
+		let s = {};
+		try { s = JSON.parse( localStorage.getItem( 'fd-raetsel' ) ) || {}; } catch ( e ) { /* Ohne Speicher bleibt der Text, wie er ist. */ }
+		const nr = +raetsel.dataset.raetselNr, text = raetsel.querySelector( '[data-raetsel-text]' ), los = raetsel.querySelector( '.knopf' ), n = s.tipps?.length || 0;
+		const folge = s.serie > 1 ? `${ s.serie } Tage in Folge.` : '';
+		if ( s.zuletzt === nr ) {
+			text.textContent = s.serie ? `Heute gelöst, ${ n === 1 ? 'gleich im ersten Versuch' : `mit ${ n } Versuchen` }. ${ folge } Morgen kommt das nächste.` : 'Heute hat es nicht geklappt. Morgen kommt das nächste.';
+			los.textContent = 'Lösung ansehen';
+		} else if ( s.nr === nr && n ) {
+			text.textContent = n === 3 ? 'Einen Versuch hast du noch.' : `Du hast noch ${ 4 - n === 2 ? 'zwei' : 'drei' } Versuche.`;
+			los.textContent = 'Weiterraten';
+		} else if ( s.zuletzt === nr - 1 && folge ) {
+			text.textContent = `Bisher gelöst: ${ folge } Heute wieder?`;
+		}
+	}
 	/* Nach dem Aufklappen soll der Fokus nicht verloren gehen. */
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {

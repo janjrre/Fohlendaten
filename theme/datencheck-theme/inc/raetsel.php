@@ -115,7 +115,7 @@ function dct_raetsel_hinweis() {
 		return '';
 	}
 	$url = esc_url( get_permalink( $seite ) );
-	return '<section class="raetselband" aria-labelledby="raetsel-titel"><div class="raetselband__innen"><div><p class="rubrik">Rätsel des Tages</p><h2 class="ueberschrift" id="raetsel-titel">' . esc_html( get_the_title( $seite ) ) . '</h2>'
-		. '<p>Die Linie zeigt Gladbachs Weg durch die Tabelle. Du hast vier Versuche.</p><p><a class="knopf" href="' . $url . '">Mitraten</a></p></div>'
+	return '<section class="raetselband" aria-labelledby="raetsel-titel" data-raetsel-nr="' . (int) $r['nr'] . '"><div class="raetselband__innen"><div><p class="rubrik">Rätsel des Tages</p><h2 class="ueberschrift" id="raetsel-titel">' . esc_html( get_the_title( $seite ) ) . '</h2>'
+		. '<p data-raetsel-text>Die Linie zeigt Gladbachs Weg durch die Tabelle. Du hast vier Versuche.</p><p><a class="knopf" href="' . $url . '">Mitraten</a></p></div>'
 		. '<a href="' . $url . '" tabindex="-1" aria-hidden="true">' . dct_raetsel_linie( $r['zeit'], false ) . '</a></div></section>';
 }

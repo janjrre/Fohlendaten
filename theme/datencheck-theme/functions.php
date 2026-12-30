@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.17.0' );
+define( 'DCT_VERSION', '4.18.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -131,6 +131,17 @@ add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 	}
 	return $items;
 }, 10, 2 );
+
+/**
+ * Kommentare brauchen Name und E-Mail-Adresse, aber keine Website.
+ */
+add_filter( 'comment_form_default_fields', function ( $felder ) {
+	unset( $felder['url'] );
+	if ( isset( $felder['cookies'] ) ) {
+		$felder['cookies'] = preg_replace( '#(<label[^>]*>).*?(</label>)#s', '$1Name und E-Mail-Adresse in diesem Browser für den nächsten Kommentar merken.$2', $felder['cookies'] );
+	}
+	return $felder;
+} );
 
 add_filter( 'excerpt_length', function () {
 	return 28;

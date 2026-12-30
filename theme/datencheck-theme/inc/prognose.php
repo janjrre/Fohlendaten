@@ -251,7 +251,7 @@ function dct_prognose_basis( $jahr ) {
  * Rechnet nach jedem neuen Ergebnis neu. Den Weg seit Saisonbeginn holt sie nach und nach nach, damit kein Aufruf lange dauert.
  */
 function dct_prognose_holen() {
-	$l = dct_liga();
+	$l = dct_liga( true );
 	$d = dct_saison();
 	if ( ! $l || empty( $l['rest'] ) || 'bl1' !== ( $d['liga'] ?? 'bl1' ) || count( $l['vereine'] ) !== 18 ) {
 		return null;
@@ -259,12 +259,11 @@ function dct_prognose_holen() {
 	$anfang   = microtime( true );
 	$gespielt = array_map( fn( $s ) => array( $s['heim'], $s['gast'], ...dct_liga_stand( $s, DCT_ABPFIFF ), $s['tag'] ), $l['spiele'] );
 	$rest     = array_map( fn( $s ) => array( $s['heim'], $s['gast'], $s['tag'] ), $l['rest'] );
-	$wir      = array_filter( $rest, fn( $r ) => DCT_VEREIN === $r[0] || DCT_VEREIN === $r[1] );
-	$tag      = $wir ? reset( $wir )[2] : $rest[0][2];
-	$spur     = md5( wp_json_encode( array( $gespielt, $rest, DCT_LAEUFE, DCT_PROGNOSE ) ) );
+	$tag      = dct_spieltag_offener( $l );
+	$spur     = md5( wp_json_encode( array( $gespielt, $rest, $tag, DCT_LAEUFE, DCT_PROGNOSE ) ) );
 	$p        = get_option( 'dct_prognose' );
 	$p        = is_array( $p ) && ( $p['jahr'] ?? 0 ) === $l['jahr'] ? $p : array( 'jahr' => $l['jahr'], 'spur' => '', 'verlauf' => array() );
-	$fertig   = array_filter( range( 0, max( 0, ...array_column( $gespielt, 4 ) ) ), fn( $t ) => ! array_filter( $rest, fn( $r ) => $r[2] === $t ) || array_filter( $gespielt, fn( $s ) => $s[4] > $t ) );
+	$fertig   = array_filter( range( 0, max( array( 0, ...array_column( $gespielt, 4 ) ) ) ), fn( $t ) => ! array_filter( $rest, fn( $r ) => $r[2] === $t ) || array_filter( $gespielt, fn( $s ) => $s[4] > $t ) );
 	$fehlt    = array_diff( $fertig, array_keys( $p['verlauf'] ) );
 	if ( $p['spur'] === $spur && ! $fehlt ) {
 		return $p;
@@ -303,14 +302,16 @@ function dct_prognose_holen() {
 		if ( $fertig && ! array_filter( $gespielt, fn( $s ) => $s[4] > max( $fertig ) ) ) {
 			$p['verlauf'][ max( $fertig ) ] = array( $e['vereine'][ DCT_VEREIN ]['ab'], $e['vereine'][ DCT_VEREIN ]['relegation'] );
 		}
+		// Schon jetzt speichern: Der Weg seit Saisonbeginn kann dauern.
+		update_option( 'dct_prognose', $p, false );
 	}
-	$alle = array_merge( $gespielt, array_map( fn( $r ) => array( $r[0], $r[1], 0, 0, $r[2] ), $rest ) );
 	foreach ( array_reverse( array_diff( $fertig, array_keys( $p['verlauf'] ) ) ) as $t ) {
 		if ( microtime( true ) - $anfang > 8 ) {
 			break;
 		}
 		$da    = array_values( array_filter( $gespielt, fn( $s ) => $s[4] <= $t ) );
-		$offen = array_values( array_filter( $alle, fn( $s ) => $s[4] > $t ) );
+		// Verlegte Spiele früherer Spieltage waren damals auch noch offen.
+		$offen = array_merge( array_values( array_filter( $gespielt, fn( $s ) => $s[4] > $t ) ), $rest );
 		$v     = dct_prognose_laeufe( $ids, $da, $offen, $tore( $da, $offen ), DCT_VEREIN )['vereine'][ DCT_VEREIN ];
 
 		$p['verlauf'][ $t ] = array( $v['ab'], $v['relegation'] );
@@ -322,28 +323,24 @@ function dct_prognose_holen() {
 add_action( 'dct_saison_abruf', 'dct_prognose_holen', 30 );
 
 /**
- * Die fertige Rechnung oder null. Sie muss zu den Spielen passen, die auf der Website stehen.
+ * Die fertige Rechnung oder null. Kurz nach einem Abpfiff kann sie noch ein paar Sekunden hinter den Ergebnissen liegen.
  */
 function dct_prognose() {
 	$p = get_option( 'dct_prognose' );
-	$l = dct_liga();
-	return is_array( $p ) && $l && ( $p['jahr'] ?? 0 ) === $l['jahr'] && $p['gespielt'] === count( $l['spiele'] ) && isset( $p['vereine'][ DCT_VEREIN ] ) ? $p : null;
+	$l = dct_liga( true );
+	return is_array( $p ) && $l && ! empty( $l['rest'] ) && ( $p['jahr'] ?? 0 ) === $l['jahr'] && $p['gespielt'] <= count( $l['spiele'] ) && isset( $p['vereine'][ DCT_VEREIN ] ) ? $p : null;
 }
 
 /* ---------- Ausgabe ---------- */
 
 /**
- * Direkter Abstieg, Relegation und Rettung als ganze Zahlen, die zusammen 100 ergeben.
+ * Direkter Abstieg, Relegation und Rettung als ganze Zahlen, die zusammen 100 ergeben. Der Abstieg ist gerundet wie überall
+ * im Text, was beim Runden übrig bleibt, trägt die Rettung.
  */
 function dct_prognose_teile( $ab, $relegation ) {
-	$genau = array( $ab * 100, $relegation * 100, ( 1 - $ab - $relegation ) * 100 );
-	$ganz  = array_map( fn( $w ) => (int) floor( $w + 1e-9 ), $genau );
-	$rest  = array_map( fn( $w, $g ) => $w - $g, $genau, $ganz );
-	arsort( $rest );
-	foreach ( array_slice( array_keys( $rest ), 0, 100 - array_sum( $ganz ) ) as $k ) {
-		++$ganz[ $k ];
-	}
-	return $ganz;
+	$runter = (int) round( $ab * 100 );
+	$dazu   = min( 100 - $runter, (int) round( $relegation * 100 ) );
+	return array( $runter, $dazu, 100 - $runter - $dazu );
 }
 
 function dct_prognose_jetzt( $p ) {
@@ -356,6 +353,14 @@ function dct_prognose_jetzt( $p ) {
 function dct_hundert( $anteil ) {
 	$w = (int) round( $anteil * 100 );
 	return $anteil > 0 && 0 === $w ? 'unter 1' : ( $anteil < 1 && 100 === $w ? 'über 99' : (string) $w );
+}
+
+/**
+ * „13 weniger“ oder „2 mehr“ gegenüber dem Stand ohne dieses Ergebnis, gerechnet mit den Zahlen, die auf der Seite stehen.
+ */
+function dct_prognose_abstand( $wert, $jetzt ) {
+	$d = (int) round( $wert * 100 ) - (int) round( $jetzt * 100 );
+	return $d ? abs( $d ) . ( $d < 0 ? ' weniger' : ' mehr' ) : 'gleich';
 }
 
 /**
@@ -420,6 +425,34 @@ function dct_prognose_hinweis( $stufe = 'h2', $art = '' ) {
 		. '<p class="hinweis__wege"><a class="knopf" href="' . esc_url( $link ) . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></div><figure>' . dct_prognose_bild( $teile ) . '</figure></div></section>';
 }
 
+/**
+ * Wie es um Gladbach steht: auf der Startseite zwei große Kacheln, „Steigt Gladbach ab?“ und die Tabelle für jede Minute.
+ * Ohne Abstiegsgefahr steht statt der ersten der Hinweis auf den Rettungsrechner, wenn er noch etwas zu rechnen hat.
+ */
+function dct_lage() {
+	$seite = dct_prognose_seite();
+	$p     = $seite ? dct_prognose() : null;
+	$teile = $p ? dct_prognose_jetzt( $p ) : array( 0, 0, 100 );
+	$ab    = '';
+	if ( $teile[2] <= 90 ) {
+		$link   = esc_url( get_permalink( $seite ) );
+		$rechne = dct_rechner_link();
+		$zahlen = '';
+		foreach ( array( 2 => 'gerettet', 1 => 'Relegation', 0 => 'direkt runter' ) as $k => $wort ) {
+			$zahlen .= '<li class="ist-' . array( 'ab', 'relegation', 'drin' )[ $k ] . '"><b>' . (int) $teile[ $k ] . '</b> ' . $wort . '</li>';
+		}
+		$ab = '<section class="lage__teil" aria-labelledby="lage-ab"><h2 class="ueberschrift" id="lage-ab"><a href="' . $link . '">Steigt Gladbach ab?</a></h2>'
+			. '<p>' . esc_html( dct_prognose_satz( $p ) . ' So ist der Stand ' . ( $p['fertig'] ? 'nach ' . dct_menge( $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag' ) . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "\u{a0}Mal" . ' durchspielt.' ) . '</p>'
+			. '<div class="lage__bild">' . dct_hundert_feld( $teile ) . '<ul class="lage__zahlen" aria-hidden="true">' . $zahlen . '</ul></div>'
+			. '<p class="lage__wege"><a class="knopf" href="' . $link . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></section>';
+	}
+	$minute = dct_abpfiff_hinweis();
+	if ( ! $ab || ! $minute ) {
+		return ( $ab ? '' : dct_rechner_hinweis( 'h2', 'hell' ) ) . ( $ab || $minute ? '<div class="lage lage--eins">' . $ab . $minute . '</div>' : '' );
+	}
+	return '<div class="lage">' . $ab . $minute . '</div>';
+}
+
 function dct_prognose_seite() {
 	$seite = get_page_by_path( 'prognose' );
 	return $seite && 'publish' === get_post_status( $seite ) && dct_prognose() ? $seite : null;
@@ -430,10 +463,11 @@ function dct_prognose_seite() {
  * „egal“ sind Spiele, die den gerundeten Wert nicht bewegen.
  */
 function dct_prognose_spieltag( $p, $l ) {
-	$aus = array( 'wichtig' => array(), 'egal' => array() );
+	$aus   = array( 'wichtig' => array(), 'egal' => array() );
+	$offen = array_map( fn( $s ) => $s['heim'] . '-' . $s['gast'], $l['rest'] );
 	foreach ( $p['spiele'] as $i => $o ) {
 		list( $h, $g, $tag ) = $p['rest'][ $i ];
-		if ( $tag !== $p['tag'] ) {
+		if ( $tag !== $p['tag'] || ! in_array( "$h-$g", $offen, true ) ) {
 			continue;
 		}
 		$werte = array_column( $o, 0 );
@@ -456,12 +490,12 @@ function dct_prognose_rest( $p, $l ) {
 	$aus = array();
 	foreach ( $p['spiele'] as $i => $o ) {
 		list( $h, $g, $tag ) = $p['rest'][ $i ];
-		if ( DCT_VEREIN !== $h && DCT_VEREIN !== $g ) {
+		if ( ( DCT_VEREIN !== $h && DCT_VEREIN !== $g ) || ! isset( $zeit[ "$h-$g" ] ) ) {
 			continue;
 		}
 		$heim  = DCT_VEREIN === $h;
 		$werte = array_column( $heim ? $o : array_reverse( $o ), 0 );
-		$aus[] = array( 'tag' => $tag, 'heim' => $heim, 'gegner' => $l['vereine'][ $heim ? $g : $h ] ?? '', 'zeit' => $zeit[ "$h-$g" ] ?? 0, 'fest' => ! in_array( $tag, $l['offen'] ?? array(), true ), 'sieg' => $werte[0], 'remis' => $werte[1], 'nieder' => $werte[2] );
+		$aus[] = array( 'tag' => $tag, 'heim' => $heim, 'gegner' => $l['vereine'][ $heim ? $g : $h ] ?? '', 'zeit' => $zeit[ "$h-$g" ], 'fest' => ! in_array( $tag, $l['offen'] ?? array(), true ), 'sieg' => $werte[0], 'remis' => $werte[1], 'nieder' => $werte[2] );
 	}
 	usort( $aus, fn( $a, $b ) => array( $a['zeit'], $a['tag'] ) <=> array( $b['zeit'], $b['tag'] ) );
 	return $aus;

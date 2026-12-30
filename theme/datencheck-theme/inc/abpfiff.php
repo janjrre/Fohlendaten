@@ -84,7 +84,7 @@ function dct_liga_holen() {
 		$neue    += (int) ( $tore[1] && $zeit > time() - 2 * DAY_IN_SECONDS );
 	}
 	// Direkt nach dem Abpfiff fehlen manchmal noch Tore in der Liste. So lange bleibt der letzte vollständige Stand.
-	if ( ! $spiele || ( $alt && ( $neue || count( $spiele ) < count( $alt['spiele'] ) ) ) ) {
+	if ( ! ( $spiele || $rest ) || ( $alt && ( $neue || count( $spiele ) < count( $alt['spiele'] ) ) ) ) {
 		return $alt;
 	}
 	usort( $spiele, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
@@ -104,11 +104,13 @@ add_action( 'dct_saison_abruf', 'dct_liga_holen', 20 );
 
 /**
  * Gespeicherte Spiele oder null. Sie müssen zur Tabelle passen, sonst widersprechen sich zwei Zahlen auf einer Seite.
+ *
+ * @param bool $auch_leer Auch vor dem ersten Ergebnis der Saison, dann ist „spiele“ leer.
  */
-function dct_liga() {
+function dct_liga( $auch_leer = false ) {
 	$l = get_option( 'dct_liga' );
 	$d = dct_saison();
-	return is_array( $l ) && $d && $l['jahr'] === $d['jahr'] && $l['spiele'] && $l['reihe'][0][0] ? $l : null;
+	return is_array( $l ) && $d && $l['jahr'] === $d['jahr'] && ( $auch_leer || $l['spiele'] ) && $l['reihe'][0][0] ? $l : null;
 }
 
 /**
@@ -215,6 +217,33 @@ function dct_abpfiff_satz( $l, $minute ) {
 	$platz = $l['reihe'][ $minute - 1 ][0];
 	$wort  = dct_platz_wort( $platz, count( $l['vereine'] ) );
 	return DCT_ABPFIFF === $minute ? "Nach dem Abpfiff ist Gladbach $wort." : 'Nach ' . ( 1 === $minute ? 'einer Minute' : "$minute Minuten" ) . " wäre Gladbach $wort.";
+}
+
+/**
+ * Kachel für die Startseite: der Satz mit der auffälligsten Minute, darunter Gladbachs Platz über 90 Minuten.
+ */
+function dct_abpfiff_hinweis() {
+	$seite = dct_abpfiff_seite();
+	$l     = $seite ? dct_liga() : null;
+	if ( ! $l ) {
+		return '';
+	}
+	$m     = dct_abpfiff_minute( $l );
+	$n     = count( $l['vereine'] );
+	$jetzt = end( $l['reihe'] )[0];
+	$link  = esc_url( get_permalink( $seite ) );
+	$linie = dct_platzlinie( array_column( $l['reihe'], 0 ) );
+	$weg   = array_sum( array_column( dct_abpfiff_spiele( $l, $m ), 'mehr' ) );
+	$html  = '';
+	foreach ( array( 1, $n ) as $p ) {
+		$html .= '<span style="top:' . round( ( $p - .5 ) / $n * 100, 2 ) . '%">' . $p . '.</span>';
+	}
+	return '<section class="lage__teil lage__teil--dunkel" aria-labelledby="lage-minute"><h2 class="ueberschrift" id="lage-minute"><a href="' . $link . '">' . esc_html( rtrim( dct_abpfiff_satz( $l, $m ), '.' ) ) . '</a></h2>'
+		. '<p>' . esc_html( ( $weg ? dct_abpfiff_weg( $weg ) . '. ' : '' ) . 'Die Linie zeigt Gladbachs Platz, wenn jedes Spiel nach dieser Minute zu Ende gewesen wäre.' ) . '</p>'
+		. '<div class="lage__bild lage__linie" style="--n:' . DCT_ABPFIFF . ';--i:' . ( $m - 1 ) . '" role="img" aria-label="' . esc_attr( 'Zur Pause Platz ' . $l['reihe'][44][0] . ", nach $m Minuten Platz " . $l['reihe'][ $m - 1 ][0] . ", am Ende Platz $jetzt." ) . '"><div>' . $html
+		. '<svg viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 .5H91M0 ' . ( $n - .5 ) . 'H91M45 0V' . $n . '"/><path class="ist-danach" d="' . $linie . '"/><path class="ist-bisher" d="' . $linie . '"/></svg><i></i></div>'
+		. '<p aria-hidden="true"><span style="--x:0">Anpfiff</span><span style="--x:45">Pause</span><span style="--x:' . $m . '"><b>' . $m . '.</b></span></p></div>'
+		. '<p class="lage__wege"><a class="knopf" href="' . $link . '">Stell die Uhr</a></p></section>';
 }
 
 /**

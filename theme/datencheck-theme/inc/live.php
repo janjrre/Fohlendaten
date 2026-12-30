@@ -21,12 +21,19 @@ function dct_live_spiel() {
 }
 
 /**
- * Tore und Stand aus der Antwort von OpenLigaDB. Solange kein Tor gemeldet ist, bleibt der Stand leer.
+ * Tore und Stand aus der Antwort von OpenLigaDB. Solange nichts gemeldet ist, bleibt der Stand leer.
+ * Fehlen Tore in der Liste, gilt der Halbzeitstand.
  */
 function dct_live_lesen( $m, $s ) {
-	$ende = null;
+	$ende  = null;
+	$pause = null;
 	foreach ( $m['matchResults'] ?? array() as $r ) {
-		if ( isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) && 1 !== (int) $r['resultTypeID'] ) {
+		if ( ! isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) ) {
+			continue;
+		}
+		if ( 1 === (int) $r['resultTypeID'] ) {
+			$pause = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
+		} else {
 			$ende = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
 		}
 	}
@@ -47,8 +54,12 @@ function dct_live_lesen( $m, $s ) {
 		$stand   = $neu;
 	}
 	$fertig = ! empty( $m['matchIsFinished'] ) && $ende;
+	$jetzt  = $liste ? $stand : null;
+	if ( $pause && ( ! $jetzt || array_sum( $pause ) > array_sum( $jetzt ) ) ) {
+		$jetzt = $pause;
+	}
 	return array(
-		'stand'  => $fertig ? $ende : ( $liste ? $stand : null ),
+		'stand'  => $fertig ? $ende : $jetzt,
 		'tore'   => $liste,
 		'fertig' => (bool) $fertig,
 	);

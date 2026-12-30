@@ -5,7 +5,7 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 $dct_p = dct_prognose();
-$dct_l = dct_liga();
+$dct_l = dct_liga( true );
 while ( have_posts() ) :
 	the_post();
 	?>
@@ -33,13 +33,13 @@ while ( have_posts() ) :
 		<section class="halten" aria-labelledby="p-halten">
 			<div class="halten__kopf">
 				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Für wen du am ' . $dct_p['tag'] . '. Spieltag hältst' ); ?></h2>
-				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Grün hilft am meisten. <span class="nur-js">Tipp mehrere Spiele an, dann rechnet die Seite neu.</span></p>
+				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser. Grün hilft Gladbach am meisten. <span class="nur-js">Tipp mehrere Spiele an, dann rechnet die Seite neu.</span></p>
 				<div class="halten__stand" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-leer hidden>Leeren</button></div>
 			</div>
 			<ol<?php echo 0 === ( count( $dct_tag['wichtig'] ) - 1 ) % 2 && ( count( $dct_tag['wichtig'] ) - 1 ) % 3 ? ' class="zu-zweit"' : ''; ?>>
 				<?php foreach ( $dct_tag['wichtig'] as $dct_s ) : ?>
 				<li data-spiel="<?php echo (int) $dct_s['nr']; ?>"<?php echo $dct_s['wir'] ? ' class="ist-wir"' : ''; ?>><div role="group" aria-label="<?php echo esc_attr( $dct_s['heim'] . ' gegen ' . $dct_s['gast'] ); ?>">
-					<?php foreach ( array( $dct_s['heim'], 'Remis', $dct_s['gast'] ) as $dct_o => $dct_wort ) : ?><button type="button" aria-pressed="false" data-aus="<?php echo (int) $dct_o; ?>"<?php echo $dct_o === $dct_s['gut'] ? ' class="ist-gut"' : ''; ?> disabled><span><?php echo esc_html( $dct_wort ); ?></span><b><?php echo esc_html( dct_hundert( $dct_s['werte'][ $dct_o ] ) ); ?></b></button><?php endforeach; ?>
+					<?php foreach ( array( $dct_s['heim'], 'Remis', $dct_s['gast'] ) as $dct_o => $dct_wort ) : ?><button type="button" aria-pressed="false" data-aus="<?php echo (int) $dct_o; ?>"<?php echo $dct_o === $dct_s['gut'] ? ' class="ist-gut"' : ''; ?> disabled><span><?php echo esc_html( $dct_wort ); ?></span><b><?php echo esc_html( dct_hundert( $dct_s['werte'][ $dct_o ] ) ); ?></b><small><?php echo esc_html( dct_prognose_abstand( $dct_s['werte'][ $dct_o ], $dct_wir['ab'] ) ); ?></small></button><?php endforeach; ?>
 				</div></li>
 				<?php endforeach; ?>
 			</ol>
@@ -79,7 +79,12 @@ while ( have_posts() ) :
 			$dct_top     = $dct_rest[ array_search( max( $dct_spannen ), $dct_spannen, true ) ];
 			$dct_von     = min( array_column( $dct_rest, 'sieg' ) ) * 100;
 			$dct_bis     = max( array_column( $dct_rest, 'nieder' ) ) * 100;
-			$dct_x       = fn( $w ) => round( ( $w * 100 - $dct_von ) / max( 1, $dct_bis - $dct_von ) * 100, 2 );
+			// Oben stehen die fünf Spiele, an denen am meisten hängt, der Rest klappt auf.
+			$dct_reihe = $dct_spannen;
+			arsort( $dct_reihe );
+			$dct_oben  = array_slice( array_keys( $dct_reihe ), 0, count( $dct_rest ) > 7 ? 5 : 7 );
+			$dct_teil  = array( array_intersect_key( $dct_rest, array_flip( $dct_oben ) ), array_diff_key( $dct_rest, array_flip( $dct_oben ) ) );
+			$dct_x     = fn( $w ) => round( ( $w * 100 - $dct_von ) / max( 1, $dct_bis - $dct_von ) * 100, 2 );
 			?>
 		<section class="hanteln" aria-labelledby="p-rest">
 			<div>
@@ -87,11 +92,17 @@ while ( have_posts() ) :
 				<p><?php echo esc_html( 'Gewinnt Gladbach am ' . $dct_top['tag'] . '. Spieltag, sinkt der Wert auf ' . dct_hundert( $dct_top['sieg'] ) . '. Nach einer Niederlage wären es ' . dct_hundert( $dct_top['nieder'] ) . '.' ); ?></p>
 				<p class="hanteln__legende"><span>nach einem Sieg</span><span>nach einer Niederlage</span></p>
 			</div>
+			<div class="hanteln__spiele">
+			<?php foreach ( array_filter( $dct_teil ) as $dct_k => $dct_liste ) : ?>
+			<?php echo $dct_k ? '<details><summary>' . esc_html( 'Die anderen ' . count( $dct_liste ) . ' Spiele' ) . '</summary>' : ''; ?>
 			<ol>
-				<?php foreach ( $dct_rest as $dct_s ) : ?>
+				<?php foreach ( $dct_liste as $dct_s ) : ?>
 				<li<?php echo $dct_s === $dct_top ? ' class="ist-top"' : ''; ?>><p><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo (int) $dct_s['tag']; ?>. Spieltag<span>, <?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></small></p><div style="--s:<?php echo esc_attr( $dct_x( $dct_s['sieg'] ) ); ?>;--n:<?php echo esc_attr( $dct_x( $dct_s['nieder'] ) ); ?>"><i><span class="screen-reader-text">Nach einem Sieg </span><?php echo esc_html( dct_hundert( $dct_s['sieg'] ) ); ?></i><i><span class="screen-reader-text">, nach einer Niederlage </span><?php echo esc_html( dct_hundert( $dct_s['nieder'] ) ); ?></i></div></li>
 				<?php endforeach; ?>
 			</ol>
+			<?php echo $dct_k ? '</details>' : ''; ?>
+			<?php endforeach; ?>
+			</div>
 		</section>
 		<?php endif; ?>
 

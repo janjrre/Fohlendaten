@@ -6,15 +6,17 @@
 	let uhr = 0, zuletzt = 0, fertig = false;
 	const plane = ( warten ) => { clearTimeout( uhr ); if ( ! fertig ) uhr = setTimeout( frage, warten ); };
 	const frage = async () => {
-		if ( Date.now() < start ) return plane( Math.min( start - Date.now() + 5000, 36e5 ) );
+		if ( Date.now() < start ) return plane( Math.min( start - Date.now() + 5000 + Math.random() * 15000, 36e5 ) );
 		if ( document.hidden ) return;
 		zuletzt = Date.now();
 		try {
-			const d = await ( await fetch( window.dctLive, { credentials: 'same-origin' } ) ).json();
+			const antwort = await fetch( window.dctLive, { credentials: 'same-origin' } );
+			if ( ! antwort.ok ) throw new Error( antwort.status );
+			const d = await antwort.json();
 			if ( d.html && d.html !== feld.dataset.alt ) { feld.innerHTML = d.html; feld.dataset.alt = d.html; }
 			fertig = d.ende;
 		} catch ( e ) { /* Beim nächsten Mal klappt es vielleicht wieder. */ }
-		plane( 60000 );
+		plane( 60000 + Math.random() * 10000 );
 	};
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden && Date.now() - zuletzt > 50000 ) frage(); } );
 	frage();

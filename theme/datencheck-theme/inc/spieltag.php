@@ -29,19 +29,53 @@ function dct_spieltage( $l ) {
 }
 
 /**
+ * Liegt das Spiel weit weg vom Haupttermin seines Spieltags?
+ */
+function dct_spieltag_verlegt( $s, $t ) {
+	return abs( $s['zeit'] - $t['von'] ) > 3 * DAY_IN_SECONDS && ( $s['zeit'] < $t['von'] || $s['zeit'] > $t['bis'] );
+}
+
+/**
  * Der Spieltag, um den es gerade geht: der laufende, sonst der nächste ab gut vier Tagen vorher, sonst der letzte.
+ * Am Tag eines Nachholspiels ist es dessen Spieltag, dann steht der Anstoß in „nachholen“.
  */
 function dct_spieltag_jetzt( $l, $jetzt = null ) {
 	$jetzt   = $jetzt ?? time();
+	$tage    = dct_spieltage( $l );
 	$letzter = null;
-	foreach ( dct_spieltage( $l ) as $t ) {
+	$nah     = null;
+	foreach ( $tage as $t ) {
 		// Bis zum Mittag danach bleibt der Spieltag stehen.
 		if ( $t['bis'] + 14 * HOUR_IN_SECONDS > $jetzt ) {
-			return ! $letzter || $t['von'] < $jetzt + 4.5 * DAY_IN_SECONDS ? $t : $letzter;
+			$nah = $t;
+			break;
 		}
 		$letzter = $t;
 	}
-	return $letzter;
+	if ( ! $nah || $nah['von'] > $jetzt + 12 * HOUR_IN_SECONDS ) {
+		foreach ( $tage as $t ) {
+			foreach ( $t['spiele'] as $s ) {
+				if ( $s['zeit'] > $jetzt - 14 * HOUR_IN_SECONDS && $s['zeit'] < $jetzt + 12 * HOUR_IN_SECONDS && dct_spieltag_verlegt( $s, $t ) ) {
+					return $t + array( 'nachholen' => $s['zeit'] );
+				}
+			}
+		}
+	}
+	return $nah && ( ! $letzter || $nah['von'] < $jetzt + 4.5 * DAY_IN_SECONDS ) ? $nah : $letzter;
+}
+
+/**
+ * Nummer des Spieltags, auf dem als Nächstes gespielt wird. Verlegte Spiele zählen nicht, sonst bliebe die Rechnung an ihnen hängen.
+ */
+function dct_spieltag_offener( $l ) {
+	foreach ( dct_spieltage( $l ) as $t ) {
+		foreach ( $t['spiele'] as $s ) {
+			if ( ! isset( $s['tore'] ) && $s['zeit'] > time() - DAY_IN_SECONDS && ! dct_spieltag_verlegt( $s, $t ) ) {
+				return $t['nr'];
+			}
+		}
+	}
+	return $l['rest'][0]['tag'];
 }
 
 /**
@@ -60,7 +94,7 @@ function dct_spieltag_live( $l, $t, $holen = false ) {
 	if ( ! $holen || $alt['gefragt'] > time() - 45 ) {
 		return $alt;
 	}
-	$offen = array_filter( $t['spiele'], fn( $s, $paar ) => dct_spieltag_offen( $s, $alt['spiele'][ $paar ] ?? null ) || ( isset( $s['tore'] ) && ! isset( $alt['spiele'][ $paar ]['fertig'] ) ), ARRAY_FILTER_USE_BOTH );
+	$offen = array_filter( $t['spiele'], fn( $s, $paar ) => dct_spieltag_offen( $s, $alt['spiele'][ $paar ] ?? null ) || ( isset( $s['tore'] ) && empty( $alt['spiele'][ $paar ]['fertig'] ) ), ARRAY_FILTER_USE_BOTH );
 	if ( ! $offen ) {
 		return $alt;
 	}
@@ -89,7 +123,7 @@ function dct_spieltag_live( $l, $t, $holen = false ) {
 	return $alt;
 }
 add_action( 'dct_saison_abruf', function () {
-	$l = dct_liga();
+	$l = dct_liga( true );
 	$t = $l ? dct_spieltag_jetzt( $l ) : null;
 	if ( $t ) {
 		dct_spieltag_live( $l, $t, true );
@@ -120,7 +154,7 @@ add_action( 'dct_saison_abruf', function () {
  * Alles für die Seite: Spiele mit Stand, Tabelle vorher und jetzt, Prognose.
  */
 function dct_spieltag( $holen = false ) {
-	$l = dct_liga();
+	$l = dct_liga( true );
 	$t = $l ? dct_spieltag_jetzt( $l ) : null;
 	if ( ! $t ) {
 		return null;
@@ -135,6 +169,8 @@ function dct_spieltag( $holen = false ) {
 		$fertig = isset( $s['tore'] ) || ! empty( $da['fertig'] );
 		$stand  = isset( $s['tore'] ) ? dct_liga_stand( $s, DCT_ABPFIFF ) : ( $da['stand'] ?? null );
 		$laeuft = ! $fertig && dct_spieltag_offen( $s, $da );
+		// Ohne Meldung gilt 0:0 nur, wenn seit dem Anpfiff gefragt wurde und die Halbzeit noch nicht lange vorbei ist. Sonst fiel das Spiel vielleicht aus.
+		$null = $laeuft && ! $stand && $live['geholt'] >= $s['zeit'] && time() < $s['zeit'] + 75 * MINUTE_IN_SECONDS;
 		$spiel  = array(
 			'paar'    => $paar,
 			'zeit'    => $s['zeit'],
@@ -142,12 +178,12 @@ function dct_spieltag( $holen = false ) {
 			'gast'    => $l['vereine'][ $s['gast'] ] ?? '',
 			'wir'     => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'],
 			'daheim'  => DCT_VEREIN === $s['heim'],
-			'stand'   => $laeuft && ! $stand ? array( 0, 0 ) : $stand,
+			'stand'   => $null ? array( 0, 0 ) : $stand,
 			'gemeldet' => (bool) $stand,
 			'tore'    => $da['tore'] ?? array(),
 			'laeuft'  => $laeuft,
 			'fertig'  => $fertig,
-			'verlegt' => abs( $s['zeit'] - $t['von'] ) > 3 * DAY_IN_SECONDS && ( $s['zeit'] < $t['von'] || $s['zeit'] > $t['bis'] ),
+			'verlegt' => dct_spieltag_verlegt( $s, $t ),
 			'werte'   => $werte[ $paar ] ?? null,
 		);
 		if ( $spiel['stand'] && ! isset( $s['tore'] ) ) {
@@ -162,7 +198,7 @@ function dct_spieltag( $holen = false ) {
 	$vorher         = dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $s ) => $s['tag'] !== $t['nr'] ) ) + $l );
 	$jetzt          = dct_liga_tabelle( array( 'spiele' => array_merge( $l['spiele'], array_values( $dazu ) ) ) + $l );
 	$plaetze        = array_flip( array_column( $vorher, 'id' ) );
-	$aus['tabelle'] = array_map( fn( $z, $i ) => $z + array( 'mehr' => $aus['angefangen'] ? $plaetze[ $z['id'] ] - $i : 0 ), $jetzt, array_keys( $jetzt ) );
+	$aus['tabelle'] = array_map( fn( $z, $i ) => $z + array( 'mehr' => $aus['angefangen'] && array_sum( array_column( $vorher, 'spiele' ) ) ? $plaetze[ $z['id'] ] - $i : 0 ), $jetzt, array_keys( $jetzt ) );
 	$platz          = array_search( DCT_VEREIN, array_column( $jetzt, 'id' ), true );
 	$aus['platz']   = false === $platz ? null : $aus['tabelle'][ $platz ] + array( 'platz' => $platz + 1 );
 
@@ -170,8 +206,10 @@ function dct_spieltag( $holen = false ) {
 	$aus['prognose'] = null;
 	if ( $p ) {
 		$fest = array();
+		// Ist ein Ergebnis schon da und die neue Rechnung noch nicht, zählt es wie ein laufender Stand.
+		$neu = $p['gespielt'] < count( $l['spiele'] ) ? array_column( array_map( fn( $s ) => array( $s['heim'] . '-' . $s['gast'], $s ), $l['spiele'] ), 1, 0 ) : array();
 		foreach ( $p['rest'] as $i => $r ) {
-			$s = $dazu[ $r[0] . '-' . $r[1] ] ?? null;
+			$s = $dazu[ $r[0] . '-' . $r[1] ] ?? $neu[ $r[0] . '-' . $r[1] ] ?? null;
 			if ( $s ) {
 				$fest[ $i ] = dct_liga_stand( $s, DCT_ABPFIFF );
 			}
@@ -224,7 +262,12 @@ function dct_spieltag_spiel( $s ) {
 	if ( $s['tore'] && $s['stand'] && ! $s['wir'] ) {
 		$html .= '<p class="klein">' . esc_html( implode( ', ', array_map( fn( $t ) => trim( $t['stand'] . ' ' . $t['name'] . ( $t['minute'] ? ' (' . $t['minute'] . ')' : '' ) ), $s['tore'] ) ) ) . '</p>';
 	}
-	return $html . '</div>' . ( $s['stand'] ? '<b' . ( $s['laeuft'] ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>' : '' ) . '</li>';
+	if ( $s['stand'] ) {
+		$stand = '<b' . ( $s['laeuft'] ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';
+	} else {
+		$stand = $s['laeuft'] ? '<b class="ist-live"><span aria-hidden="true">–:–</span><span class="screen-reader-text">noch nichts gemeldet</span></b>' : '';
+	}
+	return $html . '</div>' . $stand . '</li>';
 }
 
 /**
@@ -241,7 +284,7 @@ function dct_spieltag_html( $d ) {
 		if ( $w['tore'] ) {
 			$html .= '<ol class="live__tore">' . implode( '', array_map( fn( $t ) => '<li' . ( $t['wir'] === $w['daheim'] ? ' class="ist-wir"' : '' ) . '><b>' . esc_html( $t['stand'] ) . '</b> ' . esc_html( trim( $t['minute'] . ' ' . $t['name'] ) ) . '</li>', $w['tore'] ) ) . '</ol>';
 		} elseif ( $w['laeuft'] && ! $w['gemeldet'] ) {
-			$html .= '<p class="klein">Noch kein Tor gemeldet.</p>';
+			$html .= '<p class="klein">Noch ' . ( $w['stand'] ? 'kein Tor' : 'nichts' ) . ' gemeldet.</p>';
 		}
 		$html .= '</section>';
 	}
@@ -270,6 +313,24 @@ function dct_spieltag_html( $d ) {
 }
 
 /**
+ * Von wann die Stände sind, solange gespielt wird.
+ */
+function dct_spieltag_uhr( $d ) {
+	if ( ! $d['laeuft'] ) {
+		return '';
+	}
+	$erster = min( array_column( array_filter( $d['spiele'], fn( $s ) => $s['laeuft'] ), 'zeit' ) );
+	if ( $d['geholt'] < $erster ) {
+		return 'Von OpenLigaDB ist zu den laufenden Spielen noch nichts gekommen.';
+	}
+	$wann = wp_date( 'G:i', $d['geholt'] ) . ' Uhr';
+	if ( $d['geholt'] < time() - 5 * MINUTE_IN_SECONDS ) {
+		return "Letzter Stand von OpenLigaDB: $wann.";
+	}
+	return "Stand bei OpenLigaDB um $wann. Einzelne Tore kommen ein paar Minuten später an.";
+}
+
+/**
  * Was der Browser braucht: die Rechnung und die Stände, die gerade gelten.
  */
 function dct_spieltag_antwort( $d, $spur = '' ) {
@@ -277,7 +338,7 @@ function dct_spieltag_antwort( $d, $spur = '' ) {
 	$naechste = array_filter( array_column( array_filter( $d['spiele'], fn( $s ) => ! $s['stand'] ), 'zeit' ), fn( $z ) => $z > time() );
 	return array(
 		'html'  => dct_spieltag_html( $d ),
-		'uhr'   => $d['laeuft'] && $d['geholt'] ? 'Stand bei OpenLigaDB um ' . wp_date( 'G:i', $d['geholt'] ) . ' Uhr. Einzelne Tore kommen ein paar Minuten später an.' : '',
+		'uhr'   => dct_spieltag_uhr( $d ),
 		'fest'  => (object) ( $d['prognose']['fest'] ?? array() ),
 		'spur'  => $p['spur'] ?? '',
 		'daten' => $p && $p['spur'] !== $spur ? dct_prognose_daten( $p ) : null,
@@ -290,12 +351,14 @@ function dct_spieltag_antwort( $d, $spur = '' ) {
  */
 function dct_spieltag_link() {
 	$seite = get_page_by_path( 'spieltag' );
-	$l     = $seite && 'publish' === get_post_status( $seite ) ? dct_liga() : null;
+	$l     = $seite && 'publish' === get_post_status( $seite ) ? dct_liga( true ) : null;
 	$t     = $l ? dct_spieltag_jetzt( $l ) : null;
-	if ( ! $t || $t['bis'] + 14 * HOUR_IN_SECONDS < time() ) {
+	if ( ! $t || ( empty( $t['nachholen'] ) && $t['bis'] + 14 * HOUR_IN_SECONDS < time() ) ) {
 		return '';
 	}
-	return '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $t['von'] <= time() ? $t['nr'] . '. Spieltag live' : 'Der ganze ' . $t['nr'] . '. Spieltag' ) . '</a>';
+	// „live“ steht dort nur, solange wirklich gespielt wird.
+	$laeuft = array_filter( $t['spiele'], fn( $s ) => ! isset( $s['tore'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - 3 * HOUR_IN_SECONDS );
+	return '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $laeuft ? $t['nr'] . '. Spieltag live' : 'Der ganze ' . $t['nr'] . '. Spieltag' ) . '</a>';
 }
 
 // Nach der Hinweisseite einhängen: Vor dem Start bekommt niemand sonst eine Antwort.

@@ -421,10 +421,10 @@ for ( const s of liste( 'SPIELTAG' ) ) {
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const lies = async () => { await p.waitForFunction( () => ! document.querySelector( '[data-rechnet]' ) && ! document.querySelector( '[data-uhr]' ).hidden, null, { timeout: 25000 } ); await p.waitForTimeout( 3500 ); return p.evaluate( () => ( { ab: parseInt( document.querySelector( '[data-ab]' ).textContent.replace( /\D/g, '' ) ), neu: document.querySelectorAll( '.ist-neu.ist-wir' ).length, ansage: document.querySelector( '[data-ansage]' ).textContent } ) ); };
 	const hinten = await lies();
-	await p.clock.fastForward( 61000 );
+	await p.clock.fastForward( 76000 );
 	await p.waitForFunction( ( n ) => n, true );
 	const vorn = await lies();
-	await p.clock.fastForward( 61000 );
+	await p.clock.fastForward( 76000 );
 	await p.waitForTimeout( 500 );
 	const vorbei = fragen;
 	await p.clock.fastForward( 300000 );
@@ -528,9 +528,14 @@ for ( const s of liste( 'RAETSEL' ) ) {
 	await p.reload( { waitUntil: 'load' } );
 	const neu = await lies();
 	melde( neu.versuche.length === 3 && neu.offen, `${ s }: Neu geladen, der Stand ist noch da` );
+	const vorn = async () => { await p.goto( BASIS + '/', { waitUntil: 'load' } ); const t = await p.evaluate( () => document.querySelector( '[data-raetsel-nr]' )?.innerText.replace( /\s+/g, ' ' ) || '' ); await p.goto( BASIS + s, { waitUntil: 'load' } ); return t; };
+	const eins = await vorn();
+	melde( eins.includes( 'Einen Versuch hast du noch.' ) && eins.includes( 'Weiterraten' ), `${ s }: Die Startseite kennt den angefangenen Stand` );
 	await rate( r.loesung );
 	const ende = await lies();
 	melde( ! ende.offen && ende.loesung && ende.urteil === 'Richtig im letzten Versuch' && ende.versuche.at( -1 ) === 'ist-richtig' && await p.evaluate( () => document.activeElement.tagName ) === 'H2', `${ s }: Gelöst (${ ende.urteil })` );
+	const fertig = await vorn();
+	melde( fertig.includes( 'Heute gelöst, mit 4 Versuchen.' ) && fertig.includes( 'Lösung ansehen' ), `${ s }: Die Startseite kennt das gelöste Rätsel` );
 	// So sieht der Speicher aus, wenn gestern gelöst wurde.
 	await p.evaluate( ( nr ) => localStorage.setItem( 'fd-raetsel', JSON.stringify( { nr: nr - 1, tipps: [], gespielt: 4, geloest: 3, serie: 2, zuletzt: nr - 1 } ) ), r.nr );
 	await p.reload( { waitUntil: 'load' } );
