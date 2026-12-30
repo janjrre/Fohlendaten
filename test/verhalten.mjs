@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -24,6 +24,18 @@ for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 		melde( JSON.stringify( r.soll ) === JSON.stringify( r.ist ), `${ s } ${ w }: ${ r.ist.length } von ${ r.soll.length } Ständen erscheinen` + ( r.ist.length === r.soll.length ? '' : ' ' + JSON.stringify( r ) ) );
 		await p.close();
 	}
+}
+
+// Suche: Über den Ergebnissen steht das Suchwort im Feld und lässt sich gleich ändern.
+for ( const s of liste( 'SUCHE' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const feld = p.locator( 'main [role="search"] input' ), wort = await feld.inputValue();
+	await feld.fill( 'Dortmud' );
+	await feld.press( 'Enter' );
+	await p.waitForURL( /s=Dortmud/ );
+	melde( decodeURIComponent( s ).endsWith( '=' + wort ) && await feld.inputValue() === 'Dortmud' && await p.locator( 'main a[href*="Dortmund"]' ).count() > 0, `${ s }: Das Suchwort lässt sich auf der Ergebnisseite ändern` );
+	await p.close();
 }
 
 for ( const s of liste( 'VERGLEICH' ) ) {
