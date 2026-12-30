@@ -27,6 +27,14 @@ function dct_vorschau() {
 }
 
 /**
+ * Besucher vor dem Start: Offen sind nur Impressum und Datenschutz, alles andere führt zur Hinweisseite.
+ * Kopf und Fuß lassen dann weg, was es noch nicht gibt.
+ */
+function dct_geschlossen() {
+	return function_exists( 'dcw_st_einstellungen' ) && ! empty( dcw_st_einstellungen()['an'] ) && ! is_user_logged_in() && ! dct_vorschau();
+}
+
+/**
  * Gibt es in der Rubrik etwas zu lesen? Die Zahl an der Rubrik zählt nur veröffentlichte Beiträge.
  */
 function dct_rubrik_voll( $kat ) {
