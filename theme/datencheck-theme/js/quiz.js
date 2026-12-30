@@ -5,7 +5,7 @@
 	const fragen = [ ...q.querySelectorAll( '.frage' ) ], stand = q.querySelector( '.quiz__stand' ), tafel = stand.querySelector( '.tore' );
 	const weiter = q.querySelector( '.quiz__weiter' ), knopf = weiter.querySelector( 'button' ), ende = q.querySelector( '.quiz__ende' ), meldung = ende.querySelector( '[role="status"]' );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches;
-	let nr = 0, tore = [ 0, 0 ];
+	let nr = 0, tore = [ 0, 0 ], folge = [];
 
 	const zaehle = () => {
 		tafel.textContent = tore.join( ':' );
@@ -32,6 +32,7 @@
 	};
 	const neu = () => {
 		tore = [ 0, 0 ];
+		folge = [];
 		tafel.textContent = '0:0';
 		meldung.textContent = '';
 		fragen.forEach( ( f ) => {
@@ -50,6 +51,7 @@
 		f.classList.add( 'ist-beantwortet' );
 		f.querySelector( 'details' ).open = true;
 		tore[ gut ? 0 : 1 ]++;
+		folge.push( gut );
 		zaehle();
 		knopf.textContent = nr + 1 < fragen.length ? 'Nächste Frage' : 'Zum Endstand';
 		weiter.hidden = false;
@@ -58,8 +60,17 @@
 	} );
 	knopf.addEventListener( 'click', () => { if ( nr + 1 < fragen.length ) zeige( nr + 1, true ); else schluss(); } );
 	ende.querySelector( '[data-nochmal]' ).addEventListener( 'click', () => { neu(); zeige( 0, true ); } );
-	ende.querySelector( '[data-teilen]' ).addEventListener( 'click', () => {
+	ende.querySelector( '[data-teilen]' ).addEventListener( 'click', async () => {
 		const text = `${ ende.querySelector( 'h2' ).textContent } im Kull-Quiz. Und du?`, url = location.href.split( '#' )[ 0 ];
+		if ( await window.dctBild?.( {
+			ueber: 'Mein Ergebnis im Quiz zur Kull', zahl: tore.join( ':' ), satz: ende.querySelector( 'p' ).textContent, text, datei: 'kull-quiz', grafikHoehe: 100,
+			grafik: ( c, b, h, f ) => folge.forEach( ( gut, i ) => {
+				const w = Math.min( 100, b / folge.length - 10 ), x = i * ( w + 10 ), y = h - w;
+				c.lineWidth = 6; c.strokeStyle = f.DUMPF; c.fillStyle = f.GRUEN;
+				if ( gut ) c.fillRect( x, y, w, w ); else c.strokeRect( x + 3, y + 3, w - 6, w - 6 );
+				c.fillStyle = gut ? f.SCHWARZ : f.MATT; c.font = `900 ${ w * .6 }px Sofia`; c.textAlign = 'center'; c.fillText( i + 1, x + w / 2, y + w * .7 ); c.textAlign = 'left';
+			} ),
+		} ) ) return;
 		if ( navigator.share ) navigator.share( { title: document.title, text, url } ).catch( () => {} );
 		else navigator.clipboard?.writeText( text + ' ' + url ).then( () => { meldung.textContent = 'Kopiert.'; }, () => { meldung.textContent = url; } );
 	} );

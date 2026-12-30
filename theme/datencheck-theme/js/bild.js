@@ -1,0 +1,86 @@
+/* Bild zum Teilen: zeichnet das Ergebnis im Browser auf eine Karte und zeigt sie zum Teilen oder Speichern. Hochgeladen wird nichts. */
+window.dctBild = ( () => {
+	const B = 1080, H = 1350, L = 132, BREIT = B - L - 72, WEISS = '#fff', SCHWARZ = '#0a1210', GRUEN = '#46c983', MATT = '#aebab3', DUMPF = '#3d5247';
+	const adresse = () => ( document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname );
+
+	/* Bricht den Text so um, dass die Zeilen ähnlich lang werden. */
+	const umbruch = ( c, text, breite ) => {
+		const legen = ( b ) => text.split( ' ' ).reduce( ( z, w ) => { const l = z.at( -1 ), n = l ? `${ l } ${ w }` : w; if ( l && c.measureText( n ).width > b ) z.push( w ); else z[ z.length - 1 ] = n; return z; }, [ '' ] );
+		const n = legen( breite ).length;
+		let b = breite;
+		while ( b > breite * .55 && legen( b - 20 ).length === n ) b -= 20;
+		return legen( b );
+	};
+	const schreibe = ( c, zeilen, y, hoehe ) => { zeilen.forEach( ( z, i ) => c.fillText( z, L, y + i * hoehe ) ); return y + ( zeilen.length - 1 ) * hoehe; };
+
+	const male = async ( k ) => {
+		await Promise.all( [ document.fonts.load( '900 100px Sofia', k.zahl + k.satz ), document.fonts.load( '600 40px Instrument', k.ueber + adresse() ), document.fonts.load( '400 40px Instrument', 'a' ) ] );
+		const l = document.createElement( 'canvas' ), c = l.getContext( '2d' );
+		l.width = B; l.height = H;
+		c.fillStyle = SCHWARZ; c.fillRect( 0, 0, B, H );
+		// Die Streifen vom Trikot der 70er
+		[ [ WEISS, 0, .22 ], [ SCHWARZ, .22, .32 ], [ '#00803c', .32, .68 ], [ SCHWARZ, .68, .78 ], [ WEISS, .78, 1 ] ].forEach( ( [ f, a, b ] ) => { c.fillStyle = f; c.fillRect( a * 60, 0, ( b - a ) * 60, H ); } );
+		c.textBaseline = 'alphabetic';
+
+		// Unten: Adresse der Seite
+		c.fillStyle = WEISS; c.font = '600 34px Instrument'; c.fillText( adresse().replace( /^https?:\/\/(www\.)?|\/$/g, '' ), L, H - 72 );
+
+		// Oben: worum es geht
+		c.font = '600 46px Instrument';
+		let y = schreibe( c, umbruch( c, k.ueber, BREIT ), 128, 60 );
+
+		// Über der Adresse die Grafik, darüber der Satz. Was dazwischen bleibt, bekommt die Zahl.
+		const unten = H - 150, gh = k.grafikHoehe || 250, gy = unten - gh;
+		c.save(); c.translate( L, gy ); k.grafik( c, BREIT, gh, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF } ); c.restore();
+		let gr = 92, sz;
+		do { gr -= 6; c.font = `900 ${ gr }px Sofia`; sz = umbruch( c, k.satz, BREIT ); } while ( sz.length > 3 && gr > 56 );
+		const sy = gy - 76 - ( sz.length - 1 ) * gr;
+		c.fillStyle = WEISS; schreibe( c, sz, sy, gr );
+		const platz = sy - gr - y - 84;
+		c.font = '900 1000px Sofia';
+		const m = c.measureText( k.zahl ), hoch = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, groesse = Math.min( 1000 * BREIT / m.width, 1000 * platz / hoch, 780 );
+		c.font = `900 ${ groesse }px Sofia`; c.fillStyle = GRUEN;
+		const mass = c.measureText( k.zahl );
+		c.fillText( k.zahl, L + mass.actualBoundingBoxLeft, y + 54 + ( platz - groesse * hoch / 1000 ) / 2 + mass.actualBoundingBoxAscent );
+		return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
+	};
+
+	let fenster = null, karte = null, datei = null;
+	const bau = () => {
+		fenster = document.createElement( 'dialog' );
+		fenster.className = 'bildkarte';
+		fenster.setAttribute( 'aria-label', 'Bild zum Teilen' );
+		fenster.innerHTML = '<img width="1080" height="1350" alt=""><div><button type="button" class="knopf" data-los></button><button type="button" data-link>Link kopieren</button><button type="button" data-zu>Schließen</button><span role="status"></span></div>';
+		const sag = fenster.querySelector( '[role="status"]' ), text = () => `${ karte.text } ${ karte.url }`;
+		fenster.addEventListener( 'click', async ( e ) => {
+			if ( e.target === fenster || e.target.closest( '[data-zu]' ) ) fenster.close();
+			if ( e.target.closest( '[data-link]' ) ) navigator.clipboard?.writeText( text() ).then( () => { sag.textContent = 'Text und Link sind kopiert.'; }, () => { sag.textContent = karte.url; } );
+			if ( ! e.target.closest( '[data-los]' ) ) return;
+			if ( fenster.dataset.art === 'teilen' ) { navigator.share( { files: [ datei ], text: text() } ).catch( () => {} ); return; }
+			const a = document.createElement( 'a' );
+			a.href = fenster.querySelector( 'img' ).src; a.download = datei.name; a.click();
+			sag.textContent = 'Das Bild liegt bei deinen Downloads.';
+		} );
+		fenster.addEventListener( 'close', () => { URL.revokeObjectURL( fenster.querySelector( 'img' ).src ); } );
+		document.body.append( fenster );
+	};
+
+	/* k: ueber, zahl, satz, grafik( c, b, h, farben ), text, url, datei. Liefert false, wenn der Browser das nicht kann. */
+	return async ( k ) => {
+		if ( ! window.HTMLDialogElement ) return false;
+		let blob;
+		try { blob = await male( k ); } catch ( e ) { return false; }
+		if ( ! fenster ) bau();
+		karte = { url: adresse(), ...k };
+		datei = new File( [ blob ], `${ k.datei }.png`, { type: 'image/png' } );
+		const kann = matchMedia( '(pointer:coarse)' ).matches && navigator.canShare?.( { files: [ datei ] } );
+		fenster.dataset.art = kann ? 'teilen' : 'laden';
+		fenster.querySelector( '[data-los]' ).textContent = kann ? 'Bild teilen' : 'Bild speichern';
+		fenster.querySelector( '[role="status"]' ).textContent = '';
+		const bild = fenster.querySelector( 'img' );
+		bild.src = URL.createObjectURL( blob );
+		bild.alt = `${ k.ueber } ${ k.zahl }. ${ k.satz }`;
+		fenster.showModal();
+		return true;
+	};
+} )();

@@ -36,7 +36,7 @@
 	/* Ein zweiter Klick auf dieselbe Antwort nimmt sie zurück. */
 	let vorher = null;
 	f.addEventListener( 'pointerdown', ( e ) => { const i = e.target.closest( 'label' )?.querySelector( 'input' ); vorher = i?.checked ? i : null; } );
-	f.addEventListener( 'click', ( e ) => {
+	f.addEventListener( 'click', async ( e ) => {
 		const i = e.target.closest( 'input' ), k = e.target.closest( 'button' );
 		if ( i && i === vorher ) { i.checked = false; vorher = null; rechne(); }
 		if ( ! k ) return;
@@ -44,6 +44,22 @@
 		if ( 'heim' in k.dataset ) spiele.forEach( ( li ) => { if ( 'heim' in li.dataset ) setze( li, 'S' ); } );
 		if ( 'leer' in k.dataset ) spiele.forEach( ( li ) => setze( li, '' ) );
 		if ( 'teilen' in k.dataset ) {
+			if ( await window.dctBild?.( {
+				ueber: 'Mein Tipp: So viele Punkte holt Gladbach in dieser Saison', zahl: zahl.textContent, satz: text, text: `Mein Tipp: Gladbach holt ${ zahl.textContent } Punkte. ${ text }`, url: location.href, datei: 'gladbach-tipp', grafikHoehe: 300,
+				grafik: ( c, b, h, g ) => {
+					const n = bis - von + 1, w = b / n, da = {}, p = Math.max( 0, Math.min( n, zahl.textContent - von ) );
+					c.lineWidth = 5;
+					jahre.map( ( j ) => [ +j.dataset.p, j.className ] ).sort( ( x, y ) => x[ 0 ] - y[ 0 ] ).forEach( ( [ q, art ] ) => {
+						const i = q - von, k = da[ i ] = ( da[ i ] || 0 ) + 1, s = Math.min( w - 6, 44 ), x = i * w + ( w - s ) / 2, y = h - 44 - k * ( s + 6 );
+						c.fillStyle = art === 'ist-drin' ? g.GRUEN : g.DUMPF; c.strokeStyle = g.GRUEN;
+						if ( art === 'ist-relegation' ) c.strokeRect( x + 2.5, y + 2.5, s - 5, s - 5 ); else c.fillRect( x, y, s, s );
+					} );
+					c.fillStyle = g.WEISS; c.fillRect( 0, h - 44, b, 3 ); c.fillRect( Math.min( b - 5, p * w - 2 ), 0, 5, h - 38 );
+					c.font = '400 28px Instrument'; c.fillStyle = g.MATT; c.textAlign = 'center';
+					for ( let i = 0; i < n; i += Math.ceil( 48 / w ) ) c.fillText( von + i, i * w + w / 2, h - 8 );
+					c.textAlign = 'left';
+				},
+			} ) ) return;
 			const inhalt = { title: document.title, text: `Mein Tipp: Gladbach holt ${ zahl.textContent } Punkte. ${ text }`, url: location.href };
 			if ( navigator.share ) navigator.share( inhalt ).catch( () => {} );
 			else navigator.clipboard?.writeText( inhalt.text + ' ' + inhalt.url ).then( () => { meldung.textContent = 'Kopiert. Du kannst den Tipp jetzt einfügen.'; }, () => { meldung.textContent = 'Kopier einfach die Adresse dieser Seite, dein Tipp steht darin.'; } );

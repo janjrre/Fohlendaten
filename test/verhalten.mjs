@@ -213,7 +213,7 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await tipp( '8:0' );
 	const a = await lies();
 	melde( a.kopf === 'Acht und mehr zu 0 gab es viermal' && a.zeilen === 4, `${ s }: ${ a.kopf }` );
-	await p.locator( '.archiv__leeren' ).click();
+	await p.locator( '[data-leer]' ).click();
 	await p.selectOption( '#a-gegner', 'Bayern' );
 	await p.selectOption( '#a-zeit', '1970' );
 	await p.locator( '.archiv__filter fieldset label' ).nth( 1 ).click();
@@ -227,7 +227,7 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await p.waitForFunction( () => document.querySelector( '.archiv__liste h2' ).textContent.includes( 'einmal' ) );
 	const g = await lies();
 	melde( g.erste.includes( '18. Mai 1974' ) && g.zeilen === 1, `${ s }: Der geteilte Link zeigt dieselbe Auswahl (${ e.hash })` );
-	await p.locator( '.archiv__leeren' ).click();
+	await p.locator( '[data-leer]' ).click();
 	const z = await lies();
 	melde( ! z.hash && z.zeilen === 8 && z.summe > 2000, `${ s }: Aufheben zeigt wieder alles` );
 	await p.close();
@@ -246,6 +246,35 @@ for ( const s of liste( 'BEGRIFF' ) ) {
 		melde( auf && zu[ 0 ] && ! zu[ 1 ], `${ s } ${ w }: Fachbegriff geht im Bild auf und wieder zu` );
 		await p.close();
 	}
+}
+// Bild zum Teilen: Karte in 1080 mal 1350, Link kopieren, Fenster schließen und Fokus zurück. Mit Teilen-Menü geht die Datei dorthin.
+for ( const [ s, tun ] of [
+	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
+	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
+	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
+	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
+] ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.addInitScript( () => {
+		Object.defineProperty( navigator, 'clipboard', { value: { writeText: ( t ) => { window.kopiert = t; return Promise.resolve(); } }, configurable: true } );
+		Object.defineProperty( navigator, 'canShare', { value: () => true, configurable: true } );
+		Object.defineProperty( navigator, 'share', { value: ( d ) => { window.geteilt = d.files[ 0 ].type + ' ' + d.files[ 0 ].name; return Promise.resolve(); }, configurable: true } );
+		const m = window.matchMedia.bind( window );
+		window.matchMedia = ( q ) => q === '(pointer:coarse)' ? { matches: true } : m( q );
+	} );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await tun( p );
+	await p.waitForSelector( 'dialog.bildkarte[open]' );
+	await p.waitForFunction( () => document.querySelector( '.bildkarte img' ).complete );
+	const b = await p.evaluate( () => { const i = document.querySelector( '.bildkarte img' ), r = document.querySelector( '.bildkarte' ).getBoundingClientRect(); return { groesse: `${ i.naturalWidth }x${ i.naturalHeight }`, alt: i.alt, passt: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; } );
+	melde( b.groesse === '1080x1350' && b.alt.length > 20 && b.passt, `${ s }: Bild zum Teilen (${ b.groesse }, ${ b.alt.slice( 0, 60 ) } …)` );
+	await p.click( '[data-link]' );
+	await p.click( '[data-los]' );
+	const t = await p.evaluate( () => [ window.kopiert || '', window.geteilt || '' ] );
+	melde( /https?:/.test( t[ 0 ] ) && t[ 1 ].startsWith( 'image/png' ) && t[ 1 ].endsWith( '.png' ), `${ s }: Bild und Link lassen sich weitergeben (${ t[ 1 ] })` );
+	await p.click( '[data-zu]' );
+	melde( await p.evaluate( () => ! document.querySelector( '.bildkarte' ).open && document.activeElement.matches( '[data-teilen], [data-bild]' ) ), `${ s }: Fenster zu, Fokus wieder auf dem Knopf` );
+	await p.close();
 }
 // Teilen: Ohne Teilen-Menü kommt der Link in die Zwischenablage.
 for ( const s of liste( 'BEITRAG' ).slice( 0, 1 ) ) {

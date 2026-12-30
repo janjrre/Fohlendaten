@@ -13,6 +13,8 @@ KURZ = {'Bayern Munchen': 'Bayern', '1. FC Kaiserslautern': 'Kaiserslautern', 'H
 OL = {6: 'Leverkusen', 7: 'Dortmund', 9: 'Schalke', 16: 'Stuttgart', 31: 'Paderborn', 40: 'Bayern', 54: 'Hertha', 55: 'Hannover', 65: 'Köln', 74: 'Braunschweig', 76: 'Kaiserslautern', 79: 'Nürnberg', 80: 'Union Berlin', 81: 'Mainz', 83: 'Bielefeld', 91: 'Frankfurt', 93: 'Cottbus',
  95: 'Augsburg', 98: 'St. Pauli', 100: 'HSV', 104: 'Kiel', 105: 'Karlsruhe', 112: 'Freiburg', 115: 'Fürth', 118: 'Darmstadt', 123: 'Hoffenheim', 129: 'Bochum', 131: 'Wolfsburg', 134: 'Bremen', 171: 'Ingolstadt', 175: 'Hoffenheim', 185: 'Düsseldorf', 199: 'Heidenheim', 1635: 'Leipzig', 198: 'Elversberg'}
 ROH = {'Del 2': None}
+# Tore, bei denen die Quelle einen anderen Schützen nennt als der DFB: (Tag, Minute) -> Name
+SCHUETZE = {('1978-04-29', 32): 'Heynckes'}
 NAME = {'M. Amoura': 'Amoura', 'Hahn, André': 'Hahn', 'Rafael Caetano de Araujo': 'Rafael', 'Carmargo': 'De Camargo', 'De Camargo': 'De Camargo', 'Deams': 'Daems', 'Drimic': 'Drmić', 'Drmic': 'Drmić', 'Josip Drmic': 'Drmić', 'Mere, J.': 'Meré', 'Hermann': 'Herrmann', 'L. de Jong': 'de Jong', 'De Jong': 'de Jong',
  'Stindl, Lars': 'Stindl', 'Lars Stindel': 'Stindl', 'M.Thuram': 'Thuram', 'Kruse, Max': 'Kruse', 'Hofmann, Jonas': 'Hofmann', 'Hoffmann': 'Hofmann', 'Eden Hazard': 'Hazard', 'Plea': 'Pléa', 'A.Plea': 'Pléa', 'A. Plea': 'Pléa', 'A. Pléa': 'Pléa', 'Traore': 'Traoré', 'Ibrahima Traore': 'Traoré', 'K. Kone': 'Koné',
  'N.Moisander': 'Moisander', 'Korte, Raffael': 'Korte', 'T. Cvancara': 'Čvančara', 'F. Rönnow': None, 'A. Hanche-Olsen': 'Hanche-Olsen', 'Cristensen': 'Christensen', 'H. Tabakovic': 'Tabaković', 'Dominguez': 'Domínguez', 'H-G. Bruns': 'Bruns', 'H-G.Bruns': 'Bruns', 'Del': None, 'Le Fevre': 'le Fevre', 'Herlovsen': 'Herlovsen'}
@@ -65,7 +67,7 @@ for jahr in range(2008, 2026):
         if not folge or folge[-1][1] != w: folge.append([t, w])
     staende[str(jahr)] = folge
 print('Spiele', len(spiele), 'Spielzeiten', len(saisons)); print('Hinweise', len(hin)); [print(' ', h) for h in hin[:30]]
-for s in spiele: s['x'] = tore_text(s['w']) if s['w'] else ''
+for s in spiele: s['w'] = [(SCHUETZE.get((s['d'], mi), n), mi, art) for n, mi, art in s['w']] if s['w'] else s['w']; s['x'] = tore_text(s['w']).replace('Del Haye', 'Del’Haye') if s['w'] else ''
 print('mit Torschützen', sum(bool(s['x']) or s['t'] == 0 for s in spiele))
 tz = collections.Counter()
 for s in spiele:

@@ -3,7 +3,7 @@
 	const main = document.querySelector( '.archiv' ), extra = JSON.parse( document.getElementById( 'a-extra' )?.textContent || 'null' );
 	if ( ! main || ! extra ) return;
 	const $ = ( s ) => main.querySelector( s ), gegner = $( '#a-gegner' ), zeit = $( '#a-zeit' ), orte = [ ...main.querySelectorAll( '[name="a-ort"]' ) ], zellen = [ ...main.querySelectorAll( '.ergebnisse button' ) ];
-	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = $( '.archiv__leeren' );
+	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = $( '[data-leer]' ), alsBild = $( '[data-bild]' );
 	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), SCHRITT = 20;
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
 	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => n === 'HSV' ? 'den HSV' : n;
@@ -48,6 +48,7 @@
 		treffer = wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
 		kopf.textContent = wahl ? `${ name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '\u00a0Mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
 		leeren.hidden = ! ( g || z || o || wahl );
+		alsBild.hidden = ! wahl || ! window.dctBild;
 		offen = wahl || g || z || o ? SCHRITT : 8;
 		zeige();
 		const h = new URLSearchParams( Object.entries( { gegner: g, zeit: zeit.value, ort: o, ergebnis: wahl.replace( ':', '-' ) } ).filter( ( x ) => x[ 1 ] ) ).toString();
@@ -62,6 +63,25 @@
 	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = ''; };
 	leeren.addEventListener( 'click', () => { leer(); los( () => $( '.archiv__titel' ).scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ) ); } );
 	main.querySelectorAll( '[data-gegner]' ).forEach( ( k ) => k.addEventListener( 'click', () => { leer(); gegner.value = k.dataset.gegner; los( () => { $( '.archiv__suche' ).scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); gegner.focus( { preventScroll: true } ); } ); } ) );
+	alsBild.addEventListener( 'click', () => {
+		const g = gegner.value, z = zeit.value, wo = [ g ? `gegen ${ den( g ) }` : '', { h: 'zu Hause', a: 'auswärts' }[ ort() ], z ? `in den ${ z.slice( 2 ) === '00' ? '2000ern' : z.slice( 2 ) + 'ern' }` : 'seit 1965' ].filter( Boolean ).join( ' ' );
+		const rand = /^8|7$/.test( wahl ), l = rand ? [ ...treffer ].sort( ( x, y ) => Math.abs( y[ 3 ] - y[ 4 ] ) - Math.abs( x[ 3 ] - x[ 4 ] ) )[ 0 ] : treffer[ 0 ], n = Math.abs( l[ 0 ] ), tag = `${ l[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
+		const satz = rand ? `${ l[ 0 ] > 0 ? 'Am' : 'Im' } ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }. ${ kopf.textContent }` : `${ kopf.textContent.replace( /^.* gab es/, 'Gab es' ) }, ${ treffer.length > 1 ? 'zuletzt ' : '' }am ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }`.replace( / am (?=[A-Z])/, ' im ' );
+		const stufen = zellen.map( ( k ) => [ ...k.dataset.e.split( ':' ).map( Number ), +( /\bw(\d)/.exec( k.className ) || [ 0, 0 ] )[ 1 ] ] );
+		window.dctBild( {
+			ueber: `Alle Ligaspiele Gladbachs ${ wo }`, zahl: `${ l[ 3 ] }:${ l[ 4 ] }`, satz, text: `${ kopf.textContent } ${ wo }.`, url: location.href, datei: `gladbach-${ wahl.replace( ':', '-' ) }`, grafikHoehe: 400,
+			grafik: ( c, b, h, f ) => {
+				const w = h / 8, d = b / 9;
+				stufen.forEach( ( [ t, e, s ] ) => {
+					const ist = `${ t }:${ e }` === wahl;
+					c.globalAlpha = ist ? 1 : s ? .25 + s * .14 : 1;
+					c.fillStyle = ist ? f.WEISS : ! s ? '#16211d' : t > e ? f.GRUEN : t === e ? '#c9b27c' : '#7d8b84';
+					c.fillRect( t * d, e * w, d - 6, w - 6 );
+				} );
+				c.globalAlpha = 1;
+			},
+		} );
+	} );
 	const lies = () => {
 		const h = new URLSearchParams( location.hash.slice( 1 ) );
 		if ( ! [ 'gegner', 'zeit', 'ort', 'ergebnis' ].some( ( n ) => h.has( n ) ) ) return false;

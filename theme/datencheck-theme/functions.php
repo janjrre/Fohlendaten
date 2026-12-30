@@ -70,8 +70,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
+	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
-		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv' ), true ) ? array( 'dct-bild' ) : array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	}
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );

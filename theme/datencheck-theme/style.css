@@ -835,6 +835,17 @@ figcaption small { font-size: inherit; }
 .archiv__liste small, .extreme small { display: block; font-size: .9375rem; line-height: 1.4; }
 .archiv__liste small, .extreme small { color: var(--grau); }
 .archiv__mehr { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1rem; }
+/* Bild zum Teilen */
+.bildkarte { width: min(26rem, 100vw - 2rem); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: var(--schwarz); color: #fff; }
+.bildkarte::backdrop { background: rgb(4 9 7 / .82); }
+.bildkarte img { width: auto; max-width: 100%; max-height: calc(100vh - 13rem); max-height: calc(100dvh - 13rem); margin-inline: auto; }
+.bildkarte div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.3rem; padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom)); }
+.bildkarte .knopf { flex: 1 0 100%; justify-content: center; }
+.bildkarte button:not(.knopf) { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.bildkarte [role="status"] { flex: 1 0 100%; font-size: .9375rem; }
+.bildkarte [role="status"]:empty { display: none; }
+.bildkarte :focus-visible { outline-color: #fff; }
+
 .archiv__leeren { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--text); text-decoration: underline; text-underline-offset: .2em; }
 .archiv [hidden] { display: none; }
 .serien { background: var(--schwarz); color: #fff; }

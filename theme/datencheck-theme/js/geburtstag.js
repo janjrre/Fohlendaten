@@ -9,7 +9,7 @@
 	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
 	const el = ( name, text, klasse ) => { const e = document.createElement( name ); if ( text ) e.textContent = text; if ( klasse ) e.className = klasse; return e; };
-	let daten = null, laden = null;
+	let daten = null, laden = null, karteK = null;
 
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => daten = d ).catch( ( e ) => { laden = null; throw e; } );
 	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^HSV$/, 'den HSV' ) }`;
@@ -116,6 +116,25 @@
 			seit.append( d );
 		} else seit.append( el( 'p', `An einem ${ tm } hat Gladbach noch nie in der Liga gespielt. ${ tag % 10000 > 600 && tag % 10000 < 810 ? 'Im Sommer hat man den Geburtstag für sich.' : 'Da ist Winterpause.' }` ) );
 		teilen.dataset.text = kurz;
+		const letztes1 = vor && `${ Math.abs( vor[ 0 ] ) === tag ? 'Das Spiel an dem Tag' : 'Das Spiel davor' }: ${ satz( vor ).replace( ' zu Hause', '' ).replace( ' auswärts', '' ) }`;
+		karteK = {
+			ueber: stelle < 0 ? 'Ich war schon da, als Gladbach in die Bundesliga kam' : kurz.startsWith( 'Als' ) ? kurz.replace( /( gerade)? auf Platz.*$/, ( _, g ) => g ? ' gerade beendet, auf Platz' : ' auf Platz' ) : 'Gladbach steht gerade auf Platz',
+			zahl: stelle < 0 ? '1965' : gz.textContent,
+			satz: stelle < 0 ? `Das erste Spiel: ${ satz( erstes ).replace( ' auswärts', '' ) }` : letztes1,
+			grafikHoehe: 280,
+			grafik: ( c, b, h, f ) => {
+				const n = extra.zeiten.length, w = b / n;
+				h -= 48;
+				extra.zeiten.forEach( ( z, i ) => {
+					const y = z[ 1 ] === 2 ? h * .04 : h * ( 19.5 - z[ 2 ] ) / 18.5;
+					c.fillStyle = i === stelle ? f.WEISS : z[ 9 ].includes( 'Meister' ) ? f.GRUEN : f.DUMPF;
+					c.fillRect( i * w, h - y, w - 3, y );
+					if ( i === stelle ) { c.font = '600 32px Instrument'; c.textAlign = i > n - 5 ? 'right' : i < 4 ? 'left' : 'center'; c.fillText( zeit( z[ 0 ] ), i > n - 5 ? b : i < 4 ? 0 : i * w + w / 2, h + 42 ); c.textAlign = 'left'; }
+				} );
+				c.fillStyle = f.WEISS; c.fillRect( 0, h, b, 3 );
+			},
+			text: kurz, datei: 'gladbach-geburtstag',
+		};
 		du.hidden = stelle < 0;
 		if ( stelle >= 0 ) { du.style.setProperty( '--i', stelle ); regler.value = stelle; zeige( stelle ); }
 		aus.hidden = false;
@@ -134,6 +153,7 @@
 	const teilen = $( '[data-teilen]' ), meldung = teilen.nextElementSibling;
 	teilen.hidden = false;
 	teilen.addEventListener( 'click', async () => {
+		if ( await window.dctBild?.( karteK ) ) return;
 		const url = document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname, text = teilen.dataset.text;
 		try {
 			if ( navigator.share && matchMedia( '(pointer:coarse)' ).matches ) await navigator.share( { text, url } );

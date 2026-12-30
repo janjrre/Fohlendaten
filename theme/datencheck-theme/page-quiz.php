@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
-wp_enqueue_script( 'dct-quiz', get_template_directory_uri() . '/js/quiz.js', array(), DCT_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+wp_enqueue_script( 'dct-quiz', get_template_directory_uri() . '/js/quiz.js', array( 'dct-bild' ), DCT_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 while ( have_posts() ) :
 	the_post();
 	?>

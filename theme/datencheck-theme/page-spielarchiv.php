@@ -53,7 +53,7 @@ while ( have_posts() ) :
 			<div class="archiv__liste">
 				<h2 class="ueberschrift" tabindex="-1">Die letzten Spiele</h2>
 				<ol><?php foreach ( array_slice( array_reverse( $dct_alle ), 0, 8 ) as $dct_s ) { echo dct_spielzeile( $dct_s ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
-				<p class="archiv__mehr"><button type="button" class="knopf" hidden>Mehr zeigen</button> <button type="button" class="archiv__leeren" hidden>Auswahl aufheben</button></p>
+				<p class="archiv__mehr"><button type="button" class="knopf" hidden>Mehr zeigen</button> <button type="button" class="archiv__leeren" data-bild hidden>Als Bild teilen</button> <button type="button" class="archiv__leeren" data-leer hidden>Auswahl aufheben</button></p>
 			</div>
 		</section>
 		<section class="serien" aria-labelledby="a-serien">
