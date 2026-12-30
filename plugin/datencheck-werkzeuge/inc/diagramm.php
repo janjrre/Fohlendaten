@@ -128,6 +128,11 @@ function dcw_render_diagramm( $attr ) {
 		$klassen .= ' dcw-diagramm--null';
 	}
 
+	// Zusätzliche CSS-Klassen aus dem Block, z. B. is-style-gegner für andere Balkenfarben.
+	foreach ( preg_split( '/\s+/', (string) ( $attr['className'] ?? '' ), -1, PREG_SPLIT_NO_EMPTY ) as $klasse ) {
+		$klassen .= ' ' . sanitize_html_class( $klasse );
+	}
+
 	$id   = 'dcw-diagramm-' . substr( md5( wp_json_encode( $attr ) ), 0, 8 );
 	$html = '<figure class="' . esc_attr( $klassen ) . '" aria-labelledby="' . esc_attr( $id ) . '-titel">';
 	if ( $titel !== '' || $unterzeile !== '' ) {

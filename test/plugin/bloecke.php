@@ -12,4 +12,6 @@ gleich( 'Diagramm zeigt Titel, Reihen und Quelle', str_contains( $html, 'Tore' )
 gleich( 'Tabelle nennt keinen Platzhalter als Spaltennamen', str_contains( $html, 'Wert 1' ), false );
 $html = do_blocks( '<!-- wp:dcw/diagramm {"titel":"\u003cimg src=x onerror=alert(1)\u003e","daten":"\u003cb\u003eA\u003c/b\u003e; 1"} /-->' );
 gleich( 'Diagramm maskiert Eingaben', str_contains( $html, '<img src=x' ) || str_contains( $html, '<b>A</b>' ), false );
+$html = do_blocks( '<!-- wp:dcw/diagramm {"titel":"Tore","daten":"Rot; 3","className":"is-style-gegner \u0022onclick=x"} /-->' );
+gleich( 'Diagramm übernimmt die CSS-Klasse und maskiert sie', str_contains( $html, 'dcw-diagramm is-style-gegner' ) && ! str_contains( $html, '"onclick' ), true );
 ende();
