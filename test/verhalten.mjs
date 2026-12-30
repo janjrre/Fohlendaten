@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -403,6 +403,35 @@ for ( const s of liste( 'PROGNOSE' ) ) {
 	await p.click( '.prognose [data-bild]' );
 	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
 	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	await p.close();
+}
+for ( const s of liste( 'SPIELTAG' ) ) {
+	// Ein Spieltag auf Bestellung: Die Antworten des Servers kommen aus der Prüfung, die Rechnung ist echt.
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.clock.install();
+	const echt = await ( await p.request.get( BASIS + '/?dct_spieltag=1' ) ).json(), d = echt.daten;
+	const nr = d.rest.findIndex( ( r ) => r[ 0 ] === d.wir || r[ 1 ] === d.wir ), daheim = d.rest[ nr ][ 0 ] === d.wir;
+	const staende = daheim ? [ '0:1', '2:1', '2:1' ] : [ '1:0', '1:2', '1:2' ];
+	let fragen = 0;
+	await p.route( /dct_spieltag=1/, ( r ) => {
+		const st = staende[ Math.min( fragen++, 2 ) ];
+		return r.fulfill( { json: { ...echt, daten: r.request().url().endsWith( echt.spur ) ? null : d, fest: { [ nr ]: st.split( ':' ).map( Number ) }, uhr: 'Stand der Prüfung', takt: fragen < 3 ? 60 : 0, html: echt.html.replace( /(<li class="ist-wir" data-paar="[^"]*" data-stand=")[^"]*/, `$1${ st }` ) } } );
+	} );
+	await p.route( BASIS + s, async ( r ) => { const a = await r.fetch(); await r.fulfill( { response: a, body: ( await a.text() ).replace( /&quot;takt&quot;:\d+/, '&quot;takt&quot;:60' ).replace( /(<li class="ist-wir" data-paar="[^"]*" data-stand=")[^"]*/, '$10:0' ) } ); } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = async () => { await p.waitForFunction( () => ! document.querySelector( '[data-rechnet]' ) && ! document.querySelector( '[data-uhr]' ).hidden, null, { timeout: 25000 } ); await p.waitForTimeout( 3500 ); return p.evaluate( () => ( { ab: parseInt( document.querySelector( '[data-ab]' ).textContent.replace( /\D/g, '' ) ), neu: document.querySelectorAll( '.ist-neu.ist-wir' ).length, ansage: document.querySelector( '[data-ansage]' ).textContent } ) ); };
+	const hinten = await lies();
+	await p.clock.fastForward( 61000 );
+	await p.waitForFunction( ( n ) => n, true );
+	const vorn = await lies();
+	await p.clock.fastForward( 61000 );
+	await p.waitForTimeout( 500 );
+	const vorbei = fragen;
+	await p.clock.fastForward( 300000 );
+	await p.waitForTimeout( 300 );
+	melde( hinten.neu === 1 && vorn.neu === 1 && vorn.ansage.length > 5, `${ s }: Ein Tor wird hervorgehoben und angesagt` );
+	melde( vorn.ab < hinten.ab, `${ s }: Rechnet mit dem Spielstand (hinten ${ hinten.ab }, vorn ${ vorn.ab } von 100)` );
+	melde( vorbei === 3 && fragen === 3, `${ s }: Fragt einmal je Minute und hört nach dem Abpfiff auf (${ fragen })` );
 	await p.close();
 }
 for ( const s of liste( 'POKAL' ) ) {

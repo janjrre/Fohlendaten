@@ -76,6 +76,7 @@ while ( have_posts() ) :
 					<section class="saison__bald" aria-labelledby="s-bald">
 						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
 						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
+						<?php if ( dct_spieltag_link() ) : ?><p class="saison__weiter"><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 						<?php echo dct_kalender_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</section>
 				<?php endif; ?>

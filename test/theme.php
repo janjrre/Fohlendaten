@@ -236,7 +236,31 @@ if ( $p ) {
 	$pruefe( 'Prognose: Zwei von achtzehn steigen direkt ab', round( array_sum( array_column( $p['vereine'], 'ab' ) ), 2 ), 2.0 );
 	$pruefe( 'Prognose: Einer wird Erster', round( array_sum( array_column( $p['vereine'], 'erster' ) ), 2 ), 1.0 );
 	$pruefe( 'Prognose: Verlauf ohne Lücken', array_keys( $p['verlauf'] ), range( 0, $p['fertig'] ) );
+	$v = dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ), 14 => array( .6573, .16 ) ) ) );
+	$pruefe( 'Prognose: Vergleich nimmt nur Spieltage, die es gibt', array( array_keys( $v['werte'] ), $v['tag'], round( $v['ab'], 4 ), $v['abstand'] ), array( array( 13, 14 ), 14, .6928, 5 ) );
+	$pruefe( 'Prognose: Kein Vergleich in anderen Jahren', dct_prognose_vergleich( array( 'jahr' => 2031, 'verlauf' => array( 1 => array( .1, .1 ) ) ) ), null );
 	$pruefe( 'Prognose: Restprogramm hat alle Spiele', count( dct_prognose_rest( $p, $l ) ), 34 - count( dct_abpfiff_spiele( $l, 91 ) ) );
+}
+// Spieltag live
+$t0  = 1800000000;
+$tag = DAY_IN_SECONDS;
+$sp  = fn( $nr, $heim, $gast, $zeit, $tore = null ) => array( 'zeit' => $zeit, 'tag' => $nr, 'heim' => $heim, 'gast' => $gast ) + ( null === $tore ? array() : array( 'tore' => $tore ) );
+$plan = array(
+	'spiele' => array( $sp( 1, 1, 2, $t0, array( 5 ) ), $sp( 1, 3, 4, $t0 + $tag, array() ) ),
+	'rest'   => array( $sp( 1, 5, 6, $t0 + 20 * $tag ), $sp( 2, 2, 1, $t0 + 7 * $tag ), $sp( 2, 4, 3, $t0 + 8 * $tag ), $sp( 2, 6, 5, $t0 + 8 * $tag ), $sp( 3, 1, 3, $t0 + 11 * $tag ) ),
+);
+$wann = fn( $tage ) => dct_spieltag_jetzt( $plan, (int) ( $t0 + $tage * $tag ) )['nr'];
+$pruefe( 'Spieltag: vorher, währenddessen, danach, nah dran, englische Woche, am Ende', array( $wann( -9 ), $wann( .5 ), $wann( 2 ), $wann( 3 ), $wann( 8.4 ), $wann( 8.7 ), $wann( 90 ) ), array( 1, 1, 1, 2, 2, 3, 3 ) );
+$tage = dct_spieltage( $plan );
+$pruefe( 'Spieltag: Ein verlegtes Spiel hält ihn nicht auf', array( $tage[1]['bis'], count( $tage[1]['spiele'] ) ), array( $t0 + $tag, 3 ) );
+$wirkt = fn( $stand, $fertig = false, $werte = array( .6, .55, .6, .66 ) ) => dct_spieltag_wirkung( array( 'heim' => 'HSV', 'gast' => 'Union', 'wir' => false, 'stand' => $stand, 'fertig' => $fertig, 'werte' => $werte ) );
+$pruefe( 'Spieltag: Für wen man hält', array( $wirkt( null ), $wirkt( null, false, array( .6, .66, .6, .55 ) ), $wirkt( null, false, array( .6, .66, .5, .55 ) ), $wirkt( null, false, array( .6, .601, .6, .602 ) ), $wirkt( null, false, null ) ), array( array( 'halten', 'Halt zum HSV' ), array( 'halten', 'Halt zu Union' ), array( 'halten', 'Am besten remis' ), array( 'egal', '' ), null ) );
+$pruefe( 'Spieltag: Was der Stand bewirkt', array( $wirkt( array( 1, 0 ) ), $wirkt( array( 1, 1 ) ), $wirkt( array( 0, 2 ) ), $wirkt( array( 0, 2 ), true ) ), array( array( 'gut', 'Hilft Gladbach' ), array( 'egal', '' ), array( 'schlecht', 'Schadet Gladbach' ), array( 'schlecht', 'Hat Gladbach geschadet' ) ) );
+$s = dct_spieltag();
+if ( $s ) {
+	$pruefe( 'Spieltag: Die Tabelle zählt jedes Spiel zweimal', array_sum( array_column( $s['tabelle'], 'spiele' ) ), 2 * ( count( $l['spiele'] ) + count( array_filter( $s['spiele'], fn( $x ) => $x['stand'] && ! array_filter( $l['spiele'], fn( $y ) => $y['heim'] . '-' . $y['gast'] === $x['paar'] ) ) ) ) );
+	$pruefe( 'Spieltag: Was einer steigt, fallen die anderen', array_sum( array_column( $s['tabelle'], 'mehr' ) ), 0 );
+	$pruefe( 'Spieltag: Gladbach ist dabei', array( null !== $s['wir'], $s['platz']['id'] ), array( true, DCT_VEREIN ) );
 }
 $ics = dct_kalender();
 $pruefe( 'Kalender: ein Eintrag je Spiel, jede Nummer einmal', array( substr_count( $ics, 'BEGIN:VEVENT' ), substr_count( $ics, 'END:VEVENT' ), count( array_unique( preg_match_all( '/^UID:.*$/m', $ics, $u ) ? $u[0] : array() ) ) ), array_fill( 0, 3, count( dct_saison()['spiele'] ) ) );

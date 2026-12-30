@@ -475,3 +475,41 @@ function dct_prognose_probe( $tag ) {
 	$d = $d ?? wp_json_file_decode( get_template_directory() . '/daten/prognose-probe.json', array( 'associative' => true ) );
 	return $d ? array( 'von' => $d['von'], 'bis' => $d['bis'], 'mitte' => $d['mitte'], 'liste' => $d['tage'][ $tag ] ?? array() ) : null;
 }
+
+/**
+ * Was das Modell von Opta nach denselben Spieltagen sagte.
+ *
+ * Die Werte liegen in daten/prognose-vergleich.json. Neue kommen in das Feld „fd_opta“ der Prognoseseite,
+ * eine Zeile je Spieltag: 15 | 70,12 | 14,05 | https://…
+ *
+ * @param array $p Prognose.
+ * @return array|null „werte“ (Spieltag => direkter Abstieg), „tag“, „ab“, „relegation“, „link“ und „abstand“ (größter Unterschied).
+ */
+function dct_prognose_vergleich( $p ) {
+	$d     = wp_json_file_decode( get_template_directory() . '/daten/prognose-vergleich.json', array( 'associative' => true ) );
+	$werte = $d && $d['jahr'] === $p['jahr'] ? $d['werte'] : array();
+	$link  = $werte ? $d['link'] : '';
+	$tag   = $werte ? max( array_keys( $werte ) ) : -1;
+	$seite = get_page_by_path( 'prognose' );
+	foreach ( preg_split( '/\R/', $seite ? (string) get_post_meta( $seite->ID, 'fd_opta', true ) : '' ) as $zeile ) {
+		if ( preg_match( '/^\s*(\d+)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*(?:\|\s*(https:\S+))?\s*$/', $zeile, $t ) ) {
+			$werte[ (int) $t[1] ] = array( (float) strtr( $t[2], ',', '.' ), (float) strtr( $t[3], ',', '.' ) );
+			$link                 = (int) $t[1] >= $tag && ! empty( $t[4] ) ? $t[4] : $link;
+			$tag                  = max( $tag, (int) $t[1] );
+		}
+	}
+	$werte = array_intersect_key( $werte, $p['verlauf'] );
+	if ( ! $werte ) {
+		return null;
+	}
+	$tag     = max( array_keys( $werte ) );
+	$abstand = array_map( fn( $t ) => abs( round( $werte[ $t ][0] ) - round( $p['verlauf'][ $t ][0] * 100 ) ), array_keys( $werte ) );
+	return array(
+		'werte'      => array_map( fn( $w ) => $w[0], $werte ),
+		'tag'        => $tag,
+		'ab'         => $werte[ $tag ][0] / 100,
+		'relegation' => $werte[ $tag ][1] / 100,
+		'link'       => $link,
+		'abstand'    => (int) max( $abstand ),
+	);
+}

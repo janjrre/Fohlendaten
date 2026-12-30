@@ -16,6 +16,7 @@ function dct_werkzeuge() {
 	$liste = array();
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000 Mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
+		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
@@ -72,6 +73,15 @@ function dct_werkzeug_bild( $slug ) {
 				$svg .= '<rect class="ist-' . ( $i < $teile[2] ? 's' : ( $i < $teile[2] + $teile[1] ? 'u' : 'schwarz' ) ) . '" x="' . $i % 20 * 8 . '" y="' . intdiv( $i, 20 ) * 8 . '" width="7" height="7"/>';
 			}
 			return '<svg viewBox="0 0 159 39" aria-hidden="true" focusable="false">' . $svg . '</svg>';
+		case 'spieltag':
+			// Der letzte Spieltag, von dem alle Ergebnisse da sind.
+			$l    = dct_liga();
+			$tage = $l ? array_filter( dct_spieltage( $l ), fn( $t ) => count( array_column( $t['spiele'], 'tore' ) ) === count( $t['spiele'] ) ) : array();
+			foreach ( $tage ? array_slice( array_values( end( $tage )['spiele'] ), 0, 9 ) : array() as $i => $s ) {
+				$wir  = DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'];
+				$svg .= '<g transform="translate(' . $i % 3 * 54 . ' ' . intdiv( $i, 3 ) * 31 . ')"><rect class="ist-' . ( $wir ? 'schwarz' : 'weiss' ) . '" width="52" height="28"/><text x="26" y="21" class="stand' . ( $wir ? ' ist-weiss' : '' ) . '">' . implode( ':', dct_liga_stand( $s, DCT_ABPFIFF ) ) . '</text></g>';
+			}
+			break;
 		case 'spielzeiten':
 			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
 			foreach ( $zeiten as $i => $z ) {
@@ -149,7 +159,7 @@ function dct_werkzeug_bild( $slug ) {
 /**
  * Die Kacheln, alle oder nur die genannten in dieser Reihenfolge.
  */
-function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2' ) {
+function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) {
 	$da   = array_column( dct_werkzeuge(), null, 'slug' );
 	$html = '';
 	foreach ( $welche ? $welche : array_keys( $da ) as $slug ) {
@@ -158,7 +168,7 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2' ) {
 			$html .= '<li class="stoeber stoeber--' . esc_attr( $w['art'] ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
 		}
 	}
-	return $html ? '<ul class="stoebern__wand">' . $html . '</ul>' : '';
+	return $html ? '<ul class="stoebern__wand' . $klasse . '">' . $html . '</ul>' : '';
 }
 
 /**

@@ -79,7 +79,7 @@ while ( have_posts() ) :
 				<p class="unterzeile">Jeder Strich ist ein Tor: oben Gladbach, unten der Gegner</p>
 				<ol style="--oben:<?php echo (int) max( 1, ...array_column( $dct_v['viertel'], 0 ) ); ?>;--unten:<?php echo (int) max( 1, ...array_column( $dct_v['viertel'], 1 ) ); ?>">
 					<?php foreach ( $dct_v['viertel'] as $dct_i => $dct_t ) : ?>
-					<li style="--t:<?php echo (int) $dct_t[0]; ?>;--g:<?php echo (int) $dct_t[1]; ?>"><i class="ist-wir"></i><b aria-hidden="true"><?php echo (int) ( $dct_i * 15 + 1 ) . '–' . (int) ( $dct_i * 15 + 15 ); ?></b><i></i><span class="screen-reader-text"><?php echo esc_html( 'Minute ' . ( $dct_i * 15 + 1 ) . ' bis ' . ( $dct_i * 15 + 15 ) . ': ' . $dct_t[0] . ' Tore, ' . $dct_t[1] . ' Gegentore' ); ?></span></li>
+					<li style="--t:<?php echo (int) $dct_t[0]; ?>;--g:<?php echo (int) $dct_t[1]; ?>"><i class="ist-wir"></i><b aria-hidden="true"><?php echo (int) ( $dct_i * 15 + 1 ) . '–' . (int) ( $dct_i * 15 + 15 ); ?></b><i></i><span class="screen-reader-text"><?php echo esc_html( 'Minute ' . ( $dct_i * 15 + 1 ) . ' bis ' . ( $dct_i * 15 + 15 ) . ': ' . dct_menge( $dct_t[0], 'Tor', 'Tore' ) . ', ' . dct_menge( $dct_t[1], 'Gegentor', 'Gegentore' ) ); ?></span></li>
 					<?php endforeach; ?>
 				</ol>
 			</div>

@@ -129,6 +129,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'abpfiff', 'post_title' => 'Wann müsste Schluss sein?', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'prognose', 'post_title' => 'Steigt Gladbach ab?' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spieltag', 'post_title' => 'Spieltag live' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'deine-elf', 'post_title' => 'Deine Elf', 'post_content' => '<p>Tor: 1 Anton Ast, 21 Bernd Buche, 31 Carl Czerniawski</p>
 <p>Abwehr: 2 Dirk Dorn (CB), 3 Emil Eiche (LB, LWB), 4 Finn Farn (CB, RB), 5 Gerd Grasberger (CB), 13 Hans Halm (RB, RWB), 15 Ivo Immergrün (CB, CDM), 19 Jan Jasmin (LWB, LM)</p>
 <p>Mittelfeld: 6 Karl Klee (CDM, CM), 7 Lutz Linde (RM, RW), 8 Max Moos (CM), 10 Nils Nelke (CAM, CM), 14 Otto Olive (CDM), 16 Paul Pappel (LW, LM), 20 Quirin Quitte (CM, CAM), 22 Rolf Rose (RWB, RM)</p>
