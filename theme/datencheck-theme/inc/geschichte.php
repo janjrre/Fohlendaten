@@ -147,6 +147,11 @@ function dct_foto_format( $id, $im_text = false ) {
 }
 
 /**
+ * Trennt einen Beitrag vor jeder Zwischenüberschrift. Eine Überschrift in einem Kasten zählt nicht, sonst landen Grafik und Foto im Kasten.
+ */
+const DCT_ABSCHNITTE = '~(?=<div\b[^>]*\bis-style-kasten\b)(<div\b[^>]*>(?:[^<]++|<(?!/?div\b)|(?1))*+</div>)(*SKIP)(*FAIL)|(?=<h2[\s>])~';
+
+/**
  * Datenchecks: Das zweite Foto steht in der Mitte des Beitrags, vor einer Zwischenüberschrift.
  */
 function dct_zweites_foto( $post, $inhalt ) {
@@ -154,7 +159,7 @@ function dct_zweites_foto( $post, $inhalt ) {
 	if ( ! $foto || (int) get_query_var( 'page' ) > 1 ) {
 		return $inhalt;
 	}
-	$teile = preg_split( '/(?=<h2[\s>])/', $inhalt );
+	$teile = preg_split( DCT_ABSCHNITTE, $inhalt );
 	if ( ! $teile || count( $teile ) < 4 ) {
 		return $inhalt;
 	}
@@ -173,6 +178,6 @@ function dct_grafik_vorn( $post, $inhalt ) {
 		return $inhalt;
 	}
 	$html  = '<figure class="einschub einschub--' . esc_attr( $grafik[0] ) . '">' . $grafik[1] . '</figure>';
-	$teile = preg_split( '/(?=<h2[\s>])/', $inhalt, 2 );
-	return count( $teile ) === 2 ? $teile[0] . $html . $teile[1] : $html . $inhalt;
+	$teile = preg_split( DCT_ABSCHNITTE, $inhalt, 2 );
+	return $teile && count( $teile ) === 2 ? $teile[0] . $html . $teile[1] : $html . $inhalt;
 }

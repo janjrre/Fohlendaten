@@ -179,6 +179,17 @@ function dct_saison_stand( $d ) {
 }
 
 /**
+ * Wann sich die Zahlen zuletzt geändert haben, nicht der letzte Abruf: Nach jedem Ergebnis der Liga rechnet die Prognose neu.
+ * Ohne Prognose gilt der Abpfiff von Gladbachs letztem Spiel.
+ */
+function dct_saison_stand_zeit() {
+	$zeiten = array_column( array_filter( dct_saison()['spiele'] ?? array(), fn( $s ) => $s['tore'] ), 'zeit' );
+	return max( $zeiten ? max( $zeiten ) + 2 * HOUR_IN_SECONDS : 0, (int) ( dct_prognose()['stand'] ?? 0 ) );
+}
+// Für die Sitemap: Diese Seiten rechnen nach jedem Spiel neu, auch wenn niemand sie bearbeitet.
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'saison', 'spieltag', 'prognose', 'abpfiff', 'rettungsrechner' ), true ) ? max( (int) $zeit, min( time(), dct_saison_stand_zeit() ) ) : $zeit, 10, 2 );
+
+/**
  * Sieg, Unentschieden oder Niederlage aus Gladbacher Sicht.
  */
 function dct_ausgang( $s ) {
@@ -345,7 +356,7 @@ function dct_saisonleiste( $d ) {
 }
 
 function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = true ) {
-	$html = '<table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
+	$html = '<div class="rolle"><table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$platz = $i + 1;
 		if ( $platz < $von || $platz > $bis ) {
@@ -355,7 +366,7 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = tr
 		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && $grenzen && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) );
 		$html .= '<tr' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . '><td>' . $platz . '</td><th scope="row">' . esc_html( $t['name'] ) . '</th><td>' . $t['spiele'] . '</td>' . ( $lang ? '<td>' . $t['tore'] . ':' . $t['gegen'] . '</td>' : '' ) . '<td>' . ( $diff > 0 ? '+' : ( $diff < 0 ? '−' : '' ) ) . abs( $diff ) . '</td><td><b>' . $t['punkte'] . '</b></td></tr>';
 	}
-	return $html . '</tbody></table>';
+	return $html . '</tbody></table></div>';
 }
 
 /**

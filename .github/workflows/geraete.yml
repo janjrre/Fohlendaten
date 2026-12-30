@@ -53,8 +53,8 @@ jobs:
       - name: Barrierefreiheit
         if: always() && (startsWith(matrix.teil, '1/'))
         run: node test/barrierefrei.mjs ${{ matrix.art }}
-      - name: Kontrastmodus und große Schrift
-        if: always() && matrix.art != 'webkit'
+      - name: Kontrastmodus, große Schrift und weite Abstände
+        if: always() && (startsWith(matrix.teil, '1/'))
         run: node test/lesbarkeit.mjs ${{ matrix.art }}
       - name: PHP-Meldungen
         if: always()

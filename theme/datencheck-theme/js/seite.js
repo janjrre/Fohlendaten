@@ -31,7 +31,7 @@
 	/* Der Zeitstrahl ist auf dem Handy breiter als der Schirm. Die Geschichte, die man gerade liest, steht darin in der Mitte. */
 	const jahr = document.querySelector( '.strahl [aria-current]' ), strahl = jahr?.closest( '.strahl' );
 	if ( strahl ) strahl.scrollLeft += jahr.getBoundingClientRect().left + jahr.offsetWidth / 2 - strahl.getBoundingClientRect().left - strahl.clientWidth / 2;
-	const tabellen = document.querySelectorAll( '.wp-block-table' );
+	const tabellen = document.querySelectorAll( '.wp-block-table, .rolle' );
 	const pruefe = () => tabellen.forEach( ( t ) => {
 		const breit = t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ), name = t.querySelector( 'table' )?.getAttribute( 'aria-labelledby' );
 		// Nur wer schieben muss, braucht hier einen Halt für die Tabtaste.

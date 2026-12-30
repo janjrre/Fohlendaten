@@ -19,6 +19,8 @@ npm install --prefix test playwright axe-core
 BASIS=http://127.0.0.1:8099 node test/geraete.mjs chromium / /saison/
 ```
 
+`test/lesbarkeit.mjs` öffnet dieselben Seiten im Kontrastmodus von Windows, mit Schrift auf 150 und 200 % und mit weiten Zeichen- und Zeilenabständen. Sie meldet Schrift und Linien, die sich dann nicht mehr abheben, und alles, was über den Rand läuft oder abgeschnitten wird.
+
 Theme und Plugin haben eigene Tests. Sie brauchen dieselbe Testwebsite:
 
 ```bash
@@ -26,6 +28,7 @@ php test/theme.php /tmp/website
 php test/plugin/bloecke.php /tmp/website
 php test/plugin/newsletter.php /tmp/website
 php test/plugin/website.php /tmp/website
+php test/plugin/suche.php /tmp/website
 ```
 
 Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
@@ -42,5 +45,6 @@ Zwei Fotos liegen im Theme:
 
 - `bilder/abend*.webp`, darin auch in `bilder/teilen.jpg` und `screenshot.png`: Käthe und Bernd Limburg, www.limburg-bernd.de, [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Stadion_im_Borussiapark_01.JPG), verkleinert
 - `bilder/nordkurve*.webp`: Clemens Vasters, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Choreografie_Nordkurve_-_Borussia_gegen_Lazio_am_14.2.2013_(8485250739).jpg), Ausschnitt
+- `bilder/teilen-kull.jpg`: The Stadium Guide, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/deed.de), [Quelle](https://www.flickr.com/photos/stadiumguide/8649206791/), Ausschnitt mit Text
 
 Spieldaten holt das Theme bei [OpenLigaDB](https://www.openligadb.de/) ([ODbL 1.0](https://www.openligadb.de/lizenz)). `daten/spielzeiten.json` enthält die Punkte aller Bundesligisten nach jedem Spiel seit 1995/96. Die Datei beruht auf OpenLigaDB und steht deshalb ebenfalls unter der ODbL 1.0. Die Spielzeiten 1995/96 bis 2002/03 stammen von [RSSSF](https://www.rsssf.org/) (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Manuel Schmidt). `daten/alle-spiele.json` enthält alle Ligaspiele Gladbachs seit 1965/66: bis 2004/05 aus RSSSF (dort auch Lars Kubusch, Roberto di Maggio und Anthony Zea), für sechs Spielzeiten zwischen 1999/2000 und 2007/08 aus [football-data.co.uk](https://www.football-data.co.uk/), ab 2008/09 aus OpenLigaDB. In den Tests sind Vereine, Namen und Zahlen erfunden.

@@ -15,7 +15,7 @@ while ( have_posts() ) :
 		<header class="titelkopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 			<div class="trainer__text">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . dct_mal( count( $dct_alle ) - 3 ) . ' gewechselt.' ); ?></p>
+				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Borussia Mönchengladbach mit drei Trainern aus. Seitdem hat der Verein ' . dct_mal( count( $dct_alle ) - 3 ) . ' gewechselt.' ); ?></p>
 				<p class="titelkopf__satz">Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
 			</div>
 			<?php if ( $dct_foto ) : ?>

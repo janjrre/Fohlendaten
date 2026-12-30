@@ -1,5 +1,5 @@
-// Prüft zwei Einstellungen, die man beim Entwerfen nicht sieht: den Kontrastmodus von Windows und doppelt so große Schrift im Browser.
-// node lesbarkeit.mjs [chromium|firefox]   Umgebung: BASIS, SEITEN, KEKS, PROXY, PLAYWRIGHT, CHROME
+// Prüft zwei Einstellungen, die man beim Entwerfen nicht sieht: den Kontrastmodus von Windows, große Schrift im Browser und weite Abstände.
+// node lesbarkeit.mjs [chromium|firefox|webkit]   Umgebung: BASIS, SEITEN, KEKS, PROXY, PLAYWRIGHT, CHROME
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[ 2 ] || 'chromium', BASIS = process.env.BASIS || 'http://127.0.0.1:8099', seiten = ( process.env.SEITEN || '/' ).split( ' ' );
@@ -28,10 +28,17 @@ const blass = () => {
 		const g = grund( p.closest( 'div' ) );
 		if ( g && kontrast( zahlen( getComputedStyle( p ).stroke ), g ) < 3 ) raus.add( name( p ) + ' Linie' );
 	}
+	// Ein Farbkästchen in einer Legende muss man sehen, entweder an seiner Farbe oder an seinem Rand.
+	for ( const e of document.querySelectorAll( ':is([class*="legende"], .chancen__namen, .lage__zahlen) :is(li, span)' ) ) {
+		const k = getComputedStyle( e, '::before' ), g = grund( e );
+		if ( k.content !== '""' || k.display === 'none' || ! g || ! e.checkVisibility() || k.outlineStyle !== 'none' || parseFloat( k.borderTopWidth ) || k.backgroundImage !== 'none' ) continue;
+		if ( zahlen( k.backgroundColor )[ 3 ] < .1 || kontrast( zahlen( k.backgroundColor ), g ) < 1.3 ) raus.add( name( e ) + ' Farbkästchen fehlt' );
+	}
 	return [ ...raus ];
 };
 const b = await start();
-for ( const colorScheme of [ 'light', 'dark' ] ) {
+// Safari kennt keinen Kontrastmodus.
+for ( const colorScheme of art === 'webkit' ? [] : [ 'light', 'dark' ] ) {
 	const p = await auf( b, { viewport: { width: 1280, height: 900 }, forcedColors: 'active', colorScheme } );
 	for ( const s of seiten ) {
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
@@ -40,16 +47,31 @@ for ( const colorScheme of [ 'light', 'dark' ] ) {
 }
 await b.close();
 
-// Die Schriftgröße lässt sich nur in Chromium von außen verdoppeln.
-if ( art === 'chromium' ) {
-	const g = await start( [ '--blink-settings=defaultFontSize=32' ] ), p = await auf( g, { viewport: { width: 390, height: 844 } } );
+// Läuft etwas über den Rand, oder schneidet ein Kasten seinen Text ab? Unsichtbares für Vorleseprogramme und Bilder aus Kästchen dürfen das.
+const eng = () => {
+	const raus = [], text = ( e ) => `${ e.tagName.toLowerCase() }.${ e.className } „${ e.textContent.trim().replace( /\s+/g, ' ' ).slice( 0, 40 ) }“`;
+	const klemmt = ( e ) => { for ( e = e.parentElement; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).overflowX !== 'visible' ) return true; };
+	const mehr = document.scrollingElement.scrollWidth - innerWidth;
+	if ( mehr > 3 ) raus.push( `${ mehr } px zu breit: ` + [ ...document.querySelectorAll( 'body *' ) ].filter( ( e ) => e.checkVisibility() && e.getBoundingClientRect().right > innerWidth + 1 && ! klemmt( e ) ).slice( 0, 3 ).map( text ).join( ', ' ) );
+	for ( const e of document.querySelectorAll( 'main *, footer *' ) ) {
+		const s = getComputedStyle( e );
+		if ( s.overflowX !== 'hidden' || s.visibility === 'hidden' || ! e.checkVisibility() || e.clientWidth < 3 || e.closest( '.screen-reader-text, .dcw-diagramm, .feld, svg, select' ) || ! e.textContent.trim() ) continue;
+		if ( e.scrollWidth > e.clientWidth + 3 ) raus.push( 'abgeschnitten: ' + text( e ) );
+	}
+	return raus.slice( 0, 5 );
+};
+// Die Schriftgröße lässt sich nur in Chromium von außen ändern. Die weiten Abstände stammen aus WCAG 1.4.12.
+const WEIT = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+for ( const [ name, px, css ] of [ [ 'Schrift 200 %', 32 ], [ 'Schrift 150 %', 24 ], [ 'weite Abstände', 0, WEIT ] ].filter( ( r ) => art === 'chromium' || ! r[ 1 ] ) ) {
+	const g = await start( px ? [ `--blink-settings=defaultFontSize=${ px }` ] : [] ), p = await auf( g, { viewport: { width: 390, height: 844 } } );
 	for ( const s of seiten ) {
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		if ( css ) await p.addStyleTag( { content: css } );
 		await p.evaluate( () => document.fonts.ready );
-		const mehr = await p.evaluate( () => document.scrollingElement.scrollWidth - innerWidth );
-		if ( mehr > 3 ) melde( 'Schrift 200 %', s, mehr + ' px zu breit' );
+		await p.waitForTimeout( 100 );
+		( await p.evaluate( eng ) ).forEach( ( x ) => melde( name, s, x ) );
 	}
 	await g.close();
 }
-console.log( art, fehler ? fehler + ' Fehler' : 'Kontrastmodus und große Schrift in Ordnung' );
+console.log( art, fehler ? fehler + ' Fehler' : 'Kontrastmodus, große Schrift und weite Abstände in Ordnung' );
 process.exit( fehler ? 1 : 0 );

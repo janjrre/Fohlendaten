@@ -302,14 +302,14 @@ function dct_spieltag_html( $d ) {
 		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . ' Uhr' ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
 	}
 	$html .= '</section><section class="spieltag__tabelle" aria-labelledby="s-tabelle"><h2 class="ueberschrift" id="s-tabelle">' . ( $d['laeuft'] ? 'Die Tabelle in diesem Moment' : 'Die Tabelle' ) . '</h2>'
-		. '<table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th><th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
+		. '<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th><th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$diff   = $t['tore'] - $t['gegen'];
 		$mehr   = $t['mehr'] ? '<i class="ist-' . ( $t['mehr'] > 0 ? 'hoch' : 'tief' ) . '"><span class="screen-reader-text">, ' . ( $t['mehr'] > 0 ? 'hoch' : 'runter' ) . ' um </span>' . abs( $t['mehr'] ) . '</i>' : '';
 		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( in_array( $i, array( 15, 16 ), true ) && 18 === count( $d['tabelle'] ) ? ' ist-grenze' : '' ) );
 		$html  .= '<tr' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . '><td>' . ( $i + 1 ) . '</td><th scope="row">' . esc_html( $t['name'] ) . $mehr . '</th><td>' . (int) $t['spiele'] . '</td><td>' . ( $diff > 0 ? '+' : ( $diff < 0 ? '−' : '' ) ) . abs( $diff ) . '</td><td><b>' . (int) $t['punkte'] . '</b></td></tr>';
 	}
-	$html .= '</tbody></table>' . ( $d['angefangen'] ? '<p class="klein">Pfeile: Plätze gegenüber dem Stand vor dem Spieltag.</p>' : '' ) . '</section></div>';
+	$html .= '</tbody></table></div>' . ( $d['angefangen'] ? '<p class="klein">Pfeile: Plätze gegenüber dem Stand vor dem Spieltag.</p>' : '' ) . '</section></div>';
 	return $html;
 }
 

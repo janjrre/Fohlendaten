@@ -67,6 +67,7 @@
 		knopf.textContent = nr + 1 < fragen.length ? 'Nächste Frage' : 'Zum Endstand';
 		weiter.hidden = false;
 		knopf.focus( { preventScroll: true } );
+		scrollTo( { top: scrollY, behavior: 'instant' } ); // Wer schnell antwortet, unterbricht das Rollen zur neuen Frage. Sonst rollt es den Knopf wieder aus dem Bild.
 		if ( weiter.getBoundingClientRect().bottom > innerHeight ) weiter.scrollIntoView( { block: 'end', behavior: ruhig ? 'auto' : 'smooth' } );
 	} );
 	knopf.addEventListener( 'click', () => { if ( nr + 1 < fragen.length ) zeige( nr + 1, true ); else schluss(); } );

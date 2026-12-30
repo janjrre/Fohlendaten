@@ -47,7 +47,7 @@ while ( have_posts() ) :
 				<div class="saison__text">
 					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
 					<?php if ( $dct_wir ) : ?>
-						<p class="saison__satz"><?php echo esc_html( 'Platz ' . $dct_platz . ' mit ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkten' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . ': ' . dct_menge( $dct_bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $dct_bilanz['U'] . ' Unentschieden, ' . dct_menge( $dct_bilanz['N'], 'Niederlage', 'Niederlagen' ) . ', ' . $dct_wir['tore'] . ':' . $dct_wir['gegen'] . ' Tore.' ); ?></p>
+						<p class="saison__satz"><?php echo esc_html( 'Borussia Mönchengladbach steht nach ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . ' auf Platz ' . $dct_platz . ': ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ', ' . dct_menge( $dct_bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $dct_bilanz['U'] . ' Unentschieden, ' . dct_menge( $dct_bilanz['N'], 'Niederlage', 'Niederlagen' ) . ', ' . $dct_wir['tore'] . ':' . $dct_wir['gegen'] . ' Tore.' ); ?></p>
 					<?php endif; ?>
 					<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="vor"><?php the_content(); ?></div><?php endif; ?>
 				</div>

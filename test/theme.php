@@ -385,6 +385,8 @@ if ( $bald ) {
 		$probe = $c['ab'] ? array_sum( array_map( fn( $a, $b ) => $a / 100 * $b, $c['chancen'], $c['ab'] ) ) : $c['jetzt'];
 		$pruefe( "Vorschau $kurz: Chancen ergeben 100 und passen zur Abstiegsrechnung", array( array_sum( $c['chancen'] ), abs( $probe - $c['jetzt'] ) < .015 ), array( 100, true ) );
 		$z = dct_zettel_finden( $d['jahr'] . '-' . sprintf( '%02d', ( $d['jahr'] + 1 ) % 100 ) . '/' . $kurz );
+		$titel = dct_zettel_suchtitel( $z );
+		$pruefe( "Vorschau $kurz: Suchtitel kurz genug, mit Termin ($titel)", array( mb_strlen( $titel ) < 66, (bool) preg_match( '/ (am \d+\. \p{L}+ 20\d\d|am \d+\. Spieltag \d{4}\/\d\d|im DFB-Pokal): (Chancen und Form|Form und Duelle)$/u', $titel ) ), array( true, true ) );
 		$pruefe( "Vorschau $kurz: Adresse und Titel", array( $z['zeit'], str_contains( dct_zettel_url( $s ), $kurz ) ), array( $s['zeit'], true ) );
 		$v = dct_vorschau_vergleich( $s, dct_liga() );
 		$t = array_column( $d['tabelle'], null, 'id' );
@@ -457,6 +459,20 @@ $pruefe( 'Kull-Elf: Elf Spiele mit je elf Namen', array_map( fn( $s ) => count( 
 $pruefe( 'Kull-Elf: Gewechselt wird für jemanden aus der Elf', array_filter( $elf, fn( $s ) => array_filter( $s['ein'], fn( $e ) => ! in_array( $e[1], $s['elf'], true ) || in_array( $e[0], $s['elf'], true ) || $e[2] < 1 || $e[2] > 120 ) ), array() );
 $pruefe( 'Kull-Elf: Heynckes fünfmal als Spieler, zweimal als Trainer', array( count( array_filter( $elf, fn( $s ) => in_array( 'Jupp Heynckes', $s['elf'], true ) ) ), count( array_filter( $elf, fn( $s ) => 'Jupp Heynckes' === $s['trainer'] ) ) ), array( 5, 2 ) );
 $pruefe( 'Kull-Elf: Netzer kommt 1973 in der 91. Minute für Kulik', $elf['1973-06-23']['ein'][0], array( 'Günter Netzer', 'Christian Kulik', 91 ) );
+$doppelt = array_filter( dct_elf_spiele(), fn( $s ) => 1 < array_count_values( array_column( dct_elf_spiele(), 'jahr' ) )[ $s['jahr'] ] );
+$auch    = array();
+foreach ( dct_elf_leute() as $name => $rollen ) {
+	foreach ( array_keys( $rollen ) as $nummer ) {
+		$auch[] = dct_elf_auch( $name, $nummer );
+	}
+}
+$pruefe( 'Kull-Elf: Bei zwei Spielen aus einem Jahr steht der Monat dabei', array_values( array_filter( $auch, fn( $a ) => array_filter( $doppelt, fn( $s ) => preg_match( '/(?<!zweimal|\.|April|März|Mai|Juni|Juli)[ \x{a0}]' . $s['jahr'] . '/u', $a ) ) ) ), array() );
+$pruefe( 'Kull-Elf: ein Beispiel dafür gibt es', ! $doppelt || array_filter( $auch, fn( $a ) => preg_match( '/zweimal|Okt\.|April/', $a ) ), true );
+if ( dct_prognose() ) {
+	$pruefe( 'Prognose: der Satz zum Zitieren nennt Datum, Spieltag und Verein', (bool) preg_match( '/^Stand \d+\. \p{L}+ 20\d\d, (nach \d+ Spieltag(en)?|vor dem ersten Spieltag): Borussia Mönchengladbach steigt in (keinem|\d+|.+) von 100 Fällen direkt ab und kommt im Schnitt auf \d+ Punkte\.$/u', dct_prognose_stand( dct_prognose() ) ), true );
+	$pruefe( 'Sitemap: die Prognose ist so jung wie die letzte Rechnung', apply_filters( 'dcw_seo_stand', 1, get_page_by_path( 'prognose' ) ) >= dct_prognose()['stand'], (bool) get_page_by_path( 'prognose' ) );
+}
+$pruefe( 'Abschnitte: Überschriften im Kasten zählen nicht', preg_split( DCT_ABSCHNITTE, '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div><h2>d</h2><p>e</p><div class="y"><h2 class="z">f</h2></div>' ), array( '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div>', '<h2>d</h2><p>e</p><div class="y">', '<h2 class="z">f</h2></div>' ) );
 $pruefe( 'Kull-Elf: Vor- und Nachname', array_map( 'dct_elf_name', array( 'Ulrik le Fevre', 'Kai Erik Herlovsen', 'Joris van Hout', 'Klaus-Dieter Sieloff' ) ), array( array( 'Ulrik', 'le Fevre' ), array( 'Kai Erik', 'Herlovsen' ), array( 'Joris', 'van Hout' ), array( 'Klaus-Dieter', 'Sieloff' ) ) );
 // Startbildschirm: Manifest lesbar, alle Symbole da und so groß wie angegeben
 $ordner   = get_template_directory();

@@ -43,7 +43,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 <main id="main" class="zeit<?php echo esc_attr( $dct_art ); ?>">
 	<div class="zeit__kopf">
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-		<h1><?php echo esc_html( dct_zeit_name( $dct_z['jahr'] ) ); ?></h1>
+		<h1><span>Gladbach in der Saison</span> <?php echo str_replace( '/', '/<wbr>', esc_html( dct_zeit_name( $dct_z['jahr'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped, nur eine Umbruchstelle dazu ?></h1>
 		<p class="zeit__rang<?php echo str_contains( dct_spielzeit_rang( $dct_z ), 'Abstieg' ) ? ' ist-ab' : ''; ?>"><?php echo esc_html( dct_spielzeit_rang( $dct_z ) ); ?></p>
 		<p class="zeit__satz"><?php echo esc_html( dct_spielzeit_satz( $dct_z ) ) . ' ' . dct_trainer_satz( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	</div>
@@ -88,9 +88,9 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		<?php if ( $dct_z['tabelle'] ) : ?>
 		<section class="zeit__tabelle" aria-labelledby="z-tabelle">
 			<h2 class="ueberschrift" id="z-tabelle">Die Tabelle am Ende</h2>
-			<table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Siege">S</abbr></th><th scope="col"><abbr title="Unentschieden">U</abbr></th><th scope="col"><abbr title="Niederlagen">N</abbr></th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>
+			<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Siege">S</abbr></th><th scope="col"><abbr title="Unentschieden">U</abbr></th><th scope="col"><abbr title="Niederlagen">N</abbr></th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>
 				<?php foreach ( $dct_z['tabelle'] as $dct_i => $dct_t ) : ?><tr<?php echo 'Gladbach' === $dct_t[0] ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) $dct_i + 1; ?></td><th scope="row"><?php echo esc_html( $dct_t[0] ); ?></th><td><?php echo (int) $dct_t[1]; ?></td><td><?php echo (int) $dct_t[2]; ?></td><td><?php echo (int) $dct_t[3]; ?></td><td><?php echo (int) $dct_t[4] . ':' . (int) $dct_t[5]; ?></td><td><b><?php echo (int) $dct_t[6]; ?></b></td></tr><?php endforeach; ?>
-			</tbody></table>
+			</tbody></table></div>
 			<?php if ( $dct_z['hinweis'] ) : ?><p class="klein"><?php echo esc_html( $dct_z['hinweis'] ); ?></p><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>

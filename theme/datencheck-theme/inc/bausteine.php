@@ -15,14 +15,14 @@ function dct_zusammen( $text ) {
 		'/\b(DFB|UEFA)-(?=[CP])/',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
 		'/(?<![\d:.,\/-])(\d{1,3}(?:\.\d{3}|,\d+)?) (?=[A-ZÄÖÜ][a-zäöüß]{2,12}\b)/u',
-		'/\b(zu) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)/',
+		'/\b([Zz]u) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)/',
 		'/\b(Borussia|FotMob|Klaus|Hans|Karl|Jan|Heinz|Jean)-(?=[A-ZÄÖÜ][a-zäöü])/',
 		// Torschützen: „2:1 Simonsen (70.)“ bleibt zusammen.
 		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.|ter |van |de )|(?<=\d:\d ter) (?=\p{Lu})|(?<=\d\.,) (?=\d{1,3}\.[,)])|(?<=\bper) (?=Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b|von \d)|(?<=\d von) (?=\d)|(?<=\(ab) (?=\d)|(?<=\bRidle) (?=Baku\b)|(?<=: Ein|: Der|: Die|: Das|: Eine) (?=\p{Lu})/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
 	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}" );
-	return is_string( $text ) && preg_match( '/\d|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|zu Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
+	return is_string( $text ) && preg_match( '/\d|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
 }
 // In Impressum und Datenschutz: „Art. 6“, „Abs. 1“, „lit. f“, „§ 25“, „E-Mail“ und „IP-Adresse“ bleiben zusammen.
 function dct_zusammen_recht( $text ) {
@@ -33,6 +33,8 @@ if ( ! is_admin() ) {
 	add_filter( 'the_content', 'dct_zusammen', 99 );
 	add_filter( 'the_content', 'dct_zusammen_recht', 99 );
 }
+
+const DCT_MONATE_KURZ = array( '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.' );
 
 /* ---------- Beiträge finden ---------- */
 
@@ -266,7 +268,7 @@ function dct_nachweis( $id, $mit_links = true ) {
 	// Die Lizenz „dl-de“ erlaubt ihre Kurzform, wenn sie zum Lizenztext führt. Ausgeschrieben steht sie auf der Seite „Bildnachweise“.
 	$text = is_page( 'bildnachweise' ) ? $text : preg_replace( array( '/Datenlizenz Deutschland\s*[–-]\s*Namensnennung\s*[–-]\s*Version 2\.0/u', '/Datenlizenz Deutschland\s*[–-]\s*Zero\s*[–-]\s*Version 2\.0/u' ), array( 'dl-de/by-2-0', 'dl-de/zero-2-0' ), $text );
 	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
-	$text = dct_zusammen( $text );
+	$text = preg_replace( '/(^Foto:|©) (?=\S)/u', "$1\u{a0}", dct_zusammen( $text ) );
 	return $mit_links ? wp_kses( $text, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ) : esc_html( wp_strip_all_tags( $text ) );
 }
 
@@ -498,14 +500,13 @@ function dct_zeitstrahl( $aktuell = 0 ) {
 	}
 	$jahre = array_map( 'dct_jahr', $liste );
 	$oft   = array_count_values( $jahre );
-	$kurz  = array( '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.' );
 	?>
 	<nav class="strahl" aria-label="Geschichten nach Jahren">
 		<ol style="--n:<?php echo count( $liste ); ?>">
 			<?php
 			foreach ( $liste as $i => $g ) :
 				// Zwei Geschichten aus demselben Jahr unterscheidet der Monat. Große Sprünge sind gestrichelt.
-				$monat = $oft[ $jahre[ $i ] ] > 1 ? $kurz[ dct_monat( $g ) ] : '';
+				$monat = $oft[ $jahre[ $i ] ] > 1 ? DCT_MONATE_KURZ[ dct_monat( $g ) ] : '';
 				$weit  = (int) ( $jahre[ $i + 1 ] ?? 0 ) - (int) $jahre[ $i ] > 15;
 				?>
 				<li<?php echo $weit ? ' class="ist-weit"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $g ) ); ?>"<?php echo $aktuell === $g->ID ? ' aria-current="page"' : ''; ?> title="<?php echo esc_attr( dct_kurztitel( $g ) ); ?>"><span><?php echo esc_html( $jahre[ $i ] ); ?></span><?php echo $monat !== '' ? ' <small>' . esc_html( $monat ) . '</small>' : ''; ?><i class="screen-reader-text"> <?php echo esc_html( dct_kurztitel( $g ) ); ?></i></a></li>
