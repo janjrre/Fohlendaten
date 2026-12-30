@@ -2808,6 +2808,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.raetsel__leiste p { display: none; }
 	.stand p, .stand b, .suche__zeile { flex-wrap: wrap; }
 	.suche input { flex-basis: 100%; }
+	.bald__uhr span + span { padding-left: 0; border-left: 0; }
 	.treffer a { padding-inline: .5rem; } .treffer span { grid-column: 1 / -1; } .treffer a::after { grid-row: 1 / span 2; }
 	.stand p > span { text-align: left; }
 	.zeile { grid-template-columns: minmax(0, 1fr); }
