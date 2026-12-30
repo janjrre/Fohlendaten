@@ -317,7 +317,8 @@ function dct_nachweis( $id, $mit_links = true ) {
 	// Die Lizenz „dl-de“ erlaubt ihre Kurzform, wenn sie zum Lizenztext führt. Ausgeschrieben steht sie auf der Seite „Bildnachweise“.
 	$text = is_page( 'bildnachweise' ) ? $text : preg_replace( array( '/Datenlizenz Deutschland\s*[–-]\s*Namensnennung\s*[–-]\s*Version 2\.0/u', '/Datenlizenz Deutschland\s*[–-]\s*Zero\s*[–-]\s*Version 2\.0/u' ), array( 'dl-de/by-2-0', 'dl-de/zero-2-0' ), $text );
 	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
-	$text = preg_replace( '/(^Foto:|©) (?=\S)/u', "$1\u{a0}", dct_zusammen( $text ) );
+	// Lange Namen wie „Vincenzo.togni“ rücken in die nächste Zeile. Mit „Foto:“ zusammen brächen sie bei großer Schrift mitten im Wort.
+	$text = preg_replace( '/(^Foto:|©) (?=\S{1,12}(?:\s|$))/u', "$1\u{a0}", dct_zusammen( $text ) );
 	return $mit_links ? wp_kses( $text, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ) : esc_html( wp_strip_all_tags( $text ) );
 }
 
