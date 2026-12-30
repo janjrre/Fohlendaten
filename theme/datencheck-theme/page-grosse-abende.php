@@ -30,7 +30,7 @@ $dct_fotos = dct_chronik_feld( get_post() );
 			<div class="festabend__text">
 				<h2><span class="festabend__jahr"><?php echo (int) $dct_a['jahr']; ?><i class="screen-reader-text">: </i></span><?php echo wp_kses_post( $dct_a['titel'] ); ?></h2>
 				<?php echo $dct_a['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- Inhalt der Seite ?>
-				<?php if ( $dct_foto[0] ) : ?><figure class="festabend__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure><?php endif; ?>
+				<?php if ( $dct_foto[0] ) : ?><figure class="festabend__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb-breit', $dct_foto[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure><?php endif; ?>
 			</div>
 			<?php echo $dct_a['daten'] ? dct_abende_partien( $dct_a['daten'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
