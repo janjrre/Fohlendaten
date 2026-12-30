@@ -148,11 +148,13 @@ function dct_stufe( $n, $hoch ) {
 }
 
 /**
- * Eine Zeile der Spielliste.
+ * Eine Zeile der Spielliste. $story: Beitrag über genau dieses Spiel.
  */
-function dct_spielzeile( $s ) {
+function dct_spielzeile( $s, $story = null ) {
+	$url = dct_zettel_am( $s['datum'] );
+	$wer = esc_html( ( $s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) );
 	$art = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
-	return '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( ( $s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) ) . '<small>' . esc_html( wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small></p></li>';
+	return '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : $wer ) . '<small>' . esc_html( wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small>' . ( $story ? '<a class="pfeil" href="' . esc_url( get_permalink( $story ) ) . '">' . esc_html( dct_kurztitel( $story ) ) . '</a>' : '' ) . '</p></li>';
 }
 
 /**
@@ -187,7 +189,7 @@ function dct_spielarchiv_hinweis() {
 			$felder .= $n ? '<a tabindex="-1" class="' . $klasse . '" href="' . esc_url( "$url#ergebnis=$t-$g" ) . '" title="' . esc_attr( "$t:$g, " . dct_menge( $n, 'Spiel', 'Spiele' ) ) . '">' . $n . '</a>' : '<i></i>';
 		}
 	}
-	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "-mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "-mal" ) ) . '</h2>'
+	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . dct_mal( $zahl[ $oft ] ) . ', ' . $hoch . ' nur ' . dct_mal( $zahl[ $hoch ] ) ) . '</h2>'
 		. '<p class="tafel__vor">' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965. Ein Tipp auf eine Zahl zeigt die Spiele dazu.' ) . '</p>'
 		. '<p class="ergebnisse__oben" aria-hidden="true">Tore Gladbach</p><div class="ergebnisse__rahmen" aria-hidden="true"><p class="ergebnisse__seite">Gegentore</p><div class="tafel__feld ergebnisse">' . $felder . '</div></div><ul class="ergebnisse__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li>je dunkler, desto öfter</li></ul>'
 		. '<p class="tafel__links"><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a>' . ( dct_spielzeiten_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">' . esc_html( 'Alle ' . dct_archiv_umfang()[1] . ' Spielzeiten ansehen' ) . '</a>' : '' ) . '</p></section>';

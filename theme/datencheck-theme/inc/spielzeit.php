@@ -145,6 +145,17 @@ function dct_spielzeit_kurz( $z ) {
 	return $rang ? $rang . ' mit ' . $tore . ' Toren' : ( 2 === $z['liga'] ? 'Zweite Liga, ' : '' ) . $z['s'] . ' Siege und ' . $tore . ' Tore';
 }
 
+/**
+ * Ab welchem Platz es in dieser Spielzeit nach unten ging, die Relegation mitgezählt. In der zweiten Liga 0.
+ * Bis 1974 stiegen zwei Vereine ab. 1991/92 spielten nach der Wiedervereinigung 20 Vereine, vier davon stiegen ab.
+ */
+function dct_abstiegsraum( $z ) {
+	if ( 1 !== $z['liga'] ) {
+		return 0;
+	}
+	return $z['jahr'] < 1974 || 1991 === $z['jahr'] ? 17 : 16;
+}
+
 function dct_spielzeit_satz( $z ) {
 	return dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . ' und ' . $z['tore'] . ':' . $z['gegen'] . ' Tore. Das gab ' . dct_menge( $z['punkte'], 'Punkt', 'Punkte' ) . ( $z['jahr'] < 1995 ? ', für einen Sieg waren es damals zwei.' : '.' );
 }
@@ -240,7 +251,7 @@ function dct_zeit_kachel( $z ) {
 }
 
 /**
- * Für die Seite „Aus der Kull“: die Spielzeiten mit einem Titel und der Weg zu allen anderen.
+ * Für die Seite „Aus der Kull“: die Spielzeiten mit einem Titel.
  */
 function dct_titel_spielzeiten() {
 	$seite = dct_spielzeiten_seite();
@@ -249,8 +260,8 @@ function dct_titel_spielzeiten() {
 	if ( ! $titel ) {
 		return '';
 	}
-	return '<section class="titeljahre" aria-labelledby="t-titel"><h2 class="ueberschrift" id="t-titel">' . esc_html( dct_zahlwort( count( $titel ), true ) . ' Spielzeiten mit Titel' ) . '</h2><p class="kull__text">Grün war Gladbach Meister, weiß gab es den Pokal oder den UEFA-Cup. Die Linie ist der Weg durch die Tabelle.</p><ol class="zeiten__raster">'
-		. implode( '', array_map( 'dct_zeit_kachel', $titel ) ) . '</ol><p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( 'Alle Spielzeiten seit ' . dct_archiv_umfang()[0] ) . '</a></p></section>';
+	return '<section class="titeljahre" aria-labelledby="t-titel"><h2 class="ueberschrift" id="t-titel">' . esc_html( dct_zahlwort( count( $titel ), true ) . ' Spielzeiten mit Titel' ) . '</h2><p class="kull__text">' . esc_html( 'Grün war Gladbach Meister, weiß gab es den Pokal oder den UEFA-Cup.' ) . ' ' . esc_html( 'Die Linie ist der Weg durch die Tabelle, die Zahl der Platz am Ende.' ) . '</p><ol class="zeiten__raster">'
+		. implode( '', array_map( 'dct_zeit_kachel', $titel ) ) . '</ol></section>';
 }
 
 /**

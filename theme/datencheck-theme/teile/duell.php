@@ -39,8 +39,7 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	<div class="gegen__kopf">
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<h1><span>Gladbach gegen</span> <?php echo esc_html( dct_gegner_den( $dct_name ) ); ?></h1>
-		<div class="gegen__balken" aria-hidden="true"><?php echo dct_bilanz_balken( $dct_b, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
-		<p class="gegen__satz"><?php echo esc_html( dct_menge( $dct_b[0], 'Sieg', 'Siege' ) . ', ' . $dct_b[1] . ' Remis, ' . dct_menge( $dct_b[2], 'Niederlage', 'Niederlagen' ) ); ?></p>
+		<?php echo dct_bilanz_html( $dct_b[0], $dct_b[1], $dct_b[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<p><?php echo esc_html( dct_menge( $dct_n, 'Ligaspiel', 'Ligaspiele' ) . $dct_wann . ', ' . $dct_b[3] . ':' . $dct_b[4] . ' Tore.' ); ?><?php if ( $dct_naechst ) : ?> <?php echo esc_html( 'Das nächste Duell: ' . wp_date( 'l, j. F, G:i', $dct_naechst['zeit'] ) . "\u{a0}Uhr, " . $dct_naechst['ort'] . '.' ); ?><?php endif; ?></p>
 		<?php echo dct_vorschau_link( $dct_naechst, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</div>

@@ -153,7 +153,8 @@ function dct_werkzeug_bild( $slug ) {
 			$svg = '<text x="80" y="82" class="gross">xG</text>';
 			break;
 	}
-	return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">' . $svg . '</svg>';
+	// Linien sitzen zwei Einheiten vom Rand. Ohne den Rand schließen sie bündig mit dem Text ab.
+	return '<svg viewBox="' . ( str_contains( $svg, 'class="hilfe" d="M2 ' ) ? '2 0 156 90' : '0 0 160 90' ) . '" aria-hidden="true" focusable="false">' . $svg . '</svg>';
 }
 
 /**
@@ -175,7 +176,7 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) 
  * Was auf der Seite gerade zu finden ist, in ein bis zwei Sätzen aus den Daten. Ohne Daten steht dort, was sie kann.
  */
 function dct_werkzeug_fund( $w ) {
-	$mal = fn( $n ) => 1 === $n ? 'einmal' : "$n-mal";
+	$mal = 'dct_mal';
 	switch ( $w['slug'] ) {
 		case 'prognose':
 			$p = dct_prognose();

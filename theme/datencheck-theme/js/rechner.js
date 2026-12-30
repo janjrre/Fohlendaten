@@ -28,6 +28,7 @@
 		warte = setTimeout( () => window.dctLaeufe( p, fest, ( ab ) => { abstieg.textContent = hundert( ab ); abstieg.classList.remove( 'ist-dran' ); } ), 120 );
 	};
 
+	/* In der Leiste steht nur das Nötigste, sonst springt ihre Höhe. Den ganzen Satz gibt es beim Teilen. */
 	const rechne = ( merken = true ) => {
 		const alle = spiele.map( tipp ), offen = alle.filter( ( t ) => ! t ).length;
 		const punkte = basis + alle.reduce( ( s, t ) => s + ( wert[ t ] || 0 ), 0 );
@@ -48,7 +49,7 @@
 		const rest = offen === 1 ? 'Ein Spiel' : `${ offen } Spiele`;
 		urteil.textContent = offen === alle.length ? `Noch ${ offen } Spiele offen.`
 			: offen && fehlt > 0 ? `${ rest } offen, noch ${ fehlt === 1 ? 'ein Punkt' : `${ fehlt } Punkte` } bis ${ f.dataset.ziel }.`
-				: text + ( offen ? ` ${ rest } ${ offen === 1 ? 'ist' : 'sind' } noch offen.` : '' );
+				: ( drin === jahre.length ? `Hätte in allen ${ drin } Spielzeiten gereicht.` : drin ? `Hätte in ${ mal( drin ) } von ${ jahre.length } Spielzeiten gereicht.` : relegation ? 'Hätte höchstens für Platz 16 gereicht.' : `Hätte seit ${ f.dataset.seit } nie gereicht.` ) + ( offen ? ` ${ rest } offen.` : '' );
 		fertig = ! offen;
 		f.classList.toggle( 'ist-getippt', offen < alle.length );
 		teilen.hidden = offen === alle.length;
@@ -74,11 +75,10 @@
 				ueber: fertig ? 'Mein Tipp: So viele Punkte holt Gladbach in dieser Saison' : 'Mein Zwischenstand: So viele Punkte hat Gladbach', zahl: zahl.textContent, satz: fertig ? text : urteil.textContent, text: spruch(), url: location.href, datei: 'gladbach-tipp', grafikHoehe: 300,
 				grafik: ( c, b, h, g ) => {
 					const n = bis - von + 1, w = b / n, da = {}, p = Math.max( 0, Math.min( n, zahl.textContent - von ) );
-					c.lineWidth = 5;
 					jahre.map( ( j ) => [ +j.dataset.p, j.className ] ).sort( ( x, y ) => x[ 0 ] - y[ 0 ] ).forEach( ( [ q, art ] ) => {
 						const i = q - von, k = da[ i ] = ( da[ i ] || 0 ) + 1, s = Math.min( w - 6, 44 ), x = i * w + ( w - s ) / 2, y = h - 44 - k * ( s + 6 );
-						c.fillStyle = art === 'ist-drin' ? g.GRUEN : g.DUMPF; c.strokeStyle = g.GRUEN;
-						if ( art === 'ist-relegation' ) c.strokeRect( x + 2.5, y + 2.5, s - 5, s - 5 ); else c.fillRect( x, y, s, s );
+						c.fillStyle = art === 'ist-drin' ? g.GRUEN : art === 'ist-relegation' ? g.GRAU : g.DUMPF;
+						c.fillRect( x, y, s, s );
 					} );
 					c.fillStyle = g.WEISS; c.fillRect( 0, h - 44, b, 3 ); c.fillRect( Math.min( b - 5, p * w - 2 ), 0, 5, h - 38 );
 					c.font = '400 28px Instrument'; c.fillStyle = g.MATT; c.textAlign = 'center';

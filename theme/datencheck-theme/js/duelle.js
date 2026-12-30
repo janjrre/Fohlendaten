@@ -11,7 +11,7 @@
 			history.replaceState( history.state, '', k.dataset.sort === 'n' ? location.pathname + location.search : `#${ k.dataset.sort }` );
 			const nach = k.dataset.sort, sinn = nach === 'abc' ? 1 : -1;
 			leiste.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', b === k ) );
-			liste.append( ...[ ...zeilen ].sort( ( a, b ) => sinn * ( a.dataset[ nach ] - b.dataset[ nach ] ) ) );
+			liste.append( ...[ ...zeilen ].sort( ( a, b ) => sinn * ( a.dataset[ nach ] - b.dataset[ nach ] ) || ( nach === 'q' ? b.dataset.p - a.dataset.p || b.dataset.n - a.dataset.n : 0 ) ) );
 			hinweis.hidden = nach !== 'q';
 			liste.querySelector( '.ist-strich' )?.classList.remove( 'ist-strich' );
 			if ( nach === 'q' ) liste.querySelector( '[data-q="-1"]' )?.classList.add( 'ist-strich' );

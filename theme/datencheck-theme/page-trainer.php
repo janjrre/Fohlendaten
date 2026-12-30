@@ -15,7 +15,7 @@ while ( have_posts() ) :
 		<header class="titelkopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 			<div class="trainer__text">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . ( count( $dct_alle ) - 3 ) . '-mal gewechselt.' ); ?></p>
+				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . dct_mal( count( $dct_alle ) - 3 ) . ' gewechselt.' ); ?></p>
 				<p class="titelkopf__satz">Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
 			</div>
 			<?php if ( $dct_foto ) : ?>
@@ -55,7 +55,7 @@ while ( have_posts() ) :
 		<section class="wechsel" aria-labelledby="t-wechsel">
 			<div class="wechsel__text">
 				<h2 id="t-wechsel">Mit neuem Trainer wird es besser. Ohne auch.</h2>
-				<p><?php echo esc_html( 'Gladbach hat ' . count( $dct_wechsel['liste'] ) . '-mal mitten in der Saison einen neuen Trainer geholt, der dann mindestens fünf Ligaspiele blieb. In den fünf Spielen davor gab es im Schnitt ' . $dct_punkte( $dct_wechsel['davor'] ) . ' Punkte, in den fünf danach ' . $dct_punkte( $dct_wechsel['danach'] ) . '.' ); ?></p>
+				<p><?php echo esc_html( 'Gladbach hat ' . dct_mal( count( $dct_wechsel['liste'] ) ) . ' mitten in der Saison einen neuen Trainer geholt, der dann mindestens fünf Ligaspiele blieb. In den fünf Spielen davor gab es im Schnitt ' . $dct_punkte( $dct_wechsel['davor'] ) . ' Punkte, in den fünf danach ' . $dct_punkte( $dct_wechsel['danach'] ) . '.' ); ?></p>
 				<p><?php echo esc_html( 'Das sieht nach Wirkung aus. Wir haben aber nachgesehen, wie es nach genauso schwachen fünf Spielen weiterging, wenn der Trainer bleiben durfte: mit ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkten. Auf eine schlechte Phase folgt meistens eine bessere, wer auch immer auf der Bank sitzt.' ); ?></p>
 				<?php if ( $dct_wechsel['frueh'] ) : $dct_neu = end( $dct_wechsel['frueh'] ); ?><p><?php echo esc_html( ( 1 === count( $dct_wechsel['frueh'] ) ? 'Nicht dabei ist ' : 'Nicht dabei sind ' ) . dct_aufzaehlung( array_map( fn( $w ) => $w['trainer'][0] . ' ' . $w['jahr'], $dct_wechsel['frueh'] ) ) . ', da war die Saison noch keine fünf Spiele alt. ' . $dct_neu['trainer'][1] . 's erste fünf Spiele brachten ' . $dct_punkte( $dct_neu['punkte'] / 5 ) . ' Punkte im Schnitt.' ); ?></p><?php endif; ?>
 				<?php $dct_check = get_page_by_path( 'trainerwechsel-datencheck', OBJECT, 'post' ); if ( $dct_check && 'publish' === get_post_status( $dct_check ) ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_check ) ); ?>"><?php echo esc_html( 'Zum Datencheck: ' . get_the_title( $dct_check ) ); ?></a></p><?php endif; ?>

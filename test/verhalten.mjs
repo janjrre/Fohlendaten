@@ -441,7 +441,7 @@ for ( const s of liste( 'PROGNOSE' ) ) {
 	await p.locator( '.halten li:not(.ist-wir) .ist-gut' ).first().click();
 	await fertig();
 	const zwei = await stand();
-	melde( eins !== vorher && eins.includes( 'diesem Tipp' ) && parseInt( eins ) === r.aus[ r.da.indexOf( Math.min( ...r.da ) ) ] && parseInt( zwei ) <= parseInt( eins ), `${ s }: Tippen rechnet neu (${ zwei.trim().replace( /\s+/g, ' ' ) })` );
+	melde( eins !== vorher && eins.includes( 'einem Tipp' ) && parseInt( eins ) === r.aus[ r.da.indexOf( Math.min( ...r.da ) ) ] && parseInt( zwei ) <= parseInt( eins ), `${ s }: Tippen rechnet neu (${ zwei.trim().replace( /\s+/g, ' ' ) })` );
 	await p.click( '[data-leer]' );
 	await fertig();
 	melde( await stand() === vorher && await p.locator( '.halten [aria-pressed="true"]' ).count() === 0, `${ s }: Leeren stellt den Anfang wieder her` );

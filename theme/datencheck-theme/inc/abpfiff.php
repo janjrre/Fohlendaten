@@ -264,7 +264,8 @@ function dct_abpfiff_mehr( $mehr ) {
 function dct_tabellen( $d ) {
 	$l     = dct_liga();
 	$liga  = $d['liga'] ?? 'bl1';
-	$html  = '<div data-tabelle="alle">' . dct_tabelle_html( $d, 1, 20, true ) . ( 'bl3' !== $liga ? '<p class="klein">Platz 16 spielt die Relegation, die Plätze 17 und 18 steigen ab.</p>' : '' ) . '</div>';
+	$wir   = dct_platz( $d ) ? $d['tabelle'][ dct_platz( $d ) - 1 ] : null;
+	$html  = '<div data-tabelle="alle">' . ( $l && $wir ? '<p class="tabellenwahl__wir" hidden>' . esc_html( 'Alle Spiele: Platz ' . dct_platz( $d ) . ', ' . dct_menge( $wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $wir['spiele'], 'Spiel', 'Spielen' ) ) . '</p>' : '' ) . dct_tabelle_html( $d, 1, 20, true ) . ( 'bl3' !== $liga ? '<p class="klein">Platz 16 spielt die Relegation, die Plätze 17 und 18 steigen ab.</p>' : '' ) . '</div>';
 	$knopf = '';
 	$arten = array(
 		'alle'  => array( 'Alle', 'Alle Spiele' ),
@@ -283,13 +284,13 @@ function dct_tabellen( $d ) {
 		$wir   = $tab[ $platz - 1 ];
 		$aus   = dct_menge( $wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $wir['spiele'], 'Spiel', 'Spielen' );
 		$text  = array(
-			'heim'  => "Zu Hause holte Gladbach $aus, Platz $platz.",
-			'aus'   => "Auswärts holte Gladbach $aus, Platz $platz.",
-			'pause' => "Wäre jedes Spiel zur Pause zu Ende, stünde Gladbach auf Platz $platz.",
-			'fuenf' => "In den letzten fünf Spielen jedes Vereins holte Gladbach $aus, Platz $platz.",
+			'heim'  => "Zu Hause: Platz $platz, $aus",
+			'aus'   => "Auswärts: Platz $platz, $aus",
+			'pause' => "Wäre zur Pause Schluss: Platz $platz, " . dct_menge( $wir['punkte'], 'Punkt', 'Punkte' ),
+			'fuenf' => "Letzte fünf Spiele: Platz $platz, " . dct_menge( $wir['punkte'], 'Punkt', 'Punkte' ),
 		)[ $art ];
 		$seite = 'pause' === $art ? dct_abpfiff_seite() : null;
-		$html .= '<div data-tabelle="' . $art . '" hidden>' . dct_tabelle_html( array( 'tabelle' => $tab ), 1, 20, true, false ) . '<p class="klein">' . esc_html( $text ) . ( $seite ? ' <a href="' . esc_url( get_permalink( $seite ) ) . '">Und nach jeder anderen Minute?</a>' : '' ) . '</p></div>';
+		$html .= '<div data-tabelle="' . $art . '" hidden><p class="tabellenwahl__wir">' . esc_html( $text ) . '</p>' . dct_tabelle_html( array( 'tabelle' => $tab ), 1, 20, true, false ) . ( $seite ? '<p class="klein"><a href="' . esc_url( get_permalink( $seite ) ) . '">Und nach jeder anderen Minute?</a></p>' : '' ) . '</div>';
 	}
 	return ( $knopf ? '<div class="tabellenwahl" role="group" aria-label="Tabelle" hidden>' . $knopf . '</div>' : '' ) . $html;
 }

@@ -28,7 +28,7 @@ $dct_liste = dct_kull_geschichten();
 			?>
 		</div>
 		<?php echo dct_titel_spielzeiten(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-		<?php echo dct_quiz_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<?php echo dct_wege( array( array( dct_seite_url( 'spielzeiten' ), 'Alle Spielzeiten seit 1965' ), array( dct_seite_url( 'quiz' ), 'Quiz: Wie gut kennst du die Kull?' ), array( dct_seite_url( 'geburtstag' ), 'Gladbach an deinem Geburtstag' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php dct_fotozeile( $dct_liste ); ?>
 	</div>
 </main>

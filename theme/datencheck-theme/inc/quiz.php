@@ -49,7 +49,7 @@ add_shortcode( 'quiz', function ( $a, $inhalt = '' ) {
 			$knoepfe .= '<li><button type="button"' . ( $k === $f['richtig'] ? ' data-richtig' : '' ) . '>' . esc_html( $text ) . '</button></li>';
 		}
 		$html .= '<li class="frage"><p class="rubrik">Frage ' . ( $i + 1 ) . ' von ' . $n . '</p><h2 tabindex="-1">' . esc_html( $f['frage'] ) . '</h2><ul class="frage__antworten">' . $knoepfe . '</ul>'
-			. '<details class="frage__dazu"><summary>Auflösung</summary><p><b>' . esc_html( $f['antworten'][ $f['richtig'] ] ) . '.</b> ' . esc_html( $f['dazu'] ) . ' <a href="' . esc_url( get_permalink( $f['beitrag'] ) ) . '">Die ganze Geschichte</a></p></details></li>';
+			. '<details class="frage__dazu klapp"><summary>Auflösung</summary><p><b>' . esc_html( $f['antworten'][ $f['richtig'] ] ) . '.</b> ' . esc_html( $f['dazu'] ) . ' <a href="' . esc_url( get_permalink( $f['beitrag'] ) ) . '">Die ganze Geschichte</a></p></details></li>';
 	}
 	return '<div class="quiz"><p class="quiz__stand" hidden><span>Du</span> <b class="tore" aria-live="polite">0:0</b> <span>Kull</span></p><ol class="quiz__fragen">' . $html . '</ol>'
 		. '<div class="quiz__weiter" hidden><button type="button" class="knopf">Nächste Frage</button></div>'

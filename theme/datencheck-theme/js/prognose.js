@@ -1,4 +1,4 @@
-/* Prognose: Ausgänge des nächsten Spieltags antippen, dann neu rechnen. Der Tipp bleibt nur in der offenen Seite. */
+/* Prognose: Ausgänge des nächsten Spieltags antippen, dann neu rechnen. Der Tipp steht nur in der Adresse, wie auf dem Totoschein: #15_gladbach-1_bremen-x */
 ( () => {
 	const kopf = document.querySelector( '[data-prognose]' ), teil = document.querySelector( '.halten' );
 	if ( ! kopf || ! window.dctLaeufe ) return;
@@ -14,7 +14,21 @@
 			stand.classList.remove( 'ist-dran' );
 			sperre( false );
 			wert.textContent = hundert( ab );
-			text.textContent = fest.size ? `von 100 mit ${ fest.size === 1 ? 'diesem Tipp' : `diesen ${ fest.size } Tipps` }, vorher ${ hundert( d.jetzt[ 0 ] ) }` : 'von 100, ohne Tipp';
+			text.textContent = fest.size ? `von 100 mit ${ fest.size === 1 ? 'einem Tipp' : `${ fest.size } Tipps` }, vorher ${ hundert( d.jetzt[ 0 ] ) }` : 'von 100, ohne Tipp';
+		};
+		const zeilen = [ ...teil.querySelectorAll( '[data-spiel]' ) ], name = ( li ) => li.querySelector( '[role="group"]' ).getAttribute( 'aria-label' ).split( ' gegen ' )[ 0 ].toLowerCase().replace( /[^a-zäöüß0-9]/g, '' );
+		const merke = () => history.replaceState( history.state, '', location.pathname + location.search + ( fest.size ? `#${ d.tag }_${ zeilen.filter( ( li ) => fest.has( +li.dataset.spiel ) ).map( ( li ) => `${ name( li ) }-${ '1x2'[ fest.get( +li.dataset.spiel ) ] }` ).join( '_' ) }` : '' ) );
+		/* Ein Link gilt nur für den Spieltag, für den er gemacht wurde. */
+		const lies = () => {
+			const [ tag, ...tipps ] = decodeURIComponent( location.hash.slice( 1 ) ).split( '_' );
+			if ( +tag !== d.tag ) return false;
+			fest.clear();
+			zeilen.forEach( ( li ) => {
+				const aus = '1x2'.indexOf( tipps.find( ( t ) => t.startsWith( name( li ) + '-' ) )?.at( -1 ) ?? '?' );
+				li.querySelectorAll( 'button' ).forEach( ( b, i ) => b.setAttribute( 'aria-pressed', String( i === aus ) ) );
+				if ( aus >= 0 ) fest.set( +li.dataset.spiel, aus );
+			} );
+			return fest.size > 0;
 		};
 		const rechne = () => {
 			leer.hidden = ! fest.size;
@@ -34,13 +48,17 @@
 				fest.clear();
 				teil.querySelectorAll( '[aria-pressed="true"]' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', 'false' ) );
 				teil.querySelector( '[data-aus]' ).focus( { preventScroll: true } );
+				merke();
 				return rechne();
 			}
 			const li = k.closest( 'li' ), nr = +li.dataset.spiel, an = k.getAttribute( 'aria-pressed' ) === 'true';
 			li.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b === k && ! an ) ) );
 			if ( an ) fest.delete( nr ); else fest.set( nr, +k.dataset.aus );
+			merke();
 			rechne();
 		} );
+		if ( lies() ) rechne();
+		addEventListener( 'hashchange', () => { if ( lies() ) rechne(); } );
 	}
 
 	if ( ! knoepfe.length || ! window.dctBild ) return;
@@ -55,7 +73,7 @@
 	knoepfe.forEach( ( knopf, nr ) => knopf.addEventListener( 'click', () => {
 		const werte = nr ? stehtBei : d.jetzt, ab = Math.round( werte[ 0 ] * 100 ), rel = Math.min( 100 - ab, Math.round( werte[ 1 ] * 100 ) ), zahl = hundert( werte[ 0 ] ), jetzt = hundert( d.jetzt[ 0 ] );
 		window.dctBild( {
-			ueber: 'Steigt Gladbach ab?', zahl, grafikHoehe: 330, datei: 'steigt-gladbach-ab', url: location.origin + location.pathname,
+			ueber: 'Steigt Gladbach ab?', zahl, grafikHoehe: 330, datei: 'steigt-gladbach-ab', url: location.origin + location.pathname + ( nr ? location.hash : '' ),
 			farbe: '#fff',
 			satz: nr ? `von 100 Fällen: direkter Abstieg, ${ fest.size > 1 ? `wenn meine ${ fest.size } Tipps stimmen` : wenn() }. Ohne Tipp sind es ${ jetzt }.` : 'von 100 Fällen: direkter Abstieg',
 			text: nr ? `${ fest.size > 1 ? `Mit meinen ${ fest.size } Tipps steigt Gladbach in ${ zahl } von 100 Fällen direkt ab` : `In ${ zahl } von 100 Fällen steigt Gladbach direkt ab, ${ wenn() }` }. Ohne Tipp sind es ${ jetzt }.` : `In ${ zahl } von 100 Fällen steigt Gladbach direkt ab.`,

@@ -3,6 +3,7 @@
 	const wahl = document.querySelector( '.tabellenwahl' ), knoepfe = [ ...wahl?.children ?? [] ];
 	if ( ! wahl ) return;
 	wahl.hidden = false;
+	document.querySelector( '.tabellenwahl__wir' ).hidden = false;
 	knoepfe.forEach( ( k ) => k.addEventListener( 'click', () => {
 		knoepfe.forEach( ( x ) => x.setAttribute( 'aria-pressed', x === k ) );
 		document.querySelectorAll( '[data-tabelle]' ).forEach( ( t ) => { t.hidden = t.dataset.tabelle !== k.dataset.art; } );

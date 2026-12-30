@@ -41,7 +41,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 			<div class="jahre__bild">
 				<p class="unterzeile">Je höher, desto weiter: oben der DFB-Pokal, unten Europa. Weiß ist ein Titel.</p>
 				<div class="jahre__feld">
-					<ul class="jahre__marken" aria-hidden="true"><?php foreach ( array( 7 => 'Titel', 5 => 'Halbfinale', 3 => 'Achtelfinale' ) as $dct_s => $dct_t ) : ?><li style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><li class="ist-unten" style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><?php endforeach; ?></ul>
+					<ul class="jahre__marken" aria-hidden="true"><?php foreach ( array( 7 => 'Titel', 6 => 'Finale', 5 => 'Halbfinale', 3 => 'Achtelfinale' ) as $dct_s => $dct_t ) : ?><li style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><li class="ist-unten" style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><?php endforeach; ?></ul>
 					<div class="jahre__saeulen" role="img" aria-label="<?php echo esc_attr( 'Für jede Spielzeit seit ' . $dct_ab . ' eine Säule. Alle Jahre stehen weiter unten auch als Liste.' ); ?>"><?php foreach ( $dct_jahre as $dct_j => $dct_w ) : $dct_p = dct_pokal_stufe( $dct_w['dfb'] ); $dct_e = isset( $dct_w['europa'] ) ? dct_pokal_stufe( $dct_w['europa'] ) : 0; ?><i class="<?php echo esc_attr( trim( ( 7 === $dct_p ? 'ist-pokal ' : '' ) . ( 7 === $dct_e ? 'ist-europa' : '' ) ) ); ?>" style="--p:<?php echo (int) $dct_p; ?>;--e:<?php echo (int) $dct_e; ?>"><?php echo 0 === $dct_j % 10 ? '<small>' . (int) $dct_j . '</small>' : ''; ?></i><?php endforeach; ?></div>
 					<i class="lauf__zeiger" aria-hidden="true"></i>
 					<input type="range" min="0" max="<?php echo (int) ( $dct_n - 1 ); ?>" value="<?php echo (int) $dct_wahl; ?>" aria-label="Spielzeit" autocomplete="off" hidden>
@@ -71,7 +71,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	<section class="elfmeter" aria-labelledby="p-elf">
 		<div>
 			<h2 class="ueberschrift" id="p-elf">Bloß kein Elfmeterschießen</h2>
-			<p><?php echo esc_html( count( $dct_elfer ) . '-mal musste Gladbach seit ' . $dct_ab . ' vom Punkt. ' . $dct_drin . '-mal ging es gut, ' . ( count( $dct_elfer ) - $dct_drin ) . '-mal nicht.' ); ?></p>
+			<p><?php echo esc_html( dct_mal( count( $dct_elfer ), true ) . ' musste Gladbach seit ' . $dct_ab . ' vom Punkt. ' . dct_mal( $dct_drin, true ) . ' ging es gut, ' . dct_mal( count( $dct_elfer ) - $dct_drin ) . ' nicht.' ); ?></p>
 		</div>
 		<ol><?php foreach ( $dct_elfer as $dct_s ) : ?><li class="<?php echo $dct_s['elfer'][0] > $dct_s['elfer'][1] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_s['elfer'][0] . ':' . (int) $dct_s['elfer'][1]; ?></b><p><strong><?php echo esc_html( $dct_s['gegner'] ); ?></strong> <span><?php echo esc_html( ( 'DFB-Pokal' === $dct_s['wett'] ? '' : 'Europa, ' ) . $dct_s['runde'] . ' ' . wp_date( 'Y', $dct_s['datum'] ) ); ?></span></p></li><?php endforeach; ?></ol>
 	</section>
@@ -93,7 +93,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	<section class="europaweit" aria-labelledby="p-europa">
 		<h2 class="ueberschrift" id="p-europa"><?php echo esc_html( count( $dct_europa ) . ' Gegner in Europa' ); ?></h2>
 		<p><?php echo esc_html( 'Am häufigsten ging es gegen ' . implode( ', ', array_slice( $dct_oft, 0, 3 ) ) . ' und ' . $dct_oft[3] . '. Ein Tipp auf den Namen zeigt die Spiele.' ); ?></p>
-		<details class="europaweit__alle"><summary><?php echo esc_html( 'Alle von ' . array_key_first( $dct_europa ) . ' bis ' . array_key_last( $dct_europa ) ); ?></summary>
+		<details class="europaweit__alle klapp"><summary><?php echo esc_html( 'Alle von ' . array_key_first( $dct_europa ) . ' bis ' . array_key_last( $dct_europa ) ); ?></summary>
 		<ul>
 			<?php foreach ( $dct_europa as $dct_name => $dct_l ) : ?>
 			<li><details id="<?php echo esc_attr( 'g-' . dct_duell_kurz( $dct_name ) ); ?>"><summary><b><?php echo esc_html( $dct_name ); ?></b> <span class="duellpunkte" aria-hidden="true"><?php foreach ( $dct_l as $dct_s ) : ?><i class="ist-<?php echo esc_attr( dct_duell_art( $dct_s ) ); ?>"></i><?php endforeach; ?></span><span class="screen-reader-text"><?php echo esc_html( dct_menge( count( $dct_l ), 'Spiel', 'Spiele' ) ); ?></span></summary><ol><?php foreach ( $dct_l as $dct_s ) : ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_s ) ); ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo esc_html( $dct_s['runde'] . ', ' . dct_pokal_wo( $dct_s ) ); ?><small><?php echo esc_html( dct_pokal_tag( $dct_s ) . ( $dct_s['elfer'] ? ', ' . $dct_s['elfer'][0] . ':' . $dct_s['elfer'][1] . ' im Elfmeterschießen' : ( $dct_s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $dct_s['zaehlt'] ? '' : ', nicht gewertet' ) ); ?></small></p></li><?php endforeach; ?></ol></details></li>

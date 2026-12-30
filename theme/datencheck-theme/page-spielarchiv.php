@@ -54,13 +54,14 @@ while ( have_posts() ) :
 			</div>
 			<div class="archiv__liste">
 				<h2 class="ueberschrift" tabindex="-1">Die letzten Spiele</h2>
-				<ol><?php foreach ( array_slice( array_reverse( $dct_alle ), 0, 8 ) as $dct_s ) { echo dct_spielzeile( $dct_s ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
+				<ol><?php foreach ( array_slice( array_reverse( $dct_alle ), 0, 8 ) as $dct_s ) { echo dct_spielzeile( $dct_s, $dct_storys[ gmdate( 'Ymd', $dct_s['datum'] ) ] ?? null ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
 				<p class="archiv__mehr"><button type="button" class="knopf" hidden>Mehr zeigen</button> <button type="button" class="archiv__leeren" data-bild hidden>Als Bild teilen</button> <button type="button" class="archiv__leeren" data-leer hidden>Auswahl aufheben</button></p>
 			</div>
 		</section>
 		<section class="serien" aria-labelledby="a-serien">
 			<div class="serien__innen">
 				<h2 class="ueberschrift" id="a-serien">Die längsten Serien</h2>
+				<p class="unterzeile">In allen Ligaspielen seit 1965, egal wonach du oben suchst</p>
 				<ul><?php foreach ( dct_serien() as $dct_r ) : ?><li<?php echo preg_match( '/ohne (Sieg|eigenes)|^Niederlagen/', $dct_r[1] ) ? ' class="ist-schwach"' : ''; ?>><b><?php echo (int) $dct_r[0]; ?></b><p><strong><?php echo esc_html( $dct_r[1] ); ?></strong><span><?php echo esc_html( $dct_r[2] . ( $dct_r[3] ? ', ' . $dct_r[3] : '' ) ); ?></span></p></li><?php endforeach; ?></ul>
 			</div>
 		</section>

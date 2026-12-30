@@ -160,7 +160,7 @@ function dct_grafik_punkte( $post, $text ) {
 	$html  = '<svg class="punkte" viewBox="0 0 ' . ( 24 + ( $spalten - 1 ) * 25.9 ) . ' ' . ( 24 + ( $zeilen - 1 ) * 30.4 ) . '" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . $paare[0][2] . ' ' . $paare[0][0] . ( $leer ? ', ' . $paare[1][2] . ' ' . $paare[1][0] : '' ) ) . '">' . $kreise . '</svg>';
 	$html .= '<p class="legende legende--punkte" aria-hidden="true"><span>' . esc_html( $paare[0][2] . ' ' . $paare[0][0] ) . '</span>' . ( $leer ? '<span>' . esc_html( $paare[1][2] . ' ' . $paare[1][0] ) . '</span>' : '' ) . '</p>';
 	// Steht Gladbach vorn, sind die gefüllten Punkte grün.
-	$wir = str_contains( $paare[0][0], 'Gladbach' ) ? ' punkte-paar--wir' : '';
+	$wir = str_contains( $paare[0][0], 'Gladbach' ) && ! dct_ist_schlecht( $titel . ' ' . $paare[0][0] ) ? ' punkte-paar--wir' : '';
 	return dct_grafik_unterzeile( $titel ) . '<div class="punkte-paar' . $wir . '">' . $html . '</div>' . dct_grafik_zeile( $post, '' );
 }
 
@@ -174,7 +174,7 @@ function dct_grafik_duell( $paare, $titel ) {
 		$vor[] = $p[2] . ' ' . $p[0];
 		$html .= '<div class="duell__reihe' . ( str_contains( $p[0], 'Gladbach' ) ? ' ist-wir' : '' ) . '"><p><b>' . esc_html( $p[2] ) . '</b> ' . esc_html( $p[0] ) . '</p><div>' . str_repeat( '<i></i>', min( 40, (int) $p[1] ) ) . '</div></div>';
 	}
-	return '<div class="duell" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . implode( ', ', $vor ) ) . '">' . $html . '</div>';
+	return '<div class="duell' . ( dct_ist_schlecht( $titel ) ? ' ist-gegen' : '' ) . '" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . implode( ', ', $vor ) ) . '">' . $html . '</div>';
 }
 
 /**

@@ -22,10 +22,11 @@
 		return `${ extra.zettel }${ j }-${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }/${ s[ 1 ] ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
 	};
 	const zeile = ( s ) => {
-		const n = Math.abs( s[ 0 ] ), li = el( 'li' ), p = el( 'p', `${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ den( s[ 2 ] ) }` ), story = extra.storys[ n ];
+		const n = Math.abs( s[ 0 ] ), li = el( 'li' ), p = el( 'p' ), wer = el( zettel( s ) ? 'a' : 'span', `${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ den( s[ 2 ] ) }` ), story = extra.storys[ n ];
+		if ( zettel( s ) ) wer.href = zettel( s );
 		li.className = 'ist-' + ( s[ 3 ] > s[ 4 ] ? 's' : s[ 3 ] === s[ 4 ] ? 'u' : 'n' );
-		p.append( el( 'small', `${ s[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }${ s[ 5 ] ? `, ${ tore( s[ 5 ] ) }` : '' }` ) );
-		if ( story || zettel( s ) ) { const a = el( 'a', story ? story[ 0 ] : 'Zum Spielzettel' ); a.href = story ? story[ 1 ] : zettel( s ); a.className = 'pfeil'; p.append( a ); }
+		p.append( wer, el( 'small', `${ s[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }${ s[ 5 ] ? `, ${ tore( s[ 5 ] ) }` : '' }` ) );
+		if ( story ) { const a = el( 'a', story[ 0 ] ); a.href = story[ 1 ]; a.className = 'pfeil'; p.append( a ); }
 		li.append( el( 'b', `${ s[ 3 ] }:${ s[ 4 ] }` ), p );
 		return li;
 	};

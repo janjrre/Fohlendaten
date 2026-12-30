@@ -92,7 +92,7 @@ while ( have_posts() ) :
 				<h2 class="ueberschrift">So rechnen wir</h2>
 				<p>„Drin“ heißt: mehr Punkte als der damalige 15. Den 16. zu überholen reicht nicht, denn wer von unten kommt, schiebt ihn nur einen Platz weiter und steht dann selbst dort. „Platz 16“ heißt: mehr Punkte als der damalige 16., aber nicht mehr als der 15. Dafür gibt es seit 2008/09 die Relegation, davor stieg man auch als 16. ab.</p>
 				<p>Bei gleich vielen Punkten zählen wir Gladbach dahinter. Dann entscheidet die Tordifferenz, und die steht bei <?php echo esc_html( ( $dct_wir['tore'] < $dct_wir['gegen'] ? '−' : '+' ) . abs( $dct_wir['tore'] - $dct_wir['gegen'] ) ); ?>. Der Rechner speichert nichts, dein Tipp steht nur in der Adresse dieser Seite.</p>
-				<details class="rechner__liste"><summary>Alle Spielzeiten als Tabelle</summary>
+				<details class="rechner__liste klapp"><summary>Alle Spielzeiten als Tabelle</summary>
 					<table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Platz 15</th><th scope="col">Platz 16</th><th scope="col">Platz 17</th></tr></thead><tbody>
 						<?php foreach ( array_reverse( $dct_grenzen, true ) as $dct_jahr => $dct_g ) : ?><tr><th scope="row"><?php echo esc_html( dct_zeit_name( $dct_jahr ) ); ?></th><td><?php echo (int) $dct_g[0]; ?></td><td><?php echo (int) $dct_g[1]; ?></td><td><?php echo (int) $dct_g[2]; ?></td></tr><?php endforeach; ?>
 					</tbody></table>

@@ -262,7 +262,7 @@ function dct_pokal_duelle( $name ) {
 	}
 	$summe = array_sum( $runden );
 	$satz  = 1 === $summe ? ( $runden[0] ? 'Ein Duell, und Gladbach kam weiter.' : 'Ein Duell, und Gladbach schied aus.' )
-		: ( ! $runden[1] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach kam jedes Mal weiter.' : ( ! $runden[0] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach schied jedes Mal aus.' : dct_zahlwort( $summe, true ) . ' Duelle: ' . $runden[0] . '-mal kam Gladbach weiter, ' . $runden[1] . '-mal der Gegner.' ) );
+		: ( ! $runden[1] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach kam jedes Mal weiter.' : ( ! $runden[0] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach schied jedes Mal aus.' : dct_zahlwort( $summe, true ) . ' Duelle: ' . dct_mal( $runden[0], true ) . ' kam Gladbach weiter, ' . dct_mal( $runden[1] ) . ' der Gegner.' ) );
 	return '<section class="gegen__pokal archiv__liste zeit__spiele" aria-labelledby="d-pokal"><h2 class="ueberschrift" id="d-pokal">' . esc_html( array_filter( $spiele, fn( $s ) => 'DFB-Pokal' !== $s['wett'] ) ? 'Im Pokal und in Europa' : 'Im Pokal' ) . '</h2><p>' . esc_html( $satz ) . '</p><ol reversed>' . $html . '</ol></section>';
 }
 

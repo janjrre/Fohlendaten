@@ -43,7 +43,7 @@ while ( have_posts() ) :
 	<main id="main" class="saison">
 		<header class="saison__kopf">
 			<div class="saison__innen">
-				<?php if ( $dct_wir ) : ?><p class="saison__platz" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
+				<?php if ( $dct_wir ) : ?><p class="saison__platz<?php echo $dct_platz > 15 ? ' ist-unten' : ''; ?>" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
 				<div class="saison__text">
 					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
 					<?php if ( $dct_wir ) : ?>

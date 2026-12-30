@@ -13,21 +13,50 @@ add_action( 'init', function () {
 	// Bei zwei Reihen ist sonst die erste grün. Grün gehört Gladbach oder dem, worum es in der Überschrift geht.
 	register_block_style( 'dcw/diagramm', array( 'name' => 'gegner', 'label' => 'Gegner (Schwarz statt Grün)' ) );
 	register_block_style( 'dcw/diagramm', array( 'name' => 'zweite-gruen', 'label' => 'Zweite Reihe grün' ) );
+	register_block_style( 'dcw/diagramm', array( 'name' => 'abstieg', 'label' => 'Hervorgehobenes grün, der Rest schwarz' ) );
 } );
+
+/**
+ * Steht das für etwas, das Gladbach schadet? Grün heißt überall „gut für Gladbach“, Gegentore sind deshalb nie grün.
+ */
+function dct_ist_schlecht( $text ) {
+	return (bool) preg_match( '/gegentor|kassier|ausgespielt/iu', (string) $text );
+}
 
 // Das Diagramm schreibt seine Klassen selbst, der gewählte Stil kommt deshalb hier dazu.
 add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
-	if ( preg_match( '/\bis-style-[\w-]+/', $block['attrs']['className'] ?? '', $m ) ) {
+	$a       = $block['attrs'];
+	$klassen = preg_match( '/\bis-style-[\w-]+/', $a['className'] ?? '', $m ) ? array( $m[0] ) : array();
+	if ( dct_ist_schlecht( $a['titel'] ?? '' ) || dct_ist_schlecht( $a['hervorheben'] ?? '' ) ) {
+		$klassen[] = 'ist-gegen';
+	}
+	if ( $klassen ) {
 		$p = new WP_HTML_Tag_Processor( $html );
 		if ( $p->next_tag( 'figure' ) ) {
-			$p->add_class( $m[0] );
+			array_map( array( $p, 'add_class' ), $klassen );
 			$html = $p->get_updated_html();
 		}
 	}
 	// Viele Paare werden als Balken unübersichtlich. Ab acht zeichnet das Stylesheet zwei Punkte auf einer Linie, dafür braucht es beide Werte je Zeile.
 	if ( str_contains( $html, 'dcw-diagramm--zwei' ) && ! str_contains( $html, 'ist-negativ' ) && substr_count( $html, 'dcw-diagramm__zeile' ) >= 8 ) {
 		$html = str_replace( 'dcw-diagramm--zwei', 'dcw-diagramm--zwei dcw-diagramm--hanteln', $html );
-		$html = preg_replace_callback( '#<span class="dcw-diagramm__balken-gruppe">(.*?width:([\d.]+)%.*?width:([\d.]+)%)#s', fn( $m ) => '<span class="dcw-diagramm__balken-gruppe" style="--a:' . $m[2] . ';--b:' . $m[3] . '">' . $m[1], $html );
+		// Die Balken lassen rechts Platz für ihre Zahl. Hier stehen die Zahlen daneben, also reicht der größte Wert bis ans Ende.
+		preg_match_all( '#__balken--\d"[^>]*width:([\d.]+)%#', $html, $breiten );
+		$mal     = 100 / max( 1, ...array_map( 'floatval', $breiten[1] ) );
+		$weniger = false;
+		$html    = preg_replace_callback(
+			'#<span class="dcw-diagramm__balken-gruppe">(.*?)width:([\d.]+)%(.*?)width:([\d.]+)%#s',
+			function ( $m ) use ( $mal, &$weniger ) {
+				$w       = array( round( $m[2] * $mal, 2 ), round( $m[4] * $mal, 2 ) );
+				$runter  = $w[1] < $w[0];
+				$weniger = $weniger || $runter;
+				return '<span class="dcw-diagramm__balken-gruppe' . ( $runter ? ' ist-weniger' : '' ) . '" style="--a:' . $w[0] . ';--b:' . $w[1] . '">' . $m[1] . 'width:' . $w[0] . '%' . $m[3] . 'width:' . $w[1] . '%';
+			},
+			$html
+		);
+		if ( $weniger ) {
+			$html = preg_replace( '#(<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--2">)([^<]*)(</span>)#', '$1$2$3<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--weniger">$2 weniger</span>', $html, 1 );
+		}
 	}
 	return $html;
 }, 10, 2 );

@@ -209,7 +209,7 @@ function dct_suche_ergebnis( $frage ) {
 		return array();
 	}
 	$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['tore'] === (int) $t[1] && $s['gegen'] === (int) $t[2] ) );
-	return $n ? array( array( 'Ergebnis', 'Jedes ' . (int) $t[1] . ':' . (int) $t[2], ( 1 === $n ? 'Einmal' : $n . "-mal" ) . ' in der Liga seit 1965', get_permalink( $seite ) . '#ergebnis=' . (int) $t[1] . '-' . (int) $t[2] ) ) : array();
+	return $n ? array( array( 'Ergebnis', 'Jedes ' . (int) $t[1] . ':' . (int) $t[2], dct_mal( $n, true ) . ' in der Liga seit 1965', get_permalink( $seite ) . '#ergebnis=' . (int) $t[1] . '-' . (int) $t[2] ) ) : array();
 }
 
 function dct_suche_begriffe( $hat ) {

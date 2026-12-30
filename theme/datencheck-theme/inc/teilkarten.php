@@ -5,7 +5,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Grün gewonnen, Grau unentschieden, Dunkel verloren, wie auf den Seiten: Fläche und Schrift. */
-const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#75827b', '#000000' ), 'n' => array( '#33443b', '#ffffff' ) );
+const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#75827b', '#000000' ), 'n' => array( '#3d5046', '#ffffff' ) );
 
 /**
  * Ergebnisse als Kästchen, so groß wie möglich. Jedes Spiel ist array( Ausgang, Text ) oder null für ein offenes.

@@ -390,6 +390,7 @@ function dct_prognose_daten( $p ) {
 		'laeufe' => DCT_LAEUFE,
 		'streu'  => DCT_PROGNOSE['streuung'],
 		'wir'    => $stelle[ DCT_VEREIN ],
+		'tag'    => $p['tag'],
 		'start'  => $p['start'],
 		'rest'   => array_map( fn( $r ) => array( $stelle[ $r[0] ], $stelle[ $r[1] ], $r[3], $r[4] ), $p['rest'] ),
 		'jetzt'  => array( $p['vereine'][ DCT_VEREIN ]['ab'], $p['vereine'][ DCT_VEREIN ]['relegation'] ),
@@ -402,7 +403,7 @@ function dct_prognose_daten( $p ) {
 function dct_prognose_bild( $teile ) {
 	$html = '';
 	foreach ( array( 2 => 'gerettet', 1 => 'Relegation', 0 => 'direkt runter' ) as $k => $wort ) {
-		$html .= $teile[ $k ] ? '<li class="ist-' . array( 'ab', 'relegation', 'drin' )[ $k ] . '" style="flex-grow:' . (int) $teile[ $k ] . '"><b>' . (int) $teile[ $k ] . '</b>' . esc_html( $wort ) . '</li>' : '';
+		$html .= $teile[ $k ] ? '<li class="ist-' . array( 'ab', 'relegation', 'drin' )[ $k ] . '"><b>' . (int) $teile[ $k ] . '</b>' . esc_html( $wort ) . '</li>' : '';
 	}
 	return '<div class="prognose__feld">' . dct_hundert_feld( $teile ) . '<ul aria-hidden="true">' . $html . '</ul></div>';
 }

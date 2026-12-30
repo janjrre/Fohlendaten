@@ -64,7 +64,7 @@
 	knopf.addEventListener( 'click', () => {
 		const m = +regler.value, platz = d.reihe[ m - 1 ][ 0 ], ende = d.reihe.at( -1 )[ 0 ], n = Object.keys( d.vereine ).length;
 		window.dctBild( {
-			ueber: 'Gladbachs Platz, wenn früher Schluss wäre', zahl: `${ platz }.`, satz: m === ENDE ? 'nach dem Abpfiff' : `${ nach( m ) }, am Ende ${ ende }.`, datei: `gladbach-nach-${ m }-minuten`, text: `${ satz( m ) }${ m === ENDE ? '' : ` Am Ende ist es Platz ${ ende }.` }`,
+			ueber: 'Gladbachs Platz, wenn früher Schluss wäre', zahl: `${ platz }.`, farbe: platz > 15 ? '#fff' : '', satz: m === ENDE ? 'nach dem Abpfiff' : `${ nach( m ) }, am Ende ${ ende }.`, datei: `gladbach-nach-${ m }-minuten`, text: `${ satz( m ) }${ m === ENDE ? '' : ` Am Ende ist es Platz ${ ende }.` }`,
 			grafikHoehe: 330,
 			grafik: ( c, b, h, f ) => {
 				const x = ( i ) => i * b / d.reihe.length, y = ( p ) => 6 + ( p - 1 ) / ( n - 1 ) * ( h - 12 );

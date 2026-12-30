@@ -22,7 +22,7 @@ function dct_felder() {
 		'fd_linie'       => array( 'Vergleichslinie', 'Wert und Text mit | getrennt: 29 | So viele Gegentore hatte der Meister 1970.' ),
 		'fd_bild'        => array( 'Große Zahl statt Foto', 'Nur ohne Foto: erscheint groß auf Grün, zum Beispiel 91.' ),
 		'fd_foto'        => array( 'Foto', 'Nummer des Bildes in der Mediathek, wahlweise mit | und dem Bildausschnitt: 123 | 50% 30%. Der Titel des Bildes in der Mediathek sagt, was zu sehen ist, Urheber und Lizenz gehören ins Feld „Beschriftung“. Beides steht im Beitrag unter dem Bild.' ),
-		'fd_zitat'       => array( 'Großes Zitat', 'Ein Satz, der genau so in Anführungszeichen im Text steht, dann | und wer ihn gesagt hat. Er steht dann weiter oben schon einmal groß.' ),
+		'fd_zitat'       => array( 'Großes Zitat', 'Ein Satz, der genau so in Anführungszeichen im Text steht, dann | und wer ihn gesagt hat. Er steht dann schon einmal groß, auf Wunsch vor einem bestimmten Absatz: | und dessen erste Wörter.' ),
 		'fd_foto_2'      => array( 'Zweites Foto', 'Nummer und Bildunterschrift mit | getrennt. In Geschichten steht es nach dem ersten Absatz, in Datenchecks in der Mitte.' ),
 		'fd_vergleich'   => array( 'Vergleich zum Schieben', 'Vier Zeilen: die Nummern der beiden Bilder mit | getrennt, ihre Beschriftung mit | getrennt (1951 | heute), die Bildunterschrift und die Textstelle, nach deren Absatz der Vergleich steht. Beide Bilder brauchen denselben Ausschnitt.' ),
 		'fd_jahr'        => array( 'Jahr', 'Nur für „Aus der Kull“. Fehlt es, nimmt das Theme die Jahreszahl am Anfang des Titels.' ),

@@ -33,13 +33,13 @@ while ( have_posts() ) :
 		<section class="halten" aria-labelledby="p-halten">
 			<div class="halten__kopf">
 				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Für wen du am ' . $dct_p['tag'] . '. Spieltag hältst' ); ?></h2>
-				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser. Grün hilft Gladbach am meisten. <span class="nur-js">Tipp mehrere Spiele an, dann rechnet die Seite neu.</span></p>
-				<div class="halten__stand" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
+				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser, Grün hilft am meisten. <span class="nur-js">Jede Zahl gilt für dieses eine Spiel. Tipp mehrere an, dann rechnet die Leiste sie zusammen.</span></p>
 			</div>
+			<div class="halten__stand" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
 			<ol<?php echo 0 === ( count( $dct_tag['wichtig'] ) - 1 ) % 2 && ( count( $dct_tag['wichtig'] ) - 1 ) % 3 ? ' class="zu-zweit"' : ''; ?>>
 				<?php foreach ( $dct_tag['wichtig'] as $dct_s ) : ?>
 				<li data-spiel="<?php echo (int) $dct_s['nr']; ?>"<?php echo $dct_s['wir'] ? ' class="ist-wir"' : ''; ?>><div role="group" aria-label="<?php echo esc_attr( $dct_s['heim'] . ' gegen ' . $dct_s['gast'] ); ?>">
-					<?php foreach ( array( $dct_s['heim'], 'Remis', $dct_s['gast'] ) as $dct_o => $dct_wort ) : ?><button type="button" aria-pressed="false" data-aus="<?php echo (int) $dct_o; ?>"<?php echo $dct_o === $dct_s['gut'] ? ' class="ist-gut"' : ''; ?> disabled><span><?php echo esc_html( $dct_wort ); ?></span><b><?php echo esc_html( dct_hundert( $dct_s['werte'][ $dct_o ] ) ); ?></b><small><?php echo esc_html( dct_prognose_abstand( $dct_s['werte'][ $dct_o ], $dct_wir['ab'] ) ); ?></small></button><?php endforeach; ?>
+					<?php foreach ( array( $dct_s['heim'], 'Remis', $dct_s['gast'] ) as $dct_o => $dct_wort ) : ?><button type="button" aria-pressed="false" data-aus="<?php echo (int) $dct_o; ?>" class="<?php $dct_um = (int) round( $dct_s['werte'][ $dct_o ] * 100 ) <=> (int) round( $dct_wir['ab'] * 100 ); echo ( $dct_um < 0 ? 'hilft' : ( $dct_um ? 'schadet' : 'gleich' ) ) . ( $dct_o === $dct_s['gut'] ? ' ist-gut' : '' ); ?>" disabled><span><?php echo esc_html( $dct_wort ); ?></span><b><?php echo esc_html( dct_hundert( $dct_s['werte'][ $dct_o ] ) ); ?></b><small><?php echo esc_html( dct_prognose_abstand( $dct_s['werte'][ $dct_o ], $dct_wir['ab'] ) ); ?></small></button><?php endforeach; ?>
 				</div></li>
 				<?php endforeach; ?>
 			</ol>
@@ -55,8 +55,8 @@ while ( have_posts() ) :
 			$dct_opta   = $dct_andere['werte'] ?? array();
 			?>
 		<section class="weg100" aria-labelledby="p-weg">
-			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( 0 === $dct_start ? 'Vor dem ersten Spieltag waren es ' . dct_hundert( $dct_erster[0] ) : 'Nach dem ' . $dct_start . '. Spieltag waren es ' . dct_hundert( $dct_erster[0] ) ); ?></h2>
-			<p class="unterzeile">In 100 Fällen, vor der Saison und nach jedem Spieltag</p>
+			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( 0 === $dct_start ? 'Vor der Saison waren es ' . dct_hundert( $dct_erster[0] ) . ' von 100' : 'Nach dem ' . $dct_start . '. Spieltag waren es ' . dct_hundert( $dct_erster[0] ) . ' von 100' ); ?></h2>
+			<p class="unterzeile">Wie oft Gladbach direkt absteigt, vor der Saison und nach jedem Spieltag</p>
 			<?php echo dct_weg100( $dct_verlauf, $dct_opta ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $dct_andere ) : ?>
 			<p class="weg100__opta"><?php echo esc_html( 'Die weiße Linie zeigt, wie oft das Modell von Opta den direkten Abstieg sah. ' . ( $dct_andere['tag'] ? 'Nach dem ' . $dct_andere['tag'] . '. Spieltag' : 'Vor dem ersten Spieltag' ) . ' waren es dort ' . dct_hundert( $dct_andere['ab'] ) . ' von 100, dazu ' . dct_hundert( $dct_andere['relegation'] ) . ' in der Relegation. Größter Abstand zu unserer Rechnung bisher: ' . $dct_andere['abstand'] . '.' ); ?> Quelle: <a href="<?php echo esc_url( $dct_andere['link'] ); ?>" rel="noopener">Opta bei <?php echo esc_html( preg_replace( '/^www\./', '', (string) wp_parse_url( $dct_andere['link'], PHP_URL_HOST ) ) ); ?></a>.</p>
@@ -79,8 +79,9 @@ while ( have_posts() ) :
 				$dct_titel = 'An ' . dct_zahlwort( count( $dct_gleich ) ) . ' Spielen hängt am meisten';
 				$dct_satz  = 'Gegen ' . dct_aufzaehlung( $dct_wer ) . ' liegen zwischen Sieg und Niederlage jeweils ' . (int) $dct_gerund( $dct_top ) . ' Prozentpunkte.';
 			}
-			$dct_von     = min( array_column( $dct_rest, 'sieg' ) ) * 100;
-			$dct_bis     = max( array_column( $dct_rest, 'nieder' ) ) * 100;
+			// Gerechnet wird mit den gerundeten Werten, die auf den Punkten stehen. Gleiche Zahlen stehen so genau untereinander.
+			$dct_von     = round( min( array_column( $dct_rest, 'sieg' ) ) * 100 );
+			$dct_bis     = round( max( array_column( $dct_rest, 'nieder' ) ) * 100 );
 			// Oben stehen die Spiele, von denen die Überschrift spricht, sonst die ersten fünf. Der Rest klappt auf.
 			$dct_reihe = $dct_spannen;
 			arsort( $dct_reihe );
@@ -89,7 +90,7 @@ while ( have_posts() ) :
 				$dct_oben = array_keys( array_filter( $dct_rest, fn( $s ) => in_array( $s, $dct_gleich, true ) ) );
 			}
 			$dct_teil  = array( array_intersect_key( $dct_rest, array_flip( $dct_oben ) ), array_diff_key( $dct_rest, array_flip( $dct_oben ) ) );
-			$dct_x     = fn( $w ) => round( ( $w * 100 - $dct_von ) / max( 1, $dct_bis - $dct_von ) * 100, 2 );
+			$dct_x     = fn( $w ) => round( ( round( $w * 100 ) - $dct_von ) / max( 1, $dct_bis - $dct_von ) * 100, 2 );
 			?>
 		<section class="hanteln" aria-labelledby="p-rest">
 			<div>

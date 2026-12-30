@@ -26,6 +26,9 @@ $dct_zeile   = function ( $s, $i ) use ( $dct_z, $dct_zettel ) {
 	$art = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
 	return '<li class="ist-' . $art . '" data-platz="' . (int) $dct_z['plaetze'][ $i ] . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( dct_gegen( $s ) ) . '</a>' : esc_html( dct_gegen( $s ) ) ) . dct_zettel_streifen( $zettel ) . '<small>' . esc_html( wp_date( 'j. F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small></p></li>';
 };
+// Nur wenn Gladbach dort unten stand, sonst wäre der Streifen leer.
+$dct_ab    = dct_abstiegsraum( $dct_z );
+$dct_ab    = $dct_ab && max( $dct_z['plaetze'] ) >= $dct_ab ? $dct_ab : 0;
 $dct_blatt = function ( $ort ) use ( $dct_z ) {
 	$html = '';
 	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
@@ -48,17 +51,18 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		<h2 class="ueberschrift" id="z-lauf"><?php echo esc_html( dct_spielzeit_kurventitel( $dct_z ) ); ?></h2>
 		<div class="lauf__innen">
 			<div class="lauf__bild">
-				<p class="unterzeile">Tabellenplatz nach jedem Spieltag</p>
+				<p class="unterzeile">Tabellenplatz nach jedem Spieltag<?php echo $dct_ab ? ', unten hell die ' . ( ( $dct_z['jahr'] > 1980 && $dct_z['jahr'] < 1991 ) || $dct_z['jahr'] > 2007 ? 'Plätze für Relegation und Abstieg' : 'Abstiegsplätze' ) : ''; ?></p>
 				<div class="lauf__feld">
 					<div class="lauf__plaetze">
 						<?php foreach ( array_unique( array( 1, (int) round( $dct_z['vereine'] / 2 ), $dct_z['vereine'] ) ) as $dct_p ) : ?><span aria-hidden="true" style="top:<?php echo esc_attr( round( ( $dct_p - .5 ) / $dct_z['vereine'] * 100, 2 ) ); ?>%"><?php echo (int) $dct_p; ?></span><?php endforeach; ?>
-						<svg viewBox="0 0 <?php echo (int) $dct_n . ' ' . (int) $dct_z['vereine']; ?>" preserveAspectRatio="none" role="img" aria-label="<?php echo esc_attr( 'Platz ' . $dct_z['plaetze'][0] . ' nach dem ersten Spiel, Platz ' . end( $dct_z['plaetze'] ) . ' am Ende.' ); ?>"><path class="hilfe" d="<?php echo esc_attr( 'M0 .5H' . $dct_n . 'M0 ' . ( round( $dct_z['vereine'] / 2 ) - .5 ) . 'H' . $dct_n . 'M0 ' . ( $dct_z['vereine'] - .5 ) . 'H' . $dct_n ); ?>"/><path d="<?php echo esc_attr( dct_platzlinie( $dct_z['plaetze'] ) ); ?>"/></svg>
+						<svg viewBox="0 0 <?php echo (int) $dct_n . ' ' . (int) $dct_z['vereine']; ?>" preserveAspectRatio="none" role="img" aria-label="<?php echo esc_attr( 'Platz ' . $dct_z['plaetze'][0] . ' nach dem ersten Spiel, Platz ' . end( $dct_z['plaetze'] ) . ' am Ende.' ); ?>"><?php if ( $dct_ab ) : ?><rect y="<?php echo (int) $dct_ab - 1; ?>" width="<?php echo (int) $dct_n; ?>" height="<?php echo (int) ( $dct_z['vereine'] - $dct_ab + 1 ); ?>"/><?php endif; ?><path class="hilfe" d="<?php echo esc_attr( 'M0 .5H' . $dct_n . 'M0 ' . ( round( $dct_z['vereine'] / 2 ) - .5 ) . 'H' . $dct_n . 'M0 ' . ( $dct_z['vereine'] - .5 ) . 'H' . $dct_n ); ?>"/><path d="<?php echo esc_attr( dct_platzlinie( $dct_z['plaetze'] ) ); ?>"/></svg>
 					</div>
 					<p class="unterzeile">Jedes Kästchen ist ein Tor: oben Gladbach, unten der Gegner</p>
 					<div class="lauf__tore" aria-hidden="true"><?php foreach ( $dct_z['spiele'] as $dct_t ) : ?><i style="--t:<?php echo (int) $dct_t['tore']; ?>;--g:<?php echo (int) $dct_t['gegen']; ?>"></i><?php endforeach; ?></div>
 					<i class="lauf__zeiger" aria-hidden="true"></i>
 					<input type="range" min="0" max="<?php echo (int) ( $dct_n - 1 ); ?>" value="<?php echo (int) $dct_wahl; ?>" aria-label="Spiel" autocomplete="off" hidden>
 				</div>
+				<p class="lauf__achse" aria-hidden="true"><?php foreach ( array( 1, 10, 20, $dct_n ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"><?php echo (int) $dct_x . ( 1 === $dct_x ? '. Spiel' : '.' ); ?></span><?php endforeach; ?></p>
 			</div>
 			<div class="lauf__karte">
 				<p class="rubrik" data-nummer><?php echo esc_html( ( $dct_wahl + 1 ) . '. Spiel' ); ?></p>
@@ -71,7 +75,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		</div>
 	</section>
 	<?php if ( $dct_storys ) : ?>
-	<section class="kull zeit__storys"><h2 class="ueberschrift">Aus dieser Spielzeit</h2><div class="kacheln"><?php foreach ( $dct_storys as $dct_p ) { dct_kachel( $dct_p, false, 'h3' ); } ?></div></section>
+	<section class="kull zeit__storys"><h2 class="ueberschrift">Aus dieser Spielzeit</h2><div class="kacheln"><?php foreach ( $dct_storys as $dct_p ) { dct_kachel( $dct_p, false, 'h3' ); } ?></div><?php dct_fotozeile( $dct_storys ); ?></section>
 	<?php endif; ?>
 	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_spielzeit_auffaellig( $dct_z ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php echo dct_pokal_abschnitt( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

@@ -186,7 +186,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		$html .= '<' . $stufe . ' id="blatt-titel"><a href="' . esc_url( get_permalink( $g[0] ) ) . '">' . esc_html( dct_kurztitel( $g[0] ) ) . '</a></' . $stufe . '><p>' . esc_html( dct_kurztext( $g[0] ) ) . '</p>';
 	} else {
 		$html .= '<' . $stufe . ' id="blatt-titel">' . esc_html( $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
-			. '<p>' . esc_html( ( isset( $s['wett'] ) ? ucfirst( dct_pokal_wo( $s ) ) . ' ' . dct_pokal_im( $s['wett'] ) . ', ' . $s['runde'] : ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) ) . '</p>';
+			. '<p>' . esc_html( ( isset( $s['wett'] ) ? ucfirst( dct_pokal_wo( $s ) ) . ' ' . dct_pokal_im( $s['wett'] ) . ', ' . $s['runde'] : ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) ) ) . '<span class="screen-reader-text">, am ' . esc_html( $datum . ' ' . $jahr ) . '</span>.' . esc_html( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) . '</p>';
 	}
 	$rest = $g ? array_filter( $f['spiele'], fn( $r ) => (int) gmdate( 'Y', $r['datum'] ) !== $jahr ) : array_slice( $f['spiele'], 1 );
 	if ( $rest ) {

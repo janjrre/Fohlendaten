@@ -50,7 +50,7 @@ while ( have_posts() ) :
 				<ol class="raetsel__versuche" aria-label="Deine Versuche" hidden></ol>
 				<p class="screen-reader-text" role="status" data-ansage></p>
 				<dl class="raetsel__hinweise"><?php foreach ( $dct_r['hinweise'] as $dct_h ) : ?><div><dt><?php echo esc_html( $dct_h[0] ); ?></dt><dd><?php echo esc_html( $dct_h[1] ); ?></dd></div><?php endforeach; ?></dl>
-				<details class="raetsel__loesung">
+				<details class="raetsel__loesung klapp">
 					<summary>Auflösung</summary>
 					<div>
 						<p class="rubrik" data-urteil>Es war</p>

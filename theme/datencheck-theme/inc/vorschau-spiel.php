@@ -93,11 +93,14 @@ function dct_vorschau_chancen( $s ) {
  */
 function dct_chancen_html( $chancen ) {
 	$html = '';
-	foreach ( array( 's' => 'Sieg', 'u' => 'Remis', 'n' => 'Niederlage' ) as $k => $wort ) {
+	$wort = '';
+	// Die Breite kommt allein aus der Zahl. Die Wörter stehen darunter, sonst würden sie schmale Felder aufdrücken.
+	foreach ( array( 's' => 'Sieg', 'u' => 'Remis', 'n' => 'Niederlage' ) as $k => $w ) {
 		$z     = (int) array_shift( $chancen );
-		$html .= '<li class="ist-' . $k . '" style="flex-grow:' . $z . '"><b>' . $z . '</b> <span>' . $wort . '</span></li>';
+		$html .= '<li class="ist-' . $k . '" style="flex-grow:' . $z . '"><b>' . $z . '</b> <span class="screen-reader-text">' . $w . '</span></li>';
+		$wort .= '<span class="ist-' . $k . '">' . $w . '</span>';
 	}
-	return '<ol class="chancen">' . $html . '</ol>';
+	return '<ol class="chancen">' . $html . '</ol><p class="chancen__namen" aria-hidden="true">' . $wort . '</p>';
 }
 
 function dct_vorschau_titel( $s ) {
@@ -134,7 +137,7 @@ function dct_vorschau_satz( $s ) {
 		++$seit;
 		$nied += (int) ( $x['tore'] < $x['gegen'] );
 	}
-	return ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . " hat Gladbach gegen $wer noch nie gewonnen, " . ( 1 === $n ? 'es gab aber erst ein Spiel.' : "$n-mal hat es schon nicht gereicht." );
+	return ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . " hat Gladbach gegen $wer noch nie gewonnen, " . ( 1 === $n ? 'es gab aber erst ein Spiel.' : dct_mal( $n, true ) . ' hat es schon nicht gereicht.' );
 }
 
 /**

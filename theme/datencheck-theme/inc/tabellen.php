@@ -79,7 +79,7 @@ add_filter( 'render_block_core/table', function ( $html, $block ) {
 	}
 	$quelle = $t['unterschrift'] !== '' ? '<p class="klein">' . esc_html( $t['unterschrift'] ) . '</p>' : '';
 	$html   = preg_replace( '#<figcaption.*?</figcaption>#s', '', $html );
-	return '<div class="einschub einschub--tabelle">' . $grafik . $quelle . '<details class="werte"><summary>Alle Werte als Tabelle</summary>' . $html . '</details></div>';
+	return '<div class="einschub einschub--tabelle">' . $grafik . $quelle . '<details class="werte klapp"><summary>Alle Werte als Tabelle</summary>' . $html . '</details></div>';
 }, 10, 2 );
 
 function dct_reihen_legende( $namen ) {

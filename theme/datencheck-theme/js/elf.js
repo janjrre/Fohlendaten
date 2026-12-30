@@ -6,7 +6,7 @@
 	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ) } ] ) );
 	if ( leute.size < 11 ) return;
 	const knoepfe = $$( '[data-formation]' ), feld = $( '.elf__feld ol' ), wahl = $( '.elf__wahl' ), fertig = $( '.elf__fertig' ), wer = $( '#elf-wer' ), mehr = $( 'details' );
-	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '';
+	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '', vorhin = null;
 	const plaene = {};
 
 	const plaetze = () => d.formationen[ form ], wort = ( i ) => {
@@ -53,7 +53,10 @@
 		return `<li><button type="button" data-wer="${ p.nr }"${ hier ? ' aria-pressed="true"' : '' }><b>${ p.nr }</b><span>${ p.name }${ i < 0 ? '' : `<small>${ hier ? 'wieder rausnehmen' : 'schon aufgestellt' }</small>` }</span></button></li>`;
 	};
 	const auswahl = () => {
-		fertig.hidden = ! voll();
+		// Wer gerade jemanden tauscht, braucht die Knöpfe zum Teilen nicht.
+		fertig.hidden = ! voll() || platz >= 0;
+		$( '[data-doch]' ).hidden = ! voll();
+		$( '[data-zurueck]' ).hidden = ! vorhin || elf.some( Boolean );
 		$( '#elf-steht' ).textContent = fremd ? 'Diese Elf hat dir jemand geschickt' : 'Deine Elf steht';
 		$( '.elf__fertig p' ).textContent = fremd ? `${ fuer && fuer !== d.gegner ? `Sie war für das Spiel gegen ${ fuer } gedacht. ` : '' }Einverstanden? Sonst stell deine eigene auf.` : 'Tausche noch jemanden aus oder zeig sie den anderen.';
 		$( '[data-neu]' ).textContent = fremd ? 'Meine Elf aufstellen' : 'Neu anfangen';
@@ -77,29 +80,37 @@
 		const r = ziel.parentElement.getBoundingClientRect();
 		if ( r.top < 0 || r.top > innerHeight - 160 ) ziel.parentElement.scrollIntoView( { block: r.height > innerHeight * .8 ? 'start' : 'nearest', behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 	};
+	/* Steht die Elf, will man sie auch sehen. Auf dem Handy liegt das Feld über der Liste. */
+	const zumFeld = () => {
+		$( '#elf-steht' ).focus( { preventScroll: true } );
+		const f = $( '.elf__tafel' ), r = f.getBoundingClientRect();
+		if ( r.top < -60 ) f.scrollIntoView( { block: 'start', behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+	};
 	const naechster = () => { for ( let i = 1; i <= 11; i++ ) { const p = ( Math.max( platz, 0 ) + i ) % 11; if ( ! elf[ p ] ) return p; } return -1; };
 
 	seite.addEventListener( 'click', ( e ) => {
 		const k = e.target.closest( 'button' );
 		if ( ! k ) return;
-		if ( k.dataset.platz ) { platz = platz === +k.dataset.platz && voll() ? -1 : +k.dataset.platz; neu(); zeigen( platz < 0 ? $( '#elf-steht' ) : wer ); }
+		if ( k.dataset.platz ) { platz = platz === +k.dataset.platz && voll() ? -1 : +k.dataset.platz; neu(); if ( platz < 0 ) zumFeld(); else zeigen( wer ); }
 		if ( k.dataset.wer ) {
 			const nr = +k.dataset.wer, alt = elf.indexOf( nr );
 			if ( alt === platz ) elf[ platz ] = 0;
 			else { if ( alt >= 0 ) elf[ alt ] = elf[ platz ]; elf[ platz ] = nr; platz = naechster(); }
 			neu();
-			zeigen( platz < 0 ? $( '#elf-steht' ) : wer );
+			if ( platz < 0 ) zumFeld(); else zeigen( wer );
 		}
 		if ( k.dataset.formation && k.dataset.formation !== form ) umstellen( k.dataset.formation );
-		if ( 'neu' in k.dataset ) { elf.fill( 0 ); platz = 0; neu(); zeigen( wer ); }
+		if ( 'doch' in k.dataset ) { platz = -1; neu(); zumFeld(); }
+		if ( 'neu' in k.dataset ) { vorhin = fremd ? null : [ form, [ ...elf ] ]; elf.fill( 0 ); platz = 0; neu(); zeigen( wer ); }
+		if ( 'zurueck' in k.dataset ) { [ form, elf ] = vorhin; vorhin = null; platz = -1; neu(); zumFeld(); }
 		if ( 'link' in k.dataset ) { const url = adresse(), s = $( '.elf__fertig [role="status"]' ); ( navigator.clipboard?.writeText( url ) ?? Promise.reject() ).then( () => { s.textContent = 'Der Link ist kopiert.'; }, () => { s.textContent = url; } ); }
 		if ( 'bild' in k.dataset ) bild();
 	} );
 
-	/* Beim Wechsel der Formation geht jeder auf den nächstgelegenen freien Platz, der Torwart bleibt im Tor. */
+	/* Beim Wechsel der Formation zählt zuerst, wo jemand spielen kann, dann der kürzeste Weg. Der Torwart bleibt im Tor. */
 	const umstellen = ( neue ) => {
 		const alt = plaetze(), ziel = d.formationen[ neue ], paare = [], von = new Set(), nach = new Set(), n = Array( 11 ).fill( 0 );
-		elf.forEach( ( nr, i ) => { if ( nr ) ziel.forEach( ( [ kurz, x, y ], j ) => paare.push( [ Math.hypot( alt[ i ][ 1 ] - x, ( alt[ i ][ 2 ] - y ) * 1.4 ) + ( ( i === 0 ) === ( j === 0 ) ? 0 : 500 ) + ( passt( leute.get( nr ), kurz ) < 99 ? passt( leute.get( nr ), kurz ) : 35 ), i, j ] ) ); } );
+		elf.forEach( ( nr, i ) => { if ( nr ) ziel.forEach( ( [ kurz, x, y ], j ) => paare.push( [ Math.hypot( alt[ i ][ 1 ] - x, ( alt[ i ][ 2 ] - y ) * 1.4 ) + ( ( i === 0 ) === ( j === 0 ) ? 0 : 500 ) + ( passt( leute.get( nr ), kurz ) < 99 ? passt( leute.get( nr ), kurz ) * 3 : 140 ), i, j ] ) ); } );
 		paare.sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).forEach( ( [ , i, j ] ) => { if ( von.has( i ) || nach.has( j ) ) return; von.add( i ); nach.add( j ); n[ j ] = elf[ i ]; } );
 		// Danach tauschen, solange zwei Plätze zusammen besser passen.
 		const kosten = {};

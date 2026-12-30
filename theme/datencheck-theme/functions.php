@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.28.0' );
+define( 'DCT_VERSION', '4.29.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -213,8 +213,8 @@ add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_feld( get_post(), 'zitat' ) === '' ) {
 		return $inhalt;
 	}
-	list( $satz, $wer ) = dct_feld_teile( get_post(), 'zitat' );
-	$satz   = trim( $satz, " \n\t„“\"" );
+	list( $satz, $wer, $ort ) = dct_feld_teile( get_post(), 'zitat', 3 );
+	$satz   = preg_replace( '/(?<![.!?…])$/u', '.', trim( $satz, " \n\t„“\"" ) );
 	$glatt  = fn( $t ) => preg_replace( '/[^\p{L}\p{N}]+/u', ' ', html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) );
 	$kasten = '<figure class="zitat-gross" aria-hidden="true"><blockquote><p>„' . esc_html( $satz ) . '“</p></blockquote>' . ( $wer !== '' ? '<figcaption>' . esc_html( $wer ) . '</figcaption>' : '' ) . '</figure>';
 	preg_match_all( '#<(figure|table|ul|ol|details)\b.*?</\1>|<p(?:\s[^>]*)?>.*?</p>|<h[2-4]\b|</section>#us', $inhalt, $m, PREG_OFFSET_CAPTURE );
@@ -224,7 +224,15 @@ add_filter( 'the_content', function ( $inhalt ) {
 	if ( null === $da || ! $ist_p( $da ) ) {
 		return $inhalt;
 	}
-	// Zwischen zwei Absätzen, gut eine Bildschirmhöhe vor der Stelle im Text. Sonst liest man denselben Satz zweimal kurz nacheinander.
+	// Dritter Teil des Felds: Vor dem Absatz, der so anfängt.
+	foreach ( '' === trim( $ort ) ? array() : $text as $i => $t ) {
+		if ( $ist_p( $i ) && str_starts_with( $t, trim( $glatt( $ort ) ) ) ) {
+			// Fängt mit dem Absatz ein neuer Spielstand an, steht das Zitat davor.
+			$davor = preg_replace( '#<section\b[^>]*>\s*$#', '', substr( $inhalt, 0, $m[0][ $i ][1] ) );
+			return substr_replace( $inhalt, $kasten, strlen( $davor ), 0 );
+		}
+	}
+	// Sonst zwischen zwei Absätzen, gut eine Bildschirmhöhe vor der Stelle im Text. Sonst liest man denselben Satz zweimal kurz nacheinander.
 	$laenge = fn( $von, $bis ) => array_sum( array_map( 'mb_strlen', array_slice( $text, $von, max( 0, $bis - $von ) ) ) );
 	$beste  = null;
 	foreach ( $m[0] as $i => $stueck ) {
