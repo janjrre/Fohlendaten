@@ -195,6 +195,7 @@ function dct_spieltag( $holen = false ) {
 		$aus['angefangen']  = $aus['angefangen'] || $spiel['stand'];
 		$aus['wir']         = $spiel['wir'] ? $spiel : $aus['wir'];
 	}
+	$aus['weiter']  = array_values( array_filter( dct_spieltage( $l ), fn( $x ) => $x['nr'] > $t['nr'] && $x['von'] > time() ) )[0] ?? null;
 	$vorher         = dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $s ) => $s['tag'] !== $t['nr'] ) ) + $l );
 	$jetzt          = dct_liga_tabelle( array( 'spiele' => array_merge( $l['spiele'], array_values( $dazu ) ) ) + $l );
 	$plaetze        = array_flip( array_column( $vorher, 'id' ) );
@@ -290,7 +291,7 @@ function dct_spieltag_html( $d ) {
 	}
 	if ( $platz ) {
 		$html .= '<ul class="spieltag__werte"><li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $d['laeuft'] ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>'
-			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . '</b> <span>von 100 Fällen: direkter Abstieg' . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? '. Vor dem Spieltag waren es ' . esc_html( dct_hundert( $p['vorher'] ) ) . '.' : '' ) . '</span></li>' : '' ) . '</ul>';
+			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . '</b> <span>Prozent: direkter Abstieg' . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? '. Vor dem Spieltag waren es ' . esc_html( dct_hundert( $p['vorher'] ) ) . '.' : '' ) . '</span></li>' : '' ) . '</ul>';
 	}
 	$html   .= '</div><div class="spieltag__rest"><section class="spieltag__spiele" aria-labelledby="s-spiele"><h2 class="ueberschrift" id="s-spiele">' . esc_html( $d['laeuft'] ? 'So steht es' : ( $d['fertig'] ? 'Alle Ergebnisse' : ( $d['angefangen'] ? 'Der Stand der Dinge' : 'Alle Spiele' ) ) ) . '</h2>';
 	$gruppen = array();

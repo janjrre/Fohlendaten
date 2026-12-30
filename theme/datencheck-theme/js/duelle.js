@@ -11,6 +11,8 @@
 			leiste.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', b === k ) );
 			liste.append( ...[ ...zeilen ].sort( ( a, b ) => sinn * ( a.dataset[ nach ] - b.dataset[ nach ] ) ) );
 			hinweis.hidden = nach !== 'q';
+			liste.querySelector( '.ist-strich' )?.classList.remove( 'ist-strich' );
+			if ( nach === 'q' ) liste.querySelector( '[data-q="-1"]' )?.classList.add( 'ist-strich' );
 		} );
 	}
 	const feld = document.querySelector( '.gegen__feld' ), karte = document.querySelector( '.gegen__karte' );

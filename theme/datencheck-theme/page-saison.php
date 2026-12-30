@@ -18,6 +18,7 @@ $dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
 $dct_n        = dct_naechstes_spiel();
 $dct_platz    = dct_platz( $dct_d );
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
+$dct_wir      = $dct_wir && $dct_wir['spiele'] ? $dct_wir : null;
 $dct_duelle   = $dct_n ? dct_duelle( $dct_n['gegner'] ) : '';
 $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $dct_gespielt, fn( $s ) => ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
 
@@ -25,13 +26,14 @@ $dct_reihe = function ( $s, $offen ) {
 	$paarung = $s['heim'] ? 'Gladbach – ' . $s['gegner'] : $s['gegner'] . ' – Gladbach';
 	$a       = $offen ? null : dct_ausgang( $s );
 	$url     = dct_zettel_url( $s );
+	$zettel  = $offen ? null : ( dct_zettel( $s['jahr'] ?? dct_saison()['jahr'] )[ dct_zettel_kurz( $s ) ] ?? null );
 	printf(
 		'<li%s><time datetime="%s">%s</time><span><b>%s</b><small>%s</small></span><i>%s</i></li>',
 		$a ? ' class="ist-' . esc_attr( strtolower( $a[0] ) ) . '"' : '',
 		esc_attr( wp_date( 'c', $s['zeit'] ) ),
 		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
 		$url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $paarung ) . '</a>' : esc_html( $paarung ), // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped
-		esc_html( ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
+		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
 		$a ? '<b title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
 	);
 };
@@ -41,7 +43,7 @@ while ( have_posts() ) :
 	<main id="main" class="saison">
 		<header class="saison__kopf">
 			<div class="saison__innen">
-				<?php if ( $dct_platz ) : ?><p class="saison__platz" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
+				<?php if ( $dct_wir ) : ?><p class="saison__platz" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
 				<div class="saison__text">
 					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
 					<?php if ( $dct_wir ) : ?>

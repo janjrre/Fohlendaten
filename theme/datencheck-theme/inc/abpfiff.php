@@ -26,7 +26,7 @@ function dct_liga_minuten( $s ) {
 	}
 	$ende  = $stand[2];
 	$pause = $stand[1] ?? null;
-	$tore  = array_filter( $s['goals'] ?? array(), fn( $t ) => is_array( $t ) && isset( $t['scoreTeam1'], $t['scoreTeam2'], $t['matchMinute'] ) );
+	$tore  = array_filter( $s['goals'] ?? array(), fn( $t ) => is_array( $t ) && isset( $t['scoreTeam1'], $t['scoreTeam2'], $t['matchMinute'] ) && $t['scoreTeam1'] + $t['scoreTeam2'] > 0 );
 	usort( $tore, fn( $a, $b ) => $a['scoreTeam1'] + $a['scoreTeam2'] <=> $b['scoreTeam1'] + $b['scoreTeam2'] );
 	$aus    = array();
 	$vorher = array( 0, 0 );
@@ -79,7 +79,7 @@ function dct_liga_holen() {
 			$rest[] = $paar;
 			continue;
 		}
-		$spiele[] = $paar + array( 'tore' => $tore[0] );
+		$spiele[] = $paar + array( 'tore' => $tore[0] ) + ( $tore[1] ? array( 'luecke' => true ) : array() );
 		$fehlt   += (int) $tore[1];
 		$neue    += (int) ( $tore[1] && $zeit > time() - 2 * DAY_IN_SECONDS );
 	}

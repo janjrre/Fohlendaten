@@ -12,7 +12,13 @@ function dct_alle_spiele() {
 	if ( $alle === null ) {
 		$alle = array_map( 'dct_archiv_spiel', dct_archiv()['spiele'] );
 		$bis  = $alle ? max( array_column( $alle, 'datum' ) ) : 0;
-		foreach ( dct_ligaspiele( dct_saison() ) as $s ) {
+		$d    = dct_saison();
+		// Fehlt im Archiv noch eine abgeschlossene Saison, springen ihre Spielzettel ein.
+		$neu = array();
+		for ( $jahr = (int) wp_date( 'Y', $bis ); $bis && $d && $jahr < $d['jahr']; $jahr++ ) {
+			$neu = array_merge( $neu, array_values( array_filter( dct_zettel( $jahr ), fn( $z ) => ! $z['pokal'] ) ) );
+		}
+		foreach ( array_merge( $neu, dct_ligaspiele( $d ) ) as $s ) {
 			if ( $s['zeit'] > $bis + DAY_IN_SECONDS ) {
 				$n               = dct_laufendes_spiel( $s );
 				$name            = dct_archiv_verein( $n['gegner'] );
@@ -183,6 +189,6 @@ function dct_spielarchiv_hinweis() {
 	}
 	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "\u{a0}Mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "\u{a0}Mal" ) ) . '</h2>'
 		. '<p class="tafel__vor">' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965. Im Spielarchiv stecken hinter jeder Zahl die Spiele.' ) . '</p>'
-		. '<div class="tafel__feld ergebnisse" aria-hidden="true">' . $felder . '</div><p class="klein">Gladbachs Tore von links nach rechts, Gegentore von oben nach unten. Grün: gewonnen, braun: unentschieden, grau: verloren.</p>'
+		. '<div class="tafel__feld ergebnisse" aria-hidden="true">' . $felder . '</div><p class="klein">Gladbachs Tore von links nach rechts, Gegentore von oben nach unten. Grün: gewonnen, grau: verloren, geteilt: unentschieden.</p>'
 		. '<p class="tafel__links"><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a>' . ( dct_spielzeiten_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">' . esc_html( 'Alle ' . dct_archiv_umfang()[1] . ' Spielzeiten ansehen' ) . '</a>' : '' ) . '</p></section>';
 }

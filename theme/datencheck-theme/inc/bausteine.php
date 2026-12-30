@@ -174,6 +174,8 @@ function dct_foto( $post, $feld = 'foto' ) {
 	}
 	$teile = $feld === 'foto' ? dct_feld_teile( $post, $feld, 3 ) : array_merge( dct_feld_teile( $post, $feld ), array( '' ) );
 	$id    = (int) $teile[0];
+	// Beim zweiten Foto steht hinter dem Strich die Bildunterschrift. Ein Ausschnitt wie „52% 45%“ ist keine.
+	$teile[1] = 'foto' !== $feld && preg_match( '/^\d{1,3}% \d{1,3}%$/', $teile[1] ) ? '' : $teile[1];
 	return $id && wp_attachment_is_image( $id ) ? array( $id, $teile[1], $teile[2] === 'unten' ) : null;
 }
 

@@ -39,7 +39,7 @@ while ( have_posts() ) :
 				<div class="rechner__stand">
 					<p class="rechner__zahl"><output><b><?php echo (int) $dct_wir['punkte']; ?></b> <span>Punkte</span></output></p>
 					<p class="rechner__urteil" aria-live="polite"><?php echo esc_html( "Noch $dct_n Spiele offen." ); ?></p>
-					<?php if ( $dct_p ) : ?><p class="rechner__prognose">Direkter Abstieg: <b><?php echo esc_html( dct_hundert( $dct_p['vereine'][ DCT_VEREIN ]['ab'] ) ); ?></b> von 100 Fällen<?php if ( dct_prognose_seite() ) : ?><a href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie das geht</a><?php endif; ?></p><?php endif; ?>
+					<?php if ( $dct_p ) : ?><p class="rechner__prognose">Direkter Abstieg: <b><?php echo esc_html( dct_hundert( $dct_p['vereine'][ DCT_VEREIN ]['ab'] ) ); ?></b> Prozent<?php if ( dct_prognose_seite() ) : ?><a href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie das geht</a><?php endif; ?></p><?php endif; ?>
 				</div>
 				<section class="rechner__frueher" aria-labelledby="r-frueher">
 					<h2 id="r-frueher">So viele Punkte hatte der 15. am Ende</h2>

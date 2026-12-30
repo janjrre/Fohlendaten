@@ -42,17 +42,23 @@ function dct_spiel_chancen( $heim, $gast ) {
 
 /**
  * Die Spiele, zu denen es vor dem Anpfiff schon einen Spielzettel gibt: das nächste und alle in den acht Tagen danach.
- * Läuft ein Spiel, bleibt es dabei, bis das Ergebnis da ist.
+ * Läuft ein Spiel oder fehlt sein Ergebnis, bleibt es dabei. Nach zwei Tagen gilt es als „offen“: verlegt oder vergessen.
  */
 function dct_zettel_kommende() {
 	$aus = array();
 	$bis = 0;
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
-		if ( ! dct_offen( $s ) || ! ( $s['fest'] ?? true ) || ( $bis && $s['zeit'] > $bis ) ) {
+		if ( $s['tore'] ) {
 			continue;
 		}
-		$bis                          = $bis ? $bis : max( time(), $s['zeit'] ) + 8 * DAY_IN_SECONDS;
-		$aus[ dct_zettel_kurz( $s ) ] = $s;
+		// Ab dem ersten Spiel ohne festen Termin ist auch das Datum dahinter nur ein Platzhalter.
+		if ( ! ( $s['fest'] ?? true ) || ( $bis && $s['zeit'] > $bis ) ) {
+			break;
+		}
+		$offen = ! dct_offen( $s );
+		$bis   = $bis || $offen ? $bis : max( time(), $s['zeit'] ) + 8 * DAY_IN_SECONDS;
+
+		$aus[ dct_zettel_kurz( $s ) ] = array( 'offen' => $offen ) + $s;
 	}
 	return $aus;
 }
@@ -96,7 +102,39 @@ function dct_chancen_html( $chancen ) {
 
 function dct_vorschau_titel( $s ) {
 	$c = dct_vorschau_chancen( $s );
-	return $c ? "Gladbach gewinnt in {$c['chancen'][0]} von\u{a0}100 Fällen" : dct_zettel_paarung( $s );
+	return $c ? ( $c['chancen'][0] > 50 ? "Gladbach gewinnt zu {$c['chancen'][0]}\u{a0}Prozent" : "{$c['chancen'][0]}\u{a0}Prozent Siegchance gegen " . $s['gegner'] ) : dct_zettel_paarung( $s );
+}
+
+/**
+ * Was auf der Seite steht, für Titel und Link: „Chancen, Form und Vergleich“, im Pokal weniger.
+ */
+function dct_vorschau_inhalt( $s ) {
+	return $s['pokal'] ? 'Form und alle Duelle' : ( empty( $s['offen'] ) && dct_vorschau_chancen( $s ) ? 'Chancen, Form und Vergleich' : 'Form und Vergleich' );
+}
+
+/**
+ * Der letzte Sieg gegen diesen Gegner am selben Ort und was seitdem war, in höchstens zwei Sätzen.
+ */
+function dct_vorschau_satz( $s ) {
+	$name = dct_gegner_heute( dct_archiv_verein( $s['gegner'] ) ?: $s['gegner'] );
+	$dort = array_values( array_filter( dct_alle_spiele(), fn( $x ) => $x['heim'] === $s['heim'] && dct_gegner_heute( $x['gegner'] ) === $name ) );
+	$wer  = dct_gegner_den( $name );
+	$n    = count( $dort );
+	if ( ! $n ) {
+		return 'In der Liga hat Gladbach ' . ( $s['heim'] ? 'zu Hause' : 'auswärts' ) . " noch nie gegen $wer gespielt.";
+	}
+	$seit = 0;
+	$nied = 0;
+	foreach ( array_reverse( $dort ) as $x ) {
+		if ( $x['tore'] > $x['gegen'] ) {
+			$am   = ( $x['sicher'] ? 'am ' : 'im ' ) . wp_date( $x['sicher'] ? 'j. F Y' : 'F Y', $x['datum'] );
+			$satz = 'Den letzten ' . ( $s['heim'] ? 'Heimsieg' : 'Auswärtssieg' ) . " gegen $wer gab es $am, ein {$x['tore']}:{$x['gegen']}.";
+			return $satz . ( $seit > 1 && $nied === $seit ? ' Die ' . dct_zahlwort( $seit ) . ' ' . ( $s['heim'] ? 'Heimspiele' : 'Auswärtsspiele' ) . ' danach gingen verloren.' : ( $seit > 1 ? " Seitdem reichte es in $seit Spielen nicht mehr." : '' ) );
+		}
+		++$seit;
+		$nied += (int) ( $x['tore'] < $x['gegen'] );
+	}
+	return ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . " hat Gladbach gegen $wer noch nie gewonnen, " . ( 1 === $n ? 'es gab aber erst ein Spiel.' : "$n Mal hat es schon nicht gereicht." );
 }
 
 /**
@@ -115,6 +153,7 @@ function dct_vorschau_spiele( $id, $l ) {
 			'heim'   => $heim,
 			'stand'  => $heim ? $stand : array_reverse( $stand ),
 			'tore'   => $heim ? $s['tore'] : array_map( fn( $m ) => -$m, $s['tore'] ),
+			'luecke' => ! empty( $s['luecke'] ),
 		);
 	}
 	return $aus;
@@ -134,14 +173,17 @@ function dct_vorschau_vergleich( $s, $l ) {
 			return array();
 		}
 		$n       = count( $spiele );
+		$ganz    = array_filter( $spiele, fn( $x ) => ! $x['luecke'] );
 		$dort    = array_filter( $spiele, fn( $x ) => $x['heim'] === ! $i );
 		$punkte  = fn( $liste ) => array_sum( array_map( fn( $x ) => dct_punkte( ...$x['stand'] ), $liste ) );
-		$spaet   = array_merge( ...array_column( $spiele, 'tore' ) );
+		$spaet   = array_merge( ...array_column( $ganz, 'tore' ) );
 		$werte[] = array(
 			'platz' => $platz + 1,
 			'tore'  => $tab[ $platz ]['tore'] / $n,
 			'gegen' => $tab[ $platz ]['gegen'] / $n,
-			'vorn'  => array_sum( array_map( fn( $x ) => dct_abschnitte_summe( dct_abschnitte( $x['tore'] ) )[1], $spiele ) ) / $n,
+			'zahl'  => $n,
+			'ganz'  => count( $ganz ),
+			'vorn'  => array_sum( array_map( fn( $x ) => dct_abschnitte_summe( dct_abschnitte( $x['tore'] ) )[1], $ganz ) ) / max( 1, count( $ganz ) ),
 			'form'  => $punkte( array_slice( $spiele, 0, 5 ) ),
 			'dort'  => $dort ? $punkte( $dort ) / count( $dort ) : null,
 			'spaet' => array( count( array_filter( $spaet, fn( $m ) => $m > 75 ) ), count( array_filter( $spaet, fn( $m ) => $m < -75 ) ) ),
@@ -152,15 +194,18 @@ function dct_vorschau_vergleich( $s, $l ) {
 	$zeile         = fn( $wort, $x, $y, $wie, $mehr = true ) => array( $wort, $wie( $x ), $wie( $y ), $wie( $x ) === $wie( $y ) ? null : ( ( $x > $y ) === $mehr ? 0 : 1 ) );
 	$aus           = array(
 		$zeile( 'Tabellenplatz', $a['platz'], $b['platz'], fn( $w ) => $w . '.', false ),
-		$zeile( 'Punkte aus den letzten fünf Spielen', $a['form'], $b['form'], 'strval' ),
+		$zeile( min( $a['zahl'], $b['zahl'] ) < 5 ? 'Punkte bisher' : 'Punkte aus den letzten fünf Spielen', $a['form'], $b['form'], 'strval' ),
 		$zeile( 'Tore je Spiel', $a['tore'], $b['tore'], $komma ),
 		$zeile( 'Gegentore je Spiel', $a['gegen'], $b['gegen'], $komma, false ),
 	);
 	if ( null !== $a['dort'] && null !== $b['dort'] ) {
 		$aus[] = $zeile( 'Punkte je Spiel, ' . ( $s['heim'] ? 'Gladbach' : $s['gegner'] ) . ' zu Hause, ' . ( $s['heim'] ? $s['gegner'] : 'Gladbach' ) . ' auswärts', $a['dort'], $b['dort'], $komma );
 	}
-	if ( ! $l['luecken'] ) {
+	// Fehlt nur zu einem Spiel die Torfolge, stimmt der Schnitt trotzdem. Die späten Tore stimmen nur vollständig.
+	if ( $a['ganz'] > .7 * $a['zahl'] && $b['ganz'] > .7 * $b['zahl'] ) {
 		$aus[] = $zeile( 'Minuten in Führung je Spiel', $a['vorn'], $b['vorn'], fn( $w ) => (string) round( $w ) );
+	}
+	if ( $a['ganz'] === $a['zahl'] && $b['ganz'] === $b['zahl'] ) {
 		$x     = $a['spaet'][0] - $a['spaet'][1];
 		$y     = $b['spaet'][0] - $b['spaet'][1];
 		$aus[] = array( 'Tore ab der 76. Minute', implode( ':', $a['spaet'] ), implode( ':', $b['spaet'] ), $x === $y ? null : ( $x > $y ? 0 : 1 ) );
@@ -177,7 +222,7 @@ function dct_vorschau_form( $id, $l ) {
 		$a     = dct_abschnitte( $s['tore'] );
 		$m     = dct_abschnitte_summe( $a );
 		$html .= '<li><div><span>' . esc_html( $s['gegner'] ) . ' <small>' . ( $s['heim'] ? 'H<span class="screen-reader-text">eimspiel</span>' : 'A<span class="screen-reader-text">uswärtsspiel</span>' ) . '</small></span>'
-			. ( $l['luecken'] ? '<span></span>' : '<span class="fuehrung__balken" role="img" aria-label="' . esc_attr( "$m[1] Minuten vorn, $m[0] gleich, {$m[-1]} hinten" ) . '">' . dct_abschnitte_html( $a ) . '</span>' )
+			. ( $s['luecke'] ? '<span class="fuehrung__fehlt">Torminuten fehlen</span>' : '<span class="fuehrung__balken" role="img" aria-label="' . esc_attr( "$m[1] Minuten vorn, $m[0] gleich, {$m[-1]} hinten" ) . '">' . dct_abschnitte_html( $a ) . '</span>' )
 			. '<b>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b></div></li>';
 	}
 	return $html ? '<ol class="fuehrung__liste">' . $html . '</ol>' : '';
@@ -193,7 +238,7 @@ function dct_vorschau_probe( $anteil ) {
 	if ( ! $s || $s[0] < 100 ) {
 		return '';
 	}
-	return 'Probe: Seit ' . dct_zeit_name( $d['von'] ) . ' gab die Rechnung vor dem Spiel ' . number_format( $s[0], 0, ',', '.' ) . ' Mannschaften eine Siegchance ' . ( $k > 13 ? 'von 70 oder mehr' : 'zwischen ' . $k * 5 . ' und ' . ( $k * 5 + 5 ) ) . ' von 100. Gewonnen haben davon ' . (int) round( 100 * $s[2] / $s[0] ) . ' von 100.';
+	return 'Geprüft an ' . number_format( $d['spiele'], 0, ',', '.' ) . ' Ligaspielen seit ' . dct_zeit_name( $d['von'] ) . ': Von den Mannschaften mit ' . ( $k > 13 ? '70 oder mehr' : $k * 5 . ' bis ' . ( $k * 5 + 5 ) ) . ' Prozent Siegchance gewannen ' . (int) round( 100 * $s[2] / $s[0] ) . ' von 100.';
 }
 
 /**
@@ -204,7 +249,7 @@ function dct_vorschau_link( $n, $balken = true ) {
 		$url = $s['zeit'] === $n['zeit'] ? dct_zettel_url( $s ) : '';
 		if ( $url ) {
 			$c = $balken && $n['zeit'] > time() ? dct_vorschau_chancen( $s ) : null;
-			return ( $c ? '<p class="chancen__wort">Von 100 Fällen</p>' . dct_chancen_html( $c['chancen'] ) : '' ) . '<p><a class="pfeil" href="' . esc_url( $url ) . '">Chancen, Form und Vergleich</a></p>';
+			return ( $c ? '<p class="chancen__wort">Chancen in Prozent</p>' . dct_chancen_html( $c['chancen'] ) : '' ) . '<p><a class="pfeil" href="' . esc_url( $url ) . '">' . esc_html( $n['zeit'] > time() ? dct_vorschau_inhalt( $s ) : 'Zum Spielzettel' ) . '</a></p>';
 		}
 	}
 	return '';

@@ -172,6 +172,76 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) 
 }
 
 /**
+ * Was auf der Seite gerade zu finden ist, in ein bis zwei Sätzen aus den Daten. Ohne Daten steht dort, was sie kann.
+ */
+function dct_werkzeug_fund( $w ) {
+	$mal = fn( $n ) => 1 === $n ? 'einmal' : "$n\u{a0}Mal";
+	switch ( $w['slug'] ) {
+		case 'prognose':
+			$p = dct_prognose();
+			return $p ? 'Gerade steht der direkte Abstieg bei ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . "\u{a0}Prozent. Dazu, was jedes Spiel ändert und für wen du am Wochenende halten musst." : $w['text'];
+		case 'abpfiff':
+			$l = dct_liga();
+			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . ' Stell die Uhr selbst.' : $w['text'];
+		case 'rettungsrechner':
+			$z = dct_ziel( array_filter( dct_grenzen() ) );
+			return "{$z[0]} Punkte reichten in {$z[1]} von " . count( array_filter( dct_grenzen() ) ) . ' Jahren zum Klassenerhalt. Tipp das Restprogramm und schau, wo Gladbach landet.';
+		case 'deine-elf':
+			$n = dct_naechstes_spiel();
+			return $n ? 'Wen würdest du ' . dct_gegen( $n ) . ' aufstellen?' : $w['text'];
+		case 'duelle':
+			$b = array_map( 'dct_bilanz', dct_duell_vereine() );
+			$s = array_map( fn( $x ) => $x[0], $b );
+			$n = array_map( fn( $x ) => $x[2], $b );
+			return 'Am häufigsten gewann Gladbach gegen ' . dct_gegner_den( (string) array_search( max( $s ), $s, true ) ) . ', nämlich ' . $mal( max( $s ) ) . '. Am häufigsten verloren hat es gegen ' . dct_gegner_den( (string) array_search( max( $n ), $n, true ) ) . ', ' . $mal( max( $n ) ) . '.';
+		case 'trainer':
+			$n = array();
+			foreach ( dct_trainer_amtszeiten() as $a ) {
+				$n[ $a['name'] ] = ( $n[ $a['name'] ] ?? 0 ) + count( $a['spiele'] );
+			}
+			arsort( $n );
+			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
+		case 'spielzeiten':
+			return '1965 stieg Gladbach in die Bundesliga auf. Seitdem sind es ' . dct_archiv_umfang()[1] . ' volle Spielzeiten, hier Spieltag für Spieltag.';
+		case 'spielarchiv':
+			$n = array_count_values( array_map( fn( $s ) => $s['tore'] . ':' . $s['gegen'], dct_alle_spiele() ) );
+			arsort( $n );
+			return 'Am häufigsten endete ein Spiel ' . key( $n ) . ', nämlich ' . $mal( reset( $n ) ) . ( isset( $n['12:0'] ) ? '. Ein 12:0 gab es ' . $mal( $n['12:0'] ) : '' ) . '.';
+		case 'pokal':
+			$e = dct_pokal_endspiele();
+			return ucfirst( dct_zahlwort( count( $e ) ) ) . ' Endspiele, ' . dct_zahlwort( count( array_filter( array_column( $e, 2 ) ) ) ) . ' davon gewonnen. Und wie weit es in den anderen Jahren ging.';
+		case 'geburtstag':
+			$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['sicher'] && wp_date( 'md', $s['datum'] ) === wp_date( 'md' ) ) );
+			return 'An einem ' . wp_date( 'j. F' ) . ' hat Gladbach ' . ( $n ? 'schon ' . $mal( $n ) : 'noch nie' ) . ' in der Liga gespielt. Und an deinem Geburtstag?';
+		case 'raetsel':
+			return 'Eine Kurve, ein Jahr. Erkennst du die Saison?';
+		case 'begriffe':
+			$n = dct_begriffe();
+			return count( $n ) > 4 ? 'Von ' . $n[0]['worte'][0] . ' bis ' . end( $n )['worte'][0] . ': ' . count( $n ) . ' Begriffe aus den Datenchecks, kurz erklärt.' : $w['text'];
+	}
+	return $w['text'];
+}
+
+/**
+ * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste.
+ */
+function dct_stoebern_regal( $titel, $art, $welche ) {
+	$da    = array_column( dct_werkzeuge(), null, 'slug' );
+	$liste = array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $welche ) ) );
+	if ( ! $liste ) {
+		return '';
+	}
+	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
+	$oben = array_shift( $liste );
+	$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
+	$p    = $p ? dct_prognose_jetzt( $p ) : null;
+	$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( 'duelle' === $oben['slug'] ? 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.' : '' );
+	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2>'
+		. '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>'
+		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . '</ul>' : '' ) . '</section>';
+}
+
+/**
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {

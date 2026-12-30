@@ -372,7 +372,7 @@ for ( const s of liste( 'SAISON' ) ) {
 	if ( ! await link.count() ) { console.log( `${ s }: kein nächstes Spiel, übersprungen` ); await p.close(); continue; }
 	await Promise.all( [ p.waitForURL( /\/\d{4}-\d\d\/|spielzettel=/ ), link.click() ] );
 	const z = await p.evaluate( () => ( { h1: document.querySelector( 'h1' ).textContent, chancen: [ ...document.querySelectorAll( '.chancen b' ) ].map( ( b ) => +b.textContent ), streifen: [ ...document.querySelectorAll( '.vor__form .fuehrung__balken' ) ].map( ( b ) => [ ...b.children ].reduce( ( a, i ) => a + +i.style.flexGrow, 0 ) ), spalten: new Set( [ ...document.querySelectorAll( '.vor__vergleich tr' ) ].map( ( r ) => r.children.length ) ).size } ) );
-	melde( ( ! z.chancen.length || ( z.chancen.reduce( ( a, b ) => a + b, 0 ) === 100 && z.h1.includes( `in ${ z.chancen[ 0 ] } von` ) ) ) && z.streifen.every( ( n ) => n === 90 ) && z.spalten <= 1, `${ s }: Spielzettel vor dem Anpfiff stimmt (${ z.chancen.join( ', ' ) }, ${ z.streifen.length } Streifen)` );
+	melde( ( ! z.chancen.length || ( z.chancen.reduce( ( a, b ) => a + b, 0 ) === 100 && ( z.h1.includes( 'Prozent' ) ? z.h1.replace( /\u00a0/g, ' ' ).includes( `${ z.chancen[ 0 ] } Prozent` ) : z.h1.length > 9 ) ) ) && z.streifen.every( ( n ) => n === 90 ) && z.spalten <= 1, `${ s }: Spielzettel vor dem Anpfiff stimmt (${ z.chancen.join( ', ' ) }, ${ z.streifen.length } Streifen)` );
 	await Promise.all( [ p.waitForNavigation(), p.locator( '.blaettern [rel="prev"]' ).first().click() ] );
 	melde( await p.locator( '.zettel .uhr, .zettel__verlauf, .zettel__raster' ).count() > 0 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Davor steht das letzte gespielte Spiel` );
 	await p.close();
@@ -495,6 +495,9 @@ for ( const s of liste( 'DUELLE' ) ) {
 	await p.click( '[data-sort="abc"]' );
 	const abc = await namen();
 	melde( vorher.length > 62 && vorher[ 0 ] === 'Bayern' && q[ 0 ] === 'Bielefeld' && abc[ 0 ] === '1860 München' && abc.at( -1 ) === 'Wuppertal' && new Set( [ ...vorher, ...q, ...abc ] ).size === vorher.length, `${ s }: Sortieren nach Spielen, Bilanz und Alphabet (${ vorher[ 0 ] }, ${ q[ 0 ] }, ${ abc[ 0 ] })` );
+	await p.click( '[data-sort="q"]' );
+	const strich = await p.evaluate( () => { const z = [ ...document.querySelectorAll( '.duelle-alle__liste ol li' ) ], i = z.findIndex( ( l ) => l.classList.contains( 'ist-strich' ) ); return [ z.slice( 0, i ).every( ( l ) => +l.dataset.n >= 20 ), z.slice( i ).every( ( l ) => +l.dataset.n < 20 ), i, document.querySelector( '[data-hinweis]' ).hidden ]; } );
+	melde( strich[ 0 ] && strich[ 1 ] && strich[ 2 ] > 0 && ! strich[ 3 ], `${ s }: Unter dem Strich stehen nur Gegner mit weniger als 20 Spielen (${ strich[ 2 ] } darüber)` );
 	await p.click( '.duelle-alle__liste a[href*="bayern"]' );
 	await p.waitForLoadState( 'load' );
 	const r = await p.evaluate( () => ( { zahlen: [ ...document.querySelectorAll( '.gegen__balken i' ) ].map( ( i ) => +i.textContent ), felder: [ 's', 'u', 'n' ].map( ( a ) => document.querySelectorAll( `.gegen__feld .ist-${ a }` ).length ), liste: document.querySelectorAll( '.gegen__alle li' ).length, eng: [ ...document.querySelectorAll( '.gegen__feld b' ) ].filter( ( b ) => b.scrollWidth > b.clientWidth + 1 ).length } ) );

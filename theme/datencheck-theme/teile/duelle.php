@@ -21,12 +21,12 @@ $dct_bilanz = dct_gegner_bilanzen();
 	<section class="duelle-alle__liste" aria-label="Alle Gegner">
 		<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="n" aria-pressed="true">Meiste Spiele</button><button type="button" data-sort="q" aria-pressed="false">Beste Bilanz</button><button type="button" data-sort="abc" aria-pressed="false">A bis Z</button></p>
 		<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
+		<p class="klein" data-hinweis hidden>Siege in Prozent, ab 20 Ligaspielen. Wer seltener da war, steht unter dem Strich.</p>
 		<ol>
 			<?php foreach ( $dct_liste as $dct_l ) : $dct_q = round( $dct_l[2][0] / $dct_l[1] * 100 ); ?>
 			<li data-n="<?php echo (int) $dct_l[1]; ?>" data-q="<?php echo esc_attr( $dct_l[1] < 20 ? -1 : round( $dct_l[2][0] / $dct_l[1], 5 ) ); ?>" data-abc="<?php echo (int) $dct_abc[ $dct_l[0] ]; ?>"><a href="<?php echo esc_url( dct_duell_url( $dct_l[0] ) ); ?>"><b><?php echo esc_html( $dct_l[0] ); ?></b><span class="balken" aria-hidden="true" style="--w:<?php echo esc_attr( round( $dct_l[1] / $dct_max * 100, 1 ) ); ?>%"><?php echo dct_bilanz_balken( $dct_l[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><em><?php echo (int) $dct_q; ?><small> %</small></em><span class="zahlen"><?php echo esc_html( dct_menge( $dct_l[1], 'Spiel', 'Spiele' ) . ', ' . dct_menge( $dct_l[2][0], 'Sieg', 'Siege' ) ); ?></span></a></li>
 			<?php endforeach; ?>
 		</ol>
-		<p class="klein" data-hinweis hidden>Vereine mit weniger als 20 Duellen stehen am Ende.</p>
 	</section>
 	<div class="zeiten__fuss">
 		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>

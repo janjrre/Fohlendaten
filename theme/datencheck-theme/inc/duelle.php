@@ -222,7 +222,8 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 		return $wert;
 	}
 	$b    = dct_bilanz( dct_duell_vereine()[ $name ] );
-	$text = 'Alle ' . array_sum( array_slice( $b, 0, 3 ) ) . ' Ligaspiele Gladbachs gegen ' . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
+	$zahl = array_sum( array_slice( $b, 0, 3 ) );
+	$text = ( 1 === $zahl ? 'Das einzige Ligaspiel Gladbachs gegen ' : "Alle $zahl Ligaspiele Gladbachs gegen " ) . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 

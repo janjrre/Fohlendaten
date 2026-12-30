@@ -1,20 +1,23 @@
 <?php
 /**
- * Seite „Stöbern“: alle Seiten zum Nachschlagen und Ausprobieren als Wand aus Kacheln.
+ * Seite „Stöbern“: alles zum Nachschlagen und Ausprobieren, sortiert in drei Regale.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
 the_post();
-$dct_oben = array( 'prognose', 'spieltag' );
-$dct_da   = array_intersect( $dct_oben, array_column( dct_werkzeuge(), 'slug' ) );
 ?>
-<main id="main" class="stoebern<?php echo ( count( dct_werkzeuge() ) - count( $dct_da ) ) % 4 ? '' : ' stoebern--vier'; ?>">
+<main id="main" class="stoebern">
 	<header class="stoebern__kopf">
 		<h1><?php the_title(); ?></h1>
-		<p><?php echo esc_html( number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele, ' . count( dct_duell_vereine() ) . ' Gegner, ' . count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ) . ' Trainer. Zum Nachschlagen, Ausprobieren und Mitraten.' ); ?></p>
+		<p><?php echo esc_html( number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele, ' . count( dct_duell_vereine() ) . ' Gegner, ' . count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ) . ' Trainer.' ); ?></p>
 	</header>
-	<?php echo dct_stoebern_kacheln( $dct_oben, 'h2', ' stoebern__oben' . ( 1 === count( $dct_da ) ? ' stoebern__oben--eins' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-	<?php echo dct_stoebern_kacheln( array( 'duelle', 'abpfiff', 'pokal', 'deine-elf', 'raetsel', 'trainer', 'rettungsrechner', 'spielarchiv', 'spielzeiten', 'geburtstag', 'begriffe', 'quiz' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php
+	// phpcs:disable WordPress.Security.EscapeOutput -- in der Funktion escaped
+	echo dct_stoebern_regal( 'Diese Saison', 'hell', array( 'prognose', 'spieltag', 'abpfiff', 'rettungsrechner', 'deine-elf' ) );
+	echo dct_stoebern_regal( 'Seit 1965', 'dunkel', array( 'duelle', 'trainer', 'spielzeiten', 'spielarchiv', 'pokal', 'geburtstag' ) );
+	echo dct_stoebern_regal( 'Zum Mitraten und Nachlesen', 'gruen', array( 'raetsel', 'quiz', 'begriffe' ) );
+	// phpcs:enable
+	?>
 	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 	<?php get_search_form(); ?>
 </main>

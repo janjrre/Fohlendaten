@@ -56,6 +56,18 @@ add_action( 'init', function () {
 	}
 } );
 
+// Seite „Saison“: Titel und Sätze zu einzelnen Spielen, siehe dct_zettel_wort().
+add_action( 'init', function () {
+	register_post_meta( 'page', 'fd_spiele', array(
+		'type'              => 'string',
+		'single'            => true,
+		'default'           => '',
+		'show_in_rest'      => true,
+		'sanitize_callback' => 'sanitize_textarea_field',
+		'auth_callback'     => fn( $erlaubt, $schluessel, $post_id ) => current_user_can( 'edit_post', $post_id ),
+	) );
+} );
+
 add_action( 'add_meta_boxes_post', function () {
 	add_meta_box( 'dct-felder', 'Startseite, Grafik und Geschichte', 'dct_felder_box', 'post', 'normal', 'high' );
 } );

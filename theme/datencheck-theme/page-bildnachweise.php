@@ -30,6 +30,11 @@ while ( have_posts() ) :
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
+				<h2 id="zahlen">Woher die Zahlen kommen</h2>
+				<?php foreach ( array( dct_archiv_quelle_lang(), dct_zeiten_quelle(), dct_pokal_quelle() ) as $dct_q ) : ?>
+					<p><?php echo $dct_q; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+				<?php endforeach; ?>
+				<p>Spielstände und Tabellen der laufenden Saison: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Die Werte in den Datenchecks nennt jeder Beitrag selbst.</p>
 			</div>
 		</article>
 	</main>

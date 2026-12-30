@@ -38,6 +38,41 @@ function dct_verein_name( $name ) {
 	return array( 'S04' => 'Schalke', 'Union Berlin' => 'Union', '1. FC Köln' => 'Köln', 'FC Bayern' => 'Bayern', 'SCHOTT' => 'Schott Mainz' )[ $name ] ?? $name;
 }
 
+/**
+ * Endstand eines Spiels: Tore, „n. V.“ oder „n. E.“ und die Spieldauer. Null, solange es keinen gibt.
+ * Im Pokal führt OpenLigaDB manchmal „nach Verlängerung“ mit, obwohl nach 90 Minuten Schluss war.
+ */
+function dct_endstand( $m ) {
+	$nach = array();
+	foreach ( is_array( $m['matchResults'] ?? null ) ? $m['matchResults'] : array() as $r ) {
+		if ( ! isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) || 1 === (int) $r['resultTypeID'] ) {
+			continue;
+		}
+		$name          = (string) ( $r['resultName'] ?? '' );
+		$art           = preg_match( '/Elfmeter|Verl|90/u', $name, $t ) ? $t[0] : 'Ende';
+		$nach[ $art ]  = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
+		$nach['zuletzt'] = $nach[ $art ];
+	}
+	if ( ! $nach ) {
+		return null;
+	}
+	$remis = fn( $e ) => $e && $e[0] === $e[1];
+	$ende  = $nach['Ende'] ?? $nach['Elfmeter'] ?? $nach['Verl'] ?? $nach['zuletzt'];
+	$aus   = array( 'tore' => $ende, 'zusatz' => '', 'dauer' => 90 );
+	$voll  = $nach['90'] ?? null;
+	if ( $voll && ! $remis( $voll ) ) {
+		return $aus;
+	}
+	$verl = $nach['Verl'] ?? null;
+	$tore = is_array( $m['goals'] ?? null ) ? array_filter( $m['goals'], fn( $t ) => is_array( $t ) && isset( $t['scoreTeam1'], $t['scoreTeam2'] ) ) : array();
+	usort( $tore, fn( $a, $b ) => $a['scoreTeam1'] + $a['scoreTeam2'] <=> $b['scoreTeam1'] + $b['scoreTeam2'] );
+	$letztes = $tore ? array( (int) end( $tore )['scoreTeam1'], (int) end( $tore )['scoreTeam2'] ) : null;
+	if ( isset( $nach['Elfmeter'] ) || ( $verl && $remis( $verl ) && $ende !== $verl ) || ( ! $verl && $voll && $ende !== $voll && $ende !== $letztes ) ) {
+		return array( 'zusatz' => 'n. E.', 'dauer' => 120 ) + $aus;
+	}
+	return $verl || ( $voll && $ende !== $voll ) ? array( 'zusatz' => 'n. V.', 'dauer' => 120 ) + $aus : $aus;
+}
+
 function dct_saison_holen() {
 	$jahr    = dct_saison_beginn();
 	$spiele  = array_filter( dct_liga_lesen( 'getmatchesbyteamid/' . DCT_VEREIN . '/45/45' ) ?? array(), 'is_array' );
@@ -75,15 +110,7 @@ function dct_saison_holen() {
 		if ( ! $zeit || empty( $s['team1']['teamId'] ) || empty( $s['team2']['teamId'] ) ) {
 			continue;
 		}
-		$ende = null;
-		foreach ( $s['matchResults'] ?? array() as $r ) {
-			if ( ! isset( $r['resultTypeID'], $r['resultOrderID'], $r['pointsTeam1'], $r['pointsTeam2'] ) ) {
-				continue;
-			}
-			if ( 1 !== (int) $r['resultTypeID'] && ( ! $ende || $r['resultOrderID'] > $ende['resultOrderID'] ) ) {
-				$ende = $r;
-			}
-		}
+		$ende    = empty( $s['matchIsFinished'] ) ? null : dct_endstand( $s );
 		$heim    = DCT_VEREIN === (int) $s['team1']['teamId'];
 		$gegner  = $heim ? $s['team2'] : $s['team1'];
 		$liste[] = array(
@@ -96,9 +123,9 @@ function dct_saison_holen() {
 			'heim'   => $heim,
 			'gegner' => dct_verein_name( ( $gegner['shortName'] ?? '' ) ?: ( $gegner['teamName'] ?? '' ) ),
 			'gegner_id' => (int) $gegner['teamId'],
-			'tore'   => ! empty( $s['matchIsFinished'] ) && $ende ? array( (int) $ende['pointsTeam1'], (int) $ende['pointsTeam2'] ) : null,
-			'zusatz' => $ende && preg_match( '/Elfmeter|Verl/u', (string) ( $ende['resultName'] ?? '' ), $m ) ? ( 'Verl' === $m[0] ? 'n. V.' : 'n. E.' ) : '',
-		) + ( ! empty( $s['matchIsFinished'] ) && $ende ? dct_zettel_lauf( $s ) : array() );
+			'tore'   => $ende['tore'] ?? null,
+			'zusatz' => $ende['zusatz'] ?? '',
+		) + ( $ende ? dct_zettel_lauf( $s ) : array() );
 	}
 	usort( $liste, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 
@@ -168,6 +195,34 @@ function dct_offen( $s ) {
 }
 
 /**
+ * Wo gespielt wird. Das Pokalfinale ist immer in Berlin.
+ */
+function dct_spielort( $s ) {
+	return $s['pokal'] && 'Finale' === $s['runde'] ? 'in Berlin' : ( $s['heim'] ? 'im Borussia-Park' : 'auswärts' );
+}
+
+/**
+ * „Hee-Chan Hwang“, „M. Schmetgens“ und „Poulsen, Yussuf“ heißen im Spielbericht Hwang, Schmetgens und Poulsen.
+ */
+function dct_schuetze( $name ) {
+	$name  = trim( $name );
+	if ( str_contains( $name, ',' ) ) {
+		return trim( strstr( $name, ',', true ) );
+	}
+	$worte = preg_split( '/(?<=\p{L})\s+|\.\s*/u', $name, -1, PREG_SPLIT_NO_EMPTY );
+	$n     = count( $worte );
+	// Koreanische Namen beginnen mit dem Familiennamen: „Lee Jae-sung“.
+	if ( 2 === $n && preg_match( '/^\p{Lu}\p{L}+-\p{Ll}+$/u', $worte[1] ) ) {
+		return $worte[0];
+	}
+	$i = $n - 1;
+	while ( $i > 0 && preg_match( '/^(?:da|de|del|den|der|di|dos|du|el|al|la|le|latte|ten|ter|van|von|zu)$/iu', $worte[ $i - 1 ] ) ) {
+		--$i;
+	}
+	return $n ? implode( ' ', array_slice( $worte, $i ) ) : $name;
+}
+
+/**
  * Das nächste Spiel. Den Vorbericht verlinkt die Angabe unter Einstellungen → Spieltag.
  */
 function dct_naechstes_spiel() {
@@ -184,7 +239,7 @@ function dct_naechstes_spiel() {
 			'gegner_id' => (int) ( $s['gegner_id'] ?? 0 ),
 			'zeit'   => $s['zeit'],
 			'runde'  => $s['pokal'] ? 'DFB-Pokal, ' . $s['runde'] : $s['runde'],
-			'ort'    => $s['heim'] ? 'im Borussia-Park' : 'auswärts',
+			'ort'    => dct_spielort( $s ),
 			'link'   => $hand && wp_date( 'Y-m-d', $s['zeit'] ) === $hand['tag'] ? $hand['link'] : '',
 		);
 	}

@@ -15,7 +15,7 @@ function dct_suche_treffer( $frage ) {
 	}
 	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
 	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	$aus = array_merge( dct_suche_gegner( $q, $hat ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
+	$aus = array_merge( dct_suche_gegner( $q, $hat ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -52,7 +52,7 @@ function dct_suche_gegner( $q, $hat ) {
 	$jahr   = (int) ( dct_saison()['jahr'] ?? 0 );
 	$letzte = array();
 	foreach ( array_reverse( dct_zettel_kette( $jahr ) ) as $z ) {
-		$name = dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) );
+		$name = dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] );
 		if ( in_array( $name, $wahl, true ) && ! isset( $letzte[ $name ] ) ) {
 			$letzte[ $name ] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : wp_date( ' \\a\\m j. F', $z['zeit'] ) ), $z['tore'] ? dct_zettel_titel( $z ) : dct_vorschau_titel( $z ), dct_zettel_url( $z, $jahr ) );
 		}
@@ -114,6 +114,21 @@ function dct_suche_trainer( $hat ) {
 	}
 	$treffer = array_keys( array_filter( dct_trainer_liste(), fn( $t ) => $hat( dct_duell_kurz( $t[1] ) ) || $hat( dct_duell_kurz( $t[0] ) ) ) );
 	return $treffer ? array_slice( array_map( fn( $a ) => array( 'Trainer', $a['name'], ucfirst( $a['zeit'] ) . ', ' . dct_menge( count( $a['spiele'] ), 'Ligaspiel', 'Ligaspiele' ), get_permalink( $seite ) . '#t-' . $a['nr'] ), array_values( array_filter( dct_trainer_amtszeiten(), fn( $a ) => in_array( $a['nr'], $treffer, true ) ) ) ), 0, 3 ) : array();
+}
+
+/**
+ * Wer in dieser Saison für oder gegen Gladbach traf: die letzten drei Spiele mit einem Tor.
+ */
+function dct_suche_tore( $hat ) {
+	$jahr = (int) ( dct_saison()['jahr'] ?? 0 );
+	$aus  = array();
+	foreach ( array_reverse( dct_zettel( $jahr ) ) as $z ) {
+		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && $hat( dct_duell_kurz( dct_schuetze( $t[3] ) ) ) );
+		if ( $tore && count( $aus ) < 3 ) {
+			$aus[] = array( 'Torschütze', implode( ', ', array_unique( array_map( fn( $t ) => dct_schuetze( $t[3] ), $tore ) ) ) . ' in ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ), dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute', dct_zettel_url( $z, $jahr ) );
+		}
+	}
+	return $aus;
 }
 
 function dct_suche_ergebnis( $frage ) {

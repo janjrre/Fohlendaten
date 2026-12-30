@@ -6,7 +6,7 @@
 	<div class="fuss__innen">
 		<div class="fuss__blog">
 			<p><a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a></p>
-			<p>Datenchecks und Geschichten über Borussia Mönchengladbach. Unter jeder Grafik steht, woher die Zahlen kommen.</p>
+			<p>Datenchecks und Geschichten über Borussia Mönchengladbach. In jedem Beitrag steht, woher die Zahlen kommen.</p>
 			<p class="klein">Unabhängiger Fanblog, nicht verbunden mit Borussia Mönchengladbach.</p>
 			<?php if ( dct_vorschau() ) : ?><p class="klein">Vorschau mit Entwürfen. Alle anderen sehen bis zum Start nur die Hinweisseite.</p><?php endif; ?>
 		</div>

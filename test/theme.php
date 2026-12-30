@@ -355,6 +355,50 @@ if ( $bald ) {
 		$pruefe( "Vorschau $kurz: Vergleich hat für beide Werte", array( count( $v ) >= 5, array_filter( $v, fn( $x ) => '' === $x[1] || '' === $x[2] ) ), array( true, array() ) );
 	}
 }
+// Endstände, wie OpenLigaDB sie liefert: Verlängerung steht manchmal dabei, obwohl nach 90 Minuten Schluss war
+$stand = fn( ...$r ) => array_map( fn( $x ) => array( 'resultTypeID' => $x[0], 'resultName' => $x[1], 'pointsTeam1' => $x[2], 'pointsTeam2' => $x[3] ), $r );
+$tor   = fn( $a, $b, $m, $wer = '' ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m, 'goalGetterName' => $wer );
+foreach ( array(
+	'Bundesliga'            => array( $stand( array( 1, 'Halbzeit', 1, 0 ), array( 2, 'Endergebnis', 2, 1 ) ), array(), array( array( 2, 1 ), '' ) ),
+	'noch kein Ergebnis'    => array( $stand( array( 1, 'Halbzeit', 1, 0 ) ), array(), null ),
+	'Sieg nach 90 Minuten'  => array( $stand( array( 1, 'Halbzeit', 1, 1 ), array( 3, 'nach 90 Minuten', 2, 1 ), array( 4, 'nach Verlängerung', 2, 1 ) ), array(), array( array( 2, 1 ), '' ) ),
+	'nach Verlängerung'     => array( $stand( array( 3, 'nach 90 Minuten', 0, 0 ), array( 4, 'nach Verlängerung', 1, 0 ) ), array( $tor( 1, 0, 120 ) ), array( array( 1, 0 ), 'n. V.' ) ),
+	'nach Elfmeterschießen' => array( $stand( array( 3, 'nach 90 Minuten', 1, 1 ), array( 4, 'nach Verlängerung', 1, 1 ), array( 5, 'nach Elfmeterschießen', 7, 8 ) ), array( $tor( 0, 1, 15 ), $tor( 1, 1, 45 ) ), array( array( 7, 8 ), 'n. E.' ) ),
+) as $name => list( $r, $g, $soll ) ) {
+	$e = dct_endstand( array( 'matchResults' => $r, 'goals' => $g ) );
+	$pruefe( "Endstand: $name", $e ? array( $e['tore'], $e['zusatz'] ) : null, $soll );
+}
+$pruefe( 'Torschützen beim Nachnamen', array_map( 'dct_schuetze', array( 'Hee-Chan Hwang', 'M. Schmetgens', 'Poulsen, Yussuf', 'Lee Jae-sung', 'Virgil van Dijk', 'Said El Mala', 'Tim Kleindienst', 'Neymar', '' ) ), array( 'Hwang', 'Schmetgens', 'Poulsen', 'Lee', 'van Dijk', 'El Mala', 'Kleindienst', 'Neymar', '' ) );
+// Überschriften der Spielzettel: aus Toren (Minute, für Gladbach?) wird der richtige Satz
+foreach ( array(
+	'2:1, 3:1, 3:2' => array( array( array( 13, 1 ), array( 35, 0 ), array( 55, 1 ), array( 84, 1 ), array( 93, 0 ) ), 'Ab der 55. Minute endgültig vorn' ),
+	'spätes 3:2'                 => array( array( array( 28, 0 ), array( 44, 1 ), array( 51, 1 ), array( 67, 0 ), array( 86, 1 ) ), 'Aus 0:1 wird 3:2, Siegtor in der 86. Minute' ),
+	'zwei Tore Vorsprung weg'    => array( array( array( 12, 1 ), array( 29, 0 ), array( 44, 1 ), array( 56, 1 ), array( 66, 0 ), array( 80, 0 ), array( 92, 0 ) ), 'Aus 3:1 wird 3:4' ),
+	'zwei Tore aufgeholt'        => array( array( array( 10, 0 ), array( 20, 0 ), array( 60, 1 ), array( 89, 1 ) ), 'Aus 0:2 wird 2:2' ),
+	'lange geführt'              => array( array( array( 4, 1 ), array( 80, 0 ), array( 89, 0 ), array( 96, 0 ) ), '76 Minuten geführt, trotzdem verloren' ),
+	'kurz geführt, spät verloren' => array( array( array( 8, 1 ), array( 10, 0 ), array( 93, 0 ) ), 'Verloren in der Nachspielzeit' ),
+	'kurz geführt'               => array( array( array( 6, 1 ), array( 13, 0 ), array( 60, 0 ) ), 'Der Vorsprung hielt 7 Minuten' ),
+	'torlos'                     => array( array(), 'Kein Tor in 90 Minuten' ),
+) as $name => list( $lauf, $soll ) ) {
+	foreach ( array( true, false ) as $heim ) {
+		$wir = count( array_filter( array_column( $lauf, 1 ) ) );
+		$die = count( $lauf ) - $wir;
+		$h   = 0;
+		$n   = 0;
+		$g   = array();
+		foreach ( $lauf as list( $m, $unser ) ) {
+			(bool) $unser === $heim ? ++$h : ++$n;
+			$g[] = $tor( $h, $n, $m );
+		}
+		$e = $heim ? array( $wir, $die ) : array( $die, $wir );
+		$pause = $tor( 0, 0, 0 );
+		foreach ( $g as $t ) {
+			$pause = $t['matchMinute'] < 46 ? $t : $pause;
+		}
+		$z = dct_zettel_lauf( array( 'matchResults' => $stand( array( 1, 'Halbzeit', $pause['scoreTeam1'], $pause['scoreTeam2'] ), array( 2, 'Endergebnis', $e[0], $e[1] ) ), 'goals' => $g ) );
+		$pruefe( 'Spielzettel-Titel, ' . ( $heim ? 'Heim' : 'auswärts' ) . ": $name", str_replace( "\u{a0}", ' ', dct_zettel_titel( $z + array( 'heim' => $heim, 'tore' => $e, 'zusatz' => '', 'pokal' => false ) ) ), $soll );
+	}
+}
 // Startbildschirm: Manifest lesbar, alle Symbole da und so groß wie angegeben
 $ordner   = get_template_directory();
 $manifest = wp_json_file_decode( $ordner . '/manifest.json', array( 'associative' => true ) );

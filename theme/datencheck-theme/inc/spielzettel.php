@@ -9,14 +9,18 @@ defined( 'ABSPATH' ) || exit;
 
 /* ---------- Was OpenLigaDB zu einem Spiel weiß ---------- */
 
+// Was in der Quelle fehlt und im Spielbericht steht: Nummer des Spiels, Stand nach dem Tor, Art.
+const DCT_NACHGETRAGEN = array(
+	83257 => array( '1:1' => 'Elfmeter' ), // Schick in Leverkusen, Handelfmeter, laut kicker.
+);
+
 /**
  * Pausenstand, Dauer und Torfolge eines beendeten Spiels. Passt die Torliste nicht zum Endstand, ist „lauf“ null.
  * Ein Tor: Minute, erste Hälfte, Heimtor, Name, Art, Stand danach.
  */
 function dct_zettel_lauf( $m ) {
-	$pause  = null;
+	$pause   = null;
 	$staende = array();
-	$dauer  = 90;
 	foreach ( $m['matchResults'] ?? array() as $r ) {
 		if ( ! isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) ) {
 			continue;
@@ -27,10 +31,12 @@ function dct_zettel_lauf( $m ) {
 			continue;
 		}
 		$staende[] = $wert;
-		$dauer    = preg_match( '/Elfmeter|Verl/u', (string) ( $r['resultName'] ?? '' ) ) ? 120 : $dauer;
 	}
-	$tore = array_filter( $m['goals'] ?? array(), fn( $t ) => is_array( $t ) && isset( $t['scoreTeam1'], $t['scoreTeam2'] ) );
+	$dauer = dct_endstand( $m )['dauer'] ?? 90;
+	// Manche Listen beginnen mit einer leeren Zeile „0:0“.
+	$tore = array_filter( $m['goals'] ?? array(), fn( $t ) => is_array( $t ) && isset( $t['scoreTeam1'], $t['scoreTeam2'] ) && $t['scoreTeam1'] + $t['scoreTeam2'] > 0 );
 	usort( $tore, fn( $a, $b ) => $a['scoreTeam1'] + $a['scoreTeam2'] <=> $b['scoreTeam1'] + $b['scoreTeam2'] );
+	$art    = DCT_NACHGETRAGEN[ (int) ( $m['matchID'] ?? 0 ) ] ?? array();
 	$lauf   = array();
 	$vorher = array( 0, 0 );
 	$letzte = 0;
@@ -43,7 +49,7 @@ function dct_zettel_lauf( $m ) {
 			$lauf = null;
 			break;
 		}
-		$lauf[] = array( $minute, $erste, $jetzt[0] > $vorher[0], trim( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) ), ! empty( $t['isOwnGoal'] ) ? 'Eigentor' : ( ! empty( $t['isPenalty'] ) ? 'Elfmeter' : '' ), $jetzt[0] . ':' . $jetzt[1] );
+		$lauf[] = array( $minute, $erste, $jetzt[0] > $vorher[0], trim( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) ), ! empty( $t['isOwnGoal'] ) ? 'Eigentor' : ( ! empty( $t['isPenalty'] ) ? 'Elfmeter' : ( $art[ $jetzt[0] . ':' . $jetzt[1] ] ?? '' ) ), $jetzt[0] . ':' . $jetzt[1] );
 		$vorher = $jetzt;
 		$letzte = $minute;
 	}
@@ -113,7 +119,28 @@ function dct_zettel_minute( $t, $dauer = 90 ) {
  * Die Überschrift, aus der Torfolge abgeleitet. Alles aus Gladbacher Sicht.
  */
 function dct_zettel_titel( $z ) {
-	return preg_replace( '/(\d\.?) (Minuten?)/', "$1\u{a0}$2", dct_zettel_satz( $z ) );
+	$hand = dct_zettel_wort( $z )[0];
+	return preg_replace( '/(\d\.?) (Minuten?)/', "$1\u{a0}$2", '' !== $hand ? $hand : dct_zettel_satz( $z ) );
+}
+
+/**
+ * Von Hand geschrieben: Titel und Sätze zu einem Spiel, aus dem Feld fd_spiele der Seite „Saison“.
+ * Eine Zeile je Spiel, „2026-27/leverkusen-gladbach | Titel | Sätze“, mit „vor “ davor gilt sie bis zum Anpfiff.
+ */
+function dct_zettel_wort( $z ) {
+	static $alle = null;
+	if ( null === $alle ) {
+		$alle = array();
+		foreach ( preg_split( '/\R/u', dct_feld( get_page_by_path( 'saison' ), 'spiele' ), -1, PREG_SPLIT_NO_EMPTY ) as $zeile ) {
+			$t             = array_pad( array_map( 'trim', explode( '|', $zeile, 3 ) ), 3, '' );
+			$alle[ $t[0] ] = array( $t[1], $t[2] );
+		}
+	}
+	if ( ! $alle || ! isset( $z['gegner'], $z['zeit'] ) ) {
+		return array( '', '' );
+	}
+	$jahr = $z['jahr'] ?? (int) wp_date( 'Y', $z['zeit'] ) - ( (int) wp_date( 'n', $z['zeit'] ) < 7 ? 1 : 0 );
+	return $alle[ ( $z['tore'] ? '' : 'vor ' ) . $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . dct_zettel_kurz( $z ) ] ?? array( '', '' );
 }
 
 function dct_zettel_satz( $z ) {
@@ -123,16 +150,18 @@ function dct_zettel_satz( $z ) {
 		return $sieg > 0 ? 'Weiter nach Elfmeterschießen' : 'Raus nach Elfmeterschießen';
 	}
 	if ( null === $z['lauf'] ) {
-		return $sieg > 0 ? "Gladbach gewinnt $wir:$die" : ( $sieg ? "Gladbach verliert $wir:$die" : "$wir:$die, ein Punkt" );
+		return $sieg > 0 ? "Gladbach gewinnt $wir:$die" : ( $sieg ? "Gladbach verliert $wir:$die" : "$wir:$die" . ( $z['pokal'] ? '' : ', ein Punkt' ) );
 	}
 	if ( ! $z['lauf'] ) {
 		return "Kein Tor in {$z['dauer']} Minuten";
 	}
-	// Tiefster Rückstand, die Folge aus vorn und hinten und das Tor, seit dem die Seite nicht mehr wechselte.
+	// Tiefster Rückstand, höchster Vorsprung, die Folge aus vorn und hinten und das Tor, seit dem die Seite nicht mehr wechselte.
 	$stand   = array( 0, 0 );
 	$tief    = array( 0, '' );
+	$hoechst = array( 0, '' );
 	$folge   = array();
 	$wende   = null;
+	$siegtor = null;
 	$gleich  = false;
 	foreach ( $z['lauf'] as $i => $t ) {
 		$alt = $stand[0] <=> $stand[1];
@@ -141,10 +170,15 @@ function dct_zettel_satz( $z ) {
 		if ( $stand[0] - $stand[1] < $tief[0] ) {
 			$tief = array( $stand[0] - $stand[1], $stand[0] . ':' . $stand[1] );
 		}
+		if ( $stand[0] - $stand[1] > $hoechst[0] ) {
+			$hoechst = array( $stand[0] - $stand[1], $stand[0] . ':' . $stand[1] );
+		}
 		if ( $neu && end( $folge ) !== $neu ) {
 			$folge[] = $neu;
 		}
 		$wende  = $neu !== $alt ? array( $i, $t ) : $wende;
+		// Das Siegtor ist das eine, das der Gegner nicht mehr aufholt: bei einem 3:2 das dritte.
+		$siegtor = $t[2] === $z['heim'] && $stand[0] === $die + 1 ? $t : $siegtor;
 		$gleich = $gleich || ( ! $neu && $i );
 	}
 	$hoch = abs( $wir - $die ) > 3 ? dct_zettel_so_hoch( $z ) : '';
@@ -162,12 +196,20 @@ function dct_zettel_satz( $z ) {
 		return $sieg > 0 ? 'Weiter in der Verlängerung' : 'Raus in der Verlängerung';
 	}
 	if ( $sieg > 0 ) {
+		$knapp = ! $siegtor[1] && $siegtor[0] >= $z['dauer'] - 5;
+		$dann  = $siegtor[0] > $z['dauer'] ? 'Nachspielzeit' : ( $siegtor[1] ? min( 45, $siegtor[0] ) : $siegtor[0] ) . '. Minute';
 		if ( $tief[0] < 0 ) {
-			return $spaet ? "Aus $tief[1] wird $wir:$die, Siegtor in der $wann" : "Gladbach dreht ein $tief[1]";
+			return $knapp ? "Aus $tief[1] wird $wir:$die, Siegtor in der $dann" : "Gladbach dreht ein $tief[1]";
 		}
-		return $spaet ? "Siegtor in der $wann" : ( ! $gleich ? "Ab der $wann vorn" : ( 1 === $wir - $die ? "Das Siegtor fällt in der $wann" : "Ab der $wann endgültig vorn" ) );
+		return $knapp ? "Siegtor in der $dann" : ( ! $gleich ? "Ab der $wann vorn" : ( $siegtor === $wende[1] ? "Das Siegtor fällt in der $dann" : "Ab der $wann endgültig vorn" ) );
+	}
+	if ( $hoechst[0] > 1 ) {
+		return "Aus $hoechst[1] wird $wir:$die";
 	}
 	if ( ! $sieg ) {
+		if ( $tief[0] < -1 ) {
+			return "Aus $tief[1] wird $wir:$die";
+		}
 		if ( $spaet ) {
 			return $wende[1][2] === $z['heim'] ? "Ausgleich in der $wann" : "Gladbach kassiert in der $wann den Ausgleich";
 		}
@@ -179,11 +221,14 @@ function dct_zettel_satz( $z ) {
 		}
 		return array( 1, -1 ) === $folge ? "Erst vorn, dann hinten, am Ende $wir:$die" : ( array( -1, 1 ) === $folge ? "Erst hinten, dann vorn, am Ende $wir:$die" : "Hin und her, am Ende $wir:$die" );
 	}
-	if ( $z_minuten[1] ) {
+	if ( $z_minuten[1] >= 30 ) {
 		return "$vorn geführt, trotzdem verloren";
 	}
 	if ( $spaet ) {
 		return "Verloren in der $wann";
+	}
+	if ( $z_minuten[1] ) {
+		return 'Der Vorsprung hielt ' . ( 1 === $z_minuten[1] ? 'eine Minute' : "$z_minuten[1] Minuten" );
 	}
 	if ( ! $gleich ) {
 		return "Ab der $wann hinten";
@@ -233,7 +278,8 @@ function dct_zettel_tabelle( $s, $l, $p ) {
 	$allein = dct_spieltag_verlegt( $s, $tag );
 	$von    = $allein ? $s['zeit'] : $tag['von'];
 	$bis    = $allein ? $s['zeit'] : $tag['bis'];
-	if ( array_filter( $l['rest'] ?? array(), fn( $r ) => $r['zeit'] >= $von && $r['zeit'] <= $bis ) || ! array_filter( $l['spiele'], fn( $r ) => $r['tag'] === $s['nummer'] && ( DCT_VEREIN === $r['heim'] || DCT_VEREIN === $r['gast'] ) ) ) {
+	// Ein Spiel, das zweieinhalb Tage nach dem Anstoß noch kein Ergebnis hat, ist ausgefallen. Darauf wartet die Seite nicht.
+	if ( array_filter( $l['rest'] ?? array(), fn( $r ) => $r['zeit'] >= $von && $r['zeit'] <= $bis && $r['zeit'] > time() - 2.5 * DAY_IN_SECONDS ) || ! array_filter( $l['spiele'], fn( $r ) => $r['tag'] === $s['nummer'] && ( DCT_VEREIN === $r['heim'] || DCT_VEREIN === $r['gast'] ) ) ) {
 		return null;
 	}
 	$stand = function ( $spiele ) use ( $l ) {
@@ -268,15 +314,26 @@ function dct_zettel_sichern() {
 		if ( ! $s['tore'] || ! array_key_exists( 'lauf', $s ) ) {
 			continue;
 		}
-		$kurz         = dct_zettel_kurz( $s );
-		$z            = array_intersect_key( $s, array_flip( array( 'zeit', 'pokal', 'nummer', 'runde', 'heim', 'gegner', 'tore', 'zusatz', 'halb', 'dauer', 'lauf' ) ) );
+		$kurz = dct_zettel_kurz( $s );
+		// Heißt der Gegner in der Quelle plötzlich anders, ist es trotzdem dasselbe Spiel.
+		foreach ( $s['id'] ? $neu : array() as $k => $n ) {
+			if ( $k !== $kurz && ( $n['id'] ?? 0 ) === $s['id'] ) {
+				$alt[ $kurz ] = $alt[ $kurz ] ?? $n;
+				unset( $neu[ $k ] );
+			}
+		}
+		$z            = array_intersect_key( $s, array_flip( array( 'id', 'zeit', 'pokal', 'nummer', 'runde', 'heim', 'gegner', 'tore', 'zusatz', 'halb', 'dauer', 'lauf' ) ) );
 		$gleich       = ( $alt[ $kurz ]['tore'] ?? null ) === $z['tore'];
 		$z['lauf']    = $z['lauf'] ?? ( $gleich ? $alt[ $kurz ]['lauf'] : null );
 		$z['tabelle'] = ( ! $s['pokal'] && $l ? dct_zettel_tabelle( $s, $l, $p ) : null ) ?? ( $gleich ? $alt[ $kurz ]['tabelle'] : null );
+		// Die Abstiegsgefahr gilt für den Abend des Spieltags. Einmal gerechnet, bleibt sie stehen.
+		if ( $z['tabelle'] && $gleich && ! empty( $alt[ $kurz ]['tabelle']['ab'] ) ) {
+			$z['tabelle']['ab'] = $alt[ $kurz ]['tabelle']['ab'];
+		}
 		$neu[ $kurz ] = $z;
 	}
 	uasort( $neu, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
-	if ( $neu !== $alt ) {
+	if ( $neu !== get_option( $name ) ) {
 		update_option( $name, $neu, false );
 	}
 }
@@ -326,7 +383,7 @@ add_action( 'init', function () {
  * Zu „2026-27/schalke-gladbach“ der Zettel mit jahr und kurz, null, wenn es ihn nicht gibt. Vor dem Abpfiff ist „tore“ leer.
  */
 function dct_zettel_finden( $wert ) {
-	if ( ! preg_match( '/^(\d{4})-(\d{2})\/([a-z0-9-]+)$/', (string) $wert, $m ) || ( (int) $m[1] + 1 ) % 100 !== (int) $m[2] ) {
+	if ( ! is_string( $wert ) || ! preg_match( '/^(\d{4})-(\d{2})\/([a-z0-9-]+)$/', $wert, $m ) || ( (int) $m[1] + 1 ) % 100 !== (int) $m[2] ) {
 		return null;
 	}
 	$z = dct_zettel( $m[1] )[ $m[3] ] ?? null;
@@ -378,7 +435,7 @@ function dct_zettel_runde( $z ) {
 
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$z = $post && 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
-	return $z ? dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : ': Chancen, Form und Vergleich' ) . ', ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] ) : $titel;
+	return $z ? dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : ': ' . dct_vorschau_inhalt( $z ) ) . ', ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$z = 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
@@ -396,7 +453,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 		return $wert;
 	}
 	if ( ! $z['tore'] ) {
-		$text = ( $z['pokal'] ? '' : dct_vorschau_titel( $z ) . '. ' ) . 'Chancen, Form und alle Duelle vor dem Spiel ' . dct_zettel_paarung( $z ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr.';
+		$text = ( $z['zeit'] > time() && dct_vorschau_chancen( $z ) ? dct_vorschau_titel( $z ) . '. ' : '' ) . dct_zettel_paarung( $z ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr: ' . dct_vorschau_inhalt( $z ) . '.';
 		return $einzeln ? $text : array( $text );
 	}
 	$text = dct_zettel_titel( $z ) . '. ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ) . ' am ' . wp_date( 'j. F Y', $z['zeit'] ) . ': ' . ( $z['lauf'] ? 'alle Tore, wer wann vorn lag' : 'das Ergebnis' ) . ' und was es für Gladbach bedeutet.';
@@ -456,7 +513,7 @@ function dct_zettel_uhr( $z ) {
 	}
 	$tore = '';
 	foreach ( $z['lauf'] as $i => $t ) {
-		$wer   = '' !== $t[3] ? $t[3] : 'Torschütze fehlt';
+		$wer   = '' !== $t[3] ? dct_schuetze( $t[3] ) : 'Torschütze fehlt';
 		$tore .= '<li class="ist-' . ( $t[2] ? 'links' : 'rechts' ) . ( $t[2] === $z['heim'] ? ' ist-wir' : '' ) . '" style="top:' . round( $lagen[ $t[2] ? 0 : 1 ][ $i ], 1 ) . '%"><b>' . esc_html( $t[5] ) . '</b> <span>' . esc_html( $wer ) . ' <small>' . esc_html( dct_zettel_minute( $t, $dauer ) . "\u{a0}Minute" . ( $t[4] ? ', ' . $t[4] : '' ) ) . '</small></span></li>';
 	}
 	$teams = $z['heim'] ? array( 'Gladbach', $z['gegner'] ) : array( $z['gegner'], 'Gladbach' );
@@ -486,7 +543,7 @@ function dct_zettel_fakten( $z ) {
 	// Wie oft es dieses Ergebnis gab.
 	$gleich  = array_filter( $bisher, fn( $s ) => $s['tore'] === $wir && $s['gegen'] === $die );
 	$liste[] = $gleich
-		? array( (string) ( count( $gleich ) + 1 ), "Ligaspiele endeten $wir:$die", 'Aus Gladbacher Sicht, seit 1965. Davor zuletzt ' . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
+		? array( (string) ( count( $gleich ) + 1 ), "Mal $wir:$die aus Gladbacher Sicht", 'In der Liga seit 1965. Davor zuletzt ' . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
 		: array( '1.', "Mal $wir:$die", 'Das gab es aus Gladbacher Sicht in der Liga seit 1965 noch nie.' );
 
 	// Die auffälligste Serie, die mit diesem Spiel weiterläuft.
@@ -535,6 +592,9 @@ function dct_minuten_liga( $l ) {
 	$vorn = array();
 	$zahl = array();
 	foreach ( $l['spiele'] as $s ) {
+		if ( ! empty( $s['luecke'] ) ) {
+			continue;
+		}
 		$summe = dct_abschnitte_summe( dct_abschnitte( $s['tore'] ) );
 		foreach ( array( array( $s['heim'], $summe[1] ), array( $s['gast'], $summe[-1] ) ) as $w ) {
 			$vorn[ $w[0] ] = ( $vorn[ $w[0] ] ?? 0 ) + $w[1];
@@ -552,8 +612,10 @@ function dct_minuten_liga( $l ) {
  * Saisonseite: jedes Ligaspiel als Streifen, vom Anpfiff bis zum Abpfiff.
  */
 function dct_saison_minuten( $d ) {
-	$zettel = array_filter( dct_zettel( $d['jahr'] ), fn( $z ) => ! $z['pokal'] );
-	if ( count( $zettel ) < 3 || array_filter( $zettel, fn( $z ) => null === $z['lauf'] ) ) {
+	$liga   = array_filter( dct_zettel( $d['jahr'] ), fn( $z ) => ! $z['pokal'] );
+	$zettel = array_filter( $liga, fn( $z ) => null !== $z['lauf'] );
+	$fehlt  = count( $liga ) - count( $zettel );
+	if ( count( $zettel ) < 3 ) {
 		return '';
 	}
 	$summe = array( 1 => 0, 0 => 0, -1 => 0 );
@@ -570,8 +632,8 @@ function dct_saison_minuten( $d ) {
 		$html .= '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $text . '</a>' : '<div>' . $text . '</div>' ) . '</li>';
 	}
 	$l    = dct_liga();
-	$rang = $l && ! $l['luecken'] ? array_search( DCT_VEREIN, array_keys( dct_minuten_liga( $l ) ), true ) : false;
-	return '<section class="fuehrung" aria-labelledby="s-minuten"><div class="fuehrung__kopf"><h2 class="ueberschrift" id="s-minuten">' . esc_html( number_format( $summe[1], 0, ',', '.' ) . ' von ' . number_format( array_sum( $summe ), 0, ',', '.' ) . ' Minuten lag Gladbach vorn' ) . '</h2><p class="unterzeile">Jede Zeile ist ein Ligaspiel, links der Anpfiff, rechts der Abpfiff. Ein Tipp darauf öffnet den Spielzettel.' . ( false !== $rang ? ' Nach Minuten in Führung je Spiel ist Gladbach ' . esc_html( dct_platz_wort( $rang + 1, count( $l['vereine'] ) ) ) . ' der Liga.' : '' ) . '</p>'
+	$rang = $l ? array_search( DCT_VEREIN, array_keys( dct_minuten_liga( $l ) ), true ) : false;
+	return '<section class="fuehrung" aria-labelledby="s-minuten"><div class="fuehrung__kopf"><h2 class="ueberschrift" id="s-minuten">' . esc_html( number_format( $summe[1], 0, ',', '.' ) . ' von ' . number_format( array_sum( $summe ), 0, ',', '.' ) . ' Minuten lag Gladbach vorn' ) . '</h2><p class="unterzeile">Jede Zeile ist ein Ligaspiel, links der Anpfiff, rechts der Abpfiff. Ein Tipp darauf öffnet den Spielzettel. Die Ergebnisse stehen aus Gladbacher Sicht.' . ( $fehlt ? ' Zu ' . dct_menge( $fehlt, 'Spiel', 'Spielen' ) . ' fehlen in der Quelle die Torminuten.' : '' ) . ( false !== $rang ? ' Nach Minuten in Führung je Spiel ist Gladbach ' . esc_html( dct_platz_wort( $rang + 1, count( $l['vereine'] ) ) ) . ' der Liga.' : '' ) . '</p>'
 		. dct_minuten_legende( $summe ) . '</div><ol class="fuehrung__liste">' . $html . '</ol></section>';
 }
 

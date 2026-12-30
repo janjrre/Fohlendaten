@@ -16,7 +16,7 @@ while ( have_posts() ) :
 			?>
 		<header class="spieltag__titel">
 			<h1><?php echo (int) $dct_d['nr']; ?>. Spieltag</h1>
-			<?php if ( ! $dct_d['angefangen'] ) : ?><p>Ab dem ersten Anpfiff laufen hier alle Stände mit, dazu die Tabelle in diesem Moment. Und wie es um Gladbach stünde, wenn es dabei bliebe.</p><?php endif; ?>
+			<?php if ( ! $dct_d['angefangen'] ) : ?><p>Ab dem ersten Anpfiff laufen hier alle Stände mit, dazu die Tabelle in diesem Moment. Und wie es um Gladbach stünde, wenn es dabei bliebe.</p><?php elseif ( $dct_d['fertig'] && $dct_d['weiter'] ) : ?><p><?php echo esc_html( 'Alles gespielt. Der ' . $dct_d['weiter']['nr'] . '. Spieltag beginnt am ' . wp_date( 'l, j. F, \u\m G:i', $dct_d['weiter']['von'] ) . "\u{a0}Uhr." ); ?></p><?php endif; ?>
 		</header>
 		<div data-spieltag="<?php echo esc_url( home_url( '/?dct_spieltag=1' ) ); ?>" data-stand="<?php echo esc_attr( wp_json_encode( array_diff_key( $dct_a, array( 'html' => 1 ) ) ) ); ?>"><?php echo $dct_a['html']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<p class="screen-reader-text" aria-live="polite" data-ansage></p>

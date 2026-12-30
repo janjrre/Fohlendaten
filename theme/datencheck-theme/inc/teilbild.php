@@ -293,21 +293,22 @@ function dct_tb_zettel( $z ) {
 	if ( ! $z['tore'] ) {
 		$c = dct_vorschau_chancen( $z );
 		return array(
-			'titel'  => dct_vorschau_titel( $z ),
+			'titel'  => $z['zeit'] > time() ? ( dct_zettel_wort( $z )[0] ?: dct_vorschau_titel( $z ) ) : dct_zettel_paarung( $z ),
 			'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F, G:i', $z['zeit'] ) . "\u{a0}Uhr",
 			'jahr'   => '',
-			'fuss'   => ( $c ? "Remis in {$c['chancen'][1]}, Niederlage in {$c['chancen'][2]} von 100 Fällen. " : '' ) . 'Dazu Form, Vergleich und alle Duelle',
+			'fuss'   => ( $c ? ( dct_zettel_wort( $z )[0] ? "Sieg {$c['chancen'][0]}, " : '' ) . "Remis {$c['chancen'][1]}, Niederlage {$c['chancen'][2]} Prozent. Dazu Form, Vergleich und alle Duelle" : dct_vorschau_inhalt( $z ) ),
 			'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, null, $z['heim'] ),
 			'spur'   => array( $z['gegner'], $z['heim'], $z['zeit'] ),
 			'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
 		);
 	}
-	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? $t[3] : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
+	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? dct_schuetze( $t[3] ) : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
+	$liste = implode( ', ', count( $tore ) < 8 ? array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), $tore ) : array() );
 	return array(
 		'titel'  => dct_zettel_titel( $z ),
 		'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F Y', $z['zeit'] ),
 		'jahr'   => '',
-		'fuss'   => implode( ', ', count( $tore ) < 8 ? array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), $tore ) : array() ) . ( 'n. E.' === $z['zusatz'] ? '. Danach Elfmeterschießen' : '' ),
+		'fuss'   => $liste . ( 'n. E.' === $z['zusatz'] ? ( $liste ? '. Danach' : 'Nach' ) . ' Elfmeterschießen' : '' ),
 		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, $z['tore'], $z['heim'] ),
 		'spur'   => array( $z['tore'], $z['gegner'], $z['heim'] ),
 		'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
@@ -323,12 +324,12 @@ function dct_tb_spieltag() {
 	}
 	$platz = $d['platz'] && ( $w['laeuft'] || $w['fertig'] ) ? 'Gladbach ist ' . ( $d['laeuft'] ? 'damit im Moment ' : '' ) . dct_platz_wort( $d['platz']['platz'], count( $d['tabelle'] ) ) . '. ' : '';
 	return array(
-		'titel'  => $w['laeuft'] ? 'Gladbach spielt gerade' : ( $w['fertig'] ? 'So ging der ' . $d['nr'] . '. Spieltag aus' : ( $w['daheim'] ? 'Gladbach gegen ' . $w['gast'] : 'Gladbach in ' . $w['heim'] ) ),
+		'titel'  => $w['laeuft'] ? 'Gladbach spielt gerade' : ( $d['fertig'] ? 'So ging der ' . $d['nr'] . '. Spieltag aus' : ( $w['fertig'] ? 'Der ' . $d['nr'] . '. Spieltag läuft noch' : $w['heim'] . ' gegen ' . $w['gast'] ) ),
 		'rubrik' => $w['laeuft'] || $w['fertig'] ? $d['nr'] . '. Spieltag' : wp_date( 'l, j. F, G:i', $w['zeit'] ) . ' Uhr',
 		'jahr'   => '',
 		'fuss'   => $platz . 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen',
 		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, array( $w['heim'], $w['gast'] ), $w['stand'], $w['daheim'] ),
-		'spur'   => array( $w['heim'], $w['gast'], $w['stand'], $w['laeuft'], $w['fertig'] ),
+		'spur'   => array( $w['heim'], $w['gast'], $w['stand'], $w['laeuft'], $w['fertig'], $d['fertig'] ),
 	);
 }
 

@@ -13,7 +13,7 @@
 			const antwort = await fetch( window.dctLive, { credentials: 'same-origin' } );
 			if ( ! antwort.ok ) throw new Error( antwort.status );
 			const d = await antwort.json();
-			if ( d.html && d.html !== feld.dataset.alt ) { feld.innerHTML = d.html; feld.dataset.alt = d.html; }
+			if ( d.html && d.html !== feld.dataset.alt ) { feld.innerHTML = d.html; feld.dataset.alt = d.html; const titel = document.querySelector( '[data-live-titel]' ); if ( titel ) titel.textContent = d.titel; }
 			fertig = d.ende;
 		} catch ( e ) { /* Beim nächsten Mal klappt es vielleicht wieder. */ }
 		plane( 60000 + Math.random() * 10000 );

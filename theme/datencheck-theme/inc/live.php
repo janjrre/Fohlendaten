@@ -25,7 +25,6 @@ function dct_live_spiel() {
  * Fehlen Tore in der Liste, gilt der Halbzeitstand.
  */
 function dct_live_lesen( $m, $s ) {
-	$ende  = null;
 	$pause = null;
 	foreach ( $m['matchResults'] ?? array() as $r ) {
 		if ( ! isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) ) {
@@ -33,8 +32,6 @@ function dct_live_lesen( $m, $s ) {
 		}
 		if ( 1 === (int) $r['resultTypeID'] ) {
 			$pause = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
-		} else {
-			$ende = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
 		}
 	}
 	$tore = array_filter( $m['goals'] ?? array(), fn( $t ) => isset( $t['scoreTeam1'], $t['scoreTeam2'] ) );
@@ -49,10 +46,11 @@ function dct_live_lesen( $m, $s ) {
 			'stand'  => $neu[0] . ':' . $neu[1],
 			'wir'    => $heim === (bool) $s['heim'],
 			'minute' => $minute > 90 && ! $s['pokal'] ? '90.+' . ( $minute - 90 ) : ( $minute ? $minute . '.' : '' ),
-			'name'   => trim( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) . ( ! empty( $t['isPenalty'] ) ? ' (Elfmeter)' : '' ) . ( ! empty( $t['isOwnGoal'] ) ? ' (Eigentor)' : '' ) ),
+			'name'   => trim( dct_schuetze( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) ) . ( ! empty( $t['isPenalty'] ) ? ' (Elfmeter)' : '' ) . ( ! empty( $t['isOwnGoal'] ) ? ' (Eigentor)' : '' ) ),
 		);
 		$stand   = $neu;
 	}
+	$ende   = dct_endstand( $m )['tore'] ?? null;
 	$fertig = ! empty( $m['matchIsFinished'] ) && $ende;
 	$jetzt  = $liste ? $stand : null;
 	if ( $pause && ( ! $jetzt || array_sum( $pause ) > array_sum( $jetzt ) ) ) {
@@ -87,6 +85,17 @@ function dct_live( $s, $holen = false ) {
 		}
 	}
 	return $neu;
+}
+
+/**
+ * Überschrift auf dem Spielzettel, solange dort noch der Live-Stand steht.
+ */
+function dct_live_titel( $s, $l ) {
+	if ( empty( $l['fertig'] ) || empty( $l['stand'] ) ) {
+		return 'Gladbach spielt gerade';
+	}
+	list( $wir, $die ) = $s['heim'] ? $l['stand'] : array_reverse( $l['stand'] );
+	return $wir > $die ? "Gladbach gewinnt $wir:$die" : ( $wir < $die ? "Gladbach verliert $wir:$die" : "$wir:$die gegen " . $s['gegner'] );
 }
 
 /**
@@ -147,5 +156,5 @@ add_action( 'template_redirect', function () {
 	$s = dct_live_spiel();
 	$l = $s ? dct_live( $s, true ) : null;
 	nocache_headers();
-	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
+	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l ), 'titel' => dct_live_titel( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
 }, 20 );

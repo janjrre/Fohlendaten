@@ -77,6 +77,17 @@ while ( have_posts() ) :
 		if ( $dct_rest ) :
 			$dct_spannen = array_map( fn( $s ) => $s['nieder'] - $s['sieg'], $dct_rest );
 			$dct_top     = $dct_rest[ array_search( max( $dct_spannen ), $dct_spannen, true ) ];
+			// Gerundet gleichauf? Dann nennt die Überschrift alle.
+			$dct_gerund  = fn( $s ) => round( $s['nieder'] * 100 ) - round( $s['sieg'] * 100 );
+			$dct_gleich  = array_values( array_filter( $dct_rest, fn( $s ) => $dct_gerund( $s ) === $dct_gerund( $dct_top ) ) );
+			$dct_satz    = 'Gewinnt Gladbach am ' . $dct_top['tag'] . '. Spieltag gegen ' . dct_gegner_den( $dct_top['gegner'] ) . ', sinkt der Wert auf ' . dct_hundert( $dct_top['sieg'] ) . '. Nach einer Niederlage wären es ' . dct_hundert( $dct_top['nieder'] ) . '.';
+			$dct_titel   = 'Am meisten hängt am Spiel ' . dct_gegen( $dct_top );
+			if ( count( $dct_gleich ) > 1 && count( $dct_gleich ) < 7 ) {
+				$dct_wer   = array_count_values( array_map( fn( $s ) => dct_gegner_den( $s['gegner'] ), $dct_gleich ) );
+				$dct_wer   = array_map( fn( $n, $k ) => $n . ( $k > 1 ? ' (zweimal)' : '' ), array_keys( $dct_wer ), $dct_wer );
+				$dct_titel = 'An ' . dct_zahlwort( count( $dct_gleich ) ) . ' Spielen hängt am meisten';
+				$dct_satz  = 'Gegen ' . dct_aufzaehlung( $dct_wer ) . ' liegen zwischen Sieg und Niederlage jeweils ' . (int) $dct_gerund( $dct_top ) . ' Prozentpunkte.';
+			}
 			$dct_von     = min( array_column( $dct_rest, 'sieg' ) ) * 100;
 			$dct_bis     = max( array_column( $dct_rest, 'nieder' ) ) * 100;
 			// Oben stehen die fünf Spiele, an denen am meisten hängt, der Rest klappt auf.
@@ -88,8 +99,8 @@ while ( have_posts() ) :
 			?>
 		<section class="hanteln" aria-labelledby="p-rest">
 			<div>
-				<h2 class="ueberschrift" id="p-rest"><?php echo esc_html( 1 === count( $dct_rest ) ? 'Das letzte Spiel' : 'Am meisten hängt am Spiel ' . dct_gegen( $dct_top ) ); ?></h2>
-				<p><?php echo esc_html( 'Gewinnt Gladbach am ' . $dct_top['tag'] . '. Spieltag, sinkt der Wert auf ' . dct_hundert( $dct_top['sieg'] ) . '. Nach einer Niederlage wären es ' . dct_hundert( $dct_top['nieder'] ) . '.' ); ?></p>
+				<h2 class="ueberschrift" id="p-rest"><?php echo esc_html( 1 === count( $dct_rest ) ? 'Das letzte Spiel' : $dct_titel ); ?></h2>
+				<p><?php echo esc_html( $dct_satz ); ?></p>
 				<p class="hanteln__legende"><span>nach einem Sieg</span><span>nach einer Niederlage</span></p>
 			</div>
 			<div class="hanteln__spiele">
@@ -97,7 +108,7 @@ while ( have_posts() ) :
 			<?php echo $dct_k ? '<details><summary>' . esc_html( 'Die anderen ' . count( $dct_liste ) . ' Spiele' ) . '</summary>' : ''; ?>
 			<ol>
 				<?php foreach ( $dct_liste as $dct_s ) : ?>
-				<li<?php echo $dct_s === $dct_top ? ' class="ist-top"' : ''; ?>><p><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo (int) $dct_s['tag']; ?>. Spieltag<span>, <?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></small></p><div style="--s:<?php echo esc_attr( $dct_x( $dct_s['sieg'] ) ); ?>;--n:<?php echo esc_attr( $dct_x( $dct_s['nieder'] ) ); ?>"><i><span class="screen-reader-text">Nach einem Sieg </span><?php echo esc_html( dct_hundert( $dct_s['sieg'] ) ); ?></i><i><span class="screen-reader-text">, nach einer Niederlage </span><?php echo esc_html( dct_hundert( $dct_s['nieder'] ) ); ?></i></div></li>
+				<li<?php echo in_array( $dct_s, $dct_gleich, true ) ? ' class="ist-top"' : ''; ?>><p><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo (int) $dct_s['tag']; ?>. Spieltag<span>, <?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></small></p><div style="--s:<?php echo esc_attr( $dct_x( $dct_s['sieg'] ) ); ?>;--n:<?php echo esc_attr( $dct_x( $dct_s['nieder'] ) ); ?>"><i><span class="screen-reader-text">Nach einem Sieg </span><?php echo esc_html( dct_hundert( $dct_s['sieg'] ) ); ?></i><i><span class="screen-reader-text">, nach einer Niederlage </span><?php echo esc_html( dct_hundert( $dct_s['nieder'] ) ); ?></i></div></li>
 				<?php endforeach; ?>
 			</ol>
 			<?php echo $dct_k ? '</details>' : ''; ?>

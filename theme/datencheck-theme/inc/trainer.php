@@ -194,10 +194,21 @@ function dct_trainer_wechsel() {
 	if ( ! $m ) {
 		return null;
 	}
+	// Wer vor dem sechsten Spieltag kam, hat keine fünf Spiele davor, aber vielleicht fünf danach.
+	$frueh = array();
+	foreach ( $saisons as $jahr => $s ) {
+		for ( $i = 1; $i < min( 5, count( $s ) - 4 ); $i++ ) {
+			$danach = array_slice( $s, $i, 5 );
+			if ( $s[ $i ]['trainer'] !== $s[ $i - 1 ]['trainer'] && 1 === count( array_unique( array_column( $danach, 'trainer' ) ) ) ) {
+				$frueh[] = array( 'trainer' => dct_trainer_liste()[ $s[ $i ]['trainer'] ], 'jahr' => $jahr, 'punkte' => $summe( $danach ) );
+			}
+		}
+	}
 	// Zu jedem Wechsel der Schnitt aller Phasen, die mit gleich vielen Punkten anfingen
 	$gleich = fn( $menge ) => array_sum( array_map( fn( $w ) => isset( $menge[ $w['punkte'][0] ] ) ? array_sum( $menge[ $w['punkte'][0] ] ) / count( $menge[ $w['punkte'][0] ] ) : 0, $liste ) ) / $m / 5;
 	return array(
 		'liste'  => $liste,
+		'frueh'  => $frueh,
 		'davor'  => array_sum( array_map( fn( $w ) => $w['punkte'][0], $liste ) ) / $m / 5,
 		'danach' => array_sum( array_map( fn( $w ) => $w['punkte'][1], $liste ) ) / $m / 5,
 		'ohne'   => $gleich( $ohne ),
