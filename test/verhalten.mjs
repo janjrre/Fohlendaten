@@ -433,6 +433,19 @@ for ( const s of liste( 'DEINE' ) ) {
 		melde( await ort( p ) === null && await zahl( p ) === 0 && nur > 16 && nur < await p.locator( '[data-liste] li' ).count(), `${ s } ${ w }: Auswählen allein speichert nichts` );
 		await p.locator( '[data-liste] label' ).first().click();
 		melde( ( await ort( p ) )?.length === 3 && await zahl( p ) === 1 && await p.locator( '.deine__bilanz' ).isVisible(), `${ s } ${ w }: Ein Tipp merkt sich ein Spiel, die Bilanz erscheint` );
+		/* Mit der Tastatur: Der Fokus bleibt auf dem Knopf, also muss die neue Liste angesagt werden. Rückwärts durch die Liste verschwindet kein Kästchen unter der Leiste. */
+		await p.focus( '.deine__was [data-schritt="1"]' );
+		await p.keyboard.press( 'Enter' );
+		const angesagt = await p.waitForFunction( () => [ ...document.querySelectorAll( '.deine > [role="status"]' ) ].map( ( e ) => e.textContent ).find( ( t ) => /^Saison 1995\/96: \d+/.test( t ) ), null, { timeout: 3000 } ).then( ( e ) => e.jsonValue(), () => '' );
+		await p.focus( '.deine__was [data-schritt="-1"]' );
+		await p.keyboard.press( 'Enter' );
+		await p.focus( '[data-weiter] button' );
+		let verdeckt = 0;
+		for ( let i = await p.locator( '[data-liste] input' ).count(); i-- && art === 'chromium'; ) {
+			await p.keyboard.press( 'Shift+Tab' );
+			verdeckt += await p.evaluate( () => { const e = document.activeElement, r = e.getBoundingClientRect(); return e.matches( '[data-liste] input' ) && ! document.elementFromPoint( r.x + r.width / 2, r.y + r.height / 2 )?.closest( '[data-liste]' ); } );
+		}
+		melde( angesagt && ! verdeckt && await p.getAttribute( '[data-liste]', 'aria-label' ) === 'Saison 1994/95', `${ s } ${ w }: Die neue Liste wird angesagt (${ angesagt }), kein Kästchen liegt unter der Leiste (${ verdeckt })` );
 		await p.click( '[data-alle]' );
 		const alle = await zahl( p ), code = await ort( p );
 		melde( alle >= nur && code.length === alle * 3 && /wieder abwählen/.test( await text( p, '[data-alle]' ) ), `${ s } ${ w }: Alle Heimspiele auf einmal (${ alle })` );
@@ -459,7 +472,7 @@ for ( const s of liste( 'DEINE' ) ) {
 		await offen( neu );
 		const davor = await ort( neu );
 		await neu.click( '[data-nimm]' );
-		melde( davor === null && await ort( neu ) === code && await zahl( neu ) === alle, `${ s } ${ w }: Auf dem anderen Gerät wird erst nach dem Tipp gespeichert` );
+		melde( davor === null && await ort( neu ) === code && await zahl( neu ) === alle && await neu.evaluate( () => { const e = document.activeElement; return e.matches( '[data-stand]' ) && e.getBoundingClientRect().top < innerHeight; } ), `${ s } ${ w }: Auf dem anderen Gerät wird erst nach dem Tipp gespeichert` );
 		await neu.close();
 	}
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );

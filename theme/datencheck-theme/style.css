@@ -1667,7 +1667,7 @@ mark.offen { padding: 0 .25rem; }
 .deine h1 { font-size: var(--g7); }
 .deine__kopf { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); }
 .deine .ist-s { --f: var(--s, var(--gruen)); --t: #fff; } .deine .ist-u { --f: var(--u, var(--remis)); --t: var(--schwarz); } .deine .ist-n { --f: var(--n, var(--schwarz)); --t: #fff; }
-.deine__stand { margin-top: 2.25rem; }
+.deine__stand { margin-top: 2.25rem; outline: 0; }
 .deine__zahl { font: 900 var(--g4)/1 var(--titel); } .deine__zahl b { font-size: var(--g8); line-height: .8; font-variant-numeric: tabular-nums; }
 .deine__balken { display: flex; gap: 2px; height: 1.75rem; margin-top: 1rem; } .deine__balken i { min-width: 4px; background: var(--f); } .deine__balken i[hidden] { display: none; }
 .deine__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .75rem; font-size: var(--t2); list-style: none; }
@@ -1700,6 +1700,8 @@ mark.offen { padding: 0 .25rem; }
 .deine__liste { margin-top: 1rem; border-bottom: 1px solid var(--linie); list-style: none; }
 .deine__liste li { border-top: 1px solid var(--linie); break-inside: avoid; } .deine__nichts { padding-block: 1rem; }
 .deine__liste label { position: relative; display: grid; grid-template-columns: 1.5rem 2.9rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 3.25rem; padding: .4rem 0; cursor: pointer; } .deine__liste.ist-lang label { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
+/* Beim Zurückspringen mit der Tabtaste hält die mitlaufende Leiste Abstand zum Kästchen. */
+:is(.deine__liste input, .deine__alle button, .deine__weiter button) { scroll-margin-top: 4.5rem; }
 .deine__liste input { width: 1.5rem; height: 1.5rem; margin: 0; border: 2px solid var(--schwarz); border-radius: 0; background: #fff; appearance: none; cursor: pointer; }
 .deine__liste input:checked { border-color: var(--gruen); background: var(--gruen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.8'%3E%3Cpath d='M2.5 8.5l3.7 3.7L13.5 4.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
 .deine__liste label:has(:focus-visible) { outline: 3px solid var(--gruen); outline-offset: -1px; } .deine__liste input:focus-visible { outline: 0; }
