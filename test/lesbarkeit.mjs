@@ -107,7 +107,7 @@ const eng = () => {
 	// In einem Suchfeld oder bei einer Adresse muss man lesen können, was man tippt.
 	for ( const e of document.querySelectorAll( 'input:is([type="search"], [type="email"], [type="text"]:not([maxlength])), textarea' ) ) {
 		const k = getComputedStyle( e ), platz = e.clientWidth - parseFloat( k.paddingLeft ) - parseFloat( k.paddingRight );
-		if ( e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) && ! e.closest( '.screen-reader-text' ) && e.clientWidth > 1 && platz < parseFloat( k.fontSize ) * 4.5 ) raus.push( `Feld zu schmal: „${ e.name || e.id }“ hat ${ Math.round( platz ) } px für den Text` );
+		if ( e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) && ! e.closest( '.screen-reader-text, [aria-hidden="true"]' ) && e.clientWidth > 1 && platz < parseFloat( k.fontSize ) * 4.5 ) raus.push( `Feld zu schmal: „${ e.name || e.id }“ hat ${ Math.round( platz ) } px für den Text` );
 	}
 	const verdeckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath !== 'none' || e.clientWidth === 1 ) return true; };
 	// Zwei Texte liegen übereinander, wenn sich ihre Buchstaben in beide Richtungen überdecken.
