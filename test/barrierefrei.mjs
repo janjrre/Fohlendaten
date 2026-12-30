@@ -4,10 +4,12 @@ import fs from 'node:fs';
 const laden = createRequire( import.meta.url );
 const pw = laden( process.env.PLAYWRIGHT || 'playwright' ), axe = fs.readFileSync( process.env.AXE || laden.resolve( 'axe-core/axe.min.js' ), 'utf8' );
 const art = process.argv[ 2 ] || 'chromium', BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
-const browser = await pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ] } : {} );
+const browser = await pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ], proxy: process.env.PROXY ? { server: process.env.PROXY } : undefined } : {} );
 let fehler = 0;
 for ( const [ b, h ] of [ [ 390, 844 ], [ 1440, 900 ] ] ) {
-	const p = await ( await browser.newContext( { viewport: { width: b, height: h }, reducedMotion: 'reduce' } ) ).newPage();
+	const ctx = await browser.newContext( { viewport: { width: b, height: h }, reducedMotion: 'reduce' } );
+	if ( process.env.KEKS ) await ctx.addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] );
+	const p = await ctx.newPage();
 	for ( const s of ( process.env.SEITEN || '/' ).split( ' ' ) ) {
 		await p.goto( BASIS + s );
 		await p.evaluate( axe );
