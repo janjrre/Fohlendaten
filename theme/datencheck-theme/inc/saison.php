@@ -305,7 +305,7 @@ function dct_spielbereich() {
 					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) ); ?> Uhr</time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
 					<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
-					<?php echo dct_duell_link( $n['gegner'] ) . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+					<?php echo dct_duell_link( $n['gegner'] ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 				</div>
 			<?php endif; ?>
 			<?php if ( $gespielt ) : ?>

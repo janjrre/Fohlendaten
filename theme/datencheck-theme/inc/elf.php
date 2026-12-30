@@ -75,10 +75,20 @@ function dct_formationen() {
 }
 
 /**
- * Gegen wen die Elf spielen soll: das nächste Spiel, solange eines feststeht.
+ * Das Spiel, für das man aufstellt: das nächste, das noch nicht angepfiffen ist.
  */
-function dct_elf_gegen() {
+function dct_elf_spiel() {
+	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
+		if ( ! $s['tore'] && $s['zeit'] > time() ) {
+			return array( 'gegner' => $s['gegner'], 'zeit' => $s['zeit'], 'ort' => $s['heim'] ? 'im Borussia-Park' : 'auswärts' );
+		}
+	}
 	$n = dct_naechstes_spiel();
+	return $n && $n['zeit'] > time() ? $n : null;
+}
+
+function dct_elf_gegen() {
+	$n = dct_elf_spiel();
 	return $n ? 'gegen ' . dct_gegner_den( $n['gegner'] ) : '';
 }
 

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.11.0
+Version: 4.12.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -64,6 +64,9 @@ button, summary { cursor: pointer; }
 /* Der Pfeil klebt am letzten Wort und rutscht nie allein in die nächste Zeile. */
 .pfeil::after { content: "\00a0"; padding-right: .75em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") 100% 58% / auto .78em no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") 100% 58% / auto .78em no-repeat; }
 .marke { font: 900 2rem/1 var(--titel); text-decoration: none; }
+
+/* Knopf für die Cookie-Einstellungen mitten im Text der Datenschutzerklärung. */
+.entry-content .dcw-einwilligung-oeffnen { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; }
 
 /* ---------- Kopfzeile ---------- */
 .kopf { position: relative; z-index: 50; background: var(--schwarz); color: #fff; }
@@ -1527,11 +1530,11 @@ mark.offen { padding: 0 .3rem; }
 	.kopf__innen { min-height: 4.75rem; }
 	.marke { font-size: 2.4rem; }
 	.kopf__breit { display: block; margin-left: auto; }
-	.kopf__breit ul { display: flex; gap: clamp(1rem, 1.9vw, 1.7rem); white-space: nowrap; }
+	.kopf__breit ul { display: flex; gap: clamp(.65rem, 4vw - 1.7rem, 1.7rem); white-space: nowrap; }
 	.kopf__breit a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
 	.kopf__breit a:hover { text-decoration: underline; }
 	.kopf__breit a[aria-current] { box-shadow: 0 .25rem 0 -.05rem var(--gruen-hell); }
-	.menue { margin-left: 1rem; }
+	.menue { margin-left: clamp(.2rem, 4vw - 2.2rem, 1rem); }
 	.nur-schmal, .menue nav { display: none; } .nur-breit { display: inline; }
 	.menue summary::after, .menue[open] summary::after { width: 1.1rem; height: 1.1rem; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Ccircle cx='7.2' cy='7.2' r='5.7'/%3E%3Cpath d='m11.5 11.5 5.3 5.3'/%3E%3C/svg%3E") 0 0 / 100% no-repeat; }
 	.menue__inhalt { padding-block: 1.4rem 1.8rem; }
@@ -1553,6 +1556,23 @@ mark.offen { padding: 0 .3rem; }
 	.zeile__bild { order: -1; }
 	.zeile__titel { font-size: 2.6rem; }
 	.zeile .meta { font-size: .9375rem; }
+
+	/* Neu im Blog: der neueste Beitrag groß, die anderen daneben. */
+	:is(.neu--spitze, .neu--paar) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 4rem); }
+	.neu--paar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	:is(.neu--spitze, .neu--paar) > :is(.ueberschrift, .bildtext) { grid-column: 1 / -1; }
+	:is(.neu--spitze, .neu--paar) .ueberschrift { padding-bottom: 1.2rem; border-bottom: 4px solid var(--schwarz); }
+	:is(.neu--spitze, .neu--paar) .zeile { grid-template-columns: clamp(8rem, 14.5vw, 11.5rem) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 1.8vw, 1.4rem); padding: 1.4rem 0; }
+	:is(.neu--spitze, .neu--paar) .zeile:nth-of-type(-n+2) { border-top: 0; }
+	:is(.neu--spitze, .neu--paar) .zeile__titel { font-size: clamp(1.6rem, 2.4vw, 1.9rem); }
+	.neu--spitze:not(.neu--drei) .zeile__vor { display: none; }
+	:is(.neu--spitze .zeile:first-of-type, .neu--paar .zeile) { display: flex; flex-direction: column; align-items: stretch; gap: 1.1rem; }
+	:is(.neu--spitze .zeile:first-of-type, .neu--paar .zeile) .zeile__vor { display: block; }
+	:is(.neu--spitze .zeile:first-of-type, .neu--paar .zeile) .zeile__titel { font-size: clamp(2.6rem, 3.8vw, 3.4rem); }
+	:is(.neu--spitze .zeile:first-of-type, .neu--paar .zeile) .zeile__vor { font-size: 1.1875rem; }
+	.neu--spitze .zeile:first-of-type { grid-column: 1; grid-row: 2 / span var(--n); }
+	.neu--spitze .zeile:not(:first-of-type) { grid-column: 2; }
+	:is(.neu--spitze, .neu--paar) .schriftbild { aspect-ratio: 3/2; }
 	.kull__innen { padding-block: 4rem 3.4rem; }
 	.strahl { margin-top: 2rem; }
 	.strahl a { min-height: 4rem; padding-bottom: 1.6rem; }

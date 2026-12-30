@@ -181,7 +181,7 @@ function dct_foto( $post, $feld = 'foto' ) {
  * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
  */
 function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
-	$groessen = array( 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'halb' => '(min-width:900px) 38rem, 50vw', 'gross' => '(min-width:960px) 55vw, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
+	$groessen = array( 'spitze' => '(min-width:960px) 42rem, (min-width:640px) 14rem, 8rem', 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'halb' => '(min-width:900px) 38rem, 50vw', 'gross' => '(min-width:960px) 55vw, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
 	$attr     = array( 'sizes' => $groessen[ $form ] ?? '100vw' );
 	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
 		$attr['style'] = '--ausschnitt:' . $ausschnitt;
@@ -295,7 +295,7 @@ function dct_aufmacher( $post ) {
 /**
  * Zeile mit kleinem Bild: Startseite, Archive, "Weiterlesen".
  */
-function dct_zeile( $post, $ebene = 'h2', $text = false ) {
+function dct_zeile( $post, $ebene = 'h2', $text = false, $form = 'klein' ) {
 	$rubrik = dct_rubrik( $post );
 	$jahr   = dct_ist_kull( $post ) ? dct_jahr( $post ) : '';
 	?>
@@ -306,7 +306,7 @@ function dct_zeile( $post, $ebene = 'h2', $text = false ) {
 			<p class="zeile__vor<?php echo $text ? ' zeile__vor--immer' : ''; ?>"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 			<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		</div>
-		<div class="zeile__bild"><?php echo dct_bild( $post, 'klein' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="zeile__bild"><?php echo dct_bild( $post, $form ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 	</article>
 	<?php
 }

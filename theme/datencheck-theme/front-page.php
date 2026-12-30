@@ -43,11 +43,12 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 	<?php dct_spielbereich(); ?>
 
 	<?php if ( $dct_neu ) : ?>
-		<section class="neu" aria-labelledby="neu-titel">
+		<?php $dct_form = array( 1 => '', 2 => ' neu--paar', 3 => ' neu--spitze neu--drei' )[ count( $dct_neu ) ] ?? ' neu--spitze'; ?>
+		<section class="neu<?php echo esc_attr( $dct_form ); ?>" style="--n:<?php echo count( $dct_neu ) - 1; ?>" aria-labelledby="neu-titel">
 			<h2 class="ueberschrift" id="neu-titel">Neu im Blog</h2>
 			<?php
-			foreach ( $dct_neu as $dct_p ) {
-				dct_zeile( $dct_p, 'h3' );
+			foreach ( $dct_neu as $dct_i => $dct_p ) {
+				dct_zeile( $dct_p, 'h3', false, $dct_form && ( ! $dct_i || count( $dct_neu ) === 2 ) ? 'spitze' : 'klein' );
 			}
 			dct_fotozeile( $dct_neu );
 			?>
