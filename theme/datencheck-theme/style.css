@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.42.1
+Version: 4.42.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2308,7 +2308,7 @@ mark.offen { padding: 0 .25rem; }
 .elfmeter { padding: 3rem var(--seite) 3rem; }
 .elfmeter > div > p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); }
 .elfmeter ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.2rem, 31%), 1fr)); gap: 3px; margin-top: 1rem; list-style: none; }
-.elfmeter li { padding: .75rem .5rem .75rem; } .elfmeter li > b { font-size: var(--g4); } .elfmeter strong { line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; } @media (min-width: 22.5rem) { .elfmeter strong { hyphens: manual; } } @media (min-width: 22.5rem) and (max-width: 23.99rem) { .elfmeter strong { font-stretch: 88%; } }
+.elfmeter li { padding: .75rem .5rem .75rem; } .elfmeter li > b { font-size: var(--g4); } .elfmeter strong { line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; } @media (min-width: 22.5rem) { .elfmeter strong { hyphens: manual; } } @media (min-width: 22.5rem) and (max-width: 24.3rem) { .elfmeter strong { font-stretch: 88%; } }
 .elfmeter span { font-size: var(--t2); } @media (min-width: 24.3rem) { .elfmeter span { hyphens: none; } }
 div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .pokale__text > * { max-width: 40em; }
 .jahrfuerjahr, .europaweit { padding: 3rem var(--seite) 0; }
