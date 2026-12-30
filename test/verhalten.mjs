@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -164,6 +164,11 @@ for ( const s of liste( 'RECHNER' ) ) {
 for ( const s of liste( 'SAISON' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	if ( await p.locator( '.tabellenwahl' ).count() ) {
+		await p.click( '.tabellenwahl [data-art="heim"]' );
+		const t = await p.evaluate( () => [ [ ...document.querySelectorAll( '[data-tabelle]' ) ].filter( ( d ) => d.checkVisibility() ).map( ( d ) => d.dataset.tabelle ).join(), document.querySelectorAll( '.tabellenwahl [aria-pressed="true"]' ).length, document.querySelectorAll( '[data-tabelle="heim"] tbody tr' ).length ] );
+		melde( t[ 0 ] === 'heim' && t[ 1 ] === 1 && t[ 2 ] >= 18, `${ s }: Tabelle umschalten (${ t.join( ', ' ) })` );
+	}
 	if ( await p.locator( '#damals-jahr' ).count() ) {
 		await p.selectOption( '#damals-jahr', '2014' );
 		const r = await p.evaluate( () => [ document.querySelector( '.ist-gewaehlt' ).dataset.jahr, document.querySelector( '.kurve-ende b' ).textContent, document.querySelector( '.damals__satz' ).textContent ] );
@@ -338,6 +343,34 @@ for ( const s of liste( 'TRAINER' ) ) {
 }
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
 // Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.
+// Abpfiff: Der Regler rechnet Tabelle, Platz und Spiele neu, die Adresse merkt sich die Minute.
+for ( const s of liste( 'ABPFIFF' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => {
+		const t = ( q ) => document.querySelector( q ).textContent.trim(), wir = document.querySelector( '.abpfiff__tabelle .ist-wir' );
+		return { min: t( '[data-minute]' ), platz: t( '[data-platz]' ), punkte: t( '[data-punkte]' ), satz: t( '[data-satz]' ), reihe: wir.cells[ 0 ].textContent, pkt: wir.cells[ 3 ].textContent, ende: wir.cells[ 4 ].textContent, stelle: [ ...wir.parentNode.rows ].indexOf( wir ) + 1, stand: [ ...document.querySelectorAll( '.abpfiff__spiele b' ) ].map( ( b ) => b.textContent ).join(), schluss: [ ...document.querySelectorAll( '.abpfiff__spiele small' ) ].map( ( b ) => /(\d+:\d+)/.exec( b.textContent )[ 1 ] ).join() };
+	} );
+	const passt = ( z ) => z.platz === `${ z.reihe }.` && +z.reihe === z.stelle && z.punkte === z.pkt;
+	const vor = await lies(), php = await p.evaluate( ( u ) => fetch( u ).then( ( r ) => r.text() ).then( ( h ) => [ ...new DOMParser().parseFromString( h, 'text/html' ).querySelectorAll( '.abpfiff__tabelle tbody tr' ) ].map( ( z ) => z.textContent.replace( /\s+/g, ' ' ).trim() ).join( '|' ) ), BASIS + s );
+	const js = await p.evaluate( () => [ ...document.querySelectorAll( '.abpfiff__tabelle tbody tr' ) ].map( ( z ) => z.textContent.replace( /\s+/g, ' ' ).trim() ).join( '|' ) );
+	melde( passt( vor ) && php === js && vor.satz.startsWith( `Nach ${ vor.min } Minuten` ), `${ s }: Server und Browser rechnen dieselbe Tabelle (${ vor.satz })` );
+	await p.click( '[data-schritt="1"]' );
+	const nach = await lies();
+	melde( +nach.min === +vor.min + 1 && passt( nach ) && new URL( p.url() ).hash === `#${ nach.min }`, `${ s }: Plus geht eine Minute weiter und steht in der Adresse (${ nach.min })` );
+	await p.focus( '.abpfiff input' );
+	await p.keyboard.press( 'End' );
+	const ende = await lies();
+	melde( ende.min === '90+' && passt( ende ) && ende.platz === ende.ende && ende.stand === ende.schluss && await p.locator( '.abpfiff__spiele .ist-weg, .abpfiff__spiele .ist-mehr' ).count() === 0, `${ s }: Zum Abpfiff stimmt alles mit dem Ende überein (${ ende.platz })` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#45`, { waitUntil: 'load' } );
+	const pause = await lies();
+	melde( pause.min === '45' && passt( pause ), `${ s }: Link auf die Pause (${ pause.satz })` );
+	await p.click( '.abpfiff [data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	await p.close();
+}
 for ( const s of liste( 'POKAL' ) ) {
 	const p = await seite( { viewport: { width: 1280, height: 900 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );

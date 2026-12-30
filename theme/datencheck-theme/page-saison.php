@@ -63,8 +63,7 @@ while ( have_posts() ) :
 				<?php if ( $dct_platz ) : ?>
 					<section class="saison__tabelle" aria-labelledby="s-tabelle">
 						<h2 class="ueberschrift" id="s-tabelle">Tabelle</h2>
-						<?php echo dct_tabelle_html( $dct_d, 1, 20, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-						<?php if ( ( $dct_d['liga'] ?? 'bl1' ) !== 'bl3' ) : ?><p class="klein">Platz 16 spielt die Relegation, die Plätze 17 und 18 steigen ab.</p><?php endif; ?>
+						<?php echo dct_tabellen( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</section>
 				<?php endif; ?>
 				<?php if ( $dct_gespielt ) : ?>
@@ -77,6 +76,7 @@ while ( have_posts() ) :
 					<section class="saison__bald" aria-labelledby="s-bald">
 						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
 						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
+						<?php echo dct_kalender_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</section>
 				<?php endif; ?>
 			</div>

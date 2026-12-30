@@ -21,6 +21,7 @@ function dct_werkzeuge() {
 		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter titel', 'dunkel' ),
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Rettungsrechner', 'Reicht das noch für den Klassenerhalt?', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
+		'abpfiff'         => array( 'Wann ist Schluss?', 'Die Tabelle für jede Minute', 'abpfiff minute schlussphase nachspielzeit pause halbzeit tabelle gegentore spaet uhr', 'gruen' ),
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel spiel', 'gruen' ),
@@ -112,6 +113,14 @@ function dct_werkzeug_bild( $slug ) {
 		case 'raetsel':
 			$r   = dct_raetsel();
 			$svg = $r ? '<path class="linie dick" transform="translate(2 4) scale(' . round( 156 / count( $r['zeit']['plaetze'] ), 3 ) . ' ' . round( 80 / $r['zeit']['vereine'], 3 ) . ')" d="' . dct_platzlinie( $r['zeit']['plaetze'] ) . '"/>' : '';
+			break;
+		case 'abpfiff':
+			$l = dct_liga();
+			if ( $l ) {
+				$m    = dct_abpfiff_minute( $l );
+				$pfad = dct_platzlinie( array_column( $l['reihe'], 0 ) );
+				$svg  = '<g transform="translate(2 5) scale(' . round( 156 / DCT_ABPFIFF, 3 ) . ' ' . round( 80 / count( $l['vereine'] ), 3 ) . ')"><path class="linie dick ist-dunkel" d="' . $pfad . '"/><path class="linie dick" d="' . dct_platzlinie( array_column( array_slice( $l['reihe'], 0, $m ), 0 ) ) . '"/></g><rect class="ist-weiss" x="' . round( 1 + $m * 156 / DCT_ABPFIFF, 1 ) . '" y="1" width="2" height="88"/>';
+			}
 			break;
 		case 'quiz':
 			foreach ( array( 118, 160, 134, 98 ) as $i => $b ) {

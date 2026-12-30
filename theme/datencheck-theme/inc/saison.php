@@ -266,7 +266,7 @@ function dct_saisonleiste( $d ) {
 	return '<ol class="saisonleiste" aria-label="Alle Spieltage">' . $html . '</ol>';
 }
 
-function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false ) {
+function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = true ) {
 	$html = '<table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$platz = $i + 1;
@@ -274,7 +274,7 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false ) {
 			continue;
 		}
 		$diff  = $t['tore'] - $t['gegen'];
-		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) );
+		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && $grenzen && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) );
 		$html .= '<tr' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . '><td>' . $platz . '</td><th scope="row">' . esc_html( $t['name'] ) . '</th><td>' . $t['spiele'] . '</td>' . ( $lang ? '<td>' . $t['tore'] . ':' . $t['gegen'] . '</td>' : '' ) . '<td>' . ( $diff > 0 ? '+' : ( $diff < 0 ? '−' : '' ) ) . abs( $diff ) . '</td><td><b>' . $t['punkte'] . '</b></td></tr>';
 	}
 	return $html . '</tbody></table>';
@@ -325,7 +325,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php if ( dct_rechner_link() ) : ?><a class="pfeil" href="<?php echo esc_url( dct_rechner_link() ); ?>">Reicht das noch? Selbst rechnen</a><?php endif; ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php if ( dct_abpfiff_seite() && dct_liga() && dct_abpfiff_minute( dct_liga() ) ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_abpfiff_seite() ) ); ?>"><?php echo esc_html( rtrim( dct_abpfiff_satz( dct_liga(), dct_abpfiff_minute( dct_liga() ) ), '.' ) ); ?></a><?php endif; ?><?php if ( dct_rechner_link() ) : ?><a class="pfeil" href="<?php echo esc_url( dct_rechner_link() ); ?>">Reicht das noch? Selbst rechnen</a><?php endif; ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

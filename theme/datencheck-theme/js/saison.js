@@ -1,4 +1,13 @@
-/* Saison-Seite: eine frühere Spielzeit zum Vergleich auswählen und das Ergebnis als Bild teilen. */
+/* Saison-Seite: Tabelle umschalten, eine frühere Spielzeit zum Vergleich auswählen und das Ergebnis als Bild teilen. */
+( () => {
+	const wahl = document.querySelector( '.tabellenwahl' ), knoepfe = [ ...wahl?.children ?? [] ];
+	if ( ! wahl ) return;
+	wahl.hidden = false;
+	knoepfe.forEach( ( k ) => k.addEventListener( 'click', () => {
+		knoepfe.forEach( ( x ) => x.setAttribute( 'aria-pressed', x === k ) );
+		document.querySelectorAll( '[data-tabelle]' ).forEach( ( t ) => { t.hidden = t.dataset.tabelle !== k.dataset.art; } );
+	} ) );
+} )();
 ( () => {
 	const wahl = document.querySelector( '#damals-jahr' );
 	if ( ! wahl ) return;

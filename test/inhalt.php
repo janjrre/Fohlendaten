@@ -127,6 +127,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'abpfiff', 'post_title' => 'Wann müsste Schluss sein?', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'deine-elf', 'post_title' => 'Deine Elf', 'post_content' => '<p>Tor: 1 Anton Ast, 21 Bernd Buche, 31 Carl Czerniawski</p>
 <p>Abwehr: 2 Dirk Dorn (CB), 3 Emil Eiche (LB, LWB), 4 Finn Farn (CB, RB), 5 Gerd Grasberger (CB), 13 Hans Halm (RB, RWB), 15 Ivo Immergrün (CB, CDM), 19 Jan Jasmin (LWB, LM)</p>
 <p>Mittelfeld: 6 Karl Klee (CDM, CM), 7 Lutz Linde (RM, RW), 8 Max Moos (CM), 10 Nils Nelke (CAM, CM), 14 Otto Olive (CDM), 16 Paul Pappel (LW, LM), 20 Quirin Quitte (CM, CAM), 22 Rolf Rose (RWB, RM)</p>
@@ -154,5 +155,33 @@ for ( $i = 0; $i < 34; $i++ ) {
 	$spiele[] = array( 'id' => 5000 + $i, 'zeit' => time() + ( $i - 14 ) * 7 * 86400 + 7200, 'heim' => 0 === $i % 2, 'gegner' => $orte[ $i % 17 ], 'gegner_id' => 14 === $i ? 40 : 1000 + $i % 17, 'runde' => ( $i + 1 ) . '. Spieltag', 'pokal' => false, 'fest' => $i < 18, 'nummer' => $i + 1, 'tore' => $i < 14 ? array( $i % 4, ( $i * 3 ) % 5 ) : null );
 }
 update_option( 'dct_saison', array( 'jahr' => function_exists( 'dct_saison_beginn' ) ? dct_saison_beginn() : 2026, 'tabelle' => $tabell, 'spiele' => $spiele, 'stand' => time(), 'liga' => 'bl1' ), false );
+// Alle Ligaspiele mit Torminuten, so wie OpenLigaDB sie liefert: 14 Runden, jeder gegen jeden, Tore nach fester Regel.
+$roh = array();
+$ids87 = array_column( $tabell, 'id' );
+for ( $r = 0; $r < 14; $r++ ) {
+	for ( $i = 0; $i < 9; $i++ ) {
+		$a    = 8 === $i ? 17 : ( $r + $i ) % 17;
+		$b    = ( $r + 16 - $i ) % 17;
+		$k    = $r * 9 + $i;
+		$min  = array();
+		for ( $j = 0; $j < $k % 5; $j++ ) {
+			$min[] = ( $k * 37 + $j * 29 ) % 95 + 1;
+		}
+		sort( $min );
+		$tore = array();
+		$st   = array( 0, 0 );
+		$hz   = array( 0, 0 );
+		foreach ( $min as $j => $m ) {
+			++$st[ ( $k + $j ) % 2 ];
+			$hz     = $m < 46 ? $st : $hz;
+			$tore[] = array( 'scoreTeam1' => $st[0], 'scoreTeam2' => $st[1], 'matchMinute' => $m );
+		}
+		$roh[] = array( 'matchDateTimeUTC' => gmdate( 'Y-m-d\TH:i:s\Z', time() + ( $r - 14 ) * 7 * 86400 + $i * 60 ), 'matchIsFinished' => true, 'group' => array( 'groupOrderID' => $r + 1 ), 'team1' => array( 'teamId' => $ids87[ $r % 2 ? $a : $b ] ), 'team2' => array( 'teamId' => $ids87[ $r % 2 ? $b : $a ] ), 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => $hz[0], 'pointsTeam2' => $hz[1] ), array( 'resultTypeID' => 2, 'pointsTeam1' => $st[0], 'pointsTeam2' => $st[1] ) ), 'goals' => $tore );
+	}
+}
+if ( function_exists( 'dct_liga_holen' ) ) {
+	add_filter( 'pre_http_request', fn() => array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( $roh ), 'headers' => array(), 'cookies' => array() ) );
+	echo count( dct_liga_holen()['spiele'] ?? array() ), " Ligaspiele angelegt\n";
+}
 flush_rewrite_rules();
 echo count( $ids ), " Beiträge angelegt\n";

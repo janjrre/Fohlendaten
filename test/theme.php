@@ -197,6 +197,28 @@ $pruefe( 'Pokal: Wie es ausging', array( $wie( 1985, 'europa' ), $wie( 1991, 'df
 $pruefe( 'Pokal: Amateure sind ein anderer Gegner', array( dct_pokal_gegner_url( 'Bayern Amateure' ), (bool) dct_pokal_gegner_url( 'Bayern' ), str_contains( dct_pokal_duelle( 'Bayern' ), 'Amateure' ) ), array( '', true, false ) );
 $pruefe( 'Kalenderblatt kennt auch Europa', array_map( 'dct_archiv_satz', array_slice( dct_tag_spiele( 11, 27, 2026 ), 0, 2 ) ), array( '5:0 zu Hause gegen Real Saragossa im UEFA-Cup', '5:1 in Düsseldorf gegen Real Madrid im UEFA-Cup' ) );
 $pruefe( 'Suche findet Gegner aus Europa', array_map( fn( $q ) => implode( ',', array_column( dct_suche_treffer( $q ), 1 ) ), array( 'Real Madrid', 'Lissabon', 'Elfmeterschießen' ) ), array( 'Gladbach gegen Real Madrid', 'Gladbach gegen Benfica', 'Pokal und Europa' ) );
+// Abpfiff: Minuten, Tabellen und Kalender
+$tor   = fn( $a, $b, $m ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m );
+$spiel = fn( $hz, $ende, $tore ) => array( 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => $hz[0], 'pointsTeam2' => $hz[1] ), array( 'resultTypeID' => 2, 'pointsTeam1' => $ende[0], 'pointsTeam2' => $ende[1] ) ), 'goals' => $tore );
+$pruefe( 'Abpfiff: Nachspielzeit zählt zur richtigen Hälfte', dct_liga_minuten( $spiel( array( 1, 2 ), array( 3, 4 ), array( $tor( 1, 0, 11 ), $tor( 1, 1, 18 ), $tor( 1, 2, 46 ), $tor( 2, 2, 59 ), $tor( 2, 3, 78 ), $tor( 2, 4, 89 ), $tor( 3, 4, 95 ) ) ) ), array( array( 11, -18, -45, 59, -78, -89, 91 ), false ) );
+$pruefe( 'Abpfiff: Fehlt ein Tor, zählen alle zur Pause oder zum Ende', dct_liga_minuten( $spiel( array( 1, 0 ), array( 2, 1 ), array( $tor( 1, 0, 11 ), $tor( 2, 1, 60 ) ) ) ), array( array( 45, 91, -91 ), true ) );
+$pruefe( 'Abpfiff: Ohne Ergebnis kein Spiel', dct_liga_minuten( array( 'matchResults' => array(), 'goals' => array() ) ), null );
+$drei = array( 'vereine' => array( 87 => 'Gladbach', 1 => 'Nordstadt', 2 => 'Südheim' ), 'spiele' => array( array( 'heim' => 87, 'gast' => 1, 'tore' => array( 10, -80 ) ), array( 'heim' => 2, 'gast' => 87, 'tore' => array( 30, 91 ) ), array( 'heim' => 1, 'gast' => 2, 'tore' => array() ) ) );
+$kurz = fn( $m, $art = '' ) => implode( ' ', array_map( fn( $z ) => $z['name'][0] . $z['punkte'] . '/' . $z['spiele'], dct_liga_tabelle( $drei, $m, $art ) ) );
+$pruefe( 'Abpfiff: Tabelle nach Minute, zu Hause und auswärts', array( $kurz( 20 ), $kurz( 79 ), $kurz( 91 ), $kurz( 91, 'heim' ), $kurz( 91, 'aus' ) ), array( 'G4/2 S2/2 N1/2', 'S4/2 G3/2 N1/2', 'S4/2 N2/2 G1/2', 'S3/1 G1/1 N1/1', 'N1/1 S1/1 G0/1' ) );
+$l = dct_liga();
+if ( $l ) {
+	$ende = dct_liga_tabelle( $l );
+	$pruefe( 'Abpfiff: Jeder Verein mit so vielen Spielen wie in der Tabelle', array_diff_assoc( array_column( $ende, 'spiele', 'id' ), array_column( dct_saison()['tabelle'], 'spiele', 'id' ) ), array() );
+	$platz = array_search( DCT_VEREIN, array_column( $ende, 'id' ), true ) + 1;
+	$pruefe( 'Abpfiff: Die Reihe endet beim Endstand', end( $l['reihe'] ), array( $platz, $ende[ $platz - 1 ]['punkte'] ) );
+	$gegen = array_sum( array_map( fn( $s ) => count( array_filter( $s['tore'], fn( $m ) => $m < 0 ) ), dct_abpfiff_spiele( $l, 91 ) ) );
+	$pruefe( 'Abpfiff: Viertelstunden ergeben alle Gegentore', dct_abpfiff_viertel( $l )['gegen'], $gegen );
+}
+$ics = dct_kalender();
+$pruefe( 'Kalender: ein Eintrag je Spiel, jede Nummer einmal', array( substr_count( $ics, 'BEGIN:VEVENT' ), substr_count( $ics, 'END:VEVENT' ), count( array_unique( preg_match_all( '/^UID:.*$/m', $ics, $u ) ? $u[0] : array() ) ) ), array_fill( 0, 3, count( dct_saison()['spiele'] ) ) );
+$pruefe( 'Kalender: keine Zeile über 75 Bytes, sauber in UTF-8', array( array_filter( explode( "\r\n", $ics ), fn( $z ) => strlen( $z ) > 75 || ! mb_check_encoding( $z, 'UTF-8' ) ), substr_count( str_replace( "\r\n", '', $ics ), "\n" ) ), array( array(), 0 ) );
+$pruefe( 'Kalender: Zeichen maskiert', dct_kalender_zeile( 'SUMMARY', "a, b; c\nd" ), "SUMMARY:a\\, b\\; c\\nd\r\n" );
 // Merkzettel für offene Stellen
 foreach ( array(
 	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',
