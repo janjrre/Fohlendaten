@@ -226,11 +226,12 @@ function dct_duelle( $name, $stufe = 'h2' ) {
 		$leiste .= $w ? '<li class="ist-' . strtolower( $k ) . '" style="flex-grow:' . $w . '"><b>' . $w . '</b> <span>' . $namen[ $k ] . '</span></li>' : '';
 	}
 	$seit  = wp_date( 'Y', end( $liste )['datum'] );
+	$ganz  = dct_duell_link( $name );
 	$titel = $zahl['S'] ? 'Gegen ' . dct_gegner_den( $name ) . ' gewann Gladbach ' . $zahl['S'] . " von $n Ligaspielen" : 'Gegen ' . dct_gegner_den( $name ) . ' hat Gladbach in der Liga noch nie gewonnen';
 	return '<section class="duelle"><' . $stufe . ' class="ueberschrift">' . esc_html( $titel ) . '</' . $stufe . '><p class="unterzeile">' . esc_html( "Alle Ligaspiele seit $seit, " . $tore[0] . ':' . $tore[1] . ' Tore.' . ( $hoch ? ' Höchster Sieg: ' . $hoch['tore'] . ':' . $hoch['gegen'] . ( $hoch['heim'] ? ' zu Hause' : ' auswärts' ) . ', ' . wp_date( 'Y', $hoch['datum'] ) . '.' : '' ) ) . '</p>'
 		. '<ol class="duelle__bilanz" aria-label="Bilanz">' . $leiste . '</ol><p class="rubrik">' . ( $n > 5 ? 'Die letzten fünf Duelle' : 'Alle Duelle' ) . '</p><ol class="duelle__letzte">' . $fuenf . '</ol>'
-		. ( $n > 5 ? '<details class="duelle__alle"><summary>' . esc_html( "Alle $n Spiele zeigen" ) . '</summary><ol>' . $alle . '</ol></details>' : '' )
-		. '<p class="klein">Aus Gladbacher Sicht, ohne Pokalspiele. ' . dct_archiv_quelle() . '</p></section>';
+		. ( $n > 5 && ! $ganz ? '<details class="duelle__alle"><summary>' . esc_html( "Alle $n Spiele zeigen" ) . '</summary><ol>' . $alle . '</ol></details>' : '' )
+		. $ganz . '<p class="klein">Aus Gladbacher Sicht, ohne Pokalspiele. ' . dct_archiv_quelle() . '</p></section>';
 }
 
 /**

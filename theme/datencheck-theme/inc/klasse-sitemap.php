@@ -1,27 +1,26 @@
 <?php
 /**
- * Die Seiten der einzelnen Spielzeiten für /wp-sitemap.xml.
+ * Seiten, die das Theme selbst erzeugt, für /wp-sitemap.xml: jede Spielzeit und jeder Gegner.
  */
 defined( 'ABSPATH' ) || exit;
 
-class DCT_Sitemap_Spielzeiten extends WP_Sitemaps_Provider {
-	public function __construct() {
-		$this->name        = 'spielzeiten';
-		$this->object_type = 'spielzeiten';
+class DCT_Sitemap extends WP_Sitemaps_Provider {
+	private $adressen;
+
+	/**
+	 * $adressen liefert die Liste der Adressen, leer solange es die Seite nicht gibt.
+	 */
+	public function __construct( $name, $adressen ) {
+		$this->name        = $name;
+		$this->object_type = $name;
+		$this->adressen    = $adressen;
 	}
 
 	public function get_url_list( $page_num, $object_subtype = '' ) {
-		$liste = array();
-		foreach ( 1 === (int) $page_num ? dct_archiv()['zeiten'] : array() as $z ) {
-			$url = dct_spielzeit_url( $z[0] );
-			if ( $url ) {
-				$liste[] = array( 'loc' => $url );
-			}
-		}
-		return $liste;
+		return 1 === (int) $page_num ? array_map( fn( $url ) => array( 'loc' => $url ), array_values( array_filter( ( $this->adressen )() ) ) ) : array();
 	}
 
 	public function get_max_num_pages( $object_subtype = '' ) {
-		return dct_spielzeiten_seite() ? 1 : 0;
+		return ( $this->adressen )() ? 1 : 0;
 	}
 }

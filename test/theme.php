@@ -101,6 +101,13 @@ $pruefe( 'Trainerwechsel mit und ohne', array( count( array_filter( $w['liste'],
 $pruefe( 'Punkte je Spiel vor und nach dem Wechsel und ohne', array_map( fn( $k ) => round( $w[ $k ], 2 ), array( 'davor', 'danach', 'ohne', 'mit_spaeter' ) ), array( 0.59, 1.38, 1.35, 1.28 ) );
 $pruefe( 'Trainer einer Spielzeit', array_map( fn( $j ) => wp_strip_all_tags( dct_trainer_satz( $j ) ), array( 1970, 2008 ) ), array( 'Trainer war Hennes Weisweiler.', 'Trainer waren Jos Luhukay, für ein Spiel Christian Ziege und ab Oktober Hans Meyer.' ) );
 
+// Gladbach gegen alle: jedes Spiel gehört zu genau einem Gegner, alle Adressen sind verschieden.
+$d_alle = array_map( fn( $l ) => array_filter( $l, fn( $s ) => wp_date( 'Ymd', $s['datum'] ) < 20260701 ), dct_duell_vereine() );
+$pruefe( 'Alle Spiele sind auf die Gegner verteilt', array( array_sum( array_map( 'count', dct_duell_vereine() ) ), count( array_unique( array_map( 'dct_duell_kurz', array_map( 'strval', array_keys( $d_alle ) ) ) ) ) ), array( count( dct_alle_spiele() ), count( $d_alle ) ) );
+$pruefe( 'Bilanzen bis 2026', array_map( fn( $n ) => implode( '-', array_slice( dct_bilanz( $d_alle[ $n ] ), 0, 3 ) ), array( 'Bayern', 'Köln', 'HSV', 'Wuppertal' ) ), array( '28-31-57', '54-22-28', '34-28-40', '6-0-0' ) );
+$pruefe( 'Kurze Adressen', array_map( 'dct_duell_kurz', array( '1860 München', 'Fürth', 'St. Pauli', 'Blau-Weiß 90 Berlin' ) ), array( '1860-muenchen', 'fuerth', 'st-pauli', 'blau-weiss-90-berlin' ) );
+$pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
+
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );
 $pruefe( 'Begriff mit Kürzel', array( $b['id'], $b['worte'] ), array( 'b-xg', array( 'xG', 'Expected Goals' ) ) );

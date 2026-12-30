@@ -1,0 +1,75 @@
+<?php
+/**
+ * Ein Gegner: Bilanz, jedes Duell als Kästchen, was auffällt, alle Spiele als Liste.
+ */
+defined( 'ABSPATH' ) || exit;
+$dct_name    = $args['gegner'];
+$dct_spiele  = dct_duell_vereine()[ $dct_name ];
+$dct_n       = count( $dct_spiele );
+$dct_b       = dct_bilanz( $dct_spiele );
+$dct_wahl    = dct_duell_erstes( $dct_spiele );
+$dct_s       = $dct_spiele[ $dct_wahl ];
+$dct_von     = wp_date( 'Y', $dct_spiele[0]['datum'] );
+$dct_bis     = wp_date( 'Y', end( $dct_spiele )['datum'] );
+$dct_wann    = $dct_von === $dct_bis ? ' im Jahr ' . $dct_von : ( (int) $dct_bis < (int) wp_date( 'Y' ) - 9 ? " von $dct_von bis $dct_bis" : ' seit ' . $dct_von );
+$dct_naechst = dct_naechstes_spiel();
+$dct_naechst = $dct_naechst && dct_gegner_heute( dct_archiv_verein( $dct_naechst['gegner'] ) ?: $dct_naechst['gegner'] ) === $dct_name ? $dct_naechst : null;
+$dct_saison  = get_page_by_path( 'saison' );
+$dct_dazu    = dct_duell_beitraege( $dct_name );
+$dct_alle    = array_map( 'strval', array_keys( dct_duell_vereine() ) );
+$dct_stelle  = array_search( $dct_name, $dct_alle, true );
+$dct_storys  = array();
+foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
+	foreach ( $dct_g as $dct_p ) {
+		$dct_storys[ $dct_p[1] . $dct_t ] = $dct_p[0];
+	}
+}
+$dct_text  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' );
+$dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
+	$html = '';
+	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+		$wer   = $dct_alle[ $dct_stelle + $d ] ?? '';
+		$html .= '' !== $wer ? '<a class="' . $klasse . '" href="' . esc_url( dct_duell_url( $wer ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( $wer ) . '</a>' : '<span></span>';
+		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( dct_duelle_seite() ) ) . '">Alle Gegner</a>' : '';
+	}
+	return '<nav class="blaettern" aria-label="' . esc_attr( 'Gegner' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
+};
+?>
+<main id="main" class="gegen">
+	<div class="gegen__kopf">
+		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<h1><span>Gladbach gegen</span> <?php echo esc_html( dct_gegner_den( $dct_name ) ); ?></h1>
+		<div class="gegen__balken" aria-hidden="true"><?php echo dct_bilanz_balken( $dct_b, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<p class="gegen__satz"><?php echo esc_html( dct_menge( $dct_b[0], 'Sieg', 'Siege' ) . ', ' . $dct_b[1] . ' Remis, ' . dct_menge( $dct_b[2], 'Niederlage', 'Niederlagen' ) ); ?></p>
+		<p><?php echo esc_html( dct_menge( $dct_n, 'Ligaspiel', 'Ligaspiele' ) . $dct_wann . ', ' . $dct_b[3] . ':' . $dct_b[4] . ' Tore.' ); ?><?php if ( $dct_naechst ) : ?> <?php echo esc_html( 'Das nächste Duell: ' . wp_date( 'l, j. F, G:i', $dct_naechst['zeit'] ) . "\u{a0}Uhr, " . $dct_naechst['ort'] . '.' ); ?><?php endif; ?></p>
+	</div>
+	<section class="gegen__spiele" aria-labelledby="d-feld">
+		<h2 class="ueberschrift" id="d-feld"><?php echo esc_html( 1 === $dct_n ? 'Das einzige Duell' : ( 2 === $dct_n ? 'Beide Duelle' : 'Jedes Duell' ) ); ?></h2>
+		<div class="gegen__karte">
+			<p><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b> <span data-ort><?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></p>
+			<p data-text><?php echo esc_html( $dct_text( $dct_s ) ); ?></p>
+		</div>
+		<?php if ( $dct_n > 2 ) : ?>
+		<p class="unterzeile">Oben das Heimspiel, unten das Auswärtsspiel. Grün hat Gladbach gewonnen.</p>
+		<?php echo dct_duell_feld( $dct_spiele, $dct_wahl ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<?php endif; ?>
+	</section>
+	<?php if ( $dct_n > 2 ) : ?>
+	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_duell_auffaellig( $dct_spiele ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
+	<?php endif; ?>
+	<?php if ( $dct_dazu ) : ?>
+	<section class="gegen__dazu" aria-labelledby="d-dazu">
+		<h2 class="ueberschrift" id="d-dazu">Dazu im Blog</h2>
+		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
+		<?php dct_fotozeile( $dct_dazu ); ?>
+	</section>
+	<?php endif; ?>
+	<section class="gegen__alle archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
+		<details<?php echo $dct_n < 9 ? ' open' : ''; ?>>
+			<summary><?php echo esc_html( 1 === $dct_n ? 'Das Spiel' : 'Alle ' . $dct_n . ' Spiele als Liste' ); ?></summary>
+			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_t ) : $dct_p = $dct_storys[ wp_date( 'Ymd', $dct_t['datum'] ) ] ?? null; ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>" id="d-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_t['heim'] ? 'zu Hause' : 'auswärts'; ?><small><?php echo esc_html( $dct_text( $dct_t ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol>
+		</details>
+		<p class="klein">Aus Gladbacher Sicht, ohne Pokal und Europapokal.<?php echo array_filter( $dct_spiele, fn( $s ) => ! $s['schuetzen'] && $s['tore'] > 0 ) ? ' Stehen keine Torschützen dabei, fehlen sie in der Quelle.' : ''; ?><?php echo 'Duisburg' === $dct_name ? ' Der MSV hieß bis Anfang 1967 Meidericher SV.' : ''; ?> <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+	</section>
+	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+</main>

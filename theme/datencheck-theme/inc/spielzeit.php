@@ -321,6 +321,6 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 add_action( 'init', function () {
 	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
 		require_once __DIR__ . '/klasse-sitemap.php';
-		wp_register_sitemap_provider( 'spielzeiten', new DCT_Sitemap_Spielzeiten() );
+		wp_register_sitemap_provider( 'spielzeiten', new DCT_Sitemap( 'spielzeiten', fn() => array_map( fn( $z ) => dct_spielzeit_url( $z[0] ), dct_spielzeiten_seite() ? dct_archiv()['zeiten'] : array() ) ) );
 	}
 } );

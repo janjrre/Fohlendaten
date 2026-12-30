@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.8.0
+Version: 4.9.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1250,6 +1250,78 @@ mark.offen { padding: 0 .3rem; }
 	.raetselband__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 4rem; }
 }
 
+/* ---------- Gladbach gegen alle ---------- */
+.duelle-alle, .gegen { --s: var(--gruen-hell); --u: #75827b; --n: #33443b; background: var(--schwarz); color: #fff; }
+:is(.duelle-alle, .gegen__kopf, .gegen__spiele, .gegen > .blaettern) :focus-visible { outline-color: #fff; }
+.duelle-alle__kopf { padding: 1.6rem var(--seite) 1.4rem; }
+.duelle-alle__kopf h1 { max-width: 9em; font-size: clamp(3rem, 13.5vw, 6.4rem); }
+.duelle-alle__kopf .trainer__satz { max-width: 24em; }
+.duelle-alle .trainer__legende { margin-top: 1.1rem; }
+.duelle-alle__liste { padding: 1rem var(--seite) 2rem; }
+.duelle-alle__liste ol { margin-top: 1rem; list-style: none; }
+.duelle-alle__liste li { border-top: 1px solid rgb(255 255 255 / .22); }
+.duelle-alle__liste a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .3rem .8rem; padding: .7rem 0 .8rem; text-decoration: none; }
+.duelle-alle__liste b { font: 900 1.55rem/1 var(--titel); }
+.duelle-alle__liste a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+.duelle-alle__liste em { grid-row: 1 / span 2; grid-column: 2; align-self: center; min-width: 2.9em; font: 900 2rem/.9 var(--titel); font-variant-numeric: tabular-nums; text-align: right; }
+.duelle-alle__liste em small { font-size: .55em; }
+.duelle-alle__liste .zahlen { grid-column: 1; font-size: .875rem; color: #aebab3; }
+.balken { display: flex; gap: 2px; width: var(--w); height: 1rem; grid-column: 1; grid-row: 2; }
+.balken i { min-width: 2px; flex-basis: 0; }
+:is(.balken, .gegen__balken) .ist-s { background: var(--s); } :is(.balken, .gegen__balken) .ist-u { background: var(--u); } :is(.balken, .gegen__balken) .ist-n { background: var(--n); }
+.duelle-alle__liste .klein { margin-top: 1rem; color: #aebab3; }
+.gegen > .blaettern { padding: .8rem var(--seite) 1.6rem; background: var(--schwarz); }
+.gegen__kopf { padding: .5rem var(--seite) 1.6rem; }
+.gegen__kopf h1 { margin-top: .6rem; font-size: clamp(3.4rem, 17vw, 8.6rem); line-height: .86; overflow-wrap: normal; }
+.gegen__kopf h1 span { display: block; font-size: .42em; line-height: 1; margin-bottom: .1em; }
+.gegen__balken { display: flex; gap: 3px; margin-top: 1.5rem; }
+.gegen__balken i { flex-basis: 0; min-width: 1.9rem; padding: .55rem .5rem .45rem; font: 900 clamp(2rem, 9vw, 4.4rem)/.9 var(--titel); font-variant-numeric: tabular-nums; }
+.gegen__balken .ist-s { color: var(--schwarz); }
+.gegen__satz { margin-top: .8rem; font: 900 clamp(1.5rem, 6.4vw, 2.2rem)/1.08 var(--titel); text-wrap: balance; }
+.gegen__satz + p { max-width: 38em; margin-top: .6rem; color: #dbe3de; }
+.gegen__spiele { padding: 1.6rem var(--seite) 2.4rem; border-top: 1px solid rgb(255 255 255 / .3); }
+.gegen__karte { position: sticky; z-index: 2; top: var(--leiste); display: grid; align-content: start; min-height: 6.9rem; margin-inline: calc(var(--seite) * -1); padding: .8rem var(--seite) .7rem; background: var(--schwarz); }
+.gegen__karte b { font: 900 3rem/.85 var(--titel); font-variant-numeric: tabular-nums; }
+.gegen__karte span { font: 900 1.7rem/1 var(--titel); }
+.gegen__karte [data-text] { margin-top: .35rem; font-size: .9375rem; line-height: 1.4; }
+.gegen__karte .pfeil { min-height: 0; padding-block: .3rem 0; }
+.gegen__spiele .unterzeile { margin: .4rem 0 .9rem !important; color: #aebab3; }
+.gegen__feld { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .8rem 3px; align-content: start; list-style: none; container-type: inline-size; }
+.gegen__feld li { display: grid; gap: 3px; min-width: 0; }
+.gegen__feld small { overflow: hidden; font-size: min(.75rem, 2.9cqw); font-stretch: 75%; line-height: 1.2; color: #aebab3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gegen__feld b { display: grid; place-items: center; min-width: 0; aspect-ratio: 1.12; font: 900 min(1.7rem, 4.7cqw)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.gegen__feld .ist-leer small { color: #75827b; }
+.gegen__feld b:not([data-i]) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.gegen__feld .ist-s { background: var(--s); color: var(--schwarz); } .gegen__feld .ist-u { background: var(--u); color: #000; } .gegen__feld .ist-n { background: var(--n); }
+.gegen__feld [data-i] { cursor: pointer; }
+.gegen__feld .ist-da { outline: 3px solid #fff; outline-offset: -1px; }
+.gegen__dazu { padding: 2.2rem var(--seite) 1.6rem; background: #fff; color: var(--schwarz); }
+.gegen .zeit__auf { color: var(--schwarz); }
+.gegen__alle { padding: 2rem var(--seite) 2rem; background: #fff; color: var(--schwarz); }
+.gegen__alle summary { min-height: 2.75rem; padding: .6rem 0; font: 900 1.7rem/1.1 var(--titel); cursor: pointer; }
+.gegen__alle ol { margin: .6rem 0 1.4rem; }
+.gegen__dazu .ueberschrift { margin-bottom: 1rem; }
+.gegen__alle .klein { font-weight: 400; }
+@media (max-width: 23rem) {
+	.gegen > .blaettern, .gegen__kopf .blaettern { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; } :is(.gegen > .blaettern, .gegen__kopf .blaettern) :nth-child(2) { grid-row: 1; grid-column: 1 / -1; justify-self: start; } :is(.gegen > .blaettern, .gegen__kopf .blaettern) :nth-child(3) { justify-self: end; text-align: right; }
+}
+@media (min-width: 40rem) {
+	.duelle-alle__liste a { grid-template-columns: 11rem minmax(0, 1fr) 5.4rem; align-items: center; gap: .1rem 1.4rem; padding-block: .55rem; }
+	.duelle-alle__liste b { grid-row: 1 / span 2; }
+	.duelle-alle__liste em { grid-column: 3; min-width: 0; }
+	.duelle-alle__liste :is(.balken, .zahlen) { grid-column: 2; } .balken { grid-row: 1; height: 1.3rem; }
+	.gegen__feld b { aspect-ratio: 1.7; } .gegen__feld { gap: 1rem 4px; }
+	.gegen__alle ol { columns: 2; column-gap: 2.4rem; } .gegen__alle li { break-inside: avoid; }
+}
+@media (min-width: 60rem) {
+	.gegen__spiele { display: grid; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 3.4rem; padding-block: 2.4rem 3rem; }
+	.gegen__feld { grid-column: 2; grid-row: 1 / span 3; }
+	.gegen__karte { grid-row: 3; position: static; margin: 1.4rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid rgb(255 255 255 / .3); }
+	.gegen__karte span { display: block; margin-top: .3rem; }
+	.gegen__spiele .unterzeile { grid-row: 2; }
+	.gegen__feld b { aspect-ratio: 2.1; }
+}
+
 /* ---------- Fußzeile ---------- */
 .fuss { background: var(--schwarz); color: #fff; }
 .fuss__bild img { width: 100%; height: clamp(15rem, 56vw, 34rem); object-fit: cover; object-position: 50% 62%; }
@@ -1474,8 +1546,8 @@ mark.offen { padding: 0 .3rem; }
 	.namen i::before, .saeulen li, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .duell i, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before, .tore, .feld, .strahl li, .strahl a::after, .vergleich__feld { forced-color-adjust: none; }
 	.pfeil::after, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__bild, .grenze, .grenze__legende li::before, .karte svg, .karte__legende li::before, .damals__bild .verlauf__feld { forced-color-adjust: none; }
 	.profil__bild, .grenze { background: var(--schwarz); }
-	.lauf__bild, .zeiten__raster li > *, .zeiten__legende li::before, .trainer__legende, .trainer__liste svg, .wechsel { forced-color-adjust: none; }
-	.trainer__legende, .trainer__liste svg { background: var(--schwarz); color: #fff; }
+	.lauf__bild, .zeiten__raster li > *, .zeiten__legende li::before, .trainer__legende, .trainer__liste svg, .wechsel, .balken, .gegen__balken, .gegen__feld { forced-color-adjust: none; }
+	.trainer__legende, .trainer__liste svg, .balken, .gegen__balken, .gegen__feld { background: var(--schwarz); color: #fff; }
 	.lauf__bild { background: var(--flaeche); color: #fff; }
 	.damals__bild .verlauf__feld { background: #fff; color: #000; }
 	.archiv__filter input:checked + span, .tipps :checked + span, .damals__kurz [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
@@ -1502,10 +1574,12 @@ mark.offen { padding: 0 .3rem; }
 	.raetsel.raetsel, .raetsel__fuss.raetsel__fuss { background: none !important; } .raetsel * { color: #000 !important; } .raetsel path { stroke: var(--gruen); } .raetsel .hilfe { stroke: #8d9a92; } .raetsel__tipp { display: none; }
 	.trainer.trainer, .wechsel.wechsel { --s: var(--gruen); --u: #8d9a92; --n: #dfe5e1; background: none !important; } .trainer * { color: #000 !important; }
 	.wechsel__zahlen .ist-danach dd::before { background: var(--gruen) !important; } .wechsel__zahlen .ist-ohne dd::before { background: repeating-linear-gradient(135deg, var(--gruen) 0 4px, transparent 4px 8px) !important; box-shadow: inset 0 0 0 2px var(--gruen) !important; }
+	.duelle-alle.duelle-alle, .gegen.gegen { --s: var(--gruen-hell); --u: #b9c1bc; --n: #e6ebe8; background: none !important; } :is(.duelle-alle, .gegen) * { color: #000 !important; }
+	.gegen__tippe { display: none; } .gegen__karte { position: static !important; background: none !important; } .gegen__feld b:not([data-i]) { box-shadow: inset 0 0 0 1px #ccc !important; } .gegen__feld li { break-inside: avoid; } .gegen__feld .ist-da { outline-color: #000 !important; }
 	.wechsel__liste { columns: 1 !important; }
 	.rechner__stand { position: static !important; }
 	:is(.kopf, .auftakt, .aufmacher, .kull--seite, .saison__kopf, .abschnitt--gestrichen, .serien, .geburt__innen, .rechner__stand, .rechner__frueher, .quizseite) :not(.grenze__wir span) { color: #000 !important; }
-	.namen i::before, .saeulen li, .skala, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .vergleich__bild b, .fuenf i, .trainer__legende li::before, .wechsel__zahlen dd::before, .lauf__tore i::before, .lauf__tore i::after, .lauf__zeiger, .zeiten__raster li > *, .zeiten__legende li::before, .feld, .feld i, .feld b, .duell i, .tore, .riesig span::after, .strahl li, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__saeulen li, .grenze i, .grenze__legende li::before, .tipps span, .karte svg, .karte__legende li::before, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+	.namen i::before, .saeulen li, .skala, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .vergleich__bild b, .fuenf i, .trainer__legende li::before, .wechsel__zahlen dd::before, .lauf__tore i::before, .lauf__tore i::after, .lauf__zeiger, .zeiten__raster li > *, .zeiten__legende li::before, .balken i, .gegen__balken i, .gegen__feld b, .feld, .feld i, .feld b, .duell i, .tore, .riesig span::after, .strahl li, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__saeulen li, .grenze i, .grenze__legende li::before, .tipps span, .karte svg, .karte__legende li::before, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 	.saisonleiste .ist-s b, .saisonleiste .ist-n b { color: #fff !important; }
 	figure, .einschub, .wp-block-table tr, .tabelle tr, .spiele li, .dcw-diagramm, .is-style-kasten, .is-style-zahl { break-inside: avoid; }
 	h1, h2, h3, .rubrik { break-after: avoid; }

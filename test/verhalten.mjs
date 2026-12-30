@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -321,6 +321,26 @@ for ( const s of liste( 'TRAINER' ) ) {
 	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ), `${ s }: Zurück nach Zeit` );
 	await p.goto( BASIS + s + '#t-23', { waitUntil: 'load' } );
 	melde( await p.evaluate( () => document.querySelector( ':target h3' )?.textContent ) === 'Lucien Favre', `${ s }: Anker trifft Lucien Favre` );
+	await p.close();
+}
+// Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
+for ( const s of liste( 'DUELLE' ) ) {
+	const p = await seite( { viewport: { width: 320, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const namen = () => p.evaluate( () => [ ...document.querySelectorAll( '.duelle-alle__liste b' ) ].map( ( b ) => b.textContent ) );
+	const vorher = await namen();
+	await p.click( '[data-sort="q"]' );
+	const q = await namen();
+	await p.click( '[data-sort="abc"]' );
+	const abc = await namen();
+	melde( vorher.length === 64 && vorher[ 0 ] === 'Bayern' && q[ 0 ] === 'Bielefeld' && abc[ 0 ] === '1860 München' && abc.at( -1 ) === 'Wuppertal' && new Set( [ ...vorher, ...q, ...abc ] ).size === 64, `${ s }: Sortieren nach Spielen, Bilanz und Alphabet (${ vorher[ 0 ] }, ${ q[ 0 ] }, ${ abc[ 0 ] })` );
+	await p.click( '.duelle-alle__liste a[href*="bayern"]' );
+	await p.waitForLoadState( 'load' );
+	const r = await p.evaluate( () => ( { zahlen: [ ...document.querySelectorAll( '.gegen__balken i' ) ].map( ( i ) => +i.textContent ), felder: [ 's', 'u', 'n' ].map( ( a ) => document.querySelectorAll( `.gegen__feld .ist-${ a }` ).length ), liste: document.querySelectorAll( '.gegen__alle li' ).length, eng: [ ...document.querySelectorAll( '.gegen__feld b' ) ].filter( ( b ) => b.scrollWidth > b.clientWidth + 1 ).length } ) );
+	melde( r.zahlen.join() === r.felder.join() && r.liste === r.zahlen.reduce( ( a, b ) => a + b ) && ! r.eng, `${ s }: Balken, Kästchen und Liste stimmen überein (${ r.zahlen.join( ', ' ) })` );
+	await p.locator( '.gegen__feld b', { hasText: '4:2' } ).click();
+	const k = await p.evaluate( () => { const e = document.querySelector( '.gegen__karte' ), z = document.querySelector( '.gegen__feld .ist-da' ).getBoundingClientRect(); return [ e.innerText, e.getBoundingClientRect().bottom <= z.top + 1, document.querySelectorAll( '.gegen__feld .ist-da' ).length ]; } );
+	melde( /4:2/.test( k[ 0 ] ) && /1985/.test( k[ 0 ] ) && k[ 1 ] && k[ 2 ] === 1, `${ s }: Angetipptes Spiel steht oben und verdeckt nichts (${ k[ 0 ].replace( /\s+/g, ' ' ).slice( 0, 60 ) })` );
 	await p.close();
 }
 // Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.

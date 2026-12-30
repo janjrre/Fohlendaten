@@ -74,11 +74,12 @@ while ( have_posts() ) :
 			<h2 class="ueberschrift" id="a-gegner-titel"><?php echo esc_html( 'Am liebsten gegen ' . dct_gegner_den( array_key_first( $dct_bilanz ) ) . ', am wenigsten gern gegen ' . dct_gegner_den( array_key_last( $dct_bilanz ) ) ); ?></h2>
 			<p class="unterzeile">So oft gewann Gladbach, alle Gegner mit mindestens 20 Ligaspielen</p>
 			<ol><?php foreach ( $dct_bilanz as $dct_g => $dct_b ) : $dct_q = (int) round( $dct_b[0] / array_sum( $dct_b ) * 100 ); ?><li><button type="button" data-gegner="<?php echo esc_attr( $dct_g ); ?>"><?php echo esc_html( $dct_g ); ?></button><i style="--w:<?php echo (int) $dct_q; ?>%"></i><b><?php echo (int) $dct_q; ?> %</b><small><?php echo esc_html( $dct_b[0] . ' von ' . array_sum( $dct_b ) ); ?></small></li><?php endforeach; ?></ol>
+			<?php if ( dct_duelle_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_duelle_seite() ) ); ?>">Alle <?php echo count( dct_duell_vereine() ); ?> Gegner mit jedem Duell</a></p><?php endif; ?>
 		</section>
 		<?php endif; ?>
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 fehlen die Torschützen. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
+			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 und bei einzelnen anderen Spielen fehlen die Torschützen. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
 			<?php if ( dct_spielzeiten_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_spielzeiten_seite() ) ); ?>">Alle Spielzeiten seit 1965</a></p><?php endif; ?>
 			<?php if ( dct_geburtstag_link() ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_geburtstag_link() ); ?>">Wo stand Gladbach, als du geboren wurdest?</a></p><?php endif; ?>
 		</div>

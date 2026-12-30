@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.8.0' );
+define( 'DCT_VERSION', '4.9.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -23,6 +23,7 @@ require get_template_directory() . '/inc/zeiten.php';
 require get_template_directory() . '/inc/archiv.php';
 require get_template_directory() . '/inc/spiele.php';
 require get_template_directory() . '/inc/spielzeit.php';
+require get_template_directory() . '/inc/duelle.php';
 require get_template_directory() . '/inc/trainer.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/begriffe.php';
@@ -73,7 +74,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dct-stil', get_stylesheet_uri(), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
-	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
+	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
 	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
 		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison', 'spielzeit', 'raetsel' ), true ) ? array( 'dct-bild' ) : array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
