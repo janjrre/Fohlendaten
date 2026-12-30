@@ -127,7 +127,9 @@ function dcw_seo_url() {
 function dcw_seo_bilder( $post ) {
 	$id = get_post_thumbnail_id( $post );
 	if ( ! $id ) {
-		return array();
+		// Ohne Beitragsbild darf das Theme selbst gezeichnete Bilder liefern.
+		$eigene = apply_filters( 'dcw_seo_bilder', array(), get_post( $post ) );
+		return array_values( array_filter( array_map( 'dcw_seo_bild_pruefen', is_array( $eigene ) ? $eigene : array() ) ) );
 	}
 	$bilder = array();
 	foreach ( array( 'dct-teilen-16x9', 'dct-teilen-4x3', 'dct-teilen-1x1' ) as $groesse ) {
@@ -148,6 +150,14 @@ function dcw_seo_bilder( $post ) {
 		$b['alt'] = $alt;
 	}
 	return $bilder;
+}
+
+/** Bringt ein Bild aus einem Filter auf die Form url, breite, hoehe, alt. Ohne Adresse zählt es nicht. */
+function dcw_seo_bild_pruefen( $b ) {
+	if ( ! is_array( $b ) || empty( $b['url'] ) || ! is_string( $b['url'] ) ) {
+		return null;
+	}
+	return array( 'url' => $b['url'], 'breite' => (int) ( $b['breite'] ?? 0 ), 'hoehe' => (int) ( $b['hoehe'] ?? 0 ), 'alt' => (string) ( $b['alt'] ?? '' ) );
 }
 
 /** Archive brauchen ein eigenes Canonical, WordPress setzt es nur bei einzelnen Seiten. */
@@ -210,6 +220,7 @@ function dcw_seo_kopf() {
 	$post         = is_singular() ? get_queried_object() : null;
 	$bilder       = $post ? dcw_seo_bilder( $post ) : array();
 	$og_bild      = $bilder ? $bilder[0] : ( has_site_icon() ? array( 'url' => get_site_icon_url( 512 ), 'breite' => 512, 'hoehe' => 512, 'alt' => $name ) : null );
+	$og_bild      = dcw_seo_bild_pruefen( apply_filters( 'dcw_seo_vorschaubild', $og_bild, $post ) );
 
 	$tags = array(
 		array( 'name', 'description', $beschreibung ),
@@ -222,8 +233,8 @@ function dcw_seo_kopf() {
 	);
 	if ( $og_bild ) {
 		$tags[] = array( 'property', 'og:image', $og_bild['url'] );
-		$tags[] = array( 'property', 'og:image:width', (string) $og_bild['breite'] );
-		$tags[] = array( 'property', 'og:image:height', (string) $og_bild['hoehe'] );
+		$tags[] = array( 'property', 'og:image:width', $og_bild['breite'] ? (string) $og_bild['breite'] : '' );
+		$tags[] = array( 'property', 'og:image:height', $og_bild['hoehe'] ? (string) $og_bild['hoehe'] : '' );
 		$tags[] = array( 'property', 'og:image:alt', $og_bild['alt'] );
 	}
 	$tags[] = array( 'name', 'twitter:card', 'summary_large_image' );

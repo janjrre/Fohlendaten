@@ -46,6 +46,21 @@ gleich( 'Vorschaubild in voller Größe', array( (bool) preg_match( '#og:image" 
 wp_delete_attachment( $b, true );
 wp_delete_post( $g, true );
 
+// Das Theme darf Vorschaubilder selbst liefern, fehlerhafte Angaben fallen weg.
+$g  = wp_insert_post( array( 'post_title' => 'Ohne Bild', 'post_content' => 'Text', 'post_status' => 'publish' ) );
+$mu = WPMU_PLUGIN_DIR . '/vorschau-test.php';
+file_put_contents( $mu, '<?php
+add_filter( "dcw_seo_bilder", function ( $b, $p ) { return array( array( "url" => home_url( "/gezeichnet-" . $p->ID . ".png" ), "breite" => 1200, "hoehe" => 630, "alt" => "Gezeichnet" ), array( "breite" => 5 ), "kaputt" ); }, 10, 2 );
+add_filter( "dcw_seo_vorschaubild", function ( $b, $p ) { return $p ? $b : array( "url" => home_url( "/start.png" ), "breite" => 1200, "hoehe" => 630, "alt" => "" ); }, 10, 2 );' );
+$a = holen( "/?p=$g" )['text'];
+gleich( 'Beitrag ohne Bild nutzt das gezeichnete', array( str_contains( $a, "/gezeichnet-$g.png\"" ), str_contains( $a, 'og:image:width" content="1200"' ), str_contains( $a, 'og:image:alt" content="Gezeichnet"' ) ), array( true, true, true ) );
+preg_match( '#<script type="application/ld\+json">(.*?)</script>#s', $a, $m );
+gleich( 'Strukturierte Daten bleiben gültig', is_array( json_decode( $m[1] ?? '', true ) ), true );
+gleich( 'Startseite nutzt das gelieferte Vorschaubild', str_contains( holen( '/' )['text'], '/start.png"' ), true );
+unlink( $mu );
+gleich( 'Ohne Theme bleibt ein Beitrag ohne Bild wie bisher', str_contains( holen( "/?p=$g" )['text'], 'gezeichnet' ), false );
+wp_delete_post( $g, true );
+
 // Firewall: Angriffe raus, normale Suche rein.
 gleich( 'Suche nach Umlauten geht', holen( '/?s=M%C3%B6nchengladbach' )['code'], 200 );
 gleich( 'SQL-Angriff wird gesperrt', holen( '/?x=1%20UNION%20SELECT%20user_pass%20FROM%20wp_users' )['code'], 403 );
