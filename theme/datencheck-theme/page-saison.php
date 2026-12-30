@@ -11,7 +11,7 @@ $dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
 $dct_n        = dct_naechstes_spiel();
 $dct_platz    = dct_platz( $dct_d );
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
-$dct_duelle   = $dct_n && ! empty( $dct_n['gegner_id'] ) ? dct_duelle( $dct_n['gegner_id'], $dct_n['gegner'] ) : '';
+$dct_duelle   = $dct_n ? dct_duelle( $dct_n['gegner'] ) : '';
 $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $dct_gespielt, fn( $s ) => ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
 
 $dct_reihe = function ( $s, $offen ) {

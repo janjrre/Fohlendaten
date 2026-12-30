@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.1.0
+Version: 4.2.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -607,6 +607,16 @@ figcaption small { font-size: inherit; }
 .duelle__letzte span { font: 900 1.9rem/1 var(--titel); }
 .duelle__letzte small { grid-column: 1 / -1; font-size: .875rem; line-height: 1.35; color: var(--grau); }
 
+.duelle__alle { margin-bottom: .9rem; border-block: 1px solid var(--linie); }
+.duelle__alle summary { display: flex; align-items: center; min-height: 3rem; font-weight: 700; }
+.duelle__alle summary::before, .blatt summary::before, .geburt__seit summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .7rem 0 .15rem; border: solid currentcolor; border-width: 0 2.5px 2.5px 0; rotate: -45deg; transition: rotate .2s; }
+.duelle__alle[open] summary::before, :is(.blatt, .geburt__seit) details[open] summary::before { rotate: 45deg; }
+.duelle__alle ol { columns: 13.5rem auto; column-gap: 1.6rem; padding-bottom: .9rem; list-style: none; }
+.duelle__alle li { display: flex; align-items: baseline; gap: .5rem; break-inside: avoid; padding: .3rem 0 .3rem .7rem; border-left: 4px solid var(--linie); margin-bottom: .25rem !important; font-variant-numeric: tabular-nums; }
+.duelle__alle .ist-s { border-color: var(--gruen); }
+.duelle__alle .ist-n { border-color: var(--schwarz); }
+.duelle__alle b { min-width: 2.3rem; }
+.duelle__alle small { margin-left: auto; font-size: .875rem; color: var(--grau); }
 .entry-content .duelle { margin-block: 2rem; padding: 0; }
 .entry-content .duelle ol { margin-inline: 0; padding: 0; }
 .entry-content .duelle li { margin: 0; }
@@ -732,6 +742,111 @@ figcaption small { font-size: inherit; }
 .entry-content .nachweise li::marker { content: none; }
 .nachweise b { font-weight: 600; }
 
+/* Kalenderblatt „An diesem Tag“ */
+.blatt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; margin-top: 1.9rem; }
+.blatt__kalender { display: grid; align-self: start; align-content: start; justify-items: center; width: 6.6rem; padding-bottom: .5rem; background: #fff; color: var(--schwarz); font: 900 1.3rem/1 var(--titel); }
+.blatt__kalender span { width: 100%; padding: .3rem .2rem .32rem; background: var(--gruen); color: #fff; text-align: center; }
+.blatt__kalender b { margin-top: .06em; font-size: 5.6rem; line-height: .86; letter-spacing: -.01em; }
+.blatt__kalender i { font-style: normal; }
+.blatt .rubrik { color: var(--gruen-hell); }
+.blatt__text > :is(h2, h3) { margin-top: .1rem; font-size: clamp(2.1rem, 9vw, 2.9rem); }
+.blatt__text > p:not(.rubrik, .blatt__link) { margin-top: .45rem; max-width: 34em; color: #dbe3de; }
+.blatt details { margin-top: .4rem; }
+.blatt summary, .geburt__seit summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; line-height: 1.35; list-style: none; }
+.blatt summary::-webkit-details-marker, .geburt__seit summary::-webkit-details-marker { display: none; }
+.blatt li, .geburt__seit li { padding: .3rem 0; border-top: 1px solid rgb(255 255 255 / .2); list-style: none; font-variant-numeric: tabular-nums; }
+.blatt__link { margin-top: .1rem; }
+
+/* Fachbegriffe */
+.entry-content a.begriff { color: inherit; font-weight: inherit; text-decoration: underline dotted 2px var(--gruen); text-underline-offset: .22em; }
+.entry-content a.begriff:hover { text-decoration-style: solid; }
+.begriff-karte { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 80vh; margin: 0; padding: 1.4rem var(--seite) max(.8rem, env(safe-area-inset-bottom)); overflow: auto; border: 0; border-top: 5px solid var(--gruen); background: #fff; color: var(--schwarz); box-shadow: 0 0 0 100vmax rgb(10 18 16 / .45); outline: 0; }
+.begriff-karte strong, .eintrag > strong:first-child { font: 900 1.75rem/1 var(--titel); }
+.begriff-karte__fuss { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .4rem; }
+.begriff-karte button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--text); text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 40rem) { .begriff-karte { position: absolute; inset: auto; width: 25rem; padding: 1.1rem 1.4rem .5rem; box-shadow: 0 .6rem 2.4rem rgb(10 18 16 / .28); } }
+.begriffe__liste { padding: 0 var(--seite) .4rem; }
+.begriffe__liste ul { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 52rem; list-style: none; }
+.begriffe__liste a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .3rem .9rem; background: var(--hell); color: inherit; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.begriffe__liste a:hover { background: var(--schwarz); color: #fff; }
+.eintrag { padding-top: 1rem; border-top: 1px solid var(--linie); scroll-margin-top: 5.5rem; }
+.eintrag:target { box-shadow: -.9rem 0 0 -.55rem var(--gruen); }
+
+/* Geburtstag und Höhenprofil */
+.geburt__innen { background: var(--schwarz); color: #fff; }
+.geburt__innen :focus-visible { outline-color: #fff; }
+.geburt__kopf { padding: 1.6rem var(--seite) 1.4rem; }
+.geburt__kopf h1 { max-width: 13em; font-size: clamp(3rem, 13.5vw, 6.4rem); }
+.geburt__form { display: grid; grid-template-columns: 5.4fr 5.4fr 8.4fr; max-width: 20.4rem; align-items: end; gap: .6rem; margin-top: 1.4rem; }
+.geburt__form p { display: grid; gap: .3rem; }
+.geburt__form label { font-size: .9375rem; font-weight: 600; }
+.geburt__form input { width: 100%; height: 4.4rem; padding: 0 .1em; border: 0; border-radius: 0; background: #fff; color: var(--schwarz); font: 900 3.4rem/1 var(--titel); text-align: center; font-variant-numeric: tabular-nums; }
+.geburt__form input::placeholder { color: #9aa79f; opacity: 1; }
+.geburt__form .knopf { grid-column: 1 / -1; justify-content: center; min-height: 3.6rem; margin: 0; padding-inline: 1.5rem; }
+.geburt:not(.ist-bereit) .geburt__form { display: none; }
+.geburt__fehler:empty { display: none; }
+.geburt__fehler { margin-top: .8rem; font-weight: 700; }
+.geburt__privat { margin-top: .8rem; font-size: .9375rem; color: #aebab3; }
+.geburt__ergebnis { display: grid; gap: .4rem 1.2rem; padding: 1.6rem var(--seite) 1.8rem; border-top: 1px solid rgb(255 255 255 / .2); scroll-margin-top: 0; }
+.geburt__ergebnis[hidden] { display: none; }
+.geburt__zahl { font: 900 clamp(8rem, 42vw, 15rem)/.76 var(--titel); color: var(--gruen-hell); font-variant-numeric: tabular-nums; }
+.geburt__zahl:empty { display: none; }
+.geburt__ergebnis h2 { margin-top: .5rem; font-size: clamp(2rem, 8.4vw, 3.2rem); outline: 0; }
+.geburt__ergebnis dl { margin: .7rem 0 0; }
+.geburt__ergebnis dl > div { padding: .7rem 0; border-top: 1px solid rgb(255 255 255 / .2); }
+.geburt__ergebnis dt { font-size: .9375rem; color: #aebab3; }
+.geburt__ergebnis dd { margin: .1rem 0 0; }
+.geburt__ergebnis dd b { display: block; font-size: 1.25rem; line-height: 1.25; }
+.geburt__ergebnis dd span { display: block; margin-top: .15rem; font-size: .9375rem; line-height: 1.45; color: #dbe3de; }
+.geburt__seit { padding-top: .8rem; border-top: 1px solid rgb(255 255 255 / .2); }
+.geburt__seit p { max-width: 36em; }
+.geburt__seit * + p { margin-top: .5rem; }
+.geburt__seit details { margin-top: .7rem; }
+.geburt__seit summary { padding: .5rem 0; }
+.profil { padding: 2rem var(--seite) 2.2rem; border-top: 1px solid rgb(255 255 255 / .2); }
+.profil h2 { font-size: clamp(2.3rem, 10vw, 3.4rem); }
+.profil .unterzeile { margin: .4rem 0 0; color: #aebab3; }
+.geburt:not(.ist-bereit) .profil__hinweis { display: none; }
+.profil__bild { --s: calc(100% / var(--n)); position: relative; margin-top: 1.5rem; }
+.profil__bild:has(.profil__du:not([hidden])) { margin-top: 3.2rem; }
+.profil__titel { padding-left: calc(var(--i) * var(--s)); margin-bottom: .4rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; color: var(--gruen-hell); }
+.profil__titel span { position: relative; z-index: 1; background: var(--schwarz); }
+.profil__feld { position: relative; }
+.profil__saeulen { display: flex; align-items: flex-end; height: clamp(12rem, 52vw, 21rem); border-bottom: 2px solid #fff; list-style: none; }
+.profil__saeulen li { position: relative; flex: 1; height: var(--h); background: #4a6257; }
+.profil__saeulen .ist-meister { background: var(--gruen-hell); }
+.profil__saeulen .ist-zweite { background: #75827b; }
+.profil__saeulen .ist-laufend { background: none; box-shadow: inset 0 0 0 2px #fff; }
+.profil__saeulen .ist-da { background: #fff; }
+.profil__feld input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.profil__feld:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 4px; }
+.profil__du { position: absolute; bottom: calc(100% + 1.75rem); left: calc((var(--i) + .5) * var(--s)); translate: -50% 0; padding: .1rem .5rem .15rem; background: #fff; color: var(--schwarz); font: 900 1.25rem/1.05 var(--titel); pointer-events: none; }
+.profil__du[hidden] { display: none; }
+.profil__du::after { content: ""; position: absolute; top: 100%; left: 50%; width: 2px; height: calc(clamp(12rem, 52vw, 21rem) + 1.75rem); margin-left: -1px; background: repeating-linear-gradient(#fff 0 4px, transparent 4px 8px); }
+.profil__achse, .profil__trainer { position: relative; height: 1.5rem; margin-top: .3rem; font-size: .875rem; color: #aebab3; font-variant-numeric: tabular-nums; }
+.profil__achse span { position: absolute; left: calc((var(--i) + .5) * var(--s)); translate: -50% 0; }
+.profil__achse span:first-child { left: 0; translate: none; }
+.profil__trainer { margin-top: .2rem; }
+.profil__trainer span { position: absolute; left: calc(var(--i) * var(--s)); width: calc(var(--b) * var(--s) - 2px); padding-top: .15rem; border-top: 3px solid #75827b; font-size: .8125rem; font-stretch: 75%; white-space: nowrap; }
+@media (max-width: 39.99rem) { .profil__trainer .ist-kurz { font-size: 0; } }
+.profil__karte { min-height: 7.6rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid rgb(255 255 255 / .2); }
+.profil__karte b { font: 900 2.2rem/1 var(--titel); }
+.profil__karte strong { margin-left: .3rem; font-size: 1.125rem; }
+@media (min-width: 40rem) {
+	.geburt__form { grid-template-columns: repeat(2, 6rem) 9.4rem auto; justify-content: start; max-width: none; }
+	.geburt__form .knopf { grid-column: auto; min-height: 4.4rem; }
+}
+@media (min-width: 60rem) {
+	.geburt__ergebnis { grid-template: auto auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: 4rem; padding-block: 2.6rem 3rem; }
+	.geburt__ergebnis > * { grid-column: 1; }
+	.geburt__ergebnis .geburt__spiele { grid-area: 1 / 2 / 4 / 3; }
+	.geburt__ergebnis dl { margin-top: 0; }
+	.geburt__ergebnis dl > div:first-child { padding-top: 0; border-top: 0; }
+	.geburt__ergebnis .rechner__teilen { align-self: start; margin-top: 1rem; }
+	.profil { padding-block: 3rem 3.4rem; }
+}
+.profil__karte p + p { margin-top: .25rem; max-width: 40em; color: #dbe3de; }
+
 /* ---------- Fußzeile ---------- */
 .fuss { background: var(--schwarz); color: #fff; }
 .fuss__bild img { width: 100%; height: clamp(15rem, 56vw, 34rem); object-fit: cover; object-position: 50% 62%; }
@@ -751,7 +866,7 @@ figcaption small { font-size: inherit; }
 	.zeile__bild img { aspect-ratio: 3/2; }
 	.zeile__vor { display: block; margin-top: .4rem; max-width: 38em; text-wrap: pretty; }
 	.kachel:not(.kachel--gross) .kachel__bild img { aspect-ratio: 4/3; }
-	.auftakt--seite .auftakt__text, .entry-content, .kommentare { max-width: calc(42rem + 2 * var(--rand)); margin-inline: auto; }
+	.auftakt--seite .auftakt__text, .begriffe__liste, .entry-content, .kommentare { max-width: calc(42rem + 2 * var(--rand)); margin-inline: auto; }
 	.auftakt--dunkel .auftakt__text { max-width: calc(46rem + 2 * var(--rand)); }
 	.kacheln.kacheln--nachbarn > .kachel:nth-child(n) .kachel__bild img { aspect-ratio: 3/2; }
 	.kacheln--nachbarn .kachel:only-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; align-items: center; }
@@ -890,7 +1005,7 @@ figcaption small { font-size: inherit; }
 	.rechner__frueher { padding: 1.3rem 1.8rem 1.6rem; }
 	.rechner__spiele { grid-column: 1; grid-row: 1; padding: 2.4rem 0 0; }
 	.aehnlich__innen { max-width: 52rem; }
-	.fuss__innen { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 3rem; padding-block: 3rem; }
+	.fuss__innen { grid-template-columns: minmax(0, 5fr) repeat(auto-fit, minmax(9rem, 2fr)); gap: 3rem; padding-block: 3rem; }
 	.fuss ul { columns: auto; }
 	.fuss__innen nav { padding-top: 0; border: 0; }
 
@@ -916,6 +1031,8 @@ figcaption small { font-size: inherit; }
 	.auftakt--hoch:has(.auftakt__bild) { grid-template-columns: minmax(0, 1fr) 40vw; }
 	.auftakt__jahr { font-size: clamp(11rem, 19vw, 18rem); }
 	.auftakt--seite .auftakt__text { max-width: none; margin: 0; padding: 3rem var(--links) 2rem; }
+	.begriffe__liste { max-width: none; margin: 0; padding: 0 var(--links); }
+	.begriffe .entry-content { padding-top: 1.8rem; }
 	.auftakt--seite h1 { font-size: clamp(3.8rem, 5.4vw, 5rem); }
 	.entry-content { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41rem) minmax(0, 1fr); padding: 2.8rem var(--seite) 1rem; }
 	.entry-content:has(> .dcw-toc) { grid-template-columns: 14rem minmax(0, 41rem) minmax(0, 1fr); column-gap: 3rem; }
@@ -950,7 +1067,7 @@ figcaption small { font-size: inherit; }
 }
 @media print {
 	html, body { background: none; }
-	.kopf nav, .menue, .kull:not(.kull--seite), .strahl, .neu, .kommentare, .fuss, .dcw-newsletter, .dcw-toc, .stand, .vergleich input, .werte, .marke__zusatz { display: none !important; }
+	.kopf nav, .menue, .kull:not(.kull--seite), .strahl, .neu, .kommentare, .fuss, .begriff-karte, .dcw-newsletter, .dcw-toc, .stand, .vergleich input, .werte, .marke__zusatz { display: none !important; }
 	.kopf, .auftakt, .aufmacher, .kull--seite, .saison__kopf, .einschub, .abschnitt--gestrichen { background: none !important; }
 	:is(.kopf, .auftakt, .aufmacher, .kull--seite, .saison__kopf, .abschnitt--gestrichen) * { color: #000 !important; }
 	.namen i::before, .saeulen li, .skala, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .vergleich__bild b, .feld, .feld i, .feld b, .duell i, .tore, .riesig span::after, .strahl li, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }

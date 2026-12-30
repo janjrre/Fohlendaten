@@ -11,6 +11,7 @@
 			<?php if ( dct_vorschau() ) : ?><p class="klein">Vorschau mit Entwürfen. Alle anderen sehen bis zum Start nur die Hinweisseite.</p><?php endif; ?>
 		</div>
 		<?php $dct_links = dct_hauptlinks(); if ( $dct_links ) : ?><nav aria-label="Rubriken"><ul><?php echo $dct_links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav><?php endif; ?>
+		<?php $dct_links = dct_extralinks(); if ( $dct_links ) : ?><nav aria-label="Ausprobieren und nachschlagen"><ul><?php echo $dct_links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav><?php endif; ?>
 		<nav aria-label="Fußzeile">
 			<?php
 			if ( has_nav_menu( 'fuss' ) ) {

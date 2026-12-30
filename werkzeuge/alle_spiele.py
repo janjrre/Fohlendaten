@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Gladbachs Ligaspiele seit 1965/66 mit Datum, Ergebnis, Torschützen und Tabellenplatz.
+
+Quellen: RSSSF (1965/66 bis 2004/05), football-data.co.uk (1999/2000, 2001/02, 2005/06 bis 2007/08),
+OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv).
+
+Aufruf: alle_spiele.py quellordner zielordner
+"""
+import collections, csv, datetime, html, json, pathlib, re, statistics, sys
+
+Q, ZIEL = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+MON = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
+LIGA2 = {1999, 2000, 2007}
+FD = {1999: 'fd_9900', 2000: 'fd_0001', 2001: 'fd_0102', 2005: 'fd_0506', 2006: 'fd_0607', 2007: 'fd_0708'}
+WIR = 'Bor. Monchengladbach'
+SP = re.compile(r'^\s{0,3}(\S.*?)(?:\s+|(?<=[a-z])(?=1\d))(\d{1,2})\s*[-:]\s*(\d{1,2})\s+(\S.*)$')
+DAT = re.compile(r'\[\s*(' + '|'.join(MON) + r')[a-z]*\.?\s+(\d+)')
+
+def tag(jahr, m, t):
+    try: return datetime.date(jahr, m, t)
+    except ValueError: return None
+
+def rsssf(jahr):
+    """Alle Spiele einer Spielzeit: (runde, datum, heim, gast, tore, gegentore, klammer)."""
+    roh = (Q / ('%02d.html' % ((jahr + 1) % 100))).read_bytes().decode('cp1252', 'replace')
+    z = html.unescape(re.sub(r'<[^>]*>', '', roh)).replace('\r', '').split('\n')
+    i = next(i for i, l in enumerate(z) if re.match(r'^\s*\d+\s*\.\s*(VfL )?Bor.*gladbach(?! ?(II|Am))', l))
+    platz = re.match(r'\s*(\d+).*?gladbach\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*[-:]\s*(\d+)\s+(\d+)', z[i])
+    aus, datum, runde = [], None, 0
+    while i < len(z):
+        l = z[i]; r = re.match(r'^\s*(?:Round|Runde|Matchday)\s+(\d+)', l)
+        if r:
+            if runde >= 30 and int(r[1]) < runde - 3: break
+            runde = int(r[1])
+        elif runde and re.match(r'^\s*(Final Table|Top ?[Ss]corers|DFB|German Cup|Half)', l): break
+        s, d = SP.match(l), DAT.search(l)
+        neu = tag(jahr + (MON[d[1]] < 7), MON[d[1]], int(d[2])) if d else None
+        if d and not s: datum = neu
+        if s and runde and ',' not in s[1] and '(' not in s[1] and len(s[1]) < 30:
+            gast = re.split(r'\s{2,}|\(|\[', s[4])[0].strip()
+            if re.fullmatch(r"[\w.'’´\x92\- /]+", gast) and not re.search(r' \d+$', gast.replace(' 1860', '').replace(' 04', '')):
+                kl, j = s[4][len(gast):], i
+                while kl.count('(') > kl.count(')') and j + 1 < len(z) and j < i + 8:
+                    j += 1; kl += ' ' + z[j].strip()
+                aus.append((runde, neu if d else datum, s[1].strip(), gast, int(s[2]), int(s[3]), re.sub(r'\s+', ' ', kl).strip()))
+        i += 1
+    return [int(x) for x in platz.groups()], aus
+
+K = lambda s: re.sub('[^a-z0-9]', '', re.sub(r'\b(1\.? ?FC|FC|SC|SV|TSV|VfB|VfL|MSV|FSV)\b', '', s).lower().translate(str.maketrans('öüäßé', 'ouase')).replace('oe', 'o').replace('ue', 'u'))
+AL = dict(klautern='kaiserslautern', sbrucken='saarbrucken', bschweig='braunschweig', mgladbach='monchengladbach', borussiamg='monchengladbach', bourssiamg='monchengladbach',
+    wscheid='wattenscheid', meidericher='meiderich', werder='bremen', hansa='rostock', arminia='bielefeld', stkickers='stuttgarterkickers', stuttgarterk='stuttgarterkickers', tbberlin='tebe', rwessen='essen', rotweis='essen',
+    rwoberhausen='oberhausen', kalsruher='karlsruher', munchen='bayern', berlin='hertha', alemannia='aachen', dynamo='dresden', waldhof='mannheim', fortuna='dusseldorf', bwberlin='blauweis', forkoln='fortunakoln', hsv='hamburger', msv='', ssvulm='ulm')
+
+def zweit():
+    d = collections.defaultdict(dict)
+    for r in csv.DictReader(open(Q / 'germany.csv', encoding='utf-8')):
+        j = int(r['Season'])
+        if r['tier'] == ('2' if j in LIGA2 else '1'):
+            d[j][(r['home'], r['visitor'])] = (datetime.date.fromisoformat(r['Date']), int(r['hgoal']), int(r['vgoal']))
+    return d
+
+def namen(kurz, lang):
+    aus = {}
+    for n in kurz:
+        k = K(n); k = AL.get(k, k)
+        if n == 'MSV' or (k == 'duisburg' and 'MSV Duisburg' not in lang): c = [x for x in lang if 'MSV' in x or 'Meiderich' in x]
+        else:
+            c = [x for x in lang if k in K(x) or (len(K(x)) > 4 and K(x) in k)] if k != 'uerdingen' and k != 'urdingen' else [x for x in lang if 'Uerdingen' in x]
+            if k == 'stuttgart': c = [x for x in c if 'Kickers' not in x]
+            if k == 'stuttgarterkickers': c = [x for x in lang if 'Kickers' in x and 'Stuttg' in x]
+            if k == 'koln': c = [x for x in c if 'Fortuna' not in x]
+            if k == 'dusseldorf': c = [x for x in lang if 'Dusseldorf' in x]
+        if len(c) != 1: raise SystemExit(f'Name unklar: {n} {c}')
+        aus[n] = c[0]
+    return aus
+
+def tabelle(spiele, jahr, bis=None):
+    e = collections.defaultdict(lambda: [0, 0, 0, 0])
+    for (h, a), (d, x, y) in spiele.items():
+        if bis and d > bis: continue
+        for t, g, q in ((h, x, y), (a, y, x)):
+            z = e[t]; z[0] += (3 if jahr >= 1995 else 2) * (g > q) + (g == q); z[1] += g; z[2] += q; z[3] += 1
+    art = (lambda z: (z[0], z[1] / z[2] if z[2] else 99, z[1])) if jahr < 1969 else (lambda z: (z[0], z[1] - z[2], z[1]))
+    ich = art(e[WIR])
+    return 1 + sum(art(z) > ich for t, z in e.items() if t != WIR), e[WIR]
+
+def schuetzen(kl, daheim, heim, gast):
+    """Gladbachs Torschützen aus „(Heynckes 40, 74, Rupp 51 - Müller 12)“, None wenn die Zahl nicht passt."""
+    tore, gegen = (heim, gast) if daheim else (gast, heim)
+    if not tore: return []
+    m = re.match(r'\((.*?)\)', re.sub(r'\([^()]*\)(?=[^()]*\))', '', kl))
+    if not m: return None
+    t = m[1]
+    teile = re.split(r'\s+-\s*|\s*-\s+', t)
+    if heim and gast:
+        if len(teile) != 2: return None
+        t = teile[0 if daheim else 1]
+    elif len(teile) != 1: return None
+    aus, name = [], None
+    for w in [w.strip() for w in t.split(',')]:
+        m = re.fullmatch(r"(?:(\D+?)\s+)?(\d{1,3})(?:\+\d+)?\s*(pen|p|og|o)?\.?", w)
+        if not m: return None
+        name = m[1] or name
+        if not name: return None
+        art = {'pen': 'E', 'p': 'E', 'og': 'O', 'o': 'O'}.get(m[3] or '', '')
+        aus.append((name, int(m[2]), art))
+    return aus if len(aus) == tore else None
+
+def date_min(liste): return datetime.date.fromisoformat(min(x['d'] for x in liste))
+
+def main():
+    z2 = zweit(); staende = {}; alles = []; saisons = []; bericht = collections.Counter(); unsicher = []; schief = []
+    for jahr in range(1965, 2008):
+        zwei = z2[jahr]; lang = sorted({h for h, _ in zwei})
+        soll, sp = rsssf(jahr)
+        eigen, klammer, runden = {}, {}, collections.defaultdict(list)
+        if jahr not in FD:
+            m = namen({t for p in sp for t in p[2:4]}, lang)
+            for r, d, h, a, x, y, kl in sp:
+                k = (m[h], m[a]); eigen[k] = (d, x, y); klammer[k] = kl; runden[r].append(k)
+                if k not in zwei: zwei[k] = (d, x, y); bericht['nur RSSSF'] += 1
+                if zwei[k][1:] != (x, y): schief.append((jahr, k, (x, y), zwei[k][1:])); eigen[k] = (d,) + zwei[k][1:]
+        else:
+            f = FD[jahr]
+            zeilen = [r for r in csv.DictReader(open(Q / f'{f}.csv', encoding='latin1')) if r.get('FTHG')]
+            fn = {t for r in zeilen for t in (r['HomeTeam'], r['AwayTeam'])}; paar = {}
+            for r in zeilen:
+                d = datetime.datetime.strptime(r['Date'], '%d/%m/%y').date(); paar[(r['HomeTeam'], r['AwayTeam'])] = (d, int(r['FTHG']), int(r['FTAG']))
+            m = {}
+            for n in fn:  # Zuordnung über die eigenen Ergebnisse: Heimspielreihe nach Datum
+                reihe = sorted((d, x, y) for (h, a), (d, x, y) in paar.items() if h == n)
+                best = max(lang, key=lambda t: len(set(reihe) & {v for (h, a), v in zwei.items() if h == t})); m[n] = best
+            if len(set(m.values())) != 18: raise SystemExit(f'{jahr}: Zuordnung unklar')
+            for (h, a), v in paar.items():
+                eigen[(m[h], m[a])] = v
+                if zwei[(m[h], m[a])][1:] != v[1:]: schief.append((jahr, h, a, v[1:], zwei[(m[h], m[a])][1:]))
+        fehlt = set(zwei) - set(eigen); bericht['fehlt'] += len(fehlt)
+        for k in fehlt: schief.append((jahr, k, 'fehlt in der ersten Quelle')); eigen[k] = zwei[k]
+        # Datum: stimmen beide überein, ist es sicher. Sonst entscheidet der Rest des Spieltags.
+        gut = dict(eigen); offen = set(); runde_von = {k: r for r, ks in runden.items() for k in ks}
+        for k, (d, x, y) in eigen.items():
+            d2 = zwei[k][0]; bericht['spiele'] += 1
+            if d == d2: continue
+            bericht['datum anders'] += 1
+            rest = [zwei[q][0].toordinal() for q in runden.get(runde_von.get(k), []) if q != k and eigen[q][0] == zwei[q][0]]
+            mitte = statistics.median(rest) if len(rest) >= 3 else None
+            a, b = (abs(d.toordinal() - mitte) if d and mitte else 999), (abs(d2.toordinal() - mitte) if mitte else 999)
+            wahl = d if a <= 2 < b - 3 else d2 if b <= 2 < a - 3 or d is None else None
+            if wahl is None: offen.add(k); wahl = d if d and d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
+            gut[k] = (wahl, x, y)
+        platz, e = tabelle(gut, jahr)
+        if (platz, e[1], e[2]) != (soll[0], soll[5], soll[6]): schief.append((jahr, 'Abschlusstabelle', platz, e, soll))
+        s = u = n = 0; liste = []
+        for (h, a), (d, x, y) in gut.items():
+            if WIR not in (h, a): continue
+            da = h == WIR; t, g = (x, y) if da else (y, x); s += t > g; u += t == g; n += t < g
+            p1 = tabelle(gut, jahr, d)[0]; p2 = tabelle(zwei, jahr, zwei[(h, a)][0])[0]; bericht['platz gleich'] += p1 == p2; bericht['platz'] += 1
+            wer = schuetzen(klammer.get((h, a), ''), da, x, y); bericht['torschützen'] += wer is not None
+            if (h, a) in offen: unsicher.append((str(d), str(zwei[(h, a)][0]), str(eigen[(h, a)][0]), a if da else h))
+            liste.append(dict(d=d.isoformat(), u=(h, a) in offen, h=da, g=a if da else h, t=t, k=g, p=p1 if p1 == p2 else -p1, w=wer))
+        liste.sort(key=lambda q: q['d']); alles += liste
+        tage = sorted({v[0] for v in gut.values()} | {v[0] for v in zwei.values()}); folge = []
+        erst = date_min(liste)
+        for t in tage:
+            if t < erst: continue
+            a, b = tabelle(gut, jahr, t)[0], tabelle(zwei, jahr, t)[0]; bericht['tage'] += 1; bericht['tage gleich'] += a == b
+            w = [a] if a == b else sorted((a, b))
+            if not folge or folge[-1][1] != w: folge.append([t.isoformat(), w])
+        staende[jahr] = folge
+        # Der gerechnete Platz zählt: RSSSF führt Gladbach 1968/69 als Vierten, nach dem Torquotienten war es Platz 3.
+        saisons.append(dict(j=jahr, l=2 if jahr in LIGA2 else 1, p=platz, s=s, u=u, n=n, t=e[1], k=e[2], z=soll[7]))
+        if (s, u, n) != tuple(soll[2:5]): schief.append((jahr, 'Bilanz', (s, u, n), soll))
+    print(dict(bericht)); print('Auffällig', len(schief)); [print(' ', x) for x in schief]; print('Datum offen', len(unsicher)); [print(' ', x) for x in unsicher]
+    json.dump(dict(spiele=alles, saisons=saisons, staende=staende), open(ZIEL / 'alle_1965_2007.json', 'w'), ensure_ascii=False)
+
+main()

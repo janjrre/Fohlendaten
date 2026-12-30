@@ -1,0 +1,235 @@
+<?php
+/**
+ * Alle Ligaspiele seit dem Aufstieg 1965: Rubrik „An diesem Tag“ und die Seite „Wo stand Gladbach, als du geboren wurdest?“.
+ *
+ * daten/alle-spiele.json enthält nur abgeschlossene Spielzeiten. Gebaut und geprüft wird die Datei mit
+ * werkzeuge/alle_spiele.py und werkzeuge/spiele_ausgabe.py, am besten jeden Juni.
+ * Ein Minus vor dem Datum heißt: Die Quellen nennen verschiedene Tage.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function dct_archiv() {
+	static $daten = null;
+	if ( $daten === null ) {
+		$daten = wp_json_file_decode( get_template_directory() . '/daten/alle-spiele.json', array( 'associative' => true ) );
+		$daten = is_array( $daten ) && ! empty( $daten['spiele'] ) ? $daten : array( 'gegner' => array(), 'spiele' => array(), 'zeiten' => array(), 'stand' => array() );
+	}
+	return $daten;
+}
+
+function dct_archiv_quelle() {
+	return 'Ergebnisse: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Lars Kubusch, Roberto di Maggio, Anthony Zea), <a href="https://www.football-data.co.uk/" rel="noopener">football-data.co.uk</a> und ab 2008/09 <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>.';
+}
+
+/**
+ * Seit wann und bis wann das Archiv reicht: array( erstes Jahr, Zahl der Spielzeiten, Zahl der Spiele ).
+ */
+function dct_archiv_umfang() {
+	$a = dct_archiv();
+	return array( $a['zeiten'][0][0] ?? 0, count( $a['zeiten'] ), count( $a['spiele'] ) );
+}
+
+/**
+ * Archivzeile als Spiel: datum (Unix, mittags), heim, gegner, tore, gegen, schuetzen, sicher.
+ */
+function dct_archiv_spiel( $z ) {
+	$d = (string) abs( $z[0] );
+	return array(
+		'datum'     => gmmktime( 12, 0, 0, (int) substr( $d, 4, 2 ), (int) substr( $d, 6, 2 ), (int) substr( $d, 0, 4 ) ),
+		'heim'      => (bool) $z[1],
+		'gegner'    => dct_archiv()['gegner'][ $z[2] ],
+		'tore'      => $z[3],
+		'gegen'     => $z[4],
+		'schuetzen' => $z[5] ?? '',
+		'sicher'    => $z[0] > 0,
+	);
+}
+
+/**
+ * „12:0 zu Hause gegen Dortmund“
+ */
+function dct_archiv_satz( $s ) {
+	return $s['tore'] . ':' . $s['gegen'] . ( $s['heim'] ? ' zu Hause' : ' auswärts' ) . ' gegen ' . dct_gegner_den( $s['gegner'] );
+}
+
+/**
+ * Den HSV nennt man mit Artikel, alle anderen ohne.
+ */
+function dct_gegner_den( $name ) {
+	return 'HSV' === $name ? 'den HSV' : $name;
+}
+
+/**
+ * Findet den Verein im Archiv, auch wenn er anders geschrieben ist: „1. FC Köln“ ist Köln, „Union“ ist Union Berlin,
+ * „Bayern München“ ist Bayern. Fortuna Köln und der VfB Leipzig bleiben eigene Vereine.
+ */
+function dct_archiv_verein( $name ) {
+	$alle = dct_archiv()['gegner'];
+	$name = trim( $name );
+	if ( in_array( $name, $alle, true ) ) {
+		return $name;
+	}
+	if ( str_starts_with( $name, 'Hamburg' ) ) {
+		return in_array( 'HSV', $alle, true ) ? 'HSV' : '';
+	}
+	usort( $alle, fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) );
+	foreach ( $alle as $v ) {
+		if ( preg_match( '/(?<!\pL)' . preg_quote( $v, '/' ) . '(?!\pL)/u', $name ) ) {
+			return $v;
+		}
+	}
+	$passt = array_values( array_filter( $alle, fn( $v ) => $name && preg_match( '/(?<!\pL)' . preg_quote( $name, '/' ) . '(?!\pL)/u', $v ) ) );
+	return 1 === count( $passt ) ? $passt[0] : '';
+}
+
+/**
+ * „Heynckes 1, 12 E; Kulik 90“ wird „Heynckes (1., 12., Elfmeter), Kulik (90.)“.
+ */
+function dct_archiv_tore( $text ) {
+	return implode( ', ', array_map( fn( $t ) => preg_replace_callback( '/^(\D+?) (\d.*)$/u', fn( $m ) => $m[1] . ' (' . preg_replace( array( '/(\d+)/', '/ E\b/' ), array( '$1.', ' per Elfmeter' ), $m[2] ) . ')', $t ), array_filter( explode( '; ', $text ) ) ) );
+}
+
+/**
+ * Alle Ligaspiele an einem Kalendertag, das sehenswerteste zuerst. Spiele mit unsicherem Datum fehlen.
+ * Hohe Siege und runde Jahrestage zählen mehr.
+ */
+function dct_tag_spiele( $monat, $tag, $jahr ) {
+	$liste = array();
+	foreach ( dct_archiv()['spiele'] as $z ) {
+		if ( $z[0] > 0 && $z[0] % 10000 === $monat * 100 + $tag ) {
+			$s     = dct_archiv_spiel( $z );
+			$alter = $jahr - (int) gmdate( 'Y', $s['datum'] );
+			$s['wert'] = ( $s['tore'] > $s['gegen'] ? 3 : 0 ) + abs( $s['tore'] - $s['gegen'] ) + ( $s['tore'] + $s['gegen'] ) / 5 + ( 0 === $alter % 10 ? 2 : ( 0 === $alter % 5 ? 1 : 0 ) ) + ( $s['schuetzen'] !== '' ? .5 : 0 );
+			$liste[] = $s;
+		}
+	}
+	usort( $liste, fn( $a, $b ) => array( $b['wert'], $b['datum'] ) <=> array( $a['wert'], $a['datum'] ) );
+	return $liste;
+}
+
+/**
+ * Geschichten mit dem Datum ihres Ereignisses im Feld fd_tag: array( 'MMTT' => array( Beitrag, … ) ).
+ */
+function dct_tag_geschichten() {
+	$aus = array();
+	foreach ( dct_kull_geschichten() as $p ) {
+		if ( preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', dct_feld( $p, 'tag' ), $m ) ) {
+			$aus[ $m[2] . $m[3] ][] = array( $p, (int) $m[1] );
+		}
+	}
+	return $aus;
+}
+
+/**
+ * Was heute zu erzählen ist. An Tagen ohne Spiel das Beste aus den nächsten zehn Tagen. $heute ist ein Unix-Zeitstempel.
+ */
+function dct_tag_finden( $heute = null ) {
+	$heute       = $heute ? $heute : time();
+	$geschichten = dct_tag_geschichten();
+	$beste       = null;
+	for ( $i = 0; $i <= 10; $i++ ) {
+		$t = strtotime( wp_date( 'Y-m-d', $heute ) . " 12:00 UTC +$i days" );
+		$g = $geschichten[ gmdate( 'md', $t ) ] ?? array();
+		$s = dct_tag_spiele( (int) gmdate( 'n', $t ), (int) gmdate( 'j', $t ), (int) gmdate( 'Y', $t ) );
+		// Eine Geschichte geht vor, bei Spielen entscheidet, wie sehenswert sie waren.
+		$wert = $g ? 100 : ( $s ? $s[0]['wert'] : 0 );
+		if ( $wert && ( ! $beste || $wert > $beste['wert'] ) ) {
+			$beste = array( 'in' => $i, 'tag' => $t, 'geschichte' => $g ? $g[0] : null, 'spiele' => $s, 'wert' => $wert );
+		}
+		if ( 0 === $i && $beste ) {
+			break;
+		}
+	}
+	return $beste;
+}
+
+/**
+ * Kalenderblatt für die Startseite und die Seite „Aus der Kull“.
+ */
+function dct_kalenderblatt( $stufe = 'h3' ) {
+	$f = dct_tag_finden();
+	if ( ! $f ) {
+		return '';
+	}
+	$s      = $f['spiele'][0] ?? null;
+	$g      = $f['geschichte'];
+	$jahr   = $g ? $g[1] : (int) gmdate( 'Y', $s['datum'] );
+	$her    = (int) gmdate( 'Y', $f['tag'] ) - $jahr;
+	$datum  = wp_date( 'j. F', $f['tag'], new DateTimeZone( 'UTC' ) );
+	$wann   = array( 'Heute', 'Morgen' )[ $f['in'] ] ?? 'Am ' . ( $f['in'] < 7 ? wp_date( 'l', $f['tag'], new DateTimeZone( 'UTC' ) ) : $datum );
+	$jahre  = 1 === $her ? 'ein Jahr' : dct_zahlwort( $her ) . ' Jahre';
+	$link   = dct_geburtstag_link();
+	$html   = '<section class="blatt" aria-labelledby="blatt-titel"><p class="blatt__kalender" aria-hidden="true"><span>' . esc_html( wp_date( 'F', $f['tag'], new DateTimeZone( 'UTC' ) ) ) . '</span><b>' . esc_html( gmdate( 'j', $f['tag'] ) ) . '</b><i>' . (int) $jahr . '</i></p><div class="blatt__text">'
+		. '<p class="rubrik">' . esc_html( "$wann ist es $jahre her" ) . '</p>';
+	if ( $g ) {
+		$html .= '<' . $stufe . ' id="blatt-titel"><a href="' . esc_url( get_permalink( $g[0] ) ) . '">' . esc_html( dct_kurztitel( $g[0] ) ) . '</a></' . $stufe . '><p>' . esc_html( dct_kurztext( $g[0] ) ) . '</p>';
+	} else {
+		$html .= '<' . $stufe . ' id="blatt-titel">' . esc_html( $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
+			. '<p>' . esc_html( ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) . '.' : '' ) ) . '</p>';
+	}
+	$rest = $g ? $f['spiele'] : array_slice( $f['spiele'], 1 );
+	if ( $rest ) {
+		usort( $rest, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
+		$html .= '<details><summary>' . esc_html( 1 === count( $rest ) ? 'Noch ein Ligaspiel an diesem Tag' : dct_zahlwort( count( $rest ), true ) . ' weitere Ligaspiele an diesem Tag' ) . '</summary><ul>';
+		foreach ( $rest as $r ) {
+			$html .= '<li><b>' . esc_html( gmdate( 'Y', $r['datum'] ) ) . '</b> ' . esc_html( dct_archiv_satz( $r ) ) . '</li>';
+		}
+		$html .= '</ul></details>';
+	}
+	return $html . ( $link ? '<p class="blatt__link"><a class="pfeil" href="' . esc_url( $link ) . '">Wo stand Gladbach, als du geboren wurdest?</a></p>' : '' ) . '</div></section>';
+}
+
+function dct_geburtstag_link() {
+	$seite = get_page_by_path( 'geburtstag' );
+	return $seite && 'publish' === get_post_status( $seite ) && dct_archiv()['spiele'] ? get_permalink( $seite ) : '';
+}
+
+/**
+ * Titel und besondere Spielzeiten für das Profil. Meister wird man am letzten Spieltag, Pokale haben ein Datum.
+ */
+function dct_titel_liste() {
+	return array(
+		array( 19601005, 'Pokalsieger', 1960 ),
+		array( 19700430, 'Meister', 1969 ),
+		array( 19710605, 'Meister', 1970 ),
+		array( 19730623, 'Pokalsieger', 1972 ),
+		array( 19750521, 'UEFA-Cup-Sieger', 1974 ),
+		array( 19750614, 'Meister', 1974 ),
+		array( 19760612, 'Meister', 1975 ),
+		array( 19770521, 'Meister', 1976 ),
+		array( 19790523, 'UEFA-Cup-Sieger', 1978 ),
+		array( 19950624, 'Pokalsieger', 1994 ),
+	);
+}
+
+/**
+ * Alle Spielzeiten für das Profil: jahr, liga, platz, S, U, N, tore, gegen, punkte, zusatz, laeuft.
+ */
+function dct_profil_zeiten() {
+	$liste = array();
+	foreach ( dct_archiv()['zeiten'] as $z ) {
+		$extra = array_values( array_unique( array_map( fn( $t ) => $t[1], array_filter( dct_titel_liste(), fn( $t ) => $t[2] === $z[0] ) ) ) );
+		$liste[] = array( 'jahr' => $z[0], 'liga' => $z[1], 'platz' => $z[2], 's' => $z[3], 'u' => $z[4], 'n' => $z[5], 'tore' => $z[6], 'gegen' => $z[7], 'punkte' => $z[8], 'titel' => $extra, 'laeuft' => false );
+	}
+	$d = dct_saison();
+	$p = dct_platz( $d );
+	$j = $d ? (int) ( $d['jahr'] ?? 0 ) : 0;
+	if ( $p && $liste && $j > end( $liste )['jahr'] ) {
+		$w = $d['tabelle'][ $p - 1 ];
+		$liste[] = array( 'jahr' => $j, 'liga' => ( $d['liga'] ?? 'bl1' ) === 'bl1' ? 1 : 2, 'platz' => $p, 's' => null, 'u' => null, 'n' => null, 'tore' => $w['tore'], 'gegen' => $w['gegen'], 'punkte' => $w['punkte'], 'titel' => array(), 'laeuft' => true );
+	}
+	return $liste;
+}
+
+/**
+ * Das Höhenprofil: je Spielzeit eine Säule, Platz 1 ist der Gipfel. Die zweite Liga liegt im Tal.
+ */
+function dct_profil( $zeiten ) {
+	$html = '';
+	foreach ( $zeiten as $i => $z ) {
+		$h     = 2 === $z['liga'] ? 4 : round( ( 19.5 - $z['platz'] ) / 18.5 * 100, 1 );
+		$art   = array_filter( array( in_array( 'Meister', $z['titel'], true ) ? 'ist-meister' : '', $z['titel'] && ! in_array( 'Meister', $z['titel'], true ) ? 'ist-pokal' : '', 2 === $z['liga'] ? 'ist-zweite' : '', $z['laeuft'] ? 'ist-laufend' : '' ) );
+		$html .= '<li style="--h:' . $h . '%"' . ( $art ? ' class="' . implode( ' ', $art ) . '"' : '' ) . ( 5 === $z['jahr'] % 10 ? ' data-jahr="' . (int) $z['jahr'] . '"' : '' ) . '><i class="screen-reader-text">' . esc_html( dct_zeit_name( $z['jahr'] ) . ': ' . ( 2 === $z['liga'] ? 'zweite Liga, ' : '' ) . 'Platz ' . $z['platz'] . ( $z['titel'] ? ', ' . implode( ' und ', $z['titel'] ) : '' ) ) . '</i></li>';
+	}
+	return '<ol class="profil__saeulen">' . $html . '</ol>';
+}

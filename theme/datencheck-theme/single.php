@@ -34,6 +34,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 			</header>
 			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?><p class="teilen"><button type="button" hidden>Beitrag teilen</button> <span role="status"></span></p></div>
+			<?php echo dct_begriff_karten(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</article>
 		<?php
 		if ( comments_open() || get_comments_number() ) {

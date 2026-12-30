@@ -143,52 +143,74 @@ function dct_saisonvergleich( $d ) {
 }
 
 /**
- * Alle Ligaspiele gegen einen Verein seit 2008/09, das jüngste zuerst: array( Zeit, heim, wir, die ).
+ * Alle Ligaspiele gegen einen Verein seit 1965, das jüngste zuerst, im Format von dct_archiv_spiel().
+ * Der MSV Duisburg hieß bis 1967 Meidericher SV.
  */
-function dct_duell_liste( $id ) {
+function dct_duell_liste( $verein ) {
 	$d     = dct_saison();
 	$liste = array();
-	foreach ( dct_zeiten()['gladbach'] as $s ) {
-		if ( $s[3] === $id && ( ! $d || $s[0] < $d['jahr'] ) ) {
-			$liste[] = array( strtotime( $s[2] . ' 12:00' ), (bool) $s[4], $s[5], $s[6] );
+	$namen = 'Duisburg' === $verein ? array( 'Duisburg', 'Meiderich' ) : array( $verein );
+	$bis   = 0;
+	foreach ( dct_archiv()['spiele'] as $z ) {
+		$s   = dct_archiv_spiel( $z );
+		$bis = max( $bis, $s['datum'] );
+		if ( in_array( $s['gegner'], $namen, true ) ) {
+			$liste[] = $s;
 		}
 	}
 	foreach ( $d ? dct_ligaspiele( $d ) : array() as $s ) {
-		if ( ( $s['gegner_id'] ?? 0 ) === $id ) {
-			$liste[] = array( $s['zeit'], $s['heim'], $s['tore'][ $s['heim'] ? 0 : 1 ], $s['tore'][ $s['heim'] ? 1 : 0 ] );
+		if ( $s['zeit'] > $bis + DAY_IN_SECONDS && dct_archiv_verein( $s['gegner'] ) === $verein ) {
+			$liste[] = dct_laufendes_spiel( $s );
 		}
 	}
-	usort( $liste, fn( $a, $b ) => $b[0] <=> $a[0] );
+	usort( $liste, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
 	return $liste;
 }
 
-function dct_duelle( $id, $name, $stufe = 'h2' ) {
-	$liste = dct_duell_liste( (int) $id );
+/**
+ * Ein Spiel der laufenden Saison im Format des Archivs.
+ */
+function dct_laufendes_spiel( $s ) {
+	return array( 'datum' => $s['zeit'], 'heim' => $s['heim'], 'gegner' => $s['gegner'], 'tore' => $s['tore'][ $s['heim'] ? 0 : 1 ], 'gegen' => $s['tore'][ $s['heim'] ? 1 : 0 ], 'schuetzen' => '', 'sicher' => true );
+}
+
+function dct_duelle( $name, $stufe = 'h2' ) {
+	$liste = dct_duell_liste( dct_archiv_verein( $name ) );
 	$n     = count( $liste );
 	if ( $n < 2 ) {
 		return '';
 	}
-	$zahl = array( 'S' => 0, 'U' => 0, 'N' => 0 );
-	$tore = array( 0, 0 );
-	$html = '';
+	$zahl  = array( 'S' => 0, 'U' => 0, 'N' => 0 );
+	$tore  = array( 0, 0 );
+	$fuenf = '';
+	$alle  = '';
+	$hoch  = null;
+	$zeit  = fn( $s ) => $s['sicher'] ? wp_date( 'j.n.Y', $s['datum'] ) : wp_date( 'n/Y', $s['datum'] );
 	foreach ( $liste as $i => $s ) {
-		$a = $s[2] > $s[3] ? array( 'S', 'Sieg' ) : ( $s[2] === $s[3] ? array( 'U', 'Unentschieden' ) : array( 'N', 'Niederlage' ) );
+		$a = $s['tore'] > $s['gegen'] ? array( 'S', 'Sieg' ) : ( $s['tore'] === $s['gegen'] ? array( 'U', 'Unentschieden' ) : array( 'N', 'Niederlage' ) );
 		++$zahl[ $a[0] ];
-		$tore[0] += $s[2];
-		$tore[1] += $s[3];
-		if ( $i < 5 ) {
-			$html .= '<li class="ist-' . strtolower( $a[0] ) . '"><b title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</b><span>' . (int) $s[2] . ':' . (int) $s[3] . '</span><small>' . esc_html( $s[1] ? 'zu Hause' : 'auswärts' ) . '<br><time datetime="' . esc_attr( wp_date( 'Y-m-d', $s[0] ) ) . '">' . esc_html( wp_date( 'j.n.Y', $s[0] ) ) . '</time></small></li>';
+		$tore[0] += $s['tore'];
+		$tore[1] += $s['gegen'];
+		if ( 'S' === $a[0] && ( ! $hoch || array( $s['tore'] - $s['gegen'], $s['tore'] ) > array( $hoch['tore'] - $hoch['gegen'], $hoch['tore'] ) ) ) {
+			$hoch = $s;
 		}
+		$ort = $s['heim'] ? 'zu Hause' : 'auswärts';
+		if ( $i < 5 ) {
+			$fuenf .= '<li class="ist-' . strtolower( $a[0] ) . '"><b title="' . esc_attr( $a[1] ) . '">' . $a[0] . '</b><span>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</span><small>' . $ort . '<br>' . esc_html( $zeit( $s ) ) . '</small></li>';
+		}
+		$alle .= '<li class="ist-' . strtolower( $a[0] ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b> ' . $ort . ' <small>' . esc_html( $zeit( $s ) ) . '</small></li>';
 	}
-	$namen = array( 'S' => 'gewonnen', 'U' => 'remis', 'N' => 'verloren' );
+	$namen  = array( 'S' => 'gewonnen', 'U' => 'remis', 'N' => 'verloren' );
 	$leiste = '';
 	foreach ( $zahl as $k => $w ) {
 		$leiste .= $w ? '<li class="ist-' . strtolower( $k ) . '" style="flex-grow:' . $w . '"><b>' . $w . '</b> <span>' . $namen[ $k ] . '</span></li>' : '';
 	}
-	$titel = $zahl['S'] ? "Gegen $name gewann Gladbach " . $zahl['S'] . " von $n Ligaspielen" : "Gegen $name hat Gladbach seit 2008/09 nicht gewonnen";
-	return '<section class="duelle"><' . $stufe . ' class="ueberschrift">' . esc_html( $titel ) . '</' . $stufe . '><p class="unterzeile">Bundesliga seit 2008/09, ' . (int) $tore[0] . ':' . (int) $tore[1] . ' Tore</p>'
-		. '<ol class="duelle__bilanz" aria-label="Bilanz">' . $leiste . '</ol><p class="rubrik">Die letzten ' . ( $n < 5 ? $n : 'fünf' ) . ' Duelle</p><ol class="duelle__letzte">' . $html . '</ol>'
-		. '<p class="klein">Ergebnisse aus Gladbacher Sicht. Daten: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a></p></section>';
+	$seit  = wp_date( 'Y', end( $liste )['datum'] );
+	$titel = $zahl['S'] ? 'Gegen ' . dct_gegner_den( $name ) . ' gewann Gladbach ' . $zahl['S'] . " von $n Ligaspielen" : 'Gegen ' . dct_gegner_den( $name ) . ' hat Gladbach in der Liga noch nie gewonnen';
+	return '<section class="duelle"><' . $stufe . ' class="ueberschrift">' . esc_html( $titel ) . '</' . $stufe . '><p class="unterzeile">' . esc_html( "Alle Ligaspiele seit $seit, " . $tore[0] . ':' . $tore[1] . ' Tore.' . ( $hoch ? ' Höchster Sieg: ' . $hoch['tore'] . ':' . $hoch['gegen'] . ( $hoch['heim'] ? ' zu Hause' : ' auswärts' ) . ', ' . wp_date( 'Y', $hoch['datum'] ) . '.' : '' ) ) . '</p>'
+		. '<ol class="duelle__bilanz" aria-label="Bilanz">' . $leiste . '</ol><p class="rubrik">' . ( $n > 5 ? 'Die letzten fünf Duelle' : 'Alle Duelle' ) . '</p><ol class="duelle__letzte">' . $fuenf . '</ol>'
+		. ( $n > 5 ? '<details class="duelle__alle"><summary>' . esc_html( "Alle $n Spiele zeigen" ) . '</summary><ol>' . $alle . '</ol></details>' : '' )
+		. '<p class="klein">Aus Gladbacher Sicht, ohne Pokalspiele. ' . dct_archiv_quelle() . '</p></section>';
 }
 
 /**
@@ -197,10 +219,7 @@ function dct_duelle( $id, $name, $stufe = 'h2' ) {
 add_shortcode( 'duelle', function ( $a ) {
 	$a    = shortcode_atts( array( 'gegner' => '' ), $a, 'duelle' );
 	$name = sanitize_text_field( $a['gegner'] );
-	if ( '' === $name ) {
-		$n = dct_naechstes_spiel();
-		return $n && ! empty( $n['gegner_id'] ) ? dct_duelle( $n['gegner_id'], $n['gegner'], 'h3' ) : '';
-	}
-	$id = array_search( $name, dct_zeiten()['namen'], true );
-	return $id ? dct_duelle( $id, $name, 'h3' ) : '';
+	$n    = '' === $name ? dct_naechstes_spiel() : null;
+	$name = $n ? $n['gegner'] : $name;
+	return '' === $name ? '' : dct_duelle( $name, 'h3' );
 } );

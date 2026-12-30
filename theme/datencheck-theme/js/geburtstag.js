@@ -1,0 +1,145 @@
+/* Geburtstag: Tabellenplatz und Spiele rund um ein Datum. Das Datum verlässt den Browser nicht. */
+( () => {
+	const main = document.querySelector( '.geburt' ), extra = JSON.parse( document.getElementById( 'g-extra' )?.textContent || 'null' );
+	if ( ! main || ! extra ) return;
+	const $ = ( s, w = main ) => w.querySelector( s ), form = $( '.geburt__form' ), felder = [ ...form.querySelectorAll( 'input' ) ], fehler = $( '.geburt__fehler' );
+	const aus = $( '.geburt__ergebnis' ), regler = $( '.profil input' ), karte = $( '.profil__karte' ), du = $( '.profil__du' ), saeulen = [ ...main.querySelectorAll( '.profil__saeulen li' ) ];
+	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
+	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, zahl = ( n ) => n.toLocaleString( 'de-DE' );
+	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
+	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
+	const el = ( name, text, klasse ) => { const e = document.createElement( name ); if ( text ) e.textContent = text; if ( klasse ) e.className = klasse; return e; };
+	let daten = null, laden = null;
+
+	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => daten = d ).catch( ( e ) => { laden = null; throw e; } );
+	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^HSV$/, 'den HSV' ) }`;
+	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /(\d+)/g, '$1.' ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
+	const saisonVon = ( n ) => Math.floor( n / 10000 ) - ( n % 10000 < 701 ? 1 : 0 );
+
+	/* ---------- Höhenprofil ---------- */
+	const zeige = ( i ) => {
+		const z = extra.zeiten[ i ], [ jahr, liga, platz, s, u, n, t, g, p, titel, laeuft ] = z;
+		saeulen.forEach( ( x, k ) => x.classList.toggle( 'ist-da', k === i ) );
+		const kopf = el( 'p' ), text = el( 'p' );
+		kopf.append( el( 'b', zeit( jahr ) ), ' ', el( 'strong', ( titel.length ? titel.join( ' und ' ) + ( titel.includes( 'Meister' ) ? '' : `, Platz ${ platz }` ) : `Platz ${ platz }` ) + ( liga === 2 ? ' in der zweiten Liga' : '' ) ) );
+		let rest = '';
+		if ( daten && ! laeuft ) {
+			const da = daten.spiele.filter( ( x ) => saisonVon( Math.abs( x[ 0 ] ) ) === jahr ), hoch = da.filter( ( x ) => x[ 3 ] > x[ 4 ] ).sort( ( a, b ) => ( b[ 3 ] - b[ 4 ] ) - ( a[ 3 ] - a[ 4 ] ) || b[ 3 ] - a[ 3 ] )[ 0 ];
+			if ( hoch ) rest = ` Höchster Sieg: ${ satz( hoch ) }.`;
+		}
+		text.textContent = laeuft ? `Die Saison läuft noch. ${ p } Punkte, ${ t }:${ g } Tore.` : `${ s } Siege, ${ u } Remis, ${ n } Niederlagen, ${ t }:${ g } Tore.${ rest }`;
+		karte.replaceChildren( kopf, text );
+		( extra.storys[ jahr ] || [] ).forEach( ( [ name, url ] ) => { const q = el( 'p' ), a = el( 'a', name, 'pfeil' ); a.href = url; q.append( a ); karte.append( q ); } );
+		regler.setAttribute( 'aria-valuetext', `${ zeit( jahr ) }, Platz ${ platz }${ liga === 2 ? ' in der zweiten Liga' : '' }` );
+	};
+	regler.hidden = false;
+	regler.addEventListener( 'input', () => { hole().then( () => zeige( +regler.value ), () => {} ); zeige( +regler.value ); } );
+	regler.addEventListener( 'pointermove', ( e ) => {
+		if ( e.pointerType !== 'mouse' ) return;
+		const r = regler.getBoundingClientRect(), i = Math.max( 0, Math.min( saeulen.length - 1, Math.floor( ( e.clientX - r.left ) / r.width * saeulen.length ) ) );
+		if ( +regler.value !== i ) { regler.value = i; regler.dispatchEvent( new Event( 'input' ) ); }
+	} );
+
+	/* ---------- Datum ---------- */
+	felder.forEach( ( f, i ) => f.addEventListener( 'input', () => {
+		f.value = f.value.replace( /\D/g, '' );
+		// Zwei Ziffern sind voll, eine 4 beim Tag oder eine 2 beim Monat auch. Dann geht es ins nächste Feld.
+		if ( i < 2 && ( f.value.length === 2 || +f.value > ( i ? 1 : 3 ) ) && document.activeElement === f ) felder[ i + 1 ].focus();
+	} ) );
+	const lies = () => {
+		let [ t, m, j ] = felder.map( ( f ) => +f.value );
+		if ( ! t || ! m || ! felder[ 2 ].value ) return 'Bitte Tag, Monat und Jahr eintragen.';
+		if ( felder[ 2 ].value.length < 3 ) { j += j <= new Date().getFullYear() % 100 ? 2000 : 1900; felder[ 2 ].value = j; }
+		const d = new Date( j, m - 1, t );
+		if ( j < 1900 || d.getMonth() !== m - 1 || d.getDate() !== t ) return 'Dieses Datum gibt es nicht.';
+		return d > new Date() ? 'Das liegt noch vor uns. Wo Gladbach dann steht, wüssten wir auch gern.' : j * 10000 + m * 100 + t;
+	};
+
+	const ergebnis = ( tag ) => {
+		const sp = daten.spiele, erstes = sp[ 0 ], letztes = sp[ sp.length - 1 ], dl = $( 'dl', aus ), h = $( 'h2', aus ), gz = $( '.geburt__zahl', aus ), seit = $( '.geburt__seit', aus );
+		const zeile = ( was, text, mehr ) => { const d = el( 'div' ), dd = el( 'dd' ); dd.append( el( 'b', text ) ); if ( mehr ) dd.append( el( 'span', mehr ) ); d.append( el( 'dt', was ), dd ); dl.append( d ); };
+		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : '' }` );
+		dl.replaceChildren(); seit.replaceChildren(); gz.textContent = '';
+		let kurz = '', stelle = -1;
+		extra.titel.filter( ( t ) => t[ 0 ] === tag ).forEach( ( t ) => zeile( 'An genau diesem Tag', `Gladbach wurde ${ t[ 1 ] === 'Meister' ? 'Deutscher Meister' : t[ 1 ] }` ) );
+		const alle = sp.concat( extra.laufend );
+		const vor = alle.filter( ( s ) => Math.abs( s[ 0 ] ) <= tag ).pop(), nach = alle.find( ( s ) => Math.abs( s[ 0 ] ) > tag );
+		if ( ! vor ) {
+			const jahre = Math.floor( ( erstes[ 0 ] - tag ) / 10000 );
+			h.textContent = `Am ${ datum( tag ) } war Gladbach noch nicht in der Bundesliga`;
+			spiel( 'Das erste Bundesligaspiel', erstes );
+			if ( jahre > 0 ) zeile( 'Dein Alter damals', jahre === 1 ? 'ein Jahr' : `${ WORT[ jahre ] || jahre } Jahre` );
+			kurz = 'Als ich geboren wurde, war Gladbach noch gar nicht in der Bundesliga. Und bei dir?';
+		} else {
+			const jahr = saisonVon( tag ), z = extra.zeiten.find( ( x ) => x[ 0 ] === jahr ), folge = daten.stand[ jahr ] || [], stand = folge.filter( ( x ) => x[ 0 ] <= tag ).pop();
+			const ende = Math.max( 0, ...sp.filter( ( s ) => saisonVon( Math.abs( s[ 0 ] ) ) === jahr ).map( ( s ) => Math.abs( s[ 0 ] ) ) );
+			const vorbei = ! stand || tag >= ende, zv = vorbei ? extra.zeiten.find( ( x ) => x[ 0 ] === ( stand ? jahr : jahr - 1 ) ) : z;
+			const liga = zv[ 1 ] === 2 ? ' in der zweiten Liga' : '';
+			if ( tag >= extra.start ) {
+				const l = extra.zeiten[ extra.zeiten.length - 1 ];
+				gz.textContent = l[ 2 ];
+				h.textContent = `Diese Saison läuft noch. Gerade steht Gladbach auf Platz ${ l[ 2 ] }`;
+				kurz = `Gladbach steht gerade auf Platz ${ l[ 2 ] }. Wo stand die Mannschaft, als du geboren wurdest?`;
+				stelle = extra.zeiten.length - 1;
+			} else if ( vorbei ) {
+				gz.textContent = zv[ 2 ];
+				h.textContent = `Am ${ datum( tag ) } war Sommerpause. Die Saison ${ zeit( zv[ 0 ] ) } hatte Gladbach auf Platz ${ zv[ 2 ] }${ liga } beendet`;
+				kurz = `Als ich geboren wurde, hatte Gladbach die Saison gerade auf Platz ${ zv[ 2 ] }${ liga } beendet. Und bei dir?`;
+				stelle = extra.zeiten.indexOf( zv );
+				if ( tag === ende ) h.textContent = `Am ${ datum( tag ) } war der letzte Spieltag. Gladbach wurde ${ zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `am Ende Platz ${ zv[ 2 ] }${ liga }` }`;
+			} else {
+				const p = stand.slice( 1 ), wo = p.length > 1 ? `Platz ${ p[ 0 ] } oder ${ p[ 1 ] }` : `Platz ${ p[ 0 ] }`;
+				gz.textContent = p.join( '/' );
+				h.textContent = `Am ${ datum( tag ) } stand Gladbach${ liga } auf ${ wo }`;
+				kurz = `Als ich geboren wurde, stand Gladbach${ liga } auf ${ wo }. Und bei dir?`;
+				stelle = extra.zeiten.indexOf( zv );
+			}
+			if ( Math.abs( vor[ 0 ] ) === tag ) spiel( 'Das Spiel an diesem Tag', vor ); else spiel( 'Das letzte Spiel davor', vor );
+			if ( nach ) spiel( 'Das nächste Spiel danach', nach );
+			if ( ! vorbei && ! zv[ 10 ] ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
+			( extra.storys[ zv[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
+		}
+		/* Was seitdem war */
+		const danach = sp.filter( ( s ) => Math.abs( s[ 0 ] ) > tag ), siege = danach.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, titel = extra.titel.filter( ( t ) => t[ 0 ] >= tag );
+		if ( danach.length > 30 ) {
+			const m = titel.filter( ( t ) => t[ 1 ] === 'Meister' ).length, andere = titel.filter( ( t ) => t[ 1 ] !== 'Meister' ).map( ( t ) => `${ t[ 1 ] } ${ Math.floor( t[ 0 ] / 10000 ) }` );
+			const liste = [ m === 1 ? 'eine Meisterschaft' : m ? `${ WORT[ m ] } Meisterschaften` : '', ...andere ].filter( Boolean ), text = liste.length > 1 ? `${ liste.slice( 0, -1 ).join( ', ' ) } und ${ liste.at( -1 ) }` : liste[ 0 ];
+			seit.append( el( 'p', `Seitdem hat Gladbach bis zum Sommer ${ Math.floor( Math.abs( letztes[ 0 ] ) / 10000 ) } genau ${ zahl( danach.length ) } Ligaspiele gemacht und ${ zahl( siege ) } davon gewonnen. ${ text ? `Titel in deiner Zeit: ${ text }.` : 'Ein großer Titel war seitdem nicht dabei. Du bist trotzdem hier.' }` ) );
+		}
+		/* Derselbe Kalendertag in allen Jahren */
+		const gleich = alle.filter( ( s ) => s[ 0 ] > 0 && s[ 0 ] % 10000 === tag % 10000 ).reverse(), tm = `${ tag % 100 }. ${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`;
+		if ( gleich.length ) {
+			const b = [ gleich.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] === s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] < s[ 4 ] ).length ];
+			const d = el( 'details' ), ul = el( 'ul' );
+			d.append( el( 'summary', `An einem ${ tm } spielte Gladbach ${ gleich.length === 1 ? 'einmal' : `${ WORT[ gleich.length ] || gleich.length }mal` } in der Liga: ${ [ b[ 0 ] && menge( b[ 0 ], 'ein Sieg', 'Siege' ), b[ 1 ] && menge( b[ 1 ], 'ein Remis', 'Remis' ), b[ 2 ] && menge( b[ 2 ], 'eine Niederlage', 'Niederlagen' ) ].filter( Boolean ).join( ', ' ) }` ), ul );
+			gleich.forEach( ( s ) => { const li = el( 'li' ); li.append( el( 'b', String( Math.floor( s[ 0 ] / 10000 ) ) ), ` ${ satz( s ) }` ); ul.append( li ); } );
+			seit.append( d );
+		} else seit.append( el( 'p', `An einem ${ tm } hat Gladbach noch nie in der Liga gespielt. ${ tag % 10000 > 600 && tag % 10000 < 810 ? 'Im Sommer hat man den Geburtstag für sich.' : 'Da ist Winterpause.' }` ) );
+		teilen.dataset.text = kurz;
+		du.hidden = stelle < 0;
+		if ( stelle >= 0 ) { du.style.setProperty( '--i', stelle ); regler.value = stelle; zeige( stelle ); }
+		aus.hidden = false;
+		h.focus( { preventScroll: true } );
+		aus.scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } );
+	};
+	form.addEventListener( 'submit', ( e ) => {
+		e.preventDefault();
+		const tag = lies();
+		fehler.textContent = typeof tag === 'string' ? tag : '';
+		if ( typeof tag === 'string' ) { ( felder.find( ( f ) => ! f.value ) || felder[ 0 ] ).focus(); return; }
+		hole().then( () => ergebnis( tag ), () => { fehler.textContent = 'Die Spiele ließen sich gerade nicht laden. Versuch es bitte noch einmal.'; } );
+	} );
+
+	/* ---------- Teilen ---------- */
+	const teilen = $( '[data-teilen]' ), meldung = teilen.nextElementSibling;
+	teilen.hidden = false;
+	teilen.addEventListener( 'click', async () => {
+		const url = document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname, text = teilen.dataset.text;
+		try {
+			if ( navigator.share && matchMedia( '(pointer:coarse)' ).matches ) await navigator.share( { text, url } );
+			else { await navigator.clipboard.writeText( `${ text } ${ url }` ); meldung.textContent = 'Text und Link sind kopiert.'; }
+		} catch ( e ) { if ( e?.name !== 'AbortError' ) meldung.textContent = url; }
+	} );
+	form.addEventListener( 'focusin', () => { hole().catch( () => {} ); }, { once: true } );
+	main.classList.add( 'ist-bereit' );
+} )();

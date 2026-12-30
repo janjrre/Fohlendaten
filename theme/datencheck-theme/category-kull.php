@@ -15,6 +15,7 @@ $dct_liste = dct_kull_geschichten();
 			<p class="kull__text">„De Kull“ nannten die Leute in der Gegend die Kiesgrube, aus der das Stadion am Bökelberg wurde. Hier stehen Geschichten aus dieser Zeit.</p>
 		<?php endif; ?>
 		<?php dct_zeitstrahl(); ?>
+		<?php echo dct_kalenderblatt( 'h2' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="kacheln kacheln--alle">
 			<?php
 			foreach ( $dct_liste as $dct_i => $dct_p ) {

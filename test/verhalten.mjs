@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -172,6 +172,52 @@ for ( const s of liste( 'QUIZ' ) ) {
 	const v = await runde( false );
 	melde( n > 0 && a === `${ n }:0 gewonnen` && v === `0:${ n } verloren`, `${ s }: ${ n } Fragen, ${ a }, ${ v }` );
 	await p.close();
+}
+// Geburtstag: bekannte Tage, falsche Eingaben, Regler. Das Datum darf in keiner Anfrage und nicht in der Adresse stehen.
+for ( const s of liste( 'GEBURT' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	const anfragen = [];
+	p.on( 'request', ( r ) => anfragen.push( r.url() + ( r.postData() || '' ) ) );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const frage = async ( t, m, j ) => {
+		for ( const [ id, w ] of [ [ 'tag', t ], [ 'monat', m ], [ 'jahr', j ] ] ) await p.fill( '#g-' + id, w );
+		await p.click( '.geburt__form button' );
+		await p.waitForTimeout( 350 );
+		return p.evaluate( () => ( { fehler: document.querySelector( '.geburt__fehler' ).textContent, zahl: document.querySelector( '.geburt__zahl' ).textContent, titel: document.querySelector( '.geburt__ergebnis h2' ).textContent, text: document.querySelector( '.geburt__spiele' ).textContent, da: ! document.querySelector( '.geburt__ergebnis' ).hidden } ) );
+	};
+	const leer = await frage( '30', '2', '1980' );
+	melde( leer.fehler === 'Dieses Datum gibt es nicht.' && ! leer.da, `${ s }: Den 30. Februar gibt es nicht` );
+	for ( const [ d, zahl, titel, text ] of [
+		[ '29.4.1978', '2', 'letzte Spieltag', '12:0 zu Hause gegen Dortmund' ],
+		[ '21.5.1977', '1', 'Deutscher Meister', '2:2 auswärts gegen Bayern' ],
+		[ '5.10.1999', '13', 'zweiten Liga', 'Ein großer Titel war seitdem nicht dabei' ],
+		[ '15.7.1990', '15', 'Sommerpause', 'noch nie in der Liga gespielt' ],
+		[ '12.3.1957', '', 'noch nicht in der Bundesliga', 'acht Jahre' ],
+		[ '24.6.1995', '5', 'Sommerpause', 'Gladbach wurde Pokalsieger' ],
+	] ) {
+		const r = await frage( ...d.split( '.' ) );
+		melde( r.da && r.zahl === zahl && r.titel.includes( titel ) && r.text.includes( text ), `${ s }: ${ d }, ${ r.titel }` );
+	}
+	melde( ! anfragen.some( ( u ) => /1978|1957|1995-?06/.test( u ) ) && ! p.url().includes( '19' ), `${ s }: Das Datum verlässt den Browser nicht` );
+	await p.locator( '.profil input' ).focus();
+	await p.keyboard.press( 'Home' );
+	melde( await p.evaluate( () => document.querySelector( '.profil__karte b' ).textContent ) === '1965/66', `${ s }: Regler springt mit der Tastatur auf 1965/66` );
+	await p.close();
+}
+// Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.
+for ( const s of liste( 'BEGRIFF' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h } } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const l = p.locator( 'a.begriff' ).first();
+		await l.click();
+		const auf = await p.evaluate( () => { const k = document.querySelector( '.begriff-karte:popover-open' )?.getBoundingClientRect(); return k && k.height > 60 && k.left >= 0 && k.right <= innerWidth + 1 && k.top >= 0 && k.bottom <= innerHeight + 1; } );
+		await p.keyboard.press( 'Escape' );
+		await p.waitForTimeout( 100 );
+		const zu = await p.evaluate( () => [ ! document.querySelector( '.begriff-karte:popover-open' ), location.hash ] );
+		melde( auf && zu[ 0 ] && ! zu[ 1 ], `${ s } ${ w }: Fachbegriff geht im Bild auf und wieder zu` );
+		await p.close();
+	}
 }
 // Teilen: Ohne Teilen-Menü kommt der Link in die Zwischenablage.
 for ( const s of liste( 'BEITRAG' ).slice( 0, 1 ) ) {

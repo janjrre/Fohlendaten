@@ -60,6 +60,7 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 				<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
 				<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand. Hier stehen die Geschichten von dort.</p>
 				<?php dct_zeitstrahl(); ?>
+				<?php echo dct_kalenderblatt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				<div class="kacheln<?php echo count( $dct_kull ) < 3 ? ' kacheln--wenige' : ''; ?>">
 					<?php
 					foreach ( $dct_kull as $dct_i => $dct_p ) {

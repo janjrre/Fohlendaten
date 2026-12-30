@@ -446,6 +446,20 @@ function dct_hauptlinks() {
 }
 
 /**
+ * Die Seiten zum Ausprobieren und Nachschlagen, für die Fußzeile.
+ */
+function dct_extralinks() {
+	$html = '';
+	foreach ( array( 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
+		$seite = get_page_by_path( $slug );
+		if ( $seite && 'publish' === get_post_status( $seite ) ) {
+			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
+		}
+	}
+	return $html;
+}
+
+/**
  * Pflichtlinks für die Fußzeile, falls kein Fußzeilen-Menü angelegt ist.
  */
 function dct_pflichtlinks() {

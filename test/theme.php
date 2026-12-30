@@ -19,7 +19,42 @@ $pruefe( 'Mainz 2020/21 holt aus 20 Spielen 33 Punkte', array( strlen( dct_endsp
 $pruefe( 'Höchstens 6 Punkte nach 14 Spielen', array_map( fn( $z ) => $z[0] . ' ' . $z[1], dct_aehnliche( 14, 6 ) ), array( 'Mainz 2020', 'Kiel 2024', 'Bochum 2024', 'Hertha 2009', 'Köln 2017', 'Fürth 2021', 'Schalke 2020' ) );
 $pruefe( 'Gladbach in 28 Spielzeiten', count( dct_gladbach_zeiten( 2026 ) ), 28 );
 $pruefe( 'Gladbach 2014/15', array( end( dct_gladbach_zeiten( 2026 )[2014][0] ), dct_gladbach_zeiten( 2026 )[2014][1] ), array( 66, 3 ) );
-$pruefe( 'Gegen Bayern seit 2008/09', count( array_filter( dct_duell_liste( 40 ), fn( $s ) => $s[2] > $s[3] ) ) . ' von ' . count( dct_duell_liste( 40 ) ), '10 von 36' );
+// Das Archiv: Jede Spielzeit muss sich aus den einzelnen Spielen genau so ergeben, wie sie in der Tabelle steht.
+$archiv = dct_archiv();
+$summen = array();
+foreach ( $archiv['spiele'] as $z ) {
+	$tag  = abs( $z[0] );
+	$jahr = intdiv( $tag, 10000 ) - ( $tag % 10000 < 701 ? 1 : 0 );
+	$w    = $summen[ $jahr ] ?? array( 0, 0, 0, 0, 0 );
+	++$w[ $z[3] <=> $z[4] ? ( $z[3] > $z[4] ? 0 : 2 ) : 1 ];
+	$w[3] += $z[3];
+	$w[4] += $z[4];
+	$summen[ $jahr ] = $w;
+}
+$pruefe( '61 Spielzeiten, 2078 Ligaspiele', dct_archiv_umfang(), array( 1965, 61, 2078 ) );
+$pruefe( 'Siege, Remis, Niederlagen und Tore stimmen in jeder Spielzeit', array_map( fn( $z ) => array_slice( $z, 3, 5 ), array_column( $archiv['zeiten'], null, 0 ) ), $summen );
+$pruefe( 'Meister wurde Gladbach nur auf Platz 1', array_values( array_map( fn( $z ) => $z['jahr'], array_filter( dct_profil_zeiten(), fn( $z ) => 1 === $z['platz'] && 1 === $z['liga'] ) ) ), array( 1969, 1970, 1974, 1975, 1976 ) );
+$pruefe( 'Der Platz nach dem letzten Spiel ist der Platz am Saisonende', array_keys( array_filter( array_column( $archiv['zeiten'], 2, 0 ), fn( $platz, $jahr ) => ! in_array( $platz, array_slice( end( $archiv['stand'][ $jahr ] ), 1 ), true ), ARRAY_FILTER_USE_BOTH ) ), array() );
+$bilanz = fn( $l ) => count( array_filter( $l, fn( $s ) => $s['tore'] > $s['gegen'] ) ) . ' von ' . count( $l );
+$bis    = fn( $v ) => array_filter( dct_duell_liste( $v ), fn( $s ) => $s['datum'] < strtotime( '2026-07-01' ) );
+$pruefe( 'Gegen Bayern seit 1965', $bilanz( $bis( 'Bayern' ) ), '28 von 116' );
+$pruefe( 'Gegen Bayern seit 2008/09', $bilanz( array_filter( $bis( 'Bayern' ), fn( $s ) => $s['datum'] > strtotime( '2008-07-01' ) ) ), '10 von 36' );
+$pruefe( 'Vereinsnamen', array_map( 'dct_archiv_verein', array( 'Bayern München', '1. FC Köln', 'Fortuna Köln', 'Union', '1. FC Union Berlin', 'Hamburger SV', 'RB Leipzig', 'VfB Leipzig', 'Borussia Dortmund', 'Real Madrid', '' ) ), array( 'Bayern', 'Köln', 'Fortuna Köln', 'Union Berlin', 'Union Berlin', 'HSV', 'Leipzig', 'VfB Leipzig', 'Dortmund', '', '' ) );
+$tag = dct_tag_spiele( 1, 7, 2027 );
+$pruefe( 'Am 7. Januar steht das 11:0 vorn', array( dct_archiv_satz( $tag[0] ), gmdate( 'Y', $tag[0]['datum'] ) ), array( '11:0 zu Hause gegen Schalke', '1967' ) );
+$pruefe( 'Torschützen im Satz', dct_archiv_tore( 'Heynckes 1, 12 E; Kulik 90' ), 'Heynckes (1., 12. per Elfmeter), Kulik (90.)' );
+
+// Fachbegriffe
+$b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );
+$pruefe( 'Begriff mit Kürzel', array( $b['id'], $b['worte'] ), array( 'b-xg', array( 'xG', 'Expected Goals' ) ) );
+$pruefe( 'Absatz ohne Begriff', dct_begriff( 'Nur <strong>fett</strong>.' ), null );
+$pruefe( 'Endungen', array_map( fn( $t ) => preg_match( '/^' . dct_begriff_muster( $t[0] ) . '$/u', $t[1] ), array( array( 'Klärende Aktionen', 'klärenden Aktionen' ), array( 'Großchance', 'Großchancen' ), array( 'xG', 'xGOT' ) ) ), array( 1, 1, 0 ) );
+if ( dct_begriffe() ) {
+	$wort    = dct_begriffe()[0]['worte'][0];
+	$benutzt = array();
+	$html    = dct_begriffe_verlinken( "<!-- wp:paragraph -->\n<p><a href=\"#\">$wort</a> und $wort und $wort</p>\n<!-- /wp:paragraph --><!-- wp:heading --><h2>$wort</h2><!-- /wp:heading -->", $benutzt );
+	$pruefe( 'Ein Begriff wird einmal verlinkt, nicht in Links und Überschriften', array( substr_count( $html, 'class="begriff"' ), strpos( $html, 'class="begriff"' ) > strpos( $html, '</a> und' ) ), array( 1, true ) );
+}
 $pruefe( 'Zahlwort', array( dct_zahlwort( 7, true ), dct_zahlwort( 12 ), dct_zahlwort( 13 ) ), array( 'Sieben', 'zwölf', '13' ) );
 
 $tor   = fn( $a, $b, $m, $n, $e = false, $o = false ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m, 'goalGetterName' => $n, 'isPenalty' => $e, 'isOwnGoal' => $o );
