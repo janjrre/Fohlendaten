@@ -21,6 +21,7 @@ require get_template_directory() . '/inc/live.php';
 require get_template_directory() . '/inc/zeiten.php';
 require get_template_directory() . '/inc/rechner.php';
 require get_template_directory() . '/inc/karte.php';
+require get_template_directory() . '/inc/quiz.php';
 require get_template_directory() . '/inc/bloecke.php';
 require get_template_directory() . '/inc/tabellen.php';
 require get_template_directory() . '/inc/vorschau.php';

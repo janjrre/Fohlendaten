@@ -67,6 +67,7 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 					}
 					?>
 				</div>
+				<?php echo dct_quiz_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				<?php dct_fotozeile( $dct_kull ); ?>
 			</div>
 		</section>

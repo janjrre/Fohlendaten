@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -150,6 +150,27 @@ for ( const s of liste( 'SAISON' ) ) {
 		const r = await p.evaluate( () => [ document.querySelector( '.ist-gewaehlt' ).dataset.jahr, document.querySelector( '.kurve-ende b' ).textContent, document.querySelector( '.damals__satz' ).textContent ] );
 		melde( r[ 0 ] === '2014' && r[ 1 ] === '66' && r[ 2 ].includes( 'Platz 3' ), `${ s }: Vergleich mit 2014/15 (${ r.join( ', ' ) })` );
 	} else melde( false, `${ s }: Saisonvergleich fehlt` );
+	await p.close();
+}
+// Quiz: einmal alles richtig, einmal alles falsch, und die Antworten der letzten Runde sind danach wieder offen.
+for ( const s of liste( 'QUIZ' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const n = await p.locator( '.frage' ).count();
+	const runde = async ( gut ) => {
+		for ( let i = 0; i < n; i++ ) {
+			await p.locator( '.frage:not([hidden]) .frage__antworten button' + ( gut ? '[data-richtig]' : ':not([data-richtig]) >> nth=0' ) ).click();
+			const da = await p.evaluate( () => [ document.querySelector( '.frage:not([hidden]) .frage__dazu p' ).offsetHeight > 0, document.activeElement === document.querySelector( '.quiz__weiter button' ) ] );
+			if ( ! da[ 0 ] || ! da[ 1 ] ) melde( false, `${ s }: Auflösung ${ i + 1 } (${ da })` );
+			if ( ! await p.waitForFunction( () => document.querySelector( '.quiz__weiter' ).getBoundingClientRect().bottom <= innerHeight + 1, null, { timeout: 2500 } ).then( () => true, () => false ) ) melde( false, `${ s }: Knopf nach Frage ${ i + 1 } nicht im Bild` );
+			await p.locator( '.quiz__weiter button' ).click();
+		}
+		return p.locator( '.quiz__ende h2' ).textContent();
+	};
+	const a = await runde( true );
+	await p.locator( '[data-nochmal]' ).click();
+	const v = await runde( false );
+	melde( n > 0 && a === `${ n }:0 gewonnen` && v === `0:${ n } verloren`, `${ s }: ${ n } Fragen, ${ a }, ${ v }` );
 	await p.close();
 }
 // Teilen: Ohne Teilen-Menü kommt der Link in die Zwischenablage.
