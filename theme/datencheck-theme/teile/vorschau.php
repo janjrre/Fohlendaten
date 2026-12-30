@@ -85,7 +85,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 	<?php endif; ?>
 	<?php echo dct_duelle( $dct_z['gegner'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<?php if ( $dct_dazu ) : ?>
-	<section class="zettel__dazu" aria-labelledby="z-dazu">
+	<section class="neu" aria-labelledby="z-dazu">
 		<h2 class="ueberschrift" id="z-dazu">Dazu im Blog</h2>
 		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
 		<?php dct_fotozeile( $dct_dazu ); ?>

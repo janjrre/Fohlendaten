@@ -1,4 +1,5 @@
 <?php defined( 'ABSPATH' ) || exit; ?>
+<?php echo dct_wege_dazu(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 <footer class="fuss">
 	<?php if ( is_front_page() ) : ?>
 		<figure class="fuss__bild"><?php echo dct_motiv( 'abend' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><figcaption class="bildtext"><?php echo dct_motiv_nachweis( 'abend' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></figcaption></figure>

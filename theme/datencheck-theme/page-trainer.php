@@ -41,7 +41,7 @@ while ( have_posts() ) :
 						</div>
 						<?php echo dct_trainer_bild( $dct_a['spiele'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?>
 						<?php if ( $dct_n > 1 ) : ?>
-							<p class="trainer__bilanz"><?php echo esc_html( $dct_n . ' Spiele: ' . dct_menge( $dct_a['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $dct_a['bilanz'][1] . ' Remis, ' . dct_menge( $dct_a['bilanz'][2], 'Niederlage', 'Niederlagen' ) . ( $dct_a['zweite'] ? '. ' . $dct_a['zweite'] . ' davon in der zweiten Liga, sie zählen im Schnitt nicht mit' : '' ) ); ?></p>
+							<p class="trainer__bilanz"><?php echo esc_html( $dct_n . ' Spiele: ' . dct_menge( $dct_a['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $dct_a['bilanz'][1] . ' Remis, ' . dct_menge( $dct_a['bilanz'][2], 'Niederlage', 'Niederlagen' ) . ( $dct_a['zweite'] ? '. ' . $dct_a['zweite'] . ' davon zweite Liga, nicht im Schnitt' : '' ) ); ?></p>
 						<?php else : ?>
 							<p class="trainer__bilanz">Sein einziges Ligaspiel, er half nur aus</p>
 						<?php endif; ?>

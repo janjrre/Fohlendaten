@@ -6,9 +6,9 @@ defined( 'ABSPATH' ) || exit;
 
 /* ---------- Was in einer Zeile zusammenbleibt ---------- */
 
-// „9. Januar“, „14. Spieltag“, „20:30 Uhr“ und „66 Prozent“ brechen nicht mehr mitten durch.
+// „9. Januar 1974“, „14. Spieltag“, „20:30 Uhr“ und „66 Prozent“ brechen nicht mehr mitten durch.
 function dct_zusammen( $text ) {
-	static $muster = '/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?)\b)/u';
+	static $muster = array( '/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u', '/\d\.\x{a0}(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=\d{4}\b)/u' );
 	return is_string( $text ) && strpbrk( $text, '0123456789' ) ? ( preg_replace( $muster, "\u{a0}", $text ) ?? $text ) : $text;
 }
 if ( ! is_admin() ) {
@@ -94,7 +94,7 @@ function dct_metasatz( $post, $jahr = true ) {
 	$satz = '<time datetime="' . esc_attr( get_the_date( 'c', $post ) ) . '">' . esc_html( get_the_date( $jahr ? 'j. F Y' : 'j. F', $post ) ) . '</time>';
 	if ( function_exists( 'dcw_lesezeit' ) ) {
 		$min   = dcw_lesezeit( $post );
-		$satz .= ', ' . esc_html( $min ) . ( 1 === $min ? '&nbsp;Minute' : '&nbsp;Minuten' ) . ' Lesezeit';
+		$satz .= ', ' . esc_html( $min ) . ( 1 === $min ? '&nbsp;Minute' : '&nbsp;Minuten' ) . '&nbsp;Lesezeit';
 	}
 	return $satz;
 }
@@ -245,6 +245,8 @@ function dct_fotos( $post ) {
  */
 function dct_nachweis( $id, $mit_links = true ) {
 	$text = trim( (string) wp_get_attachment_caption( $id ) );
+	// Die Lizenz „dl-de“ erlaubt ihre Kurzform, wenn sie zum Lizenztext führt. Ausgeschrieben steht sie auf der Seite „Bildnachweise“.
+	$text = is_page( 'bildnachweise' ) ? $text : preg_replace( array( '/Datenlizenz Deutschland\s*[–-]\s*Namensnennung\s*[–-]\s*Version 2\.0/u', '/Datenlizenz Deutschland\s*[–-]\s*Zero\s*[–-]\s*Version 2\.0/u' ), array( 'dl-de/by-2-0', 'dl-de/zero-2-0' ), $text );
 	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
 	return $mit_links ? wp_kses( $text, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ) : esc_html( wp_strip_all_tags( $text ) );
 }
@@ -352,6 +354,12 @@ function dct_verwandte( $post, $liste, $anzahl = 3 ) {
 	return array_slice( $liste, 0, $anzahl );
 }
 
+/** Adresse einer eigenen Seite, leer, solange sie nicht veröffentlicht ist. */
+function dct_seite_url( $kurz ) {
+	$seite = get_page_by_path( $kurz );
+	return $seite && 'publish' === get_post_status( $seite ) ? get_permalink( $seite ) : '';
+}
+
 /**
  * Wege am Seitenende: eine Liste aus Zeilen mit Pfeil rechts, überall gleich. Je Eintrag Adresse, Text und, wenn nötig, rel. Leere fallen weg.
  */
@@ -364,17 +372,56 @@ function dct_wege( $wege ) {
 }
 
 /**
+ * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle und Spielzeiten haben dort ihr eigenes Blättern.
+ */
+function dct_wege_dazu() {
+	$texte = array(
+		'saison'         => 'Tabelle und alle Spiele',
+		'prognose'       => 'Steigt Gladbach ab?',
+		'spieltag'       => 'Spieltag live',
+		'abpfiff'        => 'Wann müsste Schluss sein?',
+		'rettungsrechner' => 'Restprogramm tippen',
+		'duelle'         => 'Gladbach gegen alle',
+		'trainer'        => 'Alle Trainer seit 1965',
+		'spielzeiten'    => 'Alle Spielzeiten seit 1965',
+		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
+		'pokal'          => 'Pokal und Europa',
+		'geburtstag'     => 'Gladbach an deinem Geburtstag',
+		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
+		'quiz'           => 'Quiz: Kennst du die Kull?',
+	);
+	$dazu  = array(
+		'abpfiff'         => array( 'prognose', 'rettungsrechner', 'saison' ),
+		'begriffe'        => array( 'prognose', 'abpfiff', 'saison' ),
+		'deine-elf'       => array( 'spieltag', 'prognose', 'saison' ),
+		'duelle'          => array( 'spielzeiten', 'trainer', 'spielarchiv' ),
+		'geburtstag'      => array( 'raetsel', 'spielzeiten', 'spielarchiv' ),
+		'pokal'           => array( 'spielzeiten', 'trainer', 'quiz' ),
+		'quiz'            => array( 'raetsel', 'spielzeiten', 'geburtstag' ),
+		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
+		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
+		'spielzeiten'     => array( 'trainer', 'duelle', 'raetsel' ),
+		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
+	);
+	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+		return '';
+	}
+	$html = dct_wege( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ) );
+	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'deine-elf', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
+}
+
+/**
  * Unter den Beiträgen: Wer bis hierher gelesen hat, darf spielen und stöbern.
  */
 function dct_weiter_ausprobieren( $post ) {
 	$kull  = dct_ist_kull( $post );
 	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
-		? array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' )
-		: array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison war das?' );
+		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
+		: array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' );
 	foreach ( $links as $slug => $text ) {
-		$seite = get_page_by_path( $slug );
-		$wege[] = array( $seite && 'publish' === get_post_status( $seite ) ? get_permalink( $seite ) : '', $text );
+		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
 	return dct_wege( $wege );
 }

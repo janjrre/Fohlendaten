@@ -65,7 +65,7 @@ while ( have_posts() ) :
 		</div>
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<h2>Was dahintersteckt</h2>
+			<h2 class="ueberschrift">Was dahintersteckt</h2>
 			<p><?php echo esc_html( 'Wir haben alle ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele von Borussia seit dem Aufstieg 1965 gesammelt, mitsamt den drei Jahren in der zweiten Liga. Den Tabellenplatz an deinem Tag rechnen wir aus allen Ergebnissen bis zum Abend dieses Tages aus. Stehen zwei Plätze da, kennen wir von einem anderen Spiel nicht sicher den Tag. Bis 1995 gab es zwei Punkte für einen Sieg, bis 1969 entschied der Torquotient.' ); ?></p>
 			<p>Jedes Ergebnis steht in zwei voneinander unabhängigen Quellen, die Abschlusstabellen haben wir mit einer dritten verglichen. Wo zwei Quellen verschiedene Spieltage nannten, das war 42-mal so, gilt der Spielplan des DFB.</p>
 			<details class="rechner__liste"><summary>Alle Spielzeiten als Tabelle</summary>

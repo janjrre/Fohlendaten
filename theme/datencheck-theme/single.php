@@ -43,11 +43,13 @@ while ( have_posts() ) :
 		if ( $dct_kull ) :
 			$dct_liste  = array_reverse( dct_kull_geschichten() );
 			$dct_stelle = array_search( $dct_p->ID, wp_list_pluck( $dct_liste, 'ID' ), true );
-			$dct_danach = $dct_stelle === false ? array() : array_filter( array( $dct_liste[ $dct_stelle - 1 ] ?? null, $dct_liste[ $dct_stelle + 1 ] ?? null ) );
+			// Die erste und die letzte Geschichte haben nur einen Nachbarn, dann kommt der übernächste dazu.
+			$dct_nah    = 0 === $dct_stelle ? array( 1, 2 ) : ( count( $dct_liste ) - 1 === $dct_stelle ? array( $dct_stelle - 2, $dct_stelle - 1 ) : array( $dct_stelle - 1, $dct_stelle + 1 ) );
+			$dct_danach = $dct_stelle === false ? array() : array_filter( array( $dct_liste[ $dct_nah[0] ] ?? null, $dct_liste[ $dct_nah[1] ] ?? null ) );
 			?>
 			<section class="kull" aria-labelledby="mehr-titel">
 				<div class="kull__innen">
-					<h2 class="ueberschrift" id="mehr-titel">Davor und danach</h2>
+					<h2 class="ueberschrift" id="mehr-titel"><?php echo 0 === $dct_stelle ? 'Danach' : ( count( $dct_liste ) - 1 === $dct_stelle ? 'Davor' : 'Davor und danach' ); ?></h2>
 					<?php dct_zeitstrahl( $dct_p->ID ); ?>
 					<div class="kacheln kacheln--nachbarn">
 						<?php

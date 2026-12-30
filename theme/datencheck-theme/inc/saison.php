@@ -359,7 +359,22 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = tr
 }
 
 /**
- * Spielbereich der Startseite: nächstes Spiel, die letzten fünf Ligaspiele, Ausschnitt der Tabelle.
+ * Was nach dem nächsten Spiel kommt, mit Tabellenplatz des Gegners.
+ */
+function dct_danach( $d, $n ) {
+	$html    = '';
+	$plaetze = array_column( $d['tabelle'] ?? array(), 'name' );
+	foreach ( array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => ! $s['tore'] && $s['zeit'] > max( time(), $n['zeit'] ?? 0 ) ), 0, 3 ) as $s ) {
+		$url   = dct_zettel_url( $s );
+		$wer   = esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] );
+		$platz = array_search( $s['gegner'], $plaetze, true );
+		$html .= '<li><time datetime="' . esc_attr( wp_date( 'Y-m-d', $s['zeit'] ) ) . '">' . esc_html( ( $s['fest'] ?? true ) ? wp_date( 'D, j.n.', $s['zeit'] ) : 'um den ' . wp_date( 'j.n.', $s['zeit'] ) ) . '</time><b>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : $wer ) . '</b><span>' . ( $s['pokal'] ? 'Pokal' : ( false === $platz ? '' : 'Platz ' . ( $platz + 1 ) ) ) . '</span></li>';
+	}
+	return $html ? '<div class="spiel__danach"><h2 class="rubrik">Danach</h2><ol>' . $html . '</ol></div>' : '';
+}
+
+/**
+ * Spielbereich der Startseite: nächstes Spiel, die letzten fünf Ligaspiele, was danach kommt, Ausschnitt der Tabelle.
  */
 function dct_spielbereich() {
 	$n = dct_naechstes_spiel();
@@ -394,6 +409,7 @@ function dct_spielbereich() {
 							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><?php echo esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
 						<?php endforeach; ?>
 					</ol>
+					<?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>
 			<?php endif; ?>
 			<?php if ( $platz ) : ?>
@@ -403,7 +419,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

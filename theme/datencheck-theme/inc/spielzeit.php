@@ -203,6 +203,20 @@ function dct_platzlinie( $plaetze ) {
 }
 
 /**
+ * Wie dct_plaetze() für die laufende Saison: der Platz am Abend vor Gladbachs nächstem Spiel.
+ */
+function dct_plaetze_jetzt() {
+	$l   = dct_liga();
+	$wir = $l ? array_values( array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) : array();
+	$aus = array();
+	foreach ( $wir as $i => $s ) {
+		$bis   = $wir[ $i + 1 ]['zeit'] ?? PHP_INT_MAX;
+		$aus[] = 1 + (int) array_search( DCT_VEREIN, array_column( dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $r ) => $r['zeit'] < $bis ) ) + $l ), 'id' ), true );
+	}
+	return $aus;
+}
+
+/**
  * Kachel einer Spielzeit: Jahr, Platz und die Kurve durch die Tabelle. Die laufende Saison führt zur Saisonseite.
  */
 function dct_zeit_kachel( $z ) {
@@ -217,7 +231,9 @@ function dct_zeit_kachel( $z ) {
 	if ( $voll ) {
 		$html .= '<svg viewBox="0 0 ' . count( $voll['plaetze'] ) . ' ' . (int) $voll['vereine'] . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' . dct_platzlinie( $voll['plaetze'] ) . '"/></svg>';
 	} elseif ( $z['laeuft'] ) {
-		$html .= '<em aria-hidden="true">läuft</em>';
+		// Die Kurve bricht dort ab, wo die Saison gerade steht.
+		$linie = dct_platzlinie( dct_plaetze_jetzt() );
+		$html .= $linie ? '<svg viewBox="0 0 34 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' . $linie . '"/></svg>' : '<em aria-hidden="true">läuft</em>';
 	}
 	return '<li' . ( $art ? ' class="' . $art . '"' : '' ) . '>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $html . '</a>' : '<span class="kachel-leer">' . $html . '</span>' ) . '</li>';
 }

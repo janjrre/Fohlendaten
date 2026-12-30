@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.25.0' );
+define( 'DCT_VERSION', '4.26.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -221,9 +221,10 @@ add_filter( 'the_content', function ( $inhalt ) {
 			continue;
 		}
 		// Einen Absatz Abstand halten, sonst liest man denselben Satz zweimal direkt nacheinander.
-		// Direkt unter einer Überschrift soll es auch nicht stehen.
-		if ( $ist_p( $i - 1 ) && ! ( $ist_p( $i + 1 ) && str_starts_with( $m[0][ $i - 2 ][0] ?? '', '<h' ) ) ) {
-			$stelle = $m[0][ $i - 1 ][1];
+		// Direkt unter einer Überschrift soll es auch nicht stehen, in kurzen Kapiteln kommt es deshalb zwischen die beiden Absätze.
+		$oben = str_starts_with( $m[0][ $i - 2 ][0] ?? '', '<h' );
+		if ( $ist_p( $i - 1 ) && ! ( $oben && $ist_p( $i + 1 ) ) ) {
+			$stelle = $oben ? $stueck[1] : $m[0][ $i - 1 ][1];
 		} else {
 			$stelle = $ist_p( $i + 1 ) ? $m[0][ $i + 1 ][1] + strlen( $m[0][ $i + 1 ][0] ) : $stueck[1] + strlen( $stueck[0] );
 		}

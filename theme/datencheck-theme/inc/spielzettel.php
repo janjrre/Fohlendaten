@@ -740,7 +740,7 @@ function dct_zettel_fakten( $z ) {
 	$sieg  = $z['heim'] ? 'Heimsieg' : 'Auswärtssieg';
 	if ( $siege ) {
 		$s       = end( $siege );
-		$liste[] = array( wp_date( 'Y', $s['datum'] ), ( $wir > $die || $alt ? 'der ' . $sieg . ' davor' : "der letzte $sieg" ) . ' gegen ' . dct_gegner_den( $name ), $s['tore'] . ':' . $s['gegen'] . ' ' . $am( $s ) . '.' );
+		$liste[] = array( wp_date( 'Y', $s['datum'] ), ( $wir > $die || $alt ? 'Der ' . $sieg . ' davor' : "Letzter $sieg" ) . ' gegen ' . dct_gegner_den( $name ), $s['tore'] . ':' . $s['gegen'] . ' ' . $am( $s ) . '.' );
 	} elseif ( count( $dort ) > 2 && $wir > $die ) {
 		$liste[] = array( '1.', "$sieg gegen " . dct_gegner_den( $name ), 'Im ' . ( count( $dort ) + 1 ) . '. Versuch.' );
 	} elseif ( count( $dort ) > 2 ) {
@@ -861,7 +861,7 @@ function dct_saison_minuten( $d ) {
 	}
 	$l    = dct_liga();
 	$rang = $l ? array_search( DCT_VEREIN, array_keys( dct_minuten_liga( $l ) ), true ) : false;
-	return '<section class="fuehrung" aria-labelledby="s-minuten"><div class="fuehrung__kopf"><h2 class="ueberschrift" id="s-minuten">' . esc_html( number_format( $summe[1], 0, ',', '.' ) . ' von ' . number_format( array_sum( $summe ), 0, ',', '.' ) . ' Minuten lag Gladbach vorn' ) . '</h2><p class="unterzeile">Jede Zeile ist ein Ligaspiel. Über der Linie lag Gladbach vorn, darunter hinten, je höher, desto deutlicher.</p>'
+	return '<section class="fuehrung" aria-labelledby="s-minuten"><div class="fuehrung__kopf"><h2 class="ueberschrift" id="s-minuten">' . esc_html( number_format( $summe[1], 0, ',', '.' ) . ' von ' . number_format( array_sum( $summe ), 0, ',', '.' ) . ' Minuten lag Gladbach vorn' ) . '</h2><p class="unterzeile">Jede Zeile ist ein Ligaspiel. Über der Linie lag Gladbach vorn, darunter hinten, je höher, desto deutlicher. Ergebnisse aus Gladbacher Sicht.</p>'
 		. dct_minuten_legende( $summe ) . '<p class="fuehrung__satz">' . esc_html( trim( ( false !== $rang ? 'Nach Minuten in Führung ist Gladbach ' . dct_platz_wort( $rang + 1, count( $l['vereine'] ) ) . ' der Liga.' : '' ) . dct_minuten_rueckblick( $minuten['schnitt'] ) . ( $fehlt ? ' Zu ' . dct_menge( $fehlt, 'Spiel', 'Spielen' ) . ' fehlen in der Quelle die Torminuten.' : '' ) ) ) . '</p></div>'
 		. '<div class="fuehrung__feld"><p class="fuehrung__achse" aria-hidden="true"><span>Anpfiff</span><span>Halbzeit</span><span>Abpfiff</span></p><ol class="fuehrung__liste">' . $html . '</ol></div></section>';
 }

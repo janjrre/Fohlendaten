@@ -156,11 +156,17 @@ while ( have_posts() ) :
 		<section class="prognose__weg" aria-labelledby="p-methode">
 			<h2 class="ueberschrift" id="p-methode">So wird gerechnet</h2>
 			<div>
-				<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content pokale__text"><?php the_content(); ?></div><?php endif; ?>
-				<p>Jeder Verein bekommt einen Wert für den Angriff und einen für die Abwehr. Beide kommen aus den Toren dieser Saison und zu einem Teil aus der vorigen. Daraus folgt für jedes offene Spiel, wie viele Tore beide Seiten im Schnitt schießen. Den Rest macht der Zufall, <?php echo esc_html( number_format( DCT_LAEUFE, 0, ',', '.' ) ); ?>&nbsp;Mal.</p>
-				<p>Verletzungen, Transfers und Trainerwechsel kennt die Rechnung nicht. <?php echo $dct_probe ? esc_html( 'Geprüft ist sie an allen Bundesliga-Spielzeiten von ' . dct_zeit_name( $dct_probe['von'] ) . ' bis ' . dct_zeit_name( $dct_probe['bis'] ) . ': Wo sie 20 bis 40 von 100 sagte, im Schnitt ' . $dct_probe['mitte'][0] . ', stiegen am Ende ' . $dct_probe['mitte'][1] . ' von 100 ab.' ) : ''; ?></p>
+				<div class="entry-content pokale__text">
+					<?php if ( trim( get_the_content() ) !== '' ) : ?>
+						<?php the_content(); ?>
+					<?php else : ?>
+						<p>Jeder Verein bekommt einen Wert für den Angriff und einen für die Abwehr. Beide kommen aus den Toren dieser Saison und zu einem Teil aus der vorigen. Daraus folgt für jedes offene Spiel, wie viele Tore beide Seiten im Schnitt schießen. Den Rest macht der Zufall, <?php echo esc_html( number_format( DCT_LAEUFE, 0, ',', '.' ) ); ?>&nbsp;Mal. Verletzungen, Transfers und Trainerwechsel kennt die Rechnung nicht.</p>
+					<?php endif; ?>
+					<?php if ( $dct_probe ) : ?><p><?php echo esc_html( 'Geprüft haben wir das an allen Bundesliga-Spielzeiten von ' . dct_zeit_name( $dct_probe['von'] ) . ' bis ' . dct_zeit_name( $dct_probe['bis'] ) . ': Wo die Rechnung 20 bis 40 von 100 sagte, im Schnitt ' . $dct_probe['mitte'][0] . ', stiegen am Ende ' . $dct_probe['mitte'][1] . ' von 100 ab.' ); ?></p><?php endif; ?>
+				</div>
 				<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Rechnung: Fohlendaten.</p>
 			</div>
+			<?php echo dct_wege( array( array( dct_rechner_link(), 'Restprogramm tippen' ), array( dct_seite_url( 'spieltag' ), 'Spieltag live' ), array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 		<?php else : ?>
 		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p></header></div>

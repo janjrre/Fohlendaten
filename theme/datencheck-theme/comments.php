@@ -28,7 +28,7 @@ $dct_zu = ! have_comments() && comments_open();
 	<?php endif; ?>
 
 	<?php
-	echo $dct_zu ? '<details class="kommentare__neu"><summary>Kommentar schreiben</summary>' : '';
+	echo $dct_zu ? '<details class="kommentare__neu"><summary>Kommentieren</summary>' : '';
 	comment_form( array(
 		'title_reply'          => 'Mitdiskutieren',
 		'label_submit'         => 'Kommentar senden',

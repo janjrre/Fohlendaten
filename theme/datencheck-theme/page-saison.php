@@ -70,17 +70,13 @@ while ( have_posts() ) :
 			</div>
 		</header>
 		<?php if ( $dct_d ) : ?>
+			<?php $dct_abo = count( $dct_gespielt ) > 20 ? array( dct_kalender_hinweis(), '' ) : array( '', dct_kalender_hinweis() ); // Der Kalender steht unter der kürzeren Spalte. ?>
 			<div class="saison__raster">
+				<div class="saison__spalte">
 				<?php if ( $dct_platz ) : ?>
 					<section class="saison__tabelle" aria-labelledby="s-tabelle">
 						<h2 class="ueberschrift" id="s-tabelle">Tabelle</h2>
 						<?php echo dct_tabellen( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-					</section>
-				<?php endif; ?>
-				<?php if ( $dct_gespielt ) : ?>
-					<section class="saison__ergebnisse" aria-labelledby="s-ergebnisse">
-						<h2 class="ueberschrift" id="s-ergebnisse">Ergebnisse</h2>
-						<ol class="spiele" reversed><?php foreach ( $dct_gespielt as $dct_s ) { $dct_reihe( $dct_s, false ); } ?></ol>
 					</section>
 				<?php endif; ?>
 				<?php if ( count( $dct_bald ) > 1 ) : ?>
@@ -88,9 +84,19 @@ while ( have_posts() ) :
 						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
 						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
 						<?php if ( dct_spieltag_link() ) : ?><p class="saison__weiter"><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
-						<?php echo dct_kalender_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</section>
 				<?php endif; ?>
+				<?php echo $dct_abo[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				</div>
+				<div class="saison__spalte">
+				<?php if ( $dct_gespielt ) : ?>
+					<section class="saison__ergebnisse" aria-labelledby="s-ergebnisse">
+						<h2 class="ueberschrift" id="s-ergebnisse">Ergebnisse</h2>
+						<ol class="spiele" reversed><?php foreach ( $dct_gespielt as $dct_s ) { $dct_reihe( $dct_s, false ); } ?></ol>
+					</section>
+				<?php endif; ?>
+				<?php echo $dct_abo[1]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				</div>
 			</div>
 			<?php
 			echo dct_saison_minuten( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
