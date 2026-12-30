@@ -43,7 +43,9 @@
 				const alt = punkte( teil.querySelector( '.ist-gewaehlt' ) ), wir = punkte( teil.querySelector( '.linie--a' ) ), [ i, p ] = wir.at( -1 );
 				zug( alt, f.WEISS, 6 ); zug( wir, f.GRUEN, 9 );
 				c.fillStyle = f.GRUEN; c.beginPath(); c.arc( x( i ), y( p ), 14, 0, 7 ); c.fill();
-				c.font = '900 52px Sofia'; c.fillText( bild.dataset.punkte, x( i ) + 26, y( p ) + 18 );
+				c.font = '900 52px Sofia';
+				// Gegen Ende der Saison steht rechts schon die Zahl von damals.
+				if ( i > 28 ) { c.textAlign = 'right'; c.fillText( bild.dataset.punkte, x( i ) + 14, y( p ) + ( p > alt[ i ][ 1 ] ? -32 : 68 ) ); c.textAlign = 'left'; } else c.fillText( bild.dataset.punkte, x( i ) + 26, y( p ) + 18 );
 				c.fillStyle = f.WEISS; c.fillText( o.dataset.ende, b - 76, y( alt.at( -1 )[ 1 ] ) + 18 );
 				c.fillStyle = f.DUMPF; c.fillRect( 0, h - 30, b - 90, 3 );
 			},

@@ -137,7 +137,7 @@ function dct_vorschau_satz( $s ) {
 		++$seit;
 		$nied += (int) ( $x['tore'] < $x['gegen'] );
 	}
-	return ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . " hat Gladbach gegen $wer noch nie gewonnen, " . ( 1 === $n ? 'es gab aber erst ein Spiel.' : dct_mal( $n, true ) . ' hat es schon nicht gereicht.' );
+	return ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . " hat Gladbach gegen $wer noch nie gewonnen" . ( 1 === $n ? ', es gab aber erst ein Spiel.' : '. ' . dct_mal( $n, true ) . ' hat es nicht gereicht.' );
 }
 
 /**

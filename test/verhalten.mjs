@@ -57,8 +57,12 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	}
 	await p.click( '.menue > summary' );
 	melde( await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Menü geht auf` );
+	// Unter dem Finger liegt absichtlich ein Link: Der Tipp soll nur das Menü schließen.
+	await p.evaluate( () => { const a = document.createElement( 'a' ); a.href = '/?daneben'; a.id = 'daneben'; a.style = 'position:fixed;left:0;right:0;bottom:0;height:150px;z-index:1'; document.querySelector( 'main' ).append( a ); } );
 	await p.mouse.click( 100, 760 );
-	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Klick daneben schließt es` );
+	await p.waitForTimeout( 150 );
+	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ) && ! p.url().includes( 'daneben' ), `${ s }: Klick daneben schließt es und öffnet keinen Link` );
+	await p.evaluate( () => document.querySelector( '#daneben' ).remove() );
 	await p.click( '.menue > summary' );
 	await p.keyboard.press( 'Escape' );
 	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Escape schließt es` );

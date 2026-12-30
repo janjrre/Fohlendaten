@@ -579,13 +579,13 @@ add_action( 'init', function () {
 
 /**
  * Der Spielverlauf als Fläche: Über der Mitte lag Gladbach vorn, darunter hinten, auf der Linie stand es gleich.
- * Je höher, desto deutlicher, ab drei Toren Unterschied bis zum Rand. Rechts ist ein Stück Nachspielzeit angehängt,
+ * Je höher, desto deutlicher, ab drei Toren Unterschied fast bis zum Rand, damit sich zwei Zeilen nie berühren. Rechts ist ein Stück Nachspielzeit angehängt,
  * damit auch der späteste Treffer zu sehen ist.
  *
  * @param array $tore Minuten der Tore wie bei dct_abschnitte().
  */
 function dct_ausschlag( $tore, $dauer = 90 ) {
-	$hoehe  = array( 0, 5, 8, 10 );
+	$hoehe  = array( 0, 5, 7, 9 );
 	$breite = $dauer + 3;
 	$wege   = array( 'gleich' => '', 'vorn' => '', 'hinten' => '' );
 	$stand  = 0;

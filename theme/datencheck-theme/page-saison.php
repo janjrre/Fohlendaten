@@ -16,7 +16,7 @@ $dct_spiele   = $dct_d['spiele'] ?? array();
 $dct_gespielt = array_reverse( array_filter( $dct_spiele, fn( $s ) => $s['tore'] ) );
 $dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
 $dct_n        = dct_naechstes_spiel();
-$dct_platz    = dct_platz( $dct_d );
+$dct_platz    = dct_tabelle_da( $dct_d ) ? dct_platz( $dct_d ) : 0;
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
 $dct_wir      = $dct_wir && $dct_wir['spiele'] ? $dct_wir : null;
 $dct_duelle   = $dct_n ? dct_duelle( $dct_n['gegner'] ) : '';
@@ -47,7 +47,7 @@ while ( have_posts() ) :
 				<div class="saison__text">
 					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
 					<?php if ( $dct_wir ) : ?>
-						<p class="saison__satz"><?php echo esc_html( 'Borussia Mönchengladbach steht nach ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . ' auf Platz ' . $dct_platz . ': ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ', ' . dct_menge( $dct_bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $dct_bilanz['U'] . ' Unentschieden, ' . dct_menge( $dct_bilanz['N'], 'Niederlage', 'Niederlagen' ) . ', ' . $dct_wir['tore'] . ':' . $dct_wir['gegen'] . ' Tore.' ); ?></p>
+						<p class="saison__satz"><?php echo esc_html( 'Borussia Mönchengladbach steht nach ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . ( ( $dct_d['liga'] ?? 'bl1' ) === 'bl1' ? '' : ' in der 2. Bundesliga' ) . " auf Platz\u{a0}" . $dct_platz . ': ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ', ' . dct_menge( $dct_bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $dct_bilanz['U'] . ' Unentschieden, ' . dct_menge( $dct_bilanz['N'], 'Niederlage', 'Niederlagen' ) . ', ' . $dct_wir['tore'] . ':' . $dct_wir['gegen'] . ' Tore.' ); ?></p>
 					<?php endif; ?>
 					<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="vor"><?php the_content(); ?></div><?php endif; ?>
 				</div>
@@ -62,10 +62,11 @@ while ( have_posts() ) :
 						<?php ob_start(); ?>
 						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
+						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
-						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?><?php if ( $dct_n['link'] ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a><?php endif; ?></p>
+						<?php if ( $dct_n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 						<?php echo dct_vorschau_link( $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-						<?php if ( dct_spieltag_link() ) : ?><p><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
+						<?php if ( dct_spieltag_link() ) : ?><p class="saison__spieltag"><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>
