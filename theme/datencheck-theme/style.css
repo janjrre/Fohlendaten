@@ -2835,6 +2835,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .transfers__lage > div { max-width: 42em; margin-top: 1rem; }
 .transfers__lage h3 { margin: 1.5rem 0 .5rem; font-size: var(--g1); }
 .transfers__inhalt { padding-top: 2rem; padding-bottom: 0; }
+.transfers__inhalt :is(td, th) a { display: inline-block; padding-block: .15rem; }
 .transfers__regeln { padding-bottom: 3rem; }
 .transfers__regeln > p { max-width: 42em; margin-top: 1rem; }
 
@@ -2865,8 +2866,16 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .belege li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: .45rem 0; border-top: 1px solid var(--linie); }
 .belege time { color: var(--grau); font-variant-numeric: tabular-nums; }
 .belege a { font-weight: 700; }
-.transfers__weg .geruecht { border-top-width: 1px; }
+/* Unwahrscheinliches und Erledigtes nimmt weniger Platz ein. */
+:is(.transfers__weg .geruecht, .geruecht.ist-klein) { border-top-width: 1px; }
 .transfers__weg .geruecht h3 { font-size: var(--g2); }
+.geruecht.ist-klein { row-gap: .75rem; margin-top: .5rem; padding-bottom: 1rem; }
+.geruecht.ist-klein h3 { font-size: var(--g3); }
+.geruecht.ist-klein .geruecht__stufe b { font-size: var(--g2); }
+.geruecht.ist-klein summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+.geruecht.ist-klein details { margin-top: .25rem; }
+.geruecht.ist-klein details .geruecht__gruende { padding: .5rem 0 .75rem; }
+.geruecht.ist-klein .geruecht__text h4 { margin-top: .5rem; }
 
 .stufen { max-width: 62rem; margin: 1.5rem 0 0; border-bottom: 1px solid var(--linie); }
 .stufen > div { display: grid; gap: .35rem 2rem; padding: .85rem 0; border-top: 1px solid var(--linie); }

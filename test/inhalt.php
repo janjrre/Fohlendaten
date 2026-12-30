@@ -147,7 +147,7 @@ foreach ( array(
 	array( 'Quirin Quitte', 'erledigt', 'kommt', 0, '' ),
 	array( 'Rolf Ohnestufe', 'gerücht', 'kommt', 0, '' ),
 ) as list( $wer, $art, $richtung, $stufe, $mehr ) ) {
-	$transfers .= "\n== $wer\nart: $art\nrichtung: $richtung\nstufe: $stufe\nwer: Innenverteidiger, 23, FC Nordstadt\nworum: Ein erfundener Bericht mit ein paar Worten dazu, was genau gemeldet wurde und wann.\n$mehr\nquelle: 2026-12-30 | Testblatt | https://example.org/m%C3%BCnchen?a=1&b=2 | meldet es als Erstes\nquelle: 2027-01-01 | Rundfunk Nordstadt | https://example.org/zwei | bestätigt die Gespräche aus eigener Recherche\n";
+	$transfers .= "\n== $wer\nart: $art\nrichtung: $richtung\nstufe: $stufe\ngeboren: 2000-02-29\nwer: Innenverteidiger, {alter}, FC Nordstadt\nworum: Ein erfundener Bericht mit ein paar Worten dazu, was genau gemeldet wurde und wann.\n$mehr\nquelle: 2026-12-30 | Testblatt | https://example.org/m%C3%BCnchen?a=1&b=2 | meldet es als Erstes\nquelle: 2027-01-01 | Rundfunk Nordstadt | https://example.org/zwei | bestätigt die Gespräche aus eigener Recherche\n";
 }
 $transfers .= "\n== Sven Ohnequelle\nart: gerücht\nrichtung: kommt\nstufe: 5\nworum: Darf nicht erscheinen.\nquelle: gestern | Hörensagen | keine Adresse | nichts\n";
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'transfers', 'post_title' => 'Transfers und Gerüchte', 'post_content' => wp_slash( $h2( 'Die Neuen vom Sommer' ) . $p( $absatz[0] ) ) ) );

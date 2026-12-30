@@ -555,6 +555,7 @@ $pruefe( 'Transfers: gestiegen und gefallen', array_column( $t['liste'], 'tenden
 $pruefe( 'Transfers: Quellen, die neueste zuerst, Adresse unverändert', array( $t['liste'][0]['quelle'][0]['medium'], $t['liste'][0]['quelle'][1]['url'] ), array( 'Rundfunk Nordstadt', 'https://example.org/m%C3%BCnchen?a=1&b=2' ) );
 $pruefe( 'Transfers: Stand in deutscher Zeit', wp_date( 'j. F Y, G:i', dct_transfers_zeit( $t['stand'] ) ), '2. Januar 2027, 17:30' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
+$pruefe( 'Transfers: Alter aus dem Geburtstag', $t['liste'][0]['wer'], 'Innenverteidiger, ' . date_diff( date_create( '2000-02-29' ), date_create( current_time( 'Y-m-d' ) ) )->y . ', FC Nordstadt' );
 $pruefe( 'Transfers: Hinweis für andere Seiten', array( dct_transfers_kurz()['geruechte'], dct_transfers_kurz()['oben']['name'] ), array( 7, 'Paul Pappel' ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
