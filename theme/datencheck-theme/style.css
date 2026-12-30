@@ -1594,6 +1594,7 @@ mark.offen { padding: 0 .25rem; }
 .jedes__satz { max-width: 26em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
 .jedes__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 1rem 0 1.25rem; font-size: var(--t2); list-style: none; }
 .jedes__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
+.jedes__legende .ist-u::before { height: .36rem; vertical-align: .17rem; }
 .jedes .ist-s { --f: var(--gruen-hell); } .jedes .ist-u { --f: var(--d-remis); } .jedes .ist-n { --f: var(--d-nieder); }
 .jedes__bild { position: sticky; z-index: 2; top: var(--leiste); margin-inline: calc(var(--seite) * -1); padding: .75rem var(--seite) .25rem; background: var(--schwarz); border-bottom: 1px solid var(--d-linie); transition: top .22s ease-out; }
 .kopf.ist-da ~ .jedes .jedes__bild { top: calc(var(--leiste) + 3.75rem); }

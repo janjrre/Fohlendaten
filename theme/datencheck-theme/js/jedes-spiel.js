@@ -46,9 +46,11 @@
 			for ( let i = 0; i < spiele.length; i++ ) {
 				const hell = lage[ i * 2 + 1 ];
 				if ( art < 0 ? hell > .99 : spiele[ i ].art !== art || hell < .01 ) continue;
-				const x = Math.round( lage[ i * 2 ] * w ), y = Math.round( spiele[ i ].y * h );
+				const x = Math.round( lage[ i * 2 ] * w ), y = Math.round( spiele[ i ].y * h ), hoch1 = Math.round( ( spiele[ i ].y + 1 ) * h ) - gh - y;
+				/* Ein Remis ist nur halb so hoch. So erkennt man es auch, wenn Grün und Grau gleich aussehen. */
+				const weg = art === 1 ? Math.max( 1, Math.round( hoch1 * .28 ) ) : 0;
 				stift.globalAlpha = art < 0 ? 1 : hell;
-				stift.fillRect( x, y, Math.round( ( lage[ i * 2 ] + 1 ) * w ) - gw - x, Math.round( ( spiele[ i ].y + 1 ) * h ) - gh - y );
+				stift.fillRect( x, y + weg, Math.round( ( lage[ i * 2 ] + 1 ) * w ) - gw - x, hoch1 - 2 * weg );
 			}
 		}
 		stift.globalAlpha = 1;

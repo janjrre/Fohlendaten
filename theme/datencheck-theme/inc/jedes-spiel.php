@@ -38,7 +38,9 @@ function dct_feld_svg() {
 	$zeilen = dct_feld_zeilen();
 	foreach ( dct_trainer_spiele() as $s ) {
 		$art            = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
-		$pfade[ $art ] .= 'M' . $s['stelle'] * 10 . ' ' . round( $zeilen[ $s['saison'] ] * 10 ) . 'h8.6v8h-8.6z';
+		// Ein Remis ist nur halb so hoch, genau wie in jedes-spiel.js.
+		$weg            = 'u' === $art ? 2.2 : 0;
+		$pfade[ $art ] .= 'M' . $s['stelle'] * 10 . ' ' . ( round( $zeilen[ $s['saison'] ] * 10 ) + $weg ) . 'h8.6v' . ( 8 - 2 * $weg ) . 'h-8.6z';
 	}
 	$html = '';
 	foreach ( $pfade as $art => $d ) {
