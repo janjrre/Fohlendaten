@@ -138,7 +138,7 @@ function dct_duell_feld( $spiele, $wahl ) {
 			$i       = $je[ $j ][ $ort ] ?? null;
 			$zellen .= null === $i ? '<b></b>' : '<b class="ist-' . dct_duell_art( $spiele[ $i ] ) . ( $i === $wahl ? ' ist-da' : '' ) . '" data-i="' . (int) $i . '">' . (int) $spiele[ $i ]['tore'] . ':' . (int) $spiele[ $i ]['gegen'] . '</b>';
 		}
-		$html .= '<li' . ( isset( $je[ $j ] ) ? '' : ' class="ist-leer"' ) . ( $j === $von ? ' style="grid-column:' . ( $j % 10 + 1 ) . '"' : '' ) . '><small>' . esc_html( substr( dct_zeit_name( $j ), 2 ) ) . '</small>' . $zellen . '</li>';
+		$html .= '<li' . ( isset( $je[ $j ] ) ? '' : ' class="ist-leer"' ) . ( $j === $von ? ' style="grid-column:' . ( $j % 10 + 1 ) . '"' : '' ) . '><small' . ( 0 === $j % 5 || ( $j === $von && $j % 5 < 4 ) ? ' class="ist-fuenf"' : '' ) . '>' . esc_html( dct_zeit_name( $j ) ) . '</small>' . $zellen . '</li>';
 	}
 	return '<ol class="gegen__feld" aria-hidden="true">' . $html . '</ol>';
 }

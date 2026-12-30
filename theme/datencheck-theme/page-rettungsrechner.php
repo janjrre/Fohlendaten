@@ -16,8 +16,8 @@ $dct_n       = count( $dct_offen );
 $dct_p       = dct_prognose();
 $dct_paare   = $dct_p ? array_flip( array_map( fn( $r ) => $r[0] . '-' . $r[1], $dct_p['rest'] ) ) : array();
 $dct_vorlagen = array_filter( array(
-	'Wie Mainz 2020/21'    => dct_endspurt( 2020, 81, $dct_n ),
-	'Wie Gladbach 2010/11' => dct_endspurt( 2010, DCT_VEREIN, $dct_n ),
+	'Endspurt wie Mainz 2020/21'    => dct_endspurt( 2020, 81, $dct_n ),
+	'Endspurt wie Gladbach 2010/11' => dct_endspurt( 2010, DCT_VEREIN, $dct_n ),
 ) );
 while ( have_posts() ) :
 	the_post();
@@ -32,12 +32,12 @@ while ( have_posts() ) :
 				<?php endif; ?>
 		</header>
 		<?php if ( $dct_wir && $dct_n ) : ?>
-			<form class="rechner__innen" data-punkte="<?php echo (int) $dct_wir['punkte']; ?>" data-seit="<?php echo esc_attr( $dct_seit ); ?>"<?php echo $dct_p ? ' data-prognose="' . esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ) . '"' : ''; ?> autocomplete="off">
+			<form class="rechner__innen" data-punkte="<?php echo (int) $dct_wir['punkte']; ?>" data-seit="<?php echo esc_attr( $dct_seit ); ?>" data-ziel="<?php echo (int) $dct_ziel[0]; ?>"<?php echo $dct_p ? ' data-prognose="' . esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ) . '"' : ''; ?> autocomplete="off">
 				<div class="rechner__tafel">
 				<div class="rechner__stand">
 					<p class="rechner__zahl"><output><b><?php echo (int) $dct_wir['punkte']; ?></b> <span>Punkte</span></output></p>
 					<p class="rechner__urteil" aria-live="polite"><?php echo esc_html( "Noch $dct_n Spiele offen." ); ?></p>
-					<?php if ( $dct_p ) : ?><p class="rechner__prognose">Direkter Abstieg: <b><?php echo esc_html( dct_hundert( $dct_p['vereine'][ DCT_VEREIN ]['ab'] ) ); ?></b> Prozent<?php if ( dct_prognose_seite() ) : ?><a href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie das geht</a><?php endif; ?></p><?php endif; ?>
+					<?php if ( $dct_p ) : ?><p class="rechner__prognose">Direkter Abstieg: <b><?php echo esc_html( dct_hundert( $dct_p['vereine'][ DCT_VEREIN ]['ab'] ) ); ?></b> Prozent<?php if ( dct_prognose_seite() ) : ?><a href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie die Rechnung geht</a><?php endif; ?></p><?php endif; ?>
 				</div>
 				<section class="rechner__frueher" aria-labelledby="r-frueher">
 					<h2 id="r-frueher">So viele Punkte hatte der 15. am Ende</h2>
@@ -49,9 +49,11 @@ while ( have_posts() ) :
 				</div>
 				<section class="rechner__spiele" aria-labelledby="r-spiele">
 					<h2 id="r-spiele">Dein Tipp</h2>
+					<button type="button" class="archiv__leeren" data-leer>Leeren</button>
+					<p class="unterzeile">S ist ein Sieg, U ein Unentschieden, N eine Niederlage. Oder lass alles auf einmal ausfüllen:</p>
 					<p class="rechner__vorlagen">
 						<?php foreach ( $dct_vorlagen as $dct_text => $dct_folge ) : ?><button type="button" data-folge="<?php echo esc_attr( $dct_folge ); ?>"><?php echo esc_html( $dct_text ); ?></button><?php endforeach; ?>
-						<button type="button" data-heim>Alle Heimspiele gewinnen</button><button type="button" data-leer>Leeren</button>
+						<button type="button" data-heim>Alle Heimspiele gewinnen</button>
 					</p>
 					<ol class="tipps">
 						<?php foreach ( $dct_offen as $dct_s ) : $dct_id = 't' . $dct_s['nummer']; ?>

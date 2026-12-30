@@ -16,9 +16,9 @@
 	menue?.addEventListener( 'toggle', () => {
 		if ( menue.open && matchMedia( '(min-width: 60rem)' ).matches ) menue.querySelector( 'input[type="search"]' )?.focus();
 	} );
-	/* Die Kopfzeile kommt wieder, sobald jemand ein Stück nach oben scrollt. In den Geschichten steht dort der Spielstand. */
+	/* Die Kopfzeile kommt wieder, sobald jemand ein Stück nach oben scrollt. In den Geschichten rückt der Spielstand dann eine Zeile tiefer. */
 	const kopf = document.querySelector( '.kopf' );
-	if ( kopf && ! document.querySelector( '.stand' ) ) {
+	if ( kopf ) {
 		let vorher = scrollY, strecke = 0;
 		addEventListener( 'scroll', () => {
 			const schritt = scrollY - vorher;
@@ -76,6 +76,15 @@
 			text.textContent = `Bisher gelöst: ${ folge } Heute wieder?`;
 		}
 	}
+	/* Wer über eine Grafik hinwegscrollt, soll ihren Regler nicht verstellen: Übernimmt der Browser den Finger, gilt wieder der alte Wert. */
+	let griff = null;
+	addEventListener( 'pointerdown', ( e ) => { griff = e.pointerType === 'touch' && e.target.matches?.( 'input[type="range"]' ) ? [ e.target, e.target.value ] : null; }, true );
+	addEventListener( 'pointercancel', () => {
+		if ( ! griff ) return;
+		const [ regler, wert ] = griff;
+		griff = null;
+		setTimeout( () => { if ( regler.value !== wert ) { regler.value = wert; [ 'input', 'change' ].forEach( ( a ) => regler.dispatchEvent( new Event( a, { bubbles: true } ) ) ); } } );
+	}, true );
 	/* Nach dem Aufklappen soll der Fokus nicht verloren gehen. */
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {

@@ -19,7 +19,7 @@ while ( have_posts() ) :
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<?php if ( $dct_stand ) : ?>
 				<noscript><style>.stand{display:none!important}</style></noscript>
-				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>0:0</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort><?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
+				<div class="stand"><p aria-live="off"><b><span><?php echo esc_html( $dct_stand['heim'] ); ?></span> <span class="tore" data-tore>–</span> <span><?php echo esc_html( $dct_stand['gast'] ); ?></span></b><span data-ort><?php echo esc_html( $dct_stand['ort'] ); ?></span></p></div>
 			<?php endif; ?>
 			<header class="auftakt auftakt--dunkel<?php echo $dct_format ? ' auftakt--hoch' : ''; ?>">
 				<div class="auftakt__text">

@@ -29,9 +29,9 @@ while ( have_posts() ) :
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__satz">Gib ein Datum ein. Wir suchen den Tabellenplatz von diesem Tag und die Spiele davor und danach.</p>
 				<form class="geburt__form" autocomplete="off" novalidate>
-					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" maxlength="2" placeholder="29" required></p>
-					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" maxlength="2" placeholder="4" required></p>
-					<p><label for="g-jahr">Jahr</label><input id="g-jahr" type="text" inputmode="numeric" maxlength="4" placeholder="1978" required></p>
+					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" maxlength="2" placeholder="TT" required></p>
+					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" maxlength="2" placeholder="MM" required></p>
+					<p><label for="g-jahr">Jahr</label><input id="g-jahr" type="text" inputmode="numeric" maxlength="4" placeholder="JJJJ" required></p>
 					<button class="knopf">Nachsehen</button>
 				</form>
 				<p class="geburt__fehler" role="alert"></p>

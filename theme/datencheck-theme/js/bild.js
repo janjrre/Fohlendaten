@@ -1,6 +1,6 @@
 /* Bild zum Teilen: zeichnet das Ergebnis im Browser auf eine Karte und zeigt sie zum Teilen oder Speichern. Hochgeladen wird nichts. */
 window.dctBild = ( () => {
-	const B = 1080, H = 1350, L = 132, BREIT = B - L - 72, WEISS = '#fff', SCHWARZ = '#0a1210', GRUEN = '#46c983', MATT = '#aebab3', DUMPF = '#3d5247';
+	const B = 1080, H = 1350, L = 132, BREIT = B - L - 72, WEISS = '#fff', SCHWARZ = '#0a1210', GRUEN = '#46c983', MATT = '#aebab3', DUMPF = '#3d5247', GRAU = '#75827b';
 	const adresse = () => ( document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname );
 
 	/* Bricht den Text so um, dass die Zeilen ähnlich lang werden. */
@@ -34,13 +34,13 @@ window.dctBild = ( () => {
 			let g = 132;
 			do { g -= 4; c.font = `900 ${ g }px Sofia`; } while ( c.measureText( k.satz ).width > BREIT && g > 76 );
 			const gy = schreibe( c, umbruch( c, k.satz, BREIT ), y + 26 + g * .74, g * .95 ) + 44;
-			c.save(); c.translate( L, gy ); k.grafik( c, BREIT, H - 142 - gy, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF } ); c.restore();
+			c.save(); c.translate( L, gy ); k.grafik( c, BREIT, H - 142 - gy, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF, GRAU } ); c.restore();
 			return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
 		}
 
 		// Über der Adresse die Grafik, darüber der Satz. Was dazwischen bleibt, bekommt die Zahl.
 		const unten = H - 150, gh = k.grafikHoehe || 250, gy = unten - gh;
-		c.save(); c.translate( L, gy ); k.grafik( c, BREIT, gh, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF } ); c.restore();
+		c.save(); c.translate( L, gy ); k.grafik( c, BREIT, gh, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF, GRAU } ); c.restore();
 		let gr = 92, sz;
 		do { gr -= 6; c.font = `900 ${ gr }px Sofia`; sz = umbruch( c, k.satz, BREIT ); } while ( sz.length > 3 && gr > 56 );
 		const sy = gy - 76 - ( sz.length - 1 ) * gr;
@@ -48,7 +48,7 @@ window.dctBild = ( () => {
 		const platz = sy - gr - y - 84;
 		c.font = '900 1000px Sofia';
 		const m = c.measureText( k.zahl ), hoch = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, groesse = Math.min( 1000 * BREIT / m.width, 1000 * platz / hoch, 780 );
-		c.font = `900 ${ groesse }px Sofia`; c.fillStyle = GRUEN;
+		c.font = `900 ${ groesse }px Sofia`; c.fillStyle = k.farbe || GRUEN;
 		const mass = c.measureText( k.zahl );
 		c.fillText( k.zahl, L + mass.actualBoundingBoxLeft, y + 54 + ( platz - groesse * hoch / 1000 ) / 2 + mass.actualBoundingBoxAscent );
 		return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
@@ -74,7 +74,7 @@ window.dctBild = ( () => {
 		document.body.append( fenster );
 	};
 
-	/* k: ueber, zahl (oder leer), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
+	/* k: ueber, zahl (oder leer), farbe der Zahl (sonst Grün), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
 	return async ( k ) => {
 		if ( ! window.HTMLDialogElement ) return false;
 		let blob;

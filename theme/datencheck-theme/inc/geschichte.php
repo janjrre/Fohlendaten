@@ -115,7 +115,7 @@ function dct_geschichte_teilen( $post, $inhalt ) {
 				// Direkt nach dem ersten Absatz.
 				$foto = dct_foto( $post, 'foto_2' );
 				if ( $foto ) {
-					$html .= '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
+					$html .= '<figure class="bild bild--foto' . dct_foto_format( $foto[0], true ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
 				}
 				$frei = ! $foto;
 				$bild = null;
@@ -138,9 +138,12 @@ function dct_geschichte_teilen( $post, $inhalt ) {
 /**
  * Hochformate dürfen den Bildschirm füllen, Querformate bleiben ganz zu sehen.
  */
-function dct_foto_format( $id ) {
+function dct_foto_format( $id, $im_text = false ) {
 	$m = wp_get_attachment_metadata( $id );
-	return ( $m['height'] ?? 0 ) > ( $m['width'] ?? 0 ) ? ' bild--hoch' : '';
+	$b = (int) ( $m['width'] ?? 0 );
+	$h = (int) ( $m['height'] ?? 0 );
+	// Fast quadratische Bilder füllen im Text sonst den ganzen Bildschirm.
+	return $h > $b ? ' bild--hoch' : ( $im_text && $h && $b / $h < 1.3 ? ' bild--quadrat' : '' );
 }
 
 /**
@@ -156,7 +159,7 @@ function dct_zweites_foto( $post, $inhalt ) {
 		return $inhalt;
 	}
 	$mitte = intdiv( count( $teile ), 2 );
-	$bild  = '<figure class="bild bild--foto' . dct_foto_format( $foto[0] ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
+	$bild  = '<figure class="bild bild--foto' . dct_foto_format( $foto[0], true ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
 	array_splice( $teile, $mitte, 0, array( $bild ) );
 	return implode( '', $teile );
 }

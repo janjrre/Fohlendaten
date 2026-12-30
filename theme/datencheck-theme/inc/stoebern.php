@@ -15,7 +15,7 @@ function dct_werkzeuge() {
 	}
 	$liste = array();
 	$alle  = array(
-		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000 Mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
+		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
@@ -24,9 +24,9 @@ function dct_werkzeuge() {
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Reicht das noch?', 'Tipp das Restprogramm im Rettungsrechner', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
 		'abpfiff'         => array( 'Wann müsste Schluss sein?', 'Die Tabelle für jede Minute', 'abpfiff minute schlussphase nachspielzeit pause halbzeit tabelle gegentore spaet uhr', 'gruen' ),
-		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt', 'gruen' ),
+		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
-		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel spiel', 'gruen' ),
+		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'dunkel' ),
 	);
@@ -133,7 +133,7 @@ function dct_werkzeug_bild( $slug ) {
 			break;
 		case 'raetsel':
 			$r   = dct_raetsel();
-			$svg = $r ? '<path class="linie dick" transform="translate(2 4) scale(' . round( 156 / count( $r['zeit']['plaetze'] ), 3 ) . ' ' . round( 80 / $r['zeit']['vereine'], 3 ) . ')" d="' . dct_platzlinie( $r['zeit']['plaetze'] ) . '"/>' : '';
+			$svg = $r ? '<path class="hilfe" d="M2 ' . round( 4 + 40 / $r['zeit']['vereine'], 1 ) . 'H158M2 ' . round( 84 - 40 / $r['zeit']['vereine'], 1 ) . 'H158"/><path class="linie dick" transform="translate(2 4) scale(' . round( 156 / count( $r['zeit']['plaetze'] ), 3 ) . ' ' . round( 80 / $r['zeit']['vereine'], 3 ) . ')" d="' . dct_platzlinie( $r['zeit']['plaetze'] ) . '"/>' : '';
 			break;
 		case 'abpfiff':
 			$l = dct_liga();
@@ -175,7 +175,7 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) 
  * Was auf der Seite gerade zu finden ist, in ein bis zwei Sätzen aus den Daten. Ohne Daten steht dort, was sie kann.
  */
 function dct_werkzeug_fund( $w ) {
-	$mal = fn( $n ) => 1 === $n ? 'einmal' : "$n\u{a0}Mal";
+	$mal = fn( $n ) => 1 === $n ? 'einmal' : "$n-mal";
 	switch ( $w['slug'] ) {
 		case 'prognose':
 			$p = dct_prognose();

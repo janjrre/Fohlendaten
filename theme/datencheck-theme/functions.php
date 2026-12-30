@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.26.0' );
+define( 'DCT_VERSION', '4.27.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -204,7 +204,7 @@ add_filter( 'the_content', function ( $inhalt ) {
 }, 8 );
 
 /**
- * Ein Zitat aus dem Text steht noch einmal groß in der Nähe seines Absatzes. Wer die Seite vorgelesen bekommt, hört es nur einmal.
+ * Ein Zitat aus dem Text steht weiter oben schon einmal groß. Wer die Seite vorgelesen bekommt, hört es nur einmal.
  */
 add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_feld( get_post(), 'zitat' ) === '' ) {
@@ -216,21 +216,23 @@ add_filter( 'the_content', function ( $inhalt ) {
 	$kasten = '<figure class="zitat-gross" aria-hidden="true"><blockquote><p>„' . esc_html( $satz ) . '“</p></blockquote>' . ( $wer !== '' ? '<figcaption>' . esc_html( $wer ) . '</figcaption>' : '' ) . '</figure>';
 	preg_match_all( '#<(figure|table|ul|ol|details)\b.*?</\1>|<p(?:\s[^>]*)?>.*?</p>|<h[2-4]\b|</section>#us', $inhalt, $m, PREG_OFFSET_CAPTURE );
 	$ist_p = fn( $i ) => str_starts_with( $m[0][ $i ][0] ?? '', '<p' );
+	$text  = array_map( fn( $t ) => trim( $glatt( $t[0] ) ), $m[0] );
+	$da    = array_key_first( array_filter( $text, fn( $t ) => str_contains( $t, trim( $glatt( $satz ) ) ) ) );
+	if ( null === $da || ! $ist_p( $da ) ) {
+		return $inhalt;
+	}
+	// Zwischen zwei Absätzen, gut eine Bildschirmhöhe vor der Stelle im Text. Sonst liest man denselben Satz zweimal kurz nacheinander.
+	$laenge = fn( $von, $bis ) => array_sum( array_map( 'mb_strlen', array_slice( $text, $von, max( 0, $bis - $von ) ) ) );
+	$beste  = null;
 	foreach ( $m[0] as $i => $stueck ) {
-		if ( ! $ist_p( $i ) || ! str_contains( $glatt( $stueck[0] ), trim( $glatt( $satz ) ) ) ) {
+		if ( ! $i || ! $ist_p( $i ) || ! $ist_p( $i - 1 ) ) {
 			continue;
 		}
-		// Einen Absatz Abstand halten, sonst liest man denselben Satz zweimal direkt nacheinander.
-		// Direkt unter einer Überschrift soll es auch nicht stehen, in kurzen Kapiteln kommt es deshalb zwischen die beiden Absätze.
-		$oben = str_starts_with( $m[0][ $i - 2 ][0] ?? '', '<h' );
-		if ( $ist_p( $i - 1 ) && ! ( $oben && $ist_p( $i + 1 ) ) ) {
-			$stelle = $oben ? $stueck[1] : $m[0][ $i - 1 ][1];
-		} else {
-			$stelle = $ist_p( $i + 1 ) ? $m[0][ $i + 1 ][1] + strlen( $m[0][ $i + 1 ][0] ) : $stueck[1] + strlen( $stueck[0] );
-		}
-		return substr_replace( $inhalt, $kasten, $stelle, 0 );
+		$weit  = $i <= $da ? $laenge( $i, $da ) : $laenge( $da + 1, $i ) - 400;
+		$preis = abs( $weit - 1300 ) + ( $weit < 700 ? 2000 : 0 );
+		$beste = ! $beste || $preis < $beste[0] ? array( $preis, $stueck[1] ) : $beste;
 	}
-	return $inhalt;
+	return $beste ? substr_replace( $inhalt, $kasten, $beste[1], 0 ) : $inhalt;
 }, 29 );
 
 /**

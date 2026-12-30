@@ -187,7 +187,7 @@ function dct_spielzeit_kurventitel( $z ) {
 			return 'Von Platz ' . $wende . ' auf Platz ' . $z['platz'];
 		}
 	}
-	return $a === $b ? 'Fast die ganze Saison auf Platz ' . $a : 'Nach dem Start immer zwischen Platz ' . $a . ' und ' . $b;
+	return $a === $b ? 'Fast die ganze Saison auf Platz ' . $a : 'Ab dem 5. Spiel immer zwischen Platz ' . $a . ' und ' . $b;
 }
 
 /**

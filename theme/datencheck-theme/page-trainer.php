@@ -27,6 +27,7 @@ while ( have_posts() ) :
 				<h2 class="ueberschrift" id="t-zeiten"><?php echo esc_html( count( $dct_alle ) . ' Amtszeiten' ); ?></h2>
 				<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
 			</div>
+			<p class="trainer__folge" role="status"></p>
 			<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li><li class="ist-zahl"><b>1,74</b> Punkte je Spiel</li></ul>
 			<ol class="trainer__liste">
 				<?php
@@ -43,7 +44,7 @@ while ( have_posts() ) :
 						<?php if ( $dct_n > 1 ) : ?>
 							<p class="trainer__bilanz"><?php echo esc_html( $dct_n . ' Spiele: ' . dct_menge( $dct_a['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $dct_a['bilanz'][1] . ' Remis, ' . dct_menge( $dct_a['bilanz'][2], 'Niederlage', 'Niederlagen' ) . ( $dct_a['zweite'] ? '. ' . $dct_a['zweite'] . ' davon zweite Liga, nicht im Schnitt' : '' ) ); ?></p>
 						<?php else : ?>
-							<p class="trainer__bilanz">Sein einziges Ligaspiel, er half nur aus</p>
+							<p class="trainer__bilanz"><?php echo count( array_keys( array_column( $dct_alle, 'name' ), $dct_a['name'], true ) ) > 1 ? 'Ein Ligaspiel als Aushilfe' : 'Sein einziges Ligaspiel, er half nur aus'; ?></p>
 						<?php endif; ?>
 						<?php if ( $dct_a['erfolge'] ) : ?><p class="trainer__titel"><?php echo esc_html( implode( ', ', $dct_a['erfolge'] ) ); ?></p><?php endif; ?>
 					</li>
@@ -74,7 +75,7 @@ while ( have_posts() ) :
 		<section class="trainer__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<h2 class="ueberschrift">So haben wir gerechnet</h2>
-			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europacup sind nicht dabei.</p>
+			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europapokal sind nicht dabei.</p>
 			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Bundesligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.<?php echo esc_html( $dct_wechsel ? ' Zählt man auch die Phasen mit, nach denen der Trainer erst etwas später gehen musste, sind es ' . $dct_punkte( $dct_wechsel['mit_spaeter'] ) . ' statt ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkte.' : '' ); ?></p>
 			<p class="klein">Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a>, August 1999 und 2019 bis 2023 nach <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>

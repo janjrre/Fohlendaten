@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.26.0
+Version: 4.27.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -45,6 +45,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* Dunkel ist der Grund, weil Safari damit die Statuszeile oben und den Rand unten einfärbt. Weiß ist erst der Hauptbereich. */
 body > main { flex: 1 0 auto; width: 100%; background: #fff; }
 h1, h2, h3, h4, p, figure, ul, ol { margin: 0; padding: 0; }
+p, li, dd, figcaption { text-wrap: pretty; }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
 img, svg { display: block; max-width: 100%; }
@@ -97,12 +98,14 @@ button, summary { cursor: pointer; }
 .titelkopf--gruen .rubrik, .titelkopf--gruen .titelkopf__satz { color: #fff; }
 
 /* ---------- Kopfzeile ---------- */
-.kopf { position: relative; z-index: 50; background: var(--schwarz); color: #fff; }
-.kopf:not(:has(~ main .stand)) { position: sticky; top: -7rem; transition: top .22s ease-out; }
-.kopf.ist-da:not(:has(~ main .stand)), .kopf:not(:has(~ main .stand)):has(:focus-visible, .menue[open]) { top: var(--leiste); }
+.kopf { z-index: 50; background: var(--schwarz); color: #fff; }
+.kopf { position: sticky; top: -7rem; transition: top .22s ease-out; }
+.kopf.ist-da, .kopf:has(:focus-visible, .menue[open]) { top: var(--leiste); }
 .kopf__innen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding-inline: var(--seite); }
 .kopf ul { list-style: none; }
 .kopf .marke, .kopf summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.kopf__live { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: auto; color: var(--gruen-hell); font-weight: 700; text-decoration: none; } .kopf__live:hover { text-decoration: underline; }
+@media (max-width: 39.99rem) { .kopf__innen:has(.kopf__live) .marke__zusatz { display: none; } }
 .kopf__breit { display: none; }
 .marke__zusatz { display: block; margin-top: .125rem; font: 500 var(--t1)/1.2 var(--text); color: var(--d-text); }
 .kopf .marke { flex-direction: column; align-items: flex-start; justify-content: center; }
@@ -168,7 +171,7 @@ button, summary { cursor: pointer; }
 .neu, .liste { padding: 2rem var(--seite) 3rem; }
 .neu .ueberschrift { margin-bottom: 1rem; }
 .zeile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 7.25rem; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--linie); }
-.neu .zeile:first-of-type { border-top: 3px solid var(--schwarz); } .liste .zeile:first-of-type { padding-top: 0; }
+.neu .zeile:first-of-type { border-top: 3px solid var(--schwarz); } .liste .zeile:first-of-type { padding-top: 0; border-top: 0; }
 .zeile__titel { margin-top: .125rem; font-size: var(--g3); line-height: 1; }
 .zeile__titel a::after, .kachel a::after { content: ""; position: absolute; inset: 0; }
 .zeile__vor { display: none; }
@@ -209,9 +212,9 @@ button, summary { cursor: pointer; }
 .kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: 2rem; }
 .kachel { position: relative; min-width: 0; }
 .kachel--gross, .kachel:last-child:nth-child(even) { grid-column: 1 / -1; }
-.kachel:last-child:nth-child(even) .kachel__bild img { aspect-ratio: 3/2; }
+.kachel:last-child:nth-child(even) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 .kachel__bild img, .kachel__bild .schriftbild { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: var(--ausschnitt, 50% 40%); }
-.kachel--gross .kachel__bild img { aspect-ratio: 3/2; }
+.kachel--gross .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 .kachel__jahr { position: relative; width: fit-content; margin-top: -.95rem; padding: .25rem .5rem .25rem 0; background: var(--schwarz); font: 900 var(--g2)/1 var(--titel); color: #fff; }
 .kachel :is(h2, h3) { margin-top: .125rem; font-size: var(--g3); line-height: 1; }
 .kachel--gross .kachel__jahr { margin-top: -1.9rem; padding: .16em .2em .04em 0; font-size: var(--g7); line-height: 1; }
@@ -220,10 +223,12 @@ button, summary { cursor: pointer; }
 .kachel--gross .kachel__vor, .kacheln--wenige .kachel__vor { display: block; }
 .kachel__bildzeile { margin-top: .5rem; font-size: var(--t1); line-height: 1.35; color: var(--d-leise); }
 .kacheln--nachbarn .kachel, .kacheln--nachbarn .kachel:last-child:nth-child(even) { grid-column: span 1; }
-.kacheln--nachbarn .kachel__bild img, .kacheln--nachbarn .kachel:last-child:nth-child(even) .kachel__bild img { aspect-ratio: 1; }
+.kacheln--nachbarn .kachel__bild :is(img, .schriftbild), .kacheln--nachbarn .kachel:last-child:nth-child(even) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 1; }
 .kacheln--nachbarn .kachel:only-child { grid-column: 1 / -1; }
-.kacheln--nachbarn .kachel:only-child .kachel__bild img { aspect-ratio: 3/2; }
+.kacheln--nachbarn .kachel:only-child .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 .schriftbild { display: grid; place-items: center; background: var(--gruen); color: #fff; font: 900 clamp(3rem, calc(42vw / var(--n)), 9rem)/1 var(--titel); }
+.schriftbild--streifen { background: linear-gradient(90deg, var(--schwarz) 28%, #fff 0 33%, var(--gruen) 0 67%, #fff 0 72%, var(--schwarz) 0); }
+:is(.zeile__bild, .kachel__bild):has(.schriftbild) { container-type: inline-size; } :is(.zeile__bild, .kachel__bild) .schriftbild { font-size: calc(140cqi / var(--n)); }
 
 /* ---------- Saisonkurve ---------- */
 
@@ -394,7 +399,8 @@ mark.offen { padding: 0 .25rem; }
 .is-style-zahl p + p { grid-column: 2; font-size: var(--t4); line-height: 1.35; font-weight: 600; }
 
 /* Mitlaufender Spielstand */
-.stand { position: sticky; top: var(--leiste); z-index: 40; background: var(--schwarz); color: #fff; border-top: 1px solid var(--d-linie); }
+.stand { --kopf: 3.75rem; position: sticky; top: var(--leiste); z-index: 40; transition: top .22s ease-out; background: var(--schwarz); color: #fff; border-top: 1px solid var(--d-linie); }
+:is(.kopf.ist-da, .kopf:has(:focus-visible, .menue[open])) ~ main .stand { top: calc(var(--leiste) + var(--kopf)); } @media (min-width: 60rem) { .stand { --kopf: 4.75rem; } }
 .stand p { display: flex; align-items: center; justify-content: space-between; gap: .25rem 1rem; min-height: 3.4rem; padding-inline: var(--seite); font-size: var(--t2); line-height: 1.2; }
 .stand p > span { text-align: right; text-wrap: balance; color: var(--d-text); }
 .stand b { display: inline-flex; gap: .5rem; align-items: center; font: 800 var(--g1)/1 var(--titel); white-space: nowrap; }
@@ -588,7 +594,7 @@ mark.offen { padding: 0 .25rem; }
 .quizseite__bild::after { content: ""; order: 1; height: 1rem; background: var(--streifen-q); }
 .quizseite__bild figcaption span { color: #fff; }
 .quizseite__bild figcaption { order: 2; padding: .5rem var(--seite) 1rem; color: var(--d-leise); }
-.quizseite h1 { font-size: var(--g5); }
+.quizseite h1 { font-size: var(--g6); }
 .quiz__stand { display: flex; align-items: center; gap: .3em; margin: 1rem 0 1.5rem; font: 900 var(--g5)/1 var(--titel); }
 .quiz__stand[hidden] { display: none; }
 .quiz__stand .tore { min-width: 0; padding: .02em .12em; font: 900 var(--g8)/1 var(--titel); font-variant-numeric: tabular-nums; }
@@ -769,12 +775,11 @@ mark.offen { padding: 0 .25rem; }
 .rechner :is(.rechner__frueher, .rechner__spiele) h2 { font-size: var(--g4); }
 .rechner__frueher .unterzeile { margin-bottom: 0 !important; color: var(--d-leise); }
 .rechner__ziel { margin-top: 1rem; font-size: var(--t2); line-height: 1.5; color: var(--d-text); }
-.rechner__spiele { padding: 2rem var(--seite) 0; }
+.rechner__spiele { position: relative; padding: 2rem var(--seite) 0; }
+.rechner__spiele > .archiv__leeren { position: absolute; top: 1.65rem; right: var(--seite); } .rechner__innen:not(.ist-getippt) .archiv__leeren { display: none; }
 .rechner__vorlagen { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.5rem; }
 .rechner__vorlagen button { min-height: 2.75rem; padding: .25rem 1rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); }
 .rechner__vorlagen button:hover { background: var(--schwarz); color: #fff; }
-.rechner__vorlagen [data-leer] { padding: .25rem 0; margin-inline: .25rem 0; border: 0; text-decoration: underline; text-underline-offset: .2em; }
-.rechner__vorlagen [data-leer]:hover { background: none; color: inherit; }
 .rechner__innen:not(.ist-bereit) :is(.rechner__vorlagen, .tipps label) { display: none; }
 .tipps { list-style: none; border-top: 3px solid var(--schwarz); }
 .tipps li { border-bottom: 1px solid var(--linie); }
@@ -878,7 +883,9 @@ mark.offen { padding: 0 .25rem; }
 .archiv__filter :is(label, legend) { font-size: var(--t2); font-weight: 600; }
 .archiv__filter select, .damals__wahl select { min-height: 2.75rem; padding: 0 2rem 0 .75rem; border: 2px solid var(--schwarz); border-radius: 0; font: 700 var(--t3)/1.2 var(--text); color: inherit; appearance: none; background: linear-gradient(45deg, transparent 50%, var(--schwarz) 50%) calc(100% - 1.3rem) 54% / .42rem .42rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--schwarz) 50%) calc(100% - .9rem) 54% / .42rem .42rem no-repeat, #fff; }
 .archiv__filter select { width: 100%; margin-top: .25rem; }
-.archiv__filter fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0; border: 0; }
+.archiv__filter > p > label { display: block; } .archiv__filter :is(label, legend) { line-height: 1.4; }
+.archiv__leeren--filter { position: absolute; z-index: 1; right: 0; bottom: 2.75rem; display: flex; align-items: flex-end; min-height: 2.25rem; padding-bottom: .5rem; font-size: var(--t2); } .archiv__leeren--filter[hidden] { display: none; }
+.archiv__filter fieldset { position: relative; grid-column: 1 / -1; display: flex; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0; border: 0; }
 .archiv__filter legend { float: left; width: 100%; padding: 0; margin-bottom: .25rem; }
 .archiv__filter fieldset label { position: relative; flex: 1 0 auto; }
 .archiv__filter fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -901,15 +908,15 @@ mark.offen { padding: 0 .25rem; }
 .ergebnisse .ist-s.w3 { background: #5cb084; color: var(--schwarz); }
 .ergebnisse .ist-s.w4 { background: #00803c; color: #fff; }
 .ergebnisse .ist-s.w5 { background: #005c2b; color: #fff; }
-.ergebnisse .ist-u.w1 { background: #e1e7e3; color: var(--schwarz); }
-.ergebnisse .ist-u.w2 { background: #ced6d1; color: var(--schwarz); }
-.ergebnisse .ist-u.w3 { background: #b7c1ba; color: var(--schwarz); }
-.ergebnisse .ist-u.w4 { background: #97a49c; color: var(--schwarz); }
-.ergebnisse .ist-u.w5 { background: #75827b; color: #000; }
-.ergebnisse .ist-n.w1 { background: #c3cbc6; color: var(--schwarz); }
-.ergebnisse .ist-n.w2 { background: #98a59e; color: var(--schwarz); }
-.ergebnisse .ist-n.w3 { background: #5f6d66; color: #fff; }
-.ergebnisse .ist-n.w4 { background: #2f3c35; color: #fff; }
+.ergebnisse .ist-u.w1 { background: #e6ebe8; color: var(--schwarz); }
+.ergebnisse .ist-u.w2 { background: #d9e0dc; color: var(--schwarz); }
+.ergebnisse .ist-u.w3 { background: #cbd3ce; color: var(--schwarz); }
+.ergebnisse .ist-u.w4 { background: #b7c1ba; color: var(--schwarz); }
+.ergebnisse .ist-u.w5 { background: #a3afa8; color: var(--schwarz); }
+.ergebnisse .ist-n.w1 { background: #5f6b65; color: #fff; }
+.ergebnisse .ist-n.w2 { background: #48544e; color: #fff; }
+.ergebnisse .ist-n.w3 { background: #323d37; color: #fff; }
+.ergebnisse .ist-n.w4 { background: #1d2823; color: #fff; }
 .ergebnisse .ist-n.w5 { background: #0a1210; color: #fff; }
 .ergebnisse button:not(:disabled):hover { outline: 3px solid var(--schwarz); outline-offset: -3px; }
 .ergebnisse [aria-pressed="true"], .ergebnisse button:focus-visible { position: relative; z-index: 1; outline: 4px solid var(--schwarz) !important; outline-offset: 1px !important; }
@@ -926,20 +933,19 @@ mark.offen { padding: 0 .25rem; }
 /* Startseite: die Tafel mit allen Ergebnissen über die ganze Breite */
 .tafel { padding: 3rem var(--seite) 3rem; }
 .tafel__vor { margin-top: .5rem; }
-.tafel__feld { display: grid; grid-template-columns: 1.1rem repeat(13, minmax(0, 1fr)); gap: 2px; max-width: none; margin-top: 1rem; font-variant-numeric: tabular-nums; }
+.tafel__feld { display: grid; grid-template-columns: 1.1rem repeat(13, minmax(0, 1fr)); gap: 2px; max-width: none; font-variant-numeric: tabular-nums; }
 .tafel__feld > * { display: grid; place-items: center; aspect-ratio: 1; font: 600 clamp(.6875rem, 1.5vw, 1.25rem)/1 var(--text); text-decoration: none; }
 .tafel__feld b { aspect-ratio: auto; font: 900 clamp(1rem, 1.9vw, 1.6rem)/1.1 var(--titel); }
 .tafel__feld i { background: var(--hell); }
 .tafel__feld a:hover { outline: 3px solid var(--schwarz); outline-offset: -3px; }
 .tafel__feld .ist-da { position: relative; z-index: 1; outline: 3px solid var(--schwarz) !important; outline-offset: 1px; font: 900 clamp(.875rem, 3.1vw, 2.6rem)/1 var(--titel); }
-/* Auf dem Handy sind die Felder zu klein für den Daumen: Dort führt die ganze Tafel ins Archiv. */
-@media (max-width: 59.99rem) {
-	.tafel__feld a { pointer-events: none; }
-	.tafel { position: relative; }
-	.tafel__links a:first-child::before { content: ""; position: absolute; inset: 0; z-index: 2; }
-	.tafel__links a + a { position: relative; z-index: 3; }
-}
-.tafel .klein { margin-top: .75rem; }
+/* Am Handy stehen beide Achsen über dem Feld, so werden die Zellen groß genug für den Daumen. */
+@media (max-width: 39.99rem) {
+	.ergebnisse__oben { display: flex; gap: .3rem; margin-bottom: .25rem; padding-left: 0; }
+	.ergebnisse__oben::before { content: "Gegentore ↓"; margin-right: auto; } .ergebnisse__oben::after { content: "→"; }
+	.ergebnisse__rahmen { padding-left: 0; } .ergebnisse__seite { display: none; }
+	.ergebnisse { border-spacing: 1px; } .ergebnisse tr > :first-child { width: .9rem; }
+	.tafel__feld { grid-template-columns: .9rem repeat(13, minmax(0, 1fr)); gap: 1px; } .tafel__feld a { font-size: .75rem; font-stretch: 85%; letter-spacing: -.02em; } }
 .tafel__links { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: .5rem; }
 .archiv__liste h2 { outline: 0; scroll-margin-top: 1rem; }
 .archiv__liste ol, .extreme ol { margin-top: .5rem; list-style: none; }
@@ -965,7 +971,7 @@ mark.offen { padding: 0 .25rem; }
 .serien__innen { padding: 2rem var(--seite) 3rem; }
 .serien ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0 3rem; margin-top: 1rem; list-style: none; }
 .serien li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; gap: .75rem; padding: 1rem 0 1rem; border-top: 1px solid var(--d-linie); }
-.serien b { font: 900 var(--g6)/.8 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen-hell); }
+.serien b { font: 900 var(--g6)/.8 var(--titel); color: var(--gruen-hell); }
 .serien :is(strong, span) { display: block; }
 .serien strong { font-size: var(--t4); line-height: 1.2; }
 .serien span { margin-top: .125rem; font-size: var(--t2); color: var(--d-text); }
@@ -1008,7 +1014,7 @@ mark.offen { padding: 0 .25rem; }
 .geburt__privat { margin-top: .75rem; font-size: var(--t2); color: var(--d-leise); }
 .geburt__ergebnis { display: grid; gap: .5rem 1rem; padding: 1.5rem var(--seite) 2rem; border-top: 1px solid var(--d-linie); scroll-margin-top: 0; }
 .geburt__ergebnis[hidden] { display: none; }
-.geburt__zahl { font: 900 var(--g9)/.8 var(--titel); color: var(--gruen-hell); font-variant-numeric: tabular-nums; }
+.geburt__zahl { font: 900 var(--g9)/.8 var(--titel); color: var(--gruen-hell); }
 .geburt__zahl:empty { display: none; }
 .geburt__ergebnis h2 { margin-top: .5rem; font-size: var(--g4); outline: 0; }
 .geburt__ergebnis dl { margin: .75rem 0 0; }
@@ -1109,7 +1115,7 @@ mark.offen { padding: 0 .25rem; }
 .blaettern .weiter::before { order: 1; rotate: 225deg; margin: 0 0 0 .5em; }
 .zeit > .blaettern { padding: .75rem var(--seite) 1.5rem; }
 .zeit__kopf { padding: .5rem var(--seite) 1.5rem; }
-.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; white-space: nowrap; }
 .zeit__rang { margin-top: 1rem; font: 900 var(--g4)/1 var(--titel); color: var(--gruen-hell); text-wrap: balance; }
 .zeit__satz { max-width: 32em; margin-top: .75rem; font-size: var(--t4); line-height: 1.5; }
 .zeit { --flaeche: var(--schwarz); --gut: var(--gruen-hell); --schlecht: #8d9a92; --leise: var(--d-leise); }
@@ -1143,14 +1149,14 @@ mark.offen { padding: 0 .25rem; }
 
 .zeit__storys { padding: 2rem var(--seite) 3rem; }
 .zeit__storys .kachel:only-child { grid-column: 1 / -1; }
-.zeit__storys .kachel:only-child .kachel__bild img { aspect-ratio: 3/2; }
+.zeit__storys .kachel:only-child .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 .zeit__auf { padding: 1.5rem var(--seite); background: var(--hell); }
 .zeit__auf ul { display: grid; gap: 0 2rem; list-style: none; }
 .zeit__auf strong { text-wrap: balance; }
 @media (min-width: 40rem) { .zeit__auf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 60rem) { .zeit__auf ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .zeit__auf ul:has(li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .zeit__auf li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: center; gap: .75rem; padding: .75rem 0; }
-.zeit__auf b { font: 900 var(--g5)/.8 var(--titel); font-variant-numeric: tabular-nums; }
+.zeit__auf b { font: 900 var(--g5)/.8 var(--titel); }
 .zeit__auf :is(strong, span) { display: block; }
 .zeit__auf strong { line-height: 1.2; }
 .zeit__auf span { margin-top: .125rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
@@ -1238,8 +1244,8 @@ mark.offen { padding: 0 .25rem; }
 .viertel ol { --k: clamp(.6rem, 2.6vw, 1.05rem); display: flex; gap: clamp(.3rem, 1vw, .8rem); margin-top: 1rem; list-style: none; }
 .viertel li { flex: 1 1 0; display: grid; grid-template-rows: calc(var(--oben) * var(--k)) auto calc(var(--unten) * var(--k)); font-size: var(--t1); text-align: center; }
 .viertel li b { padding: .5rem 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.viertel i { background: repeating-linear-gradient(var(--schwarz) 0 calc(var(--k) - 2px), transparent calc(var(--k) - 2px) var(--k)); height: calc(var(--g) * var(--k)); }
-.viertel .ist-wir { align-self: end; height: calc(var(--t) * var(--k)); background: repeating-linear-gradient(to top, var(--gruen) 0 calc(var(--k) - 2px), transparent calc(var(--k) - 2px) var(--k)); }
+.viertel i { background: repeating-linear-gradient(var(--schwarz) 0 calc(var(--k) - 2px), transparent calc(var(--k) - 2px) var(--k)); height: calc(var(--g) * var(--k) - 2px); }
+.viertel .ist-wir { align-self: end; height: calc(var(--t) * var(--k) - 2px); background: repeating-linear-gradient(to top, var(--gruen) 0 calc(var(--k) - 2px), transparent calc(var(--k) - 2px) var(--k)); }
 @media (min-width: 60rem) {
 	.abpfiff__kopf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); gap: 0 3rem; align-items: end; }
 	.abpfiff__tafel { margin: 0; } .abpfiff__tafel b { font-size: var(--g6); } .abpfiff__tafel span { font-size: var(--t3); }
@@ -1291,7 +1297,7 @@ mark.offen { padding: 0 .25rem; }
 .halten__stand { position: sticky; z-index: 3; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.6rem; margin: 1.1rem calc(-1 * var(--seite)) 0; padding: .5rem var(--seite); background: var(--schwarz); color: #fff; transition: top .2s; } .kopf.ist-da ~ main .halten__stand { top: 3.75rem; }
 .halten:not(.ist-bereit) .halten__stand { display: none; }
 .halten__stand p { display: flex; align-items: center; gap: .75rem; line-height: 1.2; } .halten__stand b { flex: none; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; }
-.halten__stand.ist-getippt b { color: var(--gruen-hell); } .halten__stand.ist-dran b { opacity: .45; }
+.halten__stand.ist-dran b { opacity: .45; }
 .halten__stand button { min-height: 2.75rem; padding: 0 .25rem; border: 0; background: none; color: #fff; font: 600 var(--t3)/1 var(--text); text-decoration: underline; text-underline-offset: .2em; }
 .halten__stand button[hidden] { display: none; }
 .halten ol { display: grid; gap: .75rem; margin-top: 1rem; list-style: none; }
@@ -1308,14 +1314,18 @@ mark.offen { padding: 0 .25rem; }
 .halten > .klein { max-width: 46em; margin-top: 1rem; }
 .weg100 { padding: 2rem var(--seite) 2rem; background: var(--hell); }
 .weg100 .unterzeile { margin-bottom: 0 !important; }
-.weg100__bild { display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 2px; height: clamp(13rem, 50vw, 20rem); margin: 3.75rem 0 2rem; }
-.weg100__bild > div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; background: var(--linie); } .weg100__bild > [style] { background: var(--gruen); }
-.weg100__bild i { flex: none; order: 1; height: calc(var(--r) * 1%); background: var(--gegen); } .weg100__bild i + i { order: 2; height: calc(var(--a) * 1%); background: var(--schwarz); }
-.weg100__bild u { position: absolute; z-index: 1; right: -1px; bottom: calc(var(--o) * 1% - 2px); left: -1px; height: 4px; background: #fff; box-shadow: 0 -1px 0 var(--schwarz), 0 1px 0 var(--schwarz); }
+.weg100__bild { --achse: var(--grau); --s: var(--gruen); --u: var(--gegen); --n: var(--schwarz); --wort: var(--schwarz); --mitte: var(--grau); position: relative; display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 2px; height: clamp(13rem, 50vw, 20rem); margin: 1.25rem 0 2rem; }
+.weg100__bild p { position: absolute; inset-block: 0; left: calc((100% + 2px) * var(--t) / 35); display: grid; padding-left: .6rem; font-size: var(--t2); line-height: 1; white-space: nowrap; }
+.weg100__bild span { align-self: center; color: var(--s); } .weg100__bild span + span { color: var(--mitte); } .weg100__bild span:last-child { color: var(--wort); }
+.weg100__bild b { font: 900 var(--g3)/1 var(--titel); }
+.weg100__bild.ist-spaet { margin-right: 7rem; }
+.weg100__bild > div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 3px solid var(--strich, var(--linie)); } .weg100__bild > div[style] { border: 0; background: var(--s); }
+.weg100__bild i { flex: none; order: 1; height: calc(var(--r) * 1%); background: var(--u); } .weg100__bild i + i { order: 2; height: calc(var(--a) * 1%); background: var(--n); }
+.weg100__bild u { position: absolute; z-index: 1; right: -2px; bottom: calc(var(--o) * 1% - 1px); left: 0; height: 2px; background: #fff; }
+.hinweis:not(.hinweis--hell) .weg100__bild { --achse: var(--d-leise); --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); --wort: #fff; --mitte: var(--d-text); --strich: var(--d-linie); margin-top: 0; } .hinweis .weg100__bild p { max-width: none; margin: 0; }
+.hinweis .weg100__bild + figcaption { margin-top: 0; }
 .weg100__opta { max-width: 44em; margin-top: 3rem; }
-.weg100__bild b { position: absolute; z-index: 1; bottom: calc(100% + .4rem); left: 0; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; }
-.weg100__bild > :not(:first-child) b { right: 0; left: auto; }
-.weg100__bild > [data-tag]::after { content: attr(data-tag) "."; position: absolute; top: calc(100% + .45rem); left: 0; color: var(--grau); font-size: var(--t1); font-variant-numeric: tabular-nums; } .weg100__bild > div[data-tag="0"]::after { content: "Start"; }
+.weg100__bild > [data-tag]::after { content: attr(data-tag) "."; position: absolute; top: calc(100% + .45rem); left: 0; color: var(--achse); font-size: var(--t1); font-variant-numeric: tabular-nums; } .weg100__bild > div[data-tag="0"]::after { content: "Start"; } .weg100__bild > div:not([style])::after { top: calc(100% + .45rem + 3px); }
 .hanteln { padding: 2rem var(--seite) 3rem; }
 .hanteln > div > p { max-width: 30em; margin-top: .75rem; }
 .hanteln .hanteln__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: var(--t2); } .hanteln__legende span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .45rem; border-radius: 50%; background: var(--gruen); } .hanteln__legende span + span::before { background: var(--schwarz); }
@@ -1358,13 +1368,13 @@ mark.offen { padding: 0 .25rem; }
 .treppe { display: grid; gap: 3px; margin-top: 1rem; list-style: none; }
 .stufe { width: calc(100% - (var(--n) - 1 - var(--i)) * var(--schmal, 36%) / max(var(--n) - 1, 1)); padding: .75rem .75rem .75rem; background: var(--gruen); color: #fff; }
 .stufe.ist-aus { background: var(--schwarz); }
-.stufe__jahr { margin: .7rem 0 -.1rem; font: 900 var(--g6)/.8 var(--titel); font-variant-numeric: tabular-nums; }
+.stufe__jahr { margin: .7rem 0 -.1rem; font: 900 var(--g6)/.8 var(--titel); }
 .stufe :is(h3, h4) { font: 600 var(--t2)/1.35 var(--text); letter-spacing: 0; }
 .stufe :is(h3, h4) small { font-size: 1em; font-weight: 400; }
 .stufe__wer { font-weight: 700; font-size: var(--t3); line-height: 1.2; }
 .stufe a { color: inherit; }
-.stufe__spiel { display: grid; grid-template-columns: 3.3rem minmax(0, 1fr); align-items: center; gap: .5rem; margin-top: .5rem; }
-.stufe__spiel b { font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.stufe__spiel { display: grid; grid-template-columns: minmax(3.3rem, max-content) minmax(0, 1fr); align-items: center; gap: .5rem; margin-top: .5rem; }
+.stufe__spiel b { font: 900 var(--g4)/1 var(--titel); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stufe__spiel small { font-size: var(--t2); line-height: 1.35; }
 .stufe__spiel strong { display: block; }
 .stufe__spiel.ist-weg b { text-decoration: line-through; text-decoration-thickness: 2px; }
@@ -1433,7 +1443,8 @@ mark.offen { padding: 0 .25rem; }
 .trainer__legende .ist-zahl::before { display: none; } .trainer__legende .ist-zahl b { margin-right: .2em; font: 900 1.2em/1 var(--titel); }
 .trainer__liste > li { padding: 1rem 0 1.5rem; border-top: 1px solid var(--linie); }
 .trainer__liste > li:target { scroll-margin-top: 1rem; border-top: 3px solid var(--gruen); }
-.trainer__wer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; }
+.trainer__folge:not(:empty) { margin-block: .75rem 1rem; color: var(--grau); }
+.trainer__wer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .75rem; }
 .trainer__wer h3 { font-size: var(--g3); }
 .trainer__wer h3 + p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
 .trainer__zahl { text-align: right; }
@@ -1574,7 +1585,7 @@ mark.offen { padding: 0 .25rem; }
 .gegen__kopf h1 { margin-top: .5rem; font-size: var(--g7); line-height: .8; overflow-wrap: normal; }
 .gegen__kopf h1 span { display: block; font-size: .42em; line-height: 1; margin-bottom: .1em; }
 .gegen__balken { display: flex; gap: 3px; margin-top: 1.5rem; }
-.gegen__balken i { flex-basis: 0; min-width: 1.9rem; padding: .5rem .5rem .5rem; font: 900 var(--g5)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.gegen__balken i { flex-basis: 0; min-width: 1.9rem; padding: .5rem .5rem .5rem; font: 900 var(--g5)/1 var(--titel); }
 .gegen__balken :is(.ist-s, .ist-u) { color: var(--schwarz); }
 .gegen__satz { margin-top: .75rem; font: 900 var(--g3)/1.05 var(--titel); text-wrap: balance; }
 .gegen__satz + p { max-width: 38em; margin-top: .5rem; color: var(--d-text); }
@@ -1586,10 +1597,10 @@ mark.offen { padding: 0 .25rem; }
 .gegen__karte .pfeil { min-height: 0; padding-block: .25rem 0; }
 .gegen__spiele .unterzeile { color: var(--d-leise); }
 .gegen__feld { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .75rem 3px; align-content: start; list-style: none; container-type: inline-size; }
-.gegen__feld li { display: grid; gap: 3px; min-width: 0; }
-.gegen__feld small { overflow: hidden; font-size: min(.75rem, 2.9cqw); font-stretch: 75%; line-height: 1.2; color: var(--d-leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gegen__feld li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; } .gegen__feld small { white-space: nowrap; }
+.gegen__feld small { visibility: hidden; font-size: var(--t1); line-height: 1.2; color: var(--d-leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gegen__feld b { display: grid; place-items: center; min-width: 0; aspect-ratio: 1.12; font: 900 min(1.7rem, 4.7cqw)/1 var(--titel); font-variant-numeric: tabular-nums; }
-.gegen__feld .ist-leer small { color: var(--d-remis); }
+.gegen__feld small:not(.ist-fuenf) { overflow: hidden; } .gegen__feld small.ist-fuenf { visibility: visible; }
 .gegen__feld b:not([data-i]) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
 .gegen__feld .ist-s { background: var(--s); color: var(--schwarz); } .gegen__feld .ist-u { background: var(--u); color: #000; } .gegen__feld .ist-n { background: var(--n); }
 .gegen__feld [data-i] { cursor: pointer; }
@@ -1612,7 +1623,7 @@ mark.offen { padding: 0 .25rem; }
 	.duelle-alle__liste b { grid-row: 1 / span 2; }
 	.duelle-alle__liste em { grid-column: 3; min-width: 0; }
 	.duelle-alle__liste :is(.balken, .zahlen) { grid-column: 2; } .balken { grid-row: 1; height: 1.3rem; }
-	.gegen__feld b { aspect-ratio: 1.7; } .gegen__feld { gap: 1rem 4px; }
+	.gegen__feld b { aspect-ratio: 1.7; } .gegen__feld { gap: 1rem 4px; } .gegen__feld small { visibility: visible; }
 	:is(.gegen__alle, .gegen__pokal) ol { columns: 2; column-gap: 2rem; } :is(.gegen__alle, .gegen__pokal) li { break-inside: avoid; }
 	.gegen__pokal li:only-child { max-width: 50%; }
 }
@@ -1634,18 +1645,20 @@ mark.offen { padding: 0 .25rem; }
 .pokale__breit img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 .jahre { padding: 1.5rem var(--seite) 2rem; border-top: 1px solid var(--d-linie); }
 .jahre .unterzeile { color: var(--leise); }
-.jahre__feld { --h: clamp(1rem, 1.75vw, 1.6rem); --m: 1.7rem; position: relative; }
+.jahre__feld { --h: clamp(1rem, 1.75vw, 1.6rem); --m: 1.9rem; position: relative; margin-right: 4.5rem; }
+@supports (width: round(1.5px, 1px)) { .jahre__feld { --h: round(clamp(1rem, 1.75vw, 1.6rem), 1px); } .viertel ol { --k: round(clamp(.6rem, 2.6vw, 1.05rem), 1px) !important; } }
 .jahre__marken { position: absolute; inset: 0; list-style: none; }
 .jahre__marken li { position: absolute; inset-inline: 0; top: calc((7 - var(--s)) * var(--h) - 1px); border-top: 1px solid var(--d-linie); }
 .jahre__marken .ist-unten { top: calc((7 + var(--s)) * var(--h) + var(--m)); }
-.jahre__marken span { display: none; }
+.jahre__marken li { right: -4.5rem; } .jahre__marken span { position: absolute; right: 0; top: .1rem; font-size: var(--t1); font-stretch: 88%; color: var(--leise); } .jahre__marken .ist-unten span { top: auto; bottom: .1rem; }
 .jahre__saeulen { position: relative; display: flex; }
 .jahre__saeulen i { position: relative; flex: 1; min-width: 0; display: grid; grid-template-rows: calc(7 * var(--h)) calc(7 * var(--h)); gap: var(--m); font-style: normal; }
 .jahre__saeulen i::before, .jahre__saeulen i::after { content: ""; margin-right: clamp(1px, .3vw, 4px); --f: var(--gruen-hell); }
-.jahre__saeulen i::before { align-self: end; height: calc(var(--p) * var(--h)); background: repeating-linear-gradient(to top, var(--f) 0 calc(var(--h) - 3px), var(--schwarz) calc(var(--h) - 3px) var(--h)); }
-.jahre__saeulen i::after { grid-row: 2; align-self: start; height: calc(var(--e) * var(--h)); background: repeating-linear-gradient(var(--f) 0 calc(var(--h) - 3px), var(--schwarz) calc(var(--h) - 3px) var(--h)); }
+.jahre__saeulen i::before { align-self: end; height: calc(var(--p) * var(--h) - 3px); background: repeating-linear-gradient(to top, var(--f) 0 calc(var(--h) - 3px), var(--schwarz) calc(var(--h) - 3px) var(--h)); }
+.jahre__saeulen i::after { grid-row: 2; align-self: start; height: calc(var(--e) * var(--h) - 3px); background: repeating-linear-gradient(var(--f) 0 calc(var(--h) - 3px), var(--schwarz) calc(var(--h) - 3px) var(--h)); }
 .jahre__saeulen .ist-pokal::before, .jahre__saeulen .ist-europa::after { --f: #fff; }
-.jahre__saeulen small { position: absolute; top: calc(7 * var(--h)); left: 0; line-height: var(--m); font-size: var(--t1); color: var(--leise); font-variant-numeric: tabular-nums; }
+.jahre__saeulen small { position: absolute; top: calc(7 * var(--h)); left: calc(50% - clamp(.5px, .15vw, 2px)); translate: -50% 0; padding-top: .3rem; line-height: calc(var(--m) - .3rem); font-size: var(--t1); color: var(--leise); font-variant-numeric: tabular-nums; }
+.jahre__saeulen small::before { content: ""; position: absolute; left: 50%; top: 1px; height: .3rem; border-left: 1px solid currentcolor; }
 .jahre__feld input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .jahre .lauf__zeiger { --e: calc(100% / var(--n)); background: rgb(255 255 255 / .28); }
 .jahre__feld:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 6px; }
@@ -1659,7 +1672,7 @@ mark.offen { padding: 0 .25rem; }
 .endspiele ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 1rem; list-style: none; }
 :is(.endspiele, .elfmeter) li { position: relative; padding: .75rem .75rem 1rem; background: var(--schwarz); color: #fff; }
 :is(.endspiele, .elfmeter) .ist-titel { background: var(--gruen); }
-:is(.endspiele, .elfmeter) li > b { display: block; white-space: nowrap; font: 900 var(--g7)/.8 var(--titel); font-variant-numeric: tabular-nums; }
+:is(.endspiele, .elfmeter) li > b { display: block; white-space: nowrap; font: 900 var(--g7)/.8 var(--titel); }
 :is(.endspiele, .elfmeter) li > p { margin-top: .5rem; line-height: 1.35; }
 :is(.endspiele, .elfmeter) :is(strong, span) { display: block; }
 .endspiele span { font-size: var(--t2); } .endspiele strong { line-height: 1.2; }
@@ -1702,7 +1715,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.jahre__innen { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; }
 	.jahre__karte { min-height: 0; align-self: center; margin: 0; padding: 0; border: 0; }
 	.jahre__feld { margin-right: 6rem; }
-	.jahre__marken li { right: -6rem; } .jahre__marken .ist-unten span { top: auto; bottom: .1rem; } .jahre__marken span { display: block; position: absolute; right: 0; top: .1rem; font-size: var(--t2); color: var(--leise); }
+	.jahre__marken li { right: -6rem; } .jahre__marken span { font-size: var(--t2); font-stretch: 100%; }
 	.elfmeter { display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 3rem; padding-block: 3rem; } .elfmeter ol { margin-top: 0; }
 	.europaweit__alle > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.jahrfuerjahr, .europaweit { padding-top: 3rem; }
@@ -1724,6 +1737,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; }
 .stoeber .ist-s { fill: var(--s); } .stoeber .ist-u { fill: var(--u); } .stoeber .ist-n { fill: var(--n); }
 .stoeber .ist-leer { fill: #1b2822; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
+.stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
 .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
 .stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; }
@@ -1783,7 +1797,6 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .spieltag__tabelle th i { display: inline-flex; align-items: center; gap: .25rem; margin-left: .5rem; color: var(--grau); font-size: var(--t2); font-style: normal; font-weight: 400; } .spieltag__tabelle th i::before { content: ""; width: .6rem; height: .5rem; background: var(--schwarz); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .spieltag__tabelle .ist-tief::before { background: var(--gegen); rotate: 180deg; } .spieltag__tabelle .ist-wir th i { color: #fff; } .spieltag__tabelle .ist-wir th i::before { background: #fff; }
 .spieltag__tabelle .klein { margin-top: .5rem; }
 .spieltag__fuss { display: grid; gap: 1rem; padding: 0 var(--seite) 3rem; } .spieltag__fuss .entry-content { display: block; max-width: 40em; margin: 0; padding: 0; } .spieltag__fuss .wege { margin: 0; }
-.saison__weiter { margin-top: 1rem; }
 @keyframes neu { from { background: #ffe14d; color: var(--schwarz); } }
 .spieltag .ist-neu > b { animation: neu 6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .spieltag .ist-neu > b { animation: none; outline: 3px solid var(--gruen); } }
@@ -1851,7 +1864,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .chancen { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); display: flex; gap: 3px; margin-top: .5rem; list-style: none; }
 :is(.zettel, .saison__kopf) .chancen { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); }
 .chancen li { flex-basis: 0; min-width: max-content; display: grid; gap: .25rem; padding: .75rem min(.5rem, 2.6vw) .5rem; }
-.chancen b { font: 900 var(--g6)/.8 var(--titel); font-variant-numeric: tabular-nums; }
+.chancen b { font: 900 var(--g6)/.8 var(--titel); }
 .chancen li span { font-size: min(1rem, 5.2vw); font-weight: 600; line-height: 1.2; }
 .chancen .ist-s { background: var(--s); color: #fff; } .chancen .ist-u { background: var(--u); color: #000; } .chancen .ist-n { background: var(--n); color: #fff; }
 :is(.zettel, .saison__kopf) .chancen .ist-s { color: var(--schwarz); }
@@ -1913,7 +1926,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elf :focus-visible { outline-color: #fff; }
 .elf__innen { padding-bottom: 2rem; }
 .elf__kopf { padding-bottom: 1rem; }
-.elf__kopf h1 { font-size: var(--g5); }
+.elf__kopf h1 { font-size: var(--g6); }
 .elf__formation { display: flex; flex-wrap: wrap; background: var(--schwarz); }
 .elf__formation button { flex: 1 0 auto; min-width: 20%; min-height: 3rem; padding: 0 .25rem; white-space: nowrap; border: 0; background: none; color: #fff; font: 800 var(--g1)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .elf__formation button[aria-pressed="true"] { background: #fff; color: var(--schwarz); }
@@ -1996,12 +2009,12 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 @media (min-width: 40rem) {
 	.zeile { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; }
-	.zeile__bild img { aspect-ratio: 3/2; }
+	.zeile__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 	.zeile__vor { display: block; margin-top: .5rem; max-width: 38em; text-wrap: pretty; }
-	.kachel:not(.kachel--gross) .kachel__bild img { aspect-ratio: 4/3; }
+	.kachel:not(.kachel--gross) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 4/3; }
 	.entry-content, .kommentare { max-width: calc(42rem + 2 * var(--rand)); margin-inline: auto; }
 	.auftakt--dunkel .auftakt__text { max-width: calc(46rem + 2 * var(--rand)); }
-	.kacheln.kacheln--nachbarn > .kachel:nth-child(n) .kachel__bild img { aspect-ratio: 3/2; }
+	.kacheln.kacheln--nachbarn > .kachel:nth-child(n) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 	.kacheln--nachbarn .kachel:only-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: center; }
 	.saisonleiste li { height: 2.4rem; font-size: var(--t2); }
 	.bild, .vergleich, .wp-block-table { margin-inline: 0 !important; }
@@ -2009,6 +2022,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.karte, .is-style-kasten, .abschnitt--gestrichen { margin-inline: 0 !important; padding-inline: 1.5rem; }
 	.bild--hoch { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1rem; align-items: end; }
 	.bild--hoch img { width: 100%; }
+	.bild--quadrat img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 	.entry-content .bild--hoch figcaption { padding: 0; }
 	.wp-block-table { padding-inline: 0; }
 }
@@ -2067,7 +2081,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.aufmacher__innen > .bildtext { grid-column: 1 / -1; }
 }
 @media (min-width: 60rem) {
-	.kopf__innen { min-height: 4.75rem; }
+	.kopf__innen { min-height: 4.75rem; } .kopf__live { margin-left: .5rem; }
 	.marke { font-size: 2.4rem; }
 	.kopf__breit { display: block; margin-left: auto; }
 	.kopf__breit ul { display: flex; gap: clamp(.65rem, 4vw - 1.7rem, 1.7rem); white-space: nowrap; }
@@ -2130,16 +2144,17 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.kacheln .kachel:nth-child(2), .kacheln .kachel:nth-child(3), .kacheln:not(.kacheln--wenige) .kachel:nth-child(2):last-child { grid-column: span 4; }
 	/* Unter der großen Kachel füllt jede Reihe die ganze Breite, egal wie viele Geschichten es gibt. */
 	.kachel:nth-child(4):nth-last-child(1) { grid-column: 1 / -1; }
-	.kachel:nth-child(4):nth-last-child(1) .kachel__bild img { aspect-ratio: 5/2; }
+	.kachel:nth-child(4):nth-last-child(1) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 5/2; }
 	.kachel:nth-child(4):nth-last-child(2), .kachel:nth-child(4):nth-last-child(2) + .kachel, .kachel:nth-child(4):nth-last-child(5), .kachel:nth-child(4):nth-last-child(5) + .kachel { grid-column: span 6; }
 	.kachel:nth-child(4):nth-last-child(3), .kachel:nth-child(4):nth-last-child(3) ~ .kachel, .kachel:nth-child(4):nth-last-child(6), .kachel:nth-child(4):nth-last-child(6) ~ .kachel, .kachel:nth-child(4):nth-last-child(5) + .kachel ~ .kachel, .kachel:nth-child(4):nth-last-child(7), .kachel:nth-child(4):nth-last-child(7) + .kachel, .kachel:nth-child(4):nth-last-child(7) + .kachel + .kachel { grid-column: span 4; }
+	.kachel:nth-child(4):nth-last-child(9), .kachel:nth-child(4):nth-last-child(9) ~ .kachel, .kachel:nth-child(4):nth-last-child(10), .kachel:nth-child(4):nth-last-child(10) ~ .kachel:nth-child(-n+9), .kachel:nth-child(4):nth-last-child(11), .kachel:nth-child(4):nth-last-child(11) ~ .kachel:nth-child(-n+6) { grid-column: span 4; }
 	.kachel--gross .kachel__jahr { margin-top: -3.2rem; font-size: var(--g7); }
 	.kachel--gross :is(h2, h3) { font-size: var(--g5); }
 	.kachel__vor { display: block; }
 	.kacheln:not(.kacheln--wenige) .kachel:not(.kachel--gross) .kachel__vor { display: none; }
 	.kacheln.kacheln--wenige .kachel, .kacheln.kacheln--nachbarn .kachel, .kacheln.kacheln--nachbarn .kachel:nth-child(2):last-child { grid-column: span 6; grid-row: auto; }
 	.kacheln.kacheln--nachbarn .kachel:only-child, .kacheln.kacheln--wenige .kachel:only-child { grid-column: 1 / -1; }
-	.kacheln--wenige:not(.kacheln--nachbarn) .kachel:only-child .kachel__bild img { aspect-ratio: 5/2; }
+	.kacheln--wenige:not(.kacheln--nachbarn) .kachel:only-child .kachel__bild :is(img, .schriftbild) { aspect-ratio: 5/2; }
 	.kacheln--nachbarn .kachel :is(h2, h3) { font-size: var(--g4); }
 	.kacheln--nachbarn .kachel__jahr { font-size: var(--g4); }
 	.saison__innen { grid-template-columns: auto minmax(0, 1fr) minmax(0, 20rem); gap: 2rem 3rem; align-items: end; padding-block: 3rem 2rem; }
@@ -2169,7 +2184,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.rechner__zahl b { font-size: var(--g7); }
 	.rechner__urteil, .rechner__prognose { font-size: var(--t4); } .rechner__prognose a { display: inline-block; color: #fff; font-weight: 400; }
 	.rechner__frueher { padding: 1.5rem var(--seite) 1.5rem 2rem; }
-	.rechner__spiele { grid-column: 1; grid-row: 1; padding: 2rem 0 0; }
+	.rechner__spiele { grid-column: 1; grid-row: 1; padding: 2rem 0 0; } .rechner__spiele > .archiv__leeren { right: 0; }
 	.aehnlich__innen { max-width: 52rem; }
 	.fuss__innen { grid-template-columns: minmax(0, 5fr) repeat(auto-fit, minmax(10.75rem, 2fr)); gap: 2rem; padding-block: 3rem; }
 	.fuss ul { columns: auto; }
@@ -2198,14 +2213,14 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.auftakt__jahr { font-size: var(--g9); }
 	.begriffe .entry-content { padding-top: 2rem; }
 	.entry-content { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41rem) minmax(0, 1fr); padding: 3rem var(--seite) 1rem; }
-	.entry-content:has(> .dcw-toc) { grid-template-columns: 14rem minmax(0, 41rem) minmax(0, 1fr); column-gap: 3rem; }
+	.entry-content:has(> .dcw-toc) { column-gap: 3rem; }
 	.entry-content > * { grid-column: 2; min-width: 0; }
 	/* Im Raster fallen Abstände nicht zusammen, der Absatz davor bringt seinen schon mit. */
 	.entry-content > p + :is(.dcw-diagramm, .einschub, .duelle, .wp-block-table, .is-style-kasten, .is-style-zahl, .dcw-zwischenfazit) { margin-top: 1.25rem !important; }
 	.entry-content > :is(.wp-block-table:has(th:nth-child(6)), .bild, .vergleich) { grid-column: 1 / -1; width: 100%; max-width: 59rem; justify-self: center; }
 	.entry-content:has(> .dcw-toc) > :is(.wp-block-table:has(th:nth-child(6)), .bild, .vergleich) { grid-column: 2 / 4; max-width: none; }
 	.entry-content > .bild--hoch { grid-column: 2; max-width: none; }
-	.entry-content > .dcw-toc { grid-column: 1; grid-row: 1 / span 400; position: sticky; top: calc(1.6rem + var(--leiste)); align-self: start; max-height: calc(100vh - 3.2rem); overflow-y: auto; border: 0; }
+	.entry-content > .dcw-toc { width: auto; margin-left: calc(-.75rem - 3px); grid-column: 1; grid-row: 1 / span 400; position: sticky; top: calc(1.6rem + var(--leiste)); align-self: start; max-height: calc(100vh - 3.2rem); overflow-y: auto; border: 0; }
 	.dcw-toc summary::after { display: none; }
 	.dcw-toc ol { font-size: var(--t2); } .dcw-toc a { padding: .25rem 0 .25rem .75rem; border-left: 3px solid transparent; color: var(--grau); } .dcw-toc a.ist-aktiv { text-decoration: none; border-color: var(--gruen); color: var(--schwarz); font-weight: 600; } .dcw-toc summary { padding-left: .95rem; }
 	.kommentare { max-width: none; margin: 0; padding: 1.5rem var(--seite) 4rem var(--links); }
@@ -2272,7 +2287,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.prognose__knopf, .halten__stand, .nur-js, .hinweis__wege { display: none !important; } .prognose__kopf, .weg100, .prognose__weg { background: none !important; } .prognose__kopf { grid-template-columns: minmax(0, 1fr) 15rem !important; } .hanteln li, .halten li, .probe li { break-inside: avoid; } .hanteln > div { position: static !important; }
 	.abpfiff__kopf { background: none !important; } .abpfiff__kopf :is(h1, h2, header p, .unterzeile, .abpfiff__feld span, .abpfiff__achse span) { color: #000 !important; } .abpfiff__tafel button, .tabellenwahl, .kalender, .abpfiff__knopf { display: none !important; } .abpfiff__tafel { grid-template-columns: repeat(3, 9rem) !important; } .abpfiff__tafel p { background: none !important; border: 2px solid #000; color: #000 !important; } .abpfiff__feld .ist-bisher { stroke: var(--gruen) !important; } .abpfiff__feld .hilfe { stroke: #bbb !important; } .abpfiff__feld .lauf__zeiger, .abpfiff__feld .lauf__zeiger::after { background: #000 !important; } .abpfiff__spiele li, .viertel { break-inside: avoid; }
 	.pokale__kopf, .jahre { background: none !important; } :is(.pokale__kopf, .jahre) * { color: #000 !important; } .jahre__saeulen i::before { background: repeating-linear-gradient(to top, var(--gruen) 0 calc(var(--h) - 3px), #fff calc(var(--h) - 3px) var(--h)) !important; } .jahre__saeulen i::after { background: repeating-linear-gradient(var(--gruen) 0 calc(var(--h) - 3px), #fff calc(var(--h) - 3px) var(--h)) !important; } .jahre__saeulen .ist-pokal::before, .jahre__saeulen .ist-europa::after { background: #000 !important; } .jahre__marken li { border-color: #bbb; } .jahre__karte, .pokale__breit { display: none !important; } .stufe, .elfmeter li, .endspiele li { break-inside: avoid; }
-	.blaettern, .stoebern--reihe, .stoebern > .suche, .lauf [data-bild], .zeiten__fuss .pfeil, .trainer__sort, .trainer__foto { display: none !important; }
+	.blaettern, .dazu, .stoebern--reihe, .stoebern > .suche, .lauf [data-bild], .zeiten__fuss .pfeil, .trainer__sort, .trainer__foto { display: none !important; }
 	.raetsel.raetsel, .raetsel__fuss.raetsel__fuss { background: none !important; } .raetsel * { color: #000 !important; } .raetsel path { stroke: var(--gruen); } .raetsel .hilfe { stroke: #8d9a92; } .raetsel__tipp { display: none; }
 	.trainer.trainer, .wechsel.wechsel { --s: var(--gruen); --u: #8d9a92; --n: #dfe5e1; background: none !important; } .trainer * { color: #000 !important; }
 	.wechsel__zahlen .ist-danach dd::before { background: var(--gruen) !important; } .wechsel__zahlen .ist-ohne dd::before { background: repeating-linear-gradient(135deg, var(--gruen) 0 4px, transparent 4px 8px) !important; box-shadow: inset 0 0 0 2px var(--gruen) !important; }

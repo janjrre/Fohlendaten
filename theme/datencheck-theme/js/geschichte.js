@@ -65,7 +65,7 @@ document.querySelectorAll( '[data-vergleich]' ).forEach( ( f ) => {
 		}
 		if ( k === jetzt ) return;
 		jetzt = k;
-		const neu = k ? k.dataset.stand : '0:0';
+		const neu = k ? k.dataset.stand : '–'; /* Vor dem ersten Tor noch kein Stand, ein 0:0 sähe aus wie das Endergebnis. */
 		ort.textContent = k?.dataset.wo || anfang;
 		tore.classList.toggle( 'weg', !! k && 'weg' in k.dataset );
 		if ( neu !== tore.textContent ) {

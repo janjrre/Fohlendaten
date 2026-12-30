@@ -9,7 +9,11 @@
 	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '';
 	const plaene = {};
 
-	const plaetze = () => d.formationen[ form ], wort = ( i ) => d.plaetze[ plaetze()[ i ][ 0 ] ][ 0 ], voll = () => elf.every( Boolean );
+	const plaetze = () => d.formationen[ form ], wort = ( i ) => {
+		// Zwei Zehner oder drei Innenverteidiger: links, in der Mitte oder rechts.
+		const [ kurz, x ] = plaetze()[ i ], reihe = plaetze().filter( ( p ) => p[ 0 ] === kurz ).map( ( p ) => p[ 1 ] ).sort( ( a, b ) => a - b ), n = reihe.indexOf( x );
+		return d.plaetze[ kurz ][ 0 ] + ( reihe.length < 2 ? '' : n === 0 ? ', links' : n === reihe.length - 1 ? ', rechts' : ', Mitte' );
+	}, voll = () => elf.every( Boolean );
 	/* Je kleiner, desto besser passt der Spieler: seine erste Position zählt mehr als seine dritte. */
 	const passt = ( p, kurz ) => Math.min( ...d.plaetze[ kurz ][ 1 ].map( ( q, i ) => p.pos.includes( q ) ? p.pos.indexOf( q ) * 2 + i : 99 ) );
 

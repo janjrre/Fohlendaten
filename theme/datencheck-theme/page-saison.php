@@ -65,6 +65,7 @@ while ( have_posts() ) :
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?><?php if ( $dct_n['link'] ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a><?php endif; ?></p>
 						<?php echo dct_vorschau_link( $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+						<?php if ( dct_spieltag_link() ) : ?><p><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -83,7 +84,6 @@ while ( have_posts() ) :
 					<section class="saison__bald" aria-labelledby="s-bald">
 						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
 						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
-						<?php if ( dct_spieltag_link() ) : ?><p class="saison__weiter"><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 					</section>
 				<?php endif; ?>
 				<?php echo $dct_abo[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

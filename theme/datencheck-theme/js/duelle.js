@@ -7,6 +7,8 @@
 		leiste.addEventListener( 'click', ( e ) => {
 			const k = e.target.closest( 'button' );
 			if ( ! k ) return;
+			// Die Reihenfolge steht in der Adresse, damit sie nach „Zurück“ noch da ist.
+			history.replaceState( history.state, '', k.dataset.sort === 'n' ? location.pathname + location.search : `#${ k.dataset.sort }` );
 			const nach = k.dataset.sort, sinn = nach === 'abc' ? 1 : -1;
 			leiste.querySelectorAll( 'button' ).forEach( ( b ) => b.setAttribute( 'aria-pressed', b === k ) );
 			liste.append( ...[ ...zeilen ].sort( ( a, b ) => sinn * ( a.dataset[ nach ] - b.dataset[ nach ] ) ) );
@@ -14,6 +16,7 @@
 			liste.querySelector( '.ist-strich' )?.classList.remove( 'ist-strich' );
 			if ( nach === 'q' ) liste.querySelector( '[data-q="-1"]' )?.classList.add( 'ist-strich' );
 		} );
+		if ( [ '#q', '#abc' ].includes( location.hash ) ) leiste.querySelector( `[data-sort="${ location.hash.slice( 1 ) }"]` ).click();
 	}
 	const feld = document.querySelector( '.gegen__feld' ), karte = document.querySelector( '.gegen__karte' );
 	if ( ! feld || ! karte ) return;

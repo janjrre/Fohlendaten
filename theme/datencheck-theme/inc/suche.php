@@ -15,8 +15,40 @@ function dct_suche_treffer( $frage ) {
 	}
 	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
 	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	$aus = array_merge( dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
+	$aus = array_merge( dct_suche_saison( $q ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
+}
+
+/**
+ * Wonach am häufigsten gesucht wird: Tabelle, Termine, das nächste Spiel und die Ergebnisse.
+ */
+function dct_suche_saison( $q ) {
+	$seite = get_page_by_path( 'saison' );
+	$d     = $seite && 'publish' === get_post_status( $seite ) ? dct_saison() : null;
+	if ( ! $d ) {
+		return array();
+	}
+	$url = get_permalink( $seite );
+	$hat = fn( ...$worte ) => (bool) array_filter( $worte, fn( $w ) => str_starts_with( $q, $w ) || ( strlen( $q ) > 4 && str_starts_with( $w, $q ) ) || str_contains( $q, "-$w" ) );
+	$aus = array();
+	if ( $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
+		$platz = array_search( DCT_VEREIN, array_column( $d['tabelle'] ?? array(), 'id' ), true );
+		$aus[] = array( 'Saison', 'Tabelle', false === $platz ? 'Bundesliga, dazu nur Heim, nur auswärts und die Pausentabelle' : 'Gladbach ist ' . ( $platz + 1 ) . '. mit ' . dct_menge( $d['tabelle'][ $platz ]['punkte'], 'Punkt', 'Punkten' ), $url . '#s-tabelle' );
+	}
+	$bald = $hat( 'spielplan', 'termine', 'kalender', 'naechste-', 'naechstes-', 'wann-spielt', 'anstoss', 'anpfiff', 'heute' );
+	$n    = $bald ? dct_naechstes_spiel() : null;
+	if ( $n ) {
+		$aus[] = array( 'Nächstes Spiel', $n['heim'] . ' gegen ' . $n['gast'], wp_date( 'l, j. F, G:i', $n['zeit'] ) . ' Uhr', $n['link'] ? $n['link'] : $url );
+	}
+	if ( $bald ) {
+		$aus[] = array( 'Saison', 'Spielplan', 'Die nächsten Termine und der Kalender fürs Handy', $url . '#s-bald' );
+	}
+	if ( $hat( 'ergebnisse', 'resultate', 'letztes-spiel', 'letzte-spiele', 'letzten-spiele' ) ) {
+		$letzte = array_filter( $d['spiele'] ?? array(), fn( $s ) => ! dct_offen( $s ) && dct_ausgang( $s ) );
+		$l      = $letzte ? end( $letzte ) : null;
+		$aus[]  = array( 'Saison', 'Ergebnisse', $l ? 'Zuletzt ' . ( $l['heim'] ? $l['tore'][0] . ':' . $l['tore'][1] : $l['tore'][1] . ':' . $l['tore'][0] ) . ' ' . dct_gegen( $l ) : 'Alle Spiele dieser Saison', $url . '#s-ergebnisse' );
+	}
+	return $aus;
 }
 
 function dct_suche_gegner( $q, $hat, $frage ) {
@@ -158,7 +190,10 @@ function dct_suche_tore_saison( $hat, $jahr, $noch ) {
 	foreach ( array_reverse( dct_zettel( $jahr ) ) as $z ) {
 		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && $hat( dct_duell_kurz( dct_schuetze( $t[3] ) ) ) );
 		if ( $tore && count( $aus ) < $noch ) {
-			$aus[] = array( 'Torschütze', implode( ', ', array_unique( array_map( fn( $t ) => dct_schuetze( $t[3] ), $tore ) ) ) . ' in ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ), dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute, ' . wp_date( 'j. F Y', $z['zeit'] ), dct_zettel_url( $z, $jahr ) );
+			$namen = array_unique( array_map( fn( $t ) => dct_schuetze( $t[3] ), $tore ) );
+			$stand = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+			// Nur der Gegner ist genannt, also steht das Ergebnis aus Gladbacher Sicht.
+			$aus[] = array( 'Torschütze', dct_aufzaehlung( $namen ) . ( count( $namen ) > 1 ? ' treffen, ' : ' trifft, ' ) . $stand[0] . ':' . $stand[1] . ( $z['zusatz'] ? ' ' . $z['zusatz'] : '' ) . ' ' . dct_gegen( $z ), dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute, ' . wp_date( 'j. F Y', $z['zeit'] ), dct_zettel_url( $z, $jahr ) );
 		}
 	}
 	return $aus;
@@ -174,7 +209,7 @@ function dct_suche_ergebnis( $frage ) {
 		return array();
 	}
 	$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['tore'] === (int) $t[1] && $s['gegen'] === (int) $t[2] ) );
-	return $n ? array( array( 'Ergebnis', 'Jedes ' . (int) $t[1] . ':' . (int) $t[2], ( 1 === $n ? 'Einmal' : $n . "\u{a0}Mal" ) . ' in der Liga seit 1965', get_permalink( $seite ) . '#ergebnis=' . (int) $t[1] . '-' . (int) $t[2] ) ) : array();
+	return $n ? array( array( 'Ergebnis', 'Jedes ' . (int) $t[1] . ':' . (int) $t[2], ( 1 === $n ? 'Einmal' : $n . "-mal" ) . ' in der Liga seit 1965', get_permalink( $seite ) . '#ergebnis=' . (int) $t[1] . '-' . (int) $t[2] ) ) : array();
 }
 
 function dct_suche_begriffe( $hat ) {

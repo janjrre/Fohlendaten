@@ -71,8 +71,12 @@
 		if ( j > r.loesung ) bis = Math.min( bis, j - 1 );
 	};
 
+	let zuletzt = 0;
 	form.addEventListener( 'submit', ( e ) => {
 		e.preventDefault();
+		// Ein Doppeltipp soll nicht zwei Versuche kosten.
+		if ( Date.now() - zuletzt < 600 ) return;
+		zuletzt = Date.now();
 		const j = +regler.value;
 		tippe( j );
 		if ( fertig() ) {
@@ -89,7 +93,7 @@
 		}
 	} );
 	let letzte = 0;
-	regler.addEventListener( 'input', () => { const j = +regler.value; stelle( j, j < letzte ? -1 : 1 ); letzte = +regler.value; } );
+	regler.addEventListener( 'input', () => { zuletzt = 0; const j = +regler.value; stelle( j, j < letzte ? -1 : 1 ); letzte = +regler.value; } );
 	schritte.forEach( ( k ) => k.addEventListener( 'click', () => { const d = +k.dataset.schritt; stelle( +regler.value + d, d ); } ) );
 
 	$( '[data-teilen]' ).addEventListener( 'click', async () => {

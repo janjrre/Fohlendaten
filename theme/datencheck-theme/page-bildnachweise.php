@@ -17,7 +17,7 @@ while ( have_posts() ) :
 	?>
 	<main id="main" class="beitrag beitrag--seite">
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-			<header class="auftakt auftakt--seite"><div class="auftakt__text"><h1><?php the_title(); ?></h1></div></header>
+			<header class="titelkopf"><h1><?php the_title(); ?></h1></header>
 			<div class="entry-content">
 				<?php the_content(); ?>
 				<?php if ( $dct_fotos ) : ?>

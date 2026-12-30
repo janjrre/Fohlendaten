@@ -3,7 +3,7 @@
 	const main = document.querySelector( '.archiv' ), extra = JSON.parse( document.getElementById( 'a-extra' )?.textContent || 'null' );
 	if ( ! main || ! extra ) return;
 	const $ = ( s ) => main.querySelector( s ), gegner = $( '#a-gegner' ), zeit = $( '#a-zeit' ), orte = [ ...main.querySelectorAll( '[name="a-ort"]' ) ], zellen = [ ...main.querySelectorAll( '.ergebnisse button' ) ];
-	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = $( '[data-leer]' ), alsBild = $( '[data-bild]' );
+	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = main.querySelectorAll( '[data-leer]' ), alsBild = $( '[data-bild]' );
 	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), SCHRITT = 20;
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
 	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => ( { HSV: 'den HSV', 'Stuttgarter Kickers': 'die Stuttgarter Kickers', 'VfB Leipzig': 'den VfB Leipzig' }[ n ] ?? n );
@@ -55,8 +55,8 @@
 		titel.textContent = auswahl.length ? `${ menge( auswahl.length, 'Spiel', 'Spiele' ) }${ g ? ` gegen ${ den( g ) }` : '' }, ${ menge( b[ 0 ], 'Sieg', 'Siege' ) }` : `Kein Spiel${ g ? ` gegen ${ den( g ) }` : '' } in dieser Zeit`;
 		summe.textContent = `${ zahl( b[ 1 ] ) } Remis, ${ menge( b[ 2 ], 'Niederlage', 'Niederlagen' ) }, ${ zahl( b[ 3 ] ) }:${ zahl( b[ 4 ] ) } Tore`;
 		treffer = genau ? auswahl.filter( ( s ) => `${ s[ 3 ] }:${ s[ 4 ] }` === genau ) : wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
-		kopf.textContent = wahl ? `${ genau || name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '\u00a0Mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
-		leeren.hidden = ! ( g || z || o || wahl );
+		kopf.textContent = wahl ? `${ genau || name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '-\u2060mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
+		leeren.forEach( ( k ) => { k.hidden = ! ( g || z || o || wahl ); } );
 		alsBild.hidden = ! wahl || ! window.dctBild;
 		offen = wahl || g || z || o ? SCHRITT : 8;
 		zeige();
@@ -70,7 +70,7 @@
 	zellen.forEach( ( k ) => k.addEventListener( 'click', () => { wahl = wahl === k.dataset.e && ! genau ? '' : k.dataset.e; genau = ''; los( () => wahl && hin( kopf ) ); } ) );
 	mehr.addEventListener( 'click', () => { const n = offen; offen += SCHRITT; zeige(); const l = liste.children[ n ]; if ( l ) { l.tabIndex = -1; l.focus( { preventScroll: true } ); } } );
 	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = genau = ''; };
-	leeren.addEventListener( 'click', () => { leer(); los( () => { titel.focus( { preventScroll: true } ); titel.scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ); } ); } );
+	leeren.forEach( ( k ) => k.addEventListener( 'click', () => { leer(); los( () => { if ( k.form ) { gegner.focus( { preventScroll: true } ); return; } titel.focus( { preventScroll: true } ); titel.scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ); } ); } ) );
 	main.querySelectorAll( '[data-gegner]' ).forEach( ( k ) => k.addEventListener( 'click', () => { leer(); gegner.value = k.dataset.gegner; los( () => { $( '.archiv__suche' ).scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); gegner.focus( { preventScroll: true } ); } ); } ) );
 	alsBild.addEventListener( 'click', () => {
 		const g = gegner.value, z = zeit.value, wo = [ g ? `gegen ${ den( g ) }` : '', { h: 'zu Hause', a: 'auswärts' }[ ort() ], z ? `in den ${ z.slice( 2 ) === '00' ? '2000ern' : z.slice( 2 ) + 'ern' }` : 'seit 1965' ].filter( Boolean ).join( ' ' );
@@ -78,7 +78,7 @@
 		const satz = rand ? `${ l[ 0 ] > 0 ? 'Am' : 'Im' } ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }. ${ kopf.textContent }` : `${ kopf.textContent.replace( /^.* gab es/, 'Gab es' ) }, ${ treffer.length > 1 ? 'zuletzt ' : '' }am ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }`.replace( / am (?=[A-Z])/, ' im ' );
 		const stufen = zellen.map( ( k ) => [ ...k.dataset.e.split( ':' ).map( Number ), +( /\bw(\d)/.exec( k.className ) || [ 0, 0 ] )[ 1 ] ] );
 		window.dctBild( {
-			ueber: `Alle Ligaspiele Gladbachs ${ wo }`, zahl: `${ l[ 3 ] }:${ l[ 4 ] }`, satz, text: `${ kopf.textContent } ${ wo }.`, url: location.href, datei: `gladbach-${ ( genau || wahl ).replace( ':', '-' ) }`, grafikHoehe: 400,
+			ueber: `Alle Ligaspiele Gladbachs ${ wo }`, zahl: `${ l[ 3 ] }:${ l[ 4 ] }`, farbe: l[ 3 ] > l[ 4 ] ? '' : l[ 3 ] < l[ 4 ] ? '#fff' : '#aab5ae', satz, text: `${ kopf.textContent } ${ wo }.`, url: location.href, datei: `gladbach-${ ( genau || wahl ).replace( ':', '-' ) }`, grafikHoehe: 400,
 			grafik: ( c, b, h, f ) => {
 				const w = h / 8, d = b / 9;
 				stufen.forEach( ( [ t, e, s ] ) => {

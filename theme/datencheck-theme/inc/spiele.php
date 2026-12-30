@@ -187,8 +187,8 @@ function dct_spielarchiv_hinweis() {
 			$felder .= $n ? '<a tabindex="-1" class="' . $klasse . '" href="' . esc_url( "$url#ergebnis=$t-$g" ) . '" title="' . esc_attr( "$t:$g, " . dct_menge( $n, 'Spiel', 'Spiele' ) ) . '">' . $n . '</a>' : '<i></i>';
 		}
 	}
-	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "\u{a0}Mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "\u{a0}Mal" ) ) . '</h2>'
-		. '<p class="tafel__vor">' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965. Im Spielarchiv stecken hinter jeder Zahl die Spiele.' ) . '</p>'
-		. '<div class="tafel__feld ergebnisse" aria-hidden="true">' . $felder . '</div><p class="klein">Gladbachs Tore von links nach rechts, Gegentore von oben nach unten. Grün: gewonnen, grau: unentschieden, schwarz: verloren. Je dunkler, desto öfter.</p>'
+	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "-mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "-mal" ) ) . '</h2>'
+		. '<p class="tafel__vor">' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965. Ein Tipp auf eine Zahl zeigt die Spiele dazu.' ) . '</p>'
+		. '<p class="ergebnisse__oben" aria-hidden="true">Tore Gladbach</p><div class="ergebnisse__rahmen" aria-hidden="true"><p class="ergebnisse__seite">Gegentore</p><div class="tafel__feld ergebnisse">' . $felder . '</div></div><ul class="ergebnisse__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li>je dunkler, desto öfter</li></ul>'
 		. '<p class="tafel__links"><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a>' . ( dct_spielzeiten_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">' . esc_html( 'Alle ' . dct_archiv_umfang()[1] . ' Spielzeiten ansehen' ) . '</a>' : '' ) . '</p></section>';
 }

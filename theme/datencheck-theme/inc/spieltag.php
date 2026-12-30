@@ -348,6 +348,22 @@ function dct_spieltag_antwort( $d, $spur = '' ) {
 }
 
 /**
+ * Wird gerade gespielt? Nur dann steht irgendwo „live“.
+ */
+function dct_spieltag_laeuft( $t ) {
+	return (bool) array_filter( $t['spiele'] ?? array(), fn( $s ) => ! isset( $s['tore'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - 3 * HOUR_IN_SECONDS );
+}
+
+/**
+ * Der Knopf in der Kopfzeile, solange Spiele laufen.
+ */
+function dct_kopf_live() {
+	$seite = is_page( 'spieltag' ) ? null : get_page_by_path( 'spieltag' );
+	$l     = $seite && 'publish' === get_post_status( $seite ) ? dct_liga( true ) : null;
+	return $l && dct_spieltag_laeuft( dct_spieltag_jetzt( $l ) ) ? '<a class="kopf__live ist-live" href="' . esc_url( get_permalink( $seite ) ) . '">Live</a>' : '';
+}
+
+/**
  * Die Seite, solange der Spieltag nah ist: für Links von Startseite und Saisonseite.
  */
 function dct_spieltag_link() {
@@ -357,9 +373,7 @@ function dct_spieltag_link() {
 	if ( ! $t || ( empty( $t['nachholen'] ) && $t['bis'] + 14 * HOUR_IN_SECONDS < time() ) ) {
 		return '';
 	}
-	// „live“ steht dort nur, solange wirklich gespielt wird.
-	$laeuft = array_filter( $t['spiele'], fn( $s ) => ! isset( $s['tore'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - 3 * HOUR_IN_SECONDS );
-	return '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $laeuft ? $t['nr'] . '. Spieltag live' : 'Der ganze ' . $t['nr'] . '. Spieltag' ) . '</a>';
+	return '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( dct_spieltag_laeuft( $t ) ? $t['nr'] . '. Spieltag live' : 'Der ganze ' . $t['nr'] . '. Spieltag' ) . '</a>';
 }
 
 // Nach der Hinweisseite einhängen: Vor dem Start bekommt niemand sonst eine Antwort.

@@ -65,7 +65,7 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	await p.close();
 }
 // Die Kopfzeile verschwindet beim Lesen und kommt beim Hochscrollen wieder. In den Geschichten bleibt der Platz dem Spielstand.
-for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [ x, true ] ), ...liste( 'SPIELE' ).slice( 0, 1 ).map( ( x ) => [ x, false ] ) ] ) {
+for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [ x, true ] ), ...liste( 'SPIELE' ).slice( 0, 1 ).map( ( x ) => [ x, true ] ) ] ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const roll = async ( weg, mal ) => { for ( let i = 0; i < mal; i++ ) { await p.evaluate( ( d ) => scrollBy( { top: d, behavior: 'instant' } ), weg ); await p.waitForTimeout( 30 ); } await p.waitForTimeout( 400 ); };
@@ -276,7 +276,7 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await tipp( '8:0' );
 	const a = await lies();
 	melde( a.kopf === 'Acht und mehr zu 0 gab es viermal' && a.zeilen === 4, `${ s }: ${ a.kopf }` );
-	await p.locator( '[data-leer]' ).click();
+	await p.locator( '.archiv__mehr [data-leer]' ).click();
 	await p.selectOption( '#a-gegner', 'Bayern' );
 	await p.selectOption( '#a-zeit', '1970' );
 	await p.locator( '.archiv__filter fieldset label' ).nth( 1 ).click();
@@ -295,7 +295,7 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await p.waitForFunction( () => document.querySelector( '.archiv__liste h2' ).textContent.includes( 'einmal' ) );
 	const g = await lies();
 	melde( g.erste.includes( '18. Mai 1974' ) && g.zeilen === 1, `${ s }: Der geteilte Link zeigt dieselbe Auswahl (${ e.hash })` );
-	await p.locator( '[data-leer]' ).click();
+	await p.locator( '.archiv__mehr [data-leer]' ).click();
 	const z = await lies();
 	melde( ! z.hash && z.zeilen === 8 && z.summe > 2000, `${ s }: Aufheben zeigt wieder alles` );
 	melde( await p.evaluate( () => document.activeElement?.classList.contains( 'archiv__titel' ) ), `${ s }: Der Fokus steht danach auf der Überschrift` );
@@ -448,6 +448,32 @@ for ( const s of liste( 'PROGNOSE' ) ) {
 	await p.click( '.prognose [data-bild]' );
 	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
 	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	await p.click( 'dialog[open] [data-zu]' );
+	await knopf.click();
+	const gesperrt = await p.locator( '.halten__stand [data-bild]' ).isDisabled();
+	await fertig();
+	await p.click( '.halten__stand [data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	const tippbild = await p.getAttribute( 'dialog[open] img', 'alt' );
+	melde( gesperrt && tippbild.includes( `: ${ parseInt( eins ) }. ` ) && tippbild.includes( ', wenn ' ), `${ s }: Eigener Tipp als Bild, erst nach dem Rechnen (${ tippbild })` );
+	await p.close();
+}
+// Wer über einen Regler hinweg nach unten wischt, will rollen und nicht verstellen. Echte Wischgesten gibt es nur in Chromium.
+for ( const [ s, wahl ] of art === 'chromium' ? [ ...liste( 'ABPFIFF' ).map( ( x ) => [ x, '.abpfiff__lauf input' ] ), ...liste( 'POKAL' ).map( ( x ) => [ x, '.jahre input' ] ) ] : [] ) {
+	const p = await seite( { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const regler = p.locator( wahl ).first();
+	await regler.evaluate( ( e ) => e.scrollIntoView( { block: 'center', behavior: 'instant' } ) );
+	await p.waitForTimeout( 400 );
+	const kasten = await regler.boundingBox(), lies = () => p.evaluate( ( q ) => [ document.querySelector( q ).value, scrollY ], wahl ), vorher = await lies(), cdp = await p.context().newCDPSession( p );
+	const x = kasten.x + kasten.width * .3;
+	let y = kasten.y + kasten.height / 2;
+	await cdp.send( 'Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [ { x, y } ] } );
+	for ( let i = 0; i < 12; i++ ) { y -= 12; await cdp.send( 'Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [ { x, y } ] } ); await p.waitForTimeout( 16 ); }
+	await cdp.send( 'Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] } );
+	await p.waitForTimeout( 400 );
+	const nachher = await lies();
+	melde( nachher[ 0 ] === vorher[ 0 ] && nachher[ 1 ] - vorher[ 1 ] > 60, `${ s }: Wischen über den Regler rollt nur (${ vorher[ 0 ] } bleibt ${ nachher[ 0 ] }, ${ Math.round( nachher[ 1 ] - vorher[ 1 ] ) } px)` );
 	await p.close();
 }
 for ( const s of liste( 'SPIELTAG' ) ) {
@@ -488,7 +514,7 @@ for ( const s of liste( 'POKAL' ) ) {
 	await p.keyboard.press( 'ArrowRight' );
 	await p.keyboard.press( 'ArrowRight' );
 	const nach = await lies();
-	melde( vor[ 0 ] === '1972/73' && nach[ 0 ] === '1974/75' && nach[ 3 ].startsWith( 'UEFA-Cup-Sieger' ) && nach[ 4 ].includes( '1974/75' ) && nach[ 4 ].includes( 'UEFA-Cup-Sieger' ), `${ s }: Regler zeigt die Spielzeit (${ nach.slice( 0, 4 ).join( ', ' ) })` );
+	melde( vor[ 0 ] === '1972/73' && nach[ 0 ] === '1974/75' && /^UEFA-\u2060?Cup-Sieger/.test( nach[ 3 ] ) && nach[ 4 ].includes( '1974/75' ) && /UEFA-\u2060?Cup-Sieger/.test( nach[ 4 ] ), `${ s }: Regler zeigt die Spielzeit (${ nach.slice( 0, 4 ).join( ', ' ) })` );
 	await p.keyboard.press( 'Home' );
 	const erste = await lies();
 	melde( erste[ 0 ] === '1965/66' && erste[ 3 ] === 'Nicht dabei', `${ s }: Ohne Europapokal steht „Nicht dabei“ da` );

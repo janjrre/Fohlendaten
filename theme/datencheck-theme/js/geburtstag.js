@@ -159,7 +159,7 @@
 		e.preventDefault();
 		const tag = lies();
 		fehler.textContent = typeof tag === 'string' ? tag : '';
-		if ( typeof tag === 'string' ) { ( felder.find( ( f ) => ! f.value ) || felder[ 0 ] ).focus(); return; }
+		if ( typeof tag === 'string' ) { aus.hidden = true; ( felder.find( ( f ) => ! f.value ) || felder[ 0 ] ).focus(); return; }
 		hole().then( () => ergebnis( tag ), () => { fehler.textContent = 'Die Spiele ließen sich gerade nicht laden. Versuch es bitte noch einmal.'; } );
 	} );
 

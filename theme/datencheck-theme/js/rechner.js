@@ -14,7 +14,7 @@
 		return a + Array.from( { length: b - a + 1 }, ( _, i ) => alle[ tage.indexOf( a + i ) ] || '-' ).join( '' );
 	};
 	const mal = ( n ) => n === 1 ? 'einer' : n;
-	let text = '', warte = 0;
+	let text = '', warte = 0, fertig = false;
 
 	/* Abstieg in 100 Fällen: Der Tipp steht fest, der Rest wird durchgespielt. */
 	const p = f.dataset.prognose && window.dctLaeufe ? JSON.parse( f.dataset.prognose ) : null, abstieg = f.querySelector( '.rechner__prognose b' );
@@ -43,13 +43,21 @@
 		bild.style.setProperty( '--p', Math.max( 0, Math.min( bis - von + 1, punkte - von ) ) );
 		text = drin === jahre.length ? `Das hätte in allen ${ drin } Spielzeiten direkt gereicht.` : drin ? `Das hätte in ${ mal( drin ) } von ${ jahre.length } Spielzeiten direkt gereicht` + ( relegation ? `, in ${ mal( relegation ) } für Platz 16.` : '.' )
 			: relegation ? `Das hätte in keiner Spielzeit direkt gereicht, in ${ mal( relegation ) } für Platz 16.` : 'Das hätte seit ' + f.dataset.seit + ' nie gereicht.';
-		urteil.textContent = offen === alle.length ? `Noch ${ offen } Spiele offen.` : text + ( offen ? ` Noch ${ offen } offen.` : '' );
+		/* Solange noch Spiele offen sind, zählt der Weg bis zu der Marke, die meistens reichte. */
+		const fehlt = +f.dataset.ziel - punkte;
+		const rest = offen === 1 ? 'Ein Spiel' : `${ offen } Spiele`;
+		urteil.textContent = offen === alle.length ? `Noch ${ offen } Spiele offen.`
+			: offen && fehlt > 0 ? `${ rest } offen, noch ${ fehlt === 1 ? 'ein Punkt' : `${ fehlt } Punkte` } bis ${ f.dataset.ziel }.`
+				: text + ( offen ? ` ${ rest } ${ offen === 1 ? 'ist' : 'sind' } noch offen.` : '' );
+		fertig = ! offen;
 		f.classList.toggle( 'ist-getippt', offen < alle.length );
 		teilen.hidden = offen === alle.length;
 		meldung.textContent = '';
 		if ( p && abstieg ) prognose( alle );
 		if ( merken ) history.replaceState( null, '', offen === alle.length ? location.pathname + location.search : '#' + link( alle ) );
 	};
+
+	const spruch = () => fertig ? `Mein Tipp: Gladbach holt ${ zahl.textContent } Punkte. ${ text }` : `Mein Zwischenstand im Rettungsrechner: ${ zahl.textContent } Punkte. ${ urteil.textContent }`;
 
 	/* Ein zweiter Klick auf dieselbe Antwort nimmt sie zurück. */
 	let vorher = null;
@@ -63,7 +71,7 @@
 		if ( 'leer' in k.dataset ) spiele.forEach( ( li ) => setze( li, '' ) );
 		if ( 'teilen' in k.dataset ) {
 			if ( await window.dctBild?.( {
-				ueber: 'Mein Tipp: So viele Punkte holt Gladbach in dieser Saison', zahl: zahl.textContent, satz: text, text: `Mein Tipp: Gladbach holt ${ zahl.textContent } Punkte. ${ text }`, url: location.href, datei: 'gladbach-tipp', grafikHoehe: 300,
+				ueber: fertig ? 'Mein Tipp: So viele Punkte holt Gladbach in dieser Saison' : 'Mein Zwischenstand: So viele Punkte hat Gladbach', zahl: zahl.textContent, satz: fertig ? text : urteil.textContent, text: spruch(), url: location.href, datei: 'gladbach-tipp', grafikHoehe: 300,
 				grafik: ( c, b, h, g ) => {
 					const n = bis - von + 1, w = b / n, da = {}, p = Math.max( 0, Math.min( n, zahl.textContent - von ) );
 					c.lineWidth = 5;
@@ -78,7 +86,7 @@
 					c.textAlign = 'left';
 				},
 			} ) ) return;
-			const inhalt = { title: document.title, text: `Mein Tipp: Gladbach holt ${ zahl.textContent } Punkte. ${ text }`, url: location.href };
+			const inhalt = { title: document.title, text: spruch(), url: location.href };
 			if ( navigator.share ) navigator.share( inhalt ).catch( () => {} );
 			else navigator.clipboard?.writeText( inhalt.text + ' ' + inhalt.url ).then( () => { meldung.textContent = 'Kopiert. Du kannst den Tipp jetzt einfügen.'; }, () => { meldung.textContent = 'Kopier einfach die Adresse dieser Seite, dein Tipp steht darin.'; } );
 			return;

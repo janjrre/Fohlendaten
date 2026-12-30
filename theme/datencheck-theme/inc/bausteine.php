@@ -8,8 +8,16 @@ defined( 'ABSPATH' ) || exit;
 
 // „9. Januar 1974“, „14. Spieltag“, „20:30 Uhr“ und „66 Prozent“ brechen nicht mehr mitten durch.
 function dct_zusammen( $text ) {
-	static $muster = array( '/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u', '/\d\.\x{a0}(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=\d{4}\b)/u' );
-	return is_string( $text ) && strpbrk( $text, '0123456789' ) ? ( preg_replace( $muster, "\u{a0}", $text ) ?? $text ) : $text;
+	static $muster = array(
+		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
+		'/\d\.\x{a0}(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=\d{4}\b)/u',
+		'/(?<=\d-)(?=mal\b)/u',
+		'/\bBY-(?=SA\b)/',
+		'/\b(DFB|UEFA)-(?=[CP])/',
+	);
+	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
+	static $dafuer = array( "\u{a0}", "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}" );
+	return is_string( $text ) && ( strpbrk( $text, '0123456789' ) || str_contains( $text, 'FA-' ) || str_contains( $text, 'FB-' ) ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
 }
 if ( ! is_admin() ) {
 	add_filter( 'esc_html', 'dct_zusammen' );
@@ -209,7 +217,7 @@ function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) 
  */
 function dct_unterschrift( $id, $text = null, $post = null ) {
 	$text = trim( $text ?? get_the_title( $id ) );
-	$text = $text !== '' && $post && dct_ist_alt( $text, $post ) ? 'Archivbild: ' . $text : $text;
+	$text = $text !== '' && $post && dct_ist_alt( $text, $post ) ? 'Archivbild. ' . $text : $text;
 	return ( $text !== '' ? '<span>' . esc_html( $text ) . '</span> ' : '' ) . '<small>' . dct_nachweis( $id ) . '</small>';
 }
 
@@ -248,6 +256,7 @@ function dct_nachweis( $id, $mit_links = true ) {
 	// Die Lizenz „dl-de“ erlaubt ihre Kurzform, wenn sie zum Lizenztext führt. Ausgeschrieben steht sie auf der Seite „Bildnachweise“.
 	$text = is_page( 'bildnachweise' ) ? $text : preg_replace( array( '/Datenlizenz Deutschland\s*[–-]\s*Namensnennung\s*[–-]\s*Version 2\.0/u', '/Datenlizenz Deutschland\s*[–-]\s*Zero\s*[–-]\s*Version 2\.0/u' ), array( 'dl-de/by-2-0', 'dl-de/zero-2-0' ), $text );
 	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
+	$text = dct_zusammen( $text );
 	return $mit_links ? wp_kses( $text, array( 'a' => array( 'href' => array(), 'rel' => array() ) ) ) : esc_html( wp_strip_all_tags( $text ) );
 }
 
@@ -264,7 +273,7 @@ function dct_ist_alt( $text, $post ) {
  */
 function dct_im_bild( $id, $post = null ) {
 	$text = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
-	return $text !== '' ? ( $post && dct_ist_alt( $text, $post ) ? 'Archivbild: ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
+	return $text !== '' ? ( $post && dct_ist_alt( $text, $post ) ? 'Archivbild. ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
 }
 
 /**
@@ -281,7 +290,9 @@ function dct_bild( $post, $form = 'gross', $eilig = false ) {
 		return get_the_post_thumbnail( $post, 'dct-aufmacher', $eilig ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array() );
 	}
 	$text = $text !== '' ? $text : ( dct_feld( $post, 'zahl' ) ?: dct_jahr( $post ) );
-	return '<span class="schriftbild" style="--n:' . max( 2, mb_strlen( $text ) ) . '" aria-hidden="true">' . esc_html( $text ) . '</span>';
+	// Letzter Halt: die Zahl aus dem Titel („5 von 17“), sonst die Streifen vom Trikot. Leer sieht die Fläche nach einem Ladefehler aus.
+	$text = '' === (string) $text && preg_match( '/(\d+)(?: von (\d+))?/', dct_kurztitel( $post ), $m ) ? $m[1] . ( isset( $m[2] ) ? '/' . $m[2] : '' ) : (string) $text;
+	return '<span class="schriftbild' . ( '' === $text ? ' schriftbild--streifen' : '' ) . '" style="--n:' . max( 2, mb_strlen( $text ) ) . '" aria-hidden="true">' . esc_html( $text ) . '</span>';
 }
 
 /* ---------- Beiträge auf Übersichten ---------- */
@@ -400,6 +411,7 @@ function dct_wege_dazu() {
 		'quiz'            => array( 'raetsel', 'spielzeiten', 'geburtstag' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
 		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
+		'saison'          => array( 'spieltag', 'abpfiff', 'spielzeiten' ),
 		'spielzeiten'     => array( 'trainer', 'duelle', 'raetsel' ),
 		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
 	);
@@ -524,6 +536,7 @@ function dct_kopf() {
 			<?php else : ?>
 				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
+			<?php echo dct_kopf_live(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $links ) : ?>
 				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo has_nav_menu( 'haupt' ) ? $links : dct_hauptlinks( 'breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
 			<?php endif; ?>

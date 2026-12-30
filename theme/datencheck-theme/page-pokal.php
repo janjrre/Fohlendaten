@@ -102,7 +102,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		</details>
 	</section>
 	<div class="pokale__fuss">
-		<p class="klein"><?php echo esc_html( 'Alle Spiele seit ' . $dct_ab . ' aus Gladbacher Sicht. Der erste Pokalsieg von 1960 ist nur bei den Endspielen dabei. Wo bloß der Monat steht, nennen die Quellen verschiedene Tage.' ); ?> <?php echo dct_pokal_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<p class="klein"><?php echo esc_html( 'Alle Spiele seit ' . $dct_ab . ' aus Gladbacher Sicht. Der erste Pokalsieg von 1960 ist nur bei den Endspielen dabei. Wo bloß der Monat steht, nennen die Quellen verschiedene Tage. „n. V.“ heißt nach Verlängerung, „i. E.“ im Elfmeterschießen. Stand es nach Hin- und Rückspiel gleich, zählten im Europapokal bis 2021 die Tore auswärts mehr.' ); ?> <?php echo dct_pokal_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
 </main>
 <?php
