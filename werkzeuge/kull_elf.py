@@ -34,6 +34,7 @@ EIN = {
 }
 GEGNER = {'kull-1967': 'Schalke', 'kull-1970': 'HSV', 'kull-1971-pfosten': 'Bremen', 'kull-1971-buechse': 'Inter', 'kull-1973': 'Köln', 'kull-1978': 'Dortmund',
           'kull-1981': 'Dillenburg', 'real-madrid-1985': 'Real', 'pokalsieg-1995': 'Wolfsburg', 'kull-1999': 'Dortmund', 'kull-2004': '1860'}
+TITEL = {'real-madrid-1985': 'Die Elf im Hinspiel am '}
 QUELLE = {'kull-1971-buechse': ['Wikipedia', 'https://de.wikipedia.org/wiki/B%C3%BCchsenwurfspiel'], 'real-madrid-1985': ['RSSSF', 'https://rsssf.org/tablesd/duitec-borussiam86.html']}
 name = lambda n: NAMEN.get(n, n)
 aus = {}
@@ -50,6 +51,7 @@ for slug, datei, tag, seite in SPIELE:
         l = [name(x.replace(' (T)', '')) for x in l if x and x not in ('Aufstellung', 'Lineup', 'Auswechselspieler')]
         elf, trainer, ein = l[:11], l[11], EIN.get(slug, [])
     assert len(elf) == 11 and trainer and all(e[1] in elf and e[0] not in elf for e in ein), slug
-    aus[tag] = {'gegner': GEGNER[slug], 'elf': elf, 'ein': ein, 'trainer': trainer, 'quelle': quelle}
+    # Die Geschichte von 1999 hat als Tag den Abstieg am 11. Mai. Gespielt hat Gladbach an dem Tag nicht.
+    aus['1999-05-11' if slug == 'kull-1999' else tag] = {'spiel': tag, 'gegner': GEGNER[slug], 'elf': elf, 'ein': ein, 'trainer': trainer, **({'titel': TITEL[slug]} if slug in TITEL else {}), 'quelle': quelle}
 json.dump(aus, open(ziel, 'w'), ensure_ascii=False, separators=(',', ':'))
 for k, v in aus.items(): print(k, v['trainer'], v['ein'])

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.32.0' );
+define( 'DCT_VERSION', '4.33.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -188,6 +188,8 @@ add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! str_contains( $inhalt, 'wp-block-table' ) ) {
 		return $inhalt;
 	}
+	// Wird aus der Tabelle eine Grafik, ist ihr Titel der Titel der Grafik. Sonst stünde darüber der erste Spaltenkopf.
+	$inhalt = preg_replace( '#<p class="[^"]*\btabellentitel\b[^"]*">(?:<strong>)?((?:(?!</p>).)*?)(?:</strong>)?</p>\s*(<div class="einschub einschub--tabelle">)#s', '$2<p class="einschub__titel">$1</p>', $inhalt );
 	// Eine leere Ecke ist keine Überschrift.
 	$inhalt = preg_replace( '#<th([^>]*)></th>#', '<td$1></td>', $inhalt );
 	$html   = new WP_HTML_Tag_Processor( $inhalt );

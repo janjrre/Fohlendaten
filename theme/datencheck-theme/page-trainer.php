@@ -65,6 +65,7 @@ while ( have_posts() ) :
 					<div class="ist-<?php echo esc_attr( $dct_k ); ?>" style="--p:<?php echo esc_attr( round( $dct_wechsel[ $dct_k ] / 1.5 * 100, 1 ) ); ?>%"><dt><?php echo esc_html( $dct_name ); ?></dt><dd><?php echo esc_html( $dct_punkte( $dct_wechsel[ $dct_k ] ) ); ?></dd></div>
 				<?php endforeach; ?>
 			</dl>
+			<p class="unterzeile">Jedes Kästchen ist ein Spiel: links die fünf vor dem Wechsel, rechts die fünf danach. Daneben stehen die Punkte.</p>
 			<ol class="wechsel__liste">
 				<?php foreach ( $dct_wechsel['liste'] as $dct_w ) : ?>
 					<li><p><b><?php echo esc_html( $dct_w['trainer'][1] ); ?></b> <?php echo esc_html( wp_date( 'Y', $dct_w['datum'] ) ); ?></p><span class="fuenf" aria-hidden="true"><?php echo dct_trainer_fuenf( $dct_w['davor'] ) . '<em></em>' . dct_trainer_fuenf( $dct_w['danach'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></span><p class="wechsel__punkte"><span class="screen-reader-text">Punkte davor und danach: </span><?php echo (int) $dct_w['punkte'][0]; ?> <i aria-hidden="true">→</i><span class="screen-reader-text"> und </span> <b><?php echo (int) $dct_w['punkte'][1]; ?></b></p></li>
@@ -74,7 +75,7 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<section class="trainer__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<h2 class="ueberschrift">So haben wir gerechnet</h2>
+			<h2 class="ueberschrift">So rechnen wir</h2>
 			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europapokal sind nicht dabei.</p>
 			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Bundesligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.<?php echo esc_html( $dct_wechsel ? ' Zählt man auch die Phasen mit, nach denen der Trainer erst etwas später gehen musste, sind es ' . $dct_punkte( $dct_wechsel['mit_spaeter'] ) . ' statt ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkte.' : '' ); ?></p>
 			<p class="klein">Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a>, August 1999 und 2019 bis 2023 nach <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>

@@ -9,7 +9,7 @@
 	const rechne = () => {
 		const ziel = feld.querySelector( '[data-ab]' ), fest = Object.entries( stand.fest || {} ), schluessel = stand.spur + JSON.stringify( fest );
 		if ( ! ziel || ! daten || ! fest.length || ! window.dctLaeufe ) return;
-		const zeige = () => { ziel.textContent = hundert( wert ); ziel.parentElement.removeAttribute( 'data-rechnet' ); };
+		const zeige = () => { ziel.textContent = hundert( wert ); ziel.closest( 'li' ).removeAttribute( 'data-rechnet' ); };
 		if ( gerechnet === schluessel ) return zeige();
 		const start = [ ...daten.start ], weg = new Set();
 		fest.forEach( ( [ nr, [ x, y ] ] ) => {

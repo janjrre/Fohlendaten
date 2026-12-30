@@ -5,7 +5,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Grün gewonnen, Grau unentschieden, Dunkel verloren, wie auf den Seiten: Fläche und Schrift. */
-const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#75827b', '#000000' ), 'n' => array( '#3d5046', '#ffffff' ) );
+const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#93a098', '#0a1210' ), 'n' => array( '#566a5f', '#ffffff' ) );
 
 /**
  * Ergebnisse als Kästchen, so groß wie möglich. Jedes Spiel ist array( Ausgang, Text ) oder null für ein offenes.
@@ -179,7 +179,7 @@ function dct_tb_auswaerts() {
 				$d = (int) round( 2 * ( 3 + 1.7 * sqrt( count( $o['spiele'] ) ) ) * $f );
 				$n = $b[0] < $b[2];
 				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d + 2 * $f, $d + 2 * $f, dct_tb_farbe( $bild, $n ? '#a9b8b0' : '#0a1210' ) );
-				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d, $d, dct_tb_farbe( $bild, $n ? '#3d5046' : ( $b[0] > $b[2] ? '#46c983' : '#75827b' ) ) );
+				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d, $d, dct_tb_farbe( $bild, $n ? '#566a5f' : ( $b[0] > $b[2] ? '#46c983' : '#93a098' ) ) );
 			}
 			imagefilledellipse( $bild, $x( 0 ), $y( 0 ), 15 * $f, 15 * $f, dct_tb_farbe( $bild, '#ffffff' ) );
 		},

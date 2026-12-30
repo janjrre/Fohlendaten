@@ -36,6 +36,40 @@ function dct_ohne_offene( $text ) {
 }
 
 /**
+ * Beiträge verweisen auch auf andere, die erst später erscheinen. Bis dahin fällt der Satz mit dem Link weg, damit niemand auf einer Fehlerseite landet.
+ * Steht der Link nicht in einem Absatz, bleibt nur sein Text.
+ */
+function dct_ohne_kuenftige( $html ) {
+	$offen = function ( $adresse ) {
+		static $weiss = array();
+		$adresse = html_entity_decode( $adresse, ENT_QUOTES, 'UTF-8' );
+		$ort     = str_starts_with( $adresse, home_url( '/' ) ) ? substr( $adresse, strlen( home_url() ) ) : $adresse;
+		if ( ! preg_match( '#^/([a-z0-9-]+)/?(?:\#.*)?$#', $ort, $m ) ) {
+			return false;
+		}
+		if ( ! isset( $weiss[ $m[1] ] ) ) {
+			$da              = get_page_by_path( $m[1], OBJECT, array( 'post', 'page' ) );
+			$weiss[ $m[1] ] = $da && 'publish' !== $da->post_status;
+		}
+		return $weiss[ $m[1] ];
+	};
+	$hat   = fn( $teil ) => preg_match_all( '#<a\s[^>]*?href="([^"]+)"#', $teil, $m ) && array_filter( $m[1], $offen );
+	if ( ! $hat( $html ) ) {
+		return $html;
+	}
+	$html = preg_replace_callback( '#<p(\s[^>]*)?>(.*?)</p>\s*#s', function ( $m ) use ( $hat ) {
+		if ( ! $hat( $m[2] ) ) {
+			return $m[0];
+		}
+		$rest = array_filter( preg_split( '/(?<=[^\d\s.]{2}[.!?]|[.!?][“"])\s+(?=(?:<[^>]+>)*[\p{Lu}„])/u', $m[2] ), fn( $satz ) => ! $hat( $satz ) );
+		return $rest ? '<p' . $m[1] . '>' . implode( ' ', $rest ) . "</p>\n" : '';
+	}, $html );
+	return preg_replace_callback( '#<a\s[^>]*?href="([^"]+)"[^>]*>(.*?)</a>#s', fn( $m ) => $offen( $m[1] ) ? $m[2] : $m[0], $html );
+}
+
+add_filter( 'the_content', fn( $inhalt ) => dct_vorschau() ? $inhalt : dct_ohne_kuenftige( $inhalt ), 13 );
+
+/**
  * Darf dieser Besucher Merkzettel sehen?
  */
 function dct_offene_zeigen( $post = null ) {

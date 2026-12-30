@@ -241,7 +241,8 @@ function dct_abpfiff_hinweis() {
 	return '<section class="lage__teil lage__teil--dunkel" aria-labelledby="lage-minute"><h2 class="ueberschrift" id="lage-minute"><a href="' . $link . '">' . esc_html( rtrim( dct_abpfiff_satz( $l, $m ), '.' ) ) . '</a></h2>'
 		. '<p>' . esc_html( ( $weg ? dct_abpfiff_weg( $weg ) . '. ' : '' ) . 'Die Linie zeigt Gladbachs Platz, wenn jedes Spiel nach dieser Minute zu Ende gewesen wäre.' ) . '</p>'
 		. '<div class="lage__bild lage__linie" style="--n:' . DCT_ABPFIFF . ';--i:' . ( $m - 1 ) . '" role="img" aria-label="' . esc_attr( 'Zur Pause Platz ' . $l['reihe'][44][0] . ", nach $m Minuten Platz " . $l['reihe'][ $m - 1 ][0] . ", am Ende Platz $jetzt." ) . '"><div>' . $html
-		. '<svg viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 .5H91M0 ' . ( $n - .5 ) . 'H91M45 0V' . $n . '"/><path class="ist-danach" d="' . $linie . '"/><path class="ist-bisher" d="' . $linie . '"/></svg><i></i></div>'
+		. '<svg viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 .5H91M0 ' . ( $n - .5 ) . 'H91M45 0V' . $n . '"/><path class="ist-danach" d="' . $linie . '"/></svg>'
+		. '<svg class="ist-bisher" viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' . $linie . '"/></svg><i></i></div>'
 		. '<p aria-hidden="true"><span style="--x:0">Anpfiff</span><span style="--x:45">Pause</span><span style="--x:' . $m . '"><b>' . $m . '.</b></span></p></div>'
 		. '<p class="lage__wege"><a class="knopf" href="' . $link . '">Stell die Uhr</a></p></section>';
 }

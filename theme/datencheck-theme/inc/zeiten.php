@@ -48,7 +48,8 @@ function dct_mal( $n, $gross = false ) {
  * Siege, Remis und Niederlagen als Balken, dessen Teile genau so breit sind wie ihre Zahlen, und als Satz darunter.
  */
 function dct_bilanz_html( $s, $u, $n ) {
-	return '<div class="gegen__balken" aria-hidden="true">' . dct_bilanz_balken( array( $s, $u, $n ), true ) . '</div><p class="gegen__satz">' . esc_html( dct_menge( $s, 'Sieg', 'Siege' ) . ", $u Remis, " . dct_menge( $n, 'Niederlage', 'Niederlagen' ) ) . '</p>';
+	return '<div class="gegen__balken" aria-hidden="true">' . dct_bilanz_balken( array( $s, $u, $n ), true ) . '</div><p class="screen-reader-text">' . esc_html( dct_menge( $s, 'Sieg', 'Siege' ) . ", $u Remis, " . dct_menge( $n, 'Niederlage', 'Niederlagen' ) ) . '</p>'
+		. '<ul class="gegen__legende" aria-hidden="true">' . ( $s ? '<li class="ist-s">' . ( 1 === $s ? 'Sieg' : 'Siege' ) . '</li>' : '' ) . ( $u ? '<li class="ist-u">Remis</li>' : '' ) . ( $n ? '<li class="ist-n">' . ( 1 === $n ? 'Niederlage' : 'Niederlagen' ) . '</li>' : '' ) . '</ul>';
 }
 
 /**

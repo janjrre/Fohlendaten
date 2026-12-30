@@ -29,7 +29,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<ul class="spieltag__werte">
 			<li><b><?php echo (int) $dct_nach[0]; ?>.</b> <span>Platz<?php echo $dct_vor ? esc_html( $dct_vor[0] === $dct_nach[0] ? ', wie vorher' : ', vorher ' . $dct_vor[0] . '.' ) : ''; ?></span></li>
 			<li><b><?php echo (int) $dct_nach[1]; ?></b> <span><?php echo 1 === $dct_nach[1] ? 'Punkt' : 'Punkte'; ?><?php echo $dct_vor ? esc_html( $dct_vor[1] === $dct_nach[1] ? ', wie vorher' : ', vorher ' . $dct_vor[1] ) : ''; ?></span></li>
-			<?php if ( $dct_ab ) : ?><li><b><?php echo esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_ab[1] ) ) ); ?></b> <span>Prozent: direkter Abstieg<?php echo null !== $dct_ab[0] ? esc_html( '. Vor dem Spieltag waren es ' . dct_hundert( $dct_ab[0] ) . '.' ) : ''; ?></span></li><?php elseif ( $dct_ende ) : ?><li><b><?php echo (int) $dct_ende['platz']; ?>.</b> <span>Platz am Ende der Saison</span></li><?php endif; ?>
+			<?php if ( $dct_ab ) : ?><li><b><?php echo esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_ab[1] ) ) . "\u{a0}%" ); ?></b> <span>direkter Abstieg<?php echo null !== $dct_ab[0] ? esc_html( ', vorher ' . dct_hundert( $dct_ab[0] ) ) : ''; ?></span></li><?php elseif ( $dct_ende ) : ?><li><b><?php echo (int) $dct_ende['platz']; ?>.</b> <span>Platz am Ende der Saison</span></li><?php endif; ?>
 		</ul>
 		<?php elseif ( ! $dct_z['pokal'] && $dct_z['zeit'] > time() - 6 * DAY_IN_SECONDS ) : ?>
 		<p class="zettel__pokal">Platz und Punkte stehen hier, sobald der Spieltag zu Ende ist.</p>

@@ -302,7 +302,7 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await p.selectOption( '#a-gegner', 'Duisburg' );
 	await p.waitForFunction( () => document.querySelector( '.archiv__titel' ).textContent.includes( 'Duisburg' ) );
 	const du = await p.evaluate( () => [ document.querySelector( '#a-gegner' ).selectedOptions[ 0 ].text, document.querySelector( '.archiv__titel' ).textContent, [ ...document.querySelectorAll( '.bilanzen li' ) ].find( ( l ) => l.textContent.startsWith( 'Duisburg' ) ).querySelector( 'small' ).textContent ] );
-	const zahlen = [ /\((\d+)\)/, /^(\d+)/, /von (\d+)/ ].map( ( r, i ) => r.exec( du[ i ] )[ 1 ] );
+	const zahlen = [ /\((\d+)\)/, /^(\d+)/, /von\s(\d+)/ ].map( ( r, i ) => r.exec( du[ i ] )[ 1 ] );
 	melde( new Set( zahlen ).size === 1, `${ s }: Duisburg zählt überall gleich viele Spiele (${ zahlen.join( ', ' ) })` );
 	await p.close();
 }
@@ -325,6 +325,11 @@ for ( const s of liste( 'ZEITEN' ) ) {
 	await p.click( '.blaettern .weiter' );
 	await p.waitForLoadState( 'load' );
 	melde( ( await p.locator( 'h1' ).textContent() ) === '1971/72', `${ s }: Weiterblättern zur nächsten Spielzeit` );
+	// Seit 2009 stehen über der Liste die Minuten in Führung. Der Regler darf sie nicht für Spiele halten.
+	await p.goto( k.find( ( u ) => u.includes( '2019-20' ) ), { waitUntil: 'load' } );
+	const roh = await p.evaluate( async () => { const d = new DOMParser().parseFromString( await ( await fetch( location.href ) ).text(), 'text/html' ); return d.querySelector( '.lauf__ergebnis' ).textContent; } ), neu = await lies();
+	melde( neu.text.startsWith( roh ) && neu.text.includes( '5:1 gegen Augsburg' ) && neu.nummer === '7. Spiel', `${ s }: 2019/20 steht neben der Kurve das richtige Spiel (${ neu.nummer }, ${ neu.text.slice( 0, 40 ) })` );
+	await p.goto( k.find( ( u ) => u.includes( '1971-72' ) ), { waitUntil: 'load' } );
 	const falsch = await p.goto( p.url().replace( '1971-72', '1971-73' ), { waitUntil: 'load' } );
 	melde( falsch.status() === 404 || ( await p.locator( 'h1' ).textContent() ) !== '1971/73', `${ s }: Eine Spielzeit, die es nicht gibt, zeigt keine Zahlen` );
 	await p.close();

@@ -122,7 +122,7 @@ while ( have_posts() ) :
 					$dct_i = 0;
 					foreach ( $dct_alle as $dct_id => $dct_v ) :
 						?>
-					<tr<?php echo DCT_VEREIN === $dct_id ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) ++$dct_i; ?></td><th scope="row"><?php echo esc_html( $dct_l['vereine'][ $dct_id ] ?? '' ); ?></th><td><b><?php echo (int) round( $dct_v['punkte'] ); ?></b></td><td><?php echo esc_html( $dct_v['relegation'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['relegation'] ) ) : '' ); ?></td><td><?php echo esc_html( $dct_v['ab'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['ab'] ) ) : '' ); ?></td></tr>
+					<tr<?php echo DCT_VEREIN === $dct_id ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) ++$dct_i; ?></td><th scope="row"><?php echo esc_html( $dct_l['vereine'][ $dct_id ] ?? '' ); ?></th><td><b><?php echo (int) round( $dct_v['punkte'] ); ?></b></td><td><?php echo esc_html( $dct_v['relegation'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['relegation'] ) ) : '0' ); ?></td><td><?php echo esc_html( $dct_v['ab'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['ab'] ) ) : '0' ); ?></td></tr>
 					<?php endforeach; ?>
 				</tbody></table>
 				<p class="klein">Rel. steht für die Relegation. Sie und der direkte Abstieg gelten für 100 Fälle.</p>
@@ -136,7 +136,7 @@ while ( have_posts() ) :
 				?>
 			<section class="probe" aria-labelledby="p-probe">
 				<h2 class="ueberschrift" id="p-probe"><?php echo esc_html( $dct_zahl ? ( 1 === $dct_zahl ? 'Einer' : dct_zahlwort( $dct_zahl, true ) ) . ' von ' . $dct_n . ( 1 === $dct_zahl ? ' hat' : ' haben' ) . ' es noch gedreht' : 'Gedreht hat es bisher keiner' ); ?></h2>
-				<p><?php echo esc_html( 'Seit ' . dct_zeit_name( $dct_probe['von'] ) . ' standen nach dem ' . $dct_p['fertig'] . '. Spieltag ' . $dct_n . ' Vereine bei mehr als 50. ' . ( $dct_unten ? count( $dct_unten ) . ' stiegen direkt ab.' : '' ) ); ?></p>
+				<p><?php echo esc_html( 'Seit ' . dct_zeit_name( $dct_probe['von'] ) . ( 1 === $dct_n ? ' gab es einen Verein, für den' : ' gab es ' . dct_zahlwort( $dct_n ) . ' Vereine, für die' ) . ' unsere Rechnung nach dem ' . $dct_p['fertig'] . '. Spieltag in mehr als 50 von 100 Fällen den direkten Abstieg sah.' . ( $dct_unten ? ' ' . dct_zahlwort( count( $dct_unten ), true ) . ( 1 === $dct_n ? ' stieg' : ' von ihnen ' . ( 1 === count( $dct_unten ) ? 'stieg' : 'stiegen' ) ) . ' wirklich direkt ab.' : '' ) ); ?></p>
 				<?php foreach ( array( array( $dct_davon, 'ist-drin', 'Kamen davon' ), array( $dct_unten, '', 'Stiegen ab' ) ) as list( $dct_liste, $dct_klasse, $dct_wort ) ) : ?>
 					<?php if ( $dct_liste ) : ?>
 				<h3><?php echo esc_html( $dct_wort ); ?></h3>
@@ -150,7 +150,7 @@ while ( have_posts() ) :
 		</div>
 
 		<section class="prognose__weg" aria-labelledby="p-methode">
-			<h2 class="ueberschrift" id="p-methode">So wird gerechnet</h2>
+			<h2 class="ueberschrift" id="p-methode">So rechnen wir</h2>
 			<div>
 				<div class="entry-content pokale__text">
 					<?php if ( trim( get_the_content() ) !== '' ) : ?>

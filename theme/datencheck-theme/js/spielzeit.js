@@ -2,7 +2,7 @@
 ( () => {
 	const lauf = document.querySelector( '.lauf' ), regler = lauf?.querySelector( 'input' );
 	if ( ! regler ) return;
-	const $ = ( s ) => lauf.querySelector( s ), spiele = [ ...document.querySelectorAll( '.zeit__spiele li' ) ], tore = [ ...lauf.querySelectorAll( '.lauf__tore i' ) ], zettel = $( '[data-zettel]' );
+	const $ = ( s ) => lauf.querySelector( s ), spiele = [ ...document.querySelectorAll( '.zeit__spiele li[data-platz]' ) ], tore = [ ...lauf.querySelectorAll( '.lauf__tore i' ) ], zettel = $( '[data-zettel]' );
 	const zeige = () => {
 		const i = +regler.value, s = spiele[ i ], platz = `Danach Platz ${ s.dataset.platz }`, gegner = s.querySelector( 'p' ).firstChild.textContent, erg = s.querySelector( 'b' ).textContent;
 		lauf.style.setProperty( '--i', i );

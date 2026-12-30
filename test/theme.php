@@ -478,5 +478,20 @@ foreach ( array(
 ) as $vor => $soll ) {
 	$pruefe( 'Merkzettel: ' . wp_strip_all_tags( $vor ), dct_ohne_offene( $vor ), $soll ?? $vor );
 }
+// Titel über einer Tabelle, aus der eine Grafik wird
+$titel_probe = apply_filters( 'the_content', '<p class="tabellentitel"><strong>Eins</strong></p><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table></figure><p>Text</p><p class="tabellentitel"><strong>Zwei</strong></p>' . "\n" . '<div class="einschub einschub--tabelle"><ul></ul></div>' );
+$pruefe( 'Tabellentitel: nur der direkt davor wandert in die Grafik', array( substr_count( $titel_probe, '<strong>' ), substr_count( $titel_probe, '</strong>' ), preg_match( '#<div class="einschub einschub--tabelle"><p class="einschub__titel">Zwei</p>\s*<ul>#', $titel_probe ) ), array( 1, 1, 1 ) );
+// Verweise auf Beiträge, die erst später erscheinen
+$k_id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Spaeter', 'post_name' => 'spaeter-probe' ) );
+foreach ( array(
+	'<p>Das ist so. Warum, steht in <a href="/spaeter-probe/">einem Text</a>.</p>' => '<p>Das ist so.</p>',
+	'<p>Am 14. Spieltag war es z. B. Bayern. Mehr <a href="' . home_url( '/spaeter-probe/#eins' ) . '">hier</a>. „Gut.“ Und Schluss.</p>' => '<p>Am 14. Spieltag war es z. B. Bayern. „Gut.“ Und Schluss.</p>',
+	'<p>Vorher.</p><p>Mehr <a href="/spaeter-probe/">hier</a>.</p>' => '<p>Vorher.</p>',
+	'<ul><li>Siehe <a class="x" href="/spaeter-probe/">Text</a></li></ul>' => '<ul><li>Siehe Text</li></ul>',
+	'<p>Siehe <a href="/gibt-es-gar-nicht/">hier</a>, <a href="https://example.org/spaeter-probe/">da</a> und <a href="#oben">oben</a>.</p>' => null,
+) as $vor => $soll ) {
+	$pruefe( 'Später: ' . wp_strip_all_tags( $vor ), trim( dct_ohne_kuenftige( $vor ) ), $soll ?? $vor );
+}
+wp_delete_post( $k_id, true );
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

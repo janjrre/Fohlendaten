@@ -25,6 +25,7 @@
 		spiele.forEach( ( li, i ) => { if ( alle[ i ] && li.dataset.spiel ) fest.set( +li.dataset.spiel, alle[ i ] === 'U' ? 1 : ( alle[ i ] === 'S' ) === ( 'heim' in li.dataset ) ? 0 : 2 ); } );
 		if ( ! fest.size ) { window.dctLaeufe( null ); abstieg.textContent = hundert( p.jetzt[ 0 ] ); abstieg.classList.remove( 'ist-dran' ); return; }
 		abstieg.classList.add( 'ist-dran' );
+		abstieg.textContent = '…';
 		warte = setTimeout( () => window.dctLaeufe( p, fest, ( ab ) => { abstieg.textContent = hundert( ab ); abstieg.classList.remove( 'ist-dran' ); } ), 120 );
 	};
 

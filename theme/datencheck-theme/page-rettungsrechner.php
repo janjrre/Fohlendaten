@@ -16,8 +16,8 @@ $dct_n       = count( $dct_offen );
 $dct_p       = dct_prognose();
 $dct_paare   = $dct_p ? array_flip( array_map( fn( $r ) => $r[0] . '-' . $r[1], $dct_p['rest'] ) ) : array();
 $dct_vorlagen = array_filter( array(
-	'Endspurt wie Mainz 2020/21'    => dct_endspurt( 2020, 81, $dct_n ),
-	'Endspurt wie Gladbach 2010/11' => dct_endspurt( 2010, DCT_VEREIN, $dct_n ),
+	'Wie Mainz 2020/21'    => dct_endspurt( 2020, 81, $dct_n ),
+	'Wie Gladbach 2010/11' => dct_endspurt( 2010, DCT_VEREIN, $dct_n ),
 ) );
 while ( have_posts() ) :
 	the_post();
@@ -50,7 +50,7 @@ while ( have_posts() ) :
 				<section class="rechner__spiele" aria-labelledby="r-spiele">
 					<h2 id="r-spiele">Dein Tipp</h2>
 					<button type="button" class="archiv__leeren" data-leer>Leeren</button>
-					<p class="unterzeile">S ist ein Sieg, U ein Unentschieden, N eine Niederlage. Oder lass alles auf einmal ausfüllen:</p>
+					<p class="unterzeile">S ist ein Sieg, U ein Unentschieden, N eine Niederlage. Oder übernimm einen Endspurt:</p>
 					<p class="rechner__vorlagen">
 						<?php foreach ( $dct_vorlagen as $dct_text => $dct_folge ) : ?><button type="button" data-folge="<?php echo esc_attr( $dct_folge ); ?>"><?php echo esc_html( $dct_text ); ?></button><?php endforeach; ?>
 						<button type="button" data-heim>Alle Heimspiele gewinnen</button>

@@ -16,7 +16,7 @@ function dct_elf_spiele() {
 		foreach ( dct_kull_geschichten() as $p ) {
 			$tag = dct_feld( $p, 'tag' );
 			if ( isset( $daten[ $tag ] ) ) {
-				$liste[ $tag ] = $daten[ $tag ] + array( 'post' => $p->ID, 'tag' => $tag, 'jahr' => substr( $tag, 0, 4 ), 'zeit' => strtotime( "$tag 12:00 UTC" ) );
+				$liste[ $tag ] = $daten[ $tag ] + array( 'post' => $p->ID, 'tag' => $tag, 'jahr' => substr( $tag, 0, 4 ), 'zeit' => strtotime( $daten[ $tag ]['spiel'] . ' 12:00 UTC' ) );
 			}
 		}
 		ksort( $liste );
@@ -83,7 +83,7 @@ function dct_elf_mannschaft( $post ) {
 		$auch               = dct_elf_auch( $name, $nummer );
 		return '<li>' . ( $davor ? '<small>' . esc_html( $davor ) . '</small>' : '' ) . '<span>' . esc_html( $vor ) . '</span> <b>' . esc_html( $nach ) . '</b>' . ( $auch ? '<small>' . esc_html( $auch ) . '</small>' : '' ) . '</li>';
 	};
-	$html = '<section class="kull mannschaft" aria-labelledby="elf-titel"><div class="kull__innen"><h2 class="ueberschrift" id="elf-titel">' . esc_html( 'Die Elf vom ' . wp_date( 'j. F Y', $s['zeit'] ) ) . '</h2>' . ( count( dct_elf_spiele() ) > 1 ? '<p class="kull__text">Unter den Namen steht, in welchen anderen Spielen aus der Kull sie dabei waren.</p>' : '' ) . '<ol>'
+	$html = '<section class="kull mannschaft" aria-labelledby="elf-titel"><div class="kull__innen"><h2 class="ueberschrift" id="elf-titel">' . esc_html( ( $s['titel'] ?? 'Die Elf vom ' ) . wp_date( 'j. F Y', $s['zeit'] ) ) . '</h2>' . ( count( dct_elf_spiele() ) > 1 ? '<p class="kull__text">Unter den Namen steht, in welchen anderen Spielen aus der Kull sie dabei waren.</p>' : '' ) . '<ol>'
 		. implode( '', array_map( $feld, $s['elf'] ) ) . str_replace( '<span>', '<span>Trainer ', $feld( $s['trainer'] ) ) . '</ol>';
 	if ( $s['ein'] ) {
 		$html .= '<h3>Eingewechselt</h3><ol>';

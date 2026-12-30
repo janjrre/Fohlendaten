@@ -406,7 +406,7 @@ function dct_spielbereich() {
 					<h2 class="rubrik"><?php echo count( $gespielt ) < 5 ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
 					<ol>
 						<?php foreach ( $gespielt as $s ) : $a = dct_ausgang( $s ); ?>
-							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><?php echo esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
+							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><span><?php echo esc_html( $s['heim'] ? 'gegen' : ( 'HSV' === $s['gegner'] ? 'beim' : 'bei' ) ); ?></span> <?php echo esc_html( $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
 						<?php endforeach; ?>
 					</ol>
 					<?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -419,7 +419,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo $gespielt ? 'Gladbachs Tore stehen vorn. ' : ''; ?><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

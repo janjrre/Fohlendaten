@@ -82,7 +82,8 @@ function dct_feld_silhouette( $striche = array() ) {
 	}
 	$linien = '';
 	foreach ( $striche as $jahr ) {
-		$linien .= 'M344 ' . round( ( $zeilen[ $jahr ] + .4 ) * 10, 1 ) . 'H' . $breit * 10;
+		// 1991/92 ist so lang, dass die Zeile selbst bis zur Beschriftung reicht.
+		$linien .= 1991 === $jahr ? '' : 'M344 ' . round( ( $zeilen[ $jahr ] + .4 ) * 10, 1 ) . 'H' . $breit * 10;
 	}
 	return '<svg class="silhouette" viewBox="0 0 ' . $breit * 10 . ' ' . $hoch . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ist-s" d="' . $pfade[0] . '"/><path class="ist-u" d="' . $pfade[1] . '"/><path class="ist-n" d="' . $pfade[2] . '"/><path class="fugen" d="' . $fugen . '"/>' . ( $linien ? '<path class="alle__strich" d="' . $linien . '"/>' : '' ) . '</svg>';
 }
@@ -104,7 +105,7 @@ function dct_jedes_hinweis() {
 	$zeilen  = dct_feld_zeilen();
 	$archiv  = get_page_by_path( 'spielarchiv' );
 	$marken  = '';
-	$zeiger  = array( 1969 => 'Erstmals Meister', 1976 => 'Fünfter Titel', 1998 => 'Erster Abstieg', 2006 => 'Zweiter Abstieg', 2011 => 'Vierter mit Favre' );
+	$zeiger  = array( 1969 => 'Erstmals Meister', 1976 => 'Fünfter Titel', 1991 => '38 Spieltage', 1998 => 'Erster Abstieg', 2011 => 'Vierter mit Favre' );
 	foreach ( $zeiger as $jahr => $text ) {
 		$marken .= '<li style="top:' . round( ( $zeilen[ $jahr ] + .4 ) / dct_feld_hoch() * 100, 2 ) . '%"><b>' . esc_html( dct_zeit_name( $jahr ) ) . '</b> <span>' . esc_html( $text ) . '</span></li>';
 	}
@@ -160,7 +161,7 @@ function dct_feld_schritte() {
 	}
 
 	$ab        = array( dct_feld_bilanz( $jahre( 1998, 1998 ) ), dct_feld_bilanz( $jahre( 2006, 2006 ) ) );
-	$schritt[] = array( 'Zwei Abstiege', ucfirst( dct_zahlwort( $ab[0][0] ) ) . ' Siege in 34 Spielen, so wenige wie nie: 1999 war nach 34 Jahren Schluss mit der Bundesliga. 2007 passierte es noch einmal, mit ' . dct_zahlwort( $ab[1][0] ) . ' Siegen.', array( 'jahre' => array( 1998, 2006 ) ) );
+	$schritt[] = array( 'Zwei Abstiege', '1999 war nach 34 Jahren Schluss mit der Bundesliga. ' . dct_zahlwort( $ab[0][0], true ) . ' Siege in 34 Spielen, weniger waren es in einer ganzen Saison nie. 2007 stieg Gladbach noch einmal ab, diesmal mit ' . dct_zahlwort( $ab[1][0] ) . ' Siegen.', array( 'jahre' => array( 1998, 2006 ) ) );
 
 	$serie = dct_serie( $alle, fn( $s ) => $s['tore'] >= $s['gegen'] );
 	if ( $serie && ! array_filter( $serie, fn( $s ) => 2 !== $s['liga'] ) ) {
@@ -180,7 +181,7 @@ function dct_feld_schritte() {
 		$siege[ $s['saison'] ] = ( $siege[ $s['saison'] ] ?? 0 ) + (int) $sieg( $s );
 	}
 	arsort( $siege );
-	$schritt[] = array( 'Einmal aufräumen', 'In jeder Zeile rutschen die Siege nach links und die Niederlagen nach rechts. Die meisten Siege gab es ' . dct_zeit_name( array_key_first( $siege ) ) . ', im ersten Meisterjahr: ' . reset( $siege ) . ' von 34. Die wenigsten ' . dct_zeit_name( 1998 ) . ', vor dem ersten Abstieg.', array( 'ordnung' => 'ergebnis', 'zeilen' => array( array_key_first( $siege ), 1998 ) ) );
+	$schritt[] = array( 'Einmal aufräumen', 'In jeder Zeile rutschen die Siege nach links und die Niederlagen nach rechts. Die meisten Siege gab es ' . dct_zeit_name( array_key_first( $siege ) ) . ', im ersten Meisterjahr: ' . reset( $siege ) . ' von 34. Die wenigsten in einer ganzen Saison waren es ' . dct_zeit_name( 1998 ) . ', vor dem ersten Abstieg.', array( 'ordnung' => 'ergebnis', 'zeilen' => array( array_key_first( $siege ), 1998 ) ) );
 
 	$naechstes = array_values( dct_ligaspiele( dct_saison(), false ) )[0] ?? null;
 	$gegner    = $naechstes ? dct_archiv_verein( $naechstes['gegner'] ) : '';

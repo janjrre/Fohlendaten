@@ -54,9 +54,9 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<?php if ( $dct_form ) : ?>
 		<section class="vor__form" aria-labelledby="v-form">
 			<h2 class="ueberschrift" id="v-form"><?php echo $dct_knapp ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
-			<?php if ( str_contains( implode( $dct_form ), '"ausschlag"' ) ) : ?><p class="unterzeile">Jede Zeile ist ein Spiel vom Anpfiff bis zum Abpfiff. Über der Linie lag die Mannschaft vorn, darunter hinten, je höher, desto deutlicher.</p><?php endif; ?>
+			<?php if ( str_contains( implode( $dct_form ), '"ausschlag"' ) ) : ?><p class="unterzeile">Jede Zeile ist ein Spiel vom Anpfiff bis zum Abpfiff. Je höher der Balken, desto klarer die Führung oder der Rückstand.</p><?php endif; ?>
 			<?php foreach ( $dct_form as $dct_wer => $dct_html ) : ?>
-			<h3<?php echo 'Gladbach' === $dct_wer ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?></h3>
+			<h3<?php echo 'Gladbach' === $dct_wer ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?><?php echo str_contains( $dct_html, '"ausschlag"' ) ? '<span aria-hidden="true"><i class="ist-vorn"></i>vorn <i class="ist-hinten"></i>hinten</span>' : ''; ?></h3>
 				<?php echo $dct_html; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php endforeach; ?>
 		</section>

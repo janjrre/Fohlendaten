@@ -29,7 +29,7 @@ const pruefe = () => {
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
 	for ( const e of document.querySelectorAll( 'a,button,summary,input' ) ) {
 		const r = e.getBoundingClientRect();
-		if ( r.width && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
+		if ( r.width && ! e.matches( '[aria-hidden="true"][tabindex="-1"]' ) && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
 	}
 	for ( const b of document.images ) {
 		const r = b.getBoundingClientRect();
@@ -62,6 +62,27 @@ const pruefe = () => {
 		const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
 		if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > 3 ) o.push( 'Zahl bricht um: ' + e.textContent.trim() + ' in ' + ( e.closest( '[class]' )?.className || '' ) );
 	}
+	// Jeder Link muss in seiner Mitte anklickbar sein. Große Zeilenkästen lagen schon einmal unsichtbar darüber.
+	const ruhig = document.documentElement.style;
+	ruhig.scrollBehavior = 'auto';
+	for ( const e of document.querySelectorAll( 'main :is(a[href],button,summary,select), footer a[href]' ) ) {
+		if ( ! e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) || e.disabled || e.closest( '[inert],.karte__feld,.screen-reader-text' ) || getComputedStyle( e ).pointerEvents === 'none' ) continue;
+		let r = e.getClientRects()[ 0 ];
+		if ( ! r || r.width < 2 ) continue;
+		if ( r.top < 160 || r.bottom > innerHeight - 90 ) {
+			e.scrollIntoView( { block: 'center', inline: 'nearest' } );
+			r = e.getClientRects()[ 0 ];
+		}
+		const x = r.left + r.width / 2, y = r.top + r.height / 2;
+		if ( x < 0 || x > W || y < 0 || y > innerHeight ) continue;
+		const da = document.elementFromPoint( x, y );
+		// Was am Rand klebt, deckt beim Scrollen immer etwas zu. Das zählt nicht.
+		let klebt = false;
+		for ( let k = da; k && ! k.contains( e ); k = k.parentElement ) klebt ||= [ 'sticky', 'fixed' ].includes( getComputedStyle( k ).position );
+		if ( klebt ) continue;
+		if ( da && da !== e && ! e.contains( da ) && ! ( da.closest( 'label' )?.contains( e ) ) ) o.push( 'Klick trifft nicht: ' + ( e.textContent.trim().slice( 0, 30 ) || e.className ) + ' liegt unter ' + da.tagName + '.' + ( da.getAttribute( 'class' ) || '' ) );
+	}
+	scrollTo( 0, 0 );
 	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
 	return [ ...new Set( o ) ];
 };

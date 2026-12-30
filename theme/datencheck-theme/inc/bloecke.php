@@ -23,11 +23,33 @@ function dct_ist_schlecht( $text ) {
 	return (bool) preg_match( '/gegentor|kassier|ausgespielt/iu', (string) $text );
 }
 
+/**
+ * Bei Gegentoren ist weniger besser. Liegt die hervorgehobene Zeile unter dem Schnitt der übrigen oder die zweite Reihe unter der ersten, ist das eine gute Nachricht und darf grün sein.
+ */
+function dct_diagramm_besser( $a ) {
+	$marken = array_filter( array_map( 'trim', explode( ';', $a['hervorheben'] ?? '' ) ) );
+	$da     = array();
+	$dort   = array();
+	foreach ( explode( "\n", $a['daten'] ?? '' ) as $zeile ) {
+		$t    = array_map( 'trim', explode( ';', $zeile ) );
+		$wert = array_map( fn( $w ) => (float) strtr( $w, array( ',' => '.', '−' => '-' ) ), array_slice( $t, 1 ) );
+		if ( isset( $wert[1] ) ) {
+			$dort[] = $wert[0];
+			$da[]   = $wert[1];
+		} elseif ( $wert && in_array( $t[0], $marken, true ) ) {
+			$da[] = $wert[0];
+		} elseif ( $wert ) {
+			$dort[] = $wert[0];
+		}
+	}
+	return $da && $dort && array_sum( $da ) / count( $da ) < array_sum( $dort ) / count( $dort );
+}
+
 // Das Diagramm schreibt seine Klassen selbst, der gewählte Stil kommt deshalb hier dazu.
 add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	$a       = $block['attrs'];
 	$klassen = preg_match( '/\bis-style-[\w-]+/', $a['className'] ?? '', $m ) ? array( $m[0] ) : array();
-	if ( dct_ist_schlecht( $a['titel'] ?? '' ) || dct_ist_schlecht( $a['hervorheben'] ?? '' ) ) {
+	if ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || ( dct_ist_schlecht( $a['titel'] ?? '' ) && ! dct_diagramm_besser( $a ) ) ) {
 		$klassen[] = 'ist-gegen';
 	}
 	if ( $klassen ) {
@@ -55,7 +77,13 @@ add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 			$html
 		);
 		if ( $weniger ) {
-			$html = preg_replace( '#(<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--2">)([^<]*)(</span>)#', '$1$2$3<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--weniger">$2 weniger</span>', $html, 1 );
+			// „Danach“ und „Danach weniger“, aber „Geholt“ und „Weniger geholt“.
+			$html = preg_replace_callback(
+				'#(<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--2">)([^<]*)(</span>)#',
+				fn( $m ) => $m[0] . '<span class="dcw-diagramm__schluessel dcw-diagramm__schluessel--weniger">' . ( preg_match( '/^Ge\p{Ll}+t$/u', trim( $m[2] ) ) ? 'Weniger ' . mb_strtolower( trim( $m[2] ) ) : $m[2] . ' weniger' ) . '</span>',
+				$html,
+				1
+			);
 		}
 	}
 	return $html;

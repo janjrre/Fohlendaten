@@ -261,7 +261,7 @@ function dct_spieltag_spiel( $s ) {
 		$html .= '<p class="spieltag__wirkung ist-' . $w[0] . '">' . esc_html( $w[1] ) . '</p>';
 	}
 	if ( $s['tore'] && $s['stand'] && ! $s['wir'] ) {
-		$html .= '<p class="klein">' . esc_html( implode( ', ', array_map( fn( $t ) => trim( $t['stand'] . ' ' . $t['name'] . ( $t['minute'] ? ' (' . $t['minute'] . ')' : '' ) ), $s['tore'] ) ) ) . '</p>';
+		$html .= '<p class="klein">' . implode( ' ', array_map( fn( $t, $i ) => '<span>' . esc_html( trim( $t['stand'] . ' ' . $t['name'] . ( $t['minute'] ? ' (' . $t['minute'] . ')' : '' ) ) . ( $i < count( $s['tore'] ) - 1 ? ',' : '' ) ) . '</span>', $s['tore'], array_keys( $s['tore'] ) ) ) . '</p>';
 	}
 	if ( $s['stand'] ) {
 		$stand = '<b' . ( $s['laeuft'] ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';
@@ -291,7 +291,7 @@ function dct_spieltag_html( $d ) {
 	}
 	if ( $platz ) {
 		$html .= '<ul class="spieltag__werte"><li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $d['laeuft'] ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>'
-			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . '</b> <span>Prozent: direkter Abstieg' . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? '. Vor dem Spieltag waren es ' . esc_html( dct_hundert( $p['vorher'] ) ) . '.' : '' ) . '</span></li>' : '' ) . '</ul>';
+			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b><i data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . "</i>\u{a0}%</b> <span>direkter Abstieg" . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? ', vorher ' . esc_html( dct_hundert( $p['vorher'] ) ) : '' ) . '</span></li>' : '' ) . '</ul>';
 	}
 	$html   .= '</div><div class="spieltag__rest"><section class="spieltag__spiele" aria-labelledby="s-spiele"><h2 class="ueberschrift" id="s-spiele">' . esc_html( $d['laeuft'] ? 'So steht es' : ( $d['fertig'] ? 'Alle Ergebnisse' : ( $d['angefangen'] ? 'Der Stand der Dinge' : 'Alle Spiele' ) ) ) . '</h2>';
 	$gruppen = array();

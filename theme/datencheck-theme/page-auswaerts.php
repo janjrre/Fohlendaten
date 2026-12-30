@@ -27,7 +27,7 @@ while ( have_posts() ) :
 		<div class="reise__oben">
 			<header class="reise__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_reisen ) ) . ' Spiele in ' . count( $dct_orte ) . ' Städten. Die Karte ist von Mönchengladbach aus gezeichnet, von dort stimmt jede Entfernung.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_reisen ) ) . ' Spiele in ' . count( $dct_orte ) . ' Städten. Mönchengladbach liegt in der Mitte. Von dort aus stimmen alle Entfernungen.' ); ?></p>
 				<ul class="reise__legende"><li class="ist-s">mehr Siege</li><li class="ist-u">gleich viele</li><li class="ist-n">mehr Niederlagen</li><li class="ist-gross">größer: öfter dort</li></ul>
 			</header>
 			<div class="reise__bild">
@@ -68,7 +68,7 @@ while ( have_posts() ) :
 						<li><span><?php echo esc_html( $dct_s[0] ); ?></span><i style="--w:<?php echo esc_attr( round( $dct_s[2] / max( $dct_enden ), 3 ) ); ?>"><b><?php echo esc_html( $dct_zahl( $dct_s[2], 2 ) ); ?></b></i><small><?php echo esc_html( dct_menge( $dct_s[1], 'Spiel', 'Spiele' ) ); ?></small></li>
 					<?php endforeach; ?>
 				</ul>
-				<figcaption class="klein">Ein Sieg zählt überall drei Punkte, auch vor 1995.</figcaption>
+				<figcaption class="klein"><?php echo $dct_sinkt ? 'An der langen Fahrt muss das nicht liegen. Es kommt auch darauf an, wer dort spielt. ' : ''; ?>Ein Sieg zählt überall drei Punkte, auch vor 1995.</figcaption>
 			</figure>
 		</section>
 		<section class="reise__ziele" aria-labelledby="r-ziele">
@@ -98,7 +98,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="reise__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<h2>So ist gerechnet</h2>
+			<h2>So rechnen wir</h2>
 			<p><?php echo esc_html( 'Dabei sind ' . $dct_zahl( $dct_je[1] ) . ' Auswärtsspiele in der Liga, ' . $dct_je[2] . ' im DFB-Pokal und ' . $dct_je[3] . ' im Europapokal, Endspiele auf neutralem Platz mitgezählt. Die Relegation 2011 fehlt.' ); ?> Die Strecke geht immer in die Stadt des Gegners, außer wir wissen, dass woanders gespielt wurde. Bei kleinen Vereinen im Pokal kann das im Einzelfall ein anderer Platz gewesen sein. Ein Elfmeterschießen zählt als Remis.</p>
 			<p class="klein"><?php echo dct_archiv_quelle() . ' ' . dct_pokal_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?> Orte: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license noopener">CC BY 4.0</a>. Umrisse: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>, gemeinfrei.</p>
 		</section>
