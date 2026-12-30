@@ -26,6 +26,7 @@ php test/theme.php /tmp/website
 php test/plugin/bloecke.php /tmp/website
 php test/plugin/newsletter.php /tmp/website
 php test/plugin/website.php /tmp/website
+php test/plugin/suche.php /tmp/website
 ```
 
 Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.

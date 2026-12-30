@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Datencheck-Werkzeuge
  * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Sicherheit und Sicherung.
- * Version:           1.4.10
+ * Version:           1.5.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Fohlendaten
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCW_VERSION', '1.4.10' );
+define( 'DCW_VERSION', '1.5.0' );
 define( 'DCW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DCW_URL', plugin_dir_url( __FILE__ ) );
 
@@ -24,6 +24,7 @@ require_once DCW_DIR . 'inc/inhalt.php';
 require_once DCW_DIR . 'inc/spieltag.php';
 require_once DCW_DIR . 'inc/seo.php';
 require_once DCW_DIR . 'inc/name.php';
+require_once DCW_DIR . 'inc/ki.php';
 require_once DCW_DIR . 'inc/newsletter.php';
 require_once DCW_DIR . 'inc/kommentare.php';
 require_once DCW_DIR . 'inc/einwilligung.php';
@@ -48,7 +49,7 @@ function dcw_aktivieren() {
 }
 
 register_deactivation_hook( __FILE__, function () {
-	foreach ( array( 'dcw_sz_taeglich', 'dcw_sg_taeglich', 'dcw_sg_woechentlich', 'dcw_af_taeglich' ) as $hook ) {
+	foreach ( array( 'dcw_sz_taeglich', 'dcw_sg_taeglich', 'dcw_sg_woechentlich', 'dcw_af_taeglich', 'dcw_in_taeglich', 'dcw_in_lauf' ) as $hook ) {
 		wp_clear_scheduled_hook( $hook );
 	}
 } );
