@@ -18,7 +18,8 @@
  *   richtung: kommt       (oder: geht)
  *   stufe: 5              (1 bis 5, siehe DCT_STUFEN)
  *   kurz: Nachname        (nur, wenn das letzte Wort des Namens nicht reicht)
- *   wer: Innenverteidiger, 23, Verein
+ *   geboren: 2003-01-31   (setzt in „wer“ das Alter von heute für {alter} ein)
+ *   wer: Innenverteidiger, {alter}, Verein
  *   worum: Was berichtet wird.
  *   dafür: Ein Grund.
  *   dagegen: Ein Grund.
@@ -32,11 +33,11 @@ defined( 'ABSPATH' ) || exit;
  * Die fünf Stufen: Name, wie viele von zehn solchen Wechseln klappen müssten, woran man die Stufe erkennt.
  */
 const DCT_STUFEN = array(
-	5 => array( 'fast sicher', 'etwa 9 von 10', 'Mindestens zwei Redaktionen melden aus eigener Recherche, dass die Beteiligten sich im Grundsatz einig sind. Es fehlen Einzelheiten und die Unterschrift.' ),
+	5 => array( 'fast sicher', 'etwa 9 von 10', 'Mindestens zwei Redaktionen melden aus eigener Recherche: Der Spieler ist sich mit dem neuen Verein im Grundsatz einig, und die Vereine klären nur noch Einzelheiten. Es fehlt die Unterschrift.' ),
 	4 => array( 'wahrscheinlich', 'etwa 7 von 10', 'Die Vereine verhandeln. Das berichten zwei Redaktionen unabhängig voneinander, oder ein Beteiligter sagt es selbst.' ),
 	3 => array( 'offen', 'etwa 5 von 10', 'Einer der Beteiligten will den Wechsel, und das ist belegt. Eine wichtige Frage ist noch ungeklärt, zum Beispiel der Preis oder der neue Verein.' ),
 	2 => array( 'eher nicht', 'etwa 3 von 10', 'Eine Redaktion berichtet aus eigener Recherche, aber etwas Wichtiges spricht dagegen: der Preis, der Vertrag oder die Aussage eines Vereins.' ),
-	1 => array( 'unwahrscheinlich', 'höchstens 1 von 10', 'Dahinter steht nur ein einzelnes Konto in sozialen Netzwerken oder eine Vermutung. Oder jemand mit Einblick hat widersprochen.' ),
+	1 => array( 'unwahrscheinlich', 'höchstens 1 von 10', 'Dahinter steht nur ein einzelnes Konto in sozialen Netzwerken oder eine Vermutung, jemand mit Einblick hat widersprochen, oder seit Wochen ist nichts Neues dazugekommen.' ),
 );
 
 add_action( 'init', function () {
@@ -57,7 +58,7 @@ add_action( 'init', function () {
  */
 function dct_transfers( $post ) {
 	$kopf   = array( 'stand' => '', 'fazit' => '', 'satz' => '', 'lagetitel' => '', 'lage' => array(), 'quelle' => array() );
-	$leer   = array( 'name' => '', 'kurz' => '', 'art' => '', 'richtung' => '', 'stufe' => 0, 'wer' => '', 'worum' => array(), 'dafuer' => array(), 'dagegen' => array(), 'verlauf' => array(), 'quelle' => array(), 'beitrag' => '' );
+	$leer   = array( 'name' => '', 'kurz' => '', 'art' => '', 'richtung' => '', 'stufe' => 0, 'geboren' => '', 'wer' => '', 'worum' => array(), 'dafuer' => array(), 'dagegen' => array(), 'verlauf' => array(), 'quelle' => array(), 'beitrag' => '' );
 	$liste  = array();
 	$ziel   = &$kopf;
 	$zeilen = preg_split( '/\R/u', dct_feld( $post, 'transfers' ), -1, PREG_SPLIT_NO_EMPTY );
@@ -96,6 +97,9 @@ function dct_transfers( $post ) {
 	foreach ( $liste as &$e ) {
 		usort( $e['quelle'], fn( $a, $b ) => strcmp( $b['tag'], $a['tag'] ) );
 		usort( $e['verlauf'], fn( $a, $b ) => strcmp( $a['tag'], $b['tag'] ) );
+		if ( dct_transfers_zeit( $e['geboren'] ) ) {
+			$e['wer'] = str_replace( '{alter}', (string) date_diff( date_create_immutable( $e['geboren'], wp_timezone() ), current_datetime() )->y, $e['wer'] );
+		}
 		$id           = sanitize_title( $e['name'] );
 		$ids[ $id ]   = ( $ids[ $id ] ?? 0 ) + 1;
 		$e['id']      = $id . ( $ids[ $id ] > 1 ? '-' . $ids[ $id ] : '' );
@@ -187,11 +191,16 @@ function dct_transfers_verlauf( $e ) {
 }
 
 /**
- * Ein Eintrag mit Einschätzung, Gründen und Quellen.
+ * Ein Eintrag mit Einschätzung, Gründen und Quellen. Auf der untersten Stufe sind die Gründe eingeklappt, die Quellen stehen immer offen da.
  */
 function dct_transfers_eintrag( $e ) {
 	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $gruende ) ) . '</li></ul></div>' : '';
 	$gruende = $liste( 'Dafür spricht', 'dafuer', $e['dafuer'] ) . $liste( 'Dagegen spricht', 'dagegen', $e['dagegen'] );
+	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
+	$gruende = $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '';
+	if ( $klein && $gruende ) {
+		$gruende = '<details><summary>' . ( $e['dafuer'] && $e['dagegen'] ? 'Was dafür und was dagegen spricht' : ( $e['dafuer'] ? 'Was dafür spricht' : 'Was dagegen spricht' ) ) . '</summary>' . $gruende . '</details>';
+	}
 	$stufe   = '';
 	if ( 'gerücht' === $e['art'] ) {
 		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke">Gerücht</span> <b>' . esc_html( DCT_STUFEN[ $e['stufe'] ][0] ) . '</b><span class="geruecht__balken" aria-hidden="true">' . str_repeat( '<i></i>', $e['stufe'] ) . str_repeat( '<u></u>', 5 - $e['stufe'] ) . '</span></p>';
@@ -199,10 +208,10 @@ function dct_transfers_eintrag( $e ) {
 		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke ist-fest">Bestätigt</span></p>';
 	}
 	$beitrag = $e['beitrag'] ? get_page_by_path( $e['beitrag'], OBJECT, 'post' ) : null;
-	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf"><h3>' . esc_html( $e['name'] ) . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
+	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . ( $klein ? ' ist-klein' : '' ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf"><h3>' . esc_html( $e['name'] ) . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
 		. ( $e['worum'] ? '<p>' . implode( '</p><p>', array_map( 'esc_html', $e['worum'] ) ) . '</p>' : '' )
 		. ( $beitrag && 'publish' === get_post_status( $beitrag ) ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $beitrag ) ) . '">' . esc_html( get_the_title( $beitrag ) ) . '</a></p>' : '' )
-		. ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e )
+		. $gruende . dct_transfers_verlauf( $e )
 		. '<h4>Quellen</h4>' . dct_transfers_quellen( $e['quelle'] ) . '</div></article>';
 }
 
