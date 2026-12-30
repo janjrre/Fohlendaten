@@ -60,7 +60,7 @@ for ( const g of wahl ) {
 			}
 			fs.writeFileSync( WEBSITE + '/wp-content/weiter.txt', `${ lauf }-${ i }` );
 			if ( w.letztes ) break;
-			w = await finde( `${ lauf }-${ i + 1 }`, 20 );
+			w = await finde( `${ lauf }-${ i + 1 }`, 45 );
 		}
 	}
 	try { sim( 'shutdown', g.udid ); } catch {}

@@ -18,6 +18,7 @@ function dct_werkzeuge() {
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
+		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
@@ -53,6 +54,8 @@ function dct_werkzeug_bild( $slug ) {
 	switch ( $slug ) {
 		case 'jedes-spiel':
 			return dct_feld_silhouette();
+		case 'auswaerts':
+			return dct_reise_svg( 'reise__svg' );
 		case 'spielarchiv':
 			$zahl = array();
 			foreach ( dct_alle_spiele() as $s ) {
@@ -207,6 +210,8 @@ function dct_werkzeug_fund( $w ) {
 			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
 		case 'jedes-spiel':
 			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
+		case 'auswaerts':
+			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':
 			return '1965 stieg Gladbach in die Bundesliga auf. Seitdem sind es ' . dct_archiv_umfang()[1] . ' volle Spielzeiten, hier Spieltag für Spieltag.';
 		case 'spielarchiv':

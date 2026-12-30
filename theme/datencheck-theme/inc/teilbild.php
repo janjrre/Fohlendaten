@@ -340,7 +340,7 @@ function dct_tb_spieltag() {
 
 /** Seiten, deren Vorschaubild sich mit den Zahlen ändert. */
 function dct_tb_seiten() {
-	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel' );
+	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'auswaerts' => 'dct_tb_auswaerts' );
 }
 
 /**

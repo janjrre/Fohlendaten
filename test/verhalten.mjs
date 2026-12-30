@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG, JEDES (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG, JEDES, AUSWAERTS (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -367,6 +367,48 @@ for ( const s of liste( 'JEDES' ) ) {
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( await ohne.locator( '.jedes__feld svg path' ).count() === 3 && ! await ohne.locator( '.jedes__wahl' ).isVisible(), `${ s }: Ohne JavaScript steht das Bild auch da` );
+	await ohne.close();
+}
+// Auswärts: Karte, Ortswahl, Abspielen und Schieberegler. Ohne JavaScript steht eine einfache Karte da.
+for ( const s of liste( 'AUSWAERTS' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForSelector( '.reise.ist-bereit' );
+		/* Zählt die hellen Punkte im Bild, eine leere Karte hätte keine. */
+		const gruen = () => p.evaluate( () => { const c = document.querySelector( '.reise__karte canvas' ), d = c.getContext( '2d' ).getImageData( 0, 0, c.width, c.height ).data; let n = 0; for ( let i = 0; i < d.length; i += 4 ) if ( d[ i ] < 110 && d[ i + 1 ] > 170 && d[ i + 2 ] < 160 ) n++; return n; } );
+		const tafel = () => p.evaluate( () => document.querySelector( '.reise__ort' ).textContent );
+		const land = await gruen(), koeln = await tafel();
+		melde( land > 300 && /^Köln45\skm, \d+ Spiele/.test( koeln ), `${ s } ${ w }: Karte gezeichnet (${ land } grüne Punkte), Köln steht vorn` );
+		await p.selectOption( '#r-ort', { label: 'Skopje (1)' } );
+		const fern = await p.evaluate( () => [ document.querySelector( '[name="r-blick"]:checked' ).value, document.querySelector( '.reise__ort' ).textContent ] );
+		melde( fern[ 0 ] === 'europa' && /1\.530\skm, 1 Spiel.*3:2Kratovo, 28\.\sSeptember\s1995/.test( fern[ 1 ] ), `${ s } ${ w }: Skopje öffnet Europa (${ fern[ 1 ].slice( 0, 60 ) })` );
+		await p.locator( '.reise__blick label', { hasText: 'Deutschland' } ).click();
+		/* Ein Tipp knapp daneben trifft trotzdem. München liegt unten im Bild, deshalb erst hinrollen. */
+		await p.evaluate( () => document.querySelector( '.reise__karte' ).scrollIntoView( { block: 'end', behavior: 'instant' } ) );
+		const k = await p.locator( '.reise__karte canvas' ).boundingBox(), z = await p.evaluate( () => { const d = JSON.parse( document.getElementById( 'r-daten' ).textContent ), o = d.orte.find( ( o ) => o[ 0 ] === 'München' ); return [ o[ 1 ], o[ 2 ] ]; } );
+		const g = Math.min( k.width / 658, k.height / 872 );
+		await p.mouse.click( k.x + k.width / 2 + g * ( z[ 0 ] - 277 ) + 3, k.y + k.height / 2 + g * z[ 1 ] - 3 );
+		const muc = await tafel();
+		melde( /^München501\skm/.test( muc ), `${ s } ${ w }: Antippen trifft München (${ muc.slice( 0, 30 ) })` );
+		await p.locator( '.reise__lauf button' ).click();
+		await p.waitForTimeout( 900 );
+		const lauf = await p.evaluate( () => [ document.querySelector( '.reise__lauf button' ).textContent, document.querySelector( '.reise__stand' ).hidden, +document.querySelector( '#r-bis' ).value ] );
+		await p.locator( '.reise__lauf button' ).click();
+		const steht = await p.inputValue( '#r-bis' );
+		await p.waitForTimeout( 500 );
+		melde( lauf[ 0 ] === 'Anhalten' && ! lauf[ 1 ] && lauf[ 2 ] > 1965 && lauf[ 2 ] < 1975 && steht === await p.inputValue( '#r-bis' ) && await p.textContent( '.reise__lauf button' ) === 'Weiter', `${ s } ${ w }: Abspielen läuft und hält an (${ [ ...lauf, steht, await p.inputValue( '#r-bis' ), await p.textContent( '.reise__lauf button' ) ].join( ', ' ) })` );
+		await p.focus( '#r-bis' );
+		await p.keyboard.press( 'Home' );
+		const anfang = await p.getAttribute( '#r-bis', 'aria-valuetext' );
+		await p.keyboard.press( 'End' );
+		const ende = await p.getAttribute( '#r-bis', 'aria-valuetext' );
+		melde( /^1965\/66, bis dahin 1[7-9] Spiele und/.test( anfang ) && /1\.2\d\d Spiele und 73\d\.\d{3} Kilometer/.test( ende ) && await p.locator( '.reise__stand' ).isHidden(), `${ s } ${ w }: Schieberegler zählt mit (${ ende })` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.reise__karte svg path' ).count() === 5 && ! await ohne.locator( '.reise__lauf' ).isVisible(), `${ s }: Ohne JavaScript steht eine Karte da` );
 	await ohne.close();
 }
 // Alle Trainer: sortieren und zurück, der Link aus einer Spielzeit trifft den richtigen Trainer.

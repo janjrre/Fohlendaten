@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.30.0
+Version: 4.31.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -67,7 +67,7 @@ button, summary { cursor: pointer; }
 .bildtext { font-size: var(--t1); line-height: 1.35; color: var(--grau); }
 .bildtext--auf summary { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; list-style: none; }
 .bildtext--auf summary::-webkit-details-marker { display: none; }
-.pfeil { display: inline-block; min-height: 2.75rem; padding: calc((2.75rem - 1.35em) / 2) 1.05em calc((2.75rem - 1.35em) / 2) 0; font-weight: 700; line-height: 1.35; }
+.pfeil { display: inline-block; min-height: 2.75rem; padding: calc((2.75rem - 1.35em) / 2) 1.05em calc((2.75rem - 1.35em) / 2) 0; font-weight: 700; line-height: 1.35; text-wrap: wrap; }
 /* Der Winkel besteht aus zwei Rahmenlinien und hängt am letzten Wort, ohne je allein in die nächste Zeile zu rutschen. Keine Maske: Safari malt sie auf dem iPhone als schwarzes Kästchen. */
 .pfeil::after { content: ""; position: absolute; width: .5em; height: .5em; margin: .47em 0 0 .32em; border: solid; border-width: .145em .145em 0 0; rotate: 45deg; }
 .marke { font: 900 2rem/1 var(--titel); text-decoration: none; }
@@ -181,14 +181,14 @@ button, summary { cursor: pointer; }
 .zeile__vor--immer { display: block; margin-top: .5rem; line-height: 1.35; }
 .zeile .meta { margin-top: .5rem; font-size: var(--t2); }
 @media (max-width: 39.99rem) {
-	.zeile:has(.zeile__vor--immer) { grid-template-rows: auto 1fr; row-gap: 0; }
+	/* Neben dem Bild stehen Titel und Datum, der Vorspann darunter über die ganze Breite. */
+	.zeile:has(.zeile__vor--immer) { grid-template-rows: auto auto 1fr auto; row-gap: 0; }
 	.zeile:has(.zeile__vor--immer) .zeile__text { display: contents; }
-	.zeile:has(.zeile__vor--immer) :is(.rubrik, .zeile__titel) { grid-column: 1; }
-	.zeile:has(.zeile__vor--immer) .zeile__titel { align-self: start; }
-	.zeile:has(.zeile__vor--immer) .zeile__bild { grid-column: 2; grid-row: 1 / span 2; }
-	.zeile:has(.zeile__vor--immer) :is(.zeile__vor, .meta) { grid-column: 1 / -1; }
-	.zeile:has(.zeile__vor--immer) .zeile__vor { margin-top: .75rem; }
-	.zeile:has(.zeile__vor--immer) .zeile__titel:first-child { grid-row: 1 / span 2; }
+	.zeile:has(.zeile__vor--immer) .rubrik { grid-area: 1 / 1; }
+	.zeile:has(.zeile__vor--immer) .zeile__titel { grid-area: 2 / 1; }
+	.zeile:has(.zeile__vor--immer) .meta { grid-area: 3 / 1; }
+	.zeile:has(.zeile__vor--immer) .zeile__bild { grid-area: 1 / 2 / span 3; }
+	.zeile:has(.zeile__vor--immer) .zeile__vor { grid-area: 4 / 1 / auto / -1; margin-top: .75rem; }
 }
 .zeile__bild img, .zeile__bild .schriftbild { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: var(--ausschnitt, 50% 40%); }
 .zeile + .bildtext { padding-top: 1rem; border-top: 1px solid var(--linie); }
@@ -243,7 +243,7 @@ button, summary { cursor: pointer; }
 .auftakt__bild img { width: 100%; }
 .beitrag:not(.geschichte) .auftakt__bild img { aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 40%); }
 .auftakt__bild figcaption { padding: .5rem var(--rand) 0; }
-figcaption span { color: var(--schwarz); }
+figcaption span:where(:not(.fest)) { color: var(--schwarz); }
 figcaption small { font-size: inherit; }
 a[href*="creativecommons.org"] { white-space: nowrap; }
 .offen { padding: .75rem 1rem; background: #ffe45c; color: var(--schwarz); }
@@ -411,7 +411,7 @@ mark.offen { padding: 0 .25rem; }
 .stand b { display: inline-flex; gap: .5rem; align-items: center; font: 800 var(--g1)/1 var(--titel); white-space: nowrap; }
 .tore { position: relative; display: inline-block; min-width: 3.1rem; padding: .25rem .5rem .25rem; background: #fff; color: var(--schwarz); font-size: var(--g2); font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
 .tore::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 4px; margin-top: -2px; background: var(--gruen); transform: rotate(-9deg) scaleX(0); transform-origin: 0 50%; transition: transform .45s .2s cubic-bezier(.2, .8, .2, 1); }
-.tore.weg::after { transform: rotate(-9deg) scaleX(1); }
+.tore.ist-weg::after { transform: rotate(-9deg) scaleX(1); }
 .abschnitt--gestrichen { margin: 2.2rem calc(var(--rand) * -1); padding: 2rem var(--rand) 0; background: var(--gruen); color: #fff; overflow: hidden; }
 .abschnitt--gestrichen h2 { margin-top: 0; }
 .riesig { position: relative; margin: 1rem 0 0 !important; font: 900 min(54vw, 20rem)/.86 var(--titel) !important; letter-spacing: -.03em; }
@@ -444,12 +444,22 @@ mark.offen { padding: 0 .25rem; }
 	.wp-block-table { background: linear-gradient(90deg, #fff 40%, rgb(255 255 255 / 0)) 0 0 / 3.5rem 100% no-repeat local, linear-gradient(270deg, #fff 40%, rgb(255 255 255 / 0)) 100% 0 / 3.5rem 100% no-repeat local, linear-gradient(90deg, rgb(13 20 17 / .3), transparent) 0 0 / 1rem 100% no-repeat scroll, linear-gradient(270deg, rgb(13 20 17 / .3), transparent) 100% 0 / 1rem 100% no-repeat scroll; }
 	.entry-content .wp-block-table table { font-size: var(--t2); }
 	.entry-content .wp-block-table :is(th, td) { padding: .5rem .5rem .5rem 0; }
-	.entry-content .wp-block-table thead :is(th, td) { font-stretch: 85%; }
+	.entry-content .wp-block-table thead :is(th, td) { font-size: var(--t1); font-stretch: 80%; }
 	.entry-content .wp-block-table .zahl { min-width: 3.1rem; padding-left: .25rem; }
+	/* Ab sechs Spalten rückt alles zusammen, damit niemand für ein paar Pixel wischen muss. */
+	.entry-content .wp-block-table table:has(th:nth-child(6)) :is(th, td) { padding-right: .4rem; }
+	.entry-content .wp-block-table table:has(th:nth-child(6)) .zahl { min-width: 2.5rem; padding-left: 0; }
+}
+@media (max-width: 22.49rem) {
+	.entry-content .wp-block-table :is(th, td) { padding-right: .3rem; }
+	.entry-content .wp-block-table .zahl { min-width: 2.5rem; padding-left: 0; }
+	.entry-content .wp-block-table thead :is(th, td) { font-stretch: 75%; }
 }
 .entry-content table:not(.dcw-unsichtbar) { width: 100%; border-top: 3px solid var(--schwarz); border-collapse: collapse; font-size: var(--t3); line-height: 1.35; font-variant-numeric: tabular-nums; }
 .entry-content table.has-fixed-layout { table-layout: auto; }
-.entry-content :is(th, td) { overflow-wrap: normal; word-break: normal; hyphens: manual; padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; border: 0; border-bottom: 1px solid var(--linie); }
+/* WordPress bricht Wörter in Tabellen sonst mitten durch. */
+.entry-content table:not(#w) :is(th, td) { overflow-wrap: normal; word-break: normal; }
+.entry-content :is(th, td) { hyphens: manual; padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; border: 0; border-bottom: 1px solid var(--linie); }
 .entry-content thead { border: 0; }
 .entry-content thead :is(th, td) { font-size: var(--t2); font-weight: 600; color: var(--grau); vertical-align: bottom; }
 .entry-content td:first-child { font-weight: 600; }
@@ -642,7 +652,7 @@ mark.offen { padding: 0 .25rem; }
 .neu .wege { margin-top: .5rem; } .duelle + .neu { padding-top: 3rem; } .wege + p { margin-top: 1rem; }
 .dazu { padding: 0 var(--seite) 3rem; background: #fff; color: var(--schwarz); } .dazu .wege { margin: 0; } .dazu--dunkel { padding-block: 1rem 3rem; background: var(--schwarz); color: #fff; } .dazu--dunkel .wege { --linie: var(--d-linie); } .dazu--dunkel :focus-visible { outline-color: #fff; }
 @media (min-width: 40rem) { .wege { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wege:has(li:only-child) { grid-template-columns: none; } }
-@media (min-width: 60rem) { .wege:has(li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 40rem) { .wege:has(li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (min-width: 40rem) and (max-width: 59.99rem) { .wege:has(li:nth-child(3):last-child) { gap: 0 1.5rem; font-size: var(--t3); line-height: 1.35; } }
 
 /* Schusskarte */
 .karte__feld { margin-inline: calc(min(var(--rand), 1rem) * -1); }
@@ -1105,13 +1115,14 @@ mark.offen { padding: 0 .25rem; }
 :is(.zeiten__raster, .zeiten__legende) .ist-zweite { --f: repeating-linear-gradient(135deg, #1b2822 0 5px, var(--d-nieder) 5px 7px); --l: var(--d-leise); }
 .zeiten__raster li > * { position: relative; display: flex; justify-content: space-between; align-items: start; gap: .25rem; min-width: 0; aspect-ratio: 1; padding: .5rem .5rem; background: var(--f); text-decoration: none; }
 .zeiten__raster li span:has(i) { order: -1; font-size: var(--t1); font-stretch: 88%; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.zeiten__raster .screen-reader-text { left: 0; }
 .zeiten__raster b { font: 900 var(--g4)/.8 var(--titel); font-variant-numeric: tabular-nums; }
 .zeiten__raster em { position: absolute; bottom: .55rem; left: .6rem; font-size: var(--t2); font-style: normal; color: var(--d-leise); }
 .zeiten__raster svg { position: absolute; inset: 3.1rem .6rem .7rem; width: calc(100% - 1.2rem); height: calc(100% - 3.8rem); overflow: visible; }
 .zeiten__raster path { fill: none; stroke: var(--l); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 @supports (container-type: inline-size) {
 	.zeiten__raster li { container-type: inline-size; }
-	@container (max-width: 6.9rem) { .zeiten__raster li > * { padding: .5rem .5rem; } .zeiten__raster b { font-size: var(--g3); } .zeiten__raster li span:has(i) { font-size: var(--t1); font-stretch: 78%; } .zeiten__raster svg { inset: 2.7rem .45rem .6rem; width: calc(100% - .9rem); height: calc(100% - 3.5rem); } }
+	@container (max-width: 6.9rem) { .zeiten__raster li > * { gap: .125rem; padding: .5rem .3rem .5rem .35rem; } .zeiten__raster b { font-size: var(--g3); } .zeiten__raster li span:has(i) { font-size: var(--t1); font-stretch: 78%; } .zeiten__raster svg { inset: 2.7rem .45rem .6rem; width: calc(100% - .9rem); height: calc(100% - 3.5rem); } }
 }
 @media (hover: hover) { .zeiten__raster a:hover { outline: 3px solid #fff; outline-offset: -3px; } }
 @media (hover: hover) { .zeiten__raster .ist-pokal a:hover { outline-color: var(--gruen-hell); } }
@@ -1596,6 +1607,122 @@ mark.offen { padding: 0 .25rem; }
 	.alle__bild li { font-size: var(--t2); }
 }
 
+/* ---------- Auswärts: die Karte aller Reisen ---------- */
+.reise { background: var(--schwarz); color: #fff; }
+.reise :focus-visible { outline-color: #fff; }
+.reise .ist-s { --f: var(--gruen-hell); } .reise .ist-u { --f: var(--d-remis); } .reise .ist-n { --f: var(--d-nieder); }
+.reise__oben { padding: 2rem var(--seite) 2.5rem; }
+.reise h1 { font-size: var(--g7); }
+.reise .titelkopf__satz { max-width: 30em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.reise__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); list-style: none; }
+.reise__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; border-radius: 50%; vertical-align: -.05rem; background: var(--f); }
+.reise__legende .ist-n::before { box-shadow: 0 0 0 1px #a9b8b0; }
+.reise__legende .ist-gross::before { width: 1.4rem; border-radius: 0; background: radial-gradient(circle at .2rem 50%, var(--d-text) .15rem, transparent .19rem), radial-gradient(circle at 1rem 50%, var(--d-text) .35rem, transparent .39rem); }
+.reise__bild { margin-top: 1.5rem; }
+.reise__blick { display: flex; min-width: 0; margin: 0 0 .75rem; padding: 0; border: 0; }
+.reise__blick[hidden], .reise__lauf[hidden], .reise__stand[hidden] { display: none; }
+.reise__blick label { position: relative; flex: 1 1 auto; }
+.reise__blick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.reise__blick span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 .4rem; margin-left: -2px; border: 2px solid #fff; font-size: var(--t2); font-weight: 600; white-space: nowrap; }
+.reise__blick label:first-of-type span { margin-left: 0; } @media (max-width: 22.49rem) { .reise__blick span { padding: 0 .25rem; font-stretch: 85%; } }
+.reise__blick :checked + span { background: #fff; color: var(--schwarz); }
+.reise__blick :focus-visible + span { outline: 3px solid var(--gruen-hell); outline-offset: 2px; }
+.reise__karte { position: relative; height: 34rem; height: min(62vh, 125vw); height: min(62svh, 125vw); min-height: 21rem; margin-inline: calc(var(--seite) * -1); }
+.reise__karte :is(svg, canvas) { display: block; width: 100%; height: 100%; max-width: none; }
+.reise__karte canvas { position: absolute; inset: 0; touch-action: pan-y; }
+.reise__svg .reise__land { fill: #1e2f27; }
+.reise__svg .reise__strahlen { fill: none; stroke: rgb(240 243 239 / .3); stroke-width: 1.2; }
+.reise__svg :is(.ist-s, .ist-u, .ist-n) { fill: var(--f); stroke: var(--schwarz); stroke-width: 1; }
+.reise__svg .ist-s { --f: var(--gruen-hell); } .reise__svg .ist-u { --f: var(--d-remis); } .reise__svg .ist-n { --f: var(--d-nieder); stroke: #a9b8b0; }
+.reise__svg .reise__daheim { fill: #fff; }
+.reise__stand { position: absolute; left: var(--seite); top: .25rem; display: grid; pointer-events: none; }
+.reise__stand b { font: 900 var(--g6)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.reise__stand span { font-size: var(--t3); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--d-text); }
+.reise__lauf { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: .75rem; }
+.reise__lauf button { min-height: 2.75rem; padding: 0 .5rem; border: 0; background: var(--gruen-hell); font: 700 var(--t3)/1 var(--text); color: var(--schwarz); cursor: pointer; }
+.reise__lauf input { width: 100%; height: 2.75rem; margin: 0; background: none; appearance: none; cursor: pointer; }
+.reise__lauf input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, #fff calc(var(--teil, 1) * 100%), var(--d-linie) 0); }
+.reise__lauf input::-moz-range-track { height: 4px; background: linear-gradient(90deg, #fff calc(var(--teil, 1) * 100%), var(--d-linie) 0); }
+.reise__lauf input::-webkit-slider-thumb { width: 1.5rem; height: 1.5rem; margin-top: calc(2px - .75rem); border: 0; border-radius: 50%; background: #fff; appearance: none; }
+.reise__lauf input::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: #fff; }
+.reise__tafel { max-width: 34rem; margin-top: 1.25rem; }
+.reise__wahl label { font-size: var(--t2); font-weight: 600; }
+.reise__wahl select { width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: 0 2rem 0 .75rem; border: 2px solid #fff; border-radius: 0; font: 700 var(--t3)/1.2 var(--text); color: #fff; text-overflow: ellipsis; appearance: none; background: linear-gradient(45deg, transparent 50%, #fff 50%) calc(100% - 1.3rem) 54% / .42rem .42rem no-repeat, linear-gradient(-45deg, transparent 50%, #fff 50%) calc(100% - .9rem) 54% / .42rem .42rem no-repeat, var(--schwarz); }
+.reise__ort { min-height: 17rem; margin-top: 1.25rem; }
+.reise__ort h2 { font-size: var(--g5); }
+.reise__weg { margin-top: .25rem; color: var(--d-text); }
+.reise__bilanz { display: flex; gap: 2px; margin-top: .75rem; font: 800 var(--t4)/2rem var(--titel); }
+.reise__bilanz i { flex: 1 1 0; min-width: 1.75rem; padding-left: .5rem; background: var(--f); font-style: normal; color: #fff; }
+.reise__bilanz .ist-s { color: var(--schwarz); }
+.reise__ort h3 { margin-top: 1.25rem; font: 700 var(--t2)/1.3 var(--text); }
+.reise__ort ul { list-style: none; }
+.reise__ort li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; padding-block: .4rem; border-bottom: 1px solid var(--d-linie); }
+.reise__ort li b { font: 900 var(--g3)/1.1 var(--titel); }
+.reise__ort .ist-s b { color: var(--gruen-hell); } .reise__ort .ist-n b { color: var(--d-leise); }
+.reise__wege { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .5rem; }
+.reise__wege a { padding-block: .6rem; font-weight: 700; color: #fff; }
+.reise__mond { display: grid; gap: 1.5rem; padding: 2.5rem var(--seite); border-top: 1px solid var(--d-linie); }
+.reise__mond h2 { font-size: var(--g6); }
+.reise__mond p { max-width: 30em; margin-top: .75rem; font-size: var(--t4); color: var(--d-text); }
+.reise__mond svg { display: block; width: 100%; height: auto; overflow: visible; }
+.reise__erde { fill: #fff; } .reise__trabant { fill: var(--d-text); }
+.reise__mond path { fill: none; stroke-width: 6; }
+.reise__offen { stroke: var(--d-linie); } .reise__fertig { stroke: var(--gruen-hell); }
+.reise__mond text { font: 600 25px/1 var(--text); fill: var(--d-text); }
+.reise__weit { display: grid; gap: 2rem; padding: 3rem var(--seite); background: #fff; color: var(--schwarz); }
+.reise__weit p:not(.klein) { max-width: 30em; margin-top: .75rem; font-size: var(--t4); }
+.reise__weit figcaption { margin-top: .75rem; }
+.reise__stufen { margin-top: .5rem; list-style: none; }
+.reise__stufen li { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding-block: .5rem; }
+.reise__stufen span { font-weight: 600; } .reise__stufen small { font-size: var(--t2); color: var(--grau); }
+.reise__stufen i { grid-column: 1 / -1; grid-row: 2; display: block; width: calc(var(--w) * 100%); background: var(--gruen); font-style: normal; color: #fff; }
+.reise__stufen b { display: block; padding: .3rem .6rem .35rem; font: 900 var(--g3)/1 var(--titel); }
+.reise__ziele { padding: 3rem var(--seite); background: var(--hell); color: var(--schwarz); }
+.reise__ziele .ueberschrift { max-width: 22em; }
+.reise__ziele > .klein { margin-top: .75rem; }
+.reise__ziele > div { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.reise__ziele h3 { font: 700 var(--t4)/1.3 var(--text); }
+.reise__ziele ol { margin-top: .5rem; list-style: none; }
+.reise__ziele li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
+.reise__ziele li b { font: 900 var(--g4)/1 var(--titel); white-space: nowrap; }
+.reise__ziele li p { display: grid; line-height: 1.35; } .reise__ziele li span { font-size: var(--t2); color: var(--grau); }
+.reise__balken { grid-column: 2; display: flex; gap: 2px; height: .5rem; margin-top: .5rem; }
+.reise__balken i { background: var(--f); } .reise__balken .ist-s { --f: var(--gruen); } .reise__balken .ist-u { --f: var(--remis); } .reise__balken .ist-n { --f: var(--schwarz); }
+.reise__fern { padding: 3rem var(--seite); background: var(--gruen); }
+.reise__fern h2 { font-size: var(--g6); }
+.reise__fern ol { display: grid; gap: 1.5rem; margin-top: 1.5rem; list-style: none; }
+.reise__fern ol > li { padding-top: .75rem; border-top: 2px solid #fff; }
+.reise__fern h3 { float: left; font: 700 var(--t4)/1.3 var(--text); }
+.reise__fern .reise__km { text-align: right; font: 900 var(--g3)/1.15 var(--titel); font-variant-numeric: tabular-nums; }
+.reise__fern ul { clear: both; margin-top: .25rem; list-style: none; line-height: 1.5; }
+.reise__fuss { padding: 2.5rem var(--seite) 3rem; }
+.reise__fuss h2 { font-size: var(--g4); }
+.reise__fuss p { max-width: 40em; margin-top: .75rem; color: var(--d-text); } .reise__fuss .klein { color: var(--d-leise); }
+.reise__fuss a { color: #fff; }
+@media (min-width: 40rem) {
+	.reise__ziele > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
+	.reise__fern ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+}
+@media (min-width: 48rem), (orientation: landscape) and (max-height: 30rem) {
+	.reise__oben { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 4vw, 4rem); padding-top: 3rem; }
+	.reise h1 { font-size: var(--g6); }
+	.reise__bild { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+	.reise__blick { max-width: 30rem; }
+	.reise__karte { height: calc(100vh - 16.25rem); height: calc(100svh - 16.25rem); min-height: 24rem; max-height: 54rem; margin-inline: 0; }
+	.reise__stand { left: 0; }
+	.reise__mond text { font-size: 18px; }
+	.reise__mond { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 3rem; padding-block: 3.5rem; }
+}
+@media (min-width: 60rem) {
+	.reise h1 { font-size: var(--g7); }
+	.reise__weit { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 5vw; padding-block: 4.5rem; }
+	.reise__stufen li { grid-template-columns: 9rem minmax(0, 1fr) 6rem; align-items: center; padding-block: .3rem; }
+	.reise__stufen i { grid-column: 2; grid-row: 1; } .reise__stufen small { text-align: right; }
+	.reise__ziele, .reise__fern { padding-block: 4.5rem; }
+	.reise__ziele li { grid-template-columns: 5.75rem minmax(0, 1fr); }
+	.reise__fern ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+}
+
 /* ---------- Rätsel des Tages ---------- */
 .raetsel { background: var(--gruen); color: #fff; }
 .raetsel :focus-visible { outline-color: #fff; }
@@ -1811,7 +1938,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .europaweit ol b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .europaweit ol .ist-s b { color: var(--gruen); }
 .europaweit ol p { line-height: 1.35; } .europaweit small { display: block; font-size: var(--t2); color: var(--grau); }
 @media (min-width: 40rem) {
-	.jahrfuerjahr li { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); }
+	.jahrfuerjahr li { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); } .jahrfuerjahr li p span { display: block; }
 	.endspiele ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } .endspiele li > b { font-size: min(var(--g6), 7.2vw); }
 	.europaweit__alle > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 2rem; }
 }

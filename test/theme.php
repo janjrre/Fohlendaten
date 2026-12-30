@@ -435,6 +435,22 @@ foreach ( array(
 		$pruefe( 'Spielzettel-Titel, ' . ( $heim ? 'Heim' : 'auswärts' ) . ": $name", str_replace( "\u{a0}", ' ', dct_zettel_titel( $z + array( 'heim' => $heim, 'tore' => $e, 'zusatz' => '', 'pokal' => false ) ) ), $soll );
 	}
 }
+// Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
+$reisen = array_filter( dct_reisen(), fn( $s ) => $s['saison'] < 2026 );
+$je     = array_count_values( array_column( $reisen, 'wett' ) );
+ksort( $je );
+$pruefe( 'Auswärts: halb so viele Fahrten wie Ligaspiele, dazu Pokal und Europa', $je, array( 988, 51, 128, 89 ) );
+$orte = dct_reise_orte();
+$pruefe( 'Auswärts: Jede Fahrt gehört zu genau einem Ort', array_sum( array_map( fn( $o ) => count( $o['spiele'] ), $orte ) ), count( dct_reisen() ) );
+$weit = function ( $breite, $laenge ) {
+	list( $a, $b, $l ) = array( deg2rad( 51.18539 ), deg2rad( $breite ), deg2rad( $laenge - 6.44172 ) );
+	return (int) round( 2 * 6371 * asin( sqrt( sin( ( $b - $a ) / 2 ) ** 2 + cos( $a ) * cos( $b ) * sin( $l / 2 ) ** 2 ) ), -1 );
+};
+foreach ( array( 'München' => array( 48.1374, 11.5755 ), 'Berlin' => array( 52.5200, 13.4050 ), 'Lissabon' => array( 38.7223, -9.1393 ), 'Skopje' => array( 41.9981, 21.4254 ), 'Köln' => array( 50.9375, 6.9603 ) ) as $stadt => $lage ) {
+	$pruefe( "Auswärts: Entfernung nach $stadt", (int) round( $orte[ $stadt ]['km'] ?? 0, -1 ), $weit( ...$lage ) );
+}
+$pruefe( 'Auswärts: Die Stufen zählen jedes Ligaspiel einmal', array_sum( array_column( dct_reise_stufen(), 1 ) ), count( dct_reise_liga() ) );
+$pruefe( 'Auswärts: Gegen Sileks Kratovo ging es 1995 nach Skopje', array( isset( $orte['Skopje'] ), isset( $orte['Kratovo'] ) ), array( true, false ) );
 // Startbildschirm: Manifest lesbar, alle Symbole da und so groß wie angegeben
 $ordner   = get_template_directory();
 $manifest = wp_json_file_decode( $ordner . '/manifest.json', array( 'associative' => true ) );

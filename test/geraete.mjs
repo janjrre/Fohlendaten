@@ -44,7 +44,7 @@ const pruefe = () => {
 	const lauf = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT ), bereich = document.createRange();
 	while ( lauf.nextNode() ) {
 		const t = lauf.currentNode, e = t.parentElement, stil = getComputedStyle( e );
-		if ( t.data.trim().length < 5 || e.closest( darf ) || e.closest( 'script,style,noscript' ) || ! e.checkVisibility() || stil.hyphens === 'auto' ) continue;
+		if ( t.data.trim().length < 5 || e.closest( darf.replace( '.wp-block-table,', '' ) ) || e.closest( 'script,style,noscript' ) || ! e.checkVisibility() || stil.hyphens === 'auto' ) continue;
 		bereich.selectNodeContents( t );
 		if ( bereich.getBoundingClientRect().height < parseFloat( stil.fontSize ) * 1.7 ) continue;
 		for ( const w of t.data.matchAll( /[\p{L}\d]{4,}/gu ) ) {

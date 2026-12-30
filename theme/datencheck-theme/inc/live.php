@@ -114,7 +114,7 @@ function dct_live_html( $s, $l ) {
 		$html .= '</ol>';
 	}
 	$alle = $s['pokal'] ? '' : dct_spieltag_link();
-	return $html . ( $alle ? "<p>$alle</p>" : '' ) . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( empty( $l['stand'] ) ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) ) . ' Uhr.' : 'Der Spielstand wird geladen.' ) . '</p>';
+	return $html . ( $alle ? "<p>$alle</p>" : '' ) . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( empty( $l['stand'] ) ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . ' Uhr' ) . '.' : 'Der Spielstand wird geladen.' ) . '</p>';
 }
 
 /**

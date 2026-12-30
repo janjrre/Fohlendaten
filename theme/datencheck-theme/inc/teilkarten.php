@@ -138,6 +138,55 @@ function dct_tb_jedes_spiel() {
 	);
 }
 
+/** „Auswärts“: die Karte mit allen Reisen in Deutschland. */
+function dct_tb_auswaerts() {
+	$reisen = dct_reisen();
+	if ( ! $reisen ) {
+		return null;
+	}
+	$orte = dct_reise_orte();
+	return array(
+		'titel'  => 'Auswärts seit 1965',
+		'rubrik' => number_format( count( $reisen ), 0, ',', '.' ) . ' Reisen auf einer Karte',
+		'jahr'   => '',
+		'fuss'   => rtrim( dct_reise_fazit( dct_reise_km( $reisen ) ), '.' ) . ': ' . number_format( dct_reise_km( $reisen ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( $orte ) . ' Städte',
+		'rechts' => function ( $bild ) use ( $orte ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#121d18' );
+			$f = DCT_TB_FEIN;
+			$k = 630 / 860;
+			$x = fn( $km ) => (int) round( ( 662 + $km * $k ) * $f );
+			$y = fn( $km ) => (int) round( ( 315 + $km * $k ) * $f );
+			foreach ( dct_karte()['land']['DE'] as $r ) {
+				$ecken = array();
+				$px    = 0;
+				$py    = 0;
+				foreach ( array_chunk( $r, 2 ) as $schritt ) {
+					$px     += $schritt[0];
+					$py     += $schritt[1];
+					$ecken[] = $x( $px );
+					$ecken[] = $y( $py );
+				}
+				imagefilledpolygon( $bild, $ecken, dct_tb_farbe( $bild, '#1e2f27' ) );
+			}
+			$orte = array_filter( $orte, fn( $o ) => $o['inland'] );
+			$hell = imagecolorallocatealpha( $bild, 240, 243, 239, 88 );
+			foreach ( $orte as $o ) {
+				imagesetthickness( $bild, (int) round( ( 1 + count( $o['spiele'] ) * .06 ) * $f ) );
+				imageline( $bild, $x( 0 ), $y( 0 ), $x( $o['x'] ), $y( $o['y'] ), $hell );
+			}
+			foreach ( $orte as $o ) {
+				$b = $o['bilanz'];
+				$d = (int) round( 2 * ( 3 + 1.7 * sqrt( count( $o['spiele'] ) ) ) * $f );
+				$n = $b[0] < $b[2];
+				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d + 2 * $f, $d + 2 * $f, dct_tb_farbe( $bild, $n ? '#a9b8b0' : '#0a1210' ) );
+				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d, $d, dct_tb_farbe( $bild, $n ? '#3d5046' : ( $b[0] > $b[2] ? '#46c983' : '#75827b' ) ) );
+			}
+			imagefilledellipse( $bild, $x( 0 ), $y( 0 ), 15 * $f, 15 * $f, dct_tb_farbe( $bild, '#ffffff' ) );
+		},
+		'spur'   => array( count( $reisen ), dct_reise_km( $reisen ) ),
+	);
+}
+
 /** Das Spielarchiv: jedes Ergebnis ein Feld, je dunkler, desto öfter. */
 function dct_tb_spielarchiv() {
 	$alle = dct_alle_spiele();
