@@ -57,28 +57,31 @@ function dct_aehnliche( $n, $punkte ) {
 
 /**
  * Der Punktestand, der in mindestens drei von vier Spielzeiten zum direkten Klassenerhalt gereicht hätte.
+ *
+ * Wer von einem Abstiegsplatz kommt, braucht mehr Punkte als der damalige 15.: Den 16. zu überholen genügt nicht,
+ * denn dann rutscht der eine Reihe tiefer und man steht selbst auf Platz 16.
  */
 function dct_ziel( $grenzen ) {
-	$sechzehn = array_column( $grenzen, 1 );
-	sort( $sechzehn );
-	$ziel = $sechzehn[ (int) ceil( count( $sechzehn ) * .75 ) - 1 ] + 1;
-	return array( $ziel, count( array_filter( $sechzehn, fn( $p ) => $p < $ziel ) ) );
+	$letzter = array_column( $grenzen, 0 );
+	sort( $letzter );
+	$ziel = $letzter[ (int) ceil( count( $letzter ) * .75 ) - 1 ] + 1;
+	return array( $ziel, count( array_filter( $letzter, fn( $p ) => $p < $ziel ) ) );
 }
 
 /**
- * Jede Spielzeit als Kästchen über der Punktzahl, die der Sechzehnte damals hatte.
+ * Jede Spielzeit als Kästchen über der Punktzahl, die der Fünfzehnte damals hatte.
  */
 function dct_grenzbild( $grenzen, $punkte ) {
-	$sechzehn = array_column( $grenzen, 1 );
-	$von      = min( $sechzehn ) - 1;
-	$bis      = max( $sechzehn ) + 1;
-	$hoehe    = array();
-	$html     = '';
-	uasort( $grenzen, fn( $a, $b ) => $a[2] <=> $b[2] );
+	$letzter = array_column( $grenzen, 0 );
+	$von     = min( $letzter ) - 1;
+	$bis     = max( $letzter ) + 1;
+	$hoehe   = array();
+	$html    = '';
+	uasort( $grenzen, fn( $a, $b ) => $a[1] <=> $b[1] );
 	foreach ( $grenzen as $jahr => $g ) {
-		$hoehe[ $g[1] ] = ( $hoehe[ $g[1] ] ?? 0 ) + 1;
-		$art   = $punkte > $g[1] ? 'ist-drin' : ( $punkte > $g[2] ? 'ist-relegation' : '' );
-		$html .= '<i class="' . $art . '" data-p="' . (int) $g[1] . '" data-q="' . (int) $g[2] . '" style="grid-column:' . ( $g[1] - $von + 1 ) . ';grid-row:' . ( -1 - $hoehe[ $g[1] ] ) . '" title="' . esc_attr( dct_zeit_name( $jahr ) . ': Der 16. hatte ' . $g[1] . ' Punkte, der 17. ' . $g[2] ) . '"></i>';
+		$hoehe[ $g[0] ] = ( $hoehe[ $g[0] ] ?? 0 ) + 1;
+		$art   = $punkte > $g[0] ? 'ist-drin' : ( $punkte > $g[1] ? 'ist-relegation' : '' );
+		$html .= '<i class="' . $art . '" data-p="' . (int) $g[0] . '" data-q="' . (int) $g[1] . '" style="grid-column:' . ( $g[0] - $von + 1 ) . ';grid-row:' . ( -1 - $hoehe[ $g[0] ] ) . '" title="' . esc_attr( dct_zeit_name( $jahr ) . ': Der 15. hatte ' . $g[0] . ' Punkte, der 16. ' . $g[1] ) . '"></i>';
 	}
 	$achse = '';
 	for ( $p = (int) ceil( $von / 5 ) * 5; $p <= $bis; $p += 5 ) {
@@ -112,6 +115,6 @@ function dct_rechner_hinweis( $stufe = 'h2', $art = '' ) {
 	$fehlen = $ziel[0] - $wir['punkte'];
 	return '<section class="hinweis' . ( $art ? " hinweis--$art" : '' ) . '"><div class="hinweis__innen"><div><' . $stufe . ' class="ueberschrift"><a href="' . esc_url( $link ) . '">Reicht das noch?</a></' . $stufe . '>'
 		. '<p>' . esc_html( $fehlen > 0 ? "{$ziel[0]} Punkte hätten in {$ziel[1]} von $jahre Spielzeiten für den direkten Klassenerhalt gereicht. Gladbach fehlen dafür noch $fehlen, bei " . dct_menge( $offen, 'offenen Spiel', 'offenen Spielen' ) . '.' : 'Tipp die restlichen Spiele durch und sieh, was früher gereicht hätte.' ) . '</p>'
-		. '<p><a class="knopf" href="' . esc_url( $link ) . '">Selbst durchrechnen</a></p></div><figure>' . dct_grenzbild( dct_grenzen(), $ziel[0] ) . '<figcaption>So viele Punkte hatte der 16. am Ende. Jedes Kästchen ist eine Spielzeit seit ' . esc_html( dct_zeit_name( array_key_first( dct_grenzen() ) ) ) . ', grün sind die, in denen ' . (int) $ziel[0] . ' Punkte gereicht hätten.</figcaption></figure></div></section>';
+		. '<p><a class="knopf" href="' . esc_url( $link ) . '">Selbst durchrechnen</a></p></div><figure>' . dct_grenzbild( dct_grenzen(), $ziel[0] ) . '<figcaption>So viele Punkte hatte der 15. am Ende. Jedes Kästchen ist eine Spielzeit seit ' . esc_html( dct_zeit_name( array_key_first( dct_grenzen() ) ) ) . ', grün sind die, in denen ' . (int) $ziel[0] . ' Punkte gereicht hätten.</figcaption></figure></div></section>';
 }
 add_shortcode( 'rettungsrechner', fn() => dct_rechner_hinweis( 'h3', 'text' ) );

@@ -12,8 +12,9 @@ $pruefe = function ( $text, $ist, $soll ) use ( &$fehler ) {
 $g = dct_grenzen();
 $pruefe( '31 Spielzeiten von 1995/96 bis 2025/26', array( count( $g ), array_key_first( $g ), array_key_last( $g ) ), array( 31, 1995, 2025 ) );
 $pruefe( 'Grenzen 2010/11', $g[2010], array( 38, 36, 34 ) );
-$pruefe( '33 Punkte reichen 12-mal', count( array_filter( $g, fn( $z ) => 33 > $z[1] ) ), 12 );
-$pruefe( '36 Punkte reichen in drei von vier Jahren', dct_ziel( $g ), array( 36, 24 ) );
+$pruefe( 'So oft reichen 34 bis 40 Punkte direkt', array_map( fn( $p ) => count( array_filter( $g, fn( $z ) => $p > $z[0] ) ), range( 34, 40 ) ), array( 9, 13, 15, 20, 24, 29, 29 ) );
+$pruefe( 'So oft reichen 32 bis 38 Punkte seit 2016/17 mindestens für Platz 16', array_map( fn( $p ) => count( array_filter( $g, fn( $z, $j ) => $j > 2015 && $p > $z[1], ARRAY_FILTER_USE_BOTH ) ), range( 32, 38 ) ), array( 4, 4, 9, 9, 9, 9, 10 ) );
+$pruefe( '38 Punkte reichen in drei von vier Jahren', dct_ziel( $g ), array( 38, 24 ) );
 $pruefe( 'Mainz 2020/21 holt aus 20 Spielen 33 Punkte', array( strlen( dct_endspurt( 2020, 81, 20 ) ), array_sum( array_map( fn( $z ) => array( 'S' => 3, 'U' => 1, 'N' => 0 )[ $z ], str_split( dct_endspurt( 2020, 81, 20 ) ) ) ) ), array( 20, 33 ) );
 $pruefe( 'Höchstens 6 Punkte nach 14 Spielen', array_map( fn( $z ) => $z[0] . ' ' . $z[1], dct_aehnliche( 14, 6 ) ), array( 'Mainz 2020', 'Kiel 2024', 'Bochum 2024', 'Hertha 2009', 'Köln 2017', 'Fürth 2021', 'Schalke 2020' ) );
 $pruefe( 'Gladbach in 28 Spielzeiten', count( dct_gladbach_zeiten( 2026 ) ), 28 );

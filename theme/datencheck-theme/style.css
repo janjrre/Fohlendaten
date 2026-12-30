@@ -507,6 +507,32 @@ figcaption small { font-size: inherit; }
 .teilen button:hover { background: var(--schwarz); color: #fff; }
 .teilen:has([hidden]) { display: none; }
 
+/* Schusskarte */
+.karte__feld { margin-inline: calc(min(var(--rand), 1rem) * -1); }
+.karte svg { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.karte .linien path { fill: none; stroke: #a9b4ad; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.karte .linien .kasten { stroke: var(--schwarz); stroke-width: 3px; }
+.karte .daneben { fill: #a9b4ad; }
+.karte .tor { fill: var(--hell); stroke: var(--schwarz); stroke-width: .42; }
+.karte .ist-schwer { fill: var(--schwarz); }
+.karte .tor.ist-gewaehlt { r: 1.5px; stroke: var(--gruen); stroke-width: .7; }
+.karte .bahn { fill: none; stroke: var(--gruen); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.karte__legende, .entry-content .karte__legende { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .875rem; }
+.entry-content .karte__legende li { margin: 0; }
+.karte__legende li::marker { content: none; }
+.karte__legende li::before { content: ""; display: inline-block; box-sizing: border-box; width: .5rem; height: .5rem; margin-right: .45rem; border-radius: 50%; background: #a9b4ad; }
+.karte__legende :is(.ist-schwer, .ist-tor)::before { width: .85rem; height: .85rem; border: .18rem solid var(--schwarz); background: none; vertical-align: -.08rem; }
+.karte__legende .ist-schwer::before { background: var(--schwarz); }
+.karte__wahl { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: .8rem; align-items: center; min-height: 6.6rem; margin-top: 1rem; padding-block: .8rem; border-block: 1px solid var(--balken); }
+.karte__wahl[hidden] { display: none; }
+.karte__wahl p, .entry-content .karte__wahl p { margin: 0; font-size: .9375rem; line-height: 1.4; }
+.karte__wahl b { display: block; font-size: 1.0625rem; }
+.karte__wahl button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: var(--schwarz); }
+.karte__wahl button::before { content: ""; width: .7rem; height: .7rem; border: solid #fff; border-width: .18rem .18rem 0 0; rotate: 45deg; translate: -.12rem 0; }
+.karte__wahl button:first-child::before { rotate: -135deg; translate: .12rem 0; }
+.karte__wahl button:hover { background: var(--gruen); }
+.karte .tabelle small { display: block; font-size: .875rem; font-weight: 400; color: var(--grau); }
+
 /* Spielstand während des Spiels */
 .ist-live::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .5rem; border-radius: 50%; background: currentColor; animation: puls 1.6s infinite; }
 @keyframes puls { 50% { opacity: .25; } }
