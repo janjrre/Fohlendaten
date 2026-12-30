@@ -20,6 +20,32 @@ $a = holen( "/?p=$g" );
 gleich( 'Geschützter Beitrag verrät nichts', array( $a['code'], preg_match( '/Verborgener/', $a['text'] ) ), array( 200, 0 ) );
 wp_delete_post( $g, true );
 
+// Kopf für Suchmaschinen und Vorschau.
+$a = holen( '/' )['text'];
+gleich( 'Startseite nennt den Verein im Titel', (bool) preg_match( '#<title>[^<]*Borussia Mönchengladbach#u', $a ), true );
+gleich( 'Startseite nennt den Verein in der Beschreibung', (bool) preg_match( '#<meta name="description" content="[^"]*Borussia Mönchengladbach#u', $a ), true );
+gleich( 'Startseite hat eine große Vorschaukarte', str_contains( $a, 'name="twitter:card" content="summary_large_image"' ), true );
+$g = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Anbieter', 'post_content' => 'Musterstraße 1 in Musterstadt', 'post_status' => 'publish' ) );
+$a = holen( "/?page_id=$g" )['text'];
+gleich( 'Seite ohne Auszug hat keine Beschreibung', preg_match_all( '#<meta (name|property)="(og:)?description"#', $a ), 0 );
+wp_update_post( array( 'ID' => $g, 'post_excerpt' => 'Kurz gesagt' ) );
+gleich( 'Seite mit Auszug nutzt ihn', str_contains( holen( "/?page_id=$g" )['text'], 'name="description" content="Kurz gesagt"' ), true );
+wp_delete_post( $g, true );
+
+// Das Vorschaubild steht in voller Größe im Kopf.
+$g    = wp_insert_post( array( 'post_title' => 'Mit Bild', 'post_content' => 'Text', 'post_status' => 'publish' ) );
+$ziel = wp_upload_dir()['path'] . '/teilen-test.jpg';
+$bild = imagecreatetruecolor( 1200, 630 );
+imagejpeg( $bild, $ziel );
+$b = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Teilen', 'post_status' => 'inherit' ), $ziel, $g );
+require_once ABSPATH . 'wp-admin/includes/image.php';
+wp_update_attachment_metadata( $b, wp_generate_attachment_metadata( $b, $ziel ) );
+set_post_thumbnail( $g, $b );
+$a = holen( "/?p=$g" )['text'];
+gleich( 'Vorschaubild in voller Größe', array( (bool) preg_match( '#og:image" content="[^"]*teilen-test\.jpg"#', $a ), str_contains( $a, 'og:image:width" content="1200"' ), str_contains( $a, 'og:image:height" content="630"' ) ), array( true, true, true ) );
+wp_delete_attachment( $b, true );
+wp_delete_post( $g, true );
+
 // Firewall: Angriffe raus, normale Suche rein.
 gleich( 'Suche nach Umlauten geht', holen( '/?s=M%C3%B6nchengladbach' )['code'], 200 );
 gleich( 'SQL-Angriff wird gesperrt', holen( '/?x=1%20UNION%20SELECT%20user_pass%20FROM%20wp_users' )['code'], 403 );

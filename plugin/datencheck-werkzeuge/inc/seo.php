@@ -61,11 +61,16 @@ function dcw_beschreibung() {
 			return '';
 		}
 		$text = get_post_meta( $post->ID, 'dcw_beschreibung', true );
-		if ( $text === '' ) {
-			$text = has_excerpt( $post ) ? $post->post_excerpt : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30, '…' );
+		if ( $text === '' && has_excerpt( $post ) ) {
+			$text = $post->post_excerpt;
+		} elseif ( $text === '' && ! is_page() ) {
+			// Seiten bekommen keine automatische Beschreibung, sonst stünde beim Impressum die Anschrift in der Vorschau.
+			$text = wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30, '…' );
 		}
 	} elseif ( is_category() ) {
 		$text = wp_strip_all_tags( category_description() );
+	} elseif ( is_front_page() ) {
+		$text = dcw_seo_start( 'beschreibung' );
 	} else {
 		$text = get_bloginfo( 'description' );
 	}
@@ -76,6 +81,15 @@ function dcw_beschreibung() {
 		$text = preg_replace( '/\s+\S*$/u', '', $text ) . ' …';
 	}
 	return $text;
+}
+
+/** Titel und Beschreibung der Startseite für Suchmaschinen. Das Motto allein nennt den Verein nicht. */
+function dcw_seo_start( $feld ) {
+	$texte = apply_filters( 'dcw_seo_start', array(
+		'titel'        => 'Datenchecks und Geschichten über Borussia Mönchengladbach',
+		'beschreibung' => 'Datenchecks vor den Spielen, Geschichten aus der Kull und jedes Ligaspiel seit 1965. Unabhängiger Fanblog über Borussia Mönchengladbach.',
+	) );
+	return $texte[ $feld ] ?? '';
 }
 
 /** Klartext ohne HTML und ohne Entities wie &#8211;, für Meta-Tags und JSON-LD. */
@@ -124,7 +138,7 @@ function dcw_seo_bilder( $post ) {
 		}
 	}
 	if ( ! $bilder ) {
-		$b = wp_get_attachment_image_src( $id, 'large' );
+		$b = wp_get_attachment_image_src( $id, 'full' );
 		if ( $b ) {
 			$bilder[] = array( 'url' => $b[0], 'breite' => (int) $b[1], 'hoehe' => (int) $b[2] );
 		}
@@ -212,7 +226,7 @@ function dcw_seo_kopf() {
 		$tags[] = array( 'property', 'og:image:height', (string) $og_bild['hoehe'] );
 		$tags[] = array( 'property', 'og:image:alt', $og_bild['alt'] );
 	}
-	$tags[] = array( 'name', 'twitter:card', $bilder ? 'summary_large_image' : 'summary' );
+	$tags[] = array( 'name', 'twitter:card', 'summary_large_image' );
 	if ( is_singular( 'post' ) ) {
 		$tags[] = array( 'property', 'article:published_time', get_the_date( 'c' ) );
 		$tags[] = array( 'property', 'article:modified_time', get_the_modified_date( 'c' ) );
@@ -301,8 +315,15 @@ function dcw_seo_kopf() {
 }
 
 /**
- * Seitentitel: "Beitragstitel – Blogname", auf der Startseite "Blogname – Motto".
+ * Seitentitel: "Beitragstitel – Blogname", auf der Startseite "Blogname – worum es geht".
  */
+add_filter( 'document_title_parts', function ( $teile ) {
+	if ( dcw_seo_aktiv() && is_front_page() && ! is_paged() && dcw_seo_start( 'titel' ) !== '' ) {
+		$teile['tagline'] = dcw_seo_start( 'titel' );
+	}
+	return $teile;
+} );
+
 add_filter( 'document_title_separator', function () {
 	return '–';
 } );
