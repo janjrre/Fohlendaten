@@ -16,7 +16,7 @@ while ( have_posts() ) :
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__satz">Bei welchen Spielen warst du im Stadion? Tipp sie an, dann siehst du, was du alles gesehen hast.</p>
 				<noscript><p class="titelkopf__satz">Zum Antippen braucht diese Seite JavaScript.</p></noscript>
-				<div class="deine__stand" data-stand hidden>
+				<div class="deine__stand" data-stand tabindex="-1" hidden>
 					<p class="deine__zahl"><b data-zahl></b> <span data-wort></span></p>
 					<div class="deine__balken" aria-hidden="true"><i class="ist-s"></i><i class="ist-u"></i><i class="ist-n"></i></div>
 					<ul class="deine__legende"><li class="ist-s" data-s></li><li class="ist-u" data-u></li><li class="ist-n" data-n></li></ul>
@@ -62,7 +62,7 @@ while ( have_posts() ) :
 			<p class="deine__knoepfe"><button type="button" class="knopf" data-bild>Als Bild teilen</button> <button type="button" class="deine__leise" data-link>Link für ein anderes Gerät</button> <button type="button" class="deine__leise" data-leer>Alles löschen</button></p>
 			<p class="klein" data-meldung role="status">Wer den Link bekommt, sieht deine Auswahl.</p>
 		</section>
-		<p class="deine__zurueck" data-zurueck hidden>Alles gelöscht. <button type="button" class="deine__leise">Rückgängig machen</button></p>
+		<p class="deine__zurueck" data-zurueck hidden><span id="d-weg">Alles gelöscht.</span> <button type="button" class="deine__leise" aria-describedby="d-weg">Rückgängig machen</button></p>
 		<section class="deine__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<h2>Was mitzählt</h2>

@@ -24,10 +24,17 @@
 
 	/* ---------- Auswahl merken: gelesen und geschrieben wird in js/dabei.js ---------- */
 	const { ORT, code, lies, hole, sichere } = window.dctDabei;
+	/* Was sich ohne Zutun des Fokus ändert, bekommt ein Vorleseprogramm nur auf diesem Weg mit. Beim schnellen Blättern zählt der letzte Stand. */
+	const ansage = el( 'p', 'screen-reader-text' );
+	ansage.setAttribute( 'role', 'status' );
+	main.append( ansage );
+	let gleich = 0;
+	const sag = ( text ) => { clearTimeout( gleich ); ansage.textContent = ''; gleich = setTimeout( () => { ansage.textContent = text; }, 400 ); };
 	const merken = () => {
-		const h = $( '[data-hinweis]' );
+		const h = $( '[data-hinweis]' ), neu = h.hidden;
 		h.hidden = sichere( mein );
 		if ( ! h.hidden ) h.textContent = 'Dein Browser merkt sich hier nichts. Nimm unten den Link mit, dann ist die Auswahl nicht verloren.';
+		if ( neu && ! h.hidden ) sag( h.textContent );
 	};
 	let mein = hole(), fremd = null, geloescht = null;
 
@@ -43,6 +50,8 @@
 		l.forEach( ( s ) => { const weg = s.wie === 'u' ? 2.2 : 0; pfad[ s.wie ] += `M${ Math.round( s.x * 10 ) } ${ Math.round( oben[ s.jahr ] * 10 ) + weg }h8.6v${ 8 - 2 * weg }h-8.6z`; } );
 		if ( n ) $$( '[data-deine] path' ).forEach( ( p ) => p.setAttribute( 'd', pfad[ p.getAttribute( 'class' ).slice( -1 ) ] ) ); else gruppe.innerHTML = beispiel;
 		satz.textContent = n ? 'Hell sind deine Spiele. Jede Zeile ist eine Spielzeit.' : beispielsatz;
+		/* Zur eigenen Auswahl stehen die Zahlen daneben als Text. Der Satz erklärt nur noch das Bild. */
+		if ( n ) satz.parentNode.setAttribute( 'aria-hidden', 'true' ); else satz.parentNode.removeAttribute( 'aria-hidden' );
 		$( '[data-stand]' ).hidden = ! n;
 		$( '[data-zahl]' ).textContent = zahl( n );
 		$( '[data-wort]' ).textContent = n === 1 ? 'Spiel' : 'Spiele';
@@ -131,6 +140,7 @@
 		li.append( l );
 		return li;
 	};
+	const auswahl = () => `${ nach() === 'saison' ? `Saison ${ name( +saison.value ) }` : `Gegen ${ den( gegner.value ) }` }${ { h: ' zu Hause', a: ' auswärts' }[ ort() ] || '' }`, sagListe = () => sag( `${ auswahl() }: ${ menge( passend().length, 'Spiel', 'Spiele' ) }` );
 	const heimspiele = () => passend().filter( ( s ) => ( ort() === 'a' ? s.wo !== 1 : s.wo === 1 ) );
 	const knopf = () => {
 		const h = heimspiele(), was = ort() === 'a' ? [ 'Auswärtsspiel', 'Auswärtsspiele' ] : [ 'Heimspiel', 'Heimspiele' ];
@@ -141,6 +151,7 @@
 		const l = passend(), j = +saison.value, i = jahre.indexOf( j ), nachSaison = nach() === 'saison';
 		$$( '[data-nach]' ).forEach( ( e ) => { e.hidden = e.dataset.nach !== nach(); } );
 		liste.classList.toggle( 'ist-lang', ! nachSaison );
+		liste.setAttribute( 'aria-label', auswahl() );
 		liste.replaceChildren( ...( l.length ? ( nachSaison ? l : [ ...l ].reverse() ).map( zeile ) : [ el( 'li', 'deine__nichts', 'Hier gibt es kein Spiel.' ) ] ) );
 		knopf();
 		$( '[data-weiter]' ).hidden = ! nachSaison;
@@ -167,13 +178,13 @@
 		liste.querySelectorAll( 'input' ).forEach( ( k ) => { k.checked = mein.has( +k.value ); } );
 		aendere();
 	} );
-	$( '.deine__filter' ).addEventListener( 'change', male );
+	$( '.deine__filter' ).addEventListener( 'change', () => { male(); sagListe(); } );
 	$$( '[data-schritt]' ).forEach( ( k ) => k.addEventListener( 'click', () => {
 		const z = jahre[ jahre.indexOf( +saison.value ) + +k.dataset.schritt ], unten = k.closest( '[data-weiter]' );
 		if ( z === undefined ) return;
 		saison.value = z;
 		male();
-		if ( unten ) { hin( $( '.deine__filter' ) ); saison.focus( { preventScroll: true } ); }
+		if ( unten ) { hin( $( '.deine__filter' ) ); saison.focus( { preventScroll: true } ); } else sagListe();
 	} ) );
 	$( '.deine__feld' ).addEventListener( 'click', ( e ) => {
 		if ( fremd ) return;
@@ -219,7 +230,7 @@
 		zeige();
 	};
 	const zurueck = () => { fremd = null; history.replaceState( null, '', location.pathname + location.search ); start(); zeige(); male(); };
-	$( '[data-nimm]' ).addEventListener( 'click', () => { mein = new Set( [ ...mein, ...fremd ] ); merken(); zurueck(); $( '.deine__bilanz' ).focus( { preventScroll: true } ); } );
+	$( '[data-nimm]' ).addEventListener( 'click', () => { mein = new Set( [ ...mein, ...fremd ] ); merken(); zurueck(); $( '[data-stand]' ).focus( { preventScroll: true } ); if ( $( '[data-hinweis]' ).hidden ) sag( 'Gespeichert' ); } );
 	$( '[data-lass]' ).addEventListener( 'click', () => { zurueck(); hin( $( '[data-wahl]' ) ); saison.focus( { preventScroll: true } ); } );
 	addEventListener( 'hashchange', adresse );
 	addEventListener( 'storage', ( e ) => { if ( e.key === ORT || e.key === null ) { mein = hole(); zeige(); male(); } } );
