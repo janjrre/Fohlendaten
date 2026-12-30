@@ -138,6 +138,48 @@ function dct_tb_jedes_spiel() {
 	);
 }
 
+/** „Geschichte“: die Kurve durch alle Tabellenplätze, Meisterschaften als Punkte, die laufende Saison weiß. */
+function dct_tb_geschichte() {
+	$zeiten = dct_profil_zeiten();
+	$seite  = dct_chronik_seite();
+	if ( ! $seite || count( $zeiten ) < 10 ) {
+		return null;
+	}
+	return array(
+		'titel'  => get_the_title( $seite ),
+		'rubrik' => 'Gladbachs Geschichte von 1900 bis heute',
+		'jahr'   => '',
+		'fuss'   => "Jede Ecke ist eine Saison seit 1965, oben\u{a0}Platz\u{a0}1. Große\u{a0}Punkte\u{a0}sind Meisterschaften",
+		'rechts' => function ( $bild ) use ( $zeiten ) {
+			$f = DCT_TB_FEIN;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			dct_tb_flaeche( $bild, 600, 530, 600, 100, '#006b32' );
+			$weiss = dct_tb_farbe( $bild, '#ffffff' );
+			$n     = count( $zeiten ) - 1;
+			$orte  = array_map( fn( $i ) => array( ( 636 + $i / $n * 520 ) * $f, ( 70 + dct_chronik_x( $zeiten[ $i ] ) / 92 * 500 ) * $f ), array_keys( $zeiten ) );
+			foreach ( $orte as $i => $o ) {
+				if ( $i ) {
+					// Ein Strich aus lauter Kreisen hat überall runde Ecken.
+					list( $x, $y ) = $orte[ $i - 1 ];
+					$schritte      = max( 1, (int) ( hypot( $o[0] - $x, $o[1] - $y ) / 2 ) );
+					for ( $k = 0; $k <= $schritte; $k++ ) {
+						imagefilledellipse( $bild, (int) round( $x + ( $o[0] - $x ) * $k / $schritte ), (int) round( $y + ( $o[1] - $y ) * $k / $schritte ), 7 * $f, 7 * $f, $weiss );
+					}
+				}
+			}
+			foreach ( $orte as $i => $o ) {
+				if ( in_array( 'Meister', $zeiten[ $i ]['titel'], true ) || $i === $n ) {
+					imagefilledellipse( $bild, (int) $o[0], (int) $o[1], 26 * $f, 26 * $f, $weiss );
+				}
+				if ( $i === $n ) {
+					imagefilledellipse( $bild, (int) $o[0], (int) $o[1], 14 * $f, 14 * $f, dct_tb_farbe( $bild, '#0a1210' ) );
+				}
+			}
+		},
+		'spur'   => array_map( fn( $z ) => array( $z['jahr'], $z['platz'], $z['liga'] ), $zeiten ),
+	);
+}
+
 /** „Auswärts“: die Karte mit allen Reisen in Deutschland. */
 function dct_tb_auswaerts() {
 	$reisen = dct_reisen();

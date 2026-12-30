@@ -504,6 +504,37 @@ foreach ( array( 'punkte', 'linien' ) as $stil ) {
 }
 $kopf_probe = apply_filters( 'the_content', '<h2>Kapitel</h2><p>Text</p><figure class="wp-block-table"><table><thead><tr><th></th><th>Tore</th></tr></thead><tbody><tr><td>a</td><td>1</td></tr></tbody></table></figure>' );
 $pruefe( 'Tabelle: Spaltenköpfe gelten nach unten, ohne Titel kein fremder Name', array( (bool) preg_match( '#<thead>\s*<tr>\s*<td></td>\s*<th scope="col">Tore</th>#', $kopf_probe ), str_contains( $kopf_probe, 'aria-labelledby' ) ), array( true, false ) );
+// Geschichte: Jede Saison steht genau einmal neben einem Kapitel, und die Linie hat keine Lücke.
+$ch_text = '<p>Vorweg.</p>';
+foreach ( array( 1900 => 'Anfang', 1965 => 'Aufstieg', 1970 => 'Titel', 1999 => 'Abstieg', 2026 => 'Heute' ) as $j => $t ) {
+	$ch_text .= "<h2 class=\"wp-block-heading\">$j: $t</h2>\n<p>Text zu $j.</p>\n<p><a href=\"/a-$j/\">eins</a> und <a href=\"/b/\">das zweite</a></p>";
+}
+$ch_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Chronikprobe', 'meta_input' => array( 'fd_kapitel' => "1970 | 12:0 | gegen A | B\nkaputt\n1999 | 99999999 | 50% 50%" ) ) );
+list( $ch_vor, $ch, $ch_rest ) = dct_chronik( get_post( $ch_id ), $ch_text . '<h2>Ohne Jahr</h2><p>Ende.</p><section class="dcw-box dcw-quellen" id="quellen"><h2>1999: nicht verwechseln</h2></section>' );
+$ch_zeiten = dct_profil_zeiten();
+$pruefe( 'Geschichte: Kapitel, Vorspann und Rest', array( array_column( $ch, 'jahr' ), $ch_vor, substr_count( $ch_rest, '<h2' ), $ch[1]['titel'] ), array( array( 1900, 1965, 1970, 1999, 2026 ), '<p>Vorweg.</p>', 2, 'Aufstieg' ) );
+$pruefe( 'Geschichte: Feld fd_kapitel', array( $ch[2]['zahl'], $ch[2]['dazu'], $ch[2]['foto'], $ch[3]['zahl'] ), array( '12:0', 'gegen A | B', 0, '99999999' ) );
+$pruefe( 'Geschichte: Jede Saison einmal', array_values( array_filter( array_merge( ...array_map( fn( $k ) => array_column( $k['punkte'], 'jahr' ), $ch ) ) ) ), array_column( $ch_zeiten, 'jahr' ) );
+$pruefe( 'Geschichte: 1969/70 steht neben 1970, vor 1965 steht nichts, der Aufstieg kommt zuerst', array( $ch[2]['punkte'][0]['jahr'], count( $ch[0]['punkte'] ), $ch[1]['punkte'][0]['platz'] ), array( 1969, 0, 0 ) );
+$pruefe( 'Geschichte: Links werden zur Liste', array( substr_count( $ch[1]['text'], '<li>' ), str_contains( $ch[1]['text'], '>Das zweite</a>' ), str_contains( $ch[1]['text'], '<p>Text zu 1965.</p>' ) ), array( 2, true, true ) );
+$pruefe( 'Geschichte: Ein Satz mit Link bleibt ein Satz', dct_chronik_wege( '<p>Mehr dazu <a href="/x/">hier</a>.</p>' ), '<p>Mehr dazu <a href="/x/">hier</a>.</p>' );
+$ch_ende = '';
+foreach ( array_keys( $ch ) as $i ) {
+	$bahn = dct_chronik_bahn( $ch, $i );
+	if ( '' === $bahn ) {
+		continue;
+	}
+	preg_match_all( '/([ML])([\d.]+) ([\d.]+)/', (string) preg_replace( '#<svg class="bahn__gruen.*#s', '', $bahn ), $ch_m, PREG_SET_ORDER );
+	$oben = array_values( array_filter( $ch_m, fn( $m ) => 0.0 === (float) $m[3] ) );
+	if ( '' !== $ch_ende && $ch_m ) {
+		$pruefe( 'Geschichte: Die Linie geht weiter bei ' . $ch[ $i ]['jahr'], $oben[0][2] ?? '', $ch_ende );
+	}
+	$unten   = array_values( array_filter( $ch_m, fn( $m ) => 100.0 === (float) $m[3] ) );
+	$ch_ende = $unten[0][2] ?? '';
+}
+$pruefe( 'Geschichte: Ihre Fotos stehen auch bei den Bildnachweisen', array_values( array_diff( array_filter( array_column( dct_chronik_feld( get_post( $ch_id ) ), 0 ) ), dct_fotos( get_post( $ch_id ) ) ) ), array() );
+$pruefe( 'Geschichte: Satz über Titel und Abstiege', dct_chronik_satz(), 'Fünfmal Meister, dreimal Pokalsieger, zweimal UEFA-Cup-Sieger und zweimal abgestiegen.' );
+wp_delete_post( $ch_id, true );
 // Verweise auf Beiträge, die erst später erscheinen
 $k_id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Spaeter', 'post_name' => 'spaeter-probe' ) );
 foreach ( array(

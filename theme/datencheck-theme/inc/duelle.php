@@ -227,7 +227,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	$b    = dct_bilanz( dct_duell_vereine()[ $name ] );
 	$zahl = array_sum( array_slice( $b, 0, 3 ) );
-	$text = ( 1 === $zahl ? 'Das einzige Ligaspiel von Borussia Mönchengladbach gegen ' : "Alle $zahl Ligaspiele von Borussia Mönchengladbach gegen " ) . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
+	$text = ( 1 === $zahl ? 'Das einzige Ligaspiel von Borussia Mönchengladbach gegen ' : ( 2 === $zahl ? 'Beide' : "Alle $zahl" ) . ' Ligaspiele von Borussia Mönchengladbach gegen ' ) . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 

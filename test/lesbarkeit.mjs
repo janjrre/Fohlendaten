@@ -1,4 +1,4 @@
-// Prüft zwei Einstellungen, die man beim Entwerfen nicht sieht: den Kontrastmodus von Windows, große Schrift im Browser und weite Abstände.
+// Prüft, was man beim Entwerfen nicht sieht: den Kontrastmodus von Windows, große Schrift im Browser und weite Abstände. Läuft dabei etwas über oder übereinander?
 // node lesbarkeit.mjs [chromium|firefox|webkit]   Umgebung: BASIS, SEITEN, KEKS, PROXY, PLAYWRIGHT, CHROME
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
@@ -58,7 +58,24 @@ const eng = () => {
 		if ( s.overflowX !== 'hidden' || s.visibility === 'hidden' || ! e.checkVisibility() || e.clientWidth < 3 || e.closest( '.screen-reader-text, .dcw-diagramm, .feld, svg, select' ) || ! e.textContent.trim() ) continue;
 		if ( e.scrollWidth > e.clientWidth + 3 ) raus.push( 'abgeschnitten: ' + text( e ) );
 	}
-	return raus.slice( 0, 5 );
+	const verdeckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath !== 'none' || e.clientWidth === 1 ) return true; };
+	// Zwei Texte liegen übereinander, wenn sich ihre Buchstaben in beide Richtungen überdecken.
+	const worte = [], lauf = document.createTreeWalker( document.querySelector( 'main' ), NodeFilter.SHOW_TEXT ), bereich = document.createRange();
+	while ( lauf.nextNode() ) {
+		const e = lauf.currentNode.parentElement;
+		if ( ! lauf.currentNode.data.trim() || ! e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) || e.closest( '.screen-reader-text, script, style, noscript, select, [popover], .vergleich' ) || klemmt( e ) || verdeckt( e ) || e.closest( '.chronik__achse' ) ) continue;
+		bereich.selectNodeContents( lauf.currentNode );
+		// Die Zeile ist höher als ihre Buchstaben, deshalb zählt nur die Mitte.
+		for ( const r of bereich.getClientRects() ) if ( r.width > 2 && r.height > 4 ) worte.push( [ e, r.left, r.right, r.top + r.height * .25, r.bottom - r.height * .25, lauf.currentNode.data.trim().slice( 0, 20 ) ] );
+	}
+	worte.sort( ( a, c ) => a[ 3 ] - c[ 3 ] );
+	worte.forEach( ( a, i ) => {
+		for ( let j = i + 1; j < worte.length && worte[ j ][ 3 ] < a[ 4 ]; j++ ) {
+			const c = worte[ j ];
+			if ( a[ 0 ] !== c[ 0 ] && Math.min( a[ 2 ], c[ 2 ] ) - Math.max( a[ 1 ], c[ 1 ] ) > 1 && Math.min( a[ 4 ], c[ 4 ] ) - Math.max( a[ 3 ], c[ 3 ] ) > 1 ) raus.push( `übereinander: „${ a[ 5 ] }“ und „${ c[ 5 ] }“ in ${ a[ 0 ].parentElement.className || a[ 0 ].className }` );
+		}
+	} );
+	return raus.slice( 0, 6 );
 };
 // Die Schriftgröße lässt sich nur in Chromium von außen ändern. Die weiten Abstände stammen aus WCAG 1.4.12.
 const WEIT = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';

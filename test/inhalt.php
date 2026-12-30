@@ -126,6 +126,13 @@ foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrec
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielarchiv', 'post_title' => 'Das Spielarchiv' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jedes-spiel', 'post_title' => 'Jedes Spiel seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'auswaerts', 'post_title' => 'Auswärts seit 1965' ) );
+// Geschichte: Kapitel mit Foto, mit großer Zahl und ohne beides, dazu ein Absatz nur aus Links
+$jahre = '';
+foreach ( array( 1900 => 'Ein erfundener Anfang', 1919 => 'Ein Platz in der Grube', 1965 => 'Aufstieg mit elf Leuten', 1970 => 'Mit 29 Gegentoren zum Titel', 1978 => 'Zwölf Tore reichen nicht', 1985 => 'Ein Kapitel mit zehn Spielzeiten', 1995 => 'Ein Pokal', 1999 => 'Eine Etage tiefer', 2004 => 'Umzug in ein neues Haus', 2011 => 'Gerettet in der Nachspielzeit', 2026 => 'Ganz unten' ) as $j => $t ) {
+	$jahre .= $h2( "$j: $t" ) . $p( $absatz[ $j % 4 ] ) . ( 1970 === $j ? $p( '<a href="/kull-1970/">Mit 29 Gegentoren</a> und <a href="/kull-1971/">das gestrichene Ergebnis</a>' ) : ( 1978 === $j ? $p( '<a href="/kull-1978/">Zwölf Tore, und es reicht nicht</a>' ) : '' ) );
+}
+$seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geschichte', 'post_title' => 'Rauf und runter', 'post_content' => wp_slash( $jahre . $quellen ) ) );
+update_post_meta( $seite, 'fd_kapitel', '1919 | ' . test_bild( 40, 1920, 1280, true ) . " | 50% 40%\n1970 | " . test_bild( 41, 1200, 1600, true ) . " | 50% 40%\n1978 | 12:0 | gegen Nordstadt, erfunden\n2004 | " . test_bild( 42, 1920, 940, false ) . "\n2011 | " . test_bild( 43, 1920, 1280, false ) . ' | 50% 50%' );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.34.0
+Version: 4.35.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -177,7 +177,7 @@ button, summary { cursor: pointer; }
 .neu .ueberschrift { margin-bottom: 1rem; }
 .zeile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 7.25rem; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--linie); }
 .neu .zeile:first-of-type { border-top: 3px solid var(--schwarz); } .liste .zeile:first-of-type { padding-top: 0; border-top: 0; }
-.zeile__titel { margin-top: .125rem; font-size: var(--g3); line-height: 1; }
+.zeile__titel { margin-top: .125rem; font-size: var(--g3); line-height: 1; } @media (max-width: 21rem) { .zeile__titel { font-size: 1.625rem; } }
 .zeile__titel a::after, .kachel a::after { content: ""; position: absolute; inset: 0; }
 .zeile__vor { display: none; }
 .zeile__vor--immer { display: block; margin-top: .5rem; line-height: 1.35; }
@@ -357,7 +357,7 @@ mark.offen { padding: 0 .25rem; }
 .duell .ist-wir i { background: var(--gruen); }
 .duell .ist-wir b { color: var(--gruen); }
 .duell.ist-gegen i { background: var(--balken); } .duell.ist-gegen .ist-wir i { background: var(--schwarz); } .duell.ist-gegen .ist-wir b { color: inherit; }
-.verlauf { --platz: 6.6rem; padding: 1.5rem var(--platz) 0 1.5rem; line-height: 1.2; }
+.verlauf { --platz: 6.6rem; padding: 2.75rem var(--platz) 0 1.5rem; line-height: 1.2; }
 .verlauf__feld { position: relative; height: clamp(13rem, 52vw, 21rem); }
 .verlauf svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .verlauf path { vector-effect: non-scaling-stroke; fill: none; stroke-linejoin: round; stroke-linecap: round; }
@@ -368,7 +368,7 @@ mark.offen { padding: 0 .25rem; }
 .kurve-y { position: absolute; right: calc(100% + .5rem); translate: 0 50%; font-size: var(--t1); color: var(--grau); font-variant-numeric: tabular-nums; }
 .kurve-punkt { position: absolute; width: .95rem; height: .95rem; translate: -50% 50%; border-radius: 50%; background: var(--gruen); }
 .kurve-punkt--b { background: #fff; border: .19rem solid var(--schwarz); }
-.kurve-ende { position: absolute; left: calc(100% + .85rem); width: calc(var(--platz) - .85rem); translate: 0 1.2rem; font-size: var(--t2); }
+.kurve-ende { position: absolute; left: calc(100% + .85rem); width: calc(var(--platz) - .85rem); translate: 0 50%; font-size: var(--t2); }
 .kurve-ende b { display: block; font: 900 var(--g4)/1 var(--titel); }
 .kurve-ende--a { color: var(--gruen); }
 .kurve-ende.ist-oben { translate: 0 0; } .kurve-ende.ist-unten { translate: 0 100%; }
@@ -420,9 +420,9 @@ mark.offen { padding: 0 .25rem; }
 .minuten small { display: block; margin-top: .25rem; font: 800 var(--g3)/1 var(--titel); letter-spacing: 0; color: var(--schwarz); }
 .minuten--viele { font-size: var(--g7); line-height: 1; }
 .einschub--minuten { container-type: inline-size; }
-.minuten--namen.minuten--viele { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem .5rem; font-size: 18cqw; white-space: nowrap; }
+.minuten--namen.minuten--viele { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem .5rem; font-size: 17cqw; white-space: nowrap; }
 @container (min-width: 32rem) { .minuten--namen.minuten--viele { grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 13cqw; } }
-.minuten--viele small { font-size: min(var(--g2), 6.6cqw); }
+.minuten--viele small { font-size: min(var(--g2), 5.6cqw); }
 
 /* Aufstellung auf dem Platz, eigene Hälfte in echten Maßen */
 .feld { position: relative; aspect-ratio: 70/54.5; background: var(--gruen); color: #fff; overflow: hidden; }
@@ -1748,7 +1748,7 @@ mark.offen { padding: 0 .25rem; }
 .reise__ziele > div { display: grid; gap: 2rem; margin-top: 1.5rem; }
 .reise__ziele h3 { font: 700 var(--t4)/1.3 var(--text); }
 .reise__ziele ol { margin-top: .5rem; list-style: none; }
-.reise__ziele li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
+.reise__ziele li { display: grid; grid-template-columns: minmax(4rem, auto) minmax(0, 1fr); align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
 .reise__ziele li b { font: 900 var(--g4)/1 var(--titel); white-space: nowrap; }
 .reise__ziele li p { display: grid; line-height: 1.35; } .reise__ziele li span { font-size: var(--t2); color: var(--grau); }
 .reise__balken { grid-column: 2; display: flex; gap: 2px; height: .5rem; margin-top: .5rem; }
@@ -1786,6 +1786,120 @@ mark.offen { padding: 0 .25rem; }
 	.reise__ziele, .reise__fern { padding-block: 4.5rem; }
 	.reise__ziele li { grid-template-columns: 5.75rem minmax(0, 1fr); }
 	.reise__fern ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+}
+
+/* ---------- Geschichte: eine Linie durch alle Tabellenplätze ---------- */
+.chronik { --weg: min(4.25rem, 18vw); --luecke: min(1.25rem, 5vw); --an: calc(var(--g8) * .46); --kreis: min(1.625rem, 7vw); background: var(--schwarz); color: #fff; }
+.chronik :focus-visible { outline-color: #fff; }
+.chronik__kopf { padding: 2rem var(--seite) 3rem; }
+.chronik h1 { font-size: var(--g8); line-height: .86; }
+.chronik__satz { max-width: 30em; margin-top: 1.25rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.chronik__satz p + p { margin-top: .75rem; }
+.chronik__kurve { height: clamp(11rem, 26vw, 21rem); margin: 1.75rem calc(var(--seite) * -1) 0; padding: .75rem 1.25rem 2rem 1rem; }
+.chronik__kurve > div { position: relative; height: 100%; }
+.chronik svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+.chronik path { fill: none; stroke: var(--gruen-hell); stroke-width: .25rem; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chronik .chronik__grenze { stroke: var(--d-linie); stroke-width: 1px; }
+.chronik__kurve i, .chronik__legende li::before { width: .625rem; height: .625rem; border-radius: 50%; background: #fff; }
+.chronik__kurve i { position: absolute; left: var(--x); top: var(--y); box-shadow: 0 0 0 .125rem var(--schwarz); translate: -50% -50%; }
+.chronik__kurve .ist-meister, .chronik__legende .ist-meister::before { width: .875rem; height: .875rem; background: var(--gruen-hell); }
+.chronik__kurve .ist-jetzt { width: .875rem; height: .875rem; border: .1875rem solid #fff; background: var(--schwarz); box-shadow: none; }
+.chronik__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); line-height: 1.4; color: var(--d-text); list-style: none; }
+.chronik__legende li { display: flex; align-items: center; gap: .5rem; }
+.chronik__legende li::before { content: ""; flex: none; }
+.chronik__kurve span { position: absolute; left: var(--x); top: 100%; margin-top: .5rem; font-size: var(--t1); line-height: 1; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: -50% 0; }
+.chronik__jahre { margin-top: 1.5rem; }
+.chronik__jahre ul { display: flex; flex-wrap: wrap; margin-inline: -.5rem; list-style: none; }
+.chronik__jahre a { display: grid; align-items: center; min-height: 2.75rem; padding: 0 .5rem; font: 900 var(--g2)/1 var(--titel); text-decoration: none; }
+@media (hover: hover) { .chronik__jahre a:hover { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .12em; } }
+.chronik__lauf { position: relative; }
+.chronik__lauf::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--seite) + var(--weg) * .84); width: calc(var(--weg) * .16); border-left: 1px solid var(--d-linie); background: rgb(255 255 255 / .06); }
+.chronik__achse { position: sticky; z-index: 3; top: calc(var(--leiste) + .5rem); height: 0; margin-inline: var(--seite); font-size: var(--t1); line-height: 1.5rem; color: var(--d-leise); transition: top .22s ease-out; pointer-events: none; }
+:is(.kopf.ist-da, .kopf:has(:focus-visible, .menue[open])) ~ main .chronik__achse { top: calc(var(--leiste) + 4.25rem); }
+.chronik__achse p { position: relative; width: var(--weg); }
+.chronik__achse span { position: absolute; padding-inline: .25rem; background: var(--schwarz); translate: -50% 0; }
+.chronik__achse span:nth-child(1) { left: 0; } .chronik__achse span:nth-child(2) { left: 76%; } .chronik__achse span:nth-child(3) { display: none; }
+.kapitel { position: relative; min-height: calc(var(--n) * 3.25rem); padding: 0 var(--seite) clamp(4rem, 8vw, 6.5rem) calc(var(--seite) + var(--weg) + var(--luecke)); scroll-margin-top: calc(var(--leiste) + 4.5rem); }
+.kapitel--vor { padding-left: var(--seite); }
+.kapitel h2 { max-width: 14em; font-size: var(--g4); line-height: 1; text-wrap: balance; }
+.kapitel__jahr { display: block; margin-bottom: .75rem; font-size: var(--g8); line-height: .86; }
+.kapitel__text > p { max-width: 30em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.kapitel__text > .kapitel__lies { font-weight: 600; color: #fff; }
+.kapitel .wege { --linie: var(--d-linie); max-width: 30rem; }
+.kapitel__bild { margin: 1.75rem calc(var(--seite) * -1) 0 0; }
+.kapitel__bild img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
+.kapitel__bild--hoch img { aspect-ratio: 4/5; }
+.kapitel__bild figcaption { margin: .625rem var(--seite) 0 0; font-size: var(--t2); line-height: 1.4; color: var(--d-leise); }
+.kapitel__bild figcaption span { color: var(--d-text); }
+.kapitel__zahl { display: grid; align-content: center; justify-items: start; min-height: 13rem; margin: 1.75rem calc(var(--seite) * -1) 0 0; padding: 1rem 1.25rem 1.25rem; background: var(--gruen); container-type: inline-size; }
+.kapitel__zahl b { font: 900 min(38vw, 17rem)/.8 var(--titel); font-size: min(54cqi, 17rem); letter-spacing: -.01em; }
+.kapitel__zahl span { max-width: 100%; margin-top: 1rem; overflow-wrap: anywhere; hyphens: auto; font-size: var(--t3); font-weight: 600; line-height: 1.35; }
+.kapitel__bahn { position: absolute; z-index: 1; top: var(--an); bottom: calc(var(--an) * -1); left: var(--seite); width: var(--weg); }
+.kapitel__bahn .bahn__grund path { stroke: #33443b; }
+.kapitel__bahn .ist-offen { stroke-dasharray: .125rem .5rem; }
+.kapitel__bahn ol { list-style: none; }
+/* Der Punkt sitzt genau auf der Linie, die Saison steht rechts daneben. Der Rand ringsum gehört mit zum Link. */
+.kapitel__bahn ol li { --k: var(--kreis); --griff: .6rem; --links: .5rem; position: absolute; left: calc(var(--x) - var(--k) / 2 - var(--links)); top: var(--y); translate: 0 -50%; }
+.kapitel__bahn li::marker { content: none; }
+.kapitel__bahn :is(a, .ist-start) { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .625rem; padding: var(--griff) .75rem var(--griff) var(--links); text-decoration: none; }
+.kapitel__bahn li b { grid-row: 1 / span 2; display: grid; place-items: center; width: var(--k); height: var(--k); border: 2px solid var(--gruen-hell); border-radius: 50%; background: var(--schwarz); font: 700 var(--t1)/1 var(--text); font-variant-numeric: tabular-nums; }
+.kapitel__bahn ol .ist-meister { --k: calc(var(--kreis) * 1.3); --links: 0rem; }
+.kapitel__bahn .ist-meister b { background: var(--gruen-hell); color: var(--schwarz); font-size: var(--t3); }
+.kapitel__bahn .ist-pokal b { border-color: #fff; background: #fff; color: var(--schwarz); }
+.kapitel__bahn .ist-zweite b { border-color: var(--d-remis); color: var(--d-text); }
+.kapitel__bahn ol .ist-start { --k: 1rem; }
+.kapitel__bahn .ist-start::before { content: ""; grid-row: 1 / span 2; width: var(--k); height: var(--k); border: .25rem solid #fff; border-radius: 50%; background: var(--schwarz); }
+.kapitel__bahn .ist-jetzt b { border-color: #fff; background: #fff; color: var(--schwarz); }
+.kapitel__bahn ol :is(span, em) { display: none; }
+.gabel { position: absolute; left: 0; width: 100%; height: 15rem; }
+.gabel path { stroke-linecap: butt; } .gabel .gabel__mitte { stroke: var(--d-remis); } .gabel .gabel__ab { stroke: var(--d-nieder); }
+.gabel ul { display: none; }
+.gabel li { position: absolute; top: calc(100% + .5rem); left: var(--x); display: grid; justify-items: center; font-size: var(--t2); line-height: 1.3; color: var(--d-text); translate: -50% 0; }
+.gabel li::marker { content: none; }
+.gabel strong { font: 900 var(--g1)/1 var(--titel); color: #fff; }
+.gabel li span { display: none; }
+.kapitel--ende { min-height: 24rem; }
+.kapitel__bild--ganz img { aspect-ratio: auto; }
+.chronik__rest { padding: 0 var(--seite) 3rem; }
+.chronik__rest .entry-content { display: block; max-width: 44rem; margin: 0; padding: 0; }
+.chronik__rest .dcw-quellen { max-width: 44rem; border-color: var(--d-linie); color: var(--d-text); }
+.chronik__rest .dcw-quellen__stand { color: var(--d-leise); }
+.chronik--hinweis .chronik__kopf { padding-block: 3rem 3.5rem; }
+.chronik--hinweis .chronik__satz { max-width: 40em; margin-top: .75rem; }
+.chronik--hinweis .chronik__weiter { margin-top: 1.5rem; }
+.chronik .knopf:focus-visible { outline-color: #fff; }
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		/* Die grüne Linie endet beim Lesen immer auf derselben Höhe im Fenster. */
+		.bahn__gruen { animation: bahn linear both; animation-timeline: view(); animation-range: cover 40vh cover calc(100% - 60vh); }
+		@keyframes bahn { from { clip-path: inset(-1rem -1rem 100% -1rem); } to { clip-path: inset(-1rem -1rem 0 -1rem); } }
+	}
+}
+@media (min-width: 60rem) {
+	.chronik { --weg: min(32vw, 30rem); --luecke: clamp(3rem, 6vw, 6rem); --kreis: 2rem; }
+	.chronik__kopf { padding-block: 3.5rem 5rem; }
+	.chronik__jahre a { font-size: var(--g3); }
+	.chronik__achse span:nth-child(3) { left: 92%; display: block; white-space: nowrap; }
+	.chronik__rest, .kapitel--vor { padding-left: calc(var(--seite) + var(--weg) + var(--luecke)); }
+	.kapitel--vor .kapitel__bild { position: absolute; top: 0; left: 0; width: calc(var(--seite) + var(--weg)); margin: 0; }
+	.kapitel--vor .kapitel__bild figcaption { margin: .625rem 0 0 var(--seite); }
+	/* Das Bild steht neben dem Text. Darunter bleibt Platz für die Unterschrift, auch wenn der Text kürzer ist. */
+	.kapitel--vor:has(.kapitel__bild) { min-height: calc((var(--seite) + var(--weg)) * .667 + 8.5rem); }
+	.kapitel h2 { font-size: var(--g5); }
+	.kapitel__bild, .kapitel__zahl { margin-top: 2.5rem; }
+	/* Hochformate füllen nicht die ganze Breite, die Unterschrift steht daneben. */
+	.kapitel__bild--hoch { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: end; column-gap: 1.25rem; } .kapitel__bild--hoch figcaption { margin: 0 var(--seite) 0 0; }
+	.kapitel__zahl { min-height: 19rem; padding: 2rem 2.5rem; }
+	/* Ohne Foto und ohne Linie steht die Jahreszahl selbst dort, wo sonst das Bild ist. */
+	.kapitel--vor:not(:has(.kapitel__bild)) .kapitel__jahr { position: absolute; top: 0; left: var(--seite); font-size: min(17vw, 15.5rem); }
+	.kapitel--vor:not(:has(.kapitel__bild)) { min-height: min(20vw, 18rem); }
+	.chronik__kurve i { width: .8125rem; height: .8125rem; } .chronik__kurve :is(.ist-meister, .ist-jetzt) { width: 1.25rem; height: 1.25rem; }
+	.kapitel__bahn ol :is(span, em) { display: block; font-size: var(--t2); font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; color: var(--d-leise); }
+	.kapitel__bahn ol span:not(:has(~ em)) { grid-row: 1 / span 2; }
+	.kapitel__bahn ol em { grid-column: 2; font-style: normal; font-weight: 700; color: var(--gruen-hell); }
+	.kapitel__bahn li:not(.ist-meister) b { font-size: var(--t2); }
+	.kapitel__bahn ol .ist-pokal em { color: #fff; }
+	.gabel { height: 18rem; } .gabel ul { display: block; list-style: none; } .gabel li { top: calc(100% + .75rem); } .gabel strong { font-size: var(--g5); } .gabel li span { display: block; }
 }
 
 /* ---------- Rätsel des Tages ---------- */
@@ -2150,6 +2264,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Der Weg zur Beschriftung ist im Bild ein Sechstel der Breite. */
 .uhr { --feld: clamp(4.6rem, 72vw - 9.8rem, 9rem); --weg: calc(var(--feld) * .2); max-width: 34rem; margin-top: 1.5rem; }
 .uhr__seiten { display: grid; grid-template-columns: 1fr 1fr; width: var(--feld); font-size: var(--t2); line-height: 1.2; text-align: center; color: var(--grau); }
+@media (max-width: 22.49rem) { .uhr__seiten { display: flex; justify-content: space-between; font-size: var(--t1); line-height: 1.4; } }
 .uhr__rand { margin-left: calc(var(--feld) + var(--weg)); padding: .5rem 0; font-size: var(--t2); line-height: 1.2; color: var(--grau); } .uhr__rand b { color: var(--schwarz); }
 .uhr__seiten + .uhr__rand { margin-top: -1.2rem; padding-top: 0; }
 .uhr__teil { position: relative; height: calc(var(--l) * .3334rem); }
@@ -2585,6 +2700,22 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	:is(.wege li, .wege .pfeil, .blaettern a, .spieltag__spiele li > div, .wechsel *) { min-width: 0; }
 	:is(h1, h2, h3, h4, .pfeil, .knopf, .blaettern a, .mannschaft li, .spiel__paarung, .reise li, .wechsel, .spieltag__spiele li) { overflow-wrap: anywhere; hyphens: auto; }
 	.pfeil, .knopf { white-space: normal; }
+	/* Unter den Achsen ist nur noch Platz für den Anfang, das Ende und jedes zweite Jahrzehnt. */
+	:is(.verlauf__achse span, .weg100 [class*="achse"] span):not(:first-child, :last-child), :is(.jahre__saeulen, .chronik__kurve) .ist-zwischen { display: none; }
+	.spiele li { grid-template-columns: 2.4rem minmax(0, 1fr) auto; }
+	.abpfiff__tafel span { font-size: 3.4vw; }
+	.uhr { --feld: 22vw; --weg: 5vw; } .uhr li { gap: .5rem; } .uhr li b { min-width: 0; padding-inline: .35rem; font-size: var(--g1); }
+	.chronik { --weg: 14vw; --luecke: .5rem; }
+}
+/* Doppelt so große Schrift auf dem Handy: Was sich nicht mehr nebeneinander schreiben lässt, steht ohnehin noch einmal im Text. */
+@media (max-width: 14em) {
+	:is(.profil__achse, .lauf__achse, .abpfiff__achse) span:not(:first-child, :last-child), .profil__trainer, .lage__linie p span:nth-child(2), .uhr__seiten { display: none; }
+	.uhr__seiten + .uhr__rand { margin-top: 0; }
+	.dabei thead small { font-size: 3.4vw; } .dabei thead b { font-size: 4.2vw; }
+	.jahre__saeulen small { font-size: 3.4vw; }
+	.uhr__teil { height: calc(var(--l) * .5rem); }
+	.hanteln li { grid-template-columns: minmax(0, 1fr); padding-block: .75rem; }
+	.zettel__fakten li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }
 @media (forced-colors: active) {
 	.namen i::before, .saeulen li, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form > ol > li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .duell i, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before, .tore, .feld, .strahl li, .strahl a::after, .vergleich__feld { forced-color-adjust: none; }
@@ -2605,10 +2736,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.spiel__form .ist-s > b { background: var(--gruen); color: #fff; }
 
 	/* 1 Farbkästchen in Legenden und Balken, die sonst ganz verschwinden */
-	:is(.jedes__legende, .alle__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende) li::before, .hanteln__legende span::before, .chancen__namen span::before, .reise__balken i, .legende--punkte span::before, .vor__form h3 > span i, .reise__stufen i, .reise__ort li b, .reise__bilanz i, .duellpunkte i, .dabei .da, .dabei__legende i, .dabei td, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::before, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after, .dcw-diagramm--hanteln .dcw-diagramm__balken::after { forced-color-adjust: none; }
+	:is(.jedes__legende, .alle__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende, .chronik__legende) li::before, .chronik__kurve i, .hanteln__legende span::before, .chancen__namen span::before, .reise__balken i, .legende--punkte span::before, .vor__form h3 > span i, .reise__stufen i, .reise__ort li b, .reise__bilanz i, .duellpunkte i, .dabei .da, .dabei__legende i, .dabei td, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::before, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after, .dcw-diagramm--hanteln .dcw-diagramm__balken::after { forced-color-adjust: none; }
 
 	/* 2 Schwarze Flächen brauchen auf schwarzem Grund einen Rand */
-	:is(.jedes__legende, .alle__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende, .fuehrung__legende, .prognose__feld, .ergebnisse__legende, .zeiten__legende) li::before, .hanteln__legende span::before, .chancen__namen span::before, .reise__balken i, .dcw-diagramm__schluessel::before, .legende--punkte span::before, .vor__form h3 > span i, .hundert .ist-ab, .gegen__balken > *, .balken > *, .dcw-diagramm:not(.dcw-diagramm--hanteln) .dcw-diagramm__balken, .duell i, .duellpunkte i, .hanteln i, .probe li, .abpfiff__spiele i, .abpfiff__tafel p, .spieltag__tafel, .spieltag__spiele li > b, .spieltag__tabelle th i::before, .endspiele li, .elfmeter li, .stufe.ist-aus, .chancen li, .uhr li b, .weg100__bild i, .stoebern__wand .stoeber, .reise__ort li b, .reise__bilanz i { outline: 1px solid CanvasText; outline-offset: -1px; }
+	:is(.jedes__legende, .alle__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende, .fuehrung__legende, .prognose__feld, .ergebnisse__legende, .zeiten__legende, .chronik__legende) li::before, .chronik__kurve i, .hanteln__legende span::before, .chancen__namen span::before, .reise__balken i, .dcw-diagramm__schluessel::before, .legende--punkte span::before, .vor__form h3 > span i, .hundert .ist-ab, .gegen__balken > *, .balken > *, .dcw-diagramm:not(.dcw-diagramm--hanteln) .dcw-diagramm__balken, .duell i, .duellpunkte i, .hanteln i, .probe li, .abpfiff__spiele i, .abpfiff__tafel p, .spieltag__tafel, .spieltag__spiele li > b, .spieltag__tabelle th i::before, .endspiele li, .elfmeter li, .stufe.ist-aus, .chancen li, .uhr li b, .weg100__bild i, .stoebern__wand .stoeber, .reise__ort li b, .reise__bilanz i { outline: 1px solid CanvasText; outline-offset: -1px; }
 	.dcw-diagramm--hanteln .dcw-diagramm__balken--2::after { outline: 1px solid CanvasText; }
 
 	/* 3 Grafiken mit fester Schriftfarbe bekommen ihren Grund dazu */
@@ -2629,7 +2760,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zeiten__raster li > *, .abpfiff__tafel p, .saisonleiste li { color: #fff; } .saeulen li { color: var(--schwarz); } .zeiten__raster .ist-pokal > * { color: var(--schwarz); }
 
 	/* 5 Weiße Linien, die auf hellem Grund unsichtbar sind */
-	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) path, .lage__linie .ist-bisher path { stroke: CanvasText; }
+	:is(.raetsel__linie, .abpfiff__feld, .lage__linie, .chronik__kurve) path, .lage__linie .ist-bisher path { stroke: CanvasText; }
 	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) .hilfe { stroke: GrayText; }
 	:is(.abpfiff__feld, .lage__linie) .ist-danach, :is(.abpfiff__feld, .lage__linie) .ist-danach path { stroke: GrayText; stroke-dasharray: 3 5; }
 	:is(.abpfiff__feld .lauf__zeiger, .lage__linie i), .abpfiff__feld .lauf__zeiger::after { forced-color-adjust: none; background: Highlight; }

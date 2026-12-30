@@ -18,6 +18,7 @@ function dct_werkzeuge() {
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
+		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
@@ -54,6 +55,8 @@ function dct_werkzeug_bild( $slug ) {
 	switch ( $slug ) {
 		case 'jedes-spiel':
 			return dct_feld_silhouette();
+		case 'geschichte':
+			return dct_chronik_silhouette();
 		case 'auswaerts':
 			return dct_reise_svg( 'reise__svg' );
 		case 'spielarchiv':
@@ -210,6 +213,8 @@ function dct_werkzeug_fund( $w ) {
 			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
 		case 'jedes-spiel':
 			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
+		case 'geschichte':
+			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute, und daneben läuft der Tabellenplatz mit.';
 		case 'auswaerts':
 			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':
@@ -265,7 +270,7 @@ function dct_stoebern_zufall() {
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	$html  = dct_stoebern_kacheln( array( 'duelle', 'deine-elf', 'trainer', 'geburtstag' ), 'h3' );
+	$html  = dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
 	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
 }

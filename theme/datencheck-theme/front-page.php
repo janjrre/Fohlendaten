@@ -72,7 +72,7 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 		</section>
 	<?php endif; ?>
 
-	<?php echo dct_jedes_seite() ? dct_jedes_hinweis() : dct_spielarchiv_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+	<?php echo dct_chronik_hinweis() ?: ( dct_jedes_seite() ? dct_jedes_hinweis() : dct_spielarchiv_hinweis() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 
 	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
