@@ -396,7 +396,7 @@ for ( const s of liste( 'MINUTEN' ) ) {
 		await p.click( '[data-mehr]' );
 		const alle = await lies();
 		melde( alle.zeilen === parseInt( ende.satz, 10 ) && ! await p.locator( '[data-mehr]' ).isVisible() && await p.evaluate( () => !! document.activeElement.closest( '.torzeit__liste li' ) ), `${ s } ${ w }: Alle ${ alle.zeilen } Tore stehen da, der Fokus ist in der Liste` );
-		const zu = await p.locator( '[data-schritt="1"]' ).isDisabled();
+		const zu = await p.getAttribute( '[data-schritt="1"]', 'aria-disabled' ) === 'true';
 		await p.click( '[data-schritt="-1"]' );
 		melde( zu && eins( await lies(), 89 ), `${ s } ${ w }: Knopf geht eine Minute zurück, nach 90 geht es nicht weiter` );
 		const warten = p.locator( '.torzeit__warten button' ).first(), m = parseInt( await warten.textContent(), 10 );
@@ -584,6 +584,25 @@ for ( const s of liste( 'PROGNOSE' ) ) {
 	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
 	const tippbild = await p.getAttribute( 'dialog[open] img', 'alt' );
 	melde( gesperrt && tippbild.includes( `: ${ parseInt( eins ) }. ` ) && tippbild.includes( ', wenn ' ), `${ s }: Eigener Tipp als Bild, erst nach dem Rechnen (${ tippbild })` );
+	await p.close();
+}
+// Mit der Tastatur bis an den Rand: Der Knopf ist dann gesperrt, behält aber den Fokus.
+for ( const s of [ ...liste( 'MINUTEN' ), ...liste( 'ABPFIFF' ), ...liste( 'RAETSEL' ) ] ) {
+	const p = await seite( { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const plus = p.locator( '[data-schritt="1"]' ).first(), minus = p.locator( '[data-schritt="-1"]' ).first();
+	await plus.waitFor();
+	for ( const [ taste, hin, rand ] of [ [ 'End', minus, plus ], [ 'Home', plus, minus ] ] ) {
+		await p.locator( 'main input[type="range"]' ).first().focus();
+		await p.keyboard.press( taste );
+		await hin.click();
+		await rand.focus();
+		const vorher = await rand.getAttribute( 'aria-disabled' );
+		await p.keyboard.press( 'Enter' );
+		const wert = () => p.locator( 'main input[type="range"]' ).first().inputValue(), ende = await wert();
+		await p.keyboard.press( 'Enter' );
+		melde( vorher === 'false' && await rand.getAttribute( 'aria-disabled' ) === 'true' && await wert() === ende && await rand.evaluate( ( e ) => e === document.activeElement ), `${ s }: Am ${ taste === 'End' ? 'Ende' : 'Anfang' } (${ ende }) behält der Knopf den Fokus` );
+	}
 	await p.close();
 }
 // Wer über einen Regler hinweg nach unten wischt, will rollen und nicht verstellen. Echte Wischgesten gibt es nur in Chromium.
