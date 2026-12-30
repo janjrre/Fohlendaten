@@ -2810,3 +2810,102 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.auftakt__bild figcaption { padding: .3rem 0 1rem !important; }
 	.entry-content { font-size: 11pt; }
 }
+
+/* ---------- Transfers und Gerüchte ---------- */
+/* Grün kommt, Weiß geht. Die Leiter steht am Handy als Liste, auf breiten Schirmen als Spalten: über der Linie wer kommt, darunter wer geht. */
+.transfers__kopf { display: grid; gap: 2rem; }
+.leiter__legende { display: flex; gap: 1.25rem; margin-bottom: .5rem; font-size: var(--t2); color: var(--d-text); }
+.leiter__legende span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--gruen-hell); }
+.leiter__legende .ist-geht::before { background: none; border: 2px solid #fff; }
+.leiter > ol { list-style: none; }
+.leiter > ol > li { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); align-items: start; gap: .5rem 1rem; padding: .5rem 0; border-top: 1px solid var(--d-linie); }
+.leiter > ol > li > p { grid-row: 1 / span 2; padding-top: .55rem; font: 900 var(--g1)/1.1 var(--titel); }
+.leiter > ol > li > :not(p) { grid-column: 2; }
+.leiter ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; }
+.leiter ul > li { min-width: 0; }
+.leiter a { position: relative; display: block; min-height: 2.75rem; padding: calc((2.75rem - 1.2em) / 2) .7rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.leiter a i { margin-left: .35em; font-style: normal; }
+.leiter__kommt a { background: var(--gruen-hell); color: var(--schwarz); }
+.leiter__geht a { padding-block: calc((2.75rem - 1.2em) / 2 - 2px); border: 2px solid #fff; }
+@media (hover: hover) { .leiter a:hover { text-decoration: underline; } }
+.leiter__leer { padding-top: .5rem; color: var(--d-leise); }
+.ist-leer > p { color: var(--d-leise); }
+:is(.transfers__lage, .transfers__teil, .transfers__regeln) { padding: 2rem var(--seite) 0; }
+.transfers__lage p + p { margin-top: .75rem; }
+.transfers__lage > div { max-width: 42em; margin-top: 1rem; }
+.transfers__lage h3 { margin: 1.5rem 0 .5rem; font-size: var(--g1); }
+.transfers__inhalt { padding-top: 2rem; padding-bottom: 0; }
+.transfers__regeln { padding-bottom: 3rem; }
+.transfers__regeln > p { max-width: 42em; margin-top: 1rem; }
+
+.geruecht { display: grid; gap: 1rem; margin-top: 1.25rem; padding: 1rem 0 1.5rem; border-top: 3px solid var(--schwarz); scroll-margin-top: 1rem; }
+.geruecht h3 { font-size: var(--g4); }
+.geruecht h4 { margin-bottom: .5rem; font-size: var(--g1); }
+.geruecht__wer { margin-top: .35rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
+.geruecht__stufe { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; margin-top: .75rem; }
+.geruecht__stufe b { font: 900 var(--g3)/1 var(--titel); }
+.geruecht__marke { padding: .15rem .45rem; border: 1.5px solid var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.3; }
+.geruecht__marke.ist-fest { border-color: var(--gruen); background: var(--gruen); color: #fff; }
+.geruecht__balken { --f: var(--gruen); display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; max-width: 17rem; margin-top: .25rem; }
+.geruecht--geht .geruecht__balken { --f: var(--schwarz); }
+.geruecht__balken :is(i, u) { height: .7rem; background: var(--f); }
+.geruecht__balken u { background: var(--linie); }
+.geruecht__text > p + p { margin-top: .75rem; }
+.geruecht__text > * + :is(div, h4) { margin-top: 1.25rem; }
+.geruecht__gruende { display: grid; gap: 1.25rem; }
+.geruecht__gruende ul { list-style: none; }
+.geruecht__gruende li { position: relative; padding-left: 1.4rem; }
+.geruecht__gruende li + li { margin-top: .5rem; }
+/* Plus und Minus sind gezeichnet, damit sie in jeder Schrift gleich stehen. */
+.geruecht__gruende li::before { content: ""; position: absolute; left: 0; top: .72em; width: .8rem; height: .18rem; background: var(--gruen); }
+.geruecht__gruende .ist-dafuer li::after { content: ""; position: absolute; left: .31rem; top: calc(.72em - .31rem); width: .18rem; height: .8rem; background: var(--gruen); }
+.geruecht__gruende .ist-dagegen li::before { background: var(--schwarz); }
+.geruecht__verlauf ol { list-style: none; }
+.belege { list-style: none; font-size: var(--t2); line-height: 1.4; }
+.belege li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: .45rem 0; border-top: 1px solid var(--linie); }
+.belege time { color: var(--grau); font-variant-numeric: tabular-nums; }
+.belege a { font-weight: 700; }
+.transfers__weg .geruecht { border-top-width: 1px; }
+.transfers__weg .geruecht h3 { font-size: var(--g2); }
+
+.stufen { max-width: 62rem; margin: 1.5rem 0 0; border-bottom: 1px solid var(--linie); }
+.stufen > div { display: grid; gap: .35rem 2rem; padding: .85rem 0; border-top: 1px solid var(--linie); }
+.stufen dt { font: 900 var(--g2)/1.05 var(--titel); }
+.stufen dd { margin: 0; }
+.stufen__zehn b { display: block; font-size: var(--t2); }
+.stufen__zehn span { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; max-width: 12rem; margin-top: .3rem; }
+.stufen__zehn :is(i, u) { height: .7rem; background: var(--grau); }
+.stufen__zehn u { background: var(--linie); }
+/* Bei sehr großer Schrift steht die Stufe über den Namen. */
+@media (max-width: 19.99rem) { .leiter > ol > li { grid-template-columns: minmax(0, 1fr); } .leiter > ol > li > :is(p, :not(p)) { grid-area: auto; } }
+@media (min-width: 40rem) {
+	.geruecht__gruende { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; }
+	.stufen > div { grid-template-columns: 11rem 12rem minmax(0, 1fr); }
+}
+@media (min-width: 60rem) {
+	.transfers__kopf { gap: 2.5rem; }
+	.leiter > ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 1fr auto auto; column-gap: 1rem; }
+	.leiter > ol > li { grid-row: 1 / span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; gap: 0; padding: 0; border: 0; }
+	.leiter > ol > li > p { grid-area: 2 / 1; margin-block: .5rem; padding-top: .5rem; border-top: 3px solid var(--d-linie); }
+	.leiter > ol > li > :is(.leiter__geht, .leiter__leer) { grid-area: 3 / 1; align-self: start; padding-top: 0; }
+	.leiter > ol > li > .leiter__kommt { grid-area: 1 / 1; align-self: end; }
+	.leiter ul { flex-direction: column; align-items: stretch; gap: 3px; }
+	.leiter__kommt { flex-direction: column-reverse !important; }
+	:is(.transfers__lage, .transfers__teil, .transfers__regeln) { padding-top: 3.5rem; }
+	.transfers__lage, .geruecht { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; }
+	.transfers__lage { display: grid; }
+	.transfers__lage > div { margin-top: 0; }
+	.geruecht__kopf { position: sticky; top: 1.5rem; align-self: start; }
+	.transfers__weg .geruecht__kopf { position: static; }
+	.geruecht { padding-bottom: 2rem; }
+	/* Der Text der Seite steht in denselben zwei Spalten wie die Einträge. */
+	.transfers__inhalt.transfers__inhalt { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; padding: 3.5rem var(--seite) 0; }
+	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; max-width: 42rem; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; font-size: var(--g5); } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
+}
+@media print {
+	.transfers__kopf { background: none !important; } .transfers__kopf * { color: #000 !important; } .leiter a { background: none !important; border: 1px solid #000 !important; } .leiter__kommt a { border: 3px solid var(--gruen) !important; }
+	:is(.geruecht__balken, .stufen__zehn) :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
+}
+@media (forced-colors: active) {
+	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } :is(.geruecht__balken, .stufen__zehn) i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } :is(.geruecht__balken, .stufen__zehn) u { outline: 1px solid GrayText; }
+}

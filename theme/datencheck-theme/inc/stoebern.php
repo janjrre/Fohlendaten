@@ -17,6 +17,7 @@ function dct_werkzeuge() {
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
+		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
@@ -90,6 +91,9 @@ function dct_werkzeug_bild( $slug ) {
 				$wir  = DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'];
 				$svg .= '<g transform="translate(' . $i % 3 * 54 . ' ' . intdiv( $i, 3 ) * 31 . ')"><rect class="ist-' . ( $wir ? 'schwarz' : 'weiss' ) . '" width="52" height="28"/><text x="26" y="21" class="stand' . ( $wir ? ' ist-weiss' : '' ) . '">' . implode( ':', dct_liga_stand( $s, DCT_ABPFIFF ) ) . '</text></g>';
 			}
+			break;
+		case 'transfers':
+			$svg = dct_transfers_silhouette();
 			break;
 		case 'spielzeiten':
 			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
@@ -190,6 +194,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'prognose':
 			$p = dct_prognose();
 			return $p ? 'Gerade steht der direkte Abstieg bei ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . "\u{a0}Prozent. Dazu, was jedes Spiel ändert und für wen du am Wochenende halten musst." : $w['text'];
+		case 'transfers':
+			$t = dct_transfers_kurz();
+			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
 		case 'abpfiff':
 			$l = dct_liga();
 			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . ' Stell die Uhr selbst.' : $w['text'];
