@@ -130,8 +130,10 @@ button, summary { cursor: pointer; }
 .aufmacher__bild::after { content: ""; display: block; height: 1rem; background: var(--streifen-q); }
 .aufmacher__text { padding: 1rem var(--rand) 1.5rem; }
 .aufmacher .rubrik, .kull .rubrik, .auftakt--dunkel .rubrik, .saison__kopf .rubrik { color: var(--gruen-hell); }
-.aufmacher h1 { font-size: var(--g7); line-height: 1; text-wrap: balance; }
-.aufmacher h1.ist-lang { font-size: var(--g6); }
+/* Der Titel wird höchstens so groß, dass sein längstes Wort in eine Zeile passt. */
+.aufmacher__text { container-type: inline-size; }
+.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 235cqw / var(--wort, 8)); line-height: 1; text-wrap: balance; }
+.aufmacher h1.ist-lang { --gross: var(--g6); }
 .aufmacher__vor { margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
 .aufmacher .meta { margin-top: .75rem; color: var(--d-leise); }
 .aufmacher .meta b { color: #fff; }
@@ -2599,7 +2601,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.aufmacher__bild img { height: 100%; aspect-ratio: auto; }
 	.aufmacher__bild::after { height: auto; background: var(--streifen-h); }
 	.aufmacher__text { padding: .75rem var(--rand) .75rem 1.5rem; }
-	.aufmacher h1 { font-size: var(--g4); }
+	.aufmacher h1 { --gross: var(--g4); }
 	.aufmacher__vor { font-size: var(--t3); }
 	.aufmacher .bildtext { padding-top: .5rem; }
 	.aufmacher__innen > .bildtext { grid-column: 1 / -1; }
@@ -2627,8 +2629,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.aufmacher__bild::after { height: auto; background: var(--streifen-h); }
 	.aufmacher__text { padding: 1.5rem 0 0; }
 	.aufmacher__innen:not(:has(.bildtext)) .aufmacher__text { padding-bottom: 2.75rem; }
-	.aufmacher h1 { font-size: var(--g7); line-height: 1; text-wrap: wrap; }
-	.aufmacher h1.ist-lang { font-size: var(--g6); }
+	.aufmacher h1 { text-wrap: wrap; }
 	.aufmacher__vor { max-width: 34em; font-size: var(--t4); margin-top: 1.5rem; }
 	.aufmacher .bildtext { padding: .5rem 0 .75rem var(--seite); }
 
@@ -2737,7 +2738,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	/* Das Luftbild ist quadratisch und soll ganz auf den Bildschirm passen. */
 	.entry-content > .vergleich.laeuft.laeuft.laeuft { grid-column: 2; justify-self: start; width: min(100%, 100svh - 8rem); }
 	.kopf.ist-da ~ main .dcw-toc { top: calc(5rem + var(--leiste)); max-height: calc(100vh - 6.6rem); }
-	.auftakt--dunkel .auftakt__text { container-type: inline-size; } .auftakt--dunkel h1 { font-size: min(var(--g6), 18.2cqw); } .auftakt__jahr + h1 { font-size: var(--g5); }
+	.auftakt--dunkel .auftakt__text { container-type: inline-size; } .auftakt--dunkel h1 { font-size: min(var(--g6), 235cqw / var(--wort, 13)); } .auftakt--dunkel .auftakt__jahr + h1 { font-size: min(var(--g5), 235cqw / var(--wort, 13)); }
 	.auftakt--dunkel .auftakt__vor { font-size: var(--t4); margin-top: 1rem; }
 	.auftakt--hoch:has(.auftakt__bild) { grid-template-columns: minmax(0, 1fr) 40vw; }
 	.auftakt__jahr { font-size: var(--g9); }
@@ -3084,5 +3085,5 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	:is(.geruecht__balken, .stufen__zehn) :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
 }
 @media (forced-colors: active) {
-	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } :is(.geruecht__balken, .stufen__zehn) i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } :is(.geruecht__balken, .stufen__zehn) u { outline: 1px solid GrayText; }
+	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } :is(.geruecht__balken, .stufen__zehn) i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } :is(.geruecht__balken, .stufen__zehn) u { outline: 1px solid GrayText; }
 }

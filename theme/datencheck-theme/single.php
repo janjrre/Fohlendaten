@@ -27,7 +27,7 @@ while ( have_posts() ) :
 				<div class="auftakt__text">
 					<?php if ( $dct_rubrik[0] ) : ?><p class="rubrik<?php echo $dct_fans ? ' schal schal--klein' : ''; ?>"><a href="<?php echo esc_url( $dct_rubrik[1] ); ?>"><?php echo esc_html( $dct_rubrik[0] ); ?></a></p><?php endif; ?>
 					<?php if ( '' !== $dct_jahr ) : ?><p class="auftakt__jahr" aria-hidden="true"><?php echo esc_html( $dct_jahr ); ?></p><?php endif; ?>
-					<h1><?php if ( '' !== $dct_jahr ) : ?><span class="screen-reader-text"><?php echo esc_html( $dct_jahr ); ?>: </span><?php endif; ?><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></h1>
+					<h1 style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $dct_p ) ); ?>"><?php if ( '' !== $dct_jahr ) : ?><span class="screen-reader-text"><?php echo esc_html( $dct_jahr ); ?>: </span><?php endif; ?><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></h1>
 					<?php if ( has_excerpt() ) : ?><p class="auftakt__vor"><?php echo esc_html( dct_auszug( $dct_p ) ); ?></p><?php endif; ?>
 					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</div>

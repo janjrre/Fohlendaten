@@ -347,7 +347,7 @@ function dct_aufmacher( $post ) {
 		<div class="aufmacher__innen">
 			<a class="aufmacher__bild" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a>
 			<div class="aufmacher__text">
-				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
+				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?> style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $post ) ); ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
 				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 				<p class="meta"><?php echo $rubrik[0] ? '<b>' . esc_html( $rubrik[0] ) . '</b>, ' : ''; ?><?php echo esc_html( get_the_date( '', $post ) ); ?></p>
 			</div>
@@ -483,6 +483,11 @@ function dct_weiter_ausprobieren( $post ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
 	return dct_wege( $wege );
+}
+
+/** Zeichen des längsten Worts. Danach richtet sich die größte Schrift, in der es noch in eine Zeile passt. */
+function dct_wort( $titel ) {
+	return max( array_map( 'mb_strlen', preg_split( '/[\s\x{00AD}–-]+/u', $titel ) ) );
 }
 
 /**
