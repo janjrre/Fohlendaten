@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.27.0' );
+define( 'DCT_VERSION', '4.28.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -37,6 +37,7 @@ require get_template_directory() . '/inc/suche.php';
 require get_template_directory() . '/inc/trainer.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/teilbild.php';
+require get_template_directory() . '/inc/teilkarten.php';
 require get_template_directory() . '/inc/uebergang.php';
 require get_template_directory() . '/inc/begriffe.php';
 require get_template_directory() . '/inc/rechner.php';
@@ -59,6 +60,8 @@ add_action( 'after_setup_theme', function () {
 
 	add_image_size( 'dct-aufmacher', 1400, 788, true );
 	add_image_size( 'dct-karte', 720, 405, true );
+	// Für die kleinen Bilder in Listen und Kacheln am Handy.
+	add_image_size( 'dct-klein', 480, 0 );
 	// Für Vorschaubilder in Suche und sozialen Netzwerken (16:9, 4:3, 1:1).
 	add_image_size( 'dct-teilen-16x9', 1200, 675, true );
 	add_image_size( 'dct-teilen-4x3', 1200, 900, true );
@@ -249,6 +252,29 @@ add_filter( 'the_content', function ( $inhalt ) {
 add_filter( 'wp_editor_set_quality', function ( $qualitaet, $typ ) {
 	return 'image/webp' === $typ ? 70 : $qualitaet;
 }, 10, 2 );
+
+// Verkleinerte Fassungen entstehen immer als WebP, das ist halb so groß wie JPEG.
+add_filter( 'image_editor_output_format', fn( $f ) => array( 'image/jpeg' => 'image/webp' ) + $f );
+
+/**
+ * Kommt mit einem Update eine neue Bildgröße dazu, fehlt sie bei allen älteren Fotos. Sie wird nach und nach ergänzt.
+ */
+add_action( 'dct_bildgroessen', function () {
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$bis = time() + 15;
+	foreach ( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+		if ( ! wp_get_missing_image_subsizes( $id ) || get_post_meta( $id, '_dct_groessen', true ) === DCT_VERSION ) {
+			continue;
+		}
+		if ( time() > $bis ) {
+			wp_schedule_single_event( time() + 30, 'dct_bildgroessen' );
+			return;
+		}
+		// Der Vermerk verhindert, dass ein Bild, das sich nicht verkleinern lässt, die Reihe aufhält.
+		update_post_meta( $id, '_dct_groessen', DCT_VERSION );
+		wp_update_image_subsizes( $id );
+	}
+} );
 
 // Die Fotos füllen ihren Rahmen (object-fit: cover), der Browser würde mit "auto" zu kleine Dateien wählen.
 add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );

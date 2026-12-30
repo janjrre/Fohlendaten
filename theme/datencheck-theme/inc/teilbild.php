@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Gezeichnet wird doppelt so groß und dann verkleinert, sonst hätten die Buchstaben Treppen.
 const DCT_TB_FEIN  = 2;
-const DCT_TB_STAND = 1;
+const DCT_TB_STAND = 2;
 
 function dct_tb_moeglich() {
 	return function_exists( 'imagettftext' ) && function_exists( 'imagecreatetruecolor' ) && function_exists( 'imagejpeg' );
@@ -34,6 +34,7 @@ function dct_tb_schrift( $name ) {
 
 /** Breite einer Zeile in Pixeln. */
 function dct_tb_breite( $text, $schrift, $px ) {
+	$text = str_replace( "\u{2060}", '', $text );
 	$k = imagettfbbox( $px * 7.5, 0, dct_tb_schrift( $schrift ), $text );
 	return ( $k[2] - $k[0] ) / 10;
 }
@@ -72,6 +73,8 @@ function dct_tb_zeilen( $text, $schrift, $px, $breite ) {
 
 /** Schreibt eine Zeile. $y ist die Grundlinie, $wo „links“, „mitte“ oder „rechts“. */
 function dct_tb_text( $bild, $text, $schrift, $px, $x, $y, $hex, $wo = 'links' ) {
+	// Das unsichtbare Zeichen gegen Umbrüche („BY-SA“) zeichnet GD als Lücke.
+	$text = str_replace( "\u{2060}", '', $text );
 	$f = DCT_TB_FEIN;
 	$b = 'links' === $wo ? 0 : dct_tb_breite( $text, $schrift, $px );
 	$x = 'mitte' === $wo ? $x - $b / 2 : ( 'rechts' === $wo ? $x - $b : $x );
@@ -337,15 +340,28 @@ function dct_tb_spieltag() {
 
 /** Seiten, deren Vorschaubild sich mit den Zahlen ändert. */
 function dct_tb_seiten() {
-	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag' );
+	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv' );
+}
+
+/**
+ * Welche Unterseite gerade gemeint ist: Spielzettel, Gegner oder Spielzeit. Leer auf der Seite selbst.
+ */
+function dct_tb_unterseite() {
+	foreach ( array( 'spielzettel', 'duell', 'spielzeit' ) as $name ) {
+		$wert = (string) get_query_var( $name );
+		if ( '' !== $wert ) {
+			return $wert;
+		}
+	}
+	return '';
 }
 
 /**
  * Die Angaben zur Karte einer Seite oder eines Beitrags, null, wenn es keine eigene gibt.
  *
- * @param string $zettel Auf der Saisonseite der Spielzettel, „2026-27/schalke-gladbach“.
+ * @param string $unter Auf der Saisonseite der Spielzettel, „2026-27/schalke-gladbach“, sonst der Gegner („bayern“) oder die Spielzeit („1998-99“).
  */
-function dct_tb_angaben( $post, $zettel = '' ) {
+function dct_tb_angaben( $post, $unter = '' ) {
 	$post = get_post( $post );
 	if ( ! $post || ! dct_tb_moeglich() || post_password_required( $post ) || 'publish' !== get_post_status( $post ) ) {
 		return null;
@@ -353,9 +369,13 @@ function dct_tb_angaben( $post, $zettel = '' ) {
 	$k = null;
 	if ( 'post' === $post->post_type ) {
 		$k = dct_tb_beitrag( $post );
-	} elseif ( '' !== $zettel && 'saison' === $post->post_name ) {
-		$z = dct_zettel_finden( $zettel );
+	} elseif ( '' !== $unter && 'saison' === $post->post_name ) {
+		$z = dct_zettel_finden( $unter );
 		$k = $z ? dct_tb_zettel( $z ) : null;
+	} elseif ( '' !== $unter && 'duelle' === $post->post_name ) {
+		$k = dct_tb_duell( $unter );
+	} elseif ( '' !== $unter && 'spielzeiten' === $post->post_name ) {
+		$k = dct_tb_spielzeit( $unter );
 	} elseif ( 'page' === $post->post_type && isset( dct_tb_seiten()[ $post->post_name ] ) ) {
 		$k = dct_tb_seiten()[ $post->post_name ]();
 	}
@@ -401,7 +421,7 @@ function dct_tb_datei( $k ) {
  * Das Plugin fragt hier nach. Seiten mit wechselnden Zahlen bekommen immer die gezeichnete Karte, Beiträge nur ohne eigenes Beitragsbild.
  */
 add_filter( 'dcw_seo_vorschaubild', function ( $bild, $post = null ) {
-	if ( $post instanceof WP_Post && ( ! has_post_thumbnail( $post ) || dct_zettel_gewaehlt() || isset( dct_tb_seiten()[ $post->post_name ] ) ) ) {
+	if ( $post instanceof WP_Post && ( ! has_post_thumbnail( $post ) || '' !== dct_tb_unterseite() || isset( dct_tb_seiten()[ $post->post_name ] ) ) ) {
 		$bild = dct_teilbild( $post ) ?? $bild;
 	}
 	return $bild ? $bild : array( 'url' => get_template_directory_uri() . '/bilder/teilen.jpg', 'breite' => 1200, 'hoehe' => 630, 'alt' => get_bloginfo( 'name' ) );
@@ -425,14 +445,14 @@ add_filter( 'dcw_seo_bilder', function ( $bilder, $post = null ) {
  * Adresse, Maße und Beschreibung für die Angaben im Kopf der Seite. Ist das Bild noch nicht gezeichnet, macht das der erste Abruf.
  */
 function dct_teilbild( $post ) {
-	$zettel = dct_zettel_gewaehlt() ? (string) get_query_var( 'spielzettel' ) : '';
-	$k      = dct_tb_angaben( $post, $zettel );
+	$unter = dct_tb_unterseite();
+	$k     = dct_tb_angaben( $post, $unter );
 	if ( ! $k ) {
 		return null;
 	}
 	list( $ordner, $url ) = dct_tb_ordner();
 	return array(
-		'url'    => is_file( $ordner . '/' . $k['name'] ) ? $url . '/' . $k['name'] : add_query_arg( array( 'dct_teilbild' => get_post( $post )->ID, 'v' => substr( $k['name'], -14, 10 ) ) + ( '' !== $zettel ? array( 'zettel' => $zettel ) : array() ), home_url( '/' ) ),
+		'url'    => is_file( $ordner . '/' . $k['name'] ) ? $url . '/' . $k['name'] : add_query_arg( array( 'dct_teilbild' => get_post( $post )->ID, 'v' => substr( $k['name'], -14, 10 ) ) + ( '' !== $unter ? array( 'zettel' => $unter ) : array() ), home_url( '/' ) ),
 		'breite' => 1200,
 		'hoehe'  => 630,
 		'alt'    => trim( ( $k['jahr'] ? $k['jahr'] . ': ' : '' ) . $k['titel'] . ( preg_match( '/[.?!]$/', $k['titel'] ) ? ' ' : '. ' ) . $k['rubrik'] ),

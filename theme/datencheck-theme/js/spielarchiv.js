@@ -53,7 +53,10 @@
 		} );
 		main.querySelector( '.ergebnisse' ).classList.toggle( 'hat-wahl', !! wahl );
 		titel.textContent = auswahl.length ? `${ menge( auswahl.length, 'Spiel', 'Spiele' ) }${ g ? ` gegen ${ den( g ) }` : '' }, ${ menge( b[ 0 ], 'Sieg', 'Siege' ) }` : `Kein Spiel${ g ? ` gegen ${ den( g ) }` : '' } in dieser Zeit`;
-		summe.textContent = `${ zahl( b[ 1 ] ) } Remis, ${ menge( b[ 2 ], 'Niederlage', 'Niederlagen' ) }, ${ zahl( b[ 3 ] ) }:${ zahl( b[ 4 ] ) } Tore`;
+		// Ohne Treffer hilft es zu wissen, wann es das Duell überhaupt gab.
+		const duell = auswahl.length || ! g ? [] : spiele.filter( ( s ) => s[ 2 ] === g ), wann = ( s ) => { const n = Math.abs( s[ 0 ] ); return `${ s[ 0 ] > 0 ? `am ${ n % 100 }.\u00a0` : 'im ' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`; };
+		main.classList.toggle( 'ist-leer', ! auswahl.length );
+		summe.textContent = ! auswahl.length ? ( duell.length > 1 ? `Das erste Ligaspiel gegen ${ den( g ) } war ${ wann( duell.at( -1 ) ) }, das bisher letzte ${ wann( duell[ 0 ] ) }.` : '' ) : `${ zahl( b[ 1 ] ) } Remis, ${ menge( b[ 2 ], 'Niederlage', 'Niederlagen' ) }, ${ zahl( b[ 3 ] ) }:${ zahl( b[ 4 ] ) } Tore`;
 		treffer = genau ? auswahl.filter( ( s ) => `${ s[ 3 ] }:${ s[ 4 ] }` === genau ) : wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
 		kopf.textContent = wahl ? `${ genau || name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '-\u2060mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
 		leeren.forEach( ( k ) => { k.hidden = ! ( g || z || o || wahl ); } );

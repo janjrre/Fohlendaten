@@ -441,10 +441,10 @@ function dct_weiter_ausprobieren( $post ) {
 /**
  * Kachel für eine Geschichte: Foto, Jahr, Titel.
  */
-function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel' ) {
+function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel', $eilig = false ) {
 	?>
 	<article class="kachel<?php echo $gross ? ' kachel--gross' : ''; ?>">
-		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : $form ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : $form, $eilig ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<div class="kachel__text">
 			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( dct_jahr( $post ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>

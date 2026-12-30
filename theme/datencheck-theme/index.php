@@ -38,13 +38,19 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		dct_fotozeile( $dct_alle );
 		the_posts_pagination( array( 'mid_size' => 1, 'prev_text' => 'Neuere', 'next_text' => 'Ältere' ) );
 	} else {
+		// Vorberichte und Gegner-Analysen: Statt einer leeren Seite steht hier, gegen wen es als Nächstes geht.
+		$dct_n     = is_category( array( 'vorbericht', 'gegner' ) ) ? dct_naechstes_spiel() : null;
 		$dct_meint = is_search() && empty( $dct_treffer ) ? dct_suche_meintest( $dct_suche ) : '';
 		if ( '' !== $dct_meint ) {
 			echo '<p class="vor">Meintest du <a href="' . esc_url( get_search_link( $dct_meint ) ) . '">' . esc_html( $dct_meint ) . '</a>?</p>';
 		} else {
-			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
+			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' . ( $dct_n ? ' Für Gladbach geht es so weiter:' : '' ) ) . '</p>';
 		}
-		get_search_form();
+		if ( $dct_n ) {
+			echo '<div class="liste__naechstes"><h2>' . esc_html( $dct_n['heim'] . ' gegen ' . $dct_n['gast'] ) . '</h2><p>' . esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr' ) . '</p>' . dct_duell_link( $dct_n['gegner'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+		} else {
+			get_search_form();
+		}
 		$dct_nichts = is_search() && empty( $dct_treffer );
 	}
 	?>

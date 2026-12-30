@@ -11,11 +11,12 @@ add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'spielzeit' ) ) );
 add_action( 'init', function () {
 	add_rewrite_rule( '^spielzeiten/(\d{4}-\d{2})/?$', 'index.php?pagename=spielzeiten&spielzeit=$matches[1]', 'top' );
 } );
-// Nach einem Update des Themes einmal die Adressregeln neu schreiben.
+// Nach einem Update des Themes einmal die Adressregeln neu schreiben und fehlende Bildgrößen ergänzen.
 add_action( 'wp_loaded', function () {
 	if ( get_option( 'dct_regeln' ) !== DCT_VERSION ) {
 		flush_rewrite_rules( false );
 		update_option( 'dct_regeln', DCT_VERSION );
+		wp_schedule_single_event( time(), 'dct_bildgroessen' );
 	}
 } );
 

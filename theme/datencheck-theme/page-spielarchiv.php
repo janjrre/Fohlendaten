@@ -61,7 +61,7 @@ while ( have_posts() ) :
 		<section class="serien" aria-labelledby="a-serien">
 			<div class="serien__innen">
 				<h2 class="ueberschrift" id="a-serien">Die längsten Serien</h2>
-				<ul><?php foreach ( dct_serien() as $dct_r ) : ?><li><b><?php echo (int) $dct_r[0]; ?></b><p><strong><?php echo esc_html( $dct_r[1] ); ?></strong><span><?php echo esc_html( $dct_r[2] . ( $dct_r[3] ? ', ' . $dct_r[3] : '' ) ); ?></span></p></li><?php endforeach; ?></ul>
+				<ul><?php foreach ( dct_serien() as $dct_r ) : ?><li<?php echo preg_match( '/ohne (Sieg|eigenes)|^Niederlagen/', $dct_r[1] ) ? ' class="ist-schwach"' : ''; ?>><b><?php echo (int) $dct_r[0]; ?></b><p><strong><?php echo esc_html( $dct_r[1] ); ?></strong><span><?php echo esc_html( $dct_r[2] . ( $dct_r[3] ? ', ' . $dct_r[3] : '' ) ); ?></span></p></li><?php endforeach; ?></ul>
 			</div>
 		</section>
 		<section class="extreme">

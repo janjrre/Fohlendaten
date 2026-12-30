@@ -283,6 +283,16 @@ if ( dct_tb_moeglich() ) {
 		}
 	}
 	$pruefe( 'Vorschaubild: Text bleibt im linken Feld', $schwarz, 0 );
+	$fehlt = array();
+	foreach ( array( 'duelle' => array_map( 'dct_duell_kurz', array_map( 'strval', array_keys( dct_duell_vereine() ) ) ), 'spielzeiten' => array_map( fn( $z ) => $z[0] . '-' . sprintf( '%02d', ( $z[0] + 1 ) % 100 ), dct_archiv()['zeiten'] ) ) as $seite => $unter ) {
+		$p = get_page_by_path( $seite );
+		foreach ( $p && 'publish' === get_post_status( $p ) ? $unter : array() as $u ) {
+			$k       = dct_tb_angaben( $p, $u );
+			$fehlt[] = $k && preg_match( '/^(duell|spielzeit)-[a-z0-9-]+-[0-9a-f]{10}\.jpg$/', $k['name'] ) ? null : "$seite/$u";
+		}
+		$pruefe( "Vorschaubild: Unbekannte Unterseite von $seite", $p ? dct_tb_angaben( $p, 'gibt-es-nicht' ) : null, null );
+	}
+	$pruefe( 'Vorschaubild: Jeder Gegner und jede fertige Spielzeit hat eines', array_values( array_diff( array_filter( $fehlt ), array( 'spielzeiten/2026-27' ) ) ), array() );
 	foreach ( array_keys( dct_tb_seiten() ) as $name ) {
 		$k = dct_tb_angaben( get_page_by_path( $name ) );
 		if ( $k ) {

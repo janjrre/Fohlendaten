@@ -1,0 +1,151 @@
+<?php
+/**
+ * Vorschaubilder für die Archivseiten: Saison, Spielarchiv, jeder Gegner und jede Spielzeit. Gezeichnet wird in teilbild.php.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/** Grün gewonnen, Grau unentschieden, Dunkel verloren, wie auf den Seiten: Fläche und Schrift. */
+const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#75827b', '#000000' ), 'n' => array( '#33443b', '#ffffff' ) );
+
+/**
+ * Ergebnisse als Kästchen, so groß wie möglich. Jedes Spiel ist array( Ausgang, Text ) oder null für ein offenes.
+ */
+function dct_tb_kaestchen( $bild, $spiele ) {
+	$n    = count( $spiele );
+	$best = array( 1, 0 );
+	for ( $s = 1; $s <= $n; $s++ ) {
+		$b    = min( 220, 520 / $s, 550 / ceil( $n / $s ) / .74 );
+		$best = $b > $best[1] ? array( $s, $b ) : $best;
+	}
+	list( $spalten, $b ) = $best;
+	$h      = $b * .74;
+	$luecke = max( 3, $b * .05 );
+	$links  = 640 + ( 520 - $spalten * $b ) / 2;
+	$oben   = ( 630 - ceil( $n / $spalten ) * $h ) / 2;
+	foreach ( array_values( $spiele ) as $i => $s ) {
+		$x = $links + ( $i % $spalten ) * $b;
+		$y = $oben + intdiv( $i, $spalten ) * $h;
+		if ( ! $s ) {
+			dct_tb_flaeche( $bild, $x, $y, $b - $luecke, $h - $luecke, '#1b2622' );
+			continue;
+		}
+		list( $flaeche, $schrift ) = DCT_TB_AUSGANG[ $s[0] ];
+		dct_tb_flaeche( $bild, $x, $y, $b - $luecke, $h - $luecke, $flaeche );
+		$px = $b * .4;
+		dct_tb_text( $bild, $s[1], 'titel', $px, $x + ( $b - $luecke ) / 2, $y + ( $h - $luecke ) / 2 + $px * .33, $schrift, 'mitte' );
+	}
+}
+
+/** Die laufende Saison: Platz und alle Ligaspiele. */
+function dct_tb_saison() {
+	$d = dct_saison();
+	$i = $d ? array_search( DCT_VEREIN, array_column( $d['tabelle'] ?? array(), 'id' ), true ) : false;
+	if ( false === $i || empty( $d['tabelle'][ $i ]['spiele'] ) ) {
+		return null;
+	}
+	$t      = $d['tabelle'][ $i ];
+	$spiele = array();
+	foreach ( $d['spiele'] as $s ) {
+		if ( $s['pokal'] ) {
+			continue;
+		}
+		$wir      = $s['tore'] ? $s['tore'][ $s['heim'] ? 0 : 1 ] : 0;
+		$die      = $s['tore'] ? $s['tore'][ $s['heim'] ? 1 : 0 ] : 0;
+		$spiele[] = $s['tore'] ? array( strtolower( dct_ausgang( $s )[0] ), "$wir:$die" ) : null;
+	}
+	return array(
+		'titel'  => 'Gladbach ist ' . dct_platz_wort( $i + 1, count( $d['tabelle'] ) ),
+		'rubrik' => 'Saison ' . dct_zeit_name( $d['jahr'] ) . ', nach ' . dct_menge( $t['spiele'], 'Spiel', 'Spielen' ),
+		'jahr'   => '',
+		'fuss'   => 'Alle Ligaspiele aus Gladbacher Sicht. Dazu Tabelle, Spielplan und der Vergleich mit früher',
+		'rechts' => fn( $bild ) => dct_tb_kaestchen( $bild, $spiele ),
+		'spur'   => $spiele,
+	);
+}
+
+/** Ein Gegner: Bilanz und jedes Duell. */
+function dct_tb_duell( $kurz ) {
+	foreach ( dct_duell_vereine() as $name => $spiele ) {
+		if ( dct_duell_kurz( (string) $name ) !== $kurz ) {
+			continue;
+		}
+		$b = dct_bilanz( $spiele );
+		$n = count( $spiele );
+		return array(
+			'titel'  => 'Gladbach gegen ' . $name,
+			'rubrik' => dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ),
+			'jahr'   => '',
+			'fuss'   => ( 1 === $n ? 'Das einzige Ligaspiel' : ( 2 === $n ? 'Beide' : 'Alle ' . ( $n < 13 ? dct_zahlwort( $n ) : $n ) ) . ' Ligaspiele' ) . " seit 1965 aus Gladbacher Sicht. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, dunkel\u{a0}verloren",
+			'rechts' => fn( $bild ) => dct_tb_kaestchen( $bild, array_map( fn( $s ) => array( dct_duell_art( $s ), $s['tore'] . ':' . $s['gegen'] ), $spiele ) ),
+			'spur'   => array( $n, $b ),
+			'name'   => 'duell-' . $kurz,
+		);
+	}
+	return null;
+}
+
+/** Eine frühere Spielzeit: was herauskam und der Weg durch die Tabelle. */
+function dct_tb_spielzeit( $kurz ) {
+	$z = dct_spielzeit( (int) $kurz );
+	if ( ! $z || ! $z['plaetze'] ) {
+		return null;
+	}
+	return array(
+		'titel'  => dct_spielzeit_rang( $z ),
+		'rubrik' => 'Gladbach ' . dct_zeit_name( $z['jahr'] ),
+		'jahr'   => '',
+		'fuss'   => preg_replace( '/(?<=\d) (?=[SRNT])/', "\u{a0}", 'Der Tabellenplatz nach jedem Spieltag. ' . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . ', ' . $z['tore'] . ':' . $z['gegen'] . ' Tore' ),
+		'rechts' => function ( $bild ) use ( $z ) {
+			$v = (int) $z['vereine'];
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			foreach ( array( 1, $v ) as $p ) {
+				$y = 110 + ( $p - .5 ) / $v * 410;
+				dct_tb_flaeche( $bild, 650, $y - 1, 470, 2, '#66b38a' );
+				dct_tb_text( $bild, "$p.", 'fett', 24, 1134, $y + 8, '#ffffff' );
+			}
+			dct_tb_linie( $bild, array_values( $z['plaetze'] ), $v, array( 650, 110, 470, 410 ), 10, '#ffffff' );
+		},
+		'spur'   => $z['plaetze'],
+		'name'   => 'spielzeit-' . $z['jahr'],
+	);
+}
+
+/** Das Spielarchiv: jedes Ergebnis ein Feld, je dunkler, desto öfter. */
+function dct_tb_spielarchiv() {
+	$alle = dct_alle_spiele();
+	if ( ! $alle ) {
+		return null;
+	}
+	$zahl = array();
+	foreach ( $alle as $s ) {
+		$k          = min( 8, $s['tore'] ) . ':' . min( 7, $s['gegen'] );
+		$zahl[ $k ] = ( $zahl[ $k ] ?? 0 ) + 1;
+	}
+	$farben = array(
+		's' => array( '#d3eadc', '#a3d3b7', '#5cb084', '#00803c', '#005c2b' ),
+		'u' => array( '#e6ebe8', '#d9e0dc', '#cbd3ce', '#b7c1ba', '#a3afa8' ),
+		'n' => array( '#5f6b65', '#48544e', '#323d37', '#1d2823', '#0a1210' ),
+	);
+	return array(
+		'titel'  => 'Das Spielarchiv',
+		'rubrik' => number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele seit 1965',
+		'jahr'   => '',
+		'fuss'   => "Jedes Feld ist ein Ergebnis, je dunkler, desto öfter. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, schwarz\u{a0}verloren",
+		'rechts' => function ( $bild ) use ( $zahl, $farben ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$hoch = max( $zahl );
+			for ( $g = 0; $g <= 7; $g++ ) {
+				for ( $t = 0; $t <= 8; $t++ ) {
+					$n   = $zahl[ "$t:$g" ] ?? 0;
+					$art = $t > $g ? 's' : ( $t === $g ? 'u' : 'n' );
+					$w   = dct_stufe( $n, $hoch );
+					dct_tb_flaeche( $bild, 630 + $t * 60, 75 + $g * 60, 57, 57, $w ? $farben[ $art ][ $w - 1 ] : '#f0f3ef' );
+					if ( $n && $t < 5 && $g < 5 ) {
+						dct_tb_text( $bild, "$t:$g", 'titel', 26, 630 + $t * 60 + 28.5, 75 + $g * 60 + 37, 'n' === $art || ( 's' === $art && $w > 3 ) ? '#ffffff' : '#0a1210', 'mitte' );
+					}
+				}
+			}
+		},
+		'spur'   => $zahl,
+	);
+}

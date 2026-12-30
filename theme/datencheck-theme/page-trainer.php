@@ -46,7 +46,7 @@ while ( have_posts() ) :
 						<?php else : ?>
 							<p class="trainer__bilanz"><?php echo count( array_keys( array_column( $dct_alle, 'name' ), $dct_a['name'], true ) ) > 1 ? 'Ein Ligaspiel als Aushilfe' : 'Sein einziges Ligaspiel, er half nur aus'; ?></p>
 						<?php endif; ?>
-						<?php if ( $dct_a['erfolge'] ) : ?><p class="trainer__titel"><?php echo esc_html( implode( ', ', $dct_a['erfolge'] ) ); ?></p><?php endif; ?>
+						<?php if ( $dct_a['erfolge'] ) : ?><p class="trainer__titel<?php echo str_starts_with( $dct_a['erfolge'][0], 'Abstieg' ) ? ' ist-ab' : ''; ?>"><?php echo esc_html( implode( ', ', $dct_a['erfolge'] ) ); ?></p><?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ol>
