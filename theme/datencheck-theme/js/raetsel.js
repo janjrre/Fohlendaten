@@ -18,7 +18,8 @@
 		const j = +regler.value;
 		wahl.textContent = name( j );
 		regler.setAttribute( 'aria-valuetext', name( j ) );
-		schritte.forEach( ( k ) => { k.disabled = +k.dataset.schritt < 0 ? j <= von : j >= bis; } );
+		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus, und die Tastatur fängt oben auf der Seite neu an. */
+		schritte.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? j <= von : j >= bis ) ) );
 		const anteil = ( x ) => ( x - r.von ) / ( r.bis - r.von ) * 100;
 		regler.style.setProperty( '--von', anteil( von ) + '%' );
 		regler.style.setProperty( '--bis', anteil( bis ) + '%' );

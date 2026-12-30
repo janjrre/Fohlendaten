@@ -1,4 +1,4 @@
-// Prüft, was man beim Entwerfen nicht sieht: den Kontrastmodus von Windows, große Schrift im Browser und weite Abstände. Läuft dabei etwas über oder übereinander?
+// Prüft, was man beim Entwerfen nicht sieht: den Kontrastmodus von Windows, den Fokusrahmen der Tastatur, große Schrift im Browser und weite Abstände. Läuft dabei etwas über oder übereinander?
 // node lesbarkeit.mjs [chromium|firefox|webkit]   Umgebung: BASIS, SEITEN, KEKS, PROXY, PLAYWRIGHT, CHROME
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
@@ -43,6 +43,39 @@ for ( const colorScheme of art === 'webkit' ? [] : [ 'light', 'dark' ] ) {
 	for ( const s of seiten ) {
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
 		( await p.evaluate( blass ) ).forEach( ( x ) => melde( 'Kontrastmodus', colorScheme, s, x ) );
+	}
+}
+// Der Fokusrahmen muss auf seinem Grund zu sehen sein. Er sitzt am Element selbst, an einem Kasten darum oder am Text daneben.
+const rahmen = () => {
+	const zahlen = ( s ) => s.match( /[\d.]+/g ).map( Number ), hell = ( s ) => { const [ r, g, b ] = zahlen( s ).map( ( x ) => ( x /= 255, x <= .04045 ? x / 12.92 : ( ( x + .055 ) / 1.055 ) ** 2.4 ) ); return .2126 * r + .7152 * g + .0722 * b; };
+	const grund = ( e ) => { for ( ; e; e = e.parentElement ) { const c = getComputedStyle( e ).backgroundColor; if ( ( zahlen( c )[ 3 ] ?? 1 ) > .9 ) return c; } return matchMedia( '(prefers-color-scheme: dark)' ).matches && matchMedia( '(forced-colors: active)' ).matches ? 'rgb(0,0,0)' : 'rgb(255,255,255)'; };
+	const raus = new Set();
+	for ( const e of document.querySelectorAll( 'a[href], button, input, select, summary, [tabindex="0"]' ) ) {
+		if ( ! e.checkVisibility() || e.disabled || e.closest( '.screen-reader-text' ) ) continue;
+		e.focus( { preventScroll: true } );
+		if ( document.activeElement !== e ) continue;
+		const orte = [ e, e.nextElementSibling, ...[ 1, 2, 3, 4 ].reduce( ( l ) => [ ...l, ( l.at( -1 ) || e ).parentElement ], [] ) ].filter( Boolean );
+		let da = null;
+		for ( const o of orte ) for ( const teil of [ null, '::before', '::after' ] ) {
+			const k = getComputedStyle( o, teil );
+			if ( ! da && k.outlineStyle !== 'none' && parseFloat( k.outlineWidth ) && k.opacity !== '0' && ( ! teil || k.content !== 'none' ) ) da = [ k, parseFloat( k.outlineOffset ) < 0 ? grund( o ) : grund( teil ? o : o.parentElement ) ];
+		}
+		// Regler wie bei „Minute für Minute“: Den Rahmen trägt der gezeichnete Knopf daneben.
+		if ( ! da ) for ( const o of e.parentElement.children ) for ( const teil of [ null, '::after' ] ) { const k = getComputedStyle( o, teil ); if ( ! da && k.outlineStyle !== 'none' && parseFloat( k.outlineWidth ) ) da = [ k, grund( o.parentElement ) ]; }
+		const name = `${ e.parentElement.closest( '[class]' )?.getAttribute( 'class' ) } > ${ e.tagName.toLowerCase() } „${ ( e.getAttribute( 'aria-label' ) || e.textContent ).trim().replace( /\s+/g, ' ' ).slice( 0, 30 ) }“`;
+		if ( ! da ) { raus.add( 'kein Fokusrahmen: ' + name ); continue; }
+		const [ x, y ] = [ hell( da[ 0 ].outlineColor ), hell( da[ 1 ] ) ].sort( ( p, q ) => q - p );
+		if ( ( x + .05 ) / ( y + .05 ) < 3 ) raus.add( `Fokusrahmen ${ da[ 0 ].outlineColor } auf ${ da[ 1 ] }: ${ name }` );
+	}
+	return [ ...raus ].slice( 0, 6 );
+};
+// Nur Chromium zeigt den Rahmen auch dann, wenn das Skript den Fokus setzt.
+for ( const [ name, opt ] of art === 'chromium' ? [ [ 'normal', {} ], [ 'Kontrastmodus hell', { forcedColors: 'active', colorScheme: 'light' } ], [ 'Kontrastmodus dunkel', { forcedColors: 'active', colorScheme: 'dark' } ] ] : [] ) {
+	const p = await auf( b, { viewport: { width: 390, height: 844 }, ...opt } );
+	for ( const s of seiten ) {
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.keyboard.press( 'Tab' );
+		( await p.evaluate( rahmen ) ).forEach( ( x ) => melde( name, s, x ) );
 	}
 }
 await b.close();
@@ -90,5 +123,5 @@ for ( const [ name, px, css ] of [ [ 'Schrift 200 %', 32 ], [ 'Schrift 150 %', 2
 	}
 	await g.close();
 }
-console.log( art, fehler ? fehler + ' Fehler' : 'Kontrastmodus, große Schrift und weite Abstände in Ordnung' );
+console.log( art, fehler ? fehler + ' Fehler' : 'Kontrastmodus, Fokusrahmen, große Schrift und weite Abstände in Ordnung' );
 process.exit( fehler ? 1 : 0 );

@@ -40,7 +40,8 @@
 		liste.replaceChildren( ...tore.slice( 0, ZEIGEN ).map( zeile ) );
 		mehr.hidden = tore.length <= ZEIGEN;
 		mehr.textContent = `Alle ${ tore.length } zeigen`;
-		knoepfe.forEach( ( k ) => { k.disabled = +k.dataset.schritt < 0 ? m <= 1 : m >= 90; } );
+		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus, und die Tastatur fängt oben auf der Seite neu an. */
+		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? m <= 1 : m >= 90 ) ) );
 		regler.setAttribute( 'aria-valuetext', `${ m }. Minute: ${ satz }` );
 	};
 	/* Erst merken, wenn der Regler ruht: Safari lässt nur 100 Adresswechsel in 30 Sekunden zu. */

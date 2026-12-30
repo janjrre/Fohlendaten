@@ -50,7 +50,8 @@
 			z.cells[ 3 ].firstChild.textContent = v.p;
 			if ( koerper.rows[ i ] !== z ) koerper.insertBefore( z, koerper.rows[ i ] );
 		} );
-		knoepfe.forEach( ( k ) => { k.disabled = +k.dataset.schritt < 0 ? m <= 1 : m >= ENDE; } );
+		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus, und die Tastatur fängt oben auf der Seite neu an. */
+		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? m <= 1 : m >= ENDE ) ) );
 		regler.setAttribute( 'aria-valuetext', `${ satz( m ) } ${ mal( pkt, 'Punkt', 'Punkte' ) }.` );
 	};
 	const setze = ( m, merken = true ) => { regler.value = m; zeige(); if ( merken ) history.replaceState( history.state, '', `#${ regler.value }` ); };
