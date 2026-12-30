@@ -201,7 +201,7 @@ add_filter( 'the_content', function ( $inhalt ) {
 		if ( 'P' === $art && ( $html->has_class( 'tabellentitel' ) || $html->has_class( 'einschub__titel' ) ) ) {
 			$titel = 'tabelle-' . ++$nr;
 			$html->set_attribute( 'id', $titel );
-		} elseif ( in_array( $art, array( 'H2', 'H3' ), true ) || 'P' === $art && ! $html->has_class( 'klein' ) || 'DIV' === $art && $html->has_class( 'einschub' ) ) {
+		} elseif ( in_array( $art, array( 'H2', 'H3' ), true ) || 'P' === $art && ! preg_match( '/\b(klein|reihen|unterzeile|\w+__achse)\b/', (string) $html->get_attribute( 'class' ) ) || 'DIV' === $art && $html->has_class( 'einschub' ) ) {
 			$titel = '';
 		} elseif ( 'TABLE' === $art && $titel ) {
 			$html->set_attribute( 'aria-labelledby', $titel );
