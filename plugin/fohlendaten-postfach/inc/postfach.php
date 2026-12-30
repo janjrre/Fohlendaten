@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.WP.AlternativeFunctions -- Hier geht es um Netzverbindungen, nicht um Dateien.
+
 /** Verbindung zum Postfach, besondere Ordner und Einrichtung. */
 
 // Serverdaten von IONOS: https://www.ionos.de/hilfe/e-mail/allgemeine-themen/serverinformationen-fuer-imap-pop3-und-smtp/

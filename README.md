@@ -6,6 +6,7 @@ Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhäng
 |---|---|
 | `theme/datencheck-theme` | Das WordPress-Theme |
 | `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite |
+| `plugin/fohlendaten-postfach` | E-Mails in WordPress lesen und schreiben |
 | `test` | Baut eine Testwebsite mit erfundenen Texten und prüft sie auf vielen Geräten |
 
 ## Testen
@@ -26,6 +27,8 @@ php test/plugin/website.php /tmp/website
 ```
 
 Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
+
+Das Postfach-Plugin hat einen eigenen Testaufbau mit Mailserver und erfundenen Mails, siehe [LIESMICH](plugin/fohlendaten-postfach/LIESMICH.md).
 
 Bei jedem Push laufen dieselben Prüfungen auf GitHub: Chrome, Firefox und Safaris WebKit in 18 Bildschirmgrößen, Safari auf simulierten iPhones und iPads, Chrome auf einem Android-Emulator, dazu Barrierefreiheit und Ladezeit.
 
