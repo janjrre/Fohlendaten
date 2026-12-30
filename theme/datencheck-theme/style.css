@@ -1748,6 +1748,7 @@ mark.offen { padding: 0 .25rem; }
 @media (forced-colors: active) {
 	:is(.deine__balken, .deine__glueck) i, .deine__legende li::before, .deine__feld svg, .deine__liste :checked ~ .deine__erg { forced-color-adjust: none; } :is(.deine__liste, .imstadion) input { appearance: auto; }
 	.deine__filter :checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+	.deine__feld .fugen { stroke: Canvas; }
 }
 @media print {
 	.deine__wahl, .deine__knoepfe, .deine__zurueck, .deine__fremd, .deine__bilanz [data-meldung], .imstadion { display: none !important; }
