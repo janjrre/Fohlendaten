@@ -130,6 +130,9 @@ function dct_transfers_zeit( $text ) {
 	return $z && str_starts_with( $z->format( 'Y-m-d H:i' ), $text ) ? $z->getTimestamp() : null;
 }
 
+// Für die Sitemap: Die Seite ändert sich über das Feld „fd_transfers“, dabei bleibt ihr Änderungsdatum stehen. Hier gilt der Stand aus dem Feld.
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && 'transfers' === $post->post_name ? max( (int) $zeit, min( time(), (int) dct_transfers_zeit( dct_transfers( $post )['stand'] ) ) ) : $zeit, 10, 2 );
+
 /**
  * Ist die Einschätzung in den drei Tagen vor dem Stand gestiegen (1) oder gefallen (-1)?
  */

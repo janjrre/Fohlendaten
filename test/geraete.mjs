@@ -83,6 +83,14 @@ const pruefe = () => {
 		if ( da && da !== e && ! e.contains( da ) && ! ( da.closest( 'label' )?.contains( e ) ) ) o.push( 'Klick trifft nicht: ' + ( e.textContent.trim().slice( 0, 30 ) || e.className ) + ' liegt unter ' + da.tagName + '.' + ( da.getAttribute( 'class' ) || '' ) );
 	}
 	scrollTo( 0, 0 );
+	// Hinter der Fußzeile kommt nichts mehr, auch nicht mit offenen Listen. In Safari lief eine Seite schon einmal leer weiter.
+	const zu = [ ...document.querySelectorAll( 'main details:not([open])' ) ], fuss = document.querySelector( '.fuss' );
+	zu.forEach( ( e ) => { e.open = true; } );
+	const leer = document.scrollingElement.scrollHeight - Math.max( innerHeight, fuss ? fuss.getBoundingClientRect().bottom + scrollY : Infinity );
+	if ( leer > 2 ) o.push( 'Hinter der Fußzeile kommen noch ' + Math.round( leer ) + ' Pixel' );
+	zu.forEach( ( e ) => { e.open = false; } );
+	// Die Zahl am längsten Balken darf nicht über den Rand ragen.
+	for ( const w of document.querySelectorAll( '.dcw-diagramm__wert' ) ) if ( w.checkVisibility() && w.getBoundingClientRect().right - parseFloat( getComputedStyle( w ).paddingRight ) > w.closest( '.dcw-diagramm' ).getBoundingClientRect().right + 1 ) o.push( 'Zahl am Balken abgeschnitten: ' + w.textContent.trim() );
 	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
 	return [ ...new Set( o ) ];
 };
