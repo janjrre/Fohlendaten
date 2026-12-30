@@ -6,11 +6,10 @@ defined( 'ABSPATH' ) || exit;
 
 /* ---------- Was in einer Zeile zusammenbleibt ---------- */
 
-// „9. Januar 1974“, „14. Spieltag“, „43 Großchancen“, „zu Hause“ und „Borussia-Park“ brechen nicht mehr mitten durch.
+// „9. Januar“, „14. Spieltag“, „43 Großchancen“, „zu Hause“ und „Borussia-Park“ brechen nicht mehr mitten durch.
 function dct_zusammen( $text ) {
 	static $muster = array(
 		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
-		'/\d\.\x{a0}(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=\d{4}\b)/u',
 		'/(?<=\d-)(?=mal\b)/u',
 		'/\bBY-(?=SA\b)/',
 		'/\b(DFB|UEFA)-(?=[CP])/',
@@ -22,7 +21,7 @@ function dct_zusammen( $text ) {
 		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.)|(?<=\bper) (?=Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b)/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\u{a0}", "\$1-\u{2060}", "\u{a0}" );
+	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\u{a0}", "\$1-\u{2060}", "\u{a0}" );
 	return is_string( $text ) && preg_match( '/\d|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|zu Hause|St\. P/', $text ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
 }
 if ( ! is_admin() ) {
@@ -403,6 +402,7 @@ function dct_wege_dazu() {
 		'spielzeiten'    => 'Alle Spielzeiten seit 1965',
 		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
 		'pokal'          => 'Pokal und Europa',
+		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
@@ -413,6 +413,7 @@ function dct_wege_dazu() {
 		'deine-elf'       => array( 'spieltag', 'prognose', 'saison' ),
 		'duelle'          => array( 'spielzeiten', 'trainer', 'spielarchiv' ),
 		'geburtstag'      => array( 'raetsel', 'spielzeiten', 'spielarchiv' ),
+		'jedes-spiel'     => array( 'spielarchiv', 'spielzeiten', 'trainer' ),
 		'pokal'           => array( 'spielzeiten', 'trainer', 'quiz' ),
 		'quiz'            => array( 'raetsel', 'spielzeiten', 'geburtstag' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
@@ -426,7 +427,7 @@ function dct_wege_dazu() {
 		return '';
 	}
 	$html = dct_wege( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ) );
-	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'deine-elf', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
+	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'deine-elf', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 
 /**

@@ -17,6 +17,7 @@ function dct_werkzeuge() {
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
+		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
@@ -50,6 +51,8 @@ function dct_stoebern_seite() {
 function dct_werkzeug_bild( $slug ) {
 	$svg = '';
 	switch ( $slug ) {
+		case 'jedes-spiel':
+			return dct_feld_silhouette();
 		case 'spielarchiv':
 			$zahl = array();
 			foreach ( dct_alle_spiele() as $s ) {
@@ -202,6 +205,8 @@ function dct_werkzeug_fund( $w ) {
 			}
 			arsort( $n );
 			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
+		case 'jedes-spiel':
+			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
 		case 'spielzeiten':
 			return '1965 stieg Gladbach in die Bundesliga auf. Seitdem sind es ' . dct_archiv_umfang()[1] . ' volle Spielzeiten, hier Spieltag für Spieltag.';
 		case 'spielarchiv':
@@ -236,7 +241,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '' ) {
 	$oben = array_shift( $liste );
 	$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
 	$p    = $p ? dct_prognose_jetzt( $p ) : null;
-	$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( 'duelle' === $oben['slug'] ? 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.' : '' );
+	$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( 'jedes-spiel' === $oben['slug'] ? 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.' : ( 'duelle' === $oben['slug'] ? 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.' : '' ) );
 	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2>'
 		. '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>'
 		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . $dazu_li . '</ul>' : '' ) . '</section>';

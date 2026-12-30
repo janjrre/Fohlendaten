@@ -124,6 +124,7 @@ foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrec
 	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielarchiv', 'post_title' => 'Das Spielarchiv' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jedes-spiel', 'post_title' => 'Jedes Spiel seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );

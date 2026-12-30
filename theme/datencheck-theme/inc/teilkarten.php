@@ -110,6 +110,34 @@ function dct_tb_spielzeit( $kurz ) {
 	);
 }
 
+/** „Jedes Spiel“: jede Zeile eine Spielzeit, links die Siege, rechts die Niederlagen. */
+function dct_tb_jedes_spiel() {
+	$jahre = dct_feld_jahre();
+	if ( count( $jahre ) < 60 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Jedes Spiel seit 1965',
+		'rubrik' => number_format( array_sum( array_map( 'array_sum', $jahre ) ), 0, ',', '.' ) . ' Ligaspiele in einem Bild',
+		'jahr'   => '',
+		'fuss'   => "Jede Zeile ist eine Spielzeit. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, schwarz\u{a0}verloren",
+		'rechts' => function ( $bild ) use ( $jahre ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 570 / dct_feld_hoch();
+			foreach ( $jahre as $jahr => $b ) {
+				$x = 0;
+				foreach ( array( '#00803c', '#b7c1ba', '#0a1210' ) as $k => $farbe ) {
+					for ( $i = 0; $i < $b[ $k ]; $i++ ) {
+						dct_tb_flaeche( $bild, 630 + $x * 14.2, 30 + dct_feld_zeilen()[ $jahr ] * $h, 12.6, $h * .8, $farbe );
+						++$x;
+					}
+				}
+			}
+		},
+		'spur'   => $jahre,
+	);
+}
+
 /** Das Spielarchiv: jedes Ergebnis ein Feld, je dunkler, desto öfter. */
 function dct_tb_spielarchiv() {
 	$alle = dct_alle_spiele();

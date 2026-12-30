@@ -16,7 +16,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
+  SEITEN: / /saison/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
 
 jobs:
   browser:
@@ -43,7 +43,7 @@ jobs:
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: Bedienung
         if: always() && (startsWith(matrix.teil, '1/'))
-        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
+        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
       - name: Rechnungen im Theme
         if: always() && matrix.art == 'chromium'
         run: php test/theme.php "$RUNNER_TEMP/website"
@@ -60,7 +60,7 @@ jobs:
   iphone:
     name: iPhone und iPad ${{ matrix.geraet }} (Simulator)
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -14,7 +14,7 @@ the_post();
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput -- in der Funktion escaped
 	echo dct_stoebern_regal( 'Diese Saison', 'hell', array( 'prognose', 'spieltag', 'abpfiff', 'rettungsrechner', 'deine-elf' ) );
-	echo dct_stoebern_regal( 'Seit 1965', 'dunkel', array( 'duelle', 'trainer', 'spielzeiten', 'spielarchiv', 'pokal', 'geburtstag' ), dct_stoebern_zufall() );
+	echo dct_stoebern_regal( 'Seit 1965', 'dunkel', array( 'jedes-spiel', 'duelle', 'trainer', 'spielzeiten', 'spielarchiv', 'pokal', 'geburtstag' ), dct_stoebern_zufall() );
 	echo dct_stoebern_regal( 'Zum Mitraten und Nachlesen', 'gruen', array( 'raetsel', 'quiz', 'begriffe' ) );
 	// phpcs:enable
 	?>

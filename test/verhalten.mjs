@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG, JEDES (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -328,6 +328,46 @@ for ( const s of liste( 'ZEITEN' ) ) {
 	const falsch = await p.goto( p.url().replace( '1971-72', '1971-73' ), { waitUntil: 'load' } );
 	melde( falsch.status() === 404 || ( await p.locator( 'h1' ).textContent() ) !== '1971/73', `${ s }: Eine Spielzeit, die es nicht gibt, zeigt keine Zahlen` );
 	await p.close();
+}
+// Jedes Spiel: Der Text verändert das Bild, am Ende kann man suchen, ein Kästchen antippen und mit den Pfeiltasten blättern.
+for ( const s of liste( 'JEDES' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForSelector( '.jedes.ist-bereit' );
+		const zu = ( i ) => p.evaluate( async ( i ) => {
+			const e = [ ...document.querySelectorAll( '.jedes__schritt' ) ].at( i );
+			scrollBy( { top: e.getBoundingClientRect().top - innerHeight * .55, behavior: 'instant' } );
+			await new Promise( ( f ) => setTimeout( f, 120 ) );
+			return [ e.classList.contains( 'ist-dran' ), document.querySelector( '.jedes' ).dataset.ordnung || 'zeit', [ ...document.querySelectorAll( '.jedes__jahr--hell' ) ].map( ( x ) => x.textContent ).join( ' ' ), document.querySelector( '.jedes__fahne' ).hidden ? '' : document.querySelector( '.jedes__fahne' ).textContent ].join( ' | ' );
+		}, i );
+		const gezeigt = [];
+		for ( let i = 0; i < await p.locator( '.jedes__schritt' ).count(); i++ ) gezeigt.push( await zu( i ) );
+		melde( gezeigt.length > 8 && gezeigt.every( ( x ) => x.startsWith( 'true' ) ) && gezeigt[ 0 ].endsWith( '1:1' ) && gezeigt.some( ( x ) => x.includes( '| 1977 | 12:0' ) ) && gezeigt.some( ( x ) => x.includes( '| ort' ) ) && gezeigt.some( ( x ) => x.includes( '| ergebnis | 1969 1998' ) ), `${ s } ${ w }: ${ gezeigt.length } Schritte verändern das Bild` );
+		await p.selectOption( '#j-gegner', 'Köln' );
+		await p.selectOption( '#j-trainer', 'Hennes Weisweiler' );
+		const satz = await p.textContent( '.jedes__summe' );
+		melde( /20 Ligaspiele gegen Köln unter Hennes Weisweiler: 12\sSiege, 4\sRemis, 4\sNiederlagen/.test( satz ), `${ s } ${ w }: Suche rechnet (${ satz })` );
+		await p.selectOption( '#j-gegner', '' );
+		await p.selectOption( '#j-trainer', '' );
+		const k = await p.locator( '.jedes__feld canvas' ).boundingBox();
+		/* 1977/78 ist die 13. Zeile, davor liegt eine Lücke vor 1970. */
+		const hoch = await p.evaluate( () => { const j = [ ...document.querySelectorAll( '.jedes__jahr[data-jahr]' ) ].find( ( e ) => e.dataset.jahr === '1970' ); return ( 5.7 + .4 ) / ( parseFloat( j.style.top ) / 100 ); } );
+		await p.mouse.click( k.x + 33.43 / 38.5 * k.width, k.y + 13.1 / hoch * k.height );
+		const spiel = await p.textContent( '.jedes__zeile' );
+		melde( /^12:0 zu Hause gegen Dortmund, 29\.\sApril\s1978/.test( spiel ), `${ s } ${ w }: Antippen nennt das Spiel (${ spiel.slice( 0, 50 ) })` );
+		await p.focus( '.jedes__feld canvas' );
+		await p.keyboard.press( 'ArrowRight' );
+		await p.keyboard.press( 'ArrowLeft' );
+		await p.keyboard.press( 'Home' );
+		const erstes = await p.getAttribute( '.jedes__feld canvas', 'aria-valuetext' );
+		melde( /August\s1977/.test( erstes ), `${ s } ${ w }: Pfeiltasten blättern (${ erstes })` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.jedes__feld svg path' ).count() === 3 && ! await ohne.locator( '.jedes__wahl' ).isVisible(), `${ s }: Ohne JavaScript steht das Bild auch da` );
+	await ohne.close();
 }
 // Alle Trainer: sortieren und zurück, der Link aus einer Spielzeit trifft den richtigen Trainer.
 for ( const s of liste( 'TRAINER' ) ) {

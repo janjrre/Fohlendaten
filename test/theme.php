@@ -86,6 +86,23 @@ $pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array
 $pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
 $pruefe( 'Der 30. Juni gehört zur alten Spielzeit, der 1. Juli zur neuen', array( dct_spielzeit_von( 19950630 ), dct_spielzeit_von( 19950701 ) ), array( 1994, 1995 ) );
 
+// Jedes Spiel: Was der Text behauptet, muss im Archiv stehen.
+$alle  = dct_trainer_spiele();
+$jahre = dct_feld_jahre();
+$jahr  = fn( $j ) => array_values( array_filter( $alle, fn( $s ) => $s['saison'] === $j ) );
+$pruefe( 'Jedes Spiel steht in genau einer Zeile', array( array_sum( array_map( 'array_sum', $jahre ) ), array_keys( $jahre ) === array_keys( dct_feld_zeilen() ), substr_count( dct_feld_svg(), 'h8.6' ) ), array( count( dct_alle_spiele() ), true, count( dct_alle_spiele() ) ) );
+$pruefe( 'Zeile 1991/92 hat 38 Kästchen, alle anderen abgeschlossenen 34', array_keys( array_filter( $jahre, fn( $b ) => 34 !== array_sum( $b ) ) ), array_values( array_unique( array_merge( array( 1991 ), 34 === array_sum( end( $jahre ) ) ? array() : array( array_key_last( $jahre ) ) ) ) ) );
+$pruefe( 'Zeilen mit den meisten und wenigsten Siegen', array( array_keys( array_column( $jahre, 0 ), max( array_column( $jahre, 0 ) ), true ), $jahre[1998][0], min( array_column( array_slice( $jahre, 0, 61 ), 0 ) ) ), array( array( 4 ), 4, 4 ) );
+$letztes = $jahr( 1977 )[33];
+$pruefe( '12:0 ist das letzte Kästchen 1977/78', array( $letztes['tore'], $letztes['gegen'], wp_date( 'Ymd', $letztes['datum'] ) ), array( 12, 0, '19780429' ) );
+$favre = array_filter( $jahr( 2010 ), fn( $s ) => (int) wp_date( 'Ymd', $s['datum'] ) >= 20110214 );
+$pruefe( 'Vor Favre 16 Punkte aus 22 Spielen, danach sechs Siege aus zwölf', array( array_sum( array_column( array_slice( $jahr( 2010 ), 0, 22 ), 'punkte' ) ), count( $favre ), dct_feld_bilanz( $favre )[0], dct_spielzeit( 2010 )['plaetze'][21], dct_spielzeit( 2011 )['platz'] ), array( 16, 12, 6, 18, 4 ) );
+$lang = fn( $liga ) => count( dct_serie( array_filter( $alle, fn( $s ) => $s['liga'] === $liga ), fn( $s ) => $s['tore'] >= $s['gegen'] ) );
+$pruefe( 'In der Bundesliga nie so lange ungeschlagen wie in der zweiten Liga', array( $lang( 2 ), $lang( 1 ) < $lang( 2 ) ), array( 19, true ) );
+$ort = array_map( fn( $h ) => dct_feld_bilanz( array_filter( $alle, fn( $s ) => $s['heim'] === $h ) )[2], array( true, false ) );
+$pruefe( 'Auswärts mehr als doppelt so oft verloren', $ort[1] > 2 * $ort[0], true );
+$pruefe( 'Alle Schritte sind da', array_map( fn( $s ) => $s[0], array_slice( dct_feld_schritte(), 0, 9 ) ), array( 'Hier geht es los', 'Acht Jahre, fünf Titel', 'Das letzte Kästchen der Zeile', 'Zwölf Siege am Stück', 'Zwei Abstiege', 'Die längste Serie, eine Liga tiefer', 'Erst Letzter, dann Vierter', 'Zu Hause und auswärts', 'Einmal aufräumen' ) );
+
 // Alle Trainer: Siege, Remis und Niederlagen wie beim DFB und in der Wikipedia. Jedes Spiel hat genau einen Trainer.
 $zeit = array();
 foreach ( dct_trainer_amtszeiten() as $a ) {
