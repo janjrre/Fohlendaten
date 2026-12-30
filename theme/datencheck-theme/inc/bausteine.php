@@ -27,7 +27,7 @@ function dct_kull_geschichten() {
 	if ( $liste === null ) {
 		$liste = dct_beitraege( array( 'numberposts' => 60, 'category_name' => 'kull', 'orderby' => 'date', 'order' => 'DESC' ) );
 		usort( $liste, function ( $x, $y ) {
-			$unterschied = dct_jahr( $y ) <=> dct_jahr( $x );
+			$unterschied = array( dct_jahr( $y ), dct_monat( $y ) ) <=> array( dct_jahr( $x ), dct_monat( $x ) );
 			return $unterschied ? $unterschied : strcmp( $y->post_date, $x->post_date );
 		} );
 	}
@@ -40,6 +40,14 @@ function dct_jahr( $post ) {
 		$jahr = $m[1];
 	}
 	return $jahr;
+}
+
+/**
+ * Monat des Spiels als Zahl, aus dem Datum im Spielstand („Bökelberg, 20. Oktober 1971“). 0, wenn keins dasteht.
+ */
+function dct_monat( $post ) {
+	$monate = array( 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' );
+	return preg_match( '/\d{1,2}\. (\p{Lu}\p{L}+) \d{4}/u', dct_feld( $post, 'stand' ), $m ) ? (int) array_search( $m[1], $monate, true ) + (int) in_array( $m[1], $monate, true ) : 0;
 }
 
 /**
@@ -322,13 +330,14 @@ function dct_zeitstrahl( $aktuell = 0 ) {
 	}
 	$jahre = array_map( 'dct_jahr', $liste );
 	$oft   = array_count_values( $jahre );
+	$kurz  = array( '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.' );
 	?>
 	<nav class="strahl" aria-label="Geschichten nach Jahren">
 		<ol style="--n:<?php echo count( $liste ); ?>">
 			<?php
 			foreach ( $liste as $i => $g ) :
 				// Zwei Geschichten aus demselben Jahr unterscheidet der Monat. Große Sprünge sind gestrichelt.
-				$monat = $oft[ $jahre[ $i ] ] > 1 && preg_match( '/\d{1,2}\. (\p{Lu}\p{L}+) \d{4}/u', dct_feld( $g, 'stand' ), $m ) ? $m[1] : '';
+				$monat = $oft[ $jahre[ $i ] ] > 1 ? $kurz[ dct_monat( $g ) ] : '';
 				$weit  = (int) ( $jahre[ $i + 1 ] ?? 0 ) - (int) $jahre[ $i ] > 15;
 				?>
 				<li<?php echo $weit ? ' class="ist-weit"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $g ) ); ?>"<?php echo $aktuell === $g->ID ? ' aria-current="page"' : ''; ?> title="<?php echo esc_attr( dct_kurztitel( $g ) ); ?>"><span><?php echo esc_html( $jahre[ $i ] ); ?></span><?php echo $monat !== '' ? ' <small>' . esc_html( $monat ) . '</small>' : ''; ?><i class="screen-reader-text"> <?php echo esc_html( dct_kurztitel( $g ) ); ?></i></a></li>
