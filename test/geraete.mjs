@@ -54,6 +54,8 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 		if ( ! browser.isConnected() ) browser = await starte();
 		const ctx = await browser.newContext( { viewport: { width: b, height: h }, hasTouch: handy, ...( art !== 'firefox' && handy ? { isMobile: true } : {} ), reducedMotion: 'reduce', locale: 'de-DE' } );
 		const p = await ctx.newPage();
+		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter.
+		const wecker = setTimeout( () => { f.add( 'Seite hängt länger als eine Minute' ); ctx.close().catch( () => 0 ); }, 60000 );
 		p.on( 'pageerror', e => f.add( 'Skriptfehler: ' + e.message ) );
 		p.on( 'console', m => m.type() === 'error' && ! ( s.includes( 'gibtsnicht' ) && m.text().includes( '404' ) ) && f.add( 'Konsole: ' + m.text().slice( 0, 140 ) ) );
 		p.on( 'response', r => r.status() > 399 && ! s.includes( 'gibtsnicht' ) && f.add( r.status() + ' ' + r.url() ) );
@@ -68,7 +70,8 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 					await new Promise( r => setTimeout( r, 40 ) );
 				}
 				scrollTo( 0, 0 );
-				await Promise.all( [ ...document.images ].map( x => x.decode().catch( () => 0 ) ) );
+				// Manche Browser antworten bei einem Bild nie. Darauf wartet die Prüfung höchstens vier Sekunden.
+				await Promise.race( [ Promise.all( [ ...document.images ].map( x => x.decode().catch( () => 0 ) ) ), new Promise( r => setTimeout( r, 4000 ) ) ] );
 			} );
 			( await p.evaluate( pruefe ) ).forEach( x => f.add( x ) );
 			const menue = p.locator( '.menue summary' );
@@ -83,7 +86,9 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 		} catch ( e ) {
 			f.add( 'Abbruch: ' + e.message.split( '\n' )[ 0 ] );
 		}
+		clearTimeout( wecker );
 		geprueft++;
+		if ( process.env.LAUT ) console.log( art, b + 'x' + h, s, 'nach', Math.round( performance.now() / 1000 ), 's' );
 		if ( [ ...f ].length ) {
 			fehler++;
 			console.log( `${ art } ${ b }x${ h } ${ s }\n   ` + [ ...f ].slice( 0, 12 ).join( '\n   ' ) );

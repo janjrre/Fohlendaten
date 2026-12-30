@@ -40,7 +40,7 @@ jobs:
       - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
       - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
       - name: Alle Seiten in 18 Größen
-        run: TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
+        run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: Bedienung
         if: always() && (startsWith(matrix.teil, '1/'))
         run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
