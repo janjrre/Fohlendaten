@@ -192,4 +192,4 @@ def main():
     print(dict(bericht)); print('Auffällig', len(schief)); [print(' ', x) for x in schief]; print('Datum offen', len(unsicher)); [print(' ', x) for x in unsicher]
     json.dump(dict(spiele=alles, saisons=saisons, staende=staende), open(ZIEL / 'alle_1965_2007.json', 'w'), ensure_ascii=False)
 
-main()
+if __name__ == '__main__': main()

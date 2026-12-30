@@ -1,0 +1,89 @@
+<?php
+/**
+ * Eine Spielzeit: Weg durch die Tabelle, alle Tore, alle Spiele, Abschlusstabelle.
+ */
+defined( 'ABSPATH' ) || exit;
+$dct_z      = dct_spielzeit( $args['jahr'] );
+$dct_n      = count( $dct_z['spiele'] );
+$dct_oben   = max( array_column( $dct_z['spiele'], 'tore' ) );
+$dct_unten  = max( array_column( $dct_z['spiele'], 'gegen' ) );
+$dct_art    = in_array( 'Meister', $dct_z['titel'], true ) ? ' ist-meister' : ( 2 === $dct_z['liga'] ? ' ist-zweite' : '' );
+$dct_storys = dct_spielzeit_geschichten( $dct_z['jahr'] );
+$dct_haelfte = intdiv( $dct_n, 2 );
+// Durch verlegte Spiele ist die erste Hälfte nicht immer die Hinrunde.
+$dct_teilen = count( array_unique( array_column( array_slice( $dct_z['spiele'], 0, $dct_haelfte ), 'gegner' ) ) ) === $dct_haelfte ? array( 'Hinrunde', 'Rückrunde' ) : array( 'Spiele 1 bis ' . $dct_haelfte, 'Spiele ' . ( $dct_haelfte + 1 ) . ' bis ' . $dct_n );
+$dct_teilen = array_combine( $dct_teilen, array( array( 0, $dct_haelfte ), array( $dct_haelfte, $dct_n ) ) );
+$dct_wahl   = 0;
+foreach ( $dct_z['spiele'] as $dct_i => $dct_s ) {
+	$dct_b    = $dct_z['spiele'][ $dct_wahl ];
+	$dct_wahl = array( $dct_s['tore'] - $dct_s['gegen'], $dct_s['tore'] ) > array( $dct_b['tore'] - $dct_b['gegen'], $dct_b['tore'] ) ? $dct_i : $dct_wahl;
+}
+$dct_zeile = function ( $s, $i ) use ( $dct_z ) {
+	$art = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
+	return '<li class="ist-' . $art . '" data-platz="' . (int) $dct_z['plaetze'][ $i ] . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( dct_gegen( $s ) ) . '<small>' . esc_html( wp_date( 'j. F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small></p></li>';
+};
+$dct_blatt = function ( $ort ) use ( $dct_z ) {
+	$html = '';
+	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+		$url   = dct_spielzeit_url( $dct_z['jahr'] + $d );
+		$html .= $url ? '<a class="' . $klasse . '" href="' . esc_url( $url ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( dct_zeit_name( $dct_z['jahr'] + $d ) ) . '</a>' : '<span></span>';
+		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">Alle Spielzeiten</a>' : '';
+	}
+	return '<nav class="blaettern" aria-label="' . esc_attr( 'Spielzeiten' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
+};
+$dct_s = $dct_z['spiele'][ $dct_wahl ];
+?>
+<main id="main" class="zeit<?php echo esc_attr( $dct_art ); ?>">
+	<div class="zeit__kopf">
+		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<h1><?php echo esc_html( dct_zeit_name( $dct_z['jahr'] ) ); ?></h1>
+		<p class="zeit__rang"><?php echo esc_html( dct_spielzeit_rang( $dct_z ) ); ?></p>
+		<p class="zeit__satz"><?php echo esc_html( dct_spielzeit_satz( $dct_z ) ); ?></p>
+	</div>
+	<section class="lauf" aria-labelledby="z-lauf" style="--n:<?php echo (int) $dct_n; ?>;--oben:<?php echo (int) $dct_oben; ?>;--unten:<?php echo (int) $dct_unten; ?>;--i:<?php echo (int) $dct_wahl; ?>">
+		<h2 class="ueberschrift" id="z-lauf"><?php echo esc_html( dct_spielzeit_kurventitel( $dct_z ) ); ?></h2>
+		<div class="lauf__innen">
+			<div class="lauf__bild">
+				<p class="unterzeile">Tabellenplatz nach jedem Spieltag</p>
+				<div class="lauf__feld">
+					<div class="lauf__plaetze">
+						<?php foreach ( array_unique( array( 1, (int) round( $dct_z['vereine'] / 2 ), $dct_z['vereine'] ) ) as $dct_p ) : ?><span aria-hidden="true" style="top:<?php echo esc_attr( round( ( $dct_p - .5 ) / $dct_z['vereine'] * 100, 2 ) ); ?>%"><?php echo (int) $dct_p; ?></span><?php endforeach; ?>
+						<svg viewBox="0 0 <?php echo (int) $dct_n . ' ' . (int) $dct_z['vereine']; ?>" preserveAspectRatio="none" role="img" aria-label="<?php echo esc_attr( 'Platz ' . $dct_z['plaetze'][0] . ' nach dem ersten Spiel, Platz ' . end( $dct_z['plaetze'] ) . ' am Ende.' ); ?>"><path class="hilfe" d="<?php echo esc_attr( 'M0 .5H' . $dct_n . 'M0 ' . ( round( $dct_z['vereine'] / 2 ) - .5 ) . 'H' . $dct_n . 'M0 ' . ( $dct_z['vereine'] - .5 ) . 'H' . $dct_n ); ?>"/><path d="<?php echo esc_attr( dct_platzlinie( $dct_z['plaetze'] ) ); ?>"/></svg>
+					</div>
+					<p class="unterzeile">Jedes Kästchen ist ein Tor: oben Gladbach, unten der Gegner</p>
+					<div class="lauf__tore" aria-hidden="true"><?php foreach ( $dct_z['spiele'] as $dct_t ) : ?><i style="--t:<?php echo (int) $dct_t['tore']; ?>;--g:<?php echo (int) $dct_t['gegen']; ?>"></i><?php endforeach; ?></div>
+					<i class="lauf__zeiger" aria-hidden="true"></i>
+					<input type="range" min="0" max="<?php echo (int) ( $dct_n - 1 ); ?>" value="<?php echo (int) $dct_wahl; ?>" aria-label="Spiel" autocomplete="off" hidden>
+				</div>
+			</div>
+			<div class="lauf__karte">
+				<p class="rubrik" data-nummer><?php echo esc_html( ( $dct_wahl + 1 ) . '. Spiel' ); ?></p>
+				<p class="lauf__ergebnis"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_s ) ); ?></span></p>
+				<p data-text><?php echo esc_html( wp_date( 'j. F Y', $dct_s['datum'] ) . ( $dct_s['schuetzen'] ? ', ' . dct_archiv_tore( $dct_s['schuetzen'] ) : '' ) ); ?></p>
+				<p data-platz><?php echo esc_html( 'Danach Platz ' . $dct_z['plaetze'][ $dct_wahl ] ); ?></p>
+				<p><button type="button" class="archiv__leeren" data-bild hidden data-saison="<?php echo esc_attr( dct_zeit_name( $dct_z['jahr'] ) ); ?>" data-platz-ende="<?php echo (int) $dct_z['platz']; ?>" data-satz="<?php echo esc_attr( dct_spielzeit_kurz( $dct_z ) ); ?>">Als Bild teilen</button></p>
+			</div>
+		</div>
+	</section>
+	<?php if ( $dct_storys ) : ?>
+	<section class="kull zeit__storys"><h2 class="ueberschrift">Aus dieser Spielzeit</h2><div class="kacheln"><?php foreach ( $dct_storys as $dct_p ) { dct_kachel( $dct_p, false, 'h3' ); } ?></div></section>
+	<?php endif; ?>
+	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_spielzeit_auffaellig( $dct_z ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
+	<div class="zeit__rest">
+		<section class="archiv__liste zeit__spiele" aria-labelledby="z-spiele">
+			<h2 class="ueberschrift" id="z-spiele"><?php echo esc_html( 'Alle ' . $dct_n . ' Spiele' ); ?></h2>
+			<div><?php foreach ( $dct_teilen as $dct_name => $dct_r ) : ?><div><h3><?php echo esc_html( $dct_name ); ?></h3><ol start="<?php echo (int) $dct_r[0] + 1; ?>"><?php for ( $dct_i = $dct_r[0]; $dct_i < $dct_r[1]; $dct_i++ ) { echo $dct_zeile( $dct_z['spiele'][ $dct_i ], $dct_i ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol></div><?php endforeach; ?></div>
+		</section>
+		<?php if ( $dct_z['tabelle'] ) : ?>
+		<section class="zeit__tabelle" aria-labelledby="z-tabelle">
+			<h2 class="ueberschrift" id="z-tabelle">Die Tabelle am Ende</h2>
+			<table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Siege">S</abbr></th><th scope="col"><abbr title="Unentschieden">U</abbr></th><th scope="col"><abbr title="Niederlagen">N</abbr></th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>
+				<?php foreach ( $dct_z['tabelle'] as $dct_i => $dct_t ) : ?><tr<?php echo 'Gladbach' === $dct_t[0] ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) $dct_i + 1; ?></td><th scope="row"><?php echo esc_html( $dct_t[0] ); ?></th><td><?php echo (int) $dct_t[1]; ?></td><td><?php echo (int) $dct_t[2]; ?></td><td><?php echo (int) $dct_t[3]; ?></td><td><?php echo (int) $dct_t[4] . ':' . (int) $dct_t[5]; ?></td><td><b><?php echo (int) $dct_t[6]; ?></b></td></tr><?php endforeach; ?>
+			</tbody></table>
+			<?php if ( $dct_z['hinweis'] ) : ?><p class="klein"><?php echo esc_html( $dct_z['hinweis'] ); ?></p><?php endif; ?>
+			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		</section>
+		<?php endif; ?>
+	</div>
+	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+</main>

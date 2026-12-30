@@ -124,6 +124,7 @@ foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrec
 	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielarchiv', 'post_title' => 'Das Spielarchiv' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielzeiten', 'post_title' => 'Alle Spielzeiten seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geburtstag', 'post_title' => 'Wo stand Gladbach, als du geboren wurdest?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'begriffe', 'post_title' => 'Begriffe', 'post_content' => '<!-- wp:paragraph --><p>Erfundene Erklärungen.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class="wp-block-heading">Ein Abschnitt</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>Testwert (xT)</strong> ist ein erfundener Wert zwischen 0 und 1, der in den Beiträgen einmal vorkommt.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Große Probe</strong> sagt man, wenn viele Spiele hinter einer Zahl stehen.</p><!-- /wp:paragraph -->' ) );
 // Quiz: Die letzte Frage gehört zu einem Entwurf und darf nicht erscheinen.

@@ -79,7 +79,7 @@ window.dctBild = ( () => {
 		fenster.querySelector( '[role="status"]' ).textContent = '';
 		const bild = fenster.querySelector( 'img' );
 		bild.src = URL.createObjectURL( blob );
-		bild.alt = `${ k.ueber } ${ k.zahl }. ${ k.satz }`;
+		bild.alt = `${ k.ueber }: ${ k.zahl.replace( /\.$/, '' ) }. ${ k.satz }`;
 		fenster.showModal();
 		return true;
 	};

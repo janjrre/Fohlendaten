@@ -30,6 +30,7 @@
 		text.textContent = laeuft ? `Die Saison läuft noch. ${ p } Punkte, ${ t }:${ g } Tore.` : `${ s } Siege, ${ u } Remis, ${ n } Niederlagen, ${ t }:${ g } Tore.${ rest }`;
 		karte.replaceChildren( kopf, text );
 		( extra.storys[ jahr ] || [] ).forEach( ( [ name, url ] ) => { const q = el( 'p' ), a = el( 'a', name, 'pfeil' ); a.href = url; q.append( a ); karte.append( q ); } );
+		if ( extra.adresse && jahr <= extra.bis ) { const q = el( 'p' ), a = el( 'a', `Alles zur Spielzeit ${ zeit( jahr ) }`, 'pfeil' ); a.href = extra.adresse.replace( '1970-71', zeit( jahr ).replace( '/', '-' ) ); q.append( a ); karte.append( q ); }
 		regler.setAttribute( 'aria-valuetext', `${ zeit( jahr ) }, Platz ${ platz }${ liga === 2 ? ' in der zweiten Liga' : '' }` );
 	};
 	regler.hidden = false;

@@ -13,11 +13,11 @@ const nimm = muster => geraete.filter( g => muster.test( g.name ) ).pop();
 const alle = [ /^iPhone \d+ Pro Max$/, /^iPhone \d+$/, /^iPhone (SE|\d+e)/, /^iPad mini/, /^iPad Pro/ ].map( nimm ).filter( Boolean );
 const wahl = process.env.GERAET ? [ alle[ +process.env.GERAET ] ].filter( Boolean ) : alle;
 console.log( 'Geräte:', wahl.map( g => g.name ).join( ', ' ) );
-const seiten = [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/rettungsrechner/', '/quiz/', '/category/kull/' ];
+const seiten = [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/rettungsrechner/', '/quiz/', '/category/kull/', '/spielzeiten/', '/spielzeiten/1970-71/' ];
 let fehler = 0;
 
-async function oeffne( g, weg, lauf ) {
-	for ( let versuch = 0; versuch < 3; versuch++ ) {
+async function oeffne( g, weg, lauf, versuche = 3 ) {
+	for ( let versuch = 0; versuch < versuche; versuch++ ) {
 		try { sim( 'openurl', g.udid, BASIS + weg ); } catch ( e ) { console.log( 'openurl:', e.message.split( '\n' )[ 0 ] ); }
 		for ( let i = 0; i < 40; i++ ) {
 			await warte( 500 );
@@ -33,6 +33,8 @@ for ( const g of wahl ) {
 	try { sim( 'boot', g.udid ); } catch {}
 	try { sim( 'bootstatus', g.udid, '-b' ); } catch ( e ) { console.log( g.name, 'startet nicht:', e.message ); fehler++; continue; }
 	await warte( 10000 );
+	// Safari braucht beim ersten Mal manchmal Minuten. Erst danach zählt es.
+	await oeffne( g, `/?mess=0&lauf=warm-${ name }`, `warm-${ name }`, 12 );
 	for ( const seite of seiten ) {
 		const kurz = seite.replace( /\W+/g, '-' ).replace( /^-|-$/g, '' ) || 'start';
 		for ( let i = 0; i < 4; i++ ) {

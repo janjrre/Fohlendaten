@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -284,6 +284,29 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	melde( new Set( zahlen ).size === 1, `${ s }: Duisburg zählt überall gleich viele Spiele (${ zahlen.join( ', ' ) })` );
 	await p.close();
 }
+// Alle Spielzeiten: Jede Kachel führt weiter, die Einzelseite zeigt zum Regler immer das passende Spiel.
+for ( const s of liste( 'ZEITEN' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const k = await p.evaluate( () => [ ...document.querySelectorAll( '.zeiten__raster li a' ) ].map( ( a ) => a.href ) );
+	melde( k.length >= 61 && new Set( k ).size === k.length, `${ s }: ${ k.length } Kacheln mit eigenem Ziel` );
+	await p.goto( k.find( ( u ) => u.includes( '1970-71' ) ), { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => { const q = ( x ) => document.querySelector( x ).textContent; return { nummer: q( '[data-nummer]' ), text: q( '.lauf__ergebnis' ) + ' ' + q( '[data-text]' ), platz: q( '.lauf__karte [data-platz]' ), da: [ ...document.querySelectorAll( '.lauf__tore i' ) ].findIndex( ( i ) => i.classList.contains( 'ist-da' ) ) }; } );
+	const an = await lies();
+	await p.locator( '.lauf input' ).focus();
+	await p.keyboard.press( 'End' );
+	const ende = await lies();
+	await p.keyboard.press( 'Home' );
+	const los = await lies();
+	melde( an.da > 0 && ende.nummer === '34. Spiel' && ende.da === 33 && ende.text.includes( '4:1 bei Frankfurt' ) && ende.text.includes( '5. Juni 1971' ) && ende.platz === 'Danach Platz 1', `${ s }: Letztes Spiel 1970/71 (${ ende.text.slice( 0, 60 ) })` );
+	melde( los.nummer === '1. Spiel' && los.da === 0 && los.text !== ende.text, `${ s }: Regler springt an den Anfang (${ los.text.slice( 0, 50 ) })` );
+	await p.click( '.blaettern .weiter' );
+	await p.waitForLoadState( 'load' );
+	melde( ( await p.locator( 'h1' ).textContent() ) === '1971/72', `${ s }: Weiterblättern zur nächsten Spielzeit` );
+	const falsch = await p.goto( p.url().replace( '1971-72', '1971-73' ), { waitUntil: 'load' } );
+	melde( falsch.status() === 404 || ( await p.locator( 'h1' ).textContent() ) !== '1971/73', `${ s }: Eine Spielzeit, die es nicht gibt, zeigt keine Zahlen` );
+	await p.close();
+}
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.
 for ( const s of liste( 'BEGRIFF' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
@@ -303,6 +326,7 @@ for ( const s of liste( 'BEGRIFF' ) ) {
 for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
+	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {

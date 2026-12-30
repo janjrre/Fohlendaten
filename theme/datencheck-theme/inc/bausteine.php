@@ -342,8 +342,8 @@ function dct_verwandte( $post, $liste, $anzahl = 3 ) {
 /**
  * Unter den Geschichten: Wer bis hierher gelesen hat, darf spielen und stöbern.
  */
-function dct_weiter_ausprobieren() {
-	$html = '';
+function dct_weiter_ausprobieren( $post = null ) {
+	$html = $post ? dct_spielzeit_link( $post ) : '';
 	foreach ( array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' ) as $slug => $text ) {
 		$seite = get_page_by_path( $slug );
 		$html .= $seite && 'publish' === get_post_status( $seite ) ? '<li><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $text ) . '</a></li>' : '';
@@ -490,7 +490,7 @@ function dct_hauptlinks() {
  */
 function dct_extralinks() {
 	$html = '';
-	foreach ( array( 'spielarchiv' => 'Spielarchiv', 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
+	foreach ( array( 'spielarchiv' => 'Spielarchiv', 'spielzeiten' => 'Alle Spielzeiten', 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
 		$seite = get_page_by_path( $slug );
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
 			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';

@@ -66,6 +66,26 @@ $pruefe( '15 Spiele ohne Sieg 2025', $serie( fn( $s ) => $s['tore'] <= $s['gegen
 $pruefe( '29 Heimspiele ohne Niederlage', $serie( fn( $s ) => $s['tore'] >= $s['gegen'], array_filter( $fertig, fn( $s ) => $s['heim'] ) ), '29, März 1983 bis November 1984' );
 $pruefe( 'Ergebnisfeld zählt jedes Spiel einmal', array_sum( array_map( 'intval', preg_match_all( '/>(\d+)<\/button>/', dct_ergebnisfeld( $fertig ), $m ) ? $m[1] : array() ) ), 2078 );
 
+// Alle Spielzeiten: Tabelle, Spiele und Profil müssen dasselbe sagen.
+$schief = array();
+$rang   = array();
+foreach ( $archiv['zeiten'] as $z ) {
+	$zeit = dct_spielzeit( $z[0] );
+	$wir  = array_search( 'Gladbach', array_column( $zeit['tabelle'], 0 ), true );
+	$t    = $zeit['tabelle'][ $wir ];
+	$aus  = array( count( array_filter( $zeit['spiele'], fn( $s ) => $s['tore'] > $s['gegen'] ) ), array_sum( array_column( $zeit['spiele'], 'tore' ) ), array_sum( array_column( $zeit['spiele'], 'gegen' ) ) );
+	$rang[ $z[0] ] = dct_spielzeit_rang( $zeit );
+	if ( $wir + 1 !== $zeit['platz'] || end( $zeit['plaetze'] ) !== $zeit['platz'] || $aus !== array( $t[1], $t[4], $t[5] ) || array( $zeit['s'], $zeit['tore'], $zeit['gegen'], $zeit['punkte'] ) !== array( $t[1], $t[4], $t[5], $t[6] ) || count( $zeit['spiele'] ) !== 2 * $zeit['vereine'] - 2 || ! dct_spielzeit_kurventitel( $zeit ) ) {
+		$schief[] = $z[0];
+	}
+}
+$pruefe( 'Alle 61 Spielzeiten: Tabelle, Spiele und Verlauf passen zusammen', array( count( $rang ), $schief ), array( 61, array() ) );
+$pruefe( 'Fünfmal Meister', array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Deutscher Meister' ) ) ), array( 1969, 1970, 1974, 1975, 1976 ) );
+$pruefe( 'Abstiege und Aufstiege', array( array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Abstieg' ) ) ), array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Aufstieg' ) ) ) ), array( array( 1998, 2006 ), array( 2000, 2007 ) ) );
+$pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array( 'Deutscher Meister und UEFA-Cup-Sieger', "Platz\u{a0}18 und Abstieg", 'Zweitligameister und Aufstieg' ) );
+$pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
+$pruefe( 'Der 30. Juni gehört zur alten Spielzeit, der 1. Juli zur neuen', array( dct_spielzeit_von( 19950630 ), dct_spielzeit_von( 19950701 ) ), array( 1994, 1995 ) );
+
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );
 $pruefe( 'Begriff mit Kürzel', array( $b['id'], $b['worte'] ), array( 'b-xg', array( 'xG', 'Expected Goals' ) ) );
