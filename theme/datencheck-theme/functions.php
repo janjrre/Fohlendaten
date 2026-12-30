@@ -40,6 +40,7 @@ require get_template_directory() . '/inc/jedes-spiel.php';
 require get_template_directory() . '/inc/minuten.php';
 require get_template_directory() . '/inc/auswaerts.php';
 require get_template_directory() . '/inc/chronik.php';
+require get_template_directory() . '/inc/transfers.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/teilbild.php';
 require get_template_directory() . '/inc/teilkarten.php';

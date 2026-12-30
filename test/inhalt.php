@@ -134,6 +134,25 @@ foreach ( array( 1900 => 'Ein erfundener Anfang', 1919 => 'Ein Platz in der Grub
 }
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geschichte', 'post_title' => 'Rauf und runter', 'post_content' => wp_slash( $jahre . $quellen ) ) );
 update_post_meta( $seite, 'fd_kapitel', '1919 | ' . test_bild( 40, 1920, 1280, true ) . " | 50% 40%\n1970 | " . test_bild( 41, 1200, 1600, true ) . " | 50% 40%\n1978 | 12:0 | gegen Nordstadt, erfunden\n2004 | " . test_bild( 42, 1920, 940, false ) . "\n2011 | " . test_bild( 43, 1920, 1280, false ) . ' | 50% 50%' );
+// Transfers: erfundene Namen auf allen Stufen. Der Eintrag ohne Quelle und der ohne Stufe dürfen nicht erscheinen.
+$transfers = "stand: 2027-01-02 17:30\nfazit: Ein erfundener Verteidiger ist fast da, ein Sechser fehlt.\nsatz: Alle Namen auf dieser Testseite sind ausgedacht.\nlagetitel: Was gesucht wird\nlage: Ein Absatz, der erklärt, welche Position besetzt werden soll und wie viel Geld dafür da ist.\nlage: Und noch einer.\nquelle: 2026-12-27 | Testblatt | https://example.org/lage | nennt den Rahmen\n";
+foreach ( array(
+	array( 'Bodo van der Buchenholz-Eichenau', 'gerücht', 'kommt', 5, "kurz: Buchenholz-E.\nverlauf: 2026-12-30 | 3 | ein erster Bericht\nverlauf: 2027-01-01 | 5 | die Vereine sind sich im Grundsatz einig\ndafür: Zwei Redaktionen berichten unabhängig voneinander.\ndafür: Er spielt auf der Position, die gesucht wird.\ndagegen: Unterschrieben ist noch nichts." ),
+	array( 'Ivo Immergrün', 'gerücht', 'kommt', 3, 'dafür: Er sucht mehr Spielzeit.' ),
+	array( 'Karl Klee', 'gerücht', 'kommt', 1, 'dagegen: Es gibt nur ein einzelnes Konto als Quelle.' ),
+	array( 'Lutz Linde', 'gerücht', 'kommt', 1, 'dagegen: Sein Verein widerspricht.' ),
+	array( 'Max Moos', 'gerücht', 'geht', 4, "verlauf: 2026-12-30 | 5 | alles sah klar aus\nverlauf: 2027-01-02 | 4 | der Preis ist wieder offen\ndafür: Er hat den Wunsch hinterlegt.\ndagegen: Ein Preis steht nicht fest." ),
+	array( 'Nils Nelke', 'gerücht', 'geht', 3, 'dafür: Er spielt kaum.' ),
+	array( 'Otto Olive', 'gerücht', 'geht', 3, 'dafür: Er spielt kaum.' ),
+	array( 'Paul Pappel', 'bestätigt', 'geht', 0, '' ),
+	array( 'Quirin Quitte', 'erledigt', 'kommt', 0, '' ),
+	array( 'Rolf Ohnestufe', 'gerücht', 'kommt', 0, '' ),
+) as list( $wer, $art, $richtung, $stufe, $mehr ) ) {
+	$transfers .= "\n== $wer\nart: $art\nrichtung: $richtung\nstufe: $stufe\nwer: Innenverteidiger, 23, FC Nordstadt\nworum: Ein erfundener Bericht mit ein paar Worten dazu, was genau gemeldet wurde und wann.\n$mehr\nquelle: 2026-12-30 | Testblatt | https://example.org/m%C3%BCnchen?a=1&b=2 | meldet es als Erstes\nquelle: 2027-01-01 | Rundfunk Nordstadt | https://example.org/zwei | bestätigt die Gespräche aus eigener Recherche\n";
+}
+$transfers .= "\n== Sven Ohnequelle\nart: gerücht\nrichtung: kommt\nstufe: 5\nworum: Darf nicht erscheinen.\nquelle: gestern | Hörensagen | keine Adresse | nichts\n";
+$seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'transfers', 'post_title' => 'Transfers und Gerüchte', 'post_content' => wp_slash( $h2( 'Die Neuen vom Sommer' ) . $p( $absatz[0] ) ) ) );
+update_post_meta( $seite, 'fd_transfers', wp_slash( $transfers ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
