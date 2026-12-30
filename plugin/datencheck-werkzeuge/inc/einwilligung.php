@@ -260,10 +260,10 @@ add_action( 'wp_footer', function () {
 	$ds = get_privacy_policy_url();
 	$im = get_page_by_path( 'impressum' );
 	?>
-	<div class="dcw-einwilligung" role="dialog" aria-modal="false" aria-labelledby="dcw-ew-titel" hidden>
+	<div class="dcw-einwilligung" role="dialog" aria-modal="false" aria-labelledby="dcw-ew-titel" aria-describedby="dcw-ew-text" tabindex="-1" hidden>
 		<div class="dcw-einwilligung__innen">
 			<p id="dcw-ew-titel" class="dcw-einwilligung__titel">Cookie-Einstellungen</p>
-			<p class="dcw-einwilligung__text"><?php echo esc_html( $d['text'] ); ?></p>
+			<p id="dcw-ew-text" class="dcw-einwilligung__text"><?php echo esc_html( $d['text'] ); ?></p>
 			<div class="dcw-einwilligung__auswahl" hidden>
 				<label><input type="checkbox" checked disabled> <span><strong>Notwendig</strong>: speichert nur deine Auswahl (Cookie „dcw_einwilligung“, 180 Tage).</span></label>
 				<?php

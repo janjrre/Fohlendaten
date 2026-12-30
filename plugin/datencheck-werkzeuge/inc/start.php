@@ -127,8 +127,10 @@ a{color:inherit;margin-right:1.25rem}
 </style>
 </head>
 <body>
+<main>
 <h1><?php echo esc_html( $text ); ?></h1>
 <?php echo $links ? '<p>' . implode( ' ', $links ) . '</p>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- oben maskiert ?>
+</main>
 </body>
 </html>
 	<?php
