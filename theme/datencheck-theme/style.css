@@ -915,6 +915,10 @@ mark.offen { padding: 0 .25rem; }
 .suche__zeile { display: flex; max-width: 100%; }
 .suche input { flex: 1; min-width: 0; }
 .liste > .suche { margin-top: 1.5rem; }
+.titelkopf .suche { margin-top: 1.5rem; }
+.liste > .ueberschrift { margin-bottom: 1.5rem; }
+.titelkopf .suche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.titelkopf .suche input { border-color: #fff; color: var(--schwarz); }
 .liste__naechstes { margin-top: 1.5rem; padding-top: 1rem; border-top: 3px solid var(--schwarz); } .liste__naechstes h2 { font-size: var(--g4); } .liste__naechstes p { margin-top: .25rem; }
 .fehlt__neu { margin-top: 3rem; }
 .fehlt__neu .ueberschrift { margin-bottom: 1rem; }
