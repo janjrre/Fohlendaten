@@ -518,9 +518,9 @@ mark.offen { padding: 0 .25rem; }
 .entry-content :is(th, td) { hyphens: manual; padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; border: 0; border-bottom: 1px solid var(--linie); }
 .entry-content thead { border: 0; }
 .entry-content thead :is(th, td) { font-size: var(--t2); font-weight: 600; color: var(--grau); vertical-align: bottom; }
-.entry-content td:first-child { font-weight: 600; }
+.entry-content :is(td, tbody th):first-child { font-weight: 600; }
 .entry-content :is(th, td).zahl { text-align: right; }
-.entry-content td.zahl, .erste-kurz td:first-child { white-space: nowrap; }
+.entry-content td.zahl, .erste-kurz tbody :is(td, th):first-child { white-space: nowrap; }
 .entry-content :is(th, td).zahl:last-child { padding-right: 0; }
 .wp-block-table.ist-breit::before { content: "Nach rechts wischen, die Tabelle geht weiter."; position: sticky; left: 0; display: block; margin-bottom: .25rem; font-size: var(--t1); line-height: 1.35; color: var(--grau); }
 

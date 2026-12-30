@@ -32,7 +32,14 @@
 	const jahr = document.querySelector( '.strahl [aria-current]' ), strahl = jahr?.closest( '.strahl' );
 	if ( strahl ) strahl.scrollLeft += jahr.getBoundingClientRect().left + jahr.offsetWidth / 2 - strahl.getBoundingClientRect().left - strahl.clientWidth / 2;
 	const tabellen = document.querySelectorAll( '.wp-block-table' );
-	const pruefe = () => tabellen.forEach( ( t ) => t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ) );
+	const pruefe = () => tabellen.forEach( ( t ) => {
+		const breit = t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ), name = t.querySelector( 'table' )?.getAttribute( 'aria-labelledby' );
+		// Nur wer schieben muss, braucht hier einen Halt für die Tabtaste.
+		if ( ! breit ) return [ 'tabindex', 'role', 'aria-label', 'aria-labelledby' ].forEach( ( a ) => t.removeAttribute( a ) );
+		t.tabIndex = 0;
+		t.setAttribute( 'role', 'group' );
+		if ( name ) t.setAttribute( 'aria-labelledby', name ); else t.setAttribute( 'aria-label', 'Tabelle, lässt sich seitlich schieben' );
+	} );
 	if ( tabellen.length ) {
 		pruefe();
 		addEventListener( 'resize', pruefe );

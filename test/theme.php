@@ -480,7 +480,10 @@ foreach ( array(
 }
 // Titel über einer Tabelle, aus der eine Grafik wird
 $titel_probe = apply_filters( 'the_content', '<p class="tabellentitel"><strong>Eins</strong></p><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table></figure><p>Text</p><p class="tabellentitel"><strong>Zwei</strong></p>' . "\n" . '<div class="einschub einschub--tabelle"><ul></ul></div>' );
-$pruefe( 'Tabellentitel: nur der direkt davor wandert in die Grafik', array( substr_count( $titel_probe, '<strong>' ), substr_count( $titel_probe, '</strong>' ), preg_match( '#<div class="einschub einschub--tabelle"><p class="einschub__titel">Zwei</p>\s*<ul>#', $titel_probe ) ), array( 1, 1, 1 ) );
+$pruefe( 'Tabellentitel: nur der direkt davor wandert in die Grafik', array( substr_count( $titel_probe, '<strong>' ), substr_count( $titel_probe, '</strong>' ), preg_match( '#<div class="einschub einschub--tabelle"><p[^>]* class="einschub__titel">Zwei</p>\s*<ul>#', $titel_probe ) ), array( 1, 1, 1 ) );
+$pruefe( 'Tabelle: Der Titel ist ihr Name, die erste Spalte benennt die Zeile', array( preg_match( '#<p id="(tabelle-\d+)" class="tabellentitel">.*?<table aria-labelledby="\1">#s', $titel_probe ), substr_count( $titel_probe, '<th scope="row">a</th>' ), substr_count( $titel_probe, 'tabindex' ) ), array( 1, 1, 0 ) );
+$kopf_probe = apply_filters( 'the_content', '<h2>Kapitel</h2><p>Text</p><figure class="wp-block-table"><table><thead><tr><th></th><th>Tore</th></tr></thead><tbody><tr><td>a</td><td>1</td></tr></tbody></table></figure>' );
+$pruefe( 'Tabelle: Spaltenköpfe gelten nach unten, ohne Titel kein fremder Name', array( (bool) preg_match( '#<thead>\s*<tr>\s*<td></td>\s*<th scope="col">Tore</th>#', $kopf_probe ), str_contains( $kopf_probe, 'aria-labelledby' ) ), array( true, false ) );
 // Verweise auf Beiträge, die erst später erscheinen
 $k_id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Spaeter', 'post_name' => 'spaeter-probe' ) );
 foreach ( array(

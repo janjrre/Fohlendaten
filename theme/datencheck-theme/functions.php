@@ -181,8 +181,8 @@ add_filter( 'body_class', function ( $klassen ) {
 } );
 
 /**
- * Breite Tabellen lassen sich auf dem Handy seitlich schieben. Damit das auch mit der
- * Tastatur geht, müssen sie den Fokus bekommen können.
+ * Tabellen im Text für alle, die sie vorgelesen bekommen: Der Titel darüber ist ihr Name, die erste
+ * Spalte benennt die Zeile. Den Fokus zum Schieben setzt seite.js, wenn eine Tabelle zu breit ist.
  */
 add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! str_contains( $inhalt, 'wp-block-table' ) ) {
@@ -192,10 +192,21 @@ add_filter( 'the_content', function ( $inhalt ) {
 	$inhalt = preg_replace( '#<p class="[^"]*\btabellentitel\b[^"]*">(?:<strong>)?((?:(?!</p>).)*?)(?:</strong>)?</p>\s*(<div class="einschub einschub--tabelle">)#s', '$2<p class="einschub__titel">$1</p>', $inhalt );
 	// Eine leere Ecke ist keine Überschrift.
 	$inhalt = preg_replace( '#<th([^>]*)></th>#', '<td$1></td>', $inhalt );
+	$inhalt = preg_replace_callback( '#<figure class="[^"]*\bwp-block-table\b.*?</figure>#s', fn( $m ) => preg_replace( array( '#(<tr[^>]*>\s*)<td([^>]*)>((?:(?!</td>).)+)</td>#s', '#<th(?=[\s>])(?![^>]*\bscope=)#' ), array( '$1<th scope="row"$2>$3</th>', '<th scope="col"' ), $m[0] ), $inhalt );
 	$html   = new WP_HTML_Tag_Processor( $inhalt );
-	while ( $html->next_tag( array( 'tag_name' => 'figure', 'class_name' => 'wp-block-table' ) ) ) {
-		$html->set_attribute( 'tabindex', '0' );
-		$html->set_attribute( 'aria-label', 'Tabelle' );
+	$titel  = '';
+	$nr     = 0;
+	while ( $html->next_tag() ) {
+		$art = $html->get_tag();
+		if ( 'P' === $art && ( $html->has_class( 'tabellentitel' ) || $html->has_class( 'einschub__titel' ) ) ) {
+			$titel = 'tabelle-' . ++$nr;
+			$html->set_attribute( 'id', $titel );
+		} elseif ( in_array( $art, array( 'H2', 'H3' ), true ) || 'P' === $art && ! $html->has_class( 'klein' ) || 'DIV' === $art && $html->has_class( 'einschub' ) ) {
+			$titel = '';
+		} elseif ( 'TABLE' === $art && $titel ) {
+			$html->set_attribute( 'aria-labelledby', $titel );
+			$titel = '';
+		}
 	}
 	return $html->get_updated_html();
 }, 30 );
