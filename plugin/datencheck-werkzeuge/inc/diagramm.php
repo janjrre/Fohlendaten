@@ -181,9 +181,9 @@ function dcw_render_diagramm( $attr ) {
 	$html .= '</div>';
 
 	// Dieselben Daten als Tabelle für Screenreader.
-	$html .= '<table class="dcw-unsichtbar"><caption>' . esc_html( $titel !== '' ? $titel : 'Diagramm' ) . '</caption><thead><tr><th scope="col">Bezeichnung</th>';
+	$html .= '<table class="dcw-unsichtbar"><caption>' . esc_html( $titel !== '' ? $titel : 'Diagramm' ) . '</caption><thead><tr><td></td>';
 	for ( $r = 0; $r < $anzahl; $r++ ) {
-		$ersatz = $anzahl === 1 ? ( $unterzeile !== '' ? $unterzeile : 'Wert' ) : 'Wert ' . ( $r + 1 );
+		$ersatz = $anzahl === 1 ? 'Wert' : 'Wert ' . ( $r + 1 );
 		$html  .= '<th scope="col">' . esc_html( $reihen[ $r ] ?? $ersatz ) . '</th>';
 	}
 	$html .= '</tr></thead><tbody>';
