@@ -160,7 +160,8 @@ function dct_trainer_bild( $spiele ) {
 
 /**
  * Trainerwechsel während der Saison mit fünf Spielen davor und danach, dazu der Vergleich ohne Wechsel:
- * liste, davor, danach, ohne (Punkte je Spiel).
+ * liste, davor, danach, ohne (Punkte je Spiel). In „mit_spaeter“ zählen auch schwache Phasen, nach denen der Trainer
+ * erst blieb und dann innerhalb der nächsten fünf Spiele doch gehen musste. Alles nur aus der Bundesliga.
  */
 function dct_trainer_wechsel() {
 	$saisons = array();
@@ -170,14 +171,18 @@ function dct_trainer_wechsel() {
 	$summe = fn( $s ) => array_sum( array_column( $s, 'punkte' ) );
 	$liste = array();
 	$ohne  = array();
+	$blieb = array();
 	foreach ( $saisons as $s ) {
-		$n = count( $s );
+		$n = 1 === $s[0]['liga'] ? count( $s ) : 0;
 		for ( $i = 5; $i <= $n - 5; $i++ ) {
 			$davor  = array_slice( $s, $i - 5, 5 );
 			$danach = array_slice( $s, $i, 5 );
 			$wer    = array_unique( array_column( array_merge( $davor, $danach ), 'trainer' ) );
 			if ( 1 === count( $wer ) ) {
 				$ohne[ $summe( $davor ) ][] = $summe( $danach );
+			}
+			if ( 1 === count( array_unique( array_column( array_merge( $davor, array( $s[ $i ] ) ), 'trainer' ) ) ) ) {
+				$blieb[ $summe( $davor ) ][] = $summe( $danach );
 			}
 			// Wer nur ein Spiel aushalf, zählt nicht als neuer Trainer.
 			if ( $s[ $i ]['trainer'] !== $s[ $i - 1 ]['trainer'] && 1 === count( array_unique( array_column( $danach, 'trainer' ) ) ) ) {
@@ -189,12 +194,14 @@ function dct_trainer_wechsel() {
 	if ( ! $m ) {
 		return null;
 	}
-	$gleich = array_map( fn( $w ) => isset( $ohne[ $w['punkte'][0] ] ) ? array_sum( $ohne[ $w['punkte'][0] ] ) / count( $ohne[ $w['punkte'][0] ] ) : 0, $liste );
+	// Zu jedem Wechsel der Schnitt aller Phasen, die mit gleich vielen Punkten anfingen
+	$gleich = fn( $menge ) => array_sum( array_map( fn( $w ) => isset( $menge[ $w['punkte'][0] ] ) ? array_sum( $menge[ $w['punkte'][0] ] ) / count( $menge[ $w['punkte'][0] ] ) : 0, $liste ) ) / $m / 5;
 	return array(
 		'liste'  => $liste,
 		'davor'  => array_sum( array_map( fn( $w ) => $w['punkte'][0], $liste ) ) / $m / 5,
 		'danach' => array_sum( array_map( fn( $w ) => $w['punkte'][1], $liste ) ) / $m / 5,
-		'ohne'   => array_sum( $gleich ) / $m / 5,
+		'ohne'   => $gleich( $ohne ),
+		'mit_spaeter' => $gleich( $blieb ),
 	);
 }
 

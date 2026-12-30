@@ -56,6 +56,7 @@ while ( have_posts() ) :
 				<h2 id="t-wechsel">Mit neuem Trainer wird es besser. Ohne auch.</h2>
 				<p><?php echo esc_html( 'Gladbach hat ' . count( $dct_wechsel['liste'] ) . '-mal mitten in der Saison einen neuen Trainer geholt, der dann mindestens fünf Ligaspiele blieb. In den fünf Spielen davor gab es im Schnitt ' . $dct_punkte( $dct_wechsel['davor'] ) . ' Punkte, in den fünf danach ' . $dct_punkte( $dct_wechsel['danach'] ) . '.' ); ?></p>
 				<p><?php echo esc_html( 'Das sieht nach Wirkung aus. Wir haben aber nachgesehen, wie es nach genauso schwachen fünf Spielen weiterging, wenn der Trainer bleiben durfte: mit ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkten. Auf eine schlechte Phase folgt meistens eine bessere, wer auch immer auf der Bank sitzt.' ); ?></p>
+				<?php $dct_check = get_page_by_path( 'trainerwechsel-datencheck', OBJECT, 'post' ); if ( $dct_check && 'publish' === get_post_status( $dct_check ) ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_check ) ); ?>"><?php echo esc_html( 'Zum Datencheck: ' . get_the_title( $dct_check ) ); ?></a></p><?php endif; ?>
 			</div>
 			<dl class="wechsel__zahlen">
 				<?php foreach ( array( 'Fünf Spiele davor' => 'davor', 'Mit neuem Trainer' => 'danach', 'Ohne Wechsel' => 'ohne' ) as $dct_name => $dct_k ) : ?>
@@ -73,7 +74,7 @@ while ( have_posts() ) :
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<h2 class="ueberschrift">So haben wir gerechnet</h2>
 			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europacup sind nicht dabei.</p>
-			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Ligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.</p>
+			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Bundesligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.<?php echo esc_html( $dct_wechsel ? ' Zählt man auch die Phasen mit, nach denen der Trainer erst etwas später gehen musste, sind es ' . $dct_punkte( $dct_wechsel['mit_spaeter'] ) . ' statt ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkte.' : '' ); ?></p>
 			<p class="klein">Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a>, August 1999 und 2019 bis 2023 nach <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>
 	</main>

@@ -316,7 +316,7 @@ for ( const s of liste( 'TRAINER' ) ) {
 	const vorher = await lies();
 	await p.click( '[data-sort="punkte"]' );
 	const punkte = await lies();
-	melde( vorher.length > 32 && punkte.length === vorher.length && punkte[ 0 ][ 0 ] === 'Hennes Weisweiler' && punkte[ 1 ][ 0 ] === 'Udo Lattek' && punkte.every( ( x, i ) => ! i || x[ 1 ] <= punkte[ i - 1 ][ 1 ] ) && punkte.at( -1 )[ 1 ] === -1, `${ s }: Nach Punkten (${ punkte.slice( 0, 3 ).map( ( x ) => x.join( ' ' ).slice( 0, 24 ) ).join( ', ' ) })` );
+	melde( vorher.length > 30 && punkte.length === vorher.length && punkte[ 0 ][ 0 ] === 'Hennes Weisweiler' && punkte[ 1 ][ 0 ] === 'Udo Lattek' && punkte.every( ( x, i ) => ! i || x[ 1 ] <= punkte[ i - 1 ][ 1 ] ) && punkte.at( -1 )[ 1 ] === -1, `${ s }: Nach Punkten (${ punkte.slice( 0, 3 ).map( ( x ) => x.join( ' ' ).slice( 0, 24 ) ).join( ', ' ) })` );
 	await p.click( '[data-sort="zeit"]' );
 	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ), `${ s }: Zurück nach Zeit` );
 	await p.goto( BASIS + s + '#t-23', { waitUntil: 'load' } );

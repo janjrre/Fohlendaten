@@ -98,6 +98,7 @@ $pruefe( 'Erfolge', array( $zeit[0]['erfolge'], $zeit[12]['erfolge'], $zeit[19][
 $pruefe( 'Zweite Liga zählt nicht im Schnitt', array( round( $zeit[19]['schnitt'], 2 ), $zeit[19]['zweite'], $zeit[20]['schnitt'] ), array( .59, 34, null ) );
 $w = dct_trainer_wechsel();
 $pruefe( 'Trainerwechsel mit und ohne', array( count( array_filter( $w['liste'], fn( $x ) => $x['trainer'][2] < 20260701 ) ), round( $w['davor'], 2 ) < round( $w['danach'], 2 ), abs( $w['danach'] - $w['ohne'] ) < .15 ), array( 16, true, true ) );
+$pruefe( 'Punkte je Spiel vor und nach dem Wechsel und ohne', array_map( fn( $k ) => round( $w[ $k ], 2 ), array( 'davor', 'danach', 'ohne', 'mit_spaeter' ) ), array( 0.59, 1.38, 1.35, 1.28 ) );
 $pruefe( 'Trainer einer Spielzeit', array_map( fn( $j ) => wp_strip_all_tags( dct_trainer_satz( $j ) ), array( 1970, 2008 ) ), array( 'Trainer war Hennes Weisweiler.', 'Trainer waren Jos Luhukay, für ein Spiel Christian Ziege und ab Oktober Hans Meyer.' ) );
 
 // Fachbegriffe
