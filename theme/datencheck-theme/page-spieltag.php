@@ -12,7 +12,7 @@ while ( have_posts() ) :
 		<?php
 		if ( $dct_d ) :
 			$dct_a = dct_spieltag_antwort( $dct_d );
-			$dct_w = array_filter( array( $dct_d['wir'] ? dct_zettel_link( (int) $dct_d['nr'], $dct_d['wir']['fertig'] ) : '', dct_prognose_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_prognose_seite() ) ) . '">Steigt Gladbach ab?</a>' : '', dct_rechner_link() ? '<a class="pfeil" href="' . esc_url( dct_rechner_link() ) . '">Restprogramm tippen</a>' : '' ) );
+			$dct_w = array( $dct_d['wir'] ? dct_zettel_link( (int) $dct_d['nr'], $dct_d['wir']['fertig'] ) : array( '', '' ), array( dct_prognose_seite() ? get_permalink( dct_prognose_seite() ) : '', 'Steigt Gladbach ab?' ), array( dct_rechner_link(), 'Restprogramm tippen' ) );
 			?>
 		<header class="titelkopf spieltag__titel">
 			<h1><?php echo (int) $dct_d['nr']; ?>. Spieltag</h1>
@@ -23,7 +23,7 @@ while ( have_posts() ) :
 		<div class="spieltag__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein" data-uhr<?php echo $dct_a['uhr'] ? '' : ' hidden'; ?>><?php echo esc_html( $dct_a['uhr'] ); ?></p>
-			<?php if ( $dct_w ) : ?><p><?php echo implode( ' ', $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?></p><?php endif; ?>
+			<?php echo dct_wege( $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Rechnung: Fohlendaten.</p>
 		</div>
 		<?php else : ?>

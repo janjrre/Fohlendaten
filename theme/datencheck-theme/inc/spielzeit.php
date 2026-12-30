@@ -288,15 +288,14 @@ function dct_spielzeit_geschichten( $jahr ) {
 }
 
 /**
- * Link von einer Geschichte zu ihrer Spielzeit.
+ * Der Weg von einer Geschichte zu ihrer Spielzeit, für dct_wege().
  */
-function dct_spielzeit_link( $post ) {
+function dct_spielzeit_weg( $post ) {
 	if ( ! preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', dct_feld( $post, 'tag' ), $m ) ) {
-		return '';
+		return array();
 	}
 	$jahr = dct_spielzeit_von( (int) ( $m[1] . $m[2] . $m[3] ) );
-	$url  = dct_spielzeit_url( $jahr );
-	return $url ? '<li><a class="pfeil" href="' . esc_url( $url ) . '">' . esc_html( 'Die ganze Spielzeit ' . dct_zeit_name( $jahr ) ) . '</a></li>' : '';
+	return array( array( dct_spielzeit_url( $jahr ), 'Die ganze Spielzeit ' . dct_zeit_name( $jahr ) ) );
 }
 
 /* Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links. */

@@ -353,19 +353,30 @@ function dct_verwandte( $post, $liste, $anzahl = 3 ) {
 }
 
 /**
+ * Wege am Seitenende: eine Liste aus Zeilen mit Pfeil rechts, überall gleich. Je Eintrag Adresse, Text und, wenn nötig, rel. Leere fallen weg.
+ */
+function dct_wege( $wege ) {
+	$html = '';
+	foreach ( $wege as $w ) {
+		$html .= $w[0] ? '<li><a class="pfeil" href="' . esc_url( $w[0] ) . '"' . ( empty( $w[2] ) ? '' : ' rel="' . esc_attr( $w[2] ) . '"' ) . '>' . esc_html( $w[1] ) . '</a></li>' : '';
+	}
+	return $html ? '<ul class="wege">' . $html . '</ul>' : '';
+}
+
+/**
  * Unter den Beiträgen: Wer bis hierher gelesen hat, darf spielen und stöbern.
  */
 function dct_weiter_ausprobieren( $post ) {
 	$kull  = dct_ist_kull( $post );
-	$html  = $kull ? dct_spielzeit_link( $post ) : '';
+	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
 		? array( 'quiz' => 'Wie gut kennst du die Kull? Zum Quiz', 'spielarchiv' => 'Alle Ligaspiele seit 1965 durchsuchen', 'geburtstag' => 'Wo stand Gladbach, als du geboren wurdest?' )
 		: array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison war das?' );
 	foreach ( $links as $slug => $text ) {
 		$seite = get_page_by_path( $slug );
-		$html .= $seite && 'publish' === get_post_status( $seite ) ? '<li><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $text ) . '</a></li>' : '';
+		$wege[] = array( $seite && 'publish' === get_post_status( $seite ) ? get_permalink( $seite ) : '', $text );
 	}
-	return $html ? '<ul class="ausprobieren">' . $html . '</ul>' : '';
+	return dct_wege( $wege );
 }
 
 /**

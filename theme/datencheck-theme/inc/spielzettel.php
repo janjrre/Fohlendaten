@@ -873,8 +873,8 @@ function dct_zettel_link( $nummer, $fertig ) {
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
 		$url = ! $s['pokal'] && (bool) $s['tore'] === $fertig && $s['nummer'] === $nummer ? dct_zettel_url( $s ) : '';
 		if ( $url ) {
-			return '<a class="pfeil" href="' . esc_url( $url ) . '">' . ( $fertig ? 'Zum Spielzettel' : 'Gladbachs Chancen in diesem Spiel' ) . '</a>';
+			return array( $url, $fertig ? 'Zum Spielzettel' : 'Gladbachs Chancen in diesem Spiel' );
 		}
 	}
-	return '';
+	return array( '', '' );
 }
