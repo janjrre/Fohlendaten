@@ -7,6 +7,7 @@ Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhäng
 | `theme/datencheck-theme` | Das WordPress-Theme |
 | `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite |
 | `plugin/fohlendaten-postfach` | E-Mails in WordPress lesen und schreiben |
+| `werkzeuge` | Bauen und prüfen die Datei mit früheren Spielzeiten |
 | `test` | Baut eine Testwebsite mit erfundenen Texten und prüft sie auf vielen Geräten |
 
 ## Testen
@@ -18,9 +19,10 @@ npm install --prefix test playwright axe-core
 BASIS=http://127.0.0.1:8099 node test/geraete.mjs chromium / /saison/
 ```
 
-Das Plugin hat eigene Tests. Sie brauchen dieselbe Testwebsite:
+Theme und Plugin haben eigene Tests. Sie brauchen dieselbe Testwebsite:
 
 ```bash
+php test/theme.php /tmp/website
 php test/plugin/bloecke.php /tmp/website
 php test/plugin/newsletter.php /tmp/website
 php test/plugin/website.php /tmp/website
@@ -41,4 +43,4 @@ Zwei Fotos liegen im Theme:
 - `bilder/abend*.webp`, darin auch in `bilder/teilen.jpg` und `screenshot.png`: Käthe und Bernd Limburg, www.limburg-bernd.de, [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Stadion_im_Borussiapark_01.JPG), verkleinert
 - `bilder/nordkurve*.webp`: Clemens Vasters, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Choreografie_Nordkurve_-_Borussia_gegen_Lazio_am_14.2.2013_(8485250739).jpg), Ausschnitt
 
-Spieldaten holt das Theme bei [OpenLigaDB](https://www.openligadb.de/) ([ODbL 1.0](https://www.openligadb.de/lizenz)). In den Tests sind Vereine, Namen und Zahlen erfunden.
+Spieldaten holt das Theme bei [OpenLigaDB](https://www.openligadb.de/) ([ODbL 1.0](https://www.openligadb.de/lizenz)). `daten/spielzeiten.json` enthält die Punkte aller Bundesligisten nach jedem Spiel seit 1995/96. Die Datei beruht auf OpenLigaDB und steht deshalb ebenfalls unter der ODbL 1.0. Die Spielzeiten 1995/96 bis 2002/03 stammen von [RSSSF](https://www.rsssf.org/) (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Manuel Schmidt). In den Tests sind Vereine, Namen und Zahlen erfunden.

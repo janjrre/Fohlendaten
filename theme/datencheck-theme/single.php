@@ -33,7 +33,7 @@ while ( have_posts() ) :
 					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0], null, $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
 				<?php endif; ?>
 			</header>
-			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?></div>
+			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?><p class="teilen"><button type="button" hidden>Beitrag teilen</button> <span role="status"></span></p></div>
 		</article>
 		<?php
 		if ( comments_open() || get_comments_number() ) {

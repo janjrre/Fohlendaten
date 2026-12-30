@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -100,6 +100,87 @@ for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [
 	} );
 	melde( r.folge.every( ( x, i ) => ! i || x > r.folge[ i - 1 ] ), `Zeitstrahl in der richtigen Folge (${ r.folge.join( ' ' ) })` );
 	melde( ! r.eng, 'Zeitstrahl: Zwischen den Angaben ist Platz' );
+	await p.close();
+}
+// Rettungsrechner: zählen, zurücknehmen, Vorlagen, Adresse. Der Tipp steht hinter dem # und kommt nach dem Neuladen wieder.
+for ( const s of liste( 'RECHNER' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h } } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const lies = () => p.evaluate( () => ( { punkte: +document.querySelector( '.rechner output b' ).textContent, basis: +document.querySelector( '.rechner__innen' ).dataset.punkte, text: document.querySelector( '.rechner__urteil' ).textContent, drin: document.querySelectorAll( '.grenze .ist-drin' ).length, alle: document.querySelectorAll( '.grenze i' ).length, spiele: document.querySelectorAll( '.tipps li' ).length, daheim: document.querySelectorAll( '.tipps li[data-heim]' ).length, hash: location.hash } ) );
+		const knopf = ( n, k ) => p.locator( '.tipps li' ).nth( n ).locator( '.ist-' + k );
+		const a = await lies();
+		await knopf( 0, 's' ).click();
+		await knopf( 1, 'u' ).click();
+		const e = await lies();
+		melde( e.punkte === a.basis + 4 && e.hash.endsWith( 'SU' + '-'.repeat( a.spiele - 2 ) ), `${ s } ${ w }: Sieg und Unentschieden geben 4 Punkte (${ a.basis }, ${ e.punkte })` );
+		await knopf( 0, 's' ).click();
+		melde( ( await lies() ).punkte === a.basis + 1, `${ s } ${ w }: Zweiter Klick nimmt den Tipp zurück` );
+		await p.locator( '[data-leer]' ).click();
+		await p.locator( '.rechner__vorlagen [data-heim]' ).click();
+		const d = await lies();
+		melde( d.punkte === a.basis + 3 * a.daheim && ! await p.evaluate( () => document.querySelector( '[data-teilen]' ).hidden ), `${ s } ${ w }: Alle Heimspiele gewonnen (${ d.punkte })` );
+		await p.locator( '[data-folge]' ).first().click();
+		const v = await lies();
+		const zahl = v.text.includes( 'allen' ) ? v.alle : v.text.includes( 'keiner' ) || v.text.includes( 'nie' ) ? 0 : v.text.includes( 'einer von' ) ? 1 : +/in (\d+) von/.exec( v.text )[ 1 ];
+		melde( zahl === v.drin && ! v.hash.includes( '-' ), `${ s } ${ w }: Satz und Bild nennen dieselbe Zahl (${ v.text })` );
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + v.hash, { waitUntil: 'load' } );
+		melde( ( await lies() ).punkte === v.punkte, `${ s } ${ w }: Der geteilte Link zeigt denselben Tipp` );
+		await p.locator( '[data-leer]' ).click();
+		const l = await lies();
+		melde( l.punkte === a.basis && l.hash === '', `${ s } ${ w }: Leeren setzt alles zurück` );
+		await p.locator( '.tipps input' ).first().focus();
+		await p.keyboard.press( 'Space' );
+		await p.keyboard.press( 'ArrowRight' );
+		melde( ( await lies() ).punkte === a.basis + 1, `${ s } ${ w }: Mit der Tastatur bedienbar` );
+		if ( w < 500 ) {
+			await p.locator( '.tipps li' ).last().scrollIntoViewIfNeeded();
+			melde( await p.evaluate( () => { const k = document.querySelector( '.rechner__stand' ).getBoundingClientRect(); return k.top >= -1 && k.bottom < innerHeight / 3; } ), `${ s } ${ w }: Die Punktzahl bleibt beim Scrollen stehen` );
+		}
+		await p.close();
+	}
+}
+// Saison: Auswahl der Vergleichssaison
+for ( const s of liste( 'SAISON' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	if ( await p.locator( '#damals-jahr' ).count() ) {
+		await p.selectOption( '#damals-jahr', '2014' );
+		const r = await p.evaluate( () => [ document.querySelector( '.ist-gewaehlt' ).dataset.jahr, document.querySelector( '.kurve-ende b' ).textContent, document.querySelector( '.damals__satz' ).textContent ] );
+		melde( r[ 0 ] === '2014' && r[ 1 ] === '66' && r[ 2 ].includes( 'Platz 3' ), `${ s }: Vergleich mit 2014/15 (${ r.join( ', ' ) })` );
+	} else melde( false, `${ s }: Saisonvergleich fehlt` );
+	await p.close();
+}
+// Quiz: einmal alles richtig, einmal alles falsch, und die Antworten der letzten Runde sind danach wieder offen.
+for ( const s of liste( 'QUIZ' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const n = await p.locator( '.frage' ).count();
+	const runde = async ( gut ) => {
+		for ( let i = 0; i < n; i++ ) {
+			await p.locator( '.frage:not([hidden]) .frage__antworten button' + ( gut ? '[data-richtig]' : ':not([data-richtig]) >> nth=0' ) ).click();
+			const da = await p.evaluate( () => [ document.querySelector( '.frage:not([hidden]) .frage__dazu p' ).offsetHeight > 0, document.activeElement === document.querySelector( '.quiz__weiter button' ) ] );
+			if ( ! da[ 0 ] || ! da[ 1 ] ) melde( false, `${ s }: Auflösung ${ i + 1 } (${ da })` );
+			if ( ! await p.waitForFunction( () => document.querySelector( '.quiz__weiter' ).getBoundingClientRect().bottom <= innerHeight + 1, null, { timeout: 2500 } ).then( () => true, () => false ) ) melde( false, `${ s }: Knopf nach Frage ${ i + 1 } nicht im Bild` );
+			await p.locator( '.quiz__weiter button' ).click();
+		}
+		return p.locator( '.quiz__ende h2' ).textContent();
+	};
+	const a = await runde( true );
+	await p.locator( '[data-nochmal]' ).click();
+	const v = await runde( false );
+	melde( n > 0 && a === `${ n }:0 gewonnen` && v === `0:${ n } verloren`, `${ s }: ${ n } Fragen, ${ a }, ${ v }` );
+	await p.close();
+}
+// Teilen: Ohne Teilen-Menü kommt der Link in die Zwischenablage.
+for ( const s of liste( 'BEITRAG' ).slice( 0, 1 ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.addInitScript( () => { Object.defineProperty( navigator, 'share', { value: undefined, configurable: true } ); Object.defineProperty( navigator, 'clipboard', { value: { writeText: ( t ) => { window.kopiert = t; return Promise.resolve(); } }, configurable: true } ); } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await p.locator( '.teilen button' ).click();
+	const r = await p.evaluate( () => [ window.kopiert, document.querySelector( '.teilen span' ).textContent ] );
+	melde( ( r[ 0 ] || '' ).startsWith( 'http' ) && r[ 1 ] === 'Link kopiert.', `${ s }: Teilen kopiert den Link (${ r.join( ', ' ) })` );
 	await p.close();
 }
 await b.close();

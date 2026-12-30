@@ -22,6 +22,7 @@ $dct_liste = dct_kull_geschichten();
 			}
 			?>
 		</div>
+		<?php echo dct_quiz_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php dct_fotozeile( $dct_liste ); ?>
 	</div>
 </main>

@@ -381,14 +381,14 @@ function fdp_tun_senden() {
 	}
 	$brief['betreff'] = trim( preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $brief['betreff'] ) );
 	// Die Anhänge des Originals stehen im Formular, damit sie auch nach einem Fehler noch angeboten werden.
-	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die Nummern werden nur verglichen, die Namen säubert fdp_dateiname().
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die Nummern werden nur verglichen.
 	$gewaehlt = array_filter( isset( $_POST['mitnehmen'] ) && is_array( $_POST['mitnehmen'] ) ? wp_unslash( $_POST['mitnehmen'] ) : array(), 'is_string' );
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die Namen säubert fdp_dateiname().
 	foreach ( isset( $_POST['original'] ) && is_array( $_POST['original'] ) ? wp_unslash( $_POST['original'] ) : array() as $nummer => $name ) {
 		if ( is_string( $name ) ) {
 			$brief['mitnehmen'][] = array( 'nummer' => (string) $nummer, 'name' => fdp_dateiname( mb_scrub( $name, 'UTF-8' ) ), 'an' => in_array( (string) $nummer, $gewaehlt, true ) );
 		}
 	}
-	// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$hochgeladen = '';
 	$sperre      = '';
 	$verschickt  = false;
@@ -535,7 +535,7 @@ function fdp_kette( FDP_Imap $imap, array $mail ) {
 function fdp_hochgeladenes() {
 	$dateien = array();
 	$gemeint = (int) fdp_feld( $_POST, 'dateizahl' );
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification -- Die Namen säubert fdp_dateiname(), die Prüfnummer fdp_tun_senden().
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die Namen säubert fdp_dateiname().
 	$f = isset( $_FILES['anhaenge'] ) ? $_FILES['anhaenge'] : null;
 	foreach ( is_array( $f ) && is_array( $f['name'] ) ? array_keys( $f['name'] ) : array() as $i ) {
 		if ( (int) $f['error'][ $i ] === UPLOAD_ERR_NO_FILE ) {

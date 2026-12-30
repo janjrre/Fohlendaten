@@ -28,7 +28,7 @@ for ( const quer of [ false, true ] ) {
 	adb( 'shell', 'settings put system accelerometer_rotation 0' );
 	adb( 'shell', 'settings put system user_rotation ' + ( quer ? 1 : 0 ) );
 	await warte( 2500 );
-	for ( const seite of [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/category/kull/' ] ) {
+	for ( const seite of [ '/', '/zweikaempfe/', '/kull-1971/', '/saison/', '/rettungsrechner/', '/quiz/', '/category/kull/' ] ) {
 		await p.goto( BASIS + seite, { waitUntil: 'load' } );
 		await warte( 1500 );
 		const [ b, breit, hoch, schirm ] = await p.evaluate( () => [ document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerHeight ] );
