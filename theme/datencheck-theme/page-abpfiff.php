@@ -73,7 +73,7 @@ while ( have_posts() ) :
 		</div>
 		<section class="viertel" aria-labelledby="a-viertel">
 			<div>
-				<h2 class="ueberschrift" id="a-viertel"><?php echo esc_html( $dct_spaet . ' von ' . $dct_v['gegen'] . ' Gegentoren fielen ab der 76. Minute' ); ?></h2>
+				<h2 class="ueberschrift" id="a-viertel"><?php echo esc_html( $dct_spaet . ' von ' . $dct_v['gegen'] . ' Gegentoren ' . ( 1 === $dct_spaet ? 'fiel' : 'fielen' ) . ' ab der 76. Minute' ); ?></h2>
 				<p><?php echo esc_html( $dct_v['meiste'] ? 'So viele wie bei keinem anderen Verein der Liga, der nächste kommt auf ' . $dct_v['zweite'] . '.' : 'Tore in der Nachspielzeit zählen zur letzten Viertelstunde.' ); ?></p>
 			</div>
 			<div class="viertel__bild">

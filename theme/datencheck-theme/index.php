@@ -18,6 +18,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 				<?php $dct_treffer = is_paged() ? array() : dct_suche_treffer( $dct_suche ); ?>
 				<?php if ( have_posts() ) : ?><p class="meta"><?php echo esc_html( $GLOBALS['wp_query']->found_posts . ( 1 === (int) $GLOBALS['wp_query']->found_posts ? ' Beitrag' : ' Beiträge' ) ); ?></p><?php endif; ?>
 			<?php endif; ?>
+			<?php get_search_form( array( 'aria_label' => 'Suche ändern' ) ); ?>
 		<?php elseif ( is_archive() ) : ?>
 			<h1><?php echo esc_html( is_category() ? ( $dct_plural[ get_queried_object()->slug ] ?? single_cat_title( '', false ) ) : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
 			<?php the_archive_description( '<div class="titelkopf__satz">', '</div>' ); ?>
@@ -30,9 +31,13 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 	echo dct_suche_kasten( $dct_treffer ?? array() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 	if ( have_posts() ) {
 		$dct_alle = array();
+		$dct_leer = is_search() && '' === $dct_suche;
+		if ( $dct_leer ) {
+			echo '<h2 class="ueberschrift">Alle Beiträge</h2>';
+		}
 		while ( have_posts() ) {
 			the_post();
-			dct_zeile( get_post(), 'h2', true );
+			dct_zeile( get_post(), $dct_leer ? 'h3' : 'h2', true );
 			$dct_alle[] = get_post();
 		}
 		dct_fotozeile( $dct_alle );
@@ -48,7 +53,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		}
 		if ( $dct_n ) {
 			echo '<div class="liste__naechstes"><h2>' . esc_html( $dct_n['heim'] . ' gegen ' . $dct_n['gast'] ) . '</h2><p>' . esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr' ) . '</p>' . dct_duell_link( $dct_n['gegner'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
-		} else {
+		} elseif ( ! is_search() ) {
 			get_search_form();
 		}
 		$dct_nichts = is_search() && empty( $dct_treffer );

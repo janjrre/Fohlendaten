@@ -440,6 +440,7 @@ foreach ( array(
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
 $dein = array_column( dct_dein_alle(), null, 'tag' );
 $pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );
+$pruefe( 'Deine Spiele: Zu jedem Geisterspiel gehört ein Spiel in der Liste', array( count( DCT_OHNE_ZUSCHAUER ), array_diff( DCT_OHNE_ZUSCHAUER, array_column( $dein, 'tag' ) ) ), array( 50, array() ) );
 $pruefe( 'Deine Spiele: Alle Ligaspiele sind dabei', count( array_filter( $dein, fn( $s ) => ! $s['reihe'] ) ), count( dct_trainer_spiele() ) );
 $pruefe( 'Deine Spiele: Pokal, Europapokal und Relegation fehlen nicht', count( array_filter( $dein, fn( $s ) => $s['reihe'] && $s['saison'] < 2026 ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < 2026 ) ) + 2 );
 $ohne = array();
@@ -576,6 +577,17 @@ if ( 'Paul Pappel' === ( dct_transfers_kurz()['oben']['name'] ?? '' ) ) { // Nur
 $pruefe( 'Transfers: Der Balken zeigt, wie viele von zehn klappen', array_map( fn( $n ) => substr_count( dct_transfers_balken( $n ), '<i>' ), array( 5, 4, 3, 2, 1 ) ), array( 9, 7, 5, 3, 1 ) );
 $pruefe( 'Seitentitel: keine unsichtbaren Zeichen', apply_filters( 'document_title', dct_zusammen( 'Der DFB-Pokal am 9. Januar' ) ), 'Der DFB-Pokal am 9. Januar' );
 $pruefe( 'Überschrift: Was zusammenbleibt, zählt als ein Wort', array( dct_wort( 'Bayern hat 43 Großchancen vergeben' ), dct_wort( 'Die Hymne kam aus Marburg' ), dct_wort( 'Der DFB-Pokal 1995' ) ), array( 14, 7, 9 ) );
+$pruefe( 'Zusammenhalt: „seit 1965“ und „1. FC“ brechen nicht um', str_replace( "\u{a0}", '_', dct_zusammen( 'Auswärts seit 1965: der 1. FC Köln, seit Mai 2009' ) ), 'Auswärts seit_1965: der 1._FC Köln, seit Mai 2009' );
+// Zwei Bausteine mit demselben Klassennamen verstellen sich gegenseitig, ohne dass es bei der Arbeit am zweiten auffällt.
+$orte = array();
+foreach ( file( get_template_directory() . '/style.css' ) as $nr => $zeile ) {
+	if ( ! preg_match( '/^[\s@]/', $zeile ) && preg_match_all( '/(?:^|\} )\.([\w-]+) \{/', $zeile, $m ) ) {
+		foreach ( $m[1] as $klasse ) {
+			$orte[ $klasse ][] = $nr;
+		}
+	}
+}
+$pruefe( 'Style: Kein Klassenname steht für zwei Bausteine', array( count( $orte ) > 200, implode( ', ', array_keys( array_filter( $orte, fn( $n ) => max( $n ) - min( $n ) > 100 ) ) ) ), array( true, '' ) );
 $pruefe( 'Zusammenhalt: nur im Text, nie in einer Adresse', str_replace( "\u{2060}", '~', dct_zusammen( '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-Pokal</a> mit S-Pulse in der Serie-A-Saison' ) ), '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-~Pokal</a> mit S-~Pulse in der Serie-~A-Saison' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );

@@ -43,7 +43,7 @@ jobs:
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: Bedienung
         if: always() && (startsWith(matrix.teil, '1/'))
-        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' DEINE='/deine-spiele/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
+        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' SUCHE='/?s=bayern' DEINE='/deine-spiele/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
       - name: Pfeile hinter Links
         if: always() && (startsWith(matrix.teil, '1/'))
         run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}

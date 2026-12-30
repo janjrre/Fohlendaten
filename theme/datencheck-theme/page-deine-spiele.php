@@ -25,6 +25,7 @@ while ( have_posts() ) :
 					<p>Diese Auswahl kommt aus einem geteilten Link. Gespeichert ist davon noch nichts.</p>
 					<p><button type="button" class="knopf" data-nimm></button> <button type="button" class="deine__leise" data-lass></button></p>
 				</div>
+				<p class="deine__los" data-los hidden><a class="knopf" href="#d-wahl">Spiele auswählen</a></p>
 			</div>
 			<figure class="deine__bild">
 				<p class="deine__achse" aria-hidden="true"><span>Liga</span><span>Pokal, Europa</span></p>
@@ -67,6 +68,7 @@ while ( have_posts() ) :
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<h2>Was mitzählt</h2>
 			<p><?php echo esc_html( 'Alle ' . number_format( count( $dct_alle ), 0, ',', '.' ) . ' Pflichtspiele seit dem Aufstieg 1965: Bundesliga, zweite Liga, DFB-Pokal, Europapokal und die Relegation 2011. Freundschaftsspiele und Turniere fehlen. Ein Elfmeterschießen zählt als Remis. Das 7:1 gegen Inter Mailand ist dabei, obwohl es später gestrichen wurde.' ); ?></p>
+			<p><?php echo esc_html( 'Bei ' . count( DCT_OHNE_ZUSCHAUER ) . ' Spielen zwischen März 2020 und Januar 2022 durfte wegen Corona niemand ins Stadion. Sie stehen in der Liste, „ohne Zuschauer“ steht dabei.' ); ?></p>
 			<p>Deine Auswahl bleibt in diesem Browser. Wir bekommen sie nicht. Mit „Alles löschen“ ist sie weg.</p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>

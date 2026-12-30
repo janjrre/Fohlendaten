@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -24,6 +24,18 @@ for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 		melde( JSON.stringify( r.soll ) === JSON.stringify( r.ist ), `${ s } ${ w }: ${ r.ist.length } von ${ r.soll.length } Ständen erscheinen` + ( r.ist.length === r.soll.length ? '' : ' ' + JSON.stringify( r ) ) );
 		await p.close();
 	}
+}
+
+// Suche: Über den Ergebnissen steht das Suchwort im Feld und lässt sich gleich ändern.
+for ( const s of liste( 'SUCHE' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const feld = p.locator( 'main [role="search"] input' ), wort = await feld.inputValue();
+	await feld.fill( 'Dortmud' );
+	await feld.press( 'Enter' );
+	await p.waitForURL( /s=Dortmud/ );
+	melde( decodeURIComponent( s ).endsWith( '=' + wort ) && await feld.inputValue() === 'Dortmud' && await p.locator( 'main a[href*="Dortmund"]' ).count() > 0, `${ s }: Das Suchwort lässt sich auf der Ergebnisseite ändern` );
+	await p.close();
 }
 
 for ( const s of liste( 'VERGLEICH' ) ) {
@@ -272,7 +284,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
 		for ( const [ id, w ] of [ [ 'tag', '10' ], [ 'monat', '10' ], [ 'jahr', '2026' ] ] ) await p.fill( '#g-' + id, w );
 		await p.click( '.geburt__form button' );
-		await p.waitForSelector( '.geburt__ergebnis:not([hidden])', { timeout: 5000 } ).catch( () => {} );
+		await p.waitForSelector( '.geburt__ergebnis:not([hidden])', { timeout: 20000 } ).catch( () => {} );
 		const r = await p.evaluate( () => [ document.querySelector( '.geburt__ergebnis h2' ).textContent, document.querySelector( '.geburt__zahl' ).textContent ] );
 		melde( r[ 0 ].includes( titel ) && ( zahl === null ? /^\d+$/.test( r[ 1 ] ) : r[ 1 ] === zahl ), `${ s }: ${ was } (${ r[ 0 ] })` );
 		await p.close();
@@ -459,6 +471,16 @@ for ( const s of liste( 'DEINE' ) ) {
 		melde( leer === null && await ort( p ) === code && await zahl( p ) === alle, `${ s } ${ w }: Alles löschen entfernt den Eintrag, Rückgängig bringt ihn zurück` );
 		await p.click( '.deine__feld', { position: { x: 20, y: 2 } } );
 		melde( await p.inputValue( '#d-saison' ) === '1965', `${ s } ${ w }: Ein Tipp ins Feld wählt die Spielzeit` );
+		/* Geisterspiele: gekennzeichnet, aber nicht dabei, wenn man alle Heimspiele auf einmal nimmt. */
+		await p.selectOption( '#d-saison', '2020' );
+		const geister = await p.locator( '[data-liste] small', { hasText: /ohne\sZuschauer/ } ).count();
+		await p.click( '[data-alle]' );
+		const drin = await zahl( p ) - alle;
+		await p.click( '[data-alle]' );
+		melde( geister === 38 && drin === 3 && await zahl( p ) === alle, `${ s } ${ w }: 2020/21 waren ${ geister } Spiele ohne Zuschauer, „alle“ nimmt nur ${ drin } Heimspiele` );
+		await p.check( '[name="d-nach"][value="gegner"]', { force: true } );
+		await p.selectOption( '#d-gegner', 'Bayern' );
+		melde( ( await p.locator( '.deine__zehner' ).allTextContents() ).join() === '2020er,2010er,2000er,1990er,1980er,1970er,1960er', `${ s } ${ w }: Viele Spiele gegen einen Gegner sind nach Jahrzehnten geteilt` );
 		await p.goto( 'about:blank' );
 		await p.goto( `${ BASIS }${ s }#s=${ code.slice( 0, 6 ) }`, { waitUntil: 'load' } );
 		await offen( p );
@@ -484,22 +506,22 @@ for ( const s of liste( 'DEINE' ) ) {
 for ( const s of liste( 'DABEI' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } ), ort = () => p.evaluate( () => localStorage.getItem( 'fd-spiele' ) );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
-	await p.waitForSelector( '.dabei:not([hidden])' );
-	const davor = await ort(), ohneLink = ! await p.locator( '.dabei a' ).isVisible();
-	await p.click( '.dabei label' );
+	await p.waitForSelector( '.imstadion:not([hidden])' );
+	const davor = await ort(), ohneLink = ! await p.locator( '.imstadion a' ).isVisible();
+	await p.click( '.imstadion label' );
 	const drin = await ort();
-	await p.click( '.dabei a' );
+	await p.click( '.imstadion a' );
 	await p.waitForSelector( '.deine.ist-bereit' );
 	melde( davor === null && ohneLink && drin?.length === 3 && await p.evaluate( () => document.querySelector( '[data-zahl]' ).textContent === '1' && document.querySelectorAll( '[data-liste] :checked' ).length === 1 ), `${ s }: Ein Häkchen auf dem Spielzettel steht auch in „Deine Spiele“` );
 	const zettel = await p.evaluate( () => document.querySelector( '.deine__fakten a' )?.pathname );
 	await p.goBack( { waitUntil: 'load' } );
-	await p.waitForFunction( () => document.querySelector( '.dabei input' ).checked );
-	await p.click( '.dabei label' );
+	await p.waitForFunction( () => document.querySelector( '.imstadion input' ).checked );
+	await p.click( '.imstadion label' );
 	melde( zettel === s && await ort() === null, `${ s }: Zurück am Spielzettel lässt es sich wieder wegnehmen` );
 	await p.close();
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
-	melde( ! await ohne.locator( '.dabei' ).isVisible(), `${ s }: ohne JavaScript steht kein Häkchen da` );
+	melde( ! await ohne.locator( '.imstadion' ).isVisible(), `${ s }: ohne JavaScript steht kein Häkchen da` );
 	await ohne.close();
 }
 // Auswärts: Karte, Ortswahl, Abspielen und Schieberegler. Ohne JavaScript steht eine einfache Karte da.

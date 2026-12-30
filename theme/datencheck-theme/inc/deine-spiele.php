@@ -14,11 +14,26 @@ function dct_dein_seite() {
 /** Häkchen auf dem Spielzettel: „Ich war im Stadion“. Ohne JavaScript bleibt es unsichtbar, gespeichert wird erst beim Antippen und nur im Browser. */
 function dct_dabei( $z ) {
 	$seite = dct_dein_seite();
+	if ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_OHNE_ZUSCHAUER, true ) ) {
+		return '<p class="imstadion"><span>Wegen Corona durfte niemand ins Stadion.</span></p>';
+	}
 	if ( ! $seite || ! $z['tore'] ) {
 		return '';
 	}
-	return '<p class="dabei" data-dabei hidden><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
+	return '<p class="imstadion" data-dabei hidden><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
 }
+
+/**
+ * Geisterspiele: Tage, an denen wegen Corona niemand ins Stadion durfte. In zwei Quellen nachgesehen, den Saisonseiten der englischen Wikipedia und den
+ * Zuschauerzahlen aus github.com/dcaribou/transfermarkt-datasets. In Mainz waren am 24. Oktober 2020 laut Presse 100 Leute da, deshalb fehlt das Spiel hier.
+ */
+const DCT_OHNE_ZUSCHAUER = array(
+	20200311, 20200516, 20200523, 20200526, 20200531, 20200605, 20200613, 20200616, 20200620, 20200627,
+	20201027, 20201031, 20201103, 20201108, 20201121, 20201125, 20201128, 20201201, 20201205, 20201209, 20201212, 20201215, 20201219, 20201222,
+	20210102, 20210108, 20210116, 20210119, 20210122, 20210130, 20210203, 20210206, 20210214, 20210220, 20210224, 20210227,
+	20210302, 20210306, 20210312, 20210316, 20210320, 20210403, 20210410, 20210417, 20210421, 20210425, 20210508, 20210515,
+	20211211, 20220107,
+);
 
 /** So breit ist das Feld in Kästchen: links die Liga, nach einer Lücke Pokal, Europapokal und Relegation. */
 const DCT_DEIN_POKAL = 39.5;
@@ -97,6 +112,7 @@ function dct_dein_daten() {
 		'trainer' => array_map( fn( $t ) => array( $t[0], $t[2] ), dct_trainer_liste() ),
 		'zettel'  => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '',
 		'storys'  => (object) $storys,
+		'ohne'    => DCT_OHNE_ZUSCHAUER,
 	);
 }
 
