@@ -1,0 +1,137 @@
+<?php
+/**
+ * Alles zum Nachschlagen und Ausprobieren an einem Ort: Seite „Stöbern“, Reihe auf der Startseite, Links in der Fußzeile
+ * und Stichworte für die Suche.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Die Werkzeuge, die es schon als Seite gibt: slug, name, text, url, worte (für die Suche), art (Farbe der Kachel).
+ */
+function dct_werkzeuge() {
+	static $liste = null;
+	if ( null !== $liste ) {
+		return $liste;
+	}
+	$liste = array();
+	$alle  = array(
+		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'hell' ),
+		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister abschlusstabelle geschichte', 'gruen' ),
+		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
+		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
+		'rettungsrechner' => array( 'Rettungsrechner', 'Reicht das noch für den Klassenerhalt?', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'hell' ),
+		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt', 'gruen' ),
+		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel spiel', 'gruen' ),
+		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'dunkel' ),
+		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'hell' ),
+	);
+	foreach ( $alle as $slug => $w ) {
+		$seite = get_page_by_path( $slug );
+		if ( $seite && 'publish' === get_post_status( $seite ) ) {
+			$liste[] = array( 'slug' => $slug, 'id' => $seite->ID, 'name' => $w[0], 'text' => $w[1], 'worte' => $w[2], 'art' => $w[3], 'url' => get_permalink( $seite ) );
+		}
+	}
+	return $liste;
+}
+
+function dct_stoebern_seite() {
+	$seite = get_page_by_path( 'stoebern' );
+	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
+}
+
+/**
+ * Das Bild einer Kachel, gezeichnet aus den echten Daten der Seite. Feld 160 mal 90.
+ */
+function dct_werkzeug_bild( $slug ) {
+	$svg = '';
+	switch ( $slug ) {
+		case 'spielarchiv':
+			$zahl = array();
+			foreach ( dct_alle_spiele() as $s ) {
+				$zahl[ $s['tore'] . ':' . $s['gegen'] ] = ( $zahl[ $s['tore'] . ':' . $s['gegen'] ] ?? 0 ) + 1;
+			}
+			$hoch = $zahl ? max( $zahl ) : 1;
+			for ( $g = 0; $g < 6; $g++ ) {
+				for ( $t = 0; $t < 10; $t++ ) {
+					$n    = $zahl[ "$t:$g" ] ?? 0;
+					$svg .= '<rect class="' . ( $n ? 'ist-' . ( $t > $g ? 's' : ( $t === $g ? 'u' : 'n' ) ) : 'ist-leer' ) . '" x="' . $t * 16 . '" y="' . $g * 15 . '" width="15" height="14" opacity="' . ( $n ? round( .25 + .75 * sqrt( $n / $hoch ), 2 ) : 1 ) . '"/>';
+				}
+			}
+			break;
+		case 'spielzeiten':
+			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
+			foreach ( $zeiten as $i => $z ) {
+				$svg .= '<path class="linie" transform="translate(' . ( $i % 3 * 55 ) . ' ' . ( intdiv( $i, 3 ) * 31 + 2 ) . ') scale(' . round( 49 / count( $z['plaetze'] ), 3 ) . ' ' . round( 24 / $z['vereine'], 3 ) . ')" d="' . dct_platzlinie( $z['plaetze'] ) . '"/>';
+			}
+			break;
+		case 'duelle':
+			foreach ( dct_duell_vereine()['Köln'] ?? array() as $s ) {
+				$j    = dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) );
+				$svg .= '<rect class="ist-' . dct_duell_art( $s ) . '" x="' . $j % 10 * 16 . '" y="' . ( ( intdiv( $j, 10 ) - 196 ) * 13 + ( $s['heim'] ? 0 : 6 ) ) . '" width="15" height="5.4"/>';
+			}
+			break;
+		case 'trainer':
+			$zeiten = dct_trainer_amtszeiten();
+			usort( $zeiten, fn( $a, $b ) => count( $b['spiele'] ) <=> count( $a['spiele'] ) );
+			foreach ( array_slice( $zeiten, 0, 9 ) as $i => $a ) {
+				$x = 0;
+				foreach ( array( 's', 'u', 'n' ) as $k => $art ) {
+					$b    = $a['bilanz'][ $k ] / count( $zeiten[0]['spiele'] ) * 158;
+					$svg .= '<rect class="ist-' . $art . '" x="' . round( $x, 1 ) . '" y="' . $i * 10 . '" width="' . round( max( 0, $b - .8 ), 1 ) . '" height="8"/>';
+					$x   += $b;
+				}
+			}
+			break;
+		case 'rettungsrechner':
+			$zahl = array_count_values( array_map( fn( $g ) => (int) $g[0], array_filter( dct_grenzen() ) ) );
+			$von  = $zahl ? min( array_keys( $zahl ) ) : 0;
+			foreach ( $zahl as $p => $n ) {
+				for ( $i = 0; $i < $n; $i++ ) {
+					$svg .= '<rect class="' . ( $p > 37 ? 'ist-grau' : 'ist-s' ) . '" x="' . ( ( $p - $von ) * 15 + 4 ) . '" y="' . ( 76 - $i * 13 ) . '" width="13.6" height="11.6"/>';
+				}
+			}
+			$svg .= '<path class="kante" d="M0 89.5H160"/>';
+			break;
+		case 'geburtstag':
+			$svg = '<rect class="ist-weiss" x="44" y="4" width="72" height="84"/><rect class="ist-schwarz" x="44" y="4" width="72" height="20"/><text x="80" y="19" class="klein">April</text><text x="80" y="77" class="tag">29</text>';
+			break;
+		case 'raetsel':
+			$r   = dct_raetsel();
+			$svg = $r ? '<path class="linie dick" transform="translate(2 4) scale(' . round( 156 / count( $r['zeit']['plaetze'] ), 3 ) . ' ' . round( 80 / $r['zeit']['vereine'], 3 ) . ')" d="' . dct_platzlinie( $r['zeit']['plaetze'] ) . '"/>' : '';
+			break;
+		case 'quiz':
+			foreach ( array( 118, 160, 134, 98 ) as $i => $b ) {
+				$svg .= '<rect class="' . ( 1 === $i ? 'ist-s' : 'rahmen' ) . '" x=".5" y="' . ( $i * 23 + .5 ) . '" width="159" height="18"/><rect class="' . ( 1 === $i ? 'ist-schwarz' : 'ist-u' ) . '" x="7" y="' . ( $i * 23 + 7.5 ) . '" width="' . ( $b / 2 ) . '" height="4"/>';
+			}
+			$svg .= '<path class="haken" d="M141 32.5l4 4 8-9"/>';
+			break;
+		case 'begriffe':
+			$svg = '<text x="80" y="82" class="gross">xG</text>';
+			break;
+	}
+	return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">' . $svg . '</svg>';
+}
+
+/**
+ * Die Kacheln, alle oder nur die genannten in dieser Reihenfolge.
+ */
+function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2' ) {
+	$da   = array_column( dct_werkzeuge(), null, 'slug' );
+	$html = '';
+	foreach ( $welche ? $welche : array_keys( $da ) as $slug ) {
+		if ( isset( $da[ $slug ] ) && ! is_page( $da[ $slug ]['id'] ) ) {
+			$w     = $da[ $slug ];
+			$html .= '<li class="stoeber stoeber--' . esc_attr( $w['art'] ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
+		}
+	}
+	return $html ? '<ul class="stoebern__wand">' . $html . '</ul>' : '';
+}
+
+/**
+ * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
+ */
+function dct_stoebern_reihe() {
+	$html  = dct_stoebern_kacheln( array( 'duelle', 'spielzeiten', 'trainer', 'geburtstag' ), 'h3' );
+	$seite = dct_stoebern_seite();
+	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
+}

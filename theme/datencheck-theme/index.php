@@ -15,6 +15,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 			<?php else : ?>
 				<p class="rubrik">Suche</p>
 				<h1>„<?php echo esc_html( $dct_suche ); ?>“</h1>
+				<?php $dct_treffer = is_paged() ? array() : dct_suche_treffer( $dct_suche ); ?>
 				<?php if ( have_posts() ) : ?><p class="meta"><?php echo esc_html( $GLOBALS['wp_query']->found_posts . ( 1 === (int) $GLOBALS['wp_query']->found_posts ? ' Beitrag' : ' Beiträge' ) ); ?></p><?php endif; ?>
 			<?php endif; ?>
 		<?php elseif ( is_archive() ) : ?>
@@ -25,6 +26,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		<?php endif; ?>
 	</header>
 	<?php
+	echo dct_suche_kasten( $dct_treffer ?? array() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 	if ( have_posts() ) {
 		$dct_alle = array();
 		while ( have_posts() ) {
@@ -35,7 +37,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		dct_fotozeile( $dct_alle );
 		the_posts_pagination( array( 'mid_size' => 1, 'prev_text' => 'Neuere', 'next_text' => 'Ältere' ) );
 	} else {
-		echo '<p class="vor">' . ( is_search() ? 'Dazu gibt es hier noch nichts.' : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
+		echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu gibt es hier noch nichts.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
 		get_search_form();
 	}
 	?>

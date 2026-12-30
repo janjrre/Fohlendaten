@@ -6,13 +6,13 @@
 	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = $( '[data-leer]' ), alsBild = $( '[data-bild]' );
 	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), SCHRITT = 20;
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
-	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => n === 'HSV' ? 'den HSV' : n;
+	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => ( { HSV: 'den HSV', 'Stuttgarter Kickers': 'die Stuttgarter Kickers', 'VfB Leipzig': 'den VfB Leipzig' }[ n ] ?? n );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
 	let spiele = null, laden = null, wahl = '', offen = SCHRITT, treffer = [];
 
 	// Zeile: [ Datum (minus = unsicher), heim, Gegner, Tore, Gegentore, Torschützen ]
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
-	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /(\d+)/g, '$1.' ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
+	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+/g, ( z ) => z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
 	const feld = ( s ) => `${ Math.min( 8, s[ 3 ] ) }:${ Math.min( 7, s[ 4 ] ) }`, ort = () => orte.find( ( o ) => o.checked ).value;
 	const zeile = ( s ) => {
 		const n = Math.abs( s[ 0 ] ), li = el( 'li' ), p = el( 'p', `${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ den( s[ 2 ] ) }` ), story = extra.storys[ n ];

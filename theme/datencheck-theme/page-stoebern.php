@@ -1,0 +1,19 @@
+<?php
+/**
+ * Seite „Stöbern“: alle Seiten zum Nachschlagen und Ausprobieren als Wand aus Kacheln.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+the_post();
+?>
+<main id="main" class="stoebern">
+	<header class="stoebern__kopf">
+		<h1><?php the_title(); ?></h1>
+		<p><?php echo esc_html( number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele, ' . count( dct_duell_vereine() ) . ' Gegner, ' . count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ) . ' Trainer. Such dir etwas aus oder rate mit.' ); ?></p>
+	</header>
+	<?php echo dct_stoebern_kacheln( array( 'duelle', 'raetsel', 'spielarchiv', 'trainer', 'spielzeiten', 'rettungsrechner', 'quiz', 'geburtstag', 'begriffe' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+	<?php get_search_form(); ?>
+</main>
+<?php
+get_footer();

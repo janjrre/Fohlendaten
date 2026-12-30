@@ -53,7 +53,7 @@ $pruefe( 'Gegen Bayern seit 2008/09', $bilanz( array_filter( $bis( 'Bayern' ), f
 $pruefe( 'Vereinsnamen', array_map( 'dct_archiv_verein', array( 'Bayern München', '1. FC Köln', 'Fortuna Köln', 'Union', '1. FC Union Berlin', 'Hamburger SV', 'RB Leipzig', 'VfB Leipzig', 'Borussia Dortmund', 'Real Madrid', '' ) ), array( 'Bayern', 'Köln', 'Fortuna Köln', 'Union Berlin', 'Union Berlin', 'HSV', 'Leipzig', 'VfB Leipzig', 'Dortmund', '', '' ) );
 $tag = dct_tag_spiele( 1, 7, 2027 );
 $pruefe( 'Am 7. Januar steht das 11:0 vorn', array( dct_archiv_satz( $tag[0] ), gmdate( 'Y', $tag[0]['datum'] ) ), array( '11:0 zu Hause gegen Schalke', '1967' ) );
-$pruefe( 'Torschützen im Satz', dct_archiv_tore( 'Heynckes 1, 12 E; Kulik 90' ), 'Heynckes (1., 12. per Elfmeter), Kulik (90.)' );
+$pruefe( 'Torschützen im Satz', dct_archiv_tore( 'Heynckes 1, 12 E; Kulik 90, 94' ), 'Heynckes (1., 12. per Elfmeter), Kulik (90., 90.+4)' );
 
 // Serien, ohne die laufende Saison
 $fertig = array_map( 'dct_archiv_spiel', $archiv['spiele'] );
@@ -107,6 +107,14 @@ $pruefe( 'Alle Spiele sind auf die Gegner verteilt', array( array_sum( array_map
 $pruefe( 'Bilanzen bis 2026', array_map( fn( $n ) => implode( '-', array_slice( dct_bilanz( $d_alle[ $n ] ), 0, 3 ) ), array( 'Bayern', 'Köln', 'HSV', 'Wuppertal' ) ), array( '28-31-57', '54-22-28', '34-28-40', '6-0-0' ) );
 $pruefe( 'Kurze Adressen', array_map( 'dct_duell_kurz', array( '1860 München', 'Fürth', 'St. Pauli', 'Blau-Weiß 90 Berlin' ) ), array( '1860-muenchen', 'fuerth', 'st-pauli', 'blau-weiss-90-berlin' ) );
 $pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
+
+// Suche: Seiten zum Nachschlagen stehen über den Beiträgen.
+$treffer = fn( $q ) => array_map( fn( $t ) => $t[0] . ' ' . $t[1], array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => ! in_array( $t[0], array( 'Begriff', 'Seite' ), true ) ) ) );
+if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
+	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
+	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier' ), array( 'Trainer Hennes Weisweiler' ) ) );
+}
 
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );

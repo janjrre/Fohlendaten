@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.9.0' );
+define( 'DCT_VERSION', '4.10.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -24,6 +24,8 @@ require get_template_directory() . '/inc/archiv.php';
 require get_template_directory() . '/inc/spiele.php';
 require get_template_directory() . '/inc/spielzeit.php';
 require get_template_directory() . '/inc/duelle.php';
+require get_template_directory() . '/inc/stoebern.php';
+require get_template_directory() . '/inc/suche.php';
 require get_template_directory() . '/inc/trainer.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/begriffe.php';

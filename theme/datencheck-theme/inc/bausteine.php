@@ -450,7 +450,7 @@ function dct_kopf() {
 				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
 			<?php if ( $links ) : ?>
-				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
+				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo has_nav_menu( 'haupt' ) ? $links : dct_hauptlinks( 'breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
 			<?php endif; ?>
 			<details class="menue">
 				<summary><span class="nur-schmal">Menü</span><span class="nur-breit">Suche</span></summary>
@@ -465,9 +465,9 @@ function dct_kopf() {
 }
 
 /**
- * Menüpunkte, solange kein eigenes Hauptmenü angelegt ist.
+ * Menüpunkte, solange kein eigenes Hauptmenü angelegt ist. $ort: breit für die Kopfzeile, sonst menue.
  */
-function dct_hauptlinks() {
+function dct_hauptlinks( $ort = 'menue' ) {
 	$html = '';
 	foreach ( array( 'datencheck' => 'Datenchecks', 'vorbericht' => 'Vorberichte', 'gegner' => 'Gegner', 'kull' => 'Aus der Kull' ) as $slug => $name ) {
 		$kat = get_category_by_slug( $slug );
@@ -476,10 +476,15 @@ function dct_hauptlinks() {
 			$html .= '<li><a href="' . esc_url( get_category_link( $kat ) ) . '"' . ( $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
 		}
 	}
-	foreach ( array( 'saison' => 'Saison', 'ueber' => 'Über den Blog' ) as $slug => $name ) {
+	foreach ( array( 'saison' => 'Saison', 'stoebern' => 'Stöbern', 'ueber' => 'Über den Blog' ) as $slug => $name ) {
 		$seite = get_page_by_path( $slug );
+		// In der breiten Kopfzeile ist nur für sechs Punkte Platz, „Über den Blog“ steht dann nur unten.
+		if ( 'ueber' === $slug && 'breit' === $ort && dct_stoebern_seite() ) {
+			continue;
+		}
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
-			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
+			$drin  = 'stoebern' === $slug && is_page( array_column( dct_werkzeuge(), 'id' ) );
+			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : ( $drin ? ' aria-current="true"' : '' ) ) . '>' . esc_html( $name ) . '</a></li>';
 		}
 	}
 	return $html;
@@ -490,11 +495,8 @@ function dct_hauptlinks() {
  */
 function dct_extralinks() {
 	$html = '';
-	foreach ( array( 'spielarchiv' => 'Spielarchiv', 'spielzeiten' => 'Alle Spielzeiten', 'duelle' => 'Alle Gegner', 'trainer' => 'Alle Trainer', 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'raetsel' => 'Rätsel des Tages', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
-		$seite = get_page_by_path( $slug );
-		if ( $seite && 'publish' === get_post_status( $seite ) ) {
-			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
-		}
+	foreach ( dct_werkzeuge() as $w ) {
+		$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
 	}
 	return $html;
 }
