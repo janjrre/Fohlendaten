@@ -175,7 +175,7 @@
 	bild.addEventListener( 'keydown', ( e ) => {
 		const jetzt = zeigt >= 0 ? zeigt : 0, s = spiele[ jetzt ], reihe = ( j ) => spiele.findIndex( ( x ) => x.jahr === j );
 		const neu = { ArrowRight: jetzt + 1, ArrowLeft: jetzt - 1, Home: reihe( s.jahr ), End: reihe( s.jahr + 1 ) < 0 ? spiele.length - 1 : reihe( s.jahr + 1 ) - 1 };
-		[ [ 'ArrowDown', 1 ], [ 'ArrowUp', -1 ] ].forEach( ( [ k, d ] ) => { const r = reihe( s.jahr + d ); neu[ k ] = r < 0 ? jetzt : Math.min( r + jetzt - reihe( s.jahr ), spiele.findLastIndex( ( x ) => x.jahr === s.jahr + d ) ); } );
+		[ [ 'ArrowDown', 1 ], [ 'ArrowUp', -1 ] ].forEach( ( [ k, d ] ) => { const r = reihe( s.jahr + d ); neu[ k ] = r < 0 ? jetzt : Math.min( r + jetzt - reihe( s.jahr ), spiele.map( ( x ) => x.jahr ).lastIndexOf( s.jahr + d ) ); } );
 		if ( ! ( e.key in neu ) ) return;
 		e.preventDefault();
 		nenne( Math.max( 0, Math.min( spiele.length - 1, neu[ e.key ] ) ), true );

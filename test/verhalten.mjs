@@ -7,7 +7,7 @@ const BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
 const liste = ( n ) => ( process.env[ n ] || '' ).split( ' ' ).filter( Boolean );
 const b = await pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ], proxy: process.env.PROXY ? { server: process.env.PROXY } : undefined } : {} );
 // Geschützte Seiten brauchen den Keks der Vorschau.
-const seite = async ( opt ) => { const p = await b.newPage( opt ); if ( process.env.KEKS ) await p.context().addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] ); return p; };
+const seite = async ( opt ) => { const p = await b.newPage( opt ); await p.addInitScript( () => { Element.prototype.checkVisibility ??= function () { return this.getClientRects().length > 0 && getComputedStyle( this ).visibility !== 'hidden'; }; } ); if ( process.env.KEKS ) await p.context().addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] ); return p; };
 let fehler = 0;
 const melde = ( gut, text ) => { console.log( ( gut ? 'ok     ' : 'FEHLER ' ) + text ); if ( ! gut ) fehler++; };
 
@@ -165,7 +165,7 @@ for ( const s of liste( 'RECHNER' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	let erste = 0;
 	await p.route( ( u ) => u.pathname + u.search === s, async ( r ) => {
-		const a = await r.fetch(), html = await a.text();
+		const a = await ( r.fetch ? r.fetch() : r.request().frame().page().request.fetch( r.request().url() ) ), html = await a.text();
 		erste = +/data-tag="(\d+)"/.exec( html )[ 1 ];
 		await r.fulfill( { response: a, body: html.replace( `data-tag="${ erste }"`, `data-tag="${ erste + 3 }"` ).replace( new RegExp( `(data-tag="${ erste + 3 }"[\\s\\S]*?)data-tag="${ erste + 3 }"` ), `$1data-tag="${ erste }"` ) } );
 	} );
@@ -278,7 +278,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 	] ) {
 		const p = await seite( { viewport: { width: 390, height: 844 } } );
 		await p.route( ( u ) => u.pathname + u.search === s, async ( r ) => {
-			const a = await r.fetch(), html = await a.text();
+			const a = await ( r.fetch ? r.fetch() : r.request().frame().page().request.fetch( r.request().url() ) ), html = await a.text();
 			await r.fulfill( { response: a, body: html.replace( /(id="g-extra">)([\s\S]*?)(<\/script>)/, ( _, v, d, n ) => { const x = JSON.parse( d ); um( x ); return v + JSON.stringify( x ) + n; } ) } );
 		} );
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
@@ -756,6 +756,7 @@ for ( const [ s, wahl ] of art === 'chromium' ? [ ...liste( 'ABPFIFF' ).map( ( x
 for ( const s of liste( 'SPIELTAG' ) ) {
 	// Ein Spieltag auf Bestellung: Die Antworten des Servers kommen aus der Prüfung, die Rechnung ist echt.
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	if ( ! p.clock ) { console.log( `${ s }: Diese Fassung von Playwright kann die Uhr nicht stellen, übersprungen` ); await p.close(); continue; }
 	await p.clock.install();
 	const echt = await ( await p.request.get( BASIS + '/?dct_spieltag=1' ) ).json(), d = echt.daten;
 	const nr = d.rest.findIndex( ( r ) => r[ 0 ] === d.wir || r[ 1 ] === d.wir ), daheim = d.rest[ nr ][ 0 ] === d.wir;
@@ -765,7 +766,7 @@ for ( const s of liste( 'SPIELTAG' ) ) {
 		const st = staende[ Math.min( fragen++, 2 ) ];
 		return r.fulfill( { json: { ...echt, daten: r.request().url().endsWith( echt.spur ) ? null : d, fest: { [ nr ]: st.split( ':' ).map( Number ) }, uhr: 'Stand der Prüfung', takt: fragen < 3 ? 60 : 0, html: echt.html.replace( /(<li class="ist-wir" data-paar="[^"]*" data-stand=")[^"]*/, `$1${ st }` ) } } );
 	} );
-	await p.route( BASIS + s, async ( r ) => { const a = await r.fetch(); await r.fulfill( { response: a, body: ( await a.text() ).replace( /&quot;takt&quot;:\d+/, '&quot;takt&quot;:60' ).replace( /(<li class="ist-wir" data-paar="[^"]*" data-stand=")[^"]*/, '$10:0' ) } ); } );
+	await p.route( BASIS + s, async ( r ) => { const a = await ( r.fetch ? r.fetch() : r.request().frame().page().request.fetch( r.request().url() ) ); await r.fulfill( { response: a, body: ( await a.text() ).replace( /&quot;takt&quot;:\d+/, '&quot;takt&quot;:60' ).replace( /(<li class="ist-wir" data-paar="[^"]*" data-stand=")[^"]*/, '$10:0' ) } ); } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const lies = async () => { await p.waitForFunction( () => ! document.querySelector( '[data-rechnet]' ) && ! document.querySelector( '[data-uhr]' ).hidden, null, { timeout: 25000 } ); await p.waitForTimeout( 3500 ); return p.evaluate( () => ( { ab: parseInt( document.querySelector( '[data-ab]' ).textContent.replace( /\D/g, '' ) ), neu: document.querySelectorAll( '.ist-neu.ist-wir' ).length, ansage: document.querySelector( '[data-ansage]' ).textContent } ) ); };
 	const hinten = await lies();
