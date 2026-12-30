@@ -16,7 +16,8 @@ $graph  = function ( $a ) {
 	return $aus;
 };
 $beitrag = fn( $mehr = array() ) => wp_insert_post( $mehr + array( 'post_title' => 'Reicht das noch?', 'post_content' => 'Text', 'post_excerpt' => 'Kurz', 'post_status' => 'publish' ) );
-$datei   = fn( $name ) => holen( "/index.php/$name" ); // PHPs Testserver kennt keine Adressen mit Punkt.
+// PHPs Testserver kennt vor 8.4 keine Adressen mit Punkt, und zu /robots.txt leitet WordPress weiter.
+$datei   = fn( $name ) => holen( $name === 'robots.txt' ? '/?robots=1' : "/index.php/$name" );
 
 // Der Suchtitel ändert nur den Titel im Kopf, nicht die Überschrift und nicht die Vorschau beim Teilen.
 $dc = (int) get_category_by_slug( 'datencheck' )->term_id;
@@ -28,6 +29,8 @@ gleich( 'Suchtitel steht im Kopf', $titel( $a ), 'Abstiegsrechner: „Reicht“ 
 gleich( 'Geteilt wird die Überschrift', str_contains( $a, 'og:title" content="Reicht das noch?"' ), true );
 update_post_meta( $p, 'dcw_titel', 'Ein Suchtitel, der für sich allein schon fast zu lang für Google ist' );
 gleich( 'Bei langen Titeln fällt der Blogname weg', $titel( holen( "/?p=$p" )['text'] ), 'Ein Suchtitel, der für sich allein schon fast zu lang für Google ist' );
+update_post_meta( $p, 'dcw_titel', 'Über Fohlendaten' );
+gleich( 'Der Blogname steht nie doppelt', $titel( holen( "/?p=$p" )['text'] ), 'Über Fohlendaten' );
 gleich( 'Ausschnitte sind unbegrenzt', $robots( $a ), 'max-image-preview:large, max-snippet:-1, max-video-preview:-1' );
 gleich( 'Suche bleibt auf noindex', str_contains( $robots( holen( '/?s=Text' )['text'] ), 'noindex' ), true );
 gleich( 'Rubrik nennt den Verein', $titel( holen( "/?cat=$dc" )['text'] ), 'Datenchecks zu Borussia Mönchengladbach – Fohlendaten' );

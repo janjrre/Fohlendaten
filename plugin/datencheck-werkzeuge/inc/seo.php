@@ -480,7 +480,7 @@ function dcw_seo_graph( $post, $titel, $beschreibung, $url, $bilder ) {
 
 /**
  * Seitentitel: "Titel – Blogname", auf der Startseite "Blogname – worum es geht".
- * Google zeigt den Namen der Website ohnehin über jedem Treffer. Wird es zu lang, fällt er im Titel weg.
+ * Google zeigt den Namen der Website ohnehin über jedem Treffer. Wird es zu lang oder steht er schon im Titel, fällt er weg.
  */
 add_filter( 'document_title_parts', function ( $teile ) {
 	if ( ! dcw_seo_aktiv() ) {
@@ -501,7 +501,8 @@ add_filter( 'document_title_parts', function ( $teile ) {
 	if ( trim( $eigener ) !== '' ) {
 		$teile['title'] = trim( $eigener );
 	}
-	if ( isset( $teile['title'], $teile['site'] ) && empty( $teile['page'] ) && mb_strlen( dcw_seo_text( $teile['title'] . ' – ' . $teile['site'] ) ) > 62 ) {
+	$ganz = dcw_seo_text( ( $teile['title'] ?? '' ) . ' – ' . ( $teile['site'] ?? '' ) );
+	if ( isset( $teile['title'], $teile['site'] ) && ( ( empty( $teile['page'] ) && mb_strlen( $ganz ) > 62 ) || substr_count( $ganz, dcw_seo_text( $teile['site'] ) ) > 1 ) ) {
 		unset( $teile['site'] );
 	}
 	return $teile;
