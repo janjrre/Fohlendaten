@@ -367,6 +367,14 @@ function dct_pokal_nach_gegner( $welche ) {
 }
 
 /**
+ * Gegner aus dem DFB-Pokal, gegen die es nie ein Ligaspiel gab. Zählt nach den Spielen und nicht nach den Links,
+ * denn die gibt es erst, wenn die Seite „Gladbach gegen alle“ veröffentlicht ist.
+ */
+function dct_pokal_nie_liga() {
+	return array_keys( array_diff_key( dct_pokal_dfb(), dct_duell_vereine() ) );
+}
+
+/**
  * Die Gegner zum Aufklappen, darunter jeweils ihre Spiele. $vor steht vor dem Anker, denn Frankfurt oder Schalke gab es in beiden Wettbewerben.
  */
 function dct_pokal_gegnerliste( $gegner, $vor ) {

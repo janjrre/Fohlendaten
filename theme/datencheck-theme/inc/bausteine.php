@@ -656,7 +656,8 @@ function dct_newsletter_bereit() {
  * Kopfzeile. Auf dem Handy steckt das Menü hinter einem Knopf, ganz ohne Skript.
  */
 function dct_kopf() {
-	$links = has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : dct_hauptlinks();
+	$zu    = dct_geschlossen();
+	$links = $zu ? '' : ( has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : dct_hauptlinks() );
 	?>
 	<header class="kopf">
 		<div class="kopf__innen">
@@ -665,10 +666,11 @@ function dct_kopf() {
 			<?php else : ?>
 				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
-			<?php echo dct_kopf_live(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo $zu ? '' : dct_kopf_live(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $links ) : ?>
 				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo has_nav_menu( 'haupt' ) ? $links : dct_hauptlinks( 'breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
 			<?php endif; ?>
+			<?php if ( ! $zu ) : ?>
 			<details class="menue">
 				<summary><span class="nur-schmal">Menü</span><span class="nur-offen">Schließen</span><span class="nur-breit">Suche</span></summary>
 				<div class="menue__inhalt">
@@ -676,6 +678,7 @@ function dct_kopf() {
 					<?php get_search_form(); ?>
 				</div>
 			</details>
+			<?php endif; ?>
 		</div>
 	</header>
 	<?php
@@ -711,6 +714,9 @@ function dct_hauptlinks( $ort = 'menue' ) {
  * Die Seiten zum Ausprobieren und Nachschlagen, für die Fußzeile.
  */
 function dct_extralinks() {
+	if ( dct_geschlossen() ) {
+		return '';
+	}
 	$html = '';
 	foreach ( dct_werkzeuge() as $w ) {
 		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'deine-elf', 'raetsel' ), true ) ) {
@@ -732,9 +738,9 @@ function dct_teilen() {
  */
 function dct_pflichtlinks() {
 	$html = '';
-	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $name ) {
+	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz' ) + ( dct_geschlossen() ? array() : array( 'bildnachweise' => 'Bildnachweise' ) ) as $slug => $name ) {
 		$seite = get_page_by_path( $slug );
-		if ( $seite ) {
+		if ( $seite && 'publish' === get_post_status( $seite ) ) {
 			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $name ) . '</a></li>';
 		}
 	}

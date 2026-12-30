@@ -13,13 +13,18 @@ $theme = dirname( __DIR__ ) . '/theme/datencheck-theme';
 function dct_punkte( $a, $b ) {
 	return $a > $b ? 3 : ( $a === $b ? 1 : 0 );
 }
+function add_action() {}
+function add_filter() {}
 require $theme . '/inc/prognose.php';
 
 $ordner = rtrim( $argv[1] ?? '', '/' );
 $laeufe = (int) ( $argv[2] ?? 4000 );
 $jahre  = array();
 foreach ( glob( $ordner . '/[12][0-9][0-9][0-9].json' ) as $datei ) {
-	$jahre[ (int) basename( $datei ) ] = json_decode( file_get_contents( $datei ), true );
+	// Die erste Spielzeit liefert nur die Stärken zum Start von 2011/12.
+	if ( (int) basename( $datei ) >= 2010 ) {
+		$jahre[ (int) basename( $datei ) ] = json_decode( file_get_contents( $datei ), true );
+	}
 }
 if ( count( $jahre ) < 2 ) {
 	exit( "Aufruf: php werkzeuge/prognose.php ordner [läufe]\n" );

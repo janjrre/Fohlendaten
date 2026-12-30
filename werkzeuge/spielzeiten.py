@@ -7,11 +7,13 @@ und alle Gladbacher Ligaspiele. Quelle ist OpenLigaDB (ODbL 1.0), die Datei steh
 Jede Tabelle wird aus den Einzelspielen gerechnet und mit der Tabelle von OpenLigaDB verglichen.
 Weicht ein Verein ab oder fehlt ein Spiel, bricht das Skript ab.
 """
-import json, os, sys, tempfile, urllib.request
+import datetime, json, os, sys, tempfile, urllib.request
 
 GLADBACH, ERSTE = 87, 2008
 ordner = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
-letzte = int(sys.argv[2]) if len(sys.argv) > 2 else 2025
+heute = datetime.date.today()
+# Im Juni ist die Spielzeit fertig, die im Jahr davor begonnen hat.
+letzte = int(sys.argv[2]) if len(sys.argv) > 2 else heute.year - (1 if heute.month >= 6 else 2)
 ziel = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'theme', 'datencheck-theme', 'daten', 'spielzeiten.json')
 
 

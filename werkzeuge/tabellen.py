@@ -8,7 +8,7 @@ Aufruf: tabellen.py quellordner zielordner
 """
 import collections, csv, html, json, pathlib, re, sys
 import alle_spiele as A
-from spielnamen import KURZ, OL
+from spielnamen import KURZ, OL, fertig
 
 KURZ = KURZ | {A.WIR: 'Gladbach'}
 Q, ZIEL = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -60,7 +60,7 @@ def main():
     zweit = collections.defaultdict(dict)
     for r in csv.DictReader(open(Q / 'germany.csv', encoding='utf-8')):
         if int(r['Season']) >= 2008 and r['tier'] == '1': zweit[int(r['Season'])][(r['home'], r['visitor'])] = (int(r['hgoal']), int(r['vgoal']))
-    for jahr in range(2008, 2026):
+    for jahr in fertig(Q / 'liga'):
         spiele = {}
         for x in json.load(open(Q / f'liga/{jahr}.json')):
             if x['group']['groupOrderID'] > 34: continue  # Relegation
