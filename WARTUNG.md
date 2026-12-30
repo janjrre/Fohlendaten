@@ -1,0 +1,49 @@
+# Wartung
+
+Für alle, die am Theme weiterarbeiten. Was die einzelnen Dateien tun, steht oben in jeder Datei.
+
+## Neue Fassung
+
+1. Version in `style.css` und in `functions.php` (`DCT_VERSION`) hochzählen. Sie steht hinter jeder Adresse von Stil und Skript, denn der Server lässt Dateien mit `?` ein Jahr lang im Browser liegen. Bilder und Schriften haben eine eigene Zahl (`?v=`).
+2. Prüfungen aus der [README](README.md) laufen lassen. Bei jedem Push laufen sie auch auf GitHub, dazu Safari 15 und 16, Firefox 102 und iPhones mit iOS 16 bis 18.
+3. Das Paket baut GitHub unter „Pakete“. Von Hand: `python3 werkzeuge/stil.py theme/datencheck-theme/style.css theme/datencheck-theme/stil.css`, `stil-seiten.json` löschen, Ordner packen.
+
+Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen Seiten und `stil-blog.css` für Startseite, Beiträge und Rubriken. Ohne die beiden nimmt das Theme `style.css`.
+
+## Gestaltung
+
+- **Farben:** Grün heißt Gladbach oder gut für Gladbach, Schwarz heißt Gegner oder Gegentor, Grau heißt Remis oder Vergleich. Auf dunklem Grund gelten `--gruen-hell`, `--d-remis` und `--d-nieder`. Farbe steht nie allein, daneben steht immer ein Wort oder eine Zahl.
+- **Schrift:** nur die Stufen `--t1` bis `--t4` und `--g1` bis `--g9`. Die Titelschrift gibt es in 900 und 500, mehr liegt nicht im Theme.
+- **Fotos:** nur mit freier Lizenz, unverändert bis auf den Ausschnitt, immer mit Jahr und Anlass in der Unterschrift und vollem Nachweis in der Beschriftung. Die Größe kommt aus `dct_foto_sizes( $form )`.
+- **Speicher im Browser:** nur „Deine Spiele“ (`fd-spiele`) und das Rätsel (`fd-raetsel`). Wer etwas Neues speichert, ändert zuerst die Datenschutzerklärung.
+- **Alte Browser:** `cqw`, `:has()` und Raster in Überschriften brauchen Ersatz, die Blöcke stehen am Ende von `style.css`. Listen von Selektoren mit `:has()` fallen in Firefox bis 120 ganz aus.
+- **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt.
+
+## Felder
+
+Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+
+## Nach einem Pokalspiel
+
+```bash
+python3 werkzeuge/pokal.py 2027 DFB-Pokal "1. Runde" 2027-08-14 auswärts Musterstadt 3:1
+```
+
+Ein neuer Gegner fehlt auf der Karte „Auswärts“, bis `werkzeuge/landkarte.py` neu gelaufen ist. Heißt der Verein anders als sein Ort, kommt der Ort dort in `STADT`.
+
+## Einmal im Juni
+
+```bash
+werkzeuge/saisonende.sh quellordner
+```
+
+Der Befehl lädt die beendete Spielzeit von OpenLigaDB und football-data.co.uk und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben der Prognose neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
+
+Danach von Hand:
+
+- Neue Vereine brauchen einen Kurznamen und ihre Nummer in `werkzeuge/spielnamen.py`.
+- Fehlt in einem Spiel ein Torschütze, meldet es `spielzettel.php`. Die richtige Torfolge kommt in `werkzeuge/torfolgen.json`.
+- Trainer, die gegangen oder gekommen sind, in `inc/trainer.php` eintragen.
+- `php test/theme.php website` rechnet einige feste Zahlen nach, zum Beispiel die Zahl der Spiele. Sie wachsen mit und müssen angepasst werden.
+
+**Falls Gladbach in der 2. Bundesliga spielt:** Die Seiten erkennen die Liga selbst. Prognose und Rettungsrechner schalten sich dann ab. `saisonende.sh` kennt bisher nur die Bundesliga, dafür müssen `alle_spiele.py` und `spiele_ausgabe.py` um `bl2` erweitert werden.

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Fügt die Spielzeiten ab 2008/09 aus OpenLigaDB an und schreibt die Dateien für Theme und Blog."""
+"""Fügt die Spielzeiten ab 2008/09 aus OpenLigaDB an und schreibt die Dateien für Theme und Blog.
+Aufruf nach alle_spiele.py: spiele_ausgabe.py quellordner zielordner/alle_1965_2007.json theme/datencheck-theme/daten liste.csv
+Im Quellordner liegt je Spielzeit liga/2008.json, liga/2009.json … Danach spielzettel.php laufen lassen, es berichtigt Torschützen.
+"""
 import collections, csv, datetime, json, pathlib, re, sys
-from spielnamen import KURZ, OL
+from spielnamen import KURZ, OL, fertig
 Q, ALT, THEME, CSVZIEL = map(pathlib.Path, sys.argv[1:5])
 ROH = {'Del 2': None}
 # Ein Hinweis statt der Torschützen, ohne Ziffern
@@ -28,7 +31,7 @@ zweit = collections.defaultdict(dict)
 for r in csv.DictReader(open(Q / 'germany.csv', encoding='utf-8')):
     if int(r['Season']) >= 2008 and r['tier'] == '1' and 'gladbach' in (r['home'] + r['visitor']): zweit[int(r['Season'])][r['Date']] = (int(r['hgoal']), int(r['vgoal']))
 for s in spiele: s['g'] = 'Duisburg' if KURZ[s['g']] == 'Meiderich' and s['d'] > '1967-01-09' else KURZ[s['g']]  # Seit Januar 1967 heißt der Meidericher SV MSV Duisburg.
-for jahr in range(2008, 2026):
+for jahr in fertig(Q / 'liga'):
     m = [x for x in json.load(open(Q / f'liga/{jahr}.json'))]; alle = []
     for x in m:
         e = [r for r in x['matchResults'] if r['resultTypeID'] == 2]
@@ -49,7 +52,7 @@ for jahr in range(2008, 2026):
             if wir: w.append(((z.get('goalGetterName') or '').strip(), z['matchMinute'], 'O' if z['isOwnGoal'] else 'E' if z['isPenalty'] else ''))
         ok = len(w) == t and all((n or art == 'O') and mi for n, mi, art in w)
         z2 = zweit[jahr].get(dd)
-        if jahr < 2025 and z2 != (p, q): hin.append((jahr, dd, OL[a if da else h], (p, q), z2))
+        if zweit[jahr] and z2 != (p, q): hin.append((jahr, dd, OL[a if da else h], (p, q), z2))
         liste.append(dict(d=dd, u=False, h=da, g=OL[a if da else h], t=t, k=g, p=tab(dd)[0], w=w if ok else None))
     liste.sort(key=lambda s: s['d']); spiele += liste
     pl, e = tab('9999'); b = collections.Counter('S' if s['t'] > s['k'] else 'U' if s['t'] == s['k'] else 'N' for s in liste)

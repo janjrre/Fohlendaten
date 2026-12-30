@@ -7,7 +7,7 @@ Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhäng
 | `theme/datencheck-theme` | Das WordPress-Theme |
 | `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite |
 | `plugin/fohlendaten-postfach` | E-Mails in WordPress lesen und schreiben |
-| `werkzeuge` | Bauen und prüfen die Dateien mit früheren Spielzeiten und allen Ligaspielen |
+| `werkzeuge` | Bauen und prüfen Spieldaten, Schriften und Stildateien, siehe [WARTUNG](WARTUNG.md) |
 | `test` | Baut eine Testwebsite mit erfundenen Texten und prüft sie auf vielen Geräten |
 
 ## Testen
@@ -41,7 +41,7 @@ Bei jedem Push laufen dieselben Prüfungen auf GitHub: Chrome, Firefox und Safar
 
 Der Code steht unter der GPL 2.0 oder neuer. Die Schriften Sofia Sans Extra Condensed und Instrument Sans stehen unter der SIL Open Font License 1.1.
 
-Zwei Fotos liegen im Theme:
+Drei Fotos liegen im Theme:
 
 - `bilder/abend*.webp`, darin auch in `bilder/teilen.jpg` und `screenshot.png`: Käthe und Bernd Limburg, www.limburg-bernd.de, [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Stadion_im_Borussiapark_01.JPG), verkleinert
 - `bilder/nordkurve*.webp`: Clemens Vasters, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.de), [Quelle](https://commons.wikimedia.org/wiki/File:Choreografie_Nordkurve_-_Borussia_gegen_Lazio_am_14.2.2013_(8485250739).jpg), Ausschnitt

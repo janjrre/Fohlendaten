@@ -197,7 +197,7 @@ function dct_chronik_vor_wegen( $text, $satz ) {
  */
 function dct_chronik_bild( $k, $eilig = false ) {
 	if ( $k['foto'] ) {
-		return '<figure class="kapitel__bild' . ( str_contains( dct_foto_format( $k['foto'] ), 'hoch' ) ? ' kapitel__bild--hoch' : '' ) . ( '' === $k['dazu'] ? ' kapitel__bild--ganz' : '' ) . '">' . dct_foto_html( $k['foto'], $eilig ? 'gross' : 'kapitel', $k['dazu'], $eilig ) . '<figcaption>' . dct_unterschrift( $k['foto'] ) . '</figcaption></figure>';
+		return '<figure class="kapitel__bild' . ( str_contains( dct_foto_format( $k['foto'] ), 'hoch' ) ? ' kapitel__bild--hoch' : '' ) . ( '' === $k['dazu'] ? ' kapitel__bild--ganz' : '' ) . '">' . dct_foto_html( $k['foto'], 'kapitel', $k['dazu'], $eilig ) . '<figcaption>' . dct_unterschrift( $k['foto'] ) . '</figcaption></figure>';
 	}
 	return '' !== $k['zahl'] ? '<p class="kapitel__zahl"><b>' . esc_html( $k['zahl'] ) . '</b>' . ( '' !== $k['dazu'] ? ' <span>' . esc_html( $k['dazu'] ) . '</span>' : '' ) . '</p>' : '';
 }

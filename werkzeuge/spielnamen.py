@@ -9,3 +9,14 @@ KURZ = {'Bayern Munchen': 'Bayern', '1. FC Kaiserslautern': 'Kaiserslautern', 'H
  'SSV Ulm 1846': 'Ulm', 'Rot Weiss Ahlen': 'Ahlen', 'SSV Reutlingen': 'Reutlingen', 'TSG Hoffenheim': 'Hoffenheim', 'Erzgebirge Aue': 'Aue', 'FC Augsburg': 'Augsburg', 'TuS Koblenz': 'Koblenz', 'Carl Zeiss Jena': 'Jena', 'SV Wehen Wiesbaden': 'Wehen Wiesbaden', 'SC Paderborn 07': 'Paderborn'}
 OL = {6: 'Leverkusen', 7: 'Dortmund', 9: 'Schalke', 16: 'Stuttgart', 31: 'Paderborn', 40: 'Bayern', 54: 'Hertha', 55: 'Hannover', 65: 'Köln', 74: 'Braunschweig', 76: 'Kaiserslautern', 79: 'Nürnberg', 80: 'Union Berlin', 81: 'Mainz', 83: 'Bielefeld', 91: 'Frankfurt', 93: 'Cottbus',
  95: 'Augsburg', 98: 'St. Pauli', 100: 'HSV', 104: 'Kiel', 105: 'Karlsruhe', 112: 'Freiburg', 115: 'Fürth', 118: 'Darmstadt', 123: 'Hoffenheim', 129: 'Bochum', 131: 'Wolfsburg', 134: 'Bremen', 171: 'Ingolstadt', 175: 'Hoffenheim', 185: 'Düsseldorf', 199: 'Heidenheim', 1635: 'Leipzig', 198: 'Elversberg'}
+
+
+def fertig(ordner):
+    """Spielzeiten seit 2008/09, von denen alle 306 Spiele mit Endstand im Ordner liegen (2008.json, 2009.json …)."""
+    import json, pathlib
+    aus = []
+    for datei in sorted(pathlib.Path(ordner).glob('20[0-9][0-9].json')):
+        liga = [x for x in json.loads(datei.read_text()) if x['group']['groupOrderID'] <= 34]
+        if len([x for x in liga if any(r['resultTypeID'] == 2 for r in x['matchResults'])]) == 306: aus.append(int(datei.stem))
+    assert aus and aus == list(range(2008, aus[-1] + 1)), aus
+    return aus
