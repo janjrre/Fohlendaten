@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.19.0
+Version: 4.20.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1751,6 +1751,82 @@ div.pokale__text { display: block; margin: 2.4rem var(--seite) 0; padding: 0; } 
 	.spieltag__rest { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; padding-block: 3.4rem 2rem; align-items: start; }
 }
 
+/* ---------- Spielzettel ---------- */
+.zettel > .blaettern { padding: .8rem var(--seite) 1.6rem; }
+.zettel__kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding: .5rem var(--seite) 2.2rem; background: var(--schwarz); color: #fff; --leise: #b9c4bd; }
+.zettel__kopf :focus-visible { outline-color: #fff; }
+.zettel__kopf .rubrik { color: var(--gruen-hell); }
+.zettel__kopf h1 { margin: .3rem 0 1.4rem; font-size: clamp(2.7rem, 12vw, 5.6rem); line-height: .92; text-wrap: balance; }
+.zettel__zusatz, .zettel__pokal { margin-top: .6rem; color: var(--leise); }
+.zettel__pokal { font-size: 1.125rem; }
+.zettel > .blaettern > :nth-child(2), .zettel__kopf .blaettern > :nth-child(2) { white-space: nowrap; }
+.zettel .spieltag__werte { grid-template-columns: minmax(4.6rem, auto) minmax(3.6rem, auto) minmax(0, 1fr); gap: 1.2rem; } .zettel .spieltag__werte li:not(:last-child) span { display: block; max-width: 5.4rem; }
+.zettel__raster { display: grid; gap: 2.8rem; padding: 2.4rem var(--seite) 2.6rem; }
+.zettel__verlauf .fuehrung__legende { margin-top: .9rem; }
+.zettel__fakten ul { margin-top: .9rem; border-top: 3px solid var(--schwarz); list-style: none; }
+.zettel__fakten li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: start; gap: .9rem; padding: 1rem 0; border-bottom: 1px solid var(--linie); }
+.zettel__fakten b { font: 900 3.1rem/.9 var(--titel); font-variant-numeric: tabular-nums; }
+.zettel__fakten :is(strong, span) { display: block; }
+.zettel__fakten strong { line-height: 1.25; }
+.zettel__fakten span { margin-top: .2rem; font-size: .9375rem; line-height: 1.4; color: var(--grau); }
+.zettel__fakten .pfeil { margin-top: .5rem; }
+.zettel__dazu { padding: 2.2rem var(--seite) 1.2rem; }
+.zettel__dazu .ueberschrift { margin-bottom: 1rem; }
+.zettel__fuss { display: grid; gap: .9rem; padding: 1.4rem var(--seite) 1rem; }
+.uhr { max-width: 40rem; margin-top: 1.4rem; }
+.uhr__teams { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; font: 900 1.5rem/1 var(--titel); }
+.uhr__teams b { font-weight: 900; } .uhr__teams b:first-child { text-align: right; } .uhr__teams .ist-wir { color: var(--gruen); }
+.uhr__rand { margin: .5rem 0; font-size: .875rem; color: var(--grau); text-align: center; }
+.uhr__feld { position: relative; height: 34rem; }
+.uhr__balken { position: absolute; inset: 0 calc(50% - 1.5rem); display: flex; flex-direction: column; }
+.uhr__balken i, .fuehrung__balken i { flex-basis: 0; min-width: 0; }
+:is(.uhr__balken, .fuehrung__balken, .fuehrung__legende) .ist-vorn { --f: var(--gruen); } :is(.uhr__balken, .fuehrung__balken, .fuehrung__legende) .ist-gleich { --f: #b7c1ba; } :is(.uhr__balken, .fuehrung__balken, .fuehrung__legende) .ist-hinten { --f: var(--schwarz); }
+.uhr__balken i, .fuehrung__balken i { background: var(--f); }
+.uhr__pause { position: absolute; left: calc(50% - 1.5rem); width: 3rem; translate: 0 -50%; background: #fff; font: 900 1.35rem/1.5 var(--titel); font-variant-numeric: tabular-nums; text-align: center; }
+.uhr ol { list-style: none; }
+.uhr li { position: absolute; width: calc(50% - 1.5rem); display: flex; align-items: center; gap: .6rem; translate: 0 -50%; line-height: 1.2; }
+.uhr li::before { content: ""; flex: none; width: .7rem; height: 3px; margin-right: -.1rem; background: var(--schwarz); }
+.uhr li b { flex: none; font: 900 1.9rem/1 var(--titel); font-variant-numeric: tabular-nums; }
+.uhr li span { min-width: 0; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; } .uhr li small { display: block; margin-top: .1rem; font-size: .875rem; font-weight: 400; color: var(--grau); }
+.uhr .ist-rechts { left: calc(50% + 1.5rem); }
+.uhr .ist-links { left: 0; flex-direction: row-reverse; text-align: right; } .uhr .ist-links::before { margin: 0 -.1rem 0 0; }
+.uhr li.ist-wir b { color: var(--gruen); } .uhr li.ist-wir::before { background: var(--gruen); }
+.fuehrung__legende { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .5rem clamp(.8rem, 4vw, 2.2rem); list-style: none; }
+.fuehrung__legende li { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 0 .5rem; line-height: 1.2; }
+.fuehrung__legende li::before { content: ""; width: 1rem; height: 1.9rem; background: var(--f); }
+.fuehrung__legende b { font: 900 2.1rem/1 var(--titel); font-variant-numeric: tabular-nums; }
+.fuehrung__legende span { hyphens: auto; grid-column: 1 / -1; margin-top: .25rem; font-size: .9375rem; color: var(--grau); }
+.fuehrung { padding: 3rem var(--seite) 0; }
+.fuehrung__kopf .fuehrung__legende { margin-top: 1.2rem; }
+.fuehrung__liste { margin-top: 1.2rem; border-top: 3px solid var(--schwarz); list-style: none; }
+.fuehrung__liste :is(a, div) { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 2.6rem; align-items: center; gap: .7rem; min-height: 2.2rem; color: inherit; text-decoration: none; }
+.fuehrung__liste a:hover > span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+.fuehrung__liste a > span:first-child { font-weight: 600; line-height: 1.15; } .fuehrung__liste small { font-weight: 400; color: var(--grau); }
+.fuehrung__liste a > b { font: 900 1.4rem/1 var(--titel); font-variant-numeric: tabular-nums; text-align: right; }
+.fuehrung__balken { position: relative; display: flex; align-self: stretch; margin-block: 2px; }
+.fuehrung__balken::after { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 1px); width: 2px; background: #fff; }
+@media (max-width: 30rem) {
+	.uhr__feld { height: 40rem; } .uhr__balken { inset-inline: calc(50% - 1.1rem); } .uhr__pause { left: calc(50% - 1.1rem); width: 2.2rem; font-size: 1.15rem; }
+	.uhr li { width: calc(50% - 1.1rem); gap: .4rem; } .uhr li::before { width: .4rem; } .uhr .ist-rechts { left: calc(50% + 1.1rem); } .uhr li b { font-size: 1.6rem; } .uhr li span { font-size: .9375rem; }
+	.fuehrung__legende span { font-size: .875rem; }
+}
+@media (max-width: 23rem) {
+	.zettel .blaettern { gap: .2rem; font-size: .8125rem; } .zettel .blaettern .zurueck::before { margin-right: .3em; } .zettel .blaettern .weiter::before { margin-left: .3em; }
+	.zettel .spieltag__werte { grid-template-columns: 1fr 1fr; } .zettel .spieltag__werte li:nth-child(3) { grid-column: 1 / -1; } .fuehrung__legende { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fuehrung__legende span, .uhr li small { font-size: .8125rem; }
+}
+.spiele span b a, .spiel__form small a { color: inherit; text-decoration: none; } .spiele li, .spiel__form li { position: relative; }
+.spiele span b a::after, .spiel__form small a::after { content: ""; position: absolute; inset: 0; }
+.spiele li:hover a, .spiel__form li:hover a { text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 60rem) {
+	.zettel__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem 4rem; align-items: end; padding-bottom: 3rem; }
+	.zettel__kopf .blaettern { grid-column: 1 / -1; } .zettel .spieltag__werte { gap: 2.2rem; }
+	.zettel__raster { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; padding-block: 3.4rem 3rem; align-items: start; }
+	.zettel__raster > :only-child { grid-column: 1 / -1; }
+	.fuehrung { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: start; padding-top: 4rem; }
+	.fuehrung__liste { margin-top: 0; }
+	.fuehrung__liste :is(a, div) { grid-template-columns: 8.6rem minmax(0, 1fr) 3rem; }
+}
+
 /* ---------- Treffer über der Suche ---------- */
 .treffer { margin: .4rem 0 1.8rem; }
 .treffer ul { display: grid; gap: 3px; list-style: none; }
@@ -2091,7 +2167,7 @@ div.pokale__text { display: block; margin: 2.4rem var(--seite) 0; padding: 0; } 
 	.namen i::before, .saeulen li, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .duell i, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before, .tore, .feld, .strahl li, .strahl a::after, .vergleich__feld { forced-color-adjust: none; }
 	.pfeil::after, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__bild, .grenze, .grenze__legende li::before, .karte svg, .karte__legende li::before, .damals__bild .verlauf__feld { forced-color-adjust: none; }
 	.profil__bild, .grenze { background: var(--schwarz); }
-	.spieltag__tafel, .spieltag__spiele li > b, .spieltag__wirkung::before, .spieltag__tabelle th i::before, .hundert, .prognose__feld li, .weg100__bild > div, .hanteln i, .probe li, .abpfiff__feld, .abpfiff__tafel p, .abpfiff__spiele i, .viertel ol, .lauf__bild, .zeiten__raster li > *, .zeiten__legende li::before, .trainer__legende, .trainer__liste svg, .wechsel, .balken, .gegen__balken, .gegen__feld, .stoeber, .stufe:not(.ist-offen), .jahre__bild, .endspiele li, .elfmeter li, .duellpunkte { forced-color-adjust: none; }
+	.uhr__balken, .fuehrung__balken, .fuehrung__legende li::before, .spieltag__tafel, .spieltag__spiele li > b, .spieltag__wirkung::before, .spieltag__tabelle th i::before, .hundert, .prognose__feld li, .weg100__bild > div, .hanteln i, .probe li, .abpfiff__feld, .abpfiff__tafel p, .abpfiff__spiele i, .viertel ol, .lauf__bild, .zeiten__raster li > *, .zeiten__legende li::before, .trainer__legende, .trainer__liste svg, .wechsel, .balken, .gegen__balken, .gegen__feld, .stoeber, .stufe:not(.ist-offen), .jahre__bild, .endspiele li, .elfmeter li, .duellpunkte { forced-color-adjust: none; }
 	.trainer__legende, .trainer__liste svg, .balken { background: #fff; color: #000; } .gegen__balken, .gegen__feld { background: var(--schwarz); color: #fff; }
 	.lauf__bild, .jahre__bild { background: var(--flaeche); color: #fff; }
 	.damals__bild .verlauf__feld { background: #fff; color: #000; }
@@ -2115,6 +2191,7 @@ div.pokale__text { display: block; margin: 2.4rem var(--seite) 0; padding: 0; } 
 	.zeit.zeit { --flaeche: #fff; --gut: var(--gruen); --schlecht: #8d9a92; --leise: #000; }
 	.zeit :is(.zeit__kopf, .lauf) { background: none !important; } .zeit :is(.zeit__kopf, .lauf, .zeit__rang, .lauf *) { color: #000 !important; }
 	.lauf .hilfe { stroke: #bbb !important; } .lauf__zeiger { background: rgb(0 0 0 / .12) !important; }
+	.zettel__kopf { background: none !important; } .zettel__kopf :is(.rubrik, h1, p, .spieltag__werte *) { color: #000 !important; } .uhr__pause { background: #fff !important; } .uhr__balken i, .fuehrung__balken i, .fuehrung__legende li::before { print-color-adjust: exact; } .zettel__raster, .fuehrung { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem !important; } .uhr, .zettel__fakten li, .fuehrung__liste li { break-inside: avoid; }
 	.spieltag__titel, .spieltag__kopf { background: none !important; color: #000 !important; } .spieltag__titel p, .spieltag__fuss .pfeil { display: none !important; } .spieltag__kopf :is(.rubrik, .klein, span, .live__tore b) { color: #000 !important; } .spieltag__tafel span { border: 2px solid #000; } .spieltag__tafel .ist-wir, .spieltag__tafel .ist-wir b, .spieltag__spiele .ist-wir { background: none !important; color: #000 !important; border-color: #000; } .spieltag__spiele li > b { background: none !important; color: #000 !important; } .spieltag__spiele li { break-inside: avoid; min-height: 0; } .ist-live::before { display: none; }
 	.prognose__knopf, .halten__stand, .nur-js, .hinweis__wege { display: none !important; } .prognose__kopf, .weg100, .prognose__weg { background: none !important; } .prognose__kopf { grid-template-columns: minmax(0, 1fr) 15rem !important; } .hanteln li, .halten li, .probe li { break-inside: avoid; } .hanteln > div { position: static !important; }
 	.abpfiff__kopf { background: none !important; } .abpfiff__kopf :is(h1, h2, header p, .unterzeile, .abpfiff__feld span, .abpfiff__achse span) { color: #000 !important; } .abpfiff__tafel button, .tabellenwahl, .kalender, .abpfiff__knopf { display: none !important; } .abpfiff__tafel { grid-template-columns: repeat(3, 9rem) !important; } .abpfiff__tafel p { background: none !important; border: 2px solid #000; color: #000 !important; } .abpfiff__feld .ist-bisher { stroke: var(--gruen) !important; } .abpfiff__feld .hilfe { stroke: #bbb !important; } .abpfiff__feld .lauf__zeiger, .abpfiff__feld .lauf__zeiger::after { background: #000 !important; } .abpfiff__spiele li, .viertel { break-inside: avoid; }

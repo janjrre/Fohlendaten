@@ -4,6 +4,13 @@
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
+$dct_zettel = dct_zettel_gewaehlt();
+if ( $dct_zettel ) {
+	the_post();
+	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $dct_zettel ) );
+	get_footer();
+	return;
+}
 $dct_d        = dct_saison();
 $dct_spiele   = $dct_d['spiele'] ?? array();
 $dct_gespielt = array_reverse( array_filter( $dct_spiele, fn( $s ) => $s['tore'] ) );
@@ -17,12 +24,13 @@ $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0],
 $dct_reihe = function ( $s, $offen ) {
 	$paarung = $s['heim'] ? 'Gladbach – ' . $s['gegner'] : $s['gegner'] . ' – Gladbach';
 	$a       = $offen ? null : dct_ausgang( $s );
+	$url     = $offen ? '' : dct_zettel_url( $s );
 	printf(
 		'<li%s><time datetime="%s">%s</time><span><b>%s</b><small>%s</small></span><i>%s</i></li>',
 		$a ? ' class="ist-' . esc_attr( strtolower( $a[0] ) ) . '"' : '',
 		esc_attr( wp_date( 'c', $s['zeit'] ) ),
 		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
-		esc_html( $paarung ),
+		$url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $paarung ) . '</a>' : esc_html( $paarung ), // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped
 		esc_html( ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
 		$a ? '<b title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
 	);
@@ -82,6 +90,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 			</div>
 			<?php
+			echo dct_saison_minuten( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo dct_saisonvergleich( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo dct_prognose_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped

@@ -347,6 +347,23 @@ for ( const s of liste( 'TRAINER' ) ) {
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
 // Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.
 // Abpfiff: Der Regler rechnet Tabelle, Platz und Spiele neu, die Adresse merkt sich die Minute.
+for ( const s of liste( 'SAISON' ) ) {
+	// Spielzettel: Von der Ergebnisliste kommt man zum Spiel, dort stimmen Stand, Minuten und Blättern.
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s );
+	const erste = p.locator( '.saison__ergebnisse li a' ).first();
+	if ( ! await erste.count() ) { console.log( `${ s }: noch kein Spielzettel, übersprungen` ); await p.close(); continue; }
+	const zeile = ( await p.locator( '.saison__ergebnisse li' ).first().textContent() ).match( /(\d+:\d+)/ )[ 1 ];
+	await Promise.all( [ p.waitForURL( /\/\d{4}-\d\d\/|spielzettel=/ ), erste.click() ] );
+	const z = await p.evaluate( () => ( { stand: [ ...document.querySelectorAll( '.spieltag__tafel b' ) ].map( ( b ) => b.textContent ).join( ':' ), minuten: [ ...document.querySelectorAll( '.fuehrung__legende b' ) ].reduce( ( a, b ) => a + +b.textContent, 0 ), balken: [ ...document.querySelectorAll( '.uhr__balken i' ) ].reduce( ( a, i ) => a + +i.style.flexGrow, 0 ), tore: document.querySelectorAll( '.uhr li' ).length, h1: document.querySelectorAll( 'h1' ).length, link: document.querySelector( 'link[rel="canonical"]' )?.href || '' } ) );
+	melde( z.stand === zeile && z.h1 === 1 && ( ! z.balken || ( z.balken === z.minuten && z.minuten % 30 === 0 && z.tore === z.stand.split( ':' ).reduce( ( a, b ) => a + +b, 0 ) ) ), `${ s }: Spielzettel zum letzten Spiel stimmt (${ z.stand }, ${ z.minuten } Minuten, ${ z.tore } Tore)` );
+	melde( z.link === '' || z.link.replace( /^https?:\/\/[^/]+/, '' ) === p.url().replace( /^https?:\/\/[^/]+/, '' ), `${ s }: Spielzettel nennt seine eigene Adresse` );
+	const eng = await p.evaluate( () => { const r = [ ...document.querySelectorAll( '.uhr li' ) ].map( ( l ) => l.getBoundingClientRect() ); return r.some( ( a, i ) => r.some( ( b, j ) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1 ) ); } );
+	melde( ! eng, `${ s }: Kein Tor steht auf einem anderen` );
+	await Promise.all( [ p.waitForNavigation(), p.click( '.blaettern [rel="prev"]' ) ] );
+	melde( await p.locator( '.zettel h1' ).count() === 1 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Zurückblättern führt zum Spiel davor` );
+	await p.close();
+}
 for ( const s of liste( 'ABPFIFF' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );

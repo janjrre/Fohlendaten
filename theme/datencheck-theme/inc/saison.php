@@ -98,7 +98,7 @@ function dct_saison_holen() {
 			'gegner_id' => (int) $gegner['teamId'],
 			'tore'   => ! empty( $s['matchIsFinished'] ) && $ende ? array( (int) $ende['pointsTeam1'], (int) $ende['pointsTeam2'] ) : null,
 			'zusatz' => $ende && preg_match( '/Elfmeter|Verl/u', (string) ( $ende['resultName'] ?? '' ), $m ) ? ( 'Verl' === $m[0] ? 'n. V.' : 'n. E.' ) : '',
-		);
+		) + ( ! empty( $s['matchIsFinished'] ) && $ende ? dct_zettel_lauf( $s ) : array() );
 	}
 	usort( $liste, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 
@@ -313,7 +313,7 @@ function dct_spielbereich() {
 					<h2 class="rubrik"><?php echo count( $gespielt ) < 5 ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
 					<ol>
 						<?php foreach ( $gespielt as $s ) : $a = dct_ausgang( $s ); ?>
-							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php echo esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] ); ?></small></li>
+							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><?php echo esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
 						<?php endforeach; ?>
 					</ol>
 				</div>

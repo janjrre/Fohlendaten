@@ -116,7 +116,7 @@ $pruefe( 'Kader aus dem Text der Seite', array( array_map( fn( $l ) => array_map
 $pruefe( 'Jede Formation hat elf bekannte Plätze und stimmt mit ihrem Namen überein', array_filter( dct_formationen(), fn( $f, $n ) => count( $f ) !== 11 || array_sum( explode( '-', $n ) ) !== 10 || 'TW' !== $f[0][0] || array_diff( array_column( $f, 0 ), array_keys( dct_elf_plaetze() ) ), ARRAY_FILTER_USE_BOTH ), array() );
 
 // Suche: Seiten zum Nachschlagen stehen über den Beiträgen.
-$treffer = fn( $q ) => array_map( fn( $t ) => $t[0] . ' ' . $t[1], array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => ! in_array( $t[0], array( 'Begriff', 'Seite' ), true ) ) ) );
+$treffer = fn( $q ) => array_map( fn( $t ) => $t[0] . ' ' . $t[1], array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => ! in_array( $t[0], array( 'Begriff', 'Seite', 'Spielzettel' ), true ) ) ) );
 if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
@@ -286,6 +286,50 @@ if ( dct_tb_moeglich() ) {
 		if ( $k ) {
 			$pruefe( "Vorschaubild: $name", array( (bool) preg_match( "/^$name-[0-9a-f]{10}\.jpg$/", $k['name'] ), imagesx( dct_tb_karte( $k ) ) ), array( true, 1200 ) );
 		}
+	}
+}
+// Spielzettel: Torfolge lesen, Minuten zählen, Überschrift ableiten
+$spiel = fn( $pause, $ende, $tore, $art = 'Endergebnis' ) => array(
+	'matchResults' => array( array( 'resultTypeID' => 1, 'resultName' => 'Halbzeit', 'pointsTeam1' => $pause[0], 'pointsTeam2' => $pause[1] ), array( 'resultTypeID' => 2, 'resultName' => $art, 'pointsTeam1' => $ende[0], 'pointsTeam2' => $ende[1] ) ),
+	'goals'        => array_map( fn( $t ) => array( 'scoreTeam1' => $t[0], 'scoreTeam2' => $t[1], 'matchMinute' => $t[2], 'goalGetterName' => 'Heynckes' ), $tore ),
+);
+$zettel = fn( $heim, $pause, $ende, $tore, $mehr = array() ) => $mehr + array( 'heim' => $heim, 'tore' => $ende, 'pokal' => false, 'zusatz' => '', 'zeit' => $t0 ) + dct_zettel_lauf( $spiel( $pause, $ende, $tore ) );
+$lauf   = dct_zettel_lauf( $spiel( array( 1, 0 ), array( 1, 1 ), array( array( 1, 0, 47 ), array( 1, 1, 93 ) ) ) )['lauf'];
+$pruefe( 'Spielzettel: Nachspielzeit beider Hälften', array_map( 'dct_zettel_minute', $lauf ), array( '45.+2', '90.+3' ) );
+$pruefe( 'Spielzettel: Lücken in der Torliste fallen auf', array( dct_zettel_lauf( $spiel( array( 0, 0 ), array( 2, 0 ), array( array( 2, 0, 60 ) ) ) )['lauf'], dct_zettel_lauf( $spiel( array( 0, 0 ), array( 2, 0 ), array( array( 1, 0, 60 ) ) ) )['lauf'], dct_zettel_lauf( $spiel( array( 0, 0 ), array( 1, 0 ), array( array( 1, 0, 0 ) ) ) )['lauf'], dct_zettel_lauf( $spiel( array( 0, 0 ), array( 0, 0 ), array() ) )['lauf'] ), array( null, null, null, array() ) );
+$pruefe( 'Spielzettel: Abschnitte', dct_abschnitte( array( 10, 20, -30, -45, 95 ) ), array( array( 0, 0, 10 ), array( 1, 10, 45 ), array( 0, 45, 90 ) ) );
+$titel = array(
+	'Kein Tor in 90 Minuten'                        => array( true, array( 0, 0 ), array( 0, 0 ), array() ),
+	'Ab der 30. Minute vorn'                        => array( true, array( 1, 0 ), array( 2, 0 ), array( array( 1, 0, 30 ), array( 2, 0, 60 ) ) ),
+	'Gladbach dreht ein 0:1'                        => array( false, array( 1, 0 ), array( 1, 2 ), array( array( 1, 0, 30 ), array( 1, 1, 60 ), array( 1, 2, 70 ) ) ),
+	'Siegtor in der Nachspielzeit'                  => array( true, array( 0, 0 ), array( 1, 0 ), array( array( 1, 0, 94 ) ) ),
+	'76 Minuten geführt, trotzdem verloren'         => array( false, array( 0, 1 ), array( 3, 1 ), array( array( 0, 1, 4 ), array( 1, 1, 80 ), array( 2, 1, 89 ), array( 3, 1, 96 ) ) ),
+	'Der Ausgleich hielt 24 Minuten'                => array( true, array( 0, 0 ), array( 1, 2 ), array( array( 0, 1, 50 ), array( 1, 1, 59 ), array( 1, 2, 83 ) ) ),
+	'Gladbach kassiert in der 88. Minute den Ausgleich' => array( true, array( 0, 0 ), array( 1, 1 ), array( array( 1, 0, 50 ), array( 1, 1, 88 ) ) ),
+	'Erst hinten, dann vorn, am Ende 2:2'           => array( true, array( 0, 1 ), array( 2, 2 ), array( array( 0, 1, 10 ), array( 1, 1, 50 ), array( 2, 1, 60 ), array( 2, 2, 70 ) ) ),
+	'Gladbach verliert 1:3'                         => array( false, array( 1, 0 ), array( 3, 1 ), array( array( 1, 0, 20 ) ) ),
+	'Raus in der Verlängerung'                      => array( false, array( 0, 0 ), array( 1, 0 ), array( array( 1, 0, 100 ) ), array( 'pokal' => true, 'zusatz' => 'n. V.', 'dauer' => 120 ) ),
+	'Weiter nach Elfmeterschießen'                  => array( true, array( 0, 0 ), array( 4, 2 ), array(), array( 'pokal' => true, 'zusatz' => 'n. E.' ) ),
+);
+$pruefe( 'Spielzettel: Überschriften', array_values( array_map( fn( $z ) => str_replace( "\u{a0}", ' ', dct_zettel_titel( $zettel( ...$z ) ) ), $titel ) ), array_keys( $titel ) );
+$pruefe( 'Spielzettel: Schott Mainz ist nicht Mainz 05', array( dct_archiv_verein( 'Schott Mainz' ), dct_archiv_verein( 'FSV Mainz 05' ), dct_archiv_verein( 'Viktoria Köln' ), dct_archiv_verein( '1. FC Köln' ) ), array( '', 'Mainz', '', 'Köln' ) );
+$d  = dct_saison();
+$al = $d ? dct_zettel( $d['jahr'] ) : array();
+if ( $al ) {
+	$pruefe( 'Spielzettel: einer je beendetem Spiel', count( $al ), count( array_filter( $d['spiele'], fn( $s ) => $s['tore'] ) ) );
+	$pruefe( 'Spielzettel: Minuten ergeben immer das ganze Spiel', array_filter( $al, fn( $z ) => null !== $z['lauf'] && array_sum( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $z ), $z['dauer'] ) ) ) !== $z['dauer'] ), array() );
+	$liga  = array_filter( $al, fn( $z ) => ! $z['pokal'] && $z['tabelle'] );
+	$kette = array_values( $liga );
+	$pruefe( 'Spielzettel: Jeder Spieltag beginnt, wo der vorige aufhörte', array_filter( array_keys( $kette ), fn( $i ) => $i && $kette[ $i ]['nummer'] === $kette[ $i - 1 ]['nummer'] + 1 && $kette[ $i ]['tabelle']['vorher'] !== $kette[ $i - 1 ]['tabelle']['nachher'] ), array() );
+	$pruefe( 'Spielzettel: Punkte passen zum Ergebnis', array_filter( $liga, fn( $z ) => $z['tabelle']['vorher'] && $z['tabelle']['nachher'][1] - $z['tabelle']['vorher'][1] !== dct_punkte( ...( $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] ) ) ) ), array() );
+	$kurz = $d['jahr'] . '-' . sprintf( '%02d', ( $d['jahr'] + 1 ) % 100 ) . '/' . array_key_last( $al );
+	$pruefe( 'Spielzettel: Adresse führt zum richtigen Spiel', array( dct_zettel_finden( $kurz )['zeit'], dct_zettel_finden( '2026-28/x' ), dct_zettel_finden( '../x' ) ), array( end( $al )['zeit'], null, null ) );
+	if ( isset( $al['gladbach-dortmund'] ) && dct_duelle_seite() ) {
+		$pruefe( 'Suche: „bvb“ findet auch den Spielzettel, „Fortuna Köln“ keinen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'bvb', 'Fortuna Köln' ) ), array( array( 'Gladbach gegen Dortmund ' . dct_zettel_stand( $al['gladbach-dortmund'] ) ), array() ) );
+	}
+	$k = dct_tb_moeglich() ? dct_tb_angaben( get_page_by_path( 'saison' ), $kurz ) : null;
+	if ( $k ) {
+		$pruefe( 'Vorschaubild: Spielzettel', array( str_starts_with( $k['name'], 'spiel-' . $d['jahr'] . '-' . array_key_last( $al ) ), imagesx( dct_tb_karte( $k ) ) ), array( true, 1200 ) );
 	}
 }
 // Merkzettel für offene Stellen

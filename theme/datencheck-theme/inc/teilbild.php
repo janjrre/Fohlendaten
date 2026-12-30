@@ -174,7 +174,7 @@ function dct_tb_beitrag( $post ) {
 		'titel'  => html_entity_decode( wp_strip_all_tags( dct_titel( $post ) ), ENT_QUOTES, 'UTF-8' ),
 		'rubrik' => dct_rubrik( $post )[0],
 		'jahr'   => dct_ist_kull( $post ) ? dct_jahr( $post ) : '',
-		'fuss'   => preg_replace( '/CC BY(-SA)? (\d\.\d)/', "CC\u{a0}BY$1\u{a0}$2", trim( ( $was !== '' ? rtrim( $was, '.' ) . '. ' : '' ) . $von ) ),
+		'fuss'   => preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) ),
 		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
 		'spur'   => array( $foto, get_post_field( 'post_modified', $foto[0] ) ),
 	);
@@ -268,6 +268,39 @@ function dct_tb_raetsel() {
 	);
 }
 
+/** Zwei Mannschaften übereinander, oben das Heimteam, Gladbach auf Grün, daneben die Tore. */
+function dct_tb_tafel( $bild, $teams, $stand, $daheim ) {
+	$zahl = $stand ? 170 : 0;
+	foreach ( $teams as $i => $wer ) {
+		$wir = $daheim === ! $i;
+		$y   = $i * 317;
+		dct_tb_flaeche( $bild, 600, $y, 600, 313, $wir ? '#00803c' : '#ffffff' );
+		$px = 104;
+		while ( dct_tb_breite( $wer, 'titel', $px ) > 520 - $zahl && $px > 40 ) {
+			$px -= 2;
+		}
+		dct_tb_text( $bild, $wer, 'titel', $px, 640, $y + 156 + $px * .33, $wir ? '#ffffff' : '#0a1210' );
+		if ( $zahl ) {
+			dct_tb_flaeche( $bild, 1026, $y, 4, 313, '#0a1210' );
+			dct_tb_text( $bild, (string) $stand[ $i ], 'titel', 170, 1115, $y + 156 + 56, $wir ? '#ffffff' : '#0a1210', 'mitte' );
+		}
+	}
+}
+
+/** Spielzettel: die Überschrift aus der Torfolge, dazu das Ergebnis und die Torschützen. */
+function dct_tb_zettel( $z ) {
+	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? $t[3] : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
+	return array(
+		'titel'  => dct_zettel_titel( $z ),
+		'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F Y', $z['zeit'] ),
+		'jahr'   => '',
+		'fuss'   => implode( ', ', count( $tore ) < 8 ? array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), $tore ) : array() ) . ( 'n. E.' === $z['zusatz'] ? '. Danach Elfmeterschießen' : '' ),
+		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $z['heim'] ? array( 'Gladbach', $z['gegner'] ) : array( $z['gegner'], 'Gladbach' ), $z['tore'], $z['heim'] ),
+		'spur'   => array( $z['tore'], $z['gegner'], $z['heim'] ),
+		'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
+	);
+}
+
 /** Der Spieltag: oben Heim, unten Gast, mit Stand, sobald gespielt wird. */
 function dct_tb_spieltag() {
 	$d = dct_spieltag();
@@ -281,23 +314,7 @@ function dct_tb_spieltag() {
 		'rubrik' => $w['laeuft'] || $w['fertig'] ? $d['nr'] . '. Spieltag' : wp_date( 'l, j. F, G:i', $w['zeit'] ) . ' Uhr',
 		'jahr'   => '',
 		'fuss'   => $platz . 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen',
-		'rechts' => function ( $bild ) use ( $w ) {
-			$zahl = $w['stand'] ? 170 : 0;
-			foreach ( array( $w['heim'], $w['gast'] ) as $i => $wer ) {
-				$wir = $w['daheim'] === ! $i;
-				$y   = $i * 317;
-				dct_tb_flaeche( $bild, 600, $y, 600, 313, $wir ? '#00803c' : '#ffffff' );
-				$px = 104;
-				while ( dct_tb_breite( $wer, 'titel', $px ) > 520 - $zahl && $px > 40 ) {
-					$px -= 2;
-				}
-				dct_tb_text( $bild, $wer, 'titel', $px, 640, $y + 156 + $px * .33, $wir ? '#ffffff' : '#0a1210' );
-				if ( $zahl ) {
-					dct_tb_flaeche( $bild, 1026, $y, 4, 313, '#0a1210' );
-					dct_tb_text( $bild, (string) $w['stand'][ $i ], 'titel', 170, 1115, $y + 156 + 56, $wir ? '#ffffff' : '#0a1210', 'mitte' );
-				}
-			}
-		},
+		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, array( $w['heim'], $w['gast'] ), $w['stand'], $w['daheim'] ),
 		'spur'   => array( $w['heim'], $w['gast'], $w['stand'], $w['laeuft'], $w['fertig'] ),
 	);
 }
@@ -311,8 +328,10 @@ function dct_tb_seiten() {
 
 /**
  * Die Angaben zur Karte einer Seite oder eines Beitrags, null, wenn es keine eigene gibt.
+ *
+ * @param string $zettel Auf der Saisonseite der Spielzettel, „2026-27/schalke-gladbach“.
  */
-function dct_tb_angaben( $post ) {
+function dct_tb_angaben( $post, $zettel = '' ) {
 	$post = get_post( $post );
 	if ( ! $post || ! dct_tb_moeglich() || post_password_required( $post ) || 'publish' !== get_post_status( $post ) ) {
 		return null;
@@ -320,13 +339,16 @@ function dct_tb_angaben( $post ) {
 	$k = null;
 	if ( 'post' === $post->post_type ) {
 		$k = dct_tb_beitrag( $post );
+	} elseif ( '' !== $zettel && 'saison' === $post->post_name ) {
+		$z = dct_zettel_finden( $zettel );
+		$k = $z ? dct_tb_zettel( $z ) : null;
 	} elseif ( 'page' === $post->post_type && isset( dct_tb_seiten()[ $post->post_name ] ) ) {
 		$k = dct_tb_seiten()[ $post->post_name ]();
 	}
 	if ( ! $k ) {
 		return null;
 	}
-	$k['name'] = $post->post_name . '-' . substr( md5( wp_json_encode( array( DCT_TB_STAND, $k['titel'], $k['rubrik'], $k['jahr'], $k['fuss'], $k['spur'] ) ) ), 0, 10 ) . '.jpg';
+	$k['name'] = ( $k['name'] ?? $post->post_name ) . '-' . substr( md5( wp_json_encode( array( DCT_TB_STAND, $k['titel'], $k['rubrik'], $k['jahr'], $k['fuss'], $k['spur'] ) ) ), 0, 10 ) . '.jpg';
 	return $k;
 }
 
@@ -365,7 +387,7 @@ function dct_tb_datei( $k ) {
  * Das Plugin fragt hier nach. Seiten mit wechselnden Zahlen bekommen immer die gezeichnete Karte, Beiträge nur ohne eigenes Beitragsbild.
  */
 add_filter( 'dcw_seo_vorschaubild', function ( $bild, $post = null ) {
-	if ( $post instanceof WP_Post && ( ! has_post_thumbnail( $post ) || isset( dct_tb_seiten()[ $post->post_name ] ) ) ) {
+	if ( $post instanceof WP_Post && ( ! has_post_thumbnail( $post ) || dct_zettel_gewaehlt() || isset( dct_tb_seiten()[ $post->post_name ] ) ) ) {
 		$bild = dct_teilbild( $post ) ?? $bild;
 	}
 	return $bild ? $bild : array( 'url' => get_template_directory_uri() . '/bilder/teilen.jpg', 'breite' => 1200, 'hoehe' => 630, 'alt' => get_bloginfo( 'name' ) );
@@ -389,13 +411,14 @@ add_filter( 'dcw_seo_bilder', function ( $bilder, $post = null ) {
  * Adresse, Maße und Beschreibung für die Angaben im Kopf der Seite. Ist das Bild noch nicht gezeichnet, macht das der erste Abruf.
  */
 function dct_teilbild( $post ) {
-	$k = dct_tb_angaben( $post );
+	$zettel = dct_zettel_gewaehlt() ? (string) get_query_var( 'spielzettel' ) : '';
+	$k      = dct_tb_angaben( $post, $zettel );
 	if ( ! $k ) {
 		return null;
 	}
 	list( $ordner, $url ) = dct_tb_ordner();
 	return array(
-		'url'    => is_file( $ordner . '/' . $k['name'] ) ? $url . '/' . $k['name'] : add_query_arg( array( 'dct_teilbild' => get_post( $post )->ID, 'v' => substr( $k['name'], -14, 10 ) ), home_url( '/' ) ),
+		'url'    => is_file( $ordner . '/' . $k['name'] ) ? $url . '/' . $k['name'] : add_query_arg( array( 'dct_teilbild' => get_post( $post )->ID, 'v' => substr( $k['name'], -14, 10 ) ) + ( '' !== $zettel ? array( 'zettel' => $zettel ) : array() ), home_url( '/' ) ),
 		'breite' => 1200,
 		'hoehe'  => 630,
 		'alt'    => trim( ( $k['jahr'] ? $k['jahr'] . ': ' : '' ) . $k['titel'] . ( preg_match( '/[.?!]$/', $k['titel'] ) ? ' ' : '. ' ) . $k['rubrik'] ),
@@ -406,7 +429,7 @@ add_action( 'template_redirect', function () {
 	if ( ! isset( $_GET['dct_teilbild'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur Veröffentlichtes
 		return;
 	}
-	$k    = dct_tb_angaben( absint( $_GET['dct_teilbild'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur Veröffentlichtes
+	$k    = dct_tb_angaben( absint( $_GET['dct_teilbild'] ), isset( $_GET['zettel'] ) ? sanitize_text_field( wp_unslash( $_GET['zettel'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur Veröffentlichtes
 	$pfad = $k ? dct_tb_datei( $k ) : null;
 	if ( ! $pfad ) {
 		wp_safe_redirect( get_template_directory_uri() . '/bilder/teilen.jpg', 302, 'Fohlendaten' );
@@ -426,6 +449,12 @@ add_action( 'dct_saison_abruf', function () {
 		if ( $k ) {
 			dct_tb_datei( $k );
 		}
+	}
+	$jahr = (int) ( dct_saison()['jahr'] ?? 0 );
+	$kurz = array_key_last( dct_zettel( $jahr ) );
+	$k    = $kurz ? dct_tb_angaben( get_page_by_path( 'saison' ), $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz ) : null;
+	if ( $k ) {
+		dct_tb_datei( $k );
 	}
 }, 50, 0 );
 add_action( 'wp_after_insert_post', function ( $id, $post ) {

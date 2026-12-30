@@ -12,7 +12,7 @@ while ( have_posts() ) :
 		<?php
 		if ( $dct_d ) :
 			$dct_a = dct_spieltag_antwort( $dct_d );
-			$dct_w = array_filter( array( dct_prognose_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_prognose_seite() ) ) . '">Steigt Gladbach ab?</a>' : '', dct_rechner_link() ? '<a class="pfeil" href="' . esc_url( dct_rechner_link() ) . '">Restprogramm tippen</a>' : '' ) );
+			$dct_w = array_filter( array( $dct_d['wir'] && $dct_d['wir']['fertig'] ? dct_zettel_link( (int) $dct_d['nr'] ) : '', dct_prognose_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_prognose_seite() ) ) . '">Steigt Gladbach ab?</a>' : '', dct_rechner_link() ? '<a class="pfeil" href="' . esc_url( dct_rechner_link() ) . '">Restprogramm tippen</a>' : '' ) );
 			?>
 		<header class="spieltag__titel">
 			<h1><?php echo (int) $dct_d['nr']; ?>. Spieltag</h1>
