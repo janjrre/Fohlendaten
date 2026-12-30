@@ -72,6 +72,8 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 		</section>
 	<?php endif; ?>
 
+	<?php echo dct_rechner_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+
 	<?php if ( $dct_kurve ) : ?>
 		<section class="kurve" aria-labelledby="kurve-titel">
 			<div class="kurve__text">

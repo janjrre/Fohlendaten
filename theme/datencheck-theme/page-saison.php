@@ -11,6 +11,7 @@ $dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
 $dct_n        = dct_naechstes_spiel();
 $dct_platz    = dct_platz( $dct_d );
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
+$dct_duelle   = $dct_n && ! empty( $dct_n['gegner_id'] ) ? dct_duelle( $dct_n['gegner_id'], $dct_n['gegner'] ) : '';
 $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $dct_gespielt, fn( $s ) => ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
 
 $dct_reihe = function ( $s, $offen ) {
@@ -48,8 +49,10 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				<?php if ( $dct_n ) : ?>
 					<div class="saison__naechstes">
+						<?php ob_start(); ?>
 						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
+						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?><?php if ( $dct_n['link'] ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a><?php endif; ?></p>
 					</div>
 				<?php endif; ?>
@@ -77,6 +80,11 @@ while ( have_posts() ) :
 					</section>
 				<?php endif; ?>
 			</div>
+			<?php
+			echo dct_saisonvergleich( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+			echo dct_rechner_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+			?>
 			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Spätere Termine stehen hier, sobald sie näher rücken.</p>
 		<?php else : ?>
 			<p class="vor saison__stand">Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.</p>

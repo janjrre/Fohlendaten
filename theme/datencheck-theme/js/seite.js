@@ -45,6 +45,17 @@
 			}
 		} ).observe( inhalt, { subtree: true, attributes: true, attributeFilter: [ 'class' ] } );
 	}
+	/* Teilen über das Menü des Geräts, sonst kommt der Link in die Zwischenablage. Es läuft kein fremdes Skript mit. */
+	const teilen = document.querySelector( '.teilen button' ), meldung = document.querySelector( '.teilen span' );
+	if ( teilen && ( navigator.share || navigator.clipboard ) ) {
+		const link = document.querySelector( 'link[rel="canonical"]' )?.href || location.href.split( '#' )[ 0 ];
+		if ( ! navigator.share ) teilen.textContent = 'Link kopieren';
+		teilen.hidden = false;
+		teilen.addEventListener( 'click', () => {
+			if ( navigator.share ) navigator.share( { title: document.title, url: link } ).catch( () => {} );
+			else navigator.clipboard.writeText( link ).then( () => { meldung.textContent = 'Link kopiert.'; }, () => { meldung.textContent = link; } );
+		} );
+	}
 	/* Nach dem Aufklappen soll der Fokus nicht verloren gehen. */
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {
