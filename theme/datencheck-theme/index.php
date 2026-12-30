@@ -7,7 +7,7 @@ get_header();
 $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'gegner' => 'Gegner-Analysen', 'vorbericht' => 'Vorberichte', 'spiel-in-zahlen' => 'Spiele in Zahlen', 'meinung' => 'Meinungen' );
 ?>
 <main id="main" class="liste">
-	<header class="liste__kopf">
+	<header class="titelkopf liste__kopf">
 		<?php if ( is_search() ) : ?>
 			<?php $dct_suche = trim( get_search_query( false ) ); ?>
 			<?php if ( $dct_suche === '' ) : ?>
@@ -20,7 +20,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 			<?php endif; ?>
 		<?php elseif ( is_archive() ) : ?>
 			<h1><?php echo esc_html( is_category() ? ( $dct_plural[ get_queried_object()->slug ] ?? single_cat_title( '', false ) ) : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
-			<?php the_archive_description( '<div class="vor">', '</div>' ); ?>
+			<?php the_archive_description( '<div class="titelkopf__satz">', '</div>' ); ?>
 			<?php if ( is_category( 'gegner' ) && dct_duelle_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_duelle_seite() ) ); ?>"><?php echo esc_html( 'Alle ' . count( dct_duell_vereine() ) . ' Gegner seit 1965 mit Bilanz' ); ?></a></p><?php endif; ?>
 		<?php else : ?>
 			<h1>Alle Beiträge</h1>

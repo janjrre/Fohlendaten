@@ -4,6 +4,18 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+/* ---------- Was in einer Zeile zusammenbleibt ---------- */
+
+// „9. Januar“, „14. Spieltag“, „20:30 Uhr“ und „66 Prozent“ brechen nicht mehr mitten durch.
+function dct_zusammen( $text ) {
+	static $muster = '/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?)\b)/u';
+	return is_string( $text ) && strpbrk( $text, '0123456789' ) ? ( preg_replace( $muster, "\u{a0}", $text ) ?? $text ) : $text;
+}
+if ( ! is_admin() ) {
+	add_filter( 'esc_html', 'dct_zusammen' );
+	add_filter( 'the_content', 'dct_zusammen', 99 );
+}
+
 /* ---------- Beiträge finden ---------- */
 
 function dct_beitraege( $args ) {

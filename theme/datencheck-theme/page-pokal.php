@@ -26,10 +26,10 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 }
 ?>
 <main id="main" class="pokale">
-	<header class="pokale__kopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+	<header class="titelkopf pokale__kopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 		<div class="trainer__text">
 		<h1><?php the_title(); ?></h1>
-		<p class="trainer__satz"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele, ' . dct_zahlwort( $dct_titel ) . ' Titel. Nur ins Elfmeterschießen sollte es besser nicht gehen.' ); ?></p>
+		<p class="titelkopf__fazit"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele, ' . dct_zahlwort( $dct_titel ) . ' Titel. Nur ins Elfmeterschießen sollte es besser nicht gehen.' ); ?></p>
 		</div>
 		<?php if ( $dct_foto ) : ?>
 			<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>

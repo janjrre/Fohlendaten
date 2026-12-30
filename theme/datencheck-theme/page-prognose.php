@@ -19,11 +19,11 @@ while ( have_posts() ) :
 			$dct_verlauf = $dct_p['verlauf'];
 			$dct_probe   = dct_prognose_probe( $dct_p['fertig'] );
 			?>
-		<div class="prognose__kopf" data-prognose="<?php echo esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ); ?>">
+		<div class="titelkopf prognose__kopf" data-prognose="<?php echo esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ); ?>">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="prognose__antwort"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
-				<p><?php echo esc_html( 'Die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele, ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "\u{a0}Mal" . ' durchgespielt. Jedes Kästchen steht für einen von 100 Fällen. Im Schnitt kommt Gladbach auf ' . dct_menge( (int) round( $dct_wir['punkte'] ), 'Punkt', 'Punkte' ) . '.' ); ?></p>
+				<p class="titelkopf__fazit"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( 'Die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele, ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "\u{a0}Mal" . ' durchgespielt. Jedes Kästchen steht für einen von 100 Fällen. Im Schnitt kommt Gladbach auf ' . dct_menge( (int) round( $dct_wir['punkte'] ), 'Punkt', 'Punkte' ) . '.' ); ?></p>
 				<p class="prognose__knopf"><button type="button" data-bild hidden>Als Bild teilen</button><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			</header>
 			<?php echo dct_prognose_bild( $dct_teile ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -163,7 +163,7 @@ while ( have_posts() ) :
 			</div>
 		</section>
 		<?php else : ?>
-		<div class="prognose__kopf"><header><h1><?php the_title(); ?></h1><p>Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p></header></div>
+		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p></header></div>
 		<?php endif; ?>
 	</main>
 	<?php

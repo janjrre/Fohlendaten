@@ -25,9 +25,9 @@ while ( have_posts() ) :
 	?>
 	<main id="main" class="geburt" data-daten="<?php echo esc_url( get_template_directory_uri() . '/daten/alle-spiele.json?ver=' . DCT_VERSION ); ?>">
 		<div class="geburt__innen">
-			<header class="geburt__kopf">
+			<header class="titelkopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="saison__satz">Gib ein Datum ein. Wir suchen den Tabellenplatz von diesem Tag und die Spiele davor und danach.</p>
+				<p class="titelkopf__satz">Gib ein Datum ein. Wir suchen den Tabellenplatz von diesem Tag und die Spiele davor und danach.</p>
 				<form class="geburt__form" autocomplete="off" novalidate>
 					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" maxlength="2" placeholder="29" required></p>
 					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" maxlength="2" placeholder="4" required></p>

@@ -33,9 +33,9 @@ while ( have_posts() ) :
 	the_post();
 	?>
 	<main id="main" class="archiv" data-daten="<?php echo esc_url( get_template_directory_uri() . '/daten/alle-spiele.json?ver=' . DCT_VERSION ); ?>">
-		<header class="archiv__kopf">
+		<header class="titelkopf">
 			<h1><?php the_title(); ?></h1>
-			<p class="archiv__satz"><?php echo esc_html( 'Alle ' . $dct_punkt( $dct_n ) . ' Ligaspiele Gladbachs seit dem Aufstieg 1965. Tippe auf ein Ergebnis und sieh nach, wann es das gab.' ); ?></p>
+			<p class="titelkopf__satz"><?php echo esc_html( 'Alle ' . $dct_punkt( $dct_n ) . ' Ligaspiele Gladbachs seit dem Aufstieg 1965. Tippe auf ein Ergebnis und sieh nach, wann es das gab.' ); ?></p>
 		</header>
 		<?php if ( $dct_n ) : ?>
 		<section class="archiv__suche" aria-label="Spiele suchen">
@@ -66,7 +66,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="extreme">
 			<?php foreach ( array( 'Die höchsten Siege' => $dct_hoch, 'Die höchsten Niederlagen' => $dct_tief ) as $dct_name => $dct_l ) : ?>
-			<div><h2 class="ueberschrift"><?php echo esc_html( $dct_name ); ?></h2><ol><?php foreach ( array_slice( $dct_l, 0, $dct_l === $dct_hoch ? 6 : 5 ) as $dct_s ) : $dct_p = $dct_storys[ gmdate( 'Ymd', $dct_s['datum'] ) ] ?? null; ?><li><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo esc_html( ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $dct_s['gegner'] ) ); ?><small><?php echo esc_html( wp_date( $dct_s['sicher'] ? 'j. F Y' : 'F Y', $dct_s['datum'] ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol></div>
+			<div><h2 class="ueberschrift"><?php echo esc_html( $dct_name ); ?></h2><ol><?php foreach ( array_slice( $dct_l, 0, $dct_l === $dct_hoch ? 6 : 5 ) as $dct_s ) : $dct_p = $dct_storys[ gmdate( 'Ymd', $dct_s['datum'] ) ] ?? null; ?><li class="ist-<?php echo $dct_s['tore'] > $dct_s['gegen'] ? 's' : 'n'; ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo esc_html( ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $dct_s['gegner'] ) ); ?><small><?php echo esc_html( wp_date( $dct_s['sicher'] ? 'j. F Y' : 'F Y', $dct_s['datum'] ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol></div>
 			<?php endforeach; ?>
 		</section>
 		<?php if ( count( $dct_bilanz ) > 9 ) : ?>

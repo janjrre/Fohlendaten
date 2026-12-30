@@ -16,7 +16,7 @@ while ( have_posts() ) :
 					<figure class="auftakt__bild" style="--ausschnitt:50% 78%"><div class="auftakt__foto"><?php echo dct_motiv( 'nordkurve', 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div><figcaption class="bildtext"><?php echo dct_motiv_nachweis( 'nordkurve' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></figcaption></figure>
 				</header>
 			<?php else : ?>
-				<header class="auftakt auftakt--seite"><div class="auftakt__text"><h1><?php the_title(); ?></h1></div></header>
+				<header class="titelkopf"><h1><?php the_title(); ?></h1></header>
 			<?php endif; ?>
 			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?></div>
 		</article>

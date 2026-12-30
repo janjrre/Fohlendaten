@@ -28,10 +28,10 @@ while ( have_posts() ) :
 			);
 			?>
 		<div class="raetsel__innen" data-raetsel="<?php echo esc_attr( wp_json_encode( $dct_daten ) ); ?>">
-			<header class="raetsel__kopf">
+			<header class="titelkopf titelkopf--gruen raetsel__kopf">
 				<p class="rubrik">Rätsel des Tages, <?php echo esc_html( wp_date( 'j. F' ) ); ?></p>
 				<h1><?php the_title(); ?></h1>
-				<p>Die Linie zeigt, wo Gladbach nach jedem Spiel in der Tabelle stand. Du hast vier Versuche. Nach jedem falschen gibt es einen Hinweis.</p>
+				<p class="titelkopf__satz">Die Linie zeigt, wo Gladbach nach jedem Spiel in der Tabelle stand. Du hast vier Versuche. Nach jedem falschen gibt es einen Hinweis.</p>
 			</header>
 			<figure class="raetsel__bild">
 				<?php echo dct_raetsel_linie( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -72,7 +72,7 @@ while ( have_posts() ) :
 			<p class="klein">Gesucht wird eine Saison in der Bundesliga, seit <?php echo (int) $dct_daten['von']; ?>. Um Mitternacht kommt die nächste. Dein Stand bleibt auf deinem Gerät, wir bekommen ihn nicht. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</div>
 		<?php else : ?>
-		<div class="raetsel__innen"><header class="raetsel__kopf"><h1><?php the_title(); ?></h1><p>Heute gibt es kein Rätsel. Schau morgen wieder vorbei.</p></header></div>
+		<div class="raetsel__innen"><header class="titelkopf titelkopf--gruen raetsel__kopf"><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Heute gibt es kein Rätsel. Schau morgen wieder vorbei.</p></header></div>
 		<?php endif; ?>
 	</main>
 	<?php

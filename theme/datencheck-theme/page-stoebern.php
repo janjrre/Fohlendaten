@@ -7,9 +7,9 @@ get_header();
 the_post();
 ?>
 <main id="main" class="stoebern">
-	<header class="stoebern__kopf">
+	<header class="titelkopf">
 		<h1><?php the_title(); ?></h1>
-		<p><?php echo esc_html( number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele, ' . count( dct_duell_vereine() ) . ' Gegner, ' . count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ) . ' Trainer.' ); ?></p>
+		<p class="titelkopf__satz"><?php echo esc_html( number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Ligaspiele, ' . count( dct_duell_vereine() ) . ' Gegner, ' . count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ) . ' Trainer.' ); ?></p>
 	</header>
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput -- in der Funktion escaped

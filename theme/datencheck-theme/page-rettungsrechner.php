@@ -23,15 +23,13 @@ while ( have_posts() ) :
 	the_post();
 	?>
 	<main id="main" class="rechner">
-		<header class="saison__kopf rechner__kopf">
-			<div class="rechner__oben">
+		<header class="titelkopf rechner__kopf">
 				<h1><?php the_title(); ?></h1>
 				<?php if ( $dct_wir && $dct_n ) : ?>
-					<p class="saison__satz"><?php echo esc_html( 'Gladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : "die restlichen $dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
+					<p class="titelkopf__satz"><?php echo esc_html( 'Gladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : "die restlichen $dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
 				<?php else : ?>
-					<p class="saison__satz">Gerade gibt es nichts zu rechnen. Der Rechner ist wieder da, sobald Gladbach in der Bundesliga noch Spiele vor sich hat.</p>
+					<p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Der Rechner ist wieder da, sobald Gladbach in der Bundesliga noch Spiele vor sich hat.</p>
 				<?php endif; ?>
-			</div>
 		</header>
 		<?php if ( $dct_wir && $dct_n ) : ?>
 			<form class="rechner__innen" data-punkte="<?php echo (int) $dct_wir['punkte']; ?>" data-seit="<?php echo esc_attr( $dct_seit ); ?>"<?php echo $dct_p ? ' data-prognose="' . esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ) . '"' : ''; ?> autocomplete="off">

@@ -12,11 +12,11 @@ while ( have_posts() ) :
 	$dct_foto = dct_foto( get_post() );
 	?>
 	<main id="main" class="trainer">
-		<header class="trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+		<header class="titelkopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 			<div class="trainer__text">
 				<h1><?php the_title(); ?></h1>
-				<p class="trainer__satz"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . ( count( $dct_alle ) - 3 ) . '-mal gewechselt.' ); ?></p>
-				<p>Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
+				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . ( count( $dct_alle ) - 3 ) . '-mal gewechselt.' ); ?></p>
+				<p class="titelkopf__satz">Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
 			</div>
 			<?php if ( $dct_foto ) : ?>
 				<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>

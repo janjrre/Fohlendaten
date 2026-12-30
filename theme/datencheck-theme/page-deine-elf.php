@@ -13,7 +13,7 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 ?>
 <main id="main" class="elf">
 	<div class="elf__innen" data-elf="<?php echo esc_attr( wp_json_encode( $dct_daten ) ); ?>">
-		<header class="elf__kopf">
+		<header class="titelkopf elf__kopf">
 			<?php if ( $dct_n ) : ?><p class="rubrik"><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?></p><?php endif; ?>
 			<h1><?php echo esc_html( trim( get_the_title() . ' ' . $dct_gegen ) ); ?></h1>
 		</header>

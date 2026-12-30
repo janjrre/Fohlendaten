@@ -213,7 +213,7 @@ function dct_pokal_treppe( $weg, $ebene = 'h3' ) {
 		$html .= '<li class="stufe ist-offen" style="--i:' . $i++ . '" aria-hidden="true"><span>' . esc_html( $runde ) . '</span></li>';
 	}
 	$gruppen = array_filter( $weg['schritte'], fn( $s ) => $s['spiele'] && $s['spiele'][0]['gruppe'] );
-	$spalten = implode( ' ', array_map( fn( $s ) => $s && $s['spiele'] && $s['spiele'][0]['gruppe'] ? 'minmax(0,1.7fr)' : 'minmax(0,1fr)', array_merge( $weg['schritte'], array_fill( 0, count( $weg['rest'] ), null ) ) ) );
+	$spalten = implode( ' ', array_map( fn( $s ) => $s && $s['spiele'] && $s['spiele'][0]['gruppe'] ? 'minmax(0,3.2fr)' : 'minmax(0,1fr)', array_merge( $weg['schritte'], array_fill( 0, count( $weg['rest'] ), null ) ) ) );
 	// Weiche Trennstellen: Die Stufen sind schmal, die Wörter lang.
 	$html = str_replace( array( 'Elfmeterschießen', 'Sechzehntelfinale', 'Auswärtstore' ), array( "Elfmeter\u{ad}schießen", "Sechzehntel\u{ad}finale", "Auswärts\u{ad}tore" ), $html );
 	return '<div class="weg' . ( $weg['titel'] ? ' ist-gewonnen' : '' ) . ( $gruppen ? ' hat-gruppe' : '' ) . '"><' . $ebene . '>' . esc_html( $weg['name'] ) . ' <span>' . esc_html( dct_pokal_ende( $weg ) ) . '</span></' . $ebene . '><ol class="treppe" style="--n:' . $i . ';--spalten:' . $spalten . '">' . $html . '</ol></div>';

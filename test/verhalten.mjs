@@ -320,7 +320,7 @@ for ( const s of liste( 'ZEITEN' ) ) {
 	const ende = await lies();
 	await p.keyboard.press( 'Home' );
 	const los = await lies();
-	melde( an.da > 0 && ende.nummer === '34. Spiel' && ende.da === 33 && ende.text.includes( '4:1 bei Frankfurt' ) && ende.text.includes( '5. Juni 1971' ) && ende.platz === 'Danach Platz 1', `${ s }: Letztes Spiel 1970/71 (${ ende.text.slice( 0, 60 ) })` );
+	melde( an.da > 0 && ende.nummer === '34. Spiel' && ende.da === 33 && ende.text.includes( '4:1 bei Frankfurt' ) && /5\.\sJuni 1971/.test( ende.text ) && ende.platz === 'Danach Platz 1', `${ s }: Letztes Spiel 1970/71 (${ ende.text.slice( 0, 60 ) })` );
 	melde( los.nummer === '1. Spiel' && los.da === 0 && los.text !== ende.text, `${ s }: Regler springt an den Anfang (${ los.text.slice( 0, 50 ) })` );
 	await p.click( '.blaettern .weiter' );
 	await p.waitForLoadState( 'load' );
