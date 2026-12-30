@@ -82,6 +82,18 @@ function dct_vorschau_chancen( $s ) {
 	return null;
 }
 
+/**
+ * Sieg, Remis und Niederlage als Balken mit drei Feldern.
+ */
+function dct_chancen_html( $chancen ) {
+	$html = '';
+	foreach ( array( 's' => 'Sieg', 'u' => 'Remis', 'n' => 'Niederlage' ) as $k => $wort ) {
+		$z     = (int) array_shift( $chancen );
+		$html .= '<li class="ist-' . $k . '" style="flex-grow:' . $z . '"><b>' . $z . '</b> <span>' . $wort . '</span></li>';
+	}
+	return '<ol class="chancen">' . $html . '</ol>';
+}
+
 function dct_vorschau_titel( $s ) {
 	$c = dct_vorschau_chancen( $s );
 	return $c ? "Gladbach gewinnt in {$c['chancen'][0]} von\u{a0}100 Fällen" : dct_zettel_paarung( $s );
@@ -185,13 +197,14 @@ function dct_vorschau_probe( $anteil ) {
 }
 
 /**
- * Link vom nächsten Spiel zu seinem Spielzettel.
+ * Link vom nächsten Spiel zu seinem Spielzettel, dazu die Chancen als Balken.
  */
-function dct_vorschau_link( $n ) {
+function dct_vorschau_link( $n, $balken = true ) {
 	foreach ( $n ? dct_zettel_kommende() : array() as $s ) {
 		$url = $s['zeit'] === $n['zeit'] ? dct_zettel_url( $s ) : '';
 		if ( $url ) {
-			return '<p><a class="pfeil" href="' . esc_url( $url ) . '">Chancen, Form und Vergleich</a></p>';
+			$c = $balken && $n['zeit'] > time() ? dct_vorschau_chancen( $s ) : null;
+			return ( $c ? '<p class="chancen__wort">Von 100 Fällen</p>' . dct_chancen_html( $c['chancen'] ) : '' ) . '<p><a class="pfeil" href="' . esc_url( $url ) . '">Chancen, Form und Vergleich</a></p>';
 		}
 	}
 	return '';

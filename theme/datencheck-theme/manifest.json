@@ -1,0 +1,22 @@
+{
+	"name": "Fohlendaten",
+	"short_name": "Fohlendaten",
+	"description": "Datenchecks und Geschichten über Borussia Mönchengladbach",
+	"lang": "de",
+	"id": "/",
+	"start_url": "/",
+	"scope": "/",
+	"display": "minimal-ui",
+	"background_color": "#0a1210",
+	"theme_color": "#0a1210",
+	"icons": [
+		{ "src": "zeichen-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "zeichen-512.png", "sizes": "512x512", "type": "image/png" },
+		{ "src": "zeichen-rund.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	],
+	"shortcuts": [
+		{ "name": "Spieltag live", "url": "/spieltag/" },
+		{ "name": "Saison", "url": "/saison/" },
+		{ "name": "Rätsel des Tages", "url": "/raetsel/" }
+	]
+}

@@ -33,9 +33,9 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<?php echo $dct_erst ? dct_live_huelle( $dct_tafel ) : $dct_tafel; // phpcs:ignore WordPress.Security.EscapeOutput -- oben und in der Funktion escaped ?>
 		</div>
 		<?php if ( $dct_c ) : ?>
-		<div class="chancen">
+		<div class="zettel__chancen">
 			<h2 class="rubrik"><?php echo $dct_lauf ? 'So standen die Chancen vor dem Anpfiff' : 'Von 100 Fällen'; ?></h2>
-			<ol><?php foreach ( array( array( 's', 'Sieg' ), array( 'u', 'Remis' ), array( 'n', 'Niederlage' ) ) as $dct_i => $dct_w ) : ?><li class="ist-<?php echo esc_attr( $dct_w[0] ); ?>" style="flex-grow:<?php echo (int) $dct_c['chancen'][ $dct_i ]; ?>"><b><?php echo (int) $dct_c['chancen'][ $dct_i ]; ?></b> <span><?php echo esc_html( $dct_w[1] ); ?></span></li><?php endforeach; ?></ol>
+			<?php echo dct_chancen_html( $dct_c['chancen'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Wörter ?>
 			<p><?php echo esc_html( dct_vorschau_probe( $dct_c['genau'] ) ); ?></p>
 		</div>
 		<?php endif; ?>

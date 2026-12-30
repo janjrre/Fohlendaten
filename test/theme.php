@@ -355,6 +355,10 @@ if ( $bald ) {
 		$pruefe( "Vorschau $kurz: Vergleich hat für beide Werte", array( count( $v ) >= 5, array_filter( $v, fn( $x ) => '' === $x[1] || '' === $x[2] ) ), array( true, array() ) );
 	}
 }
+// Startbildschirm: Manifest lesbar, alle Symbole da und so groß wie angegeben
+$ordner   = get_template_directory();
+$manifest = wp_json_file_decode( $ordner . '/manifest.json', array( 'associative' => true ) );
+$pruefe( 'Manifest: Symbole stimmen', array_map( fn( $i ) => implode( 'x', array_slice( (array) getimagesize( "$ordner/$i[src]" ), 0, 2 ) ), $manifest['icons'] ), array_column( $manifest['icons'], 'sizes' ) );
 // Merkzettel für offene Stellen
 foreach ( array(
 	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',

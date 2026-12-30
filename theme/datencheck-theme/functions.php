@@ -109,6 +109,7 @@ add_action( 'wp_head', function () {
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen.svg' ) );
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen-180.png' ) );
+		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/manifest.json' ) );
 	}
 	// Ab Version 1.4.8 fragt das Plugin über einen Filter nach dem Bild (inc/teilbild.php). Davor schreibt es die Angaben nur bei Beiträgen mit Beitragsbild.
 	if ( ! did_filter( 'dcw_seo_vorschaubild' ) && ! ( is_singular() && has_post_thumbnail() ) ) {
