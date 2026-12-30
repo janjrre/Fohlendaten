@@ -1,0 +1,73 @@
+<?php
+/**
+ * Bausteine für Beiträge: Kasten, Zahlenkarte und Aufstellung.
+ *
+ * Kasten und Zahlenkarte sind Stile des Blocks „Gruppe“. Die Aufstellung ist ein Shortcode:
+ * [aufstellung titel="So könnte Gladbach spielen" quelle="Eigene Einschätzung"]Torwart | Links, Mitte, Rechts | …[/aufstellung]
+ */
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'init', function () {
+	register_block_style( 'core/group', array( 'name' => 'kasten', 'label' => 'Kasten' ) );
+	register_block_style( 'core/group', array( 'name' => 'zahl', 'label' => 'Zahlenkarte' ) );
+	// Bei zwei Reihen ist sonst die erste grün. Grün gehört Gladbach oder dem, worum es in der Überschrift geht.
+	register_block_style( 'dcw/diagramm', array( 'name' => 'gegner', 'label' => 'Gegner (Schwarz statt Grün)' ) );
+	register_block_style( 'dcw/diagramm', array( 'name' => 'zweite-gruen', 'label' => 'Zweite Reihe grün' ) );
+} );
+
+// Das Diagramm schreibt seine Klassen selbst, der gewählte Stil kommt deshalb hier dazu.
+add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
+	if ( preg_match( '/\bis-style-[\w-]+/', $block['attrs']['className'] ?? '', $m ) ) {
+		$p = new WP_HTML_Tag_Processor( $html );
+		if ( $p->next_tag( 'figure' ) ) {
+			$p->add_class( $m[0] );
+			$html = $p->get_updated_html();
+		}
+	}
+	return $html;
+}, 10, 2 );
+
+/**
+ * Eine Reihe je Mannschaftsteil, hinten angefangen und mit | getrennt. Spieler von links nach rechts,
+ * mit Komma getrennt. Eine Nummer vor dem Namen ist möglich, ein Fragezeichen dahinter heißt: unsicher.
+ */
+function dct_aufstellung( $attr, $inhalt = '' ) {
+	$attr   = shortcode_atts( array( 'titel' => '', 'text' => '', 'quelle' => '' ), $attr, 'aufstellung' );
+	$inhalt = trim( html_entity_decode( wp_strip_all_tags( (string) $inhalt ), ENT_QUOTES, 'UTF-8' ) );
+	$reihen = array_filter( array_map( 'trim', explode( '|', $inhalt ) ) );
+	if ( count( $reihen ) < 2 ) {
+		return '';
+	}
+	$html    = '';
+	$offen   = false;
+	$zeichen = 1;
+	$reihen  = array_values( $reihen );
+	$zahl    = count( $reihen );
+	// Der Torwart steht unten im Fünfmeterraum, die anderen Reihen verteilen sich davor.
+	$schritt = min( 38, 74 / ( $zahl - 1 ) );
+	foreach ( array_reverse( $reihen, true ) as $nr => $reihe ) {
+		$namen = array_filter( array_map( 'trim', explode( ',', $reihe ) ) );
+		foreach ( $namen as $name ) {
+			// So viele Zeichen wird die Reihe breit, wenn alle Namen so lang sind wie dieser. Danach richtet sich die Schriftgröße.
+			$zeichen = max( $zeichen, count( $namen ) * mb_strlen( preg_replace( '/^\d{1,2}\s+|\s*\?$/u', '', $name ) ) );
+		}
+		$html .= '<li style="--y:' . esc_attr( round( 86 - $schritt * $nr, 1 ) ) . '%"><ul>';
+		foreach ( $namen as $name ) {
+			$frage = str_ends_with( $name, '?' );
+			$offen = $offen || $frage;
+			preg_match( '/^(\d{1,2})\s+(.+)$/u', rtrim( $name, '? ' ), $m );
+			$html .= '<li' . ( $frage ? ' class="ist-offen"' : '' ) . '><i aria-hidden="true">' . esc_html( $m[1] ?? ( $frage ? '?' : '' ) ) . '</i><b>' . esc_html( $m[2] ?? rtrim( $name, '? ' ) ) . '</b>' . ( $frage ? '<span class="screen-reader-text"> (unsicher)</span>' : '' ) . '</li>';
+		}
+		$html .= '</ul></li>';
+	}
+	$quelle = trim( ( $offen ? 'Gestrichelt: Platz noch offen. ' : '' ) . ( $attr['quelle'] !== '' ? 'Quelle: ' . rtrim( $attr['quelle'], '. ' ) : '' ) );
+	// Gezeichnet wird nur die eigene Hälfte, in Metern. Ab vier Reihen kommt oben ein Stück der anderen dazu.
+	$oben   = $zahl > 3 ? 20 : 0;
+	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . 'M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>';
+	return '<figure class="einschub einschub--aufstellung">'
+		. ( $attr['titel'] !== '' ? '<p class="einschub__titel">' . esc_html( $attr['titel'] ) . '</p>' : '' )
+		. dct_grafik_unterzeile( $attr['text'] )
+		. '<div class="feld' . ( $oben ? ' feld--hoch' : '' ) . '" style="--z:' . (int) $zeichen . '">' . $linien . '<ol aria-label="Aufstellung, Angriff zuerst">' . $html . '</ol></div>'
+		. ( $quelle !== '' ? '<p class="klein">' . esc_html( $quelle ) . '</p>' : '' ) . '</figure>';
+}
+add_shortcode( 'aufstellung', 'dct_aufstellung' );

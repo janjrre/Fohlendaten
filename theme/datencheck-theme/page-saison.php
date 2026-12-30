@@ -1,0 +1,87 @@
+<?php
+/**
+ * Seite „Saison“: Platz und Bilanz, das nächste Spiel, alle Spieltage, Tabelle und Ergebnisse. Jede Stunde neu geholt.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+$dct_d        = dct_saison();
+$dct_spiele   = $dct_d['spiele'] ?? array();
+$dct_gespielt = array_reverse( array_filter( $dct_spiele, fn( $s ) => $s['tore'] ) );
+$dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
+$dct_n        = dct_naechstes_spiel();
+$dct_platz    = dct_platz( $dct_d );
+$dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
+$dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $dct_gespielt, fn( $s ) => ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
+
+$dct_reihe = function ( $s, $offen ) {
+	$paarung = $s['heim'] ? 'Gladbach – ' . $s['gegner'] : $s['gegner'] . ' – Gladbach';
+	$a       = $offen ? null : dct_ausgang( $s );
+	printf(
+		'<li%s><time datetime="%s">%s</time><span><b>%s</b><small>%s</small></span><i>%s</i></li>',
+		$a ? ' class="ist-' . esc_attr( strtolower( $a[0] ) ) . '"' : '',
+		esc_attr( wp_date( 'c', $s['zeit'] ) ),
+		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
+		esc_html( $paarung ),
+		esc_html( ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
+		$a ? '<b title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
+	);
+};
+while ( have_posts() ) :
+	the_post();
+	?>
+	<main id="main" class="saison">
+		<header class="saison__kopf">
+			<div class="saison__innen">
+				<?php if ( $dct_platz ) : ?><p class="saison__platz" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
+				<div class="saison__text">
+					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
+					<?php if ( $dct_wir ) : ?>
+						<p class="saison__satz"><?php echo esc_html( 'Platz ' . $dct_platz . ' mit ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkten' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . ': ' . dct_menge( $dct_bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $dct_bilanz['U'] . ' Unentschieden, ' . dct_menge( $dct_bilanz['N'], 'Niederlage', 'Niederlagen' ) . ', ' . $dct_wir['tore'] . ':' . $dct_wir['gegen'] . ' Tore.' ); ?></p>
+					<?php endif; ?>
+					<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="vor"><?php the_content(); ?></div><?php endif; ?>
+				</div>
+				<?php if ( $dct_d ) : ?>
+					<div class="saison__leiste">
+						<?php echo dct_saisonleiste( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+						<p class="saison__legende" aria-hidden="true"><span>1. Spieltag</span><span>34. Spieltag</span></p>
+					</div>
+				<?php endif; ?>
+				<?php if ( $dct_n ) : ?>
+					<div class="saison__naechstes">
+						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
+						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
+						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?><?php if ( $dct_n['link'] ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a><?php endif; ?></p>
+					</div>
+				<?php endif; ?>
+			</div>
+		</header>
+		<?php if ( $dct_d ) : ?>
+			<div class="saison__raster">
+				<?php if ( $dct_platz ) : ?>
+					<section class="saison__tabelle" aria-labelledby="s-tabelle">
+						<h2 class="ueberschrift" id="s-tabelle">Tabelle</h2>
+						<?php echo dct_tabelle_html( $dct_d, 1, 20, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+						<?php if ( ( $dct_d['liga'] ?? 'bl1' ) !== 'bl3' ) : ?><p class="klein">Platz 16 spielt die Relegation, die Plätze 17 und 18 steigen ab.</p><?php endif; ?>
+					</section>
+				<?php endif; ?>
+				<?php if ( $dct_gespielt ) : ?>
+					<section class="saison__ergebnisse" aria-labelledby="s-ergebnisse">
+						<h2 class="ueberschrift" id="s-ergebnisse">Ergebnisse</h2>
+						<ol class="spiele" reversed><?php foreach ( $dct_gespielt as $dct_s ) { $dct_reihe( $dct_s, false ); } ?></ol>
+					</section>
+				<?php endif; ?>
+				<?php if ( count( $dct_bald ) > 1 ) : ?>
+					<section class="saison__bald" aria-labelledby="s-bald">
+						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
+						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
+					</section>
+				<?php endif; ?>
+			</div>
+			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Spätere Termine stehen hier, sobald sie näher rücken.</p>
+		<?php else : ?>
+			<p class="vor saison__stand">Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.</p>
+		<?php endif; ?>
+	</main>
+	<?php
+endwhile;
+get_footer();

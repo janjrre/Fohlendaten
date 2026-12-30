@@ -1,0 +1,15 @@
+/* Der Editor zeigt Texte so, wie sie auf der Seite erscheinen. */
+@font-face { font-family: Sofia; font-display: swap; font-weight: 100 1000; src: url("fonts/sofia-latin.woff2") format("woff2"); }
+@font-face { font-family: Instrument; font-display: swap; font-weight: 400 700; font-stretch: 75% 100%; src: url("fonts/instrument-latin.woff2") format("woff2"); }
+@font-face { font-family: Instrument; font-style: italic; font-display: swap; font-weight: 400 700; font-stretch: 75% 100%; src: url("fonts/instrument-latin-kursiv.woff2") format("woff2"); }
+
+body { font-family: Instrument, system-ui, sans-serif; font-size: 18px; line-height: 1.65; color: #0a1210; }
+h1, h2, h3, h4, .editor-post-title__input { font-family: Sofia, "Arial Narrow", sans-serif; font-weight: 900; line-height: .98; letter-spacing: -.003em; }
+h2 { font-size: 46px; }
+h3 { font-size: 34px; }
+a { color: inherit; text-decoration-color: #00803c; text-decoration-thickness: 2px; }
+.is-style-kasten { padding: 1.2rem 1.4rem; border: 2px solid #0a1210; border-top-width: 8px; }
+.is-style-zahl { padding: 1.1rem 0; border-block: 4px solid #0a1210; }
+.is-style-zahl p:first-of-type { font: 900 110px/.8 Sofia, "Arial Narrow", sans-serif; color: #00803c; }
+.wp-block-table :is(th, td) { padding: .6rem 1rem .6rem 0; border: 0; border-bottom: 1px solid #d3dad5; }
+.wp-block-table thead { border-bottom: 3px solid #0a1210; }

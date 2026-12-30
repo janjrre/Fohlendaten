@@ -1,0 +1,327 @@
+<?php
+/**
+ * Tabelle, Ergebnisse und nächstes Spiel.
+ *
+ * Der Server holt die Daten einmal je Stunde bei OpenLigaDB (Lizenz ODbL) und legt sie in der
+ * Datenbank ab. Wer die Website besucht, bekommt nur diese Kopie. Es geht dabei keine Anfrage
+ * aus dem Browser und keine Angabe über Besucher an OpenLigaDB. Fällt der Dienst aus, bleibt der
+ * letzte Stand stehen, und sein Datum steht dabei.
+ */
+defined( 'ABSPATH' ) || exit;
+
+const DCT_VEREIN = 87; // Gladbach bei OpenLigaDB
+
+function dct_saison_beginn() {
+	return (int) wp_date( 'n' ) >= 7 ? (int) wp_date( 'Y' ) : (int) wp_date( 'Y' ) - 1;
+}
+
+function dct_liga_lesen( $pfad ) {
+	$antwort = wp_safe_remote_get( 'https://api.openligadb.de/' . $pfad, array(
+		'timeout'             => 12,
+		'redirection'         => 1,
+		'limit_response_size' => 3 * MB_IN_BYTES,
+		'user-agent'          => 'Fohlendaten (WordPress)',
+		'headers'             => array( 'Accept' => 'application/json' ),
+	) );
+	if ( is_wp_error( $antwort ) || 200 !== wp_remote_retrieve_response_code( $antwort ) ) {
+		return null;
+	}
+	$daten = json_decode( wp_remote_retrieve_body( $antwort ), true );
+	return is_array( $daten ) ? $daten : null;
+}
+
+/**
+ * So heißen die Vereine hier. OpenLigaDB kürzt manche ab.
+ */
+function dct_verein_name( $name ) {
+	$name = sanitize_text_field( (string) $name );
+	return array( 'S04' => 'Schalke', 'Union Berlin' => 'Union', '1. FC Köln' => 'Köln', 'FC Bayern' => 'Bayern', 'SCHOTT' => 'Schott Mainz' )[ $name ] ?? $name;
+}
+
+function dct_saison_holen() {
+	$jahr    = dct_saison_beginn();
+	$spiele  = array_filter( dct_liga_lesen( 'getmatchesbyteamid/' . DCT_VEREIN . '/45/45' ) ?? array(), 'is_array' );
+	$ligen   = array_count_values( array_filter( array_map( fn( $s ) => (int) ( $s['leagueSeason'] ?? 0 ) === $jahr && preg_match( '/^bl[123]$/', (string) ( $s['leagueShortcut'] ?? '' ) ) ? $s['leagueShortcut'] : '', $spiele ) ) );
+	arsort( $ligen );
+	$bl      = (string) ( array_key_first( $ligen ) ?? 'bl1' );
+	$tabelle = array_filter( dct_liga_lesen( "getbltable/$bl/$jahr" ) ?? array(), 'is_array' );
+	$alt     = dct_saison();
+	$neu     = $alt && $alt['jahr'] === $jahr ? $alt : array( 'jahr' => $jahr, 'tabelle' => array(), 'spiele' => array(), 'stand' => 0 );
+
+	$zeilen = array();
+	foreach ( $tabelle as $t ) {
+		if ( ! isset( $t['teamInfoId'], $t['points'], $t['matches'], $t['goals'], $t['opponentGoals'] ) ) {
+			continue;
+		}
+		$zeilen[] = array(
+			'id'     => (int) $t['teamInfoId'],
+			'name'   => dct_verein_name( ( $t['shortName'] ?? '' ) ?: ( $t['teamName'] ?? '' ) ),
+			'spiele' => (int) $t['matches'],
+			'tore'   => (int) $t['goals'],
+			'gegen'  => (int) $t['opponentGoals'],
+			'punkte' => (int) $t['points'],
+		);
+	}
+	// Nur eine vollständige Tabelle übernehmen.
+	$gut_tabelle = count( $zeilen ) >= 18 && in_array( DCT_VEREIN, array_column( $zeilen, 'id' ), true );
+
+	$liste = array();
+	foreach ( $spiele as $s ) {
+		$liga = $s['leagueShortcut'] ?? '';
+		if ( ! in_array( $liga, array( $bl, 'dfb' ), true ) || (int) ( $s['leagueSeason'] ?? 0 ) !== $jahr || empty( $s['matchDateTimeUTC'] ) ) {
+			continue;
+		}
+		$zeit = strtotime( $s['matchDateTimeUTC'] );
+		if ( ! $zeit || empty( $s['team1']['teamId'] ) || empty( $s['team2']['teamId'] ) ) {
+			continue;
+		}
+		$ende = null;
+		foreach ( $s['matchResults'] ?? array() as $r ) {
+			if ( ! isset( $r['resultTypeID'], $r['resultOrderID'], $r['pointsTeam1'], $r['pointsTeam2'] ) ) {
+				continue;
+			}
+			if ( 1 !== (int) $r['resultTypeID'] && ( ! $ende || $r['resultOrderID'] > $ende['resultOrderID'] ) ) {
+				$ende = $r;
+			}
+		}
+		$heim    = DCT_VEREIN === (int) $s['team1']['teamId'];
+		$gegner  = $heim ? $s['team2'] : $s['team1'];
+		$liste[] = array(
+			'zeit'   => $zeit,
+			'pokal'  => 'dfb' === $liga,
+			'nummer' => (int) ( $s['group']['groupOrderID'] ?? 0 ),
+			'fest'   => true,
+			'runde'  => sanitize_text_field( $s['group']['groupName'] ?? '' ),
+			'heim'   => $heim,
+			'gegner' => dct_verein_name( ( $gegner['shortName'] ?? '' ) ?: ( $gegner['teamName'] ?? '' ) ),
+			'tore'   => ! empty( $s['matchIsFinished'] ) && $ende ? array( (int) $ende['pointsTeam1'], (int) $ende['pointsTeam2'] ) : null,
+			'zusatz' => $ende && preg_match( '/Elfmeter|Verl/u', (string) ( $ende['resultName'] ?? '' ), $m ) ? ( 'Verl' === $m[0] ? 'n. V.' : 'n. E.' ) : '',
+		);
+	}
+	usort( $liste, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
+
+	// Solange die Liga einen Spieltag nicht angesetzt hat, stehen dort neunmal derselbe Tag und dieselbe Uhrzeit.
+	$frueher = array_column( array_filter( $neu['spiele'], fn( $s ) => ! $s['pokal'] ), 'fest', 'nummer' );
+	$bald    = array_slice( array_filter( $liste, fn( $s ) => ! $s['tore'] && ! $s['pokal'] && $s['zeit'] > time() ), 0, 5, true );
+	foreach ( $bald as $i => $s ) {
+		if ( $s['zeit'] > time() + 21 * DAY_IN_SECONDS && $s['nummer'] > 0 && $s['nummer'] < 33 ) {
+			$tag                 = dct_liga_lesen( "getmatchdata/$bl/$jahr/" . $s['nummer'] );
+			$liste[ $i ]['fest'] = $tag ? count( array_unique( array_column( $tag, 'matchDateTimeUTC' ) ) ) > 1 : (bool) ( $frueher[ $s['nummer'] ] ?? false );
+		}
+	}
+
+	if ( $gut_tabelle ) {
+		$neu['tabelle'] = $zeilen;
+	}
+	if ( count( $liste ) >= 34 ) {
+		$neu['spiele'] = $liste;
+	}
+	// Vor dem ersten Spieltag gibt es noch keine Tabelle, der Spielplan gilt trotzdem.
+	if ( count( $liste ) >= 34 && ( $gut_tabelle || ! array_filter( array_column( $liste, 'tore' ) ) ) ) {
+		$neu['stand'] = time();
+		$neu['liga']  = $bl;
+	}
+	if ( $neu['stand'] ) {
+		update_option( 'dct_saison', $neu, false );
+	}
+	return $neu;
+}
+
+add_action( 'dct_saison_abruf', 'dct_saison_holen' );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'dct_saison_abruf' ) ) {
+		wp_schedule_event( time() + 5, 'hourly', 'dct_saison_abruf' );
+	}
+} );
+add_action( 'switch_theme', function () {
+	wp_clear_scheduled_hook( 'dct_saison_abruf' );
+} );
+
+/**
+ * Gespeicherte Daten oder null.
+ */
+function dct_saison() {
+	$d = get_option( 'dct_saison' );
+	return is_array( $d ) && ! empty( $d['stand'] ) ? $d : null;
+}
+
+function dct_saison_stand( $d ) {
+	return 'Daten: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Stand ' . esc_html( wp_date( 'j. F, G:i', $d['stand'] ) ) . ' Uhr';
+}
+
+/**
+ * Sieg, Unentschieden oder Niederlage aus Gladbacher Sicht.
+ */
+function dct_ausgang( $s ) {
+	$wir = $s['tore'][ $s['heim'] ? 0 : 1 ];
+	$die = $s['tore'][ $s['heim'] ? 1 : 0 ];
+	return $wir > $die ? array( 'S', 'Sieg' ) : ( $wir === $die ? array( 'U', 'Unentschieden' ) : array( 'N', 'Niederlage' ) );
+}
+
+/**
+ * Ist das Spiel noch offen? Bis das Ergebnis da ist, bleibt es stehen, höchstens zwei Tage lang.
+ */
+function dct_offen( $s ) {
+	return ! $s['tore'] && $s['zeit'] > time() - 2 * DAY_IN_SECONDS;
+}
+
+/**
+ * Das nächste Spiel. Den Vorbericht verlinkt die Angabe unter Einstellungen → Spieltag.
+ */
+function dct_naechstes_spiel() {
+	$hand = dct_spiel();
+	$d    = dct_saison();
+	foreach ( $d['spiele'] ?? array() as $s ) {
+		if ( ! dct_offen( $s ) ) {
+			continue;
+		}
+		return array(
+			'heim'   => $s['heim'] ? 'Gladbach' : $s['gegner'],
+			'gast'   => $s['heim'] ? $s['gegner'] : 'Gladbach',
+			'gegner' => $s['gegner'],
+			'zeit'   => $s['zeit'],
+			'runde'  => $s['pokal'] ? 'DFB-Pokal, ' . $s['runde'] : $s['runde'],
+			'ort'    => $s['heim'] ? 'im Borussia-Park' : 'auswärts',
+			'link'   => $hand && wp_date( 'Y-m-d', $s['zeit'] ) === $hand['tag'] ? $hand['link'] : '',
+		);
+	}
+	return $hand ? array(
+		'heim'   => $hand['heim'] ? 'Gladbach' : $hand['gegner'],
+		'gast'   => $hand['heim'] ? $hand['gegner'] : 'Gladbach',
+		'gegner' => $hand['gegner'],
+		'zeit'   => $hand['zeit'],
+		'runde'  => $hand['runde'],
+		'ort'    => $hand['heim'] ? 'im Borussia-Park' : 'auswärts',
+		'link'   => $hand['link'],
+	) : null;
+}
+
+/**
+ * Von Hand eingetragenes Spiel aus dem Plugin, solange es nicht vorbei ist.
+ */
+function dct_spiel() {
+	if ( ! function_exists( 'dcw_spieltag_daten' ) ) {
+		return null;
+	}
+	$d = dcw_spieltag_daten();
+	if ( '' === $d['gegner'] || '' === $d['anstoss'] ) {
+		return null;
+	}
+	try {
+		$anstoss = new DateTimeImmutable( $d['anstoss'], wp_timezone() );
+	} catch ( Exception $e ) {
+		return null;
+	}
+	if ( $anstoss->getTimestamp() + 2 * HOUR_IN_SECONDS < time() ) {
+		return null;
+	}
+	$gegner = $d['gegner'];
+	foreach ( array( 'Bayern', 'Dortmund', 'Leverkusen', 'Leipzig', 'Frankfurt', 'Stuttgart', 'Bremen', 'Freiburg', 'Hoffenheim', 'Mainz', 'Augsburg', 'Wolfsburg', 'Köln', 'Union', 'Schalke', 'Paderborn', 'Elversberg', 'Heidenheim' ) as $kurz ) {
+		$gegner = str_contains( $gegner, $kurz ) ? $kurz : $gegner;
+	}
+	return array(
+		'gegner' => $gegner,
+		'heim'   => 'heim' === $d['ort'],
+		'zeit'   => $anstoss->getTimestamp(),
+		'tag'    => $anstoss->format( 'Y-m-d' ),
+		'runde'  => $d['runde'],
+		'link'   => $d['link'],
+	);
+}
+
+/* ---------- Ausgabe ---------- */
+
+function dct_platz( $d ) {
+	$stelle = $d ? array_search( DCT_VEREIN, array_column( $d['tabelle'], 'id' ), true ) : false;
+	return $stelle === false ? 0 : $stelle + 1;
+}
+
+function dct_spiel_wort( $zeit ) {
+	return $zeit > time() ? 'Nächstes Spiel' : ( $zeit > time() - 2 * HOUR_IN_SECONDS ? 'Läuft gerade' : 'Ergebnis folgt' );
+}
+
+function dct_menge( $zahl, $eins, $viele ) {
+	return $zahl . ' ' . ( 1 === $zahl ? $eins : $viele );
+}
+
+/**
+ * Alle 34 Spieltage als Felder: Sieg grün, Unentschieden weiß, Niederlage leer, der Rest nur angedeutet.
+ */
+function dct_saisonleiste( $d ) {
+	$html = '';
+	$liga = array_values( array_filter( $d['spiele'], fn( $s ) => ! $s['pokal'] ) );
+	usort( $liga, fn( $a, $b ) => $a['nummer'] <=> $b['nummer'] );
+	foreach ( $liga as $s ) {
+		$paarung = $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] : $s['gegner'] . ' gegen Gladbach';
+		if ( $s['tore'] ) {
+			$a     = dct_ausgang( $s );
+			$html .= '<li class="ist-' . strtolower( $a[0] ) . '" title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ': ' . $a[1] ) . '</span><b aria-hidden="true">' . $a[0] . '</b></li>';
+		} else {
+			$html .= '<li title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ': noch nicht gespielt' ) . '</span></li>';
+		}
+	}
+	return '<ol class="saisonleiste" aria-label="Alle Spieltage">' . $html . '</ol>';
+}
+
+function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false ) {
+	$html = '<table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
+	foreach ( $d['tabelle'] as $i => $t ) {
+		$platz = $i + 1;
+		if ( $platz < $von || $platz > $bis ) {
+			continue;
+		}
+		$diff  = $t['tore'] - $t['gegen'];
+		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) );
+		$html .= '<tr' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . '><td>' . $platz . '</td><th scope="row">' . esc_html( $t['name'] ) . '</th><td>' . $t['spiele'] . '</td>' . ( $lang ? '<td>' . $t['tore'] . ':' . $t['gegen'] . '</td>' : '' ) . '<td>' . ( $diff > 0 ? '+' : ( $diff < 0 ? '−' : '' ) ) . abs( $diff ) . '</td><td><b>' . $t['punkte'] . '</b></td></tr>';
+	}
+	return $html . '</tbody></table>';
+}
+
+/**
+ * Spielbereich der Startseite: nächstes Spiel, die letzten fünf Ligaspiele, Ausschnitt der Tabelle.
+ */
+function dct_spielbereich() {
+	$n = dct_naechstes_spiel();
+	$d = dct_saison();
+	if ( ! $n && ! $d ) {
+		return;
+	}
+	$gespielt = array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => $s['tore'] && ! $s['pokal'] ), -5 );
+	$platz    = dct_platz( $d );
+	$von      = max( 1, min( 14, $platz - 2 ) );
+	$seite    = get_page_by_path( 'saison' );
+	$seite    = $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
+	?>
+	<section class="spiel" id="spiel" aria-label="Gladbach in dieser Saison">
+		<div class="spiel__innen">
+			<?php if ( $n ) : ?>
+				<div class="spiel__naechstes">
+					<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $n['zeit'] ) ); ?></h2>
+					<p class="spiel__paarung"><?php echo esc_html( $n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $n['gast'] ); ?></p>
+					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) ); ?> Uhr</time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
+					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( $gespielt ) : ?>
+				<div class="spiel__form">
+					<h2 class="rubrik"><?php echo count( $gespielt ) < 5 ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
+					<ol>
+						<?php foreach ( $gespielt as $s ) : $a = dct_ausgang( $s ); ?>
+							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php echo esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] ); ?></small></li>
+						<?php endforeach; ?>
+					</ol>
+				</div>
+			<?php endif; ?>
+			<?php if ( $platz ) : ?>
+				<div class="spiel__tabelle">
+					<h2 class="rubrik">Tabelle</h2>
+					<?php echo dct_tabelle_html( $d, $von, $von + 4 ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( $d ) : ?>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+			<?php endif; ?>
+		</div>
+	</section>
+	<?php
+}

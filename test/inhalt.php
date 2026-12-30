@@ -1,0 +1,140 @@
+<?php
+/**
+ * Installiert WordPress und legt erfundene Beiträge an. Alle Texte, Namen und Zahlen sind ausgedacht,
+ * die Bilder werden hier gezeichnet. Aufruf: php inhalt.php <ordner>
+ */
+$ordner = rtrim( $argv[1] ?? '', '/' );
+define( 'WP_INSTALLING', true );
+$_SERVER['HTTP_HOST'] = '127.0.0.1:8099';
+require $ordner . '/wp-load.php';
+require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+require_once ABSPATH . 'wp-admin/includes/image.php';
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+if ( ! is_blog_installed() ) {
+	wp_install( 'Fohlendaten', 'redaktion', 'test@example.org', true, '', 'nur-fuer-tests' );
+}
+wp_set_current_user( 1 );
+wp_update_user( array( 'ID' => 1, 'display_name' => 'Fohlendaten' ) );
+update_option( 'blogdescription', 'Datenchecks und Geschichten über Borussia Mönchengladbach' );
+update_option( 'timezone_string', 'Europe/Berlin' );
+update_option( 'date_format', 'j. F Y' );
+update_option( 'posts_per_page', 10 );
+update_option( 'permalink_structure', '/%postname%/' );
+update_option( 'show_on_front', 'posts' );
+switch_theme( 'datencheck-theme' );
+// Alle eigenen Plugins aus dem Ordner plugin/ einschalten.
+foreach ( glob( dirname( __DIR__ ) . '/plugin/*', GLOB_ONLYDIR ) as $dct_p ) {
+	$dct_n  = basename( $dct_p );
+	$fehler = activate_plugin( "$dct_n/$dct_n.php" );
+	if ( is_wp_error( $fehler ) ) {
+		fwrite( STDERR, $dct_n . ': ' . $fehler->get_error_message() . "\n" );
+		exit( 1 );
+	}
+}
+foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'numberposts' => -1, 'post_status' => 'any' ) ) as $alt ) {
+	wp_delete_post( $alt->ID, true );
+}
+kses_remove_filters();
+
+/**
+ * Zeichnet ein Spielfeld als Platzhalter.
+ */
+function test_bild( $nr, $b, $h, $grau ) {
+	$g    = imagecreatetruecolor( $b, $h );
+	$bahn = $grau ? array( array( 120, 120, 120 ), array( 140, 140, 140 ) ) : array( array( 0, 128, 60 ), array( 12, 142, 74 ) );
+	for ( $i = 0; $i < 12; $i++ ) {
+		$f = $bahn[ $i % 2 ];
+		imagefilledrectangle( $g, (int) ( $i * $b / 12 ), 0, (int) ( ( $i + 1 ) * $b / 12 ), $h, imagecolorallocate( $g, ...$f ) );
+	}
+	$weiss = imagecolorallocate( $g, 255, 255, 255 );
+	imagesetthickness( $g, 8 );
+	imagerectangle( $g, 60, 60, $b - 60, $h - 60, $weiss );
+	imageline( $g, (int) ( $b / 2 ), 60, (int) ( $b / 2 ), $h - 60, $weiss );
+	for ( $r = 0; $r < 8; $r++ ) {
+		imageellipse( $g, (int) ( $b / 2 ), (int) ( $h / 2 ), 400 + $r, 400 + $r, $weiss );
+	}
+	imagefilledellipse( $g, (int) ( $b * ( 0.2 + 0.09 * ( $nr % 7 ) ) ), (int) ( $h * .42 ), 150, 150, imagecolorallocate( $g, 10, 18, 16 ) );
+	ob_start();
+	imagejpeg( $g, null, 78 );
+	$datei = wp_upload_bits( "platzhalter-$nr.jpg", null, ob_get_clean() );
+	$id    = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => "Platzhalter $nr: gezeichnetes Spielfeld", 'post_excerpt' => 'Grafik: Test, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" rel="license">CC0</a>, <a href="https://example.org/">Quelle</a>', 'post_content' => 'Gezeichnetes Spielfeld', 'post_status' => 'inherit' ), $datei['file'] );
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $datei['file'] ) );
+	update_post_meta( $id, '_wp_attachment_image_alt', 'Gezeichnetes Spielfeld von oben' );
+	return $id;
+}
+
+$absatz = array(
+	'Die Mannschaft stand tief, der Ball lief trotzdem. Wer nur das Ergebnis kennt, übersieht, wie lange das Spiel offen war und wie wenig am Ende gefehlt hat.',
+	'Aus 25 Metern fällt selten ein Tor. Aus der Nähe schon eher, und genau dort kam in dieser erfundenen Partie kaum jemand an den Ball.',
+	'Nach der Pause rückte das Mittelfeld weiter auf. Dahinter entstand Platz, den der Gegner erst in der Schlussphase nutzte, dann aber gleich zweimal.',
+	'Alle Zahlen auf dieser Seite sind ausgedacht. Sie stehen hier nur, damit Tabellen, Grafiken und Zeilenumbrüche so aussehen wie später auf der echten Seite.',
+);
+$p  = fn( $t ) => "<!-- wp:paragraph --><p>$t</p><!-- /wp:paragraph -->\n";
+$h2 = fn( $t ) => "<!-- wp:heading --><h2 class=\"wp-block-heading\">$t</h2><!-- /wp:heading -->\n";
+$text = function ( $kapitel ) use ( $absatz, $p, $h2 ) {
+	$html = $p( $absatz[0] ) . $p( $absatz[1] );
+	foreach ( $kapitel as $i => $k ) {
+		$html .= $h2( $k ) . $p( $absatz[ $i % 4 ] ) . $p( $absatz[ ( $i + 1 ) % 4 ] ) . $p( $absatz[ ( $i + 2 ) % 4 ] );
+	}
+	return $html;
+};
+$tabelle = '<!-- wp:table --><figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Name</th><th>Zweikämpfe</th><th>Quote</th><th>Fehler</th><th>Note</th><th>Minuten</th></tr></thead><tbody>' . implode( '', array_map( fn( $n ) => "<tr><td>$n</td><td>48</td><td>59 %</td><td>1</td><td>7,1</td><td>1.080</td></tr>", array( 'Muster', 'Beispielmann', 'Langername-Doppelt', 'Test' ) ) ) . '</tbody></table><figcaption class="wp-element-caption">Erfundene Werte</figcaption></figure><!-- /wp:table -->' . "\n";
+$bau = '<!-- wp:group {"className":"is-style-zahl"} --><div class="wp-block-group is-style-zahl"><!-- wp:paragraph --><p>36</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>erfundene Gegentore nach 14 erfundenen Spielen</p><!-- /wp:paragraph --></div><!-- /wp:group -->' . "\n"
+	. '<!-- wp:shortcode -->[aufstellung titel="Drei hinten, zwei davor" text="3-4-2-1 mit erfundenen Namen" quelle="Test"]1 Muster | 3 Beispiel, 5 Leszczynski, 4 Test? | 22 Links, 8 Sechser, 6 Achter, 17 Rechtsaußen? | 10 Zehner, 11 Halbraum | 9 Stürmer[/aufstellung]<!-- /wp:shortcode -->' . "\n"
+	. '<!-- wp:group {"className":"is-style-kasten"} --><div class="wp-block-group is-style-kasten"><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Was danach geschah</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Ein kurzer Kasten mit Zahlen und Folgen.</p><!-- /wp:paragraph --></div><!-- /wp:group -->' . "\n";
+$fazit   = '<!-- wp:dcw/kurzfazit --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Der erste Punkt ist ein ganzer Satz mit einer Erkenntnis.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Der zweite Punkt sagt, was daraus folgt.</li><!-- /wp:list-item --></ul><!-- /wp:list --><!-- /wp:dcw/kurzfazit -->' . "\n";
+$quellen = '<!-- wp:dcw/quellen {"stand":"1.1.2027"} --><!-- wp:paragraph --><p>Erfundene Quelle: <a href="https://example.org/">Beispiel</a></p><!-- /wp:paragraph --><!-- /wp:dcw/quellen -->' . "\n";
+
+$kat = array();
+foreach ( array( 'datencheck' => 'Datencheck', 'vorbericht' => 'Vorbericht', 'gegner' => 'Gegner-Analyse', 'kull' => 'Aus der Kull' ) as $slug => $name ) {
+	$da           = get_category_by_slug( $slug );
+	$kat[ $slug ] = $da ? $da->term_id : wp_insert_category( array( 'cat_name' => $name, 'category_nicename' => $slug ) );
+}
+
+$beitraege = array(
+	array( 'datencheck', 'zweikaempfe', 'Wer gehört in die Abwehr? Die Innenverteidiger im großen Datencheck', array( 'fd_kurz' => 'Nach den Zahlen sind Muster und Beispiel gesetzt', 'fd_grafik' => 'namen Muster 59; Beispielmann 58; Leszczynski 48; Test 43', 'fd_grafik_text' => 'Gewonnene Zweikämpfe nach 14 Spieltagen' ), array( 'Muster gewinnt fast sechs von zehn Zweikämpfen', 'Der dritte Platz bleibt offen', 'Hinten links fehlt eine Alternative', 'Gegen schnelle Stürmer wird es eng' ), true, 0 ),
+	array( 'vorbericht', 'vorbericht', 'Vorbericht: Gladbach gegen Nordstadt', array( 'fd_kurz' => 'Neun Gegentore nach Standards', 'fd_grafik' => 'punkte 9 Gladbach; 1 Nordstadt', 'fd_grafik_text' => 'Gegentore nach Standards' ), array( 'Die Lage', 'Der Gegner', 'So könnte Gladbach spielen' ), true, 0 ),
+	array( 'gegner', 'gegner', 'Wo Nordstadt verwundbar ist', array( 'fd_kurz' => 'Nordstadt hat 43 Großchancen vergeben', 'fd_grafik' => 'punkte 43 vergeben; 22 genutzt', 'fd_grafik_text' => 'Großchancen nach 14 Spieltagen' ), array( 'Vorn', 'Hinten' ), true, 0 ),
+	array( 'datencheck', 'chancen', 'Ist Gladbach wirklich so schlecht, wie die Tabelle sagt?', array( 'fd_kurz' => 'Nach den Chancen hätte Gladbach fast 16 Punkte', 'fd_treppe' => '0 0 0 0 0 0 3 1 0 0 1 0 1 0', 'fd_treppe_2' => '0.2 1.5 0.1 1.4 1.2 0.4 2.1 1.6 1.4 0.8 1.8 0.1 1.0 2.2', 'fd_zahl' => '6', 'fd_zahl_text' => 'Punkte geholt', 'fd_zahl_2' => '15,8', 'fd_zahl_2_text' => 'Punkte nach den Chancen', 'fd_achse' => '1. Spieltag | 14. Spieltag', 'fd_quelle' => 'erfunden' ), array( 'Was die Werte messen', 'Die größte Lücke', 'Nach der 75. Minute', 'Was davon bleibt' ), true, 0 ),
+	array( 'datencheck', 'ohne-bild', 'Beitrag ohne Foto und ohne Kurztitel, damit auch dieser Fall geprüft ist', array( 'fd_zahl' => '91.' ), array( 'Ein Kapitel' ), false, 0 ),
+	array( 'kull', 'kull-2004', '2004: Das letzte Tor im alten Stadion', array(), array( 'Der letzte Nachmittag', 'Abriss' ), true, 1 ),
+	array( 'kull', 'kull-1978', '1978: Zwölf Tore, und es reicht nicht', array( 'fd_treppe' => '1:1 12:1 13:1 22:1 32:1 38:1 59:1 61:1 66:1 77:1 87:1 90:1', 'fd_quelle' => 'erfunden' ), array( 'Sechs Tore bis zur Pause', 'Fünf im anderen Stadion' ), true, 1 ),
+	array( 'kull', 'kull-1973', '1973: Einer wechselt sich selbst ein', array( 'fd_grafik' => 'minuten 24 Muster; 94 Beispiel' ), array( 'Neunzig Minuten auf der Bank' ), true, 2 ),
+	array( 'kull', 'kull-1971', '1971: Das gestrichene Ergebnis', array( 'fd_stand' => "Gladbach : Südheim | Altes Stadion, 1. Mai 1971\nNach der Pause => 2:1 | Kurz nach der Pause\nAlle Zahlen => 7:1 | Von niemandem gewertet | gestrichen", 'fd_zahl' => '7:1', 'fd_jahr_stil' => 'gestrichen' ), array( 'Vor dem Spiel', 'Nach dem Abpfiff' ), true, 1 ),
+	array( 'kull', 'kull-1971-herbst', '1971: Noch eine Geschichte aus demselben Jahr', array( 'fd_stand' => "Gladbach : Nordstadt | Altes Stadion, 20. Oktober 1971\nNach der Pause => 1:0 | Kurz nach der Pause" ), array( 'Nach der Pause' ), true, 1 ),
+	array( 'kull', 'kull-1970', '1970: Mit 29 Gegentoren zum Titel', array( 'fd_treppe' => '=68 49 45 46 29', 'fd_achse' => '1966 | 1970', 'fd_grafik_text' => 'Gegentore je Saison', 'fd_quelle' => 'erfunden' ), array( 'Zwei Neue für die Abwehr' ), true, 2 ),
+	array( 'kull', 'kull-1919', '1919: Ein Stadion aus einer Kiesgrube', array(), array( 'Gebaut mit Anteilsscheinen' ), true, 1 ),
+);
+$ids = array();
+foreach ( $beitraege as $i => $b ) {
+	$inhalt = 'kull' === $b[0] ? $text( $b[4] ) : $fazit . ( count( $b[4] ) > 3 ? "<!-- wp:dcw/inhalt /-->\n" : '' ) . $text( $b[4] ) . ( 0 === $i ? $tabelle . $bau : '' );
+	$ids[]  = $id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => $b[1], 'post_title' => $b[2], 'post_excerpt' => 'Ein erfundener Vorspann, der in zwei Sätzen sagt, worum es geht. Er ist so lang wie die echten.', 'post_content' => wp_slash( $inhalt . $quellen ), 'post_category' => array( $kat[ $b[0] ] ), 'post_date' => gmdate( 'Y-m-d H:i:s', strtotime( '2026-12-28 18:00' ) - $i * 86400 ) ) );
+	if ( $b[5] ) {
+		$b[3]['fd_foto'] = test_bild( $i, 2 === $b[6] ? 1200 : 1920, 2 === $b[6] ? 1600 : 1280, $b[6] > 0 ) . ' | 50% 40%';
+	}
+	if ( in_array( $i, array( 0, 8 ), true ) ) {
+		$b[3]['fd_foto_2'] = (string) test_bild( 20 + $i, 1920, 1280, $i > 5 );
+	}
+	foreach ( $b[3] as $k => $v ) {
+		update_post_meta( $id, $k, wp_slash( $v ) );
+	}
+}
+foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $titel ) {
+	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => 'saison' === $slug ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
+}
+wp_insert_comment( array( 'comment_post_ID' => $ids[0], 'comment_author' => 'Testleser', 'comment_content' => 'Ein erfundener Kommentar.', 'comment_approved' => 1 ) );
+
+// Erfundene Liga: Nur die Nummer von Gladbach ist echt, weil das Theme danach sucht.
+$orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau', 'Gladbach' );
+$tabell = array();
+foreach ( $orte as $i => $o ) {
+	$tabell[] = array( 'id' => 'Gladbach' === $o ? 87 : 1000 + $i, 'name' => $o, 'spiele' => 14, 'tore' => 36 - $i, 'gegen' => 14 + $i, 'punkte' => 33 - 2 * $i );
+}
+$spiele = array();
+for ( $i = 0; $i < 22; $i++ ) {
+	$spiele[] = array( 'zeit' => time() + ( $i - 14 ) * 7 * 86400 + 7200, 'heim' => 0 === $i % 2, 'gegner' => $orte[ $i % 17 ], 'runde' => ( $i + 1 ) . '. Spieltag', 'pokal' => false, 'fest' => $i < 18, 'nummer' => $i + 1, 'tore' => $i < 14 ? array( $i % 4, ( $i * 3 ) % 5 ) : null );
+}
+update_option( 'dct_saison', array( 'jahr' => function_exists( 'dct_saison_beginn' ) ? dct_saison_beginn() : 2026, 'tabelle' => $tabell, 'spiele' => $spiele, 'stand' => time() ), false );
+flush_rewrite_rules();
+echo count( $ids ), " Beiträge angelegt\n";
