@@ -63,9 +63,9 @@ function dct_hinweisseite( $text, $zeit ) {
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( "$basis/zeichen.svg" ); ?>">
 	<link rel="apple-touch-icon" href="<?php echo esc_url( "$basis/zeichen-180.png" ); ?>">
-	<link rel="preload" href="<?php echo esc_url( "$basis/fonts/sofia-latin.woff2?v=1" ); ?>" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="<?php echo esc_url( "$basis/fonts/sofia-latin.woff2?v=2" ); ?>" as="font" type="font/woff2" crossorigin>
 	<?php // phpcs:disable WordPress.WP.EnqueuedResources -- diese Seite läuft ohne wp_head, damit nichts vom Blog hineingerät ?>
-	<link rel="stylesheet" href="<?php echo esc_url( dct_stil_adresse() . '?ver=' . DCT_VERSION ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( dct_stil_adresse( true ) . '?ver=' . DCT_VERSION ); ?>">
 	<?php if ( $zeit ) : ?>
 		<script src="<?php echo esc_url( "$basis/js/hinweis.js?ver=" . DCT_VERSION ); ?>" defer></script>
 	<?php endif; ?>
@@ -73,10 +73,11 @@ function dct_hinweisseite( $text, $zeit ) {
 </head>
 <body class="bald">
 	<main class="bald__seite">
-		<div class="bald__bild"><?php echo dct_motiv( 'abend', 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+		<div class="bald__bild"><?php echo dct_motiv( 'abend', 'voll', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 		<div class="bald__text">
 			<p class="marke">Fohlendaten <span class="marke__zusatz">Der unabhängige Gladbach-Blog</span></p>
-			<h1><?php echo dct_zusammen( esc_html( $zeit ? rtrim( $text, '. ' ) : $text ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
+			<?php // „6. Januar 2027“ und „um 18 Uhr“ stehen jeweils in einer Zeile. ?>
+			<h1><?php echo dct_zusammen( esc_html( preg_replace( '/(?<=\d\.) (?=\p{Lu}\p{L}+ \d{4})|(?<=\p{L}) (?=\d{4}\b)|(?<=\bum) (?=\d)/u', "\u{a0}", $zeit ? rtrim( $text, '. ' ) : $text ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 			<?php if ( $rest && array_sum( $rest ) ) : ?>
 				<p class="bald__uhr" role="timer" data-anpfiff="<?php echo esc_attr( $zeit->format( 'c' ) ); ?>">
 					<?php foreach ( array( array( 'Tag', 'Tage' ), array( 'Stunde', 'Stunden' ), array( 'Minute', 'Minuten' ) ) as $i => $wort ) : ?>

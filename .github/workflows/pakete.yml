@@ -49,6 +49,7 @@ jobs:
         run: |
           mkdir -p zip
           python3 werkzeuge/stil.py theme/datencheck-theme/style.css theme/datencheck-theme/stil.css
+          rm theme/datencheck-theme/stil-seiten.json # nur für den Test
           for ordner in theme/*/ plugin/*/; do
             name="$(basename "$ordner")"
             (cd "$(dirname "$ordner")" && zip -qr "$GITHUB_WORKSPACE/zip/$name.zip" "$name" -x '*/.*')

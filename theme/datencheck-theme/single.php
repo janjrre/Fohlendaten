@@ -60,7 +60,7 @@ while ( have_posts() ) :
 					<div class="kacheln kacheln--nachbarn">
 						<?php
 						foreach ( $dct_danach as $dct_g ) {
-							dct_kachel( $dct_g, false, 'h3', 'halb' );
+							dct_kachel( $dct_g, false, 'h3', count( $dct_danach ) > 1 ? 'halb' : 'halb-breit' );
 						}
 						?>
 					</div>

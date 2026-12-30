@@ -1,11 +1,18 @@
-"""Macht aus style.css die kleinere stil.css für die Auslieferung: ohne Kommentare und überflüssige Leerzeichen.
+"""Macht aus style.css zwei kleinere Dateien für die Auslieferung, ohne Kommentare und überflüssige Leerzeichen.
 
-    python3 werkzeuge/stil.py quelle/style.css ziel/stil.css
+    python3 werkzeuge/stil.py theme/datencheck-theme/style.css ziel/stil.css
 
-Im Repo liegt nur style.css. Das Theme nimmt stil.css, wenn es sie gibt (functions.php). Ob beide dasselbe bewirken,
-prüft test/stil.mjs: Der Browser liest beide Dateien und muss jede Regel gleich verstehen.
+stil.css enthält alles. stil-blog.css liegt daneben und ist für Startseite, Beiträge, Rubriken und Suche: dieselben Regeln
+in derselben Reihenfolge, nur ohne die, die eine Klasse aus den Seiten zum Stöbern verlangen. Wer aus einer Suche auf einem
+Beitrag landet, lädt so weniger als die Hälfte. Welche Klassen das sind, sagt werkzeuge/stil_blog.php.
+
+Im Repo liegt nur style.css. Das Theme nimmt die kleinen Dateien, wenn es sie gibt (functions.php). Ob stil.css dasselbe
+bewirkt, prüft test/stil.mjs. Ob stil-blog.css auf den Seiten des Blogs dasselbe bewirkt, prüft test/stil_blog.mjs.
 """
+import json
+import os
 import re
+import subprocess
 import sys
 
 quelle, ziel = sys.argv[1:3]
@@ -28,4 +35,86 @@ klein = re.sub("\0(\\d+)\0", lambda m: teile[int(m[1])], klein).strip()
 
 with open(ziel, "w", encoding="utf-8") as datei:
     datei.write("/* Fohlendaten. Lesbar steht alles in style.css. */\n" + klein + "\n")
-print(f"{len(text.encode()) // 1024} KB, danach {len(klein.encode()) // 1024} KB")
+
+
+def bloecke(css):
+    """Zerlegt in (Kopf, Inhalt). Anweisungen ohne Klammern haben den Inhalt None."""
+    i, tiefe, anfang, kopf, auf, text_in = 0, 0, 0, "", 0, ""
+    while i < len(css):
+        c = css[i]
+        if text_in:
+            i += c == "\\"
+            text_in = "" if c == text_in else text_in
+        elif c in "\"'":
+            text_in = c
+        elif c == "{":
+            if not tiefe:
+                kopf, auf = css[anfang:i], i + 1
+            tiefe += 1
+        elif c == "}":
+            tiefe -= 1
+            if not tiefe:
+                yield kopf, css[auf:i]
+                anfang = i + 1
+        elif c == ";" and not tiefe:
+            yield css[anfang:i + 1], None
+            anfang = i + 1
+        i += 1
+
+
+def klammer_zu(text, i):
+    """Stelle hinter der Klammer, die vor i aufging."""
+    tiefe = 1
+    while tiefe:
+        tiefe += (text[i] == "(") - (text[i] == ")")
+        i += 1
+    return i
+
+
+def zweige(auswahl):
+    aus, tiefe, anfang = [], 0, 0
+    for i, c in enumerate(auswahl):
+        tiefe += (c in "([") - (c in ")]")
+        if c == "," and not tiefe:
+            aus.append(auswahl[anfang:i])
+            anfang = i + 1
+    return aus + [auswahl[anfang:]]
+
+
+def nur_seiten(zweig, seiten):
+    """Verlangt die Auswahl eine Klasse, die es im Blog nicht gibt? :not() verlangt nichts, bei :is(a, b) muss es für jeden Zweig gelten."""
+    zweig = re.sub(r"\[[^\]]*\]", "", zweig)
+    while m := re.search(r":(not|is|where|has)\(", zweig):
+        ende = klammer_zu(zweig, m.end())
+        if m[1] != "not" and all(nur_seiten(z, seiten) for z in zweige(zweig[m.end():ende - 1])):
+            return True
+        zweig = zweig[:m.start()] + zweig[ende:]
+    return any(k in seiten for k in re.findall(r"\.([A-Za-z_][\w-]*)", zweig))
+
+
+def fuer_den_blog(css, seiten):
+    aus = []
+    for kopf, inhalt in bloecke(css):
+        if inhalt is None:
+            aus.append(kopf)
+        elif kopf.startswith(("@media", "@supports", "@container")):
+            innen = fuer_den_blog(inhalt, seiten)
+            aus.append(f"{kopf}{{{innen}}}" if innen else "")
+        elif kopf.startswith("@"):
+            aus.append(f"{kopf}{{{inhalt}}}")
+        else:
+            bleibt = [z for z in zweige(kopf) if not nur_seiten(z, seiten)]
+            aus.append(f"{','.join(bleibt)}{{{inhalt}}}" if bleibt else "")
+    return "".join(aus)
+
+
+k = json.loads(subprocess.check_output(["php", os.path.join(os.path.dirname(os.path.abspath(__file__)), "stil_blog.php"), os.path.dirname(os.path.abspath(quelle))]))
+anfaenge = tuple(w for w in k["blog"] if len(w) > 3 and w.endswith("-"))  # „kachel--' . $art“: jede Fortsetzung kann vorkommen
+# „children“ steht in vielen Skripten, ist bei WordPress aber auch die Klasse für Antworten auf Kommentare.
+seiten = {w for w in k["seiten"] if not w.startswith(anfaenge)} - {"children"}
+blog = fuer_den_blog(klein, seiten)
+with open(os.path.join(os.path.dirname(ziel), "stil-blog.css"), "w", encoding="utf-8") as datei:
+    datei.write("/* Fohlendaten, Teil für den Blog. Lesbar steht alles in style.css. */\n" + blog + "\n")
+with open(os.path.join(os.path.dirname(ziel), "stil-seiten.json"), "w", encoding="utf-8") as datei:
+    json.dump(sorted(c for c in seiten if re.search(r"\." + re.escape(c) + r"(?![\w-])", klein)), datei)  # nur für den Test
+print(f"{len(text.encode()) // 1024} KB, danach {len(klein.encode()) // 1024} KB, für den Blog {len(blog.encode()) // 1024} KB")

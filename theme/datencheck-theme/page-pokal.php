@@ -32,7 +32,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		<p class="titelkopf__fazit"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele, ' . dct_zahlwort( $dct_titel ) . ' Titel. Nur ins Elfmeterschießen sollte es besser nicht gehen.' ); ?></p>
 		</div>
 		<?php if ( $dct_foto ) : ?>
-			<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
+			<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb-breit', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
 		<?php endif; ?>
 	</header>
 	<section class="jahre" aria-labelledby="p-jahre" style="--n:<?php echo (int) $dct_n; ?>;--i:<?php echo (int) $dct_wahl; ?>">

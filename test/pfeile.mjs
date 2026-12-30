@@ -7,7 +7,7 @@ const b = await pw[ art ].launch( process.env.CHROME && 'chromium' === art ? { e
 const s = await b.newPage( { viewport: { width: 400, height: 900 } } );
 const css = fs.readFileSync( new URL( '../theme/datencheck-theme/style.css', import.meta.url ), 'utf8' );
 // Die Schrift der Website, damit die Zeilen überall gleich umbrechen.
-const schrift = `@font-face{font-family:Instrument;font-weight:400 700;font-stretch:75% 100%;src:url(data:font/woff2;base64,${ fs.readFileSync( new URL( '../theme/datencheck-theme/fonts/instrument-latin.woff2', import.meta.url ) ).toString( 'base64' ) })}`;
+const schrift = `@font-face{font-family:Instrument;font-weight:400 700;src:url(data:font/woff2;base64,${ fs.readFileSync( new URL( '../theme/datencheck-theme/fonts/instrument-latin.woff2', import.meta.url ) ).toString( 'base64' ) })}`;
 const regel = css.match( /^\.pfeil \{.*$/m )[ 0 ] + css.match( /^\.pfeil::after \{.*$/m )[ 0 ];
 const texte = [ 'Alles zum Nachschlagen und Ausprobieren', 'Wo stand Gladbach, als du geboren wurdest?', 'Chancen, Form und Vergleich', 'Wie weit Gladbach sonst kam', 'Alle Spiele und die ganze Tabelle' ];
 const schlecht = [];

@@ -3,3 +3,5 @@ package-lock.json
 .DS_Store
 __pycache__/
 theme/datencheck-theme/stil.css
+theme/datencheck-theme/stil-blog.css
+theme/datencheck-theme/stil-seiten.json

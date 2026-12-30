@@ -148,7 +148,7 @@
 					const p = leute.get( elf[ i ] ), px = Math.min( b - 74, Math.max( 74, x / 100 * b ) ), py = y / 100 * h;
 					c.fillStyle = f.WEISS; c.beginPath(); c.arc( px, py, r, 0, 7 ); c.fill();
 					c.fillStyle = f.SCHWARZ; c.font = '900 50px Sofia'; c.fillText( p.nr, px, py + 17 );
-					c.font = '800 40px Sofia';
+					c.font = '900 40px Sofia';
 					const w = c.measureText( p.kurz ).width + 16;
 					c.fillRect( px - w / 2, py + r + 7, w, 42 );
 					c.fillStyle = f.WEISS; c.fillText( p.kurz, px, py + r + 41 );

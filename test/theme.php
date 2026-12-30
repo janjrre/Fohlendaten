@@ -604,5 +604,26 @@ $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );
 $pruefe( 'Hinweisseite: liest den Start aus dem Text, Unsinn zählt nicht', array_map( fn( $t ) => dct_hinweis_zeit( $t )?->format( 'c' ), array( 'Anpfiff am 6. Januar 2027 um 18 Uhr.', 'Los geht es am 1. März 2027 um 9:30 Uhr', 'Am 31. Juni 2027 um 18 Uhr', 'Am 6. Januar 2027 um 25 Uhr', 'Bald geht es los.' ) ), array( '2027-01-06T18:00:00+01:00', '2027-03-01T09:30:00+01:00', null, null, null ) );
 $pruefe( 'Hinweisseite: Tage, Stunden und angefangene Minuten', array_map( 'dct_hinweis_rest', array( 2 * 86400 + 3 * 3600 + 61, 60, 1, 0, -500 ) ), array( array( 2, 3, 2 ), array( 0, 0, 1 ), array( 0, 0, 1 ), array( 0, 0, 0 ), array( 0, 0, 0 ) ) );
+// Auf wartende Kommentare lässt WordPress keine Antwort zu, der Link führte auf eine Fehlerseite.
+$antworten = function ( $frei ) {
+	$post = get_posts( array( 'numberposts' => 1 ) )[0];
+	$k    = new WP_Comment( (object) array( 'comment_ID' => '987654', 'comment_post_ID' => (string) $post->ID, 'comment_author' => 'Test', 'comment_content' => 'Text', 'comment_approved' => $frei, 'comment_date' => '2027-01-01 12:00:00', 'comment_date_gmt' => '2027-01-01 11:00:00', 'comment_type' => 'comment', 'comment_parent' => '0', 'user_id' => '0' ) );
+	add_filter( 'comments_open', '__return_true' );
+	ob_start();
+	dct_kommentar( $k, array( 'max_depth' => 3, 'style' => 'ol' ), 1 );
+	remove_filter( 'comments_open', '__return_true' );
+	$html = ob_get_clean();
+	return array( str_contains( $html, 'kommentar__antwort' ), str_contains( $html, 'kommentar__wartet' ) );
+};
+$pruefe( 'Kommentare: „Antworten“ steht nur unter freigegebenen', array( $antworten( '1' ), $antworten( '0' ) ), array( array( true, false ), array( false, true ) ) );
+$pruefe( 'Fotos: Die letzte Kachel einer ungeraden Reihe geht über die ganze Breite', array( dct_kachel_form( 1, 7 ), dct_kachel_form( 5, 6 ), dct_kachel_form( 6, 7 ), dct_kachel_form( 3, 4 ), dct_kachel_form( 2, 4 ) ), array( 'mittel', 'mittel-breit', 'mittel', 'halb-breit', 'halb' ) );
+$pruefe( 'Fotos: Handys mit dreifacher Dichte bekommen Dateien für die doppelte', array( str_starts_with( dct_foto_sizes( 'text' ), '(max-width:639px) and (min-resolution:2.1dppx) 63vw, ' ), dct_foto_sizes( 'klein' ), dct_foto_sizes( 'voll' ) ), array( true, '(min-width:900px) 22rem, 10rem', '100vw' ) );
+// Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
+$css = file_get_contents( get_template_directory() . '/style.css' );
+preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );
+ob_start();
+do_action( 'wp_head' );
+preg_match_all( '#rel="preload" href="[^"]*/(fonts/[^"]+)"#', ob_get_clean(), $vorab );
+$pruefe( 'Schriften: Jede Datei ist da, vorgeladen wird genau die Adresse aus style.css', array( count( $schrift[1] ), array_filter( $schrift[1], fn( $d ) => ! is_readable( get_template_directory() . "/$d" ) ), count( $vorab[1] ), array_filter( $vorab[1], fn( $a ) => ! str_contains( $css, "url($a)" ) ) ), array( 8, array(), 2, array() ) );
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

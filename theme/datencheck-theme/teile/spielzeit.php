@@ -75,7 +75,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		</div>
 	</section>
 	<?php if ( $dct_storys ) : ?>
-	<section class="kull zeit__storys"><h2 class="ueberschrift">Aus dieser Spielzeit</h2><div class="kacheln"><?php foreach ( $dct_storys as $dct_p ) { dct_kachel( $dct_p, false, 'h3' ); } ?></div><?php dct_fotozeile( $dct_storys ); ?></section>
+	<section class="kull zeit__storys"><h2 class="ueberschrift">Aus dieser Spielzeit</h2><div class="kacheln"><?php foreach ( array_values( $dct_storys ) as $dct_i => $dct_p ) { dct_kachel( $dct_p, false, 'h3', count( $dct_storys ) > 1 ? dct_kachel_form( $dct_i, count( $dct_storys ) ) : 'halb-breit' ); } ?></div><?php dct_fotozeile( $dct_storys ); ?></section>
 	<?php endif; ?>
 	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_spielzeit_auffaellig( $dct_z ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php echo dct_pokal_abschnitt( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

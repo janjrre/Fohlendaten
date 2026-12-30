@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.42.7' );
+define( 'DCT_VERSION', '4.43.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -93,15 +93,21 @@ add_action( 'after_setup_theme', function () {
 $GLOBALS['content_width'] = 680;
 
 /**
- * stil.css entsteht erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
+ * stil.css und stil-blog.css entstehen erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
+ * In stil-blog.css fehlt, was nur die Seiten zum Stöbern brauchen (page-*.php).
  */
-function dct_stil_adresse() {
-	return is_readable( get_template_directory() . '/stil.css' ) ? get_template_directory_uri() . '/stil.css' : get_stylesheet_uri();
+function dct_stil_adresse( $blog = false ) {
+	foreach ( $blog ? array( 'stil-blog.css', 'stil.css' ) : array( 'stil.css' ) as $datei ) {
+		if ( is_readable( get_template_directory() . '/' . $datei ) ) {
+			return get_template_directory_uri() . '/' . $datei;
+		}
+	}
+	return get_stylesheet_uri();
 }
 
 add_action( 'wp_enqueue_scripts', function () {
 	$basis = get_template_directory_uri();
-	wp_enqueue_style( 'dct-stil', dct_stil_adresse(), array(), DCT_VERSION );
+	wp_enqueue_style( 'dct-stil', dct_stil_adresse( ! is_page() || is_front_page() || 'page.php' === basename( get_page_template() ) ), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
@@ -121,8 +127,8 @@ add_action( 'wp_enqueue_scripts', function () {
  */
 add_action( 'wp_head', function () {
 	$basis = get_template_directory_uri() . '/fonts/';
-	// Mit ?v=1 behält der Browser die Schriften ein Jahr statt einer halben Stunde. Die Adressen müssen dieselben sein wie in style.css.
-	foreach ( array( 'sofia-latin.woff2?v=1', 'instrument-latin.woff2?v=1' ) as $datei ) {
+	// Mit ?v= behält der Browser die Schriften ein Jahr statt einer halben Stunde. Die Adressen müssen dieselben sein wie in style.css.
+	foreach ( array( 'sofia-latin.woff2?v=2', 'instrument-latin.woff2?v=2' ) as $datei ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $basis . $datei ) );
 	}
 	echo '<meta name="theme-color" content="#0a1210">' . "\n";

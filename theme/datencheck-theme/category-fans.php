@@ -13,7 +13,7 @@ $dct_liste = dct_fans_beitraege();
 		<div class="fans__reihe" style="--n:<?php echo count( $dct_liste ); ?>">
 			<?php
 			foreach ( $dct_liste as $dct_i => $dct_p ) {
-				dct_kachel( $dct_p, false, 'h2', $dct_i ? 'halb' : 'gross', ! $dct_i );
+				dct_kachel( $dct_p, false, 'h2', $dct_i ? ( $dct_i % 2 && count( $dct_liste ) - 1 === $dct_i ? 'halb-breit' : 'halb' ) : 'gross', ! $dct_i );
 			}
 			?>
 		</div>

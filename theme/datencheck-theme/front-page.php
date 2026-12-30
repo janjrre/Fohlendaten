@@ -67,7 +67,7 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 				<div class="kacheln<?php echo count( $dct_kull ) < 3 ? ' kacheln--wenige' : ''; ?>">
 					<?php
 					foreach ( $dct_kull as $dct_i => $dct_p ) {
-						dct_kachel( $dct_p, 0 === $dct_i, 'h3', in_array( count( $dct_kull ), array( 4, 5, 8 ), true ) ? 'halb' : 'mittel' );
+						dct_kachel( $dct_p, 0 === $dct_i, 'h3', dct_kachel_form( $dct_i, count( $dct_kull ) ) );
 					}
 					?>
 				</div>

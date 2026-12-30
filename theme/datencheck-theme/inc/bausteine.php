@@ -220,6 +220,33 @@ function dct_bild_url( $name ) {
 }
 
 /**
+ * Wie breit ein Foto steht, damit der Browser die passende Datei holt.
+ *
+ * Handys mit drei Bildpunkten je Pixel würden sonst fünfmal so viele Punkte laden, wie das Auge dort unterscheidet.
+ * Der Wert vor dem ersten Komma rechnet deshalb für sie mit zwei: 63vw mal 3 sind so viele Punkte wie 95vw mal 2.
+ */
+function dct_foto_sizes( $form ) {
+	$breite = array(
+		'spitze'       => array( '', '(min-width:960px) 42rem, (min-width:640px) 14rem, 8rem' ),
+		'klein'        => array( '', '(min-width:900px) 22rem, 10rem' ),
+		'mittel'       => array( '33vw', '(min-width:900px) 24rem, 50vw' ),
+		'mittel-breit' => array( '63vw', '(min-width:900px) 24rem, (min-width:640px) 50vw, 100vw' ),
+		'halb'         => array( '33vw', '(min-width:900px) 38rem, 50vw' ),
+		'halb-breit'   => array( '63vw', '(min-width:900px) 38rem, 100vw' ),
+		'kapitel'      => array( '46vw', '(min-width:960px) 55vw, 100vw' ),
+		'gross'        => array( '63vw', '(min-width:960px) 55vw, 100vw' ),
+		'text'         => array( '63vw', '(min-width:900px) 58rem, 100vw' ),
+		'motiv'        => array( '63vw', '100vw' ),
+	)[ $form ] ?? array( '', '100vw' );
+	return ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . $breite[1];
+}
+
+/** Zwei Kacheln stehen nebeneinander. Bleibt am Ende eine übrig, geht sie über die ganze Breite. */
+function dct_kachel_form( $i, $zahl ) {
+	return ( in_array( $zahl, array( 4, 5, 8 ), true ) ? 'halb' : 'mittel' ) . ( $i % 2 && $i === $zahl - 1 ? '-breit' : '' );
+}
+
+/**
  * Foto aus dem Theme in zwei Größen.
  */
 function dct_motiv( $name, $form = 'gross', $eilig = false ) {
@@ -231,7 +258,7 @@ function dct_motiv( $name, $form = 'gross', $eilig = false ) {
 		'<img src="%1$s" srcset="%1$s 960w, %2$s 1920w" sizes="%3$s" alt="%4$s" width="%5$d" height="%6$d"%7$s>',
 		esc_url( dct_bild_url( $name ) ),
 		esc_url( dct_bild_url( $name . '-breit' ) ),
-		'klein' === $form ? '10rem' : '100vw',
+		'klein' === $form ? '10rem' : dct_foto_sizes( 'gross' === $form ? 'motiv' : $form ),
 		esc_attr( $m[0] ),
 		$m[1],
 		$m[2],
@@ -264,8 +291,7 @@ function dct_foto( $post, $feld = 'foto' ) {
  * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
  */
 function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
-	$groessen = array( 'spitze' => '(min-width:960px) 42rem, (min-width:640px) 14rem, 8rem', 'klein' => '(min-width:900px) 22rem, 10rem', 'mittel' => '(min-width:900px) 24rem, 50vw', 'halb' => '(min-width:900px) 38rem, 50vw', 'gross' => '(min-width:960px) 55vw, 100vw', 'text' => '(min-width:900px) 58rem, 100vw' );
-	$attr     = array( 'sizes' => $groessen[ $form ] ?? '100vw' );
+	$attr = array( 'sizes' => dct_foto_sizes( $form ) );
 	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
 		$attr['style'] = '--ausschnitt:' . $ausschnitt;
 	}
@@ -539,8 +565,8 @@ function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel', $ei
  */
 function dct_fans_reihe( $liste, $kopf, $id ) {
 	echo '<section class="fans" aria-labelledby="' . esc_attr( $id ) . '">' . $kopf . '<div class="fans__reihe" style="--n:' . count( $liste ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput -- in dct_schal() escaped
-	foreach ( $liste as $p ) {
-		dct_kachel( $p, false, 'h3', 1 === count( $liste ) ? 'gross' : 'halb' );
+	foreach ( array_values( $liste ) as $i => $p ) {
+		dct_kachel( $p, false, 'h3', 1 === count( $liste ) ? 'gross' : ( $i && ! ( $i % 2 && $i === count( $liste ) - 1 ) ? 'halb' : 'halb-breit' ) );
 	}
 	echo '</div>';
 	dct_fotozeile( $liste );
@@ -727,7 +753,9 @@ function dct_pflichtlinks() {
  */
 function dct_kommentar( $kommentar, $args, $tiefe ) {
 	$vom     = $kommentar->user_id && (int) get_post_field( 'post_author', $kommentar->comment_post_ID ) === (int) $kommentar->user_id;
-	$antwort = get_comment_reply_link( array_merge( $args, array(
+	$wartet  = '0' === $kommentar->comment_approved;
+	// Auf einen Kommentar, der noch wartet, lässt WordPress keine Antwort zu.
+	$antwort = $wartet ? '' : get_comment_reply_link( array_merge( $args, array(
 		'add_below'     => 'kommentar',
 		'depth'         => $tiefe,
 		'max_depth'     => $args['max_depth'],
@@ -744,7 +772,7 @@ function dct_kommentar( $kommentar, $args, $tiefe ) {
 		esc_attr( get_comment_date( 'c', $kommentar ) ),
 		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . ' Uhr' )
 	);
-	echo '0' === $kommentar->comment_approved ? '<p class="kommentar__wartet">Dein Kommentar ist da. Er erscheint für alle, sobald wir ihn gelesen haben.</p>' : '';
+	echo $wartet ? '<p class="kommentar__wartet">Dein Kommentar ist da. Er erscheint für alle, sobald wir ihn gelesen haben.</p>' : '';
 	comment_text( $kommentar );
 	echo $antwort ? '<p class="kommentar__antwort">' . $antwort . '</p>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fertiger Link von WordPress
 	echo '</article>';
