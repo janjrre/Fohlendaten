@@ -281,10 +281,9 @@ function dct_aufmacher( $post ) {
 		<div class="aufmacher__innen">
 			<a class="aufmacher__bild" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a>
 			<div class="aufmacher__text">
-				<?php if ( $rubrik[0] ) : ?><p class="rubrik"><?php echo esc_html( $rubrik[0] ); ?></p><?php endif; ?>
-				<h1><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
+				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
 				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
-				<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+				<p class="meta"><?php echo $rubrik[0] ? '<b>' . esc_html( $rubrik[0] ) . '</b>, ' : ''; ?><?php echo esc_html( get_the_date( '', $post ) ); ?></p>
 			</div>
 			<?php if ( $foto ) : ?><p class="bildtext"><?php echo dct_im_bild( $foto[0], $post ) . dct_nachweis( $foto[0], false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p><?php endif; ?>
 		</div>
@@ -459,7 +458,7 @@ function dct_kopf() {
 			<details class="menue">
 				<summary><span class="nur-schmal">Menü</span><span class="nur-breit">Suche</span></summary>
 				<div class="menue__inhalt">
-					<?php if ( $links ) : ?><nav aria-label="Menü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput ?></ul></nav><?php endif; ?>
+					<?php if ( $links ) : ?><nav aria-label="Menü"><ul><?php if ( ! is_front_page() ) : ?><li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Startseite</a></li><?php endif; ?><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput ?></ul></nav><?php endif; ?>
 					<?php get_search_form(); ?>
 				</div>
 			</details>

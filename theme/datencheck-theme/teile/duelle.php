@@ -17,10 +17,10 @@ $dct_bilanz = dct_gegner_bilanzen();
 		<h1><?php the_title(); ?></h1>
 		<p class="trainer__satz"><?php echo esc_html( count( $dct_liste ) . ' Gegner seit 1965. Am liebsten spielt Gladbach gegen ' . dct_gegner_den( (string) array_key_first( $dct_bilanz ) ) . ', am wenigsten gern gegen ' . dct_gegner_den( (string) array_key_last( $dct_bilanz ) ) . '.' ); ?></p>
 		<p>Je länger der Balken, desto öfter ging es gegeneinander. Dahinter steht, wie viel Prozent der Spiele Gladbach gewann.</p>
-		<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 	</header>
 	<section class="duelle-alle__liste" aria-label="Alle Gegner">
 		<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="n" aria-pressed="true">Meiste Spiele</button><button type="button" data-sort="q" aria-pressed="false">Beste Bilanz</button><button type="button" data-sort="abc" aria-pressed="false">A bis Z</button></p>
+		<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 		<ol>
 			<?php foreach ( $dct_liste as $dct_l ) : $dct_q = round( $dct_l[2][0] / $dct_l[1] * 100 ); ?>
 			<li data-n="<?php echo (int) $dct_l[1]; ?>" data-q="<?php echo esc_attr( $dct_l[1] < 20 ? -1 : round( $dct_l[2][0] / $dct_l[1], 5 ) ); ?>" data-abc="<?php echo (int) $dct_abc[ $dct_l[0] ]; ?>"><a href="<?php echo esc_url( dct_duell_url( $dct_l[0] ) ); ?>"><b><?php echo esc_html( $dct_l[0] ); ?></b><span class="balken" aria-hidden="true" style="--w:<?php echo esc_attr( round( $dct_l[1] / $dct_max * 100, 1 ) ); ?>%"><?php echo dct_bilanz_balken( $dct_l[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><em><?php echo (int) $dct_q; ?><small> %</small></em><span class="zahlen"><?php echo esc_html( dct_menge( $dct_l[1], 'Spiel', 'Spiele' ) . ', ' . dct_menge( $dct_l[2][0], 'Sieg', 'Siege' ) ); ?></span></a></li>

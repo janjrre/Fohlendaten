@@ -1,4 +1,4 @@
-/* Quiz: eine Frage nach der anderen, der Spielstand zählt mit. */
+/* Quiz: eine Frage nach der anderen, der Spielstand zählt mit. Er hängt am Eintrag im Verlauf des Browsers: Wer eine Geschichte liest und zurückgeht, macht da weiter. */
 ( () => {
 	const q = document.querySelector( '.quiz' );
 	if ( ! q ) return;
@@ -11,6 +11,7 @@
 		tafel.textContent = tore.join( ':' );
 		if ( ! ruhig ) tafel.animate?.( [ { transform: 'translateY(25%)', opacity: 0 }, { transform: 'none', opacity: 1 } ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' } );
 	};
+	const merken = ( n ) => history.replaceState( { ...history.state, quiz: n ? { nr: n, tore, folge } : null }, '' );
 	const zeige = ( n, fokus ) => {
 		nr = n;
 		fragen.forEach( ( f, i ) => { f.hidden = i !== n; } );
@@ -39,6 +40,8 @@
 			f.classList.remove( 'ist-beantwortet' );
 			f.querySelector( 'details' ).open = false;
 			f.querySelectorAll( 'button' ).forEach( ( b ) => { b.disabled = false; b.className = ''; } );
+			const ul = f.querySelector( '.frage__antworten' );
+			ul.append( ...[ ...ul.children ].map( ( li ) => [ Math.random(), li ] ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , li ] ) => li ) );
 		} );
 	};
 
@@ -52,6 +55,7 @@
 		f.querySelector( 'details' ).open = true;
 		tore[ gut ? 0 : 1 ]++;
 		folge.push( gut );
+		merken( nr + 1 );
 		zaehle();
 		knopf.textContent = nr + 1 < fragen.length ? 'Nächste Frage' : 'Zum Endstand';
 		weiter.hidden = false;
@@ -59,7 +63,7 @@
 		if ( weiter.getBoundingClientRect().bottom > innerHeight ) weiter.scrollIntoView( { block: 'end', behavior: ruhig ? 'auto' : 'smooth' } );
 	} );
 	knopf.addEventListener( 'click', () => { if ( nr + 1 < fragen.length ) zeige( nr + 1, true ); else schluss(); } );
-	ende.querySelector( '[data-nochmal]' ).addEventListener( 'click', () => { neu(); zeige( 0, true ); } );
+	ende.querySelector( '[data-nochmal]' ).addEventListener( 'click', () => { neu(); merken( 0 ); zeige( 0, true ); } );
 	ende.querySelector( '[data-teilen]' ).addEventListener( 'click', async () => {
 		const text = `${ ende.querySelector( 'h2' ).textContent } im Kull-Quiz. Und du?`, url = location.href.split( '#' )[ 0 ];
 		if ( await window.dctBild?.( {
@@ -77,5 +81,10 @@
 	q.classList.add( 'ist-bereit' );
 	stand.hidden = false;
 	neu();
-	zeige( 0 );
+	const alt = history.state?.quiz;
+	if ( alt && alt.nr <= fragen.length ) {
+		( { tore, folge } = alt );
+		tafel.textContent = tore.join( ':' );
+		if ( alt.nr < fragen.length ) zeige( alt.nr ); else schluss();
+	} else zeige( 0 );
 } )();

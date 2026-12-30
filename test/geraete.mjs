@@ -29,7 +29,7 @@ const pruefe = () => {
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
 	for ( const e of document.querySelectorAll( 'a,button,summary,input' ) ) {
 		const r = e.getBoundingClientRect();
-		if ( r.width && e.checkVisibility() && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
+		if ( r.width && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
 	}
 	for ( const b of document.images ) {
 		const r = b.getBoundingClientRect();

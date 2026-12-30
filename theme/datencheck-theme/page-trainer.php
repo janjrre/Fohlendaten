@@ -17,7 +17,6 @@ while ( have_posts() ) :
 				<h1><?php the_title(); ?></h1>
 				<p class="trainer__satz"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . ( count( $dct_alle ) - 3 ) . '-mal gewechselt.' ); ?></p>
 				<p>Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
-				<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li></ul>
 			</div>
 			<?php if ( $dct_foto ) : ?>
 				<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
@@ -28,6 +27,7 @@ while ( have_posts() ) :
 				<h2 class="ueberschrift" id="t-zeiten"><?php echo esc_html( count( $dct_alle ) . ' Amtszeiten' ); ?></h2>
 				<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
 			</div>
+			<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li><li class="ist-zahl"><b>1,74</b> Punkte je Spiel</li></ul>
 			<ol class="trainer__liste">
 				<?php
 				foreach ( $dct_alle as $dct_a ) :
@@ -37,7 +37,7 @@ while ( have_posts() ) :
 					<li id="t-<?php echo (int) $dct_a['nr']; ?>" data-punkte="<?php echo esc_attr( $dct_a['schnitt'] ?? -1 ); ?>">
 						<div class="trainer__wer">
 							<div><h3><?php echo esc_html( $dct_a['name'] ); ?></h3><p><?php echo esc_html( $dct_a['zeit'] ); ?></p></div>
-							<p class="trainer__zahl"><b><?php echo esc_html( null === $dct_a['schnitt'] ? $dct_eins['tore'] . ':' . $dct_eins['gegen'] : $dct_punkte( $dct_a['schnitt'] ) ); ?></b><small><?php echo esc_html( null === $dct_a['schnitt'] ? dct_gegen( $dct_eins ) : 'Punkte je Spiel' ); ?></small></p>
+							<p class="trainer__zahl"><b><?php echo esc_html( null === $dct_a['schnitt'] ? $dct_eins['tore'] . ':' . $dct_eins['gegen'] : $dct_punkte( $dct_a['schnitt'] ) ); ?></b><small<?php echo null === $dct_a['schnitt'] ? '' : ' class="screen-reader-text"'; ?>><?php echo esc_html( null === $dct_a['schnitt'] ? dct_gegen( $dct_eins ) : 'Punkte je Spiel' ); ?></small></p>
 						</div>
 						<?php echo dct_trainer_bild( $dct_a['spiele'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?>
 						<?php if ( $dct_n > 1 ) : ?>

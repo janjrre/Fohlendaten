@@ -8,7 +8,7 @@ the_post();
 $dct_kader = dct_kader( get_post() );
 $dct_n     = dct_elf_spiel();
 $dct_gegen = dct_elf_gegen();
-$dct_daten = array( 'formationen' => dct_formationen(), 'plaetze' => dct_elf_plaetze(), 'gegen' => $dct_gegen );
+$dct_daten = array( 'formationen' => dct_formationen(), 'plaetze' => dct_elf_plaetze(), 'gegen' => $dct_gegen, 'gegner' => $dct_n ? $dct_n['gegner'] : '', 'alle' => array_values( array_unique( array_column( dct_saison()['spiele'] ?? array(), 'gegner' ) ) ) );
 $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_kader['quelle'] : '', $dct_kader['stand'] ? 'Stand ' . $dct_kader['stand'] : '' ) );
 ?>
 <main id="main" class="elf">

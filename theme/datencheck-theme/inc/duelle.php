@@ -161,6 +161,17 @@ function dct_duell_auffaellig( $spiele ) {
 	if ( $tief['tore'] < $tief['gegen'] ) {
 		$aus[] = array( $tief['tore'] . ':' . $tief['gegen'], 'Höchste Niederlage', $satz( $tief ) );
 	}
+	// Der letzte Sieg, getrennt nach zu Hause und auswärts.
+	foreach ( array( 'zu Hause', 'auswärts' ) as $i => $ort ) {
+		$dort  = array_filter( $spiele, fn( $s ) => (bool) $s['heim'] === ! $i );
+		$siege = array_filter( $dort, fn( $s ) => $s['tore'] > $s['gegen'] );
+		$zu    = end( $siege );
+		if ( $zu && count( $dort ) > 1 ) {
+			$aus[] = array( $zu['tore'] . ':' . $zu['gegen'], 'Letzter Sieg ' . $ort, $tag( $zu ) );
+		} elseif ( count( $dort ) > 2 ) {
+			$aus[] = array( '0', 'Siege ' . $ort, 'in ' . count( $dort ) . ' Versuchen' );
+		}
+	}
 	foreach ( array( 'ohne Niederlage' => fn( $s ) => $s['tore'] >= $s['gegen'], 'ohne Sieg' => fn( $s ) => $s['tore'] <= $s['gegen'] ) as $name => $gilt ) {
 		$serie = dct_serie( $spiele, $gilt );
 		if ( count( $serie ) > 2 ) {

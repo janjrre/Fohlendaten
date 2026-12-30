@@ -10,8 +10,9 @@
 	let von = r.von, bis = r.bis, tipps = [], stand = lesen();
 
 	const frei = ( j, richtung ) => {
-		while ( r.nie.includes( j ) ) j += richtung;
-		return Math.min( bis, Math.max( von, j ) );
+		const rand = Math.min( bis, Math.max( von, j ) ), suche = ( n, r1 ) => { while ( r.nie.includes( n ) ) n += r1; return n; };
+		const n = suche( rand, richtung );
+		return n < von || n > bis ? suche( rand, -richtung ) : n;
 	};
 	const zeige = () => {
 		const j = +regler.value;
@@ -61,7 +62,8 @@
 		kaesten();
 		if ( fertig() ) { schluss( neu ); return; }
 		hinweise.forEach( ( h, i ) => { h.hidden = i >= tipps.length; } );
-		stelle( Math.round( ( von + bis ) / 2 ) );
+		// Der Regler bleibt, wo er war. Nur aus dem Bereich, der schon ausscheidet, rückt er heraus.
+		stelle( tipps.length ? tipps[ tipps.length - 1 ] : Math.round( ( von + bis ) / 2 ), tipps.at( -1 ) > r.loesung ? -1 : 1 );
 	};
 	const tippe = ( j ) => {
 		tipps.push( j );
@@ -95,7 +97,7 @@
 		const satz = gut ? `Erkannt ${ WORT[ tipps.length - 1 ] }. Und du?` : 'Nicht erkannt. Schaffst du es?', text = `${ document.querySelector( 'h1' ).textContent } ${ satz }`;
 		const d = $( '.raetsel__linie path:last-child' ).getAttribute( 'd' ), [ , , n, v ] = $( '.raetsel__linie svg' ).getAttribute( 'viewBox' ).split( ' ' ).map( Number );
 		if ( await window.dctBild?.( {
-			ueber: 'Eine Gladbacher Saison, vom ersten bis zum letzten Spiel', zahl: `${ gut ? tipps.length : 'X' }/${ VERSUCHE }`, satz, text, url, datei: 'gladbach-raetsel', grafikHoehe: 330,
+			ueber: 'Eine Gladbacher Saison, vom ersten bis zum letzten Spiel', zahl: gut ? `${ tipps.length }/${ VERSUCHE }` : '', satz, text, url, datei: 'gladbach-raetsel', grafikHoehe: 330,
 			grafik: ( c, b, h, f ) => {
 				c.strokeStyle = f.DUMPF; c.lineWidth = 2;
 				[ .5, v - .5 ].forEach( ( y ) => { c.beginPath(); c.moveTo( 0, y * h / v ); c.lineTo( b, y * h / v ); c.stroke(); } );

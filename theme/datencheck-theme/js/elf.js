@@ -6,23 +6,26 @@
 	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ) } ] ) );
 	if ( leute.size < 11 ) return;
 	const knoepfe = $$( '[data-formation]' ), feld = $( '.elf__feld ol' ), wahl = $( '.elf__wahl' ), fertig = $( '.elf__fertig' ), wer = $( '#elf-wer' ), mehr = $( 'details' );
-	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0;
+	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '';
+	const plaene = {};
 
 	const plaetze = () => d.formationen[ form ], wort = ( i ) => d.plaetze[ plaetze()[ i ][ 0 ] ][ 0 ], voll = () => elf.every( Boolean );
 	/* Je kleiner, desto besser passt der Spieler: seine erste Position zählt mehr als seine dritte. */
 	const passt = ( p, kurz ) => Math.min( ...d.plaetze[ kurz ][ 1 ].map( ( q, i ) => p.pos.includes( q ) ? p.pos.indexOf( q ) * 2 + i : 99 ) );
 
-	/* Adresse: #4-2-3-1_33.22.6.… mit Rückennummern, 0 heißt frei */
+	/* Adresse: #4-2-3-1_33.22.6.…_Bayern mit Rückennummern und Gegner, 0 heißt frei */
 	const lesen = () => {
-		const m = decodeURIComponent( location.hash ).match( /^#([\d-]+)_([\d.]+)$/ );
+		const m = decodeURIComponent( location.hash ).match( /^#([\d-]+)_([\d.]+)(?:_(.+))?$/ );
 		if ( ! m || ! d.formationen[ m[ 1 ] ] ) return false;
 		const da = new Set();
+		fuer = d.alle.includes( m[ 3 ] ) ? m[ 3 ] : '';
 		form = m[ 1 ];
 		elf = Array.from( { length: 11 }, ( _, i ) => { const n = +( m[ 2 ].split( '.' )[ i ] || 0 ), gut = leute.has( n ) && ! da.has( n ); da.add( n ); return gut ? n : 0; } );
 		return elf.some( Boolean );
 	};
-	const anker = () => elf.some( Boolean ) ? `#${ form }_${ elf.join( '.' ) }` : '';
-	const merken = () => history.replaceState( null, '', location.pathname + location.search + anker() );
+	const anker = () => elf.some( Boolean ) ? `#${ form }_${ elf.join( '.' ) }${ d.gegner ? '_' + encodeURIComponent( d.gegner ) : '' }` : '';
+	/* Wer selbst aufstellt, hinterlässt das im Verlauf. Fehlt der Vermerk, kam die Elf mit einem Link. */
+	const merken = () => history.replaceState( { eigen: 1 }, '', location.pathname + location.search + anker() );
 
 	/* Das Feld */
 	feld.innerHTML = elf.map( ( _, i ) => `<li><button type="button" data-platz="${ i }"><i aria-hidden="true"></i><b aria-hidden="true"></b><span class="screen-reader-text"></span></button></li>` ).join( '' );
@@ -47,6 +50,11 @@
 	};
 	const auswahl = () => {
 		fertig.hidden = ! voll();
+		$( '#elf-steht' ).textContent = fremd ? 'Diese Elf hat dir jemand geschickt' : 'Deine Elf steht';
+		$( '.elf__fertig p' ).textContent = fremd ? `${ fuer && fuer !== d.gegner ? `Sie war für das Spiel gegen ${ fuer } gedacht. ` : '' }Einverstanden? Sonst stell deine eigene auf.` : 'Tausche noch jemanden aus oder zeig sie den anderen.';
+		$( '[data-neu]' ).textContent = fremd ? 'Meine Elf aufstellen' : 'Neu anfangen';
+		$( '[data-neu]' ).classList.toggle( 'knopf', fremd );
+		$$( '.elf__fertig :is([data-bild], [data-link])' ).forEach( ( k ) => { k.hidden = fremd; } );
 		wahl.hidden = platz < 0;
 		if ( platz < 0 ) return;
 		// Wer schon auf einem anderen Platz steht, kommt ans Ende.
@@ -59,7 +67,7 @@
 		$( 'summary' ).textContent = `Jemand anderes (${ rest.length })`;
 		mehr.open = rest.some( ( [ p ] ) => p.nr === elf[ platz ] );
 	};
-	const neu = () => { zeichne(); auswahl(); merken(); };
+	const neu = () => { fremd = false; zeichne(); auswahl(); merken(); };
 	const zeigen = ( ziel ) => {
 		ziel.focus( { preventScroll: true } );
 		const r = ziel.parentElement.getBoundingClientRect();
@@ -87,9 +95,21 @@
 	/* Beim Wechsel der Formation geht jeder auf den nächstgelegenen freien Platz, der Torwart bleibt im Tor. */
 	const umstellen = ( neue ) => {
 		const alt = plaetze(), ziel = d.formationen[ neue ], paare = [], von = new Set(), nach = new Set(), n = Array( 11 ).fill( 0 );
-		elf.forEach( ( nr, i ) => { if ( nr ) ziel.forEach( ( [ kurz, x, y ], j ) => paare.push( [ Math.hypot( alt[ i ][ 1 ] - x, ( alt[ i ][ 2 ] - y ) * 1.4 ) + ( ( i === 0 ) === ( j === 0 ) ? 0 : 500 ) + ( passt( leute.get( nr ), kurz ) < 99 ? 0 : 12 ), i, j ] ) ); } );
+		elf.forEach( ( nr, i ) => { if ( nr ) ziel.forEach( ( [ kurz, x, y ], j ) => paare.push( [ Math.hypot( alt[ i ][ 1 ] - x, ( alt[ i ][ 2 ] - y ) * 1.4 ) + ( ( i === 0 ) === ( j === 0 ) ? 0 : 500 ) + ( passt( leute.get( nr ), kurz ) < 99 ? passt( leute.get( nr ), kurz ) : 35 ), i, j ] ) ); } );
 		paare.sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).forEach( ( [ , i, j ] ) => { if ( von.has( i ) || nach.has( j ) ) return; von.add( i ); nach.add( j ); n[ j ] = elf[ i ]; } );
-		form = neue; elf = n;
+		// Danach tauschen, solange zwei Plätze zusammen besser passen.
+		const kosten = {};
+		paare.forEach( ( [ k, i, j ] ) => { kosten[ `${ elf[ i ] }-${ j }` ] = k; } );
+		const k = ( nr, j ) => nr ? kosten[ `${ nr }-${ j }` ] : 0;
+		for ( let besser = true; besser; ) {
+			besser = false;
+			for ( let a = 0; a < 11; a++ ) for ( let b = a + 1; b < 11; b++ ) if ( k( n[ a ], b ) + k( n[ b ], a ) < k( n[ a ], a ) + k( n[ b ], b ) - .01 ) { [ n[ a ], n[ b ] ] = [ n[ b ], n[ a ] ]; besser = true; }
+		}
+		// Wer mit denselben Leuten zurückwechselt, bekommt seine Aufstellung von vorhin.
+		const wer11 = ( e ) => [ ...e ].sort( ( a, b ) => a - b ).join();
+		plaene[ form ] = elf;
+		form = neue;
+		elf = plaene[ neue ] && wer11( plaene[ neue ] ) === wer11( n ) ? [ ...plaene[ neue ] ] : n;
 		if ( ! voll() && ( platz < 0 || elf[ platz ] ) ) platz = elf.indexOf( 0 );
 		neu();
 	};
@@ -123,7 +143,7 @@
 		if ( ! ging ) meldung.textContent = 'Das Bild ließ sich in deinem Browser nicht erstellen. Der Link funktioniert.';
 	};
 
-	const start = () => { platz = lesen() && voll() ? -1 : Math.max( 0, elf.indexOf( 0 ) ); zeichne(); auswahl(); };
+	const start = () => { const da = lesen(); fremd = da && voll() && ! history.state?.eigen; platz = da && voll() ? -1 : Math.max( 0, elf.indexOf( 0 ) ); zeichne(); auswahl(); };
 	addEventListener( 'hashchange', start );
 	start();
 	$$( '.elf__tafel, .elf__seite, [data-hinweis]' ).forEach( ( t ) => { t.hidden = false; } );

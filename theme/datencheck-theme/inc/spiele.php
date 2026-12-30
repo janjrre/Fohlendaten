@@ -168,15 +168,21 @@ function dct_spielarchiv_hinweis() {
 	$hoch  = $alle;
 	usort( $hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
 	$hoch  = $hoch[0]['tore'] . ':' . $hoch[0]['gegen'];
-	$felder = '';
+	$url    = get_permalink( $seite );
+	$felder = '<b></b>';
+	for ( $t = 0; $t <= 12; $t++ ) {
+		$felder .= '<b>' . $t . '</b>';
+	}
 	for ( $g = 0; $g <= 7; $g++ ) {
+		$felder .= '<b>' . $g . '</b>';
 		for ( $t = 0; $t <= 12; $t++ ) {
 			$n       = $zahl[ "$t:$g" ] ?? 0;
-			$felder .= '<i class="ist-' . ( $t > $g ? 's' : ( $t === $g ? 'u' : 'n' ) ) . ' w' . dct_stufe( $n, $zahl[ $oft ] ) . '"></i>';
+			$klasse  = 'ist-' . ( $t > $g ? 's' : ( $t === $g ? 'u' : 'n' ) ) . ' w' . dct_stufe( $n, $zahl[ $oft ] ) . ( in_array( "$t:$g", array( $oft, $hoch ), true ) ? ' ist-da' : '' );
+			$felder .= $n ? '<a tabindex="-1" class="' . $klasse . '" href="' . esc_url( "$url#ergebnis=$t-$g" ) . '" title="' . esc_attr( "$t:$g, " . dct_menge( $n, 'Spiel', 'Spiele' ) ) . '">' . $n . '</a>' : '<i></i>';
 		}
 	}
-	$url = get_permalink( $seite );
-	return '<section class="kurve kurve--archiv" aria-labelledby="archiv-titel"><div class="kurve__text"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "\u{a0}Mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "\u{a0}Mal" ) ) . '</h2>'
-		. '<p>' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965 zum Nachschlagen: nach Ergebnis, Gegner und Jahrzehnt.' ) . '</p><p><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a></p>' . ( dct_spielzeiten_seite() ? '<p><a class="pfeil" href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">' . esc_html( 'Alle ' . dct_archiv_umfang()[1] . ' Spielzeiten ansehen' ) . '</a></p>' : '' ) . '</div>'
-		. '<a class="kurve__grafik ergebnisse-klein" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true"><span class="ergebnisse">' . $felder . '</span><small>Gladbachs Tore von links nach rechts, Gegentore von oben nach unten</small></a></section>';
+	return '<section class="tafel" aria-labelledby="archiv-titel"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "\u{a0}Mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "\u{a0}Mal" ) ) . '</h2>'
+		. '<p class="tafel__vor">' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965. Im Spielarchiv stecken hinter jeder Zahl die Spiele.' ) . '</p>'
+		. '<div class="tafel__feld ergebnisse" aria-hidden="true">' . $felder . '</div><p class="klein">Gladbachs Tore von links nach rechts, Gegentore von oben nach unten.</p>'
+		. '<p class="tafel__links"><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a>' . ( dct_spielzeiten_seite() ? '<a class="pfeil" href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">' . esc_html( 'Alle ' . dct_archiv_umfang()[1] . ' Spielzeiten ansehen' ) . '</a>' : '' ) . '</p></section>';
 }

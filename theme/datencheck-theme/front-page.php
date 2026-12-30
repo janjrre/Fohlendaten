@@ -1,6 +1,6 @@
 <?php
 /**
- * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Geschichten aus der Kull, Saison in einer Kurve.
+ * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Geschichten aus der Kull, Ergebnistafel.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -22,16 +22,6 @@ if ( $dct_oben ) {
 }
 // Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste.
 usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_feld( $a, 'gross' ) !== '' ) );
-
-// Der neueste Beitrag mit einer Kurve über die Saison.
-$dct_kurve = null;
-foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $dct_p ) {
-	$dct_g = dct_feld( $dct_p, 'treppe_2' ) !== '' ? dct_grafik( $dct_p ) : null;
-	if ( $dct_g && 'verlauf' === $dct_g[0] ) {
-		$dct_kurve = array( $dct_p, $dct_g[1] );
-		break;
-	}
-}
 ?>
 <main id="main">
 	<?php if ( $dct_oben ) : ?>
@@ -60,10 +50,13 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 	<?php if ( $dct_kull ) : ?>
 		<section class="kull" aria-labelledby="kull-titel">
 			<div class="kull__innen">
-				<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
-				<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand. Hier stehen die Geschichten von dort.</p>
-				<?php dct_zeitstrahl(); ?>
-				<?php echo dct_kalenderblatt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				<div class="kull__oben">
+					<div>
+						<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
+						<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand. Hier stehen die Geschichten von dort.</p>
+					</div>
+					<?php echo dct_kalenderblatt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				</div>
 				<div class="kacheln<?php echo count( $dct_kull ) < 3 ? ' kacheln--wenige' : ''; ?>">
 					<?php
 					foreach ( $dct_kull as $dct_i => $dct_p ) {
@@ -78,17 +71,6 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 	<?php endif; ?>
 
 	<?php echo dct_rechner_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-
-	<?php if ( $dct_kurve ) : ?>
-		<section class="kurve" aria-labelledby="kurve-titel">
-			<div class="kurve__text">
-				<h2 class="ueberschrift" id="kurve-titel">Die Saison in einer Kurve</h2>
-				<p><?php echo esc_html( dct_kurztext( $dct_kurve[0] ) ); ?></p>
-				<p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_kurve[0] ) ); ?>">Zum Datencheck</a></p>
-			</div>
-			<div class="kurve__grafik"><?php echo $dct_kurve[1]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Grafik escaped ?></div>
-		</section>
-	<?php endif; ?>
 
 	<?php echo dct_spielarchiv_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 

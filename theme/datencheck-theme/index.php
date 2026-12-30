@@ -21,6 +21,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		<?php elseif ( is_archive() ) : ?>
 			<h1><?php echo esc_html( is_category() ? ( $dct_plural[ get_queried_object()->slug ] ?? single_cat_title( '', false ) ) : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
 			<?php the_archive_description( '<div class="vor">', '</div>' ); ?>
+			<?php if ( is_category( 'gegner' ) && dct_duelle_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_duelle_seite() ) ); ?>"><?php echo esc_html( 'Alle ' . count( dct_duell_vereine() ) . ' Gegner seit 1965 mit Bilanz' ); ?></a></p><?php endif; ?>
 		<?php else : ?>
 			<h1>Alle Beiträge</h1>
 		<?php endif; ?>
@@ -37,10 +38,21 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		dct_fotozeile( $dct_alle );
 		the_posts_pagination( array( 'mid_size' => 1, 'prev_text' => 'Neuere', 'next_text' => 'Ältere' ) );
 	} else {
-		echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu gibt es hier noch nichts.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
+		$dct_meint = is_search() && empty( $dct_treffer ) ? dct_suche_meintest( $dct_suche ) : '';
+		if ( '' !== $dct_meint ) {
+			echo '<p class="vor">Meintest du <a href="' . esc_url( get_search_link( $dct_meint ) ) . '">' . esc_html( $dct_meint ) . '</a>?</p>';
+		} else {
+			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
+		}
 		get_search_form();
+		$dct_nichts = is_search() && empty( $dct_treffer );
 	}
 	?>
 </main>
+<?php
+if ( ! empty( $dct_nichts ) ) {
+	echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+}
+?>
 <?php
 get_footer();

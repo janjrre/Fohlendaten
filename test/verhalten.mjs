@@ -196,6 +196,13 @@ for ( const s of liste( 'QUIZ' ) ) {
 	const a = await runde( true );
 	await p.locator( '[data-nochmal]' ).click();
 	const v = await runde( false );
+	// Wer nach drei Antworten eine Geschichte liest und zurückkommt, macht bei der vierten Frage weiter.
+	await p.locator( '[data-nochmal]' ).click();
+	for ( let i = 0; i < 3; i++ ) { await p.locator( '.frage:not([hidden]) .frage__antworten button' + ( i ? '[data-richtig]' : ':not([data-richtig]) >> nth=0' ) ).click(); await p.locator( '.quiz__weiter button' ).click(); }
+	await p.goto( BASIS + '/', { waitUntil: 'load' } );
+	await p.goBack( { waitUntil: 'load' } );
+	const zurueck = await p.evaluate( () => [ document.querySelector( '.quiz__stand .tore' ).textContent, [ ...document.querySelectorAll( '.frage' ) ].findIndex( ( f ) => ! f.hidden ) ].join() );
+	melde( zurueck === '2:1,3', `${ s }: Nach dem Zurückgehen geht es weiter (${ zurueck })` );
 	melde( n > 0 && a === `${ n }:0 gewonnen` && v === `0:${ n } verloren`, `${ s }: ${ n } Fragen, ${ a }, ${ v }` );
 	await p.close();
 }
@@ -235,7 +242,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 for ( const s of liste( 'GEBURT' ) ) {
 	for ( const [ was, um, titel, zahl ] of [
 		[ 'ohne aktuelle Saison', ( x ) => { x.zeiten = x.zeiten.filter( ( z ) => z[ 0 ] < 2026 ); x.start = 99999999; x.laufend = []; }, 'fehlt uns gerade der Tabellenplatz', '' ],
-		[ 'nach dem letzten Spieltag', ( x ) => { x.zeiten.at( -1 )[ 10 ] = false; }, 'Gladbach wurde am Ende Platz', null ],
+		[ 'nach dem letzten Spieltag', ( x ) => { x.zeiten.at( -1 )[ 10 ] = false; }, 'Gladbach wurde am Ende ', null ],
 	] ) {
 		const p = await seite( { viewport: { width: 390, height: 844 } } );
 		await p.route( ( u ) => u.pathname + u.search === s, async ( r ) => {
@@ -266,6 +273,11 @@ for ( const s of liste( 'ARCHIV' ) ) {
 	await p.locator( '.archiv__filter fieldset label' ).nth( 1 ).click();
 	await p.waitForFunction( () => document.querySelector( '.archiv__titel' ).textContent.startsWith( '10 ' ) );
 	const f = await lies();
+	const q = await seite( { viewport: { width: 390, height: 844 } } );
+	await q.goto( BASIS + s + '#ergebnis=12-0', { waitUntil: 'load' } );
+	const zwoelf = await q.waitForFunction( () => document.querySelectorAll( '.archiv__liste li' ).length === 1 && document.querySelector( '.archiv__liste h2' ).getBoundingClientRect().top < innerHeight && document.querySelector( '.archiv__liste h2' ).textContent, null, { timeout: 5000 } ).then( ( h ) => h.jsonValue(), () => '' );
+	melde( zwoelf === '12:0 gab es einmal', `${ s }: Der Link zum 12:0 führt zu diesem Spiel (${ zwoelf })` );
+	await q.close();
 	melde( f.titel === '10 Spiele gegen Bayern, 6 Siege' && f.summe === 10 && f.zeilen === 10, `${ s }: ${ f.titel }` );
 	await tipp( '5:0' );
 	const e = await lies();
@@ -370,6 +382,12 @@ for ( const s of liste( 'ELF' ) ) {
 	melde( nach[ 1 ] === vor[ 2 ] && nach[ 2 ] === vor[ 1 ], `${ s }: Zwei Spieler tauschen die Plätze` );
 	await p.reload( { waitUntil: 'load' } );
 	melde( JSON.stringify( await steht() ) === JSON.stringify( nach ) && await p.evaluate( ( n ) => [ ...document.querySelectorAll( '.elf__feld i' ) ].map( ( i ) => i.textContent ).join() === n.join(), nach ), `${ s }: Der Link bringt dieselbe Elf zurück` );
+	const link = await p.evaluate( () => location.hash ), q = await seite( { viewport: { width: 390, height: 844 } } );
+	await q.goto( BASIS + s + link, { waitUntil: 'load' } );
+	const kam = await q.textContent( '#elf-steht' );
+	await q.click( '[data-neu]' );
+	melde( kam === 'Diese Elf hat dir jemand geschickt' && await q.textContent( '#elf-wer' ) === 'Wer spielt im Tor?' && await p.textContent( '#elf-steht' ) === 'Deine Elf steht', `${ s }: Eine Elf aus einem Link gehört jemand anderem` );
+	await q.close();
 	await p.click( '[data-bild]' );
 	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
 	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).split( ',' ).length === 12, `${ s }: Bild zum Teilen mit allen Namen` );

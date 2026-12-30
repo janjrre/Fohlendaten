@@ -40,6 +40,12 @@ function dct_suche_gegner( $q, $hat ) {
 			$wahl[ $name ] = true;
 		}
 	}
+	// Nur die Stadt genannt: Dann sind alle gemeint, die von dort kommen.
+	foreach ( $wahl ? array() : array( 'muenchen' => array( 'Bayern', '1860 München' ), 'berlin' => array( 'Hertha', 'Union Berlin' ), 'lautern' => array( 'Kaiserslautern' ) ) as $stadt => $dort ) {
+		foreach ( str_contains( "-$q-", "-$stadt-" ) ? $dort : array() as $name ) {
+			$wahl += isset( $vereine[ $name ] ) ? array( $name => true ) : array();
+		}
+	}
 	// „Union Berlin“ und „Hertha“ enthalten sonst auch kürzere Namen: Der längere gewinnt.
 	$wahl = array_filter( array_map( 'strval', array_keys( $wahl ) ), fn( $n ) => ! array_filter( array_keys( $wahl ), fn( $m ) => $m !== $n && str_contains( '-' . dct_duell_kurz( (string) $m ) . '-', '-' . dct_duell_kurz( $n ) . '-' ) && str_contains( "-$q-", '-' . dct_duell_kurz( (string) $m ) . '-' ) ) );
 	return array_map( function ( $name ) use ( $vereine ) {
@@ -80,7 +86,11 @@ function dct_suche_trainer( $hat ) {
 
 function dct_suche_ergebnis( $frage ) {
 	$seite = get_page_by_path( 'spielarchiv' );
-	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! preg_match( '~(?<!\d)(\d\d?):(\d\d?)(?!\d)~', $frage, $t ) ) {
+	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! preg_match( '~(?<!\d)(\d\d?)\s*[:–-]\s*(\d\d?)(?!\d)~u', $frage, $t ) ) {
+		return array();
+	}
+	// „70-71“ ist eine Spielzeit.
+	if ( ! str_contains( $frage, ':' ) && (int) $t[1] > 12 ) {
 		return array();
 	}
 	$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['tore'] === (int) $t[1] && $s['gegen'] === (int) $t[2] ) );
@@ -105,6 +115,62 @@ function dct_suche_werkzeuge( $q ) {
 		}
 	}
 	return array_slice( $aus, 0, 3 );
+}
+
+/**
+ * „Nezter“ oder „Dortmud“: das ähnlichste Wort, das es hier gibt, eingesetzt in die Frage. Leer, wenn nichts nah genug ist.
+ */
+function dct_suche_meintest( $frage ) {
+	$worte = array();
+	$dazu  = function ( $text, $sicher ) use ( &$worte ) {
+		preg_match_all( '/\p{Lu}[\p{L}]{3,}/u', $text, $m );
+		foreach ( $m[0] as $w ) {
+			$worte[ $w ] = $sicher || ! empty( $worte[ $w ] );
+		}
+	};
+	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ), true );
+	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {
+		$dazu( html_entity_decode( wp_strip_all_tags( $p->post_title . ' ' . $p->post_excerpt . ' ' . $p->post_content ), ENT_QUOTES, 'UTF-8' ), false );
+	}
+	$neu = $frage;
+	preg_match_all( '/\p{L}{4,}/u', mb_substr( $frage, 0, 80 ), $m );
+	foreach ( array_unique( $m[0] ) as $wort ) {
+		$q    = dct_duell_kurz( $wort );
+		$wahl = array( 9, '' );
+		foreach ( $worte as $w => $sicher ) {
+			if ( abs( mb_strlen( $w ) - mb_strlen( $wort ) ) > 2 ) {
+				continue;
+			}
+			$k = dct_duell_kurz( $w );
+			if ( $k === $q ) {
+				continue 2;
+			}
+			$n = dct_vertippt( $q, $k );
+			if ( $n <= ( $sicher && strlen( $q ) > 6 ? 2 : 1 ) ) {
+				$n   -= ( $q[0] === $k[0] ? .3 : 0 ) + ( $sicher ? .2 : 0 );
+				$wahl = $n < $wahl[0] ? array( $n, $w ) : $wahl;
+			}
+		}
+		$neu = '' !== $wahl[1] ? str_replace( $wort, $wahl[1], $neu ) : $neu;
+	}
+	return $neu === $frage ? '' : $neu;
+}
+
+/**
+ * Wie oft man sich vertippt haben muss: Buchstabe zu viel, zu wenig, falsch oder mit dem Nachbarn vertauscht.
+ */
+function dct_vertippt( $a, $b ) {
+	$d = array( range( 0, strlen( $b ) ) );
+	for ( $i = 1; $i <= strlen( $a ); $i++ ) {
+		$d[ $i ] = array( $i );
+		for ( $j = 1; $j <= strlen( $b ); $j++ ) {
+			$d[ $i ][ $j ] = min( $d[ $i - 1 ][ $j ] + 1, $d[ $i ][ $j - 1 ] + 1, $d[ $i - 1 ][ $j - 1 ] + ( $a[ $i - 1 ] === $b[ $j - 1 ] ? 0 : 1 ) );
+			if ( $i > 1 && $j > 1 && $a[ $i - 1 ] === $b[ $j - 2 ] && $a[ $i - 2 ] === $b[ $j - 1 ] ) {
+				$d[ $i ][ $j ] = min( $d[ $i ][ $j ], $d[ $i - 2 ][ $j - 2 ] + 1 );
+			}
+		}
+	}
+	return $d[ strlen( $a ) ][ strlen( $b ) ];
 }
 
 /**

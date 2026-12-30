@@ -5,6 +5,7 @@
 	const $ = ( s, w = main ) => w.querySelector( s ), form = $( '.geburt__form' ), felder = [ ...form.querySelectorAll( 'input' ) ], fehler = $( '.geburt__fehler' );
 	const aus = $( '.geburt__ergebnis' ), regler = $( '.profil input' ), karte = $( '.profil__karte' ), du = $( '.profil__du' ), saeulen = [ ...main.querySelectorAll( '.profil__saeulen li' ) ];
 	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
+	const RANG = ' Erster Zweiter Dritter Vierter Fünfter Sechster Siebter Achter Neunter Zehnter Elfter Zwölfter Dreizehnter Vierzehnter Fünfzehnter Sechzehnter Siebzehnter Achtzehnter Neunzehnter Zwanzigster'.split( ' ' );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, zahl = ( n ) => n.toLocaleString( 'de-DE' );
 	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
@@ -49,10 +50,10 @@
 	} ) );
 	const lies = () => {
 		let [ t, m, j ] = felder.map( ( f ) => +f.value );
-		if ( ! t || ! m || ! felder[ 2 ].value ) return 'Bitte Tag, Monat und Jahr eintragen.';
+		if ( felder.some( ( f ) => ! f.value ) ) return 'Bitte Tag, Monat und Jahr eintragen.';
 		if ( felder[ 2 ].value.length < 3 ) { j += j <= new Date().getFullYear() % 100 ? 2000 : 1900; felder[ 2 ].value = j; }
 		const d = new Date( j, m - 1, t );
-		if ( j < 1900 || d.getMonth() !== m - 1 || d.getDate() !== t ) return 'Dieses Datum gibt es nicht.';
+		if ( j < 1900 || ! t || ! m || d.getMonth() !== m - 1 || d.getDate() !== t ) return 'Dieses Datum gibt es nicht.';
 		return d > new Date() ? 'Das liegt noch vor uns. Wo Gladbach dann steht, wüssten wir auch gern.' : j * 10000 + m * 100 + t;
 	};
 
@@ -83,7 +84,7 @@
 				h.textContent = `Für den ${ datum( tag ) } fehlt uns gerade der Tabellenplatz`;
 			} else if ( neu && ! l[ 10 ] ) {
 				gz.textContent = l[ 2 ];
-				h.textContent = `Am ${ datum( tag ) } lief die Saison ${ zeit( jahr ) }. Gladbach wurde am Ende ${ l[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ l[ 2 ] }${ liga }` }`;
+				h.textContent = `Am ${ datum( tag ) } lief die Saison ${ zeit( jahr ) }. Gladbach wurde am Ende ${ l[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : RANG[ l[ 2 ] ] + liga }`;
 				kurz = `Als ich geboren wurde, lief die Saison ${ zeit( jahr ) }. Gladbach landete am Ende${ liga } auf Platz ${ l[ 2 ] }. Und bei dir?`;
 				stelle = extra.zeiten.length - 1;
 			} else if ( neu ) {
@@ -96,7 +97,7 @@
 				h.textContent = `Am ${ datum( tag ) } war Sommerpause. Die Saison ${ zeit( zv[ 0 ] ) } hatte Gladbach auf Platz ${ zv[ 2 ] }${ liga } beendet`;
 				kurz = `Als ich geboren wurde, hatte Gladbach die Saison gerade auf Platz ${ zv[ 2 ] }${ liga } beendet. Und bei dir?`;
 				stelle = extra.zeiten.indexOf( zv );
-				if ( tag === ende ) h.textContent = `Am ${ datum( tag ) } war der letzte Spieltag. Gladbach wurde ${ zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `am Ende Platz ${ zv[ 2 ] }${ liga }` }`;
+				if ( tag === ende ) h.textContent = `Am ${ datum( tag ) } war der letzte Spieltag. Gladbach wurde ${ zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `am Ende ${ RANG[ zv[ 2 ] ] }${ liga }` }`;
 			} else {
 				const p = stand.slice( 1 ), wo = p.length > 1 ? `Platz ${ p[ 0 ] } oder ${ p[ 1 ] }` : `Platz ${ p[ 0 ] }`;
 				gz.textContent = p.join( '/' );

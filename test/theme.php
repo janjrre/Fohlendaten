@@ -106,7 +106,7 @@ $d_alle = array_map( fn( $l ) => array_filter( $l, fn( $s ) => wp_date( 'Ymd', $
 $pruefe( 'Alle Spiele sind auf die Gegner verteilt', array( array_sum( array_map( 'count', dct_duell_vereine() ) ), count( array_unique( array_map( 'dct_duell_kurz', array_map( 'strval', array_keys( $d_alle ) ) ) ) ) ), array( count( dct_alle_spiele() ), count( $d_alle ) ) );
 $pruefe( 'Bilanzen bis 2026', array_map( fn( $n ) => implode( '-', array_slice( dct_bilanz( $d_alle[ $n ] ), 0, 3 ) ), array( 'Bayern', 'Köln', 'HSV', 'Wuppertal' ) ), array( '28-31-57', '54-22-28', '34-28-40', '6-0-0' ) );
 $pruefe( 'Kurze Adressen', array_map( 'dct_duell_kurz', array( '1860 München', 'Fürth', 'St. Pauli', 'Blau-Weiß 90 Berlin' ) ), array( '1860-muenchen', 'fuerth', 'st-pauli', 'blau-weiss-90-berlin' ) );
-$pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
+$pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '3:1 Letzter Sieg zu Hause', '3:1 Letzter Sieg auswärts', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
 
 // Deine Elf
 $k_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Kaderprobe', 'post_content' => "<p>Tor: 1 Anton Ast</p><p>Abwehr: 5 Jan-Uwe Łąka (CB, RM), 14 Bo Ü. Dorn (LB)<br>Sturm: 9 Čaj</p><p>Ein Satz ohne Spieler.</p><p>Stand: 3. Januar 2027</p><p>Quelle: FotMob</p>" ) );
@@ -122,6 +122,12 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier' ), array( 'Trainer Hennes Weisweiler' ) ) );
 }
+
+$pruefe( 'Meintest du', array_map( 'dct_suche_meintest', array( 'Dortmud', 'Weisweiller', 'Schlake', 'Dortmund', 'xyzxyz' ) ), array( 'Dortmund', 'Weisweiler', 'Schalke', '', '' ) );
+
+// Drei Zahlen statt drei Merksätzen
+$l_liste = fn( $a, $z ) => str_contains( render_block( array( 'blockName' => 'core/list', 'attrs' => array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array( "<ul class=\"wp-block-list\"><li><strong>$a</strong> Punkte.</li><li><strong>$z</strong> Tore.</li></ul>" ) ) ), 'zahlen ' );
+$pruefe( 'Listen mit großen Zahlen', array( $l_liste( '−9,8', '14.' ), $l_liste( '30 %', '12:0' ), $l_liste( '13', 'Gut.' ), $l_liste( '1234567', '3' ) ), array( true, true, false, false ) );
 
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );

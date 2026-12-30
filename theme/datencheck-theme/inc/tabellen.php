@@ -182,7 +182,7 @@ function dct_tabelle_linien( $t ) {
  */
 add_filter( 'render_block_core/list', function ( $html ) {
 	$punkte = substr_count( $html, '<li' );
-	if ( $punkte < 2 || $punkte > 6 || substr_count( $html, '<ul' ) !== 1 || preg_match_all( '#<li[^>]*>\s*<strong>[\d.,:]{1,5}</strong>\s*(.*?)</li>#s', $html ) !== $punkte ) {
+	if ( $punkte < 2 || $punkte > 6 || substr_count( $html, '<ul' ) !== 1 || preg_match_all( '#<li[^>]*>\s*<strong>[+−–-]?[\d.,:]{1,5}(?:\h?%)?</strong>\s*(.*?)</li>#su', $html ) !== $punkte ) {
 		return $html;
 	}
 	$html = preg_replace( '#(<li[^>]*>\s*<strong>[^<]+</strong>)\s*(.*?)</li>#s', '$1<span> $2</span></li>', $html );

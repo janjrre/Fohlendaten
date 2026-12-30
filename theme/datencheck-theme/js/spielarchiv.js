@@ -8,7 +8,7 @@
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
 	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => ( { HSV: 'den HSV', 'Stuttgarter Kickers': 'die Stuttgarter Kickers', 'VfB Leipzig': 'den VfB Leipzig' }[ n ] ?? n );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
-	let spiele = null, laden = null, wahl = '', offen = SCHRITT, treffer = [];
+	let spiele = null, laden = null, wahl = '', genau = '', offen = SCHRITT, treffer = [];
 
 	// Zeile: [ Datum (minus = unsicher), heim, Gegner, Tore, Gegentore, Torschützen ]
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
@@ -32,6 +32,8 @@
 		const auswahl = spiele.filter( ( s ) => ( ! g || s[ 2 ] === g || ( g === 'Duisburg' && s[ 2 ] === 'Meiderich' ) ) && ( ! o || ( o === 'h' ) === !! s[ 1 ] ) && ( ! z || Math.floor( Math.abs( s[ 0 ] ) / 100000 ) * 10 === z ) );
 		const je = {}, b = [ 0, 0, 0, 0, 0 ];
 		auswahl.forEach( ( s ) => { je[ feld( s ) ] = ( je[ feld( s ) ] || 0 ) + 1; b[ s[ 3 ] > s[ 4 ] ? 0 : s[ 3 ] === s[ 4 ] ? 1 : 2 ]++; b[ 3 ] += s[ 3 ]; b[ 4 ] += s[ 4 ]; } );
+		// „12:0“ steht in der Tafel im Feld „acht und mehr“, gemeint ist trotzdem nur dieses Ergebnis.
+		if ( genau && ! auswahl.some( ( s ) => `${ s[ 3 ] }:${ s[ 4 ] }` === genau ) ) genau = wahl = '';
 		if ( wahl && ! je[ wahl ] ) wahl = '';
 		const hoch = Math.max( 6, ...Object.values( je ) );
 		zellen.forEach( ( k ) => {
@@ -45,31 +47,31 @@
 		main.querySelector( '.ergebnisse' ).classList.toggle( 'hat-wahl', !! wahl );
 		titel.textContent = auswahl.length ? `${ menge( auswahl.length, 'Spiel', 'Spiele' ) }${ g ? ` gegen ${ den( g ) }` : '' }, ${ menge( b[ 0 ], 'Sieg', 'Siege' ) }` : `Kein Spiel${ g ? ` gegen ${ den( g ) }` : '' } in dieser Zeit`;
 		summe.textContent = `${ zahl( b[ 1 ] ) } Remis, ${ menge( b[ 2 ], 'Niederlage', 'Niederlagen' ) }, ${ zahl( b[ 3 ] ) }:${ zahl( b[ 4 ] ) } Tore`;
-		treffer = wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
-		kopf.textContent = wahl ? `${ name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '\u00a0Mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
+		treffer = genau ? auswahl.filter( ( s ) => `${ s[ 3 ] }:${ s[ 4 ] }` === genau ) : wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
+		kopf.textContent = wahl ? `${ genau || name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '\u00a0Mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
 		leeren.hidden = ! ( g || z || o || wahl );
 		alsBild.hidden = ! wahl || ! window.dctBild;
 		offen = wahl || g || z || o ? SCHRITT : 8;
 		zeige();
-		const h = new URLSearchParams( Object.entries( { gegner: g, zeit: zeit.value, ort: o, ergebnis: wahl.replace( ':', '-' ) } ).filter( ( x ) => x[ 1 ] ) ).toString();
+		const h = new URLSearchParams( Object.entries( { gegner: g, zeit: zeit.value, ort: o, ergebnis: ( genau || wahl ).replace( ':', '-' ) } ).filter( ( x ) => x[ 1 ] ) ).toString();
 		history.replaceState( null, '', h ? '#' + h : location.pathname + location.search );
 	};
 	const los = ( danach ) => hole().then( () => { rechne(); danach?.(); }, () => { titel.textContent = 'Die Spiele ließen sich gerade nicht laden'; } );
 	const hin = ( e ) => { const r = e.getBoundingClientRect(); if ( r.top < 60 || r.top > innerHeight * .8 ) e.scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); };
 
 	[ gegner, zeit, ...orte ].forEach( ( e ) => e.addEventListener( 'change', () => los() ) );
-	zellen.forEach( ( k ) => k.addEventListener( 'click', () => { wahl = wahl === k.dataset.e ? '' : k.dataset.e; los( () => wahl && hin( kopf ) ); } ) );
+	zellen.forEach( ( k ) => k.addEventListener( 'click', () => { wahl = wahl === k.dataset.e && ! genau ? '' : k.dataset.e; genau = ''; los( () => wahl && hin( kopf ) ); } ) );
 	mehr.addEventListener( 'click', () => { const n = offen; offen += SCHRITT; zeige(); const l = liste.children[ n ]; if ( l ) { l.tabIndex = -1; l.focus( { preventScroll: true } ); } } );
-	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = ''; };
+	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = genau = ''; };
 	leeren.addEventListener( 'click', () => { leer(); los( () => { titel.focus( { preventScroll: true } ); titel.scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ); } ); } );
 	main.querySelectorAll( '[data-gegner]' ).forEach( ( k ) => k.addEventListener( 'click', () => { leer(); gegner.value = k.dataset.gegner; los( () => { $( '.archiv__suche' ).scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); gegner.focus( { preventScroll: true } ); } ); } ) );
 	alsBild.addEventListener( 'click', () => {
 		const g = gegner.value, z = zeit.value, wo = [ g ? `gegen ${ den( g ) }` : '', { h: 'zu Hause', a: 'auswärts' }[ ort() ], z ? `in den ${ z.slice( 2 ) === '00' ? '2000ern' : z.slice( 2 ) + 'ern' }` : 'seit 1965' ].filter( Boolean ).join( ' ' );
-		const rand = /^8|7$/.test( wahl ), l = rand ? [ ...treffer ].sort( ( x, y ) => Math.abs( y[ 3 ] - y[ 4 ] ) - Math.abs( x[ 3 ] - x[ 4 ] ) )[ 0 ] : treffer[ 0 ], n = Math.abs( l[ 0 ] ), tag = `${ l[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
+		const rand = ! genau && /^8|7$/.test( wahl ), l = rand ? [ ...treffer ].sort( ( x, y ) => Math.abs( y[ 3 ] - y[ 4 ] ) - Math.abs( x[ 3 ] - x[ 4 ] ) )[ 0 ] : treffer[ 0 ], n = Math.abs( l[ 0 ] ), tag = `${ l[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 		const satz = rand ? `${ l[ 0 ] > 0 ? 'Am' : 'Im' } ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }. ${ kopf.textContent }` : `${ kopf.textContent.replace( /^.* gab es/, 'Gab es' ) }, ${ treffer.length > 1 ? 'zuletzt ' : '' }am ${ tag }${ g ? '' : ` gegen ${ den( l[ 2 ] ) }` }`.replace( / am (?=[A-Z])/, ' im ' );
 		const stufen = zellen.map( ( k ) => [ ...k.dataset.e.split( ':' ).map( Number ), +( /\bw(\d)/.exec( k.className ) || [ 0, 0 ] )[ 1 ] ] );
 		window.dctBild( {
-			ueber: `Alle Ligaspiele Gladbachs ${ wo }`, zahl: `${ l[ 3 ] }:${ l[ 4 ] }`, satz, text: `${ kopf.textContent } ${ wo }.`, url: location.href, datei: `gladbach-${ wahl.replace( ':', '-' ) }`, grafikHoehe: 400,
+			ueber: `Alle Ligaspiele Gladbachs ${ wo }`, zahl: `${ l[ 3 ] }:${ l[ 4 ] }`, satz, text: `${ kopf.textContent } ${ wo }.`, url: location.href, datei: `gladbach-${ ( genau || wahl ).replace( ':', '-' ) }`, grafikHoehe: 400,
 			grafik: ( c, b, h, f ) => {
 				const w = h / 8, d = b / 9;
 				stufen.forEach( ( [ t, e, s ] ) => {
@@ -89,13 +91,18 @@
 		gegner.value = h.get( 'gegner' ) || ''; if ( gegner.selectedIndex < 0 ) gegner.value = '';
 		zeit.value = h.get( 'zeit' ) || ''; if ( zeit.selectedIndex < 0 ) zeit.value = '';
 		( orte.find( ( o ) => o.value === h.get( 'ort' ) ) || orte[ 0 ] ).checked = true;
-		wahl = zellen.map( ( k ) => k.dataset.e ).find( ( e ) => e === ( h.get( 'ergebnis' ) || '' ).replace( '-', ':' ) ) || '';
+		const [ , t, g ] = /^(\d\d?)-(\d\d?)$/.exec( h.get( 'ergebnis' ) || '' ) || [];
+		if ( t ) {
+			wahl = feld( [ 0, 0, 0, +t, +g ] );
+			if ( wahl !== `${ +t }:${ +g }` ) genau = `${ +t }:${ +g }`;
+		}
 		return true;
 	};
-	addEventListener( 'hashchange', () => { if ( lies() ) los(); } );
+	const nachAdresse = () => { if ( lies() ) los( () => wahl && hin( kopf ) ); };
+	addEventListener( 'hashchange', nachAdresse );
 	mehr.hidden = false;
 	main.classList.add( 'ist-bereit' );
-	if ( lies() ) los();
+	nachAdresse();
 	// Ohne Auswahl holt erst der erste Griff die Daten.
 	mehr.addEventListener( 'click', ( e ) => { if ( ! spiele ) { e.stopImmediatePropagation(); los( () => { offen = SCHRITT; zeige(); } ); } }, { capture: true } );
 } )();
