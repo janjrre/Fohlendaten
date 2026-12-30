@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -323,6 +323,44 @@ for ( const s of liste( 'TRAINER' ) ) {
 	melde( await p.evaluate( () => document.querySelector( ':target h3' )?.textContent ) === 'Lucien Favre', `${ s }: Anker trifft Lucien Favre` );
 	await p.close();
 }
+// Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.
+for ( const s of liste( 'RAETSEL' ) ) {
+	const p = await seite( { viewport: { width: 320, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const r = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ) );
+	const rate = async ( j ) => { await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, j ); await p.click( '.raetsel__tipp .knopf' ); };
+	const lies = () => p.evaluate( () => ( { hinweise: document.querySelectorAll( '.raetsel__hinweise > div:not([hidden])' ).length, versuche: [ ...document.querySelectorAll( '.raetsel__versuche li:not(.ist-offen)' ) ].map( ( l ) => l.className ), urteil: document.querySelector( '[data-urteil]' ).textContent, offen: ! document.querySelector( '.raetsel__tipp' ).hidden, loesung: ! document.querySelector( '.raetsel__loesung' ).hidden, wahl: +document.querySelector( '#r-jahr' ).value, breit: document.documentElement.scrollWidth, quer: [ ...document.querySelectorAll( '.raetsel__versuche b' ) ].filter( ( b ) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > b.parentElement.getBoundingClientRect().right ).length, bilanz: document.querySelector( '.raetsel__bilanz' ).textContent } ) );
+	const start = await lies(), falsch = ( r.loesung > ( r.von + r.bis ) / 2 ? [ r.von, r.von + 1, r.von + 2, r.von + 3 ] : [ r.bis, r.bis - 1, r.bis - 2, r.bis - 3 ] );
+	melde( start.offen && ! start.loesung && start.hinweise === 0 && start.versuche.length === 0, `${ s }: Am Anfang ist nichts verraten` );
+	await rate( falsch[ 0 ] ); await rate( falsch[ 1 ] );
+	const zwei = await lies();
+	melde( zwei.hinweise === 2 && zwei.versuche.join() === 'ist-falsch,ist-falsch' && zwei.breit === 320 && ! zwei.quer, `${ s }: Zwei falsche Versuche, zwei Hinweise, nichts läuft über` );
+	await rate( falsch[ 0 ] > r.loesung ? r.bis : r.von );
+	melde( ( await lies() ).versuche.length === 3, `${ s }: Der Regler bleibt im offenen Bereich` );
+	await p.reload( { waitUntil: 'load' } );
+	const neu = await lies();
+	melde( neu.versuche.length === 3 && neu.offen, `${ s }: Neu geladen, der Stand ist noch da` );
+	await rate( r.loesung );
+	const ende = await lies();
+	melde( ! ende.offen && ende.loesung && ende.urteil === 'Richtig im letzten Versuch' && ende.versuche.at( -1 ) === 'ist-richtig' && await p.evaluate( () => document.activeElement.tagName ) === 'H2', `${ s }: Gelöst (${ ende.urteil })` );
+	// So sieht der Speicher aus, wenn gestern gelöst wurde.
+	await p.evaluate( ( nr ) => localStorage.setItem( 'fd-raetsel', JSON.stringify( { nr: nr - 1, tipps: [], gespielt: 4, geloest: 3, serie: 2, zuletzt: nr - 1 } ) ), r.nr );
+	await p.reload( { waitUntil: 'load' } );
+	await p.keyboard.press( 'Tab' );
+	await p.focus( '#r-jahr' );
+	const w = ( await lies() ).wahl;
+	await p.keyboard.press( 'ArrowLeft' );
+	melde( ( await lies() ).wahl < w, `${ s }: Pfeiltasten bewegen den Regler` );
+	await rate( r.loesung );
+	const serie = await lies();
+	melde( serie.urteil === 'Richtig im ersten Versuch' && serie.bilanz === '3 Tage in Folge gelöst. Insgesamt 4 von 5 Rätseln.', `${ s }: Serie zählt (${ serie.bilanz })` );
+	await p.evaluate( () => localStorage.clear() );
+	await p.reload( { waitUntil: 'load' } );
+	for ( const f of falsch.map( ( x, i ) => Math.abs( x - r.loesung ) ? x : x + i ) ) await rate( f );
+	const aus = await lies();
+	melde( aus.loesung && aus.urteil === 'Diesmal nicht. Es war', `${ s }: Nach vier falschen Versuchen steht die Lösung da` );
+	await p.close();
+}
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.
 for ( const s of liste( 'BEGRIFF' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
@@ -342,6 +380,7 @@ for ( const s of liste( 'BEGRIFF' ) ) {
 for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
+	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),

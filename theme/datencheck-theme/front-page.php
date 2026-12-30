@@ -54,6 +54,8 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 		</section>
 	<?php endif; ?>
 
+	<?php echo dct_raetsel_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+
 	<?php if ( $dct_kull ) : ?>
 		<section class="kull" aria-labelledby="kull-titel">
 			<div class="kull__innen">

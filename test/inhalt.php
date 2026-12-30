@@ -124,6 +124,7 @@ foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrec
 	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielarchiv', 'post_title' => 'Das Spielarchiv' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'trainer', 'post_title' => 'Alle Trainer seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielzeiten', 'post_title' => 'Alle Spielzeiten seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geburtstag', 'post_title' => 'Wo stand Gladbach, als du geboren wurdest?' ) );

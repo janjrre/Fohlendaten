@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.7.0
+Version: 4.8.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1181,6 +1181,75 @@ mark.offen { padding: 0 .3rem; }
 }
 @media (min-width: 75rem) { .trainer__liste { columns: 3; } }
 
+/* ---------- Rätsel des Tages ---------- */
+.raetsel { background: var(--gruen); color: #fff; }
+.raetsel :focus-visible { outline-color: #fff; }
+.raetsel .rubrik { color: #fff; }
+.raetsel__innen { display: grid; gap: 1.3rem; padding: 1.4rem var(--seite) 2.4rem; }
+.raetsel__kopf h1 { margin-top: .25rem; font-size: clamp(2.9rem, 13vw, 5.6rem); }
+.raetsel__kopf h1 + p { max-width: 34em; margin-top: .8rem; }
+.raetsel__linie { position: relative; height: clamp(9rem, 38vw, 19rem); margin-right: 1.9rem; }
+.raetsel__linie svg { width: 100%; height: 100%; overflow: visible; }
+.raetsel__linie path { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.raetsel__linie .hilfe { stroke: rgb(255 255 255 / .4); stroke-width: 1; }
+.raetsel__linie span { position: absolute; left: calc(100% + .5rem); translate: 0 -50%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.raetsel__linie .ist-oben { top: 2.8%; } .raetsel__linie .ist-unten { top: 97.2%; }
+.raetsel__bild figcaption { margin-top: .9rem; font: 900 1.55rem/1.1 var(--titel); }
+.raetsel__wahl { font: 900 clamp(4rem, 19vw, 6.4rem)/.86 var(--titel); font-variant-numeric: tabular-nums; }
+.raetsel__regler { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem; gap: .8rem; margin: .7rem 0 1rem; }
+.raetsel__regler button { height: 2.9rem; border: 2px solid #fff; background: none; font: 700 1.5rem/1 var(--text); color: #fff; cursor: pointer; }
+@media (hover: hover) { .raetsel__regler button:hover:not(:disabled) { background: #fff; color: var(--gruen); } }
+.raetsel__regler button:disabled { border-color: rgb(255 255 255 / .45); color: rgb(255 255 255 / .6); cursor: default; }
+.raetsel__leiste input { --bahn: linear-gradient(90deg, #0a1210 var(--von, 0%), #fff var(--von, 0%) var(--bis, 100%), #0a1210 var(--bis, 100%)) center / calc(100% - 1.3rem) .55rem no-repeat; display: block; width: 100%; height: 2.9rem; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: ew-resize; touch-action: pan-y; }
+.raetsel__leiste input::-webkit-slider-runnable-track { height: 2.9rem; background: var(--bahn); }
+.raetsel__leiste input::-moz-range-track { height: 2.9rem; background: var(--bahn); }
+.raetsel__leiste input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.3rem; height: 2.9rem; border: 3px solid var(--gruen); background: #fff; }
+.raetsel__leiste input::-moz-range-thumb { box-sizing: border-box; width: 1.3rem; height: 2.9rem; border: 3px solid var(--gruen); border-radius: 0; background: #fff; }
+.raetsel__leiste p { position: relative; height: 1.2rem; margin: 0 .65rem; font-size: .8125rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.raetsel__leiste span { position: absolute; left: var(--x); translate: -50% 0; }
+.raetsel .knopf { background: var(--schwarz); }
+@media (hover: hover) { :is(.raetsel, .raetselband) .knopf:hover { background: #fff; color: var(--schwarz); } }
+@media (hover: none) { :is(.raetsel, .raetselband) .knopf:hover { background: var(--schwarz); } }
+.raetsel__tipp .knopf { justify-content: center; width: 100%; }
+.raetsel__versuche { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: 1.1rem; list-style: none; }
+.raetsel__versuche li { display: grid; align-content: center; min-height: 3.7rem; padding: .4rem .6rem; border: 2px solid rgb(255 255 255 / .5); line-height: 1.15; }
+.raetsel__versuche b { font: 900 1.3rem/1.05 var(--titel); font-variant-numeric: tabular-nums; }
+.raetsel__versuche span { font-size: .875rem; }
+.raetsel__versuche .ist-falsch { border-color: var(--schwarz); background: var(--schwarz); }
+.raetsel__versuche .ist-richtig { border-color: #fff; background: #fff; color: var(--gruen); }
+.raetsel__hinweise { display: grid; gap: .8rem; margin: 1.2rem 0 0; }
+.raetsel__hinweise > div { scroll-margin-block: 1.2rem; }
+.raetsel__hinweise dt { font-size: .9375rem; font-weight: 600; }
+.raetsel__hinweise dd { margin: .1rem 0 0; font: 900 1.7rem/1.05 var(--titel); text-wrap: balance; }
+.raetsel__loesung summary { min-height: 2.75rem; padding: .7rem 0; font-weight: 700; }
+.ist-bereit .raetsel__loesung summary { display: none; }
+.raetsel__loesung h2 { margin: .1rem 0 .7rem; font-size: clamp(4rem, 19vw, 6.4rem); line-height: .86; }
+.raetsel__loesung h2:focus { outline: none; }
+.raetsel__knoepfe { margin-top: .6rem; }
+.raetsel__bilanz { margin-top: .9rem; font-weight: 600; }
+.ist-fertig .raetsel__spiel { display: flex; flex-direction: column; }
+.ist-fertig .raetsel__versuche { order: 1; margin-top: 1.4rem; }
+.raetsel__fuss { display: grid; gap: .8rem; padding: 1.6rem var(--seite) 2.4rem; background: var(--schwarz); color: #dbe3de; }
+.raetsel__fuss p { max-width: 42em; }
+.raetsel__fuss .klein { color: #aebab3; }
+.raetselband { background: var(--gruen); color: #fff; }
+.raetselband__innen { display: grid; gap: 1.6rem; padding: 2.4rem var(--seite) 2.6rem; }
+.raetselband .rubrik { color: #fff; }
+.raetselband h2 { margin-top: .2rem; }
+.raetselband p:not(.rubrik) { max-width: 30em; margin-top: .8rem; }
+.raetselband .knopf { background: var(--schwarz); }
+.raetselband :focus-visible { outline-color: #fff; }
+@media (max-width: 23rem) {
+	.raetsel__leiste span:nth-child(even) { display: none; }
+	.raetsel__versuche li { padding-inline: .35rem; } .raetsel__versuche b { font-size: 1.1rem; }
+}
+@media (min-width: 60rem) {
+	.raetsel__innen { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.6rem 4rem; padding-block: 2.2rem 3rem; }
+	.raetsel__spiel { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+	.raetsel__linie { height: clamp(15rem, 24vw, 22rem); }
+	.raetselband__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 4rem; }
+}
+
 /* ---------- Fußzeile ---------- */
 .fuss { background: var(--schwarz); color: #fff; }
 .fuss__bild img { width: 100%; height: clamp(15rem, 56vw, 34rem); object-fit: cover; object-position: 50% 62%; }
@@ -1216,7 +1285,6 @@ mark.offen { padding: 0 .3rem; }
 @media (min-width: 40rem) and (max-width: 74.99rem) {
 	.spiel__innen { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.4rem; }
 	.spiel__tabelle { grid-column: 2; grid-row: 1 / span 2; }
-	.spiel__form small { font-size: .8125rem; }
 	.spiel__fuss { grid-column: 1 / -1; }
 }
 @media (min-width: 40rem) and (max-width: 59.99rem) {
@@ -1244,6 +1312,7 @@ mark.offen { padding: 0 .3rem; }
 	.serien li { grid-template-columns: minmax(0, 1fr); }
 	.zeit__tabelle .tabelle :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: none; }
 	.blaettern { grid-template-columns: auto minmax(0, 1fr) auto; gap: .4rem; font-size: .875rem; } .blaettern > :nth-child(2) { text-align: center; }
+	.raetsel__leiste p { display: none; }
 	.stand p, .stand b, .suche__zeile { flex-wrap: wrap; }
 	.stand p > span { text-align: left; }
 	.zeile { grid-template-columns: minmax(0, 1fr); }
@@ -1430,6 +1499,7 @@ mark.offen { padding: 0 .3rem; }
 	.zeit :is(.zeit__kopf, .lauf) { background: none !important; } .zeit :is(.zeit__kopf, .lauf, .zeit__rang, .lauf *) { color: #000 !important; }
 	.lauf .hilfe { stroke: #bbb !important; } .lauf__zeiger { background: rgb(0 0 0 / .12) !important; }
 	.blaettern, .lauf [data-bild], .zeiten__fuss .pfeil, .trainer__sort, .trainer__foto { display: none !important; }
+	.raetsel.raetsel, .raetsel__fuss.raetsel__fuss { background: none !important; } .raetsel * { color: #000 !important; } .raetsel path { stroke: var(--gruen); } .raetsel .hilfe { stroke: #8d9a92; } .raetsel__tipp { display: none; }
 	.trainer.trainer, .wechsel.wechsel { --s: var(--gruen); --u: #8d9a92; --n: #dfe5e1; background: none !important; } .trainer * { color: #000 !important; }
 	.wechsel__zahlen .ist-danach dd::before { background: var(--gruen) !important; } .wechsel__zahlen .ist-ohne dd::before { background: repeating-linear-gradient(135deg, var(--gruen) 0 4px, transparent 4px 8px) !important; box-shadow: inset 0 0 0 2px var(--gruen) !important; }
 	.wechsel__liste { columns: 1 !important; }

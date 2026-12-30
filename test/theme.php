@@ -111,6 +111,18 @@ if ( dct_begriffe() ) {
 	$html    = dct_begriffe_verlinken( "<!-- wp:paragraph -->\n<p><a href=\"#\">$wort</a> und $wort und $wort</p>\n<!-- /wp:paragraph --><!-- wp:heading --><h2>$wort</h2><!-- /wp:heading -->", $benutzt );
 	$pruefe( 'Ein Begriff wird einmal verlinkt, nicht in Links und Überschriften', array( substr_count( $html, 'class="begriff"' ), strpos( $html, 'class="begriff"' ) > strpos( $html, '</a> und' ) ), array( 1, true ) );
 }
+// Rätsel des Tages: Am Starttag Nummer 1, jede Bundesligasaison kommt einmal vor, bevor sich eine wiederholt.
+$r_n = count( dct_raetsel_jahre() );
+$pruefe( 'Nummer des Rätsels', array_map( fn( $t ) => dct_raetsel_nummer( strtotime( $t ) ), array( '2027-01-05 23:30 Europe/Berlin', '2027-01-06 00:10 Europe/Berlin', '2027-03-28 12:00 Europe/Berlin', '2027-10-31 23:50 Europe/Berlin' ) ), array( 0, 1, 82, 299 ) );
+foreach ( array( 0, 1, -1 ) as $r_runde ) {
+	$r_folge = array_map( fn( $i ) => dct_raetsel_jahr( $r_runde * $r_n + $i ), range( 1, $r_n ) );
+	$pruefe( "Runde $r_runde ohne Wiederholung und ohne zweite Liga", array( count( array_unique( $r_folge ) ), array_intersect( $r_folge, array( 1999, 2000, 2007 ) ) ), array( $r_n, array() ) );
+}
+$pruefe( 'Hinweise 1977/78', dct_raetsel_hinweise( dct_spielzeit( 1977 ) ), array( array( 'Höchster Sieg', '12:0 gegen Dortmund' ), array( 'Oben und unten', 'Meister Köln, Letzter St. Pauli' ), array( 'Trainer', 'Udo Lattek' ) ) );
+$pruefe( 'Hinweise, wenn Gladbach selbst oben oder unten stand', array( dct_raetsel_hinweise( dct_spielzeit( 1970 ) )[1][1], dct_raetsel_hinweise( dct_spielzeit( 2006 ) )[1][1] ), array( 'Zweiter Bayern, Letzter Essen', 'Meister Stuttgart, Vorletzter Aachen' ) );
+$pruefe( 'Jedes Rätsel hat drei Hinweise', array_values( array_filter( dct_raetsel_jahre(), fn( $j ) => count( dct_raetsel_hinweise( dct_spielzeit( $j ) ) ) !== 3 ) ), array() );
+$pruefe( 'Auflösung', array( dct_raetsel_satz( dct_spielzeit( 1977 ) ), dct_raetsel_satz( dct_spielzeit( 1969 ) ) ), array( 'Von Platz 11 auf Platz 2.', 'Deutscher Meister. Nach 20 von 34 Spielen ganz oben.' ) );
+
 $pruefe( 'Zahlwort', array( dct_zahlwort( 7, true ), dct_zahlwort( 12 ), dct_zahlwort( 13 ) ), array( 'Sieben', 'zwölf', '13' ) );
 
 $tor   = fn( $a, $b, $m, $n, $e = false, $o = false ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m, 'goalGetterName' => $n, 'isPenalty' => $e, 'isOwnGoal' => $o );
