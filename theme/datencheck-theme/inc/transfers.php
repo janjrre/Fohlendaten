@@ -162,7 +162,7 @@ function dct_transfers_leiter( $t ) {
 			. $namen( array_filter( $liste, fn( $e ) => 'geht' === $e['richtung'] ), 'geht' )
 			. ( $liste ? '' : '<span class="leiter__leer">niemand</span>' ) . '</li>';
 	}
-	return '<div class="leiter"><p class="leiter__legende" aria-hidden="true"><span class="ist-kommt">kommt</span> <span class="ist-geht">geht</span></p><ol style="--n:' . count( $spalten ) . '">' . $html . '</ol></div>';
+	return '<div class="leiter"><p class="leiter__legende" aria-hidden="true"><span class="ist-kommt">kommt</span> <span class="ist-geht">geht</span></p><ol aria-label="Wie sicher ist ein Wechsel?" style="--n:' . count( $spalten ) . '">' . $html . '</ol></div>';
 }
 
 /**

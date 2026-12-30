@@ -2928,11 +2928,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Der Schal: grünes Mittelstück, weiße und schwarze Randstreifen, rechts die Fransen. Die feinen senkrechten Linien sind die Maschen. */
 .schal { --h: 5.5rem; --aussen: var(--schwarz); --innen: #fff; position: relative; width: fit-content; min-width: min(78%, 34rem); margin: 0 0 0 calc(var(--seite) * -1); padding-right: 2.6rem; }
 .schal > :is(span, a) { display: flex; align-items: center; min-height: var(--h); padding: calc(var(--h) * .2) 2rem calc(var(--h) * .2) var(--seite); color: #fff; font: 900 var(--g6)/1 var(--titel);
-	background: repeating-linear-gradient(90deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 5px), linear-gradient(var(--aussen) 0 7%, var(--innen) 7% 14%, var(--gruen) 14% 86%, var(--innen) 86% 93%, var(--aussen) 93%); }
+	background: repeating-linear-gradient(90deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 5px), linear-gradient(var(--aussen) 0 7%, var(--innen) 7% 14%, var(--gruen) 14% 86%, var(--innen) 86% 93%, var(--aussen) 93%) var(--gruen); }
 .schal::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 2.6rem; background: repeating-linear-gradient(var(--gruen) 0 3px, transparent 3px 5px, var(--innen) 5px 8px, transparent 8px 10px); clip-path: polygon(0 0, 88% 0, 100% 9%, 86% 18%, 97% 29%, 90% 38%, 100% 49%, 85% 60%, 96% 70%, 88% 81%, 100% 91%, 92% 100%, 0 100%); }
 .schal a, .auftakt .schal--klein a { color: #fff; text-decoration: none; }
 @media (hover: hover) { .schal a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .1em; } }
-.schal :focus-visible { outline-color: #fff; outline-offset: 4px; }
+.schal :focus-visible { outline-color: #fff; outline-offset: 1px; } .schal--klein :focus-visible { outline-offset: 4px; }
 .schal--klein { --h: 2.75rem; min-width: 0; margin-bottom: .5rem; padding-right: 1.4rem; } .auftakt--dunkel .schal--klein, .fans--seite .schal { --aussen: #fff; --innen: var(--schwarz); }
 .schal--klein > a { padding-right: 1.25rem; font-size: var(--g1); } .schal--klein::after { width: 1.4rem; }
 
