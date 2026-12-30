@@ -114,7 +114,7 @@ function dct_elf_dabei() {
 	$rollen = array( 'elf' => 'von Anfang an', 'ein' => 'eingewechselt', 'trainer' => 'Trainer' );
 	$html   = '<section class="dabei" id="dabei" aria-labelledby="dabei-titel"><h2 class="ueberschrift" id="dabei-titel">Wer war dabei?</h2><p class="kull__text">' . esc_html( dct_elf_satz() ) . '</p>'
 		. '<ul class="dabei__legende" aria-hidden="true"><li><i class="da da--elf"></i>von Anfang an</li><li><i class="da da--ein"></i>eingewechselt</li><li><i class="da da--trainer">T</i>Trainer</li><li><i class="dabei__linie"></i>vom ersten bis zum letzten Spiel</li></ul>'
-		. '<table style="--n:' . $n . '"><caption class="screen-reader-text">Spieler und Trainer, die in mehr als einem dieser Spiele dabei waren</caption><thead><tr><th scope="col"><span class="screen-reader-text">Name</span></th>';
+		. '<div class="dabei__tafel rolle"><table style="--n:' . $n . '"><caption class="screen-reader-text">Spieler und Trainer, die in mehr als einem dieser Spiele dabei waren</caption><thead><tr><th scope="col"><span class="screen-reader-text">Name</span></th>';
 	foreach ( $spiele as $s ) {
 		$html .= '<th scope="col"><div><b><span>' . esc_html( substr( $s['jahr'], 0, 2 ) ) . '</span>' . esc_html( substr( $s['jahr'], 2 ) ) . '</b> <small>' . esc_html( $s['gegner'] ) . '</small></div></th>';
 	}
@@ -135,7 +135,7 @@ function dct_elf_dabei() {
 		$dfb = 'DFB-Datencenter' === $s['quelle'][0];
 		$quellen[ $s['quelle'][0] ] = '<a href="' . esc_url( $dfb ? 'https://datencenter.dfb.de/' : $s['quelle'][1] ) . '" rel="noopener">' . esc_html( $s['quelle'][0] ) . '</a>' . ( $dfb ? '' : ' (' . esc_html( $s['gegner'] ) . ')' );
 	}
-	return $html . '</tbody></table><p class="mannschaft__quelle">Die Linie heißt nicht, dass jemand die ganze Zeit in Gladbach war. Aufstellungen: ' . dct_aufzaehlung( array_values( $quellen ) ) . '</p></section>';
+	return $html . '</tbody></table></div><p class="mannschaft__quelle">Die Linie heißt nicht, dass jemand die ganze Zeit in Gladbach war. Aufstellungen: ' . dct_aufzaehlung( array_values( $quellen ) ) . '</p></section>';
 }
 
 /**

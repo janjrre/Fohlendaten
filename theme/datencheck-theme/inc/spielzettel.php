@@ -643,14 +643,14 @@ function dct_zettel_uhr( $z ) {
 		$hoch  = max( $hoch, abs( $diff ) );
 		$teile[ $t[1] ? 0 : ( $t[0] > 90 && $z['dauer'] > 90 ? 2 : 1 ) ][3][] = array( $t, $diff );
 	}
-	// Eine Minute ist ein Drittel rem hoch. Zwei Zeilen Text brauchen siebeneinhalb davon.
-	$luft  = 7.6;
 	$html  = '';
 	$stand = '0:0';
 	$diff  = 0;
 	foreach ( $teile as list( $von, $bis, $ende, $tore ) ) {
 		$laenge = $bis - $von + max( 2, $tore ? end( $tore )[0][0] - $bis + 2 : 0 );
 		$lagen  = array();
+		// Eine Minute ist ein Drittel rem hoch. Zwei Zeilen Text brauchen siebeneinhalb davon, mit etwas Luft fast neun. Fallen viele Tore, rücken sie zusammen.
+		$luft = max( 7.6, min( 8.8, ( $laenge - 6.4 ) / max( 1, count( $tore ) - 1 ) ) );
 		foreach ( $tore as $i => $t ) {
 			$lagen[ $i ] = max( 3.2, $t[0][0] - $von, $i ? $lagen[ $i - 1 ] + $luft : 0 );
 		}

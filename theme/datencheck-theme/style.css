@@ -234,6 +234,8 @@ button, summary { cursor: pointer; }
 .da--trainer { display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 0; background: #fff; color: var(--schwarz); font: 900 .8125rem/1 var(--titel); }
 .dabei table { width: 100%; margin-top: 1rem; border-collapse: collapse; table-layout: fixed; }
 .dabei thead th { position: sticky; top: 0; z-index: 1; padding: .5rem 0; background: var(--schwarz); vertical-align: bottom; }
+/* Der Kopf klebt am Fenster, deshalb rollt die Tafel erst bei stark vergrößerter Schrift. */
+.dabei__tafel { position: relative; overflow: visible; } .dabei .dabei__tafel.ist-breit::before { margin-top: .75rem; color: var(--d-text); }
 .dabei thead th:first-child { width: 6rem; }
 .dabei thead div { display: flex; flex-direction: column-reverse; align-items: center; gap: .4rem; }
 .dabei thead b { font: 900 var(--t2)/1 var(--titel); }
@@ -2273,6 +2275,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .uhr li { position: absolute; left: calc(var(--feld) + var(--weg)); right: 0; display: flex; align-items: center; gap: .75rem; translate: 0 -50%; line-height: 1.2; }
 .uhr li b { flex: none; min-width: 2.9rem; padding: .25rem .5rem .25rem; background: var(--f); color: var(--t); font: 900 var(--g2)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: center; }
 @media (max-width: 22.4rem) { .uhr li span { font-stretch: 85%; } }
+@media (max-width: 39.99rem) { .uhr li { right: calc(var(--seite) * -.75); } }
 .uhr li span { min-width: 0; overflow-wrap: break-word; hyphens: auto; } .uhr li.ist-wir span { font-weight: 600; } .uhr li small { display: block; margin-top: .125rem; font-size: var(--t2); font-weight: 400; color: var(--grau); }
 @media (min-width: 40rem) { .uhr { --feld: 11rem; } } @media (min-width: 60rem) { .uhr { --feld: clamp(12rem, 24vw, 20rem); max-width: 42rem; } }
 .fuehrung__legende { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .5rem clamp(.8rem, 4vw, 2.2rem); list-style: none; }
@@ -2706,12 +2709,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.abpfiff__tafel span { font-size: 3.4vw; }
 	.uhr { --feld: 22vw; --weg: 5vw; } .uhr li { gap: .5rem; } .uhr li b { min-width: 0; padding-inline: .35rem; font-size: var(--g1); }
 	.chronik { --weg: 14vw; --luecke: .5rem; }
+	.dabei__tafel { overflow-x: auto; } .dabei table { width: calc(6rem + var(--n) * 1.75rem); min-width: 100%; }
+	.dabei :is(tbody th, thead th:first-child) { position: sticky; left: 0; z-index: 2; background: var(--schwarz); }
 }
 /* Doppelt so große Schrift auf dem Handy: Was sich nicht mehr nebeneinander schreiben lässt, steht ohnehin noch einmal im Text. */
 @media (max-width: 14em) {
 	:is(.profil__achse, .lauf__achse, .abpfiff__achse) span:not(:first-child, :last-child), .profil__trainer, .lage__linie p span:nth-child(2), .uhr__seiten { display: none; }
 	.uhr__seiten + .uhr__rand { margin-top: 0; }
-	.dabei thead small { font-size: 3.4vw; } .dabei thead b { font-size: 4.2vw; }
 	.jahre__saeulen small { font-size: 3.4vw; }
 	.uhr__teil { height: calc(var(--l) * .5rem); }
 	.hanteln li { grid-template-columns: minmax(0, 1fr); padding-block: .75rem; }
