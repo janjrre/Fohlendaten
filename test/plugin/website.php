@@ -77,6 +77,26 @@ gleich( 'Mit Cookie ist die Website sichtbar', holen( '/', array( 'Cookie: dcw_s
 gleich( 'Falscher Schlüssel hilft nicht', holen( '/?fd_vorschau=falsch' )['code'], 503 );
 gleich( 'Beiträge bleiben auch über REST verborgen', str_contains( holen( '/wp-json/wp/v2/posts' )['text'], 'Namenstest' ), false );
 
+// Der Zeitplaner ist in wp-config.php abgeschaltet. Überfällige Beiträge muss das Plugin trotzdem veröffentlichen, auch hinter der Hinweisseite.
+foreach ( array( 'hinter der Hinweisseite' => 503, 'nach dem Start' => 200 ) as $wann => $code ) {
+	if ( 200 === $code ) {
+		delete_option( 'dcw_start' );
+	}
+	$g = wp_insert_post( array( 'post_title' => 'Geplant', 'post_content' => 'Text', 'post_status' => 'future', 'post_date' => wp_date( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
+	global $wpdb;
+	$wpdb->update( $wpdb->posts, array( 'post_date' => wp_date( 'Y-m-d H:i:s', time() - 60 ), 'post_date_gmt' => gmdate( 'Y-m-d H:i:s', time() - 60 ) ), array( 'ID' => $g ) );
+	wp_clear_scheduled_hook( 'publish_future_post', array( $g ) );
+	wp_schedule_single_event( time() - 60, 'publish_future_post', array( $g ) );
+	delete_transient( 'doing_cron' );
+	gleich( "Aufruf $wann", holen( '/' )['code'], $code );
+	for ( $i = 0, $ist = ''; $i < 20 && 'publish' !== $ist; $i++ ) {
+		usleep( 500000 );
+		$ist = $wpdb->get_var( $wpdb->prepare( "SELECT post_status FROM $wpdb->posts WHERE ID = %d", $g ) );
+	}
+	gleich( "Geplanter Beitrag erscheint $wann", $ist, 'publish' );
+	wp_delete_post( $g, true );
+}
+
 $alt === false ? delete_option( 'dcw_start' ) : update_option( 'dcw_start', $alt );
 wp_delete_post( $p, true );
 wp_update_user( array( 'ID' => 1, 'display_name' => 'Fohlendaten', 'first_name' => '', 'last_name' => '', 'nickname' => 'Fohlendaten', 'user_nicename' => 'fohlendaten' ) );
