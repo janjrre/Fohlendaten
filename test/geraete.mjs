@@ -1,5 +1,5 @@
 // Prüft jede Seite in vielen Bildschirmgrößen: node geraete.mjs [chromium|webkit|firefox] [Seiten…]
-// Umgebung: BASIS (Adresse), BREITEN ("390x844 …"), PLAYWRIGHT (Pfad zum Modul), CHROME (Programm), BILDER (Ordner für Aufnahmen)
+// Umgebung: BASIS (Adresse), KEKS ("name=wert") und PROXY für geschützte Seiten, BREITEN ("390x844 …"), PLAYWRIGHT (Pfad zum Modul), CHROME (Programm), BILDER (Ordner für Aufnahmen)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const laden = createRequire( import.meta.url );
@@ -44,7 +44,7 @@ const pruefe = () => {
 	return [ ...new Set( o ) ];
 };
 
-const starte = () => pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ] } : {} );
+const starte = () => pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ], proxy: process.env.PROXY ? { server: process.env.PROXY } : undefined } : {} );
 let browser = await starte();
 await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'webkit' ? 1 : 4 ) }, async () => {
 	let j;
@@ -53,6 +53,7 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 		// Stürzt der Browser selbst ab, startet er einmal neu, statt den Lauf zu beenden.
 		if ( ! browser.isConnected() ) browser = await starte();
 		const ctx = await browser.newContext( { viewport: { width: b, height: h }, hasTouch: handy, ...( art !== 'firefox' && handy ? { isMobile: true } : {} ), reducedMotion: 'reduce', locale: 'de-DE' } );
+		if ( process.env.KEKS ) await ctx.addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] );
 		const p = await ctx.newPage();
 		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter.
 		const wecker = setTimeout( () => { f.add( 'Seite hängt länger als eine Minute' ); ctx.close().catch( () => 0 ); }, 60000 );
