@@ -18,9 +18,15 @@ adb( 'shell', 'am set-debug-app --persistent com.android.chrome' );
 adb( 'shell', 'pm grant com.android.chrome android.permission.POST_NOTIFICATIONS || true' );
 const oeffne = async () => {
 	adb( 'shell', `am start -n com.android.chrome/com.google.android.apps.chrome.Main -d ${ BASIS }/` );
-	await warte( 15000 );
 	adb( 'forward', 'tcp:9222', 'localabstract:chrome_devtools_remote' );
-	console.log( ( await ( await fetch( 'http://127.0.0.1:9222/json/version' ) ).json() ).Browser );
+	// Chrome braucht im Emulator mal 10, mal 40 Sekunden. Deshalb nachfragen statt fest warten.
+	let chrome = '';
+	for ( let i = 0; i < 30 && ! chrome; i++ ) {
+		await warte( i ? 4000 : 15000 );
+		chrome = await fetch( 'http://127.0.0.1:9222/json/version', { signal: AbortSignal.timeout( 5000 ) } ).then( a => a.json() ).then( a => a.Browser ).catch( () => '' );
+	}
+	if ( ! chrome ) { bild( 'chrome-antwortet-nicht' ); throw new Error( 'Chrome antwortet im Emulator auch nach zwei Minuten nicht' ); }
+	console.log( chrome );
 	return ( await pw.chromium.connectOverCDP( 'http://127.0.0.1:9222' ) ).contexts()[ 0 ].pages()[ 0 ];
 };
 let p = await oeffne(), neustarts = 0;
