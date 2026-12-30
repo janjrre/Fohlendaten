@@ -42,7 +42,7 @@
 		$( '[data-zuletzt]' ).hidden = ! s.zuletzt;
 		$$( '.tipp__team' ).forEach( ( e, i ) => {
 			e.classList.toggle( 'ist-wir', wer[ i ] === 'Gladbach' );
-			e.querySelector( 'label' ).textContent = wer[ i ];
+			e.querySelector( 'label b' ).textContent = wer[ i ];
 			e.querySelector( '[data-um="-1"]' ).setAttribute( 'aria-label', `Ein Tor weniger für ${ wer[ i ] }` );
 			e.querySelector( '[data-um="1"]' ).setAttribute( 'aria-label', `Ein Tor mehr für ${ wer[ i ] }` );
 			felder[ i ].value = t[ i ];

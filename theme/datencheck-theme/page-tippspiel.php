@@ -28,7 +28,7 @@ while ( have_posts() ) :
 					<legend class="screen-reader-text" data-paarung><?php echo esc_html( ( $dct_s['heim'] ? 'Gladbach gegen ' . $dct_s['gegner'] : $dct_s['gegner'] . ' gegen Gladbach' ) . ', dein Tipp' ); ?></legend>
 					<?php foreach ( $dct_s['heim'] ? array( 'Gladbach', $dct_s['gegner'] ) : array( $dct_s['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?>
 					<div class="tipp__team<?php echo 'Gladbach' === $dct_wer ? ' ist-wir' : ''; ?>">
-						<label for="t-<?php echo (int) $dct_i; ?>"><?php echo esc_html( $dct_wer ); ?></label>
+						<label for="t-<?php echo (int) $dct_i; ?>"><i class="screen-reader-text">Tore </i><b><?php echo esc_html( $dct_wer ); ?></b></label>
 						<span><button type="button" data-um="-1" aria-label="<?php echo esc_attr( 'Ein Tor weniger für ' . $dct_wer ); ?>">−</button><input type="number" inputmode="numeric" id="t-<?php echo (int) $dct_i; ?>" min="0" max="12" step="1" value="0"><button type="button" data-um="1" aria-label="<?php echo esc_attr( 'Ein Tor mehr für ' . $dct_wer ); ?>">+</button></span>
 					</div>
 					<?php endforeach; ?>
