@@ -605,7 +605,7 @@ for ( const s of liste( 'SAISON' ) ) {
 	// Frühere Spielzettel: aus dem Spielarchiv zum Spiel, von dort zur Spielzeit, und der Zufall führt immer zu einem Spiel.
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s.replace( /saison\/?$/, 'spielarchiv' ) + '#gegner=Union+Berlin', { waitUntil: 'load' } );
-	const alt = p.locator( '.archiv__liste li a[href*="/saison/20"]' ).last();
+	const alt = p.locator( '.archiv__liste li a[href*="/saison/20"][href*="union"]' ).last();
 	if ( ! await alt.count().catch( () => 0 ) && ! await alt.waitFor( { timeout: 4000 } ).then( () => 1, () => 0 ) ) { console.log( `${ s }: keine früheren Spielzettel, übersprungen` ); await p.close(); continue; }
 	await Promise.all( [ p.waitForURL( /\/saison\/\d{4}-\d\d\// ), alt.click() ] );
 	melde( await p.locator( '.zettel h1' ).count() === 1 && /union/.test( p.url() ) && await p.locator( '.spieltag__werte li' ).count() === 3, `${ s }: Vom Spielarchiv zu einem früheren Spiel (${ await p.locator( '.zettel h1' ).textContent() })` );
