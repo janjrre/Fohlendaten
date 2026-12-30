@@ -60,7 +60,7 @@ function dct_werkzeug_bild( $slug ) {
 		case 'minute-fuer-minute':
 			return dct_minuten_silhouette();
 		case 'geschichte':
-			return dct_chronik_silhouette();
+			return dct_chronik_kurve();
 		case 'auswaerts':
 			return dct_reise_svg( 'reise__svg' );
 		case 'spielarchiv':
@@ -270,7 +270,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		$p    = $p ? dct_prognose_jetzt( $p ) : null;
 		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
-			'geschichte'  => 'Der Tabellenplatz seit 1965, Saison für Saison. Grün sind die Meisterschaften, weiß die anderen Titel. Unter der feinen Linie liegt die 2. Liga.',
+			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1965.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
 		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';

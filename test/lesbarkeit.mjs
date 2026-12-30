@@ -91,6 +91,19 @@ const eng = () => {
 		if ( s.overflowX !== 'hidden' || s.visibility === 'hidden' || ! e.checkVisibility() || e.clientWidth < 3 || e.closest( '.screen-reader-text, .dcw-diagramm, .feld, svg, select' ) || ! e.textContent.trim() ) continue;
 		if ( e.scrollWidth > e.clientWidth + 3 ) raus.push( 'abgeschnitten: ' + text( e ) );
 	}
+	// Ein Wort darf nur mit Trennstrich umbrechen. Zahlen kennen keine Silben, deshalb zählen auch sie.
+	const gang = document.createTreeWalker( document.querySelector( 'main' ), NodeFilter.SHOW_TEXT ), stueck = document.createRange();
+	while ( gang.nextNode() ) {
+		const t = gang.currentNode, e = t.parentElement, k = getComputedStyle( e );
+		if ( e.closest( 'script, style, noscript, .screen-reader-text' ) || e.clientWidth === 1 || ! e.checkVisibility() ) continue;
+		stueck.selectNodeContents( t );
+		if ( stueck.getBoundingClientRect().height < parseFloat( k.fontSize ) * 1.5 ) continue;
+		for ( const w of t.data.matchAll( /[\p{L}\d]{4,}/gu ) ) {
+			stueck.setStart( t, w.index ); stueck.setEnd( t, w.index + w[ 0 ].length );
+			const oben = [ ...stueck.getClientRects() ].filter( ( r ) => r.width > 1 ).map( ( r ) => r.top );
+			if ( oben.length > 1 && Math.max( ...oben ) - Math.min( ...oben ) > parseFloat( k.fontSize ) * .5 && ! ( k.hyphens === 'auto' && w[ 0 ].length > 5 ) ) raus.push( `zerbrochen: „${ w[ 0 ] }“ in ${ e.parentElement.className || e.parentElement.tagName } > ${ e.tagName.toLowerCase() }` );
+		}
+	}
 	const verdeckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath !== 'none' || e.clientWidth === 1 ) return true; };
 	// Zwei Texte liegen übereinander, wenn sich ihre Buchstaben in beide Richtungen überdecken.
 	const worte = [], lauf = document.createTreeWalker( document.querySelector( 'main' ), NodeFilter.SHOW_TEXT ), bereich = document.createRange();
@@ -119,7 +132,7 @@ for ( const [ name, px, css ] of [ [ 'Schrift 200 %', 32 ], [ 'Schrift 150 %', 2
 		if ( css ) await p.addStyleTag( { content: css } );
 		await p.evaluate( () => document.fonts.ready );
 		await p.waitForTimeout( 100 );
-		( await p.evaluate( eng ) ).forEach( ( x ) => melde( name, s, x ) );
+		( await p.evaluate( eng ) ).filter( ( x ) => px || ! x.startsWith( 'zerbrochen' ) ).forEach( ( x ) => melde( name, s, x ) );
 	}
 	await g.close();
 }

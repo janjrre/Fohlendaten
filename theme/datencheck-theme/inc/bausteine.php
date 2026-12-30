@@ -12,6 +12,7 @@ function dct_zusammen( $text ) {
 	static $muster = array(
 		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
 		'/(?<=\d-)(?=mal\b)/u',
+		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=Mio\.|Mrd\.) (?=€|Euro\b)/u',
 		'/\bBY-(?=SA\b)/',
 		'/\b(DFB|UEFA)-(?=[CP])/',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
@@ -25,7 +26,7 @@ function dct_zusammen( $text ) {
 		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
+	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
 	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
 	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
 	return is_string( $text ) && preg_match( '/\d|\b\p{Lu}-|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
@@ -37,6 +38,8 @@ function dct_nur_text( $muster ) {
 function dct_zusammen_recht( $text ) {
 	return preg_replace( array_map( 'dct_nur_text', array( '/(?<=\bArt\.|\bAbs\.|\blit\.|\bNr\.|§) (?=[\da-z]\d?\b)/u', '/\b(E|IP)-(?=[MA])/', '/\b(Double-)(Opt-)(?=in\b)/' ) ), array( "\u{a0}", "\$1-\u{2060}", "\$1\$2\u{2060}" ), $text ) ?? $text;
 }
+// Der Seitentitel im Browser und bei Google bricht nicht um und braucht die unsichtbaren Zeichen nicht. WordPress schickt ihn trotzdem durch esc_html.
+add_filter( 'document_title', fn( $titel ) => str_replace( array( "\u{2060}", "\u{a0}" ), array( '', ' ' ), $titel ), 99 );
 if ( ! is_admin() ) {
 	add_filter( 'esc_html', 'dct_zusammen' );
 	add_filter( 'the_content', 'dct_zusammen', 99 );
@@ -63,6 +66,13 @@ function dct_ist_kull( $post ) {
 function dct_ist_fans( $post ) {
 	return has_category( 'fans', $post );
 }
+// Titel und Beschreibung der Rubrik für Suchmaschinen. Auf der Seite selbst steht weiter nur „Fans“.
+add_filter( 'dcw_seo_rubriken', fn( $texte ) => $texte + array(
+	'fans' => array(
+		'titel'        => 'Gladbachs Fans: Geschichten, Lieder, Freundschaften',
+		'beschreibung' => 'Geschichten über die Fans von Borussia Mönchengladbach: Freundschaften, Lieder, Auswärtsfahrten und Leute, die in der Kurve jeder kannte.',
+	),
+) );
 
 /**
  * Das Jahr, das bei Geschichten groß über dem Titel steht, bei allen anderen Beiträgen leer.
