@@ -24,7 +24,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo esc_html( dct_zettel_wort( $dct_z )[1] ); ?></p><?php endif; ?>
 			<p class="spieltag__tafel"><?php foreach ( $dct_z['heim'] ? array( 'Gladbach', $dct_z['gegner'] ) : array( $dct_z['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?> <b><?php echo (int) $dct_z['tore'][ $dct_i ]; ?></b></span> <?php endforeach; ?></p>
 			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung'; ?></p><?php endif; ?>
-			<?php echo dct_dabei( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo dct_tipp_link( $dct_z['zeit'] ) . dct_dabei( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php if ( $dct_tab ) : $dct_nach = $dct_tab['nachher']; $dct_vor = $dct_tab['vorher']; $dct_ab = $dct_tab['ab']; ?>
 		<ul class="spieltag__werte">

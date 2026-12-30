@@ -34,6 +34,7 @@ function dct_werkzeuge() {
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
+		'tippspiel'       => array( 'Tippspiel', 'Jedes Spiel von Gladbach tippen, gegen unsere Rechnung', 'tipp tipps tippen tippspiel tipprunde kicktipp ergebnis vorhersage naechstes punkte', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'dunkel' ),
 	);
@@ -99,6 +100,9 @@ function dct_werkzeug_bild( $slug ) {
 			break;
 		case 'deine-spiele':
 			$svg = dct_dein_kachel();
+			break;
+		case 'tippspiel':
+			$svg = dct_tipp_kachel();
 			break;
 		case 'transfers':
 			$svg = dct_transfers_silhouette();
@@ -257,6 +261,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'geburtstag':
 			$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['sicher'] && wp_date( 'md', $s['datum'] ) === wp_date( 'md' ) ) );
 			return 'An einem ' . wp_date( 'j. F' ) . ' hat Gladbach ' . ( $n ? 'schon ' . $mal( $n ) : 'noch nie' ) . ' in der Liga gespielt. Und an deinem Geburtstag?';
+		case 'tippspiel':
+			$n = dct_naechstes_spiel();
+			return $n ? 'Wie geht das Spiel ' . dct_gegen( $n ) . ' aus? Tipp mit und schau, ob du besser liegst als unsere Rechnung.' : $w['text'];
 		case 'raetsel':
 			return 'Eine Kurve, ein Jahr. Erkennst du die Saison?';
 		case 'begriffe':

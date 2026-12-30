@@ -5,12 +5,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sieg Heimteam, Unentschieden, Sieg Gäste als Anteile, aus den erwarteten Toren beider Mannschaften.
+ * Wie wahrscheinlich eine Mannschaft null, ein, zwei … zwölf Tore schießt, wenn sie im Schnitt auf $soll kommt.
  *
  * Wie in den 20.000 Durchläufen schwankt die Stärke jeder Mannschaft. Statt zu würfeln, wird hier über 21 gleich
  * wahrscheinliche Stufen gemittelt.
  */
-function dct_spiel_chancen( $heim, $gast ) {
+function dct_tore_verteilt( $soll ) {
 	static $stufen = null;
 	if ( null === $stufen ) {
 		// Mittelpunkte von 21 gleich großen Teilen der Normalverteilung.
@@ -18,21 +18,24 @@ function dct_spiel_chancen( $heim, $gast ) {
 		$sigma  = DCT_PROGNOSE['streuung'] * M_SQRT2;
 		$stufen = array_map( fn( $w ) => exp( $sigma * $w - $sigma * $sigma / 2 ), $z );
 	}
-	$verteilung = function ( $soll ) use ( $stufen ) {
-		$aus = array_fill( 0, 13, 0 );
-		foreach ( $stufen as $f ) {
-			$p = exp( -$soll * $f );
-			for ( $k = 0; $k < 13; $k++ ) {
-				$aus[ $k ] += $p / count( $stufen );
-				$p         *= $soll * $f / ( $k + 1 );
-			}
+	$aus = array_fill( 0, 13, 0 );
+	foreach ( $stufen as $f ) {
+		$p = exp( -$soll * $f );
+		for ( $k = 0; $k < 13; $k++ ) {
+			$aus[ $k ] += $p / count( $stufen );
+			$p         *= $soll * $f / ( $k + 1 );
 		}
-		return $aus;
-	};
-	$h = $verteilung( $heim );
-	$g = $verteilung( $gast );
+	}
+	return $aus;
+}
+
+/**
+ * Sieg Heimteam, Unentschieden, Sieg Gäste als Anteile, aus den erwarteten Toren beider Mannschaften.
+ */
+function dct_spiel_chancen( $heim, $gast ) {
+	$g = dct_tore_verteilt( $gast );
 	$c = array( 0, 0, 0 );
-	foreach ( $h as $i => $p ) {
+	foreach ( dct_tore_verteilt( $heim ) as $i => $p ) {
 		foreach ( $g as $j => $q ) {
 			$c[ $i > $j ? 0 : ( $i === $j ? 1 : 2 ) ] += $p * $q;
 		}

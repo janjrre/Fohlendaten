@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -515,6 +515,90 @@ for ( const s of liste( 'DEINE' ) ) {
 	melde( await ohne.locator( '.deine__feld svg' ).isVisible() && ! await ohne.locator( '[data-wahl]' ).isVisible() && ! await ohne.locator( '.deine__bilanz' ).isVisible() && await ohne.locator( 'noscript' ).count() > 0, `${ s }: ohne JavaScript steht nur das Feld da` );
 	await ohne.close();
 }
+// Tippspiel: Gespeichert wird erst mit „Tipp abgeben“ und nur im Browser. Mit dem Anpfiff ist Schluss, danach gibt es Punkte. Damit etwas zu rechnen da ist, bekommt die Seite hier vier gespielte Spiele untergeschoben.
+for ( const s of liste( 'TIPP' ) ) {
+	const ort = ( p ) => p.evaluate( () => localStorage.getItem( 'fd-tipps' ) ), text = ( p, q ) => p.evaluate( ( q ) => document.querySelector( q ).textContent.replace( /\s+/g, ' ' ).trim(), q ), sieht = ( p, q ) => p.locator( q ).isVisible();
+	const unter = ( p, sekunden = 0 ) => p.route( ( u ) => u.pathname === s, async ( r ) => {
+		const antwort = await r.fetch(), html = await antwort.text();
+		await r.fulfill( { response: antwort, body: html.replace( /(id="t-daten">)([^<]+)/, ( x, a, json ) => {
+			const d = JSON.parse( json ), alt = ( nr, heim, gegner, tore, rechnung ) => ( { ...d[ 0 ], nr, zeit: 1.7e9 + nr, heim, gegner, den: gegner, tore, rechnung, pokal: nr > 50 ? 1 : 0, runde: nr > 50 ? 'DFB-Pokal, 1. Runde' : `${ nr }. Spieltag`, tag: `${ nr }.8.`, zettel: '' } );
+			if ( sekunden ) d[ 0 ].zeit = Date.now() / 1000 + sekunden;
+			d[ 0 ].rechnung = [ 1, 2 ];
+			return a + JSON.stringify( [ alt( 1, 1, 'Altheim', [ 2, 1 ], [ 1, 0 ] ), alt( 2, 0, 'Neudorf', [ 3, 1 ], [ 1, 2 ] ), alt( 3, 1, 'Ostheim', [ 2, 2 ], [ 2, 2 ] ), alt( 51, 0, 'Westdorf', [ 0, 4 ], null ), ...d ] );
+		} ) } );
+	} );
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } ), rufe = [];
+		p.on( 'request', ( r ) => rufe.push( r.url() + ( r.postData() || '' ) ) );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await unter( p );
+		await p.reload( { waitUntil: 'load' } );
+		const plus = p.locator( '[data-um="1"]' ), feld = p.locator( '.tipp__team input' );
+		await plus.first().click(); await plus.first().click(); await plus.last().click(); await p.locator( '[data-um="-1"]' ).last().click(); await plus.last().click();
+		const davor = [ await ort( p ), await feld.first().inputValue(), await feld.last().inputValue(), await sieht( p, '[data-steht]' ), await p.locator( 'main' ).innerText() ];
+		await p.click( '[data-abgabe] button' );
+		melde( davor[ 0 ] === null && davor[ 1 ] + davor[ 2 ] === '21' && ! davor[ 3 ] && ! /Rechnung tippt 1:2/.test( davor[ 4 ] ) && ( await ort( p ) )?.length === 5 && await text( p, '[data-antwort]' ) === 'Dein Tipp steht: 2:1. Die Rechnung tippt 1:2.' && await p.evaluate( () => document.activeElement.matches( '[data-steht]' ) ), `${ s } ${ w }: Erst „Tipp abgeben“ speichert, erst dann zeigt die Rechnung ihren Tipp` );
+		await p.reload( { waitUntil: 'load' } );
+		const wieder = await feld.first().inputValue() + await feld.last().inputValue() + await text( p, '.tipp__liste [aria-current] .tipp__mein' );
+		await feld.first().focus();
+		await p.keyboard.type( '3' );
+		const knopf = await text( p, '[data-abgabe] button' );
+		await p.keyboard.press( 'Enter' );
+		melde( wieder === '212:1' && knopf === 'Tipp ändern' && /^Dein Tipp steht: 3:1/.test( await text( p, '[data-antwort]' ) ), `${ s } ${ w }: Nach dem Neuladen ist der Tipp da, mit Ziffer und Enter lässt er sich ändern` );
+		await feld.first().fill( '99' );
+		const hoch = await feld.first().inputValue();
+		await feld.first().fill( '3' );
+		await p.click( '[data-weiter]' );
+		const zweites = await text( p, '[data-paarung]' ), liste2 = await p.locator( '.tipp__liste li' ).count();
+		await p.click( '[data-mehr] button' );
+		const alle = await p.locator( '.tipp__liste li' ).count();
+		await p.locator( '.tipp__liste button' ).nth( alle - 1 ).click();
+		melde( hoch === '12' && zweites !== await text( p, '[data-paarung]' ) && alle > liste2 && alle > 10 && await p.evaluate( () => { const r = document.querySelector( '[data-zettel]' ).getBoundingClientRect(); return document.activeElement.matches( '.tipp__team input' ) && r.top > -1 && r.top < innerHeight / 2; } ), `${ s } ${ w }: Weiter zum nächsten Spiel, und aus der Liste jedes andere (${ alle })` );
+		await p.goto( 'about:blank' );
+		/* Vier gespielte Spiele: 2:1 genau, 2:0 statt 3:1 mit richtiger Differenz, 0:0 statt 2:2, im Pokal 0:1 statt 0:4. Macht 4 + 3 + 2 + 2, ohne Pokal 9. Die Rechnung holt 3 + 0 + 4. */
+		const code = '00121' + '00220' + '00300' + '01f01';
+		await p.goto( `${ BASIS }${ s }#t=${ code }`, { waitUntil: 'load' } );
+		const fremd = [ await sieht( p, '[data-fremd]' ), ( await ort( p ) ).length, await sieht( p, '[data-bilanz]' ) ];
+		await p.click( '[data-nimm]' );
+		const mein = await ort( p );
+		melde( fremd.join() === 'true,5,false' && mein.length === 25 && mein.startsWith( '0012100220' ) && ! p.url().includes( '#' ), `${ s } ${ w }: Tipps aus einem Link kommen erst nach Rückfrage dazu, der eigene bleibt` );
+		melde( await text( p, '#t-bilanz-titel' ) === '11 Punkte aus 4 Tipps' && await text( p, '[data-du]' ) === '9' && await text( p, '[data-die]' ) === '7' && await sieht( p, '[data-liga]' ) && await p.locator( '[data-tabelle] tr' ).count() === 4 && /Du: 4, 3, 2, 2\. Die Rechnung: 3, 0, 4, ohne Tipp\./.test( await p.getAttribute( '[data-leiste]', 'aria-label' ) ), `${ s } ${ w }: Die Bilanz stimmt, der Pokal zählt nicht gegen die Rechnung` );
+		await p.click( '[data-leer]' );
+		const leer = [ await ort( p ), await sieht( p, '[data-bilanz]' ) ];
+		await p.click( '[data-zurueck] button' );
+		melde( leer.join() === ',false' && await ort( p ) === mein && await sieht( p, '[data-bilanz]' ), `${ s } ${ w }: Alles löschen entfernt den Eintrag, Rückgängig bringt ihn zurück` );
+		melde( ! rufe.some( ( r ) => r.includes( code ) || r.includes( mein ) ), `${ s } ${ w }: Kein Tipp geht an den Server` );
+		await p.close();
+	}
+	/* Der Anpfiff: Das Spiel verschwindet von der Tafel, der Tipp bleibt, und wer zu lange wartet, kommt zu spät. */
+	const p = await seite( { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' } );
+	await unter( p, 5 );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const erstes = await text( p, '[data-paarung]' );
+	await p.locator( '[data-um="1"]' ).first().click();
+	await p.click( '[data-abgabe] button' );
+	const mein = await ort( p );
+	await p.waitForFunction( ( x ) => document.querySelector( '[data-paarung]' ).textContent !== x, erstes, { timeout: 15000 } );
+	melde( await ort( p ) === mein && /läuft es gerade\. Dein Tipp: 1:0\. Die Rechnung: 1:2\./.test( await text( p, '[data-eben]' ) ), `${ s }: Mit dem Anpfiff rückt das nächste Spiel nach, der Tipp bleibt stehen` );
+	await p.evaluate( () => { const echt = Date.now; Date.now = () => echt() + 4e10; } );
+	await p.click( '[data-abgabe] button' );
+	melde( await ort( p ) === mein, `${ s }: Nach dem Anpfiff wird kein Tipp mehr angenommen` );
+	/* Der Browser zählt wie der Server (test/theme.php prüft dieselben Paare). */
+	melde( await p.evaluate( () => '2:1 2:1,2:1 3:2,2:1 1:0,2:1 3:0,1:1 1:1,1:1 2:2,0:0 1:1,2:1 1:1,1:1 2:1,1:2 2:1,0:2 1:3,0:2 0:1,0:0 0:0'.split( ',' ).map( ( z ) => window.dctTipp.punkte( ...z.split( ' ' ).map( ( x ) => x.split( ':' ).map( Number ) ) ) ).join( '' ) ) === '4332422000324', `${ s }: Punkte wie auf dem Server` );
+	await p.close();
+	/* Auf der Startseite steht der eigene Tipp beim nächsten Spiel. */
+	const start = await seite( { viewport: { width: 390, height: 844 } } );
+	await start.goto( BASIS + '/', { waitUntil: 'load' } );
+	const verweis = start.locator( '[data-tipp]' ), vorher = await verweis.innerText(), nr = +await verweis.getAttribute( 'data-tipp' );
+	await start.evaluate( ( n ) => localStorage.setItem( 'fd-tipps', n.toString( 36 ).padStart( 3, '0' ) + '21' ), nr );
+	await start.reload( { waitUntil: 'load' } );
+	melde( vorher === 'Tipp das Ergebnis' && await verweis.innerText() === 'Dein Tipp: 2:1' && ( await verweis.locator( 'a' ).getAttribute( 'href' ) ).endsWith( `${ s }#spiel-${ nr }` ), `${ s }: Auf der Startseite steht der Tipp beim nächsten Spiel` );
+	await start.close();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.tipp__team input' ).first().isDisabled() && ! await sieht( ohne, '[data-plan]' ) && ! await sieht( ohne, '[data-bilanz]' ) && await sieht( ohne, '.tipp__fuss' ) && await ohne.locator( 'main noscript' ).count() > 0, `${ s }: Ohne JavaScript stehen Spiel und Regeln da, die Tafel ist gesperrt` );
+	await ohne.close();
+}
 // Das Häkchen auf dem Spielzettel schreibt in dieselbe Liste.
 for ( const s of liste( 'DABEI' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } ), ort = () => p.evaluate( () => localStorage.getItem( 'fd-spiele' ) );
@@ -971,6 +1055,7 @@ for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '[data-teilen]' ); } ] ),
+	...liste( 'TIPP' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-um="1"]' ).first().click(); await p.click( '[data-abgabe] button' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),

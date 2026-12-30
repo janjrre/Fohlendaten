@@ -336,11 +336,28 @@ function dct_tb_spieltag() {
 	);
 }
 
+/** Tippspiel: das nächste Spiel auf der Tafel, noch ohne Tore. */
+function dct_tb_tippspiel() {
+	$s = dct_tipp_naechstes( dct_tipp_daten() );
+	if ( ! $s ) {
+		return null;
+	}
+	$teams = $s['heim'] ? array( 'Gladbach', $s['gegner'] ) : array( $s['gegner'], 'Gladbach' );
+	return array(
+		'titel'  => 'Was tippst du?',
+		'rubrik' => 'Tippspiel: ' . wp_date( 'l, j. F, G:i', $s['zeit'] ) . "\u{a0}Uhr",
+		'jahr'   => '',
+		'fuss'   => 'Jedes Spiel von Gladbach bis zum Anpfiff tippen und gegen unsere Rechnung antreten',
+		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, null, (bool) $s['heim'] ),
+		'spur'   => array( $teams, $s['zeit'] ),
+	);
+}
+
 /* ---------- Dateien ---------- */
 
 /** Seiten, deren Vorschaubild sich mit den Zahlen ändert. */
 function dct_tb_seiten() {
-	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'grosse-abende' => 'dct_tb_abende', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele' );
+	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'grosse-abende' => 'dct_tb_abende', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele', 'tippspiel' => 'dct_tb_tippspiel' );
 }
 
 /**
