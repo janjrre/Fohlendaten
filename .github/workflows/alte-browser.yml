@@ -42,3 +42,30 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'bilder-${{ matrix.kurz }}', path: '${{ runner.temp }}/alt/bilder', retention-days: 5 }
+
+  iphone:
+    name: iPhone mit iOS ${{ matrix.ios }}
+    runs-on: macos-14
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: '16.4', geraet: iPhone-8 }
+          - { ios: '15.5', geraet: iPhone-7 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Älteres iOS laden
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes
+          xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.ios }} | tail -3
+          xcrun simctl list runtimes
+          xcrun simctl create Altes-iPhone com.apple.CoreSimulator.SimDeviceType.${{ matrix.geraet }} "iOS${{ matrix.ios }}"
+      - run: php -v || brew install php
+      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
+      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
+      - name: Echtes Safari im Simulator
+        run: NAME=Altes-iPhone WEBSITE="$RUNNER_TEMP/website" BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'bilder-iphone-${{ matrix.ios }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }

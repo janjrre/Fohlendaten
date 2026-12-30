@@ -11,7 +11,8 @@ const werte = () => fs.existsSync( protokoll ) ? fs.readFileSync( protokoll, 'ut
 const geraete = Object.values( JSON.parse( sim( 'list', 'devices', 'available', '-j' ) ).devices ).flat();
 const nimm = muster => geraete.filter( g => muster.test( g.name ) ).pop();
 const alle = [ /^iPhone \d+ Pro Max$/, /^iPhone \d+$/, /^iPhone (SE|\d+e)/, /^iPad mini/, /^iPad Pro/ ].map( nimm ).filter( Boolean );
-const wahl = process.env.GERAET ? [ alle[ +process.env.GERAET ] ].filter( Boolean ) : alle;
+// NAME wählt ein selbst angelegtes Gerät, zum Beispiel ein iPhone mit älterem iOS.
+const wahl = process.env.NAME ? geraete.filter( g => g.name === process.env.NAME ) : process.env.GERAET ? [ alle[ +process.env.GERAET ] ].filter( Boolean ) : alle;
 console.log( 'Geräte:', wahl.map( g => g.name ).join( ', ' ) );
 // Alle Seiten der Website. Dazu das offene Menü und Seiten mit aufgeklappten Listen, denn dort verstecken sich Fehler gern.
 const seiten = [ ...( process.env.SEITEN || '/' ).split( ' ' ).filter( Boolean ).map( s => [ s ] ), [ '/', 'menue', '.menue' ], ...[ '/duelle/bayern/', '/pokal/', '/deine-elf/', '/prognose/', '/spielzeiten/1974-75/', '/zweikaempfe/' ].map( s => [ s, 'auf', 'main details' ] ) ];
