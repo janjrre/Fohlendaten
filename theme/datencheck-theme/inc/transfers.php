@@ -206,14 +206,14 @@ function dct_transfers_verlauf( $e ) {
 }
 
 /**
- * Ein Eintrag mit Einschätzung, Gründen und Quellen. Auf der untersten Stufe ist beides zusammen eingeklappt.
+ * Ein Eintrag mit Einschätzung, Gründen und Quellen. Bei „eher nicht“ und „unwahrscheinlich“ ist beides zusammen eingeklappt.
  */
 function dct_transfers_eintrag( $e ) {
 	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $gruende ) ) . '</li></ul></div>' : '';
 	$gruende = $liste( 'Dafür spricht', 'dafuer', $e['dafuer'] ) . $liste( 'Dagegen spricht', 'dagegen', $e['dagegen'] );
 	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
 	$belege  = ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e ) . '<h4>' . ( count( $e['quelle'] ) > 1 ? 'Quellen' : 'Quelle' ) . '</h4>' . dct_transfers_quellen( $e['quelle'] );
-	if ( $klein ) {
+	if ( 'gerücht' === $e['art'] && $e['stufe'] < 3 ) {
 		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '<span class="screen-reader-text"> zu ' . esc_html( $e['name'] ) . '</span></summary><div>' . $belege . '</div></details>';
 	}
 	$stufe   = '';

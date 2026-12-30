@@ -160,7 +160,7 @@ while ( have_posts() ) :
 					<?php endif; ?>
 					<?php if ( $dct_probe ) : ?><p><?php echo esc_html( 'Geprüft haben wir das an allen Bundesliga-Spielzeiten von ' . dct_zeit_name( $dct_probe['von'] ) . ' bis ' . dct_zeit_name( $dct_probe['bis'] ) . '. Vereine, denen sie ein Risiko von 20 bis 40 Prozent gab, im Schnitt ' . $dct_probe['mitte'][0] . ', stiegen zu ' . $dct_probe['mitte'][1] . ' Prozent tatsächlich ab.' ); ?></p><?php endif; ?>
 				</div>
-				<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Rechnung: Fohlendaten.</p>
+				<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Rechnung: Fohlendaten.</p>
 			</div>
 			<?php echo dct_wege( array( array( dct_rechner_link(), 'Restprogramm tippen' ), array( dct_seite_url( 'spieltag' ), 'Spieltag live' ), array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>

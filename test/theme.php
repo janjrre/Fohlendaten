@@ -579,6 +579,13 @@ $pruefe( 'Seitentitel: keine unsichtbaren Zeichen', apply_filters( 'document_tit
 $pruefe( 'Überschrift: Was zusammenbleibt, zählt als ein Wort', array( dct_wort( 'Bayern hat 43 Großchancen vergeben' ), dct_wort( 'Die Hymne kam aus Marburg' ), dct_wort( 'Der DFB-Pokal 1995' ) ), array( 14, 7, 9 ) );
 $pruefe( 'Zusammenhalt: „seit 1965“ und „1. FC“ brechen nicht um', str_replace( "\u{a0}", '_', dct_zusammen( 'Auswärts seit 1965: der 1. FC Köln, seit Mai 2009' ) ), 'Auswärts seit_1965: der 1._FC Köln, seit Mai_2009' );
 $pruefe( 'Zusammenhalt: Lizenz, Abkürzung und Ergebnis vor dem Bindestrich, (H) und (A)', str_replace( array( "\u{a0}", "\u{2060}" ), array( '_', '~' ), dct_zusammen( 'CC BY-SA 3.0 DE, CC BY 2.0, CC0, im VW-Bus zum 3:1-Endstand bei Rot-Weiss, Schalke (A), U23-Spiel, 2010/11-Saison, März 1975 und 9. Mai 1975, www.limburg-bernd.de' ) ), 'CC_BY-~SA_3.0_DE, CC_BY_2.0, CC0, im VW-~Bus zum 3:1-~Endstand bei Rot-~Weiss, Schalke_(A), U23-Spiel, 2010/11-Saison, März_1975 und 9._Mai 1975, www.limburg-bernd.de' );
+$nachweis = function ( $text ) {
+	$id = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Nachweisprobe', 'post_excerpt' => $text ) );
+	$ist = str_replace( "\u{a0}", '_', dct_nachweis( $id, false ) );
+	wp_delete_attachment( $id, true );
+	return $ist;
+};
+$pruefe( 'Bildnachweis: „Foto:“ hält kurze Namen fest, lange dürfen in die nächste Zeile', array_map( $nachweis, array( 'Foto: Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto: imago' ) ), array( 'Foto:_Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto:_imago' ) );
 $zitat = fn( $html, $ort ) => preg_replace( array( '#<figure class="zitat-gross".*?</figure>#s', '/\s+/' ), array( '[Zitat]', '' ), dct_zitat_setzen( $html, 'So ist das', 'Wer', $ort ) );
 $pruefe( 'Großes Zitat: vor dem gewünschten Absatz, aber nie direkt unter einer Zwischenüberschrift', array( $zitat( "<p>Eins.</p>\n<p>Zwei.</p>\n<p>„So ist das.“</p>", 'Zwei' ), $zitat( "<h2>Titel</h2>\n<p>Eins.</p>\n<p>„So ist das.“</p>", 'Eins' ), $zitat( '<p>Eins.</p>', 'Eins' ) ), array( '<p>Eins.</p>[Zitat]<p>Zwei.</p><p>„Soistdas.“</p>', '<h2>Titel</h2><p>Eins.</p>[Zitat]<p>„Soistdas.“</p>', '<p>Eins.</p>' ) );
 // Zwei Bausteine mit demselben Klassennamen verstellen sich gegenseitig, ohne dass es bei der Arbeit am zweiten auffällt.
@@ -591,6 +598,7 @@ foreach ( file( get_template_directory() . '/style.css' ) as $nr => $zeile ) {
 	}
 }
 $pruefe( 'Style: Kein Klassenname steht für zwei Bausteine', array( count( $orte ) > 200, implode( ', ', array_keys( array_filter( $orte, fn( $n ) => max( $n ) - min( $n ) > 100 ) ) ) ), array( true, '' ) );
+$pruefe( 'Zusammenhalt: „e. V.“, „De Kull“, „Platz 16“, Lizenzen und „20. Spiel“', str_replace( array( "\u{a0}", "\u{2060}" ), array( '_', '~' ), dct_zusammen( 'Borussia e. V. und „De Kull“, Platz 16 nach dem 20. Spiel, ODbL 1.0, dl-de/by-2-0' ) ), 'Borussia e._V. und „De_Kull“, Platz_16 nach dem 20._Spiel, ODbL_1.0, dl-~de/by-2-0' );
 $pruefe( 'Zusammenhalt: nur im Text, nie in einer Adresse', str_replace( "\u{2060}", '~', dct_zusammen( '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-Pokal</a> mit S-Pulse in der Serie-A-Saison' ) ), '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-~Pokal</a> mit S-~Pulse in der Serie-~A-Saison' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );

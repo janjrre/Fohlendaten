@@ -36,7 +36,7 @@ while ( have_posts() ) :
 				<?php endforeach; ?>
 				<p>Aufstellungen der Spiele aus der Kull: <a href="https://datencenter.dfb.de/" rel="noopener">DFB-Datencenter</a>, <a href="https://de.wikipedia.org/wiki/B%C3%BCchsenwurfspiel" rel="noopener">Wikipedia</a> für das 7:1 gegen Inter und <a href="https://rsssf.org/tablesd/duitec-borussiam86.html" rel="noopener">RSSSF</a> für das 5:1 gegen Real.</p>
 				<p>Orte und Entfernungen auf der Seite „Auswärts“: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license noopener">CC BY 4.0</a>. Umrisse der Karte: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>, gemeinfrei.</p>
-				<p>Spielstände und Tabellen der laufenden Saison: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Die Werte in den Datenchecks nennt jeder Beitrag selbst.</p>
+				<p>Spielstände und Tabellen der laufenden Saison: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Die Werte in den Datenchecks nennt jeder Beitrag selbst.</p>
 			</div>
 		</article>
 	</main>

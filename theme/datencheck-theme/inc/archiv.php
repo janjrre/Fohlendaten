@@ -23,7 +23,7 @@ function dct_archiv() {
  */
 function dct_archiv_quelle() {
 	$seite = get_page_by_path( 'bildnachweise' );
-	return $seite && 'publish' === get_post_status( $seite ) ? 'Ergebnisse: RSSSF, <span class="fest">football-data.co.uk</span> und OpenLigaDB, abgeglichen mit dem DFB. <a href="' . esc_url( get_permalink( $seite ) ) . '#zahlen">Alle Quellen und Verfasser</a>.' : dct_archiv_quelle_lang();
+	return $seite && 'publish' === get_post_status( $seite ) ? 'Ergebnisse: RSSSF, <span class="fest">football-data.co.uk</span> und OpenLigaDB, abgeglichen mit dem DFB. <a href="' . esc_url( get_permalink( $seite ) ) . '#zahlen">Alle&nbsp;Quellen und Verfasser</a>.' : dct_archiv_quelle_lang();
 }
 
 function dct_archiv_quelle_lang() {
