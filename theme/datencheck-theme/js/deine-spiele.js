@@ -138,7 +138,7 @@
 	const zeile = ( s ) => {
 		const li = el( 'li', `ist-${ s.wie }` ), l = el( 'label' ), k = el( 'input' ), wer = el( 'span', 'deine__wer' ), daheim = s.wo > 0, jahr = nach() === 'gegner';
 		k.type = 'checkbox'; k.value = s.tag; k.checked = mein.has( s.tag );
-		wer.append( el( 'b', '', daheim ? `Gladbach – ${ s.gegner }` : `${ s.gegner } – Gladbach` ) );
+		wer.append( el( 'b', '', daheim ? `Gladbach\u00a0– ${ s.gegner }` : `${ s.gegner }\u00a0– Gladbach` ) );
 		const unter = [ jahr ? datum( s ) : '', s.art, s.wo === 2 || ( s.wo === 1 && s.ort ) ? `in ${ s.ort }` : '', s.dazu, s.leer ? 'ohne\u00a0Zuschauer' : '' ].filter( Boolean ).join( ', ' );
 		if ( unter ) wer.append( el( 'small', '', unter ) );
 		l.append( k, ...( jahr ? [] : [ el( 'span', 'deine__tag', kurz( s ) ) ] ), wer, el( 'b', 'deine__erg', daheim ? `${ s.tore }:${ s.gegen }` : `${ s.gegen }:${ s.tore }` ) );

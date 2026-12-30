@@ -12,7 +12,7 @@ function dct_zusammen( $text ) {
 	static $muster = array(
 		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde|Bundesliga|FC|FSV)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
 		'/(?<=\d-)(?=mal\b)/u',
-		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=Mio\.|Mrd\.) (?=€|Euro\b)/u',
+		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=Mio\.|Mrd\.) (?=€|Euro\b)|(?<=\b[Ss]eit) (?=(?:19|20)\d\d\b)/u',
 		'/\bBY-(?=SA\b)/',
 		'/\b(DFB|UEFA)-(?=[CP])/',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
@@ -460,7 +460,7 @@ function dct_wege_dazu() {
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
 		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
-		'deine-spiele'   => 'Deine Spiele: Wo warst du dabei?',
+		'deine-spiele'   => "Deine Spiele: Wo\u{a0}warst du dabei?",
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
 	);

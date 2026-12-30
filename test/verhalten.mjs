@@ -506,22 +506,22 @@ for ( const s of liste( 'DEINE' ) ) {
 for ( const s of liste( 'DABEI' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } ), ort = () => p.evaluate( () => localStorage.getItem( 'fd-spiele' ) );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
-	await p.waitForSelector( '.dabei:not([hidden])' );
-	const davor = await ort(), ohneLink = ! await p.locator( '.dabei a' ).isVisible();
-	await p.click( '.dabei label' );
+	await p.waitForSelector( '.imstadion:not([hidden])' );
+	const davor = await ort(), ohneLink = ! await p.locator( '.imstadion a' ).isVisible();
+	await p.click( '.imstadion label' );
 	const drin = await ort();
-	await p.click( '.dabei a' );
+	await p.click( '.imstadion a' );
 	await p.waitForSelector( '.deine.ist-bereit' );
 	melde( davor === null && ohneLink && drin?.length === 3 && await p.evaluate( () => document.querySelector( '[data-zahl]' ).textContent === '1' && document.querySelectorAll( '[data-liste] :checked' ).length === 1 ), `${ s }: Ein Häkchen auf dem Spielzettel steht auch in „Deine Spiele“` );
 	const zettel = await p.evaluate( () => document.querySelector( '.deine__fakten a' )?.pathname );
 	await p.goBack( { waitUntil: 'load' } );
-	await p.waitForFunction( () => document.querySelector( '.dabei input' ).checked );
-	await p.click( '.dabei label' );
+	await p.waitForFunction( () => document.querySelector( '.imstadion input' ).checked );
+	await p.click( '.imstadion label' );
 	melde( zettel === s && await ort() === null, `${ s }: Zurück am Spielzettel lässt es sich wieder wegnehmen` );
 	await p.close();
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
-	melde( ! await ohne.locator( '.dabei' ).isVisible(), `${ s }: ohne JavaScript steht kein Häkchen da` );
+	melde( ! await ohne.locator( '.imstadion' ).isVisible(), `${ s }: ohne JavaScript steht kein Häkchen da` );
 	await ohne.close();
 }
 // Auswärts: Karte, Ortswahl, Abspielen und Schieberegler. Ohne JavaScript steht eine einfache Karte da.

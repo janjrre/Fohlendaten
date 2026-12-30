@@ -15,12 +15,12 @@ function dct_dein_seite() {
 function dct_dabei( $z ) {
 	$seite = dct_dein_seite();
 	if ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_OHNE_ZUSCHAUER, true ) ) {
-		return '<p class="dabei"><span>Wegen Corona durfte niemand ins Stadion.</span></p>';
+		return '<p class="imstadion"><span>Wegen Corona durfte niemand ins Stadion.</span></p>';
 	}
 	if ( ! $seite || ! $z['tore'] ) {
 		return '';
 	}
-	return '<p class="dabei" data-dabei hidden><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
+	return '<p class="imstadion" data-dabei hidden><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
 }
 
 /**
