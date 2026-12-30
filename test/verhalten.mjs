@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -120,6 +120,8 @@ for ( const s of liste( 'RECHNER' ) ) {
 		await p.locator( '.rechner__vorlagen [data-heim]' ).click();
 		const d = await lies();
 		melde( d.punkte === a.basis + 3 * a.daheim && ! await p.evaluate( () => document.querySelector( '[data-teilen]' ).hidden ), `${ s } ${ w }: Alle Heimspiele gewonnen (${ d.punkte })` );
+		const abstieg = async () => { await p.waitForFunction( () => ! document.querySelector( '.rechner__prognose .ist-dran' ), null, { timeout: 20000 } ); return p.textContent( '.rechner__prognose b' ); };
+		const mitPrognose = await p.locator( '.tipps li[data-heim][data-spiel]' ).count() > 0, daheim = mitPrognose ? await abstieg() : '';
 		await p.locator( '[data-folge]' ).first().click();
 		const v = await lies();
 		const zahl = v.text.includes( 'allen' ) ? v.alle : v.text.includes( 'keiner' ) || v.text.includes( 'nie' ) ? 0 : v.text.includes( 'einer von' ) ? 1 : +/in (\d+) von/.exec( v.text )[ 1 ];
@@ -130,6 +132,7 @@ for ( const s of liste( 'RECHNER' ) ) {
 		await p.locator( '[data-leer]' ).click();
 		const l = await lies();
 		melde( l.punkte === a.basis && l.hash === '', `${ s } ${ w }: Leeren setzt alles zurück` );
+		if ( mitPrognose ) melde( +daheim.replace( /\D/g, '' ) < +( await abstieg() ), `${ s } ${ w }: Mit Heimsiegen sinkt der Abstieg von ${ await abstieg() } auf ${ daheim }` );
 		await p.locator( '.tipps input' ).first().focus();
 		await p.keyboard.press( 'Space' );
 		await p.keyboard.press( 'ArrowRight' );
@@ -357,7 +360,8 @@ for ( const s of liste( 'ABPFIFF' ) ) {
 	melde( passt( vor ) && php === js && vor.satz.startsWith( `Nach ${ vor.min } Minuten` ), `${ s }: Server und Browser rechnen dieselbe Tabelle (${ vor.satz })` );
 	await p.click( '[data-schritt="1"]' );
 	const nach = await lies();
-	melde( +nach.min === +vor.min + 1 && passt( nach ) && new URL( p.url() ).hash === `#${ nach.min }`, `${ s }: Plus geht eine Minute weiter und steht in der Adresse (${ nach.min })` );
+	const naechste = +vor.min + 1;
+	melde( nach.min === ( naechste > 90 ? '90+' : `${ naechste }` ) && passt( nach ) && new URL( p.url() ).hash === `#${ naechste }`, `${ s }: Plus geht eine Minute weiter und steht in der Adresse (${ nach.min })` );
 	await p.focus( '.abpfiff input' );
 	await p.keyboard.press( 'End' );
 	const ende = await lies();
@@ -367,6 +371,36 @@ for ( const s of liste( 'ABPFIFF' ) ) {
 	const pause = await lies();
 	melde( pause.min === '45' && passt( pause ), `${ s }: Link auf die Pause (${ pause.satz })` );
 	await p.click( '.abpfiff [data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	await p.close();
+}
+for ( const s of liste( 'PROGNOSE' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const r = await p.evaluate( async () => {
+		const d = JSON.parse( document.querySelector( '[data-prognose]' ).dataset.prognose ), li = document.querySelector( '.halten li' );
+		const laeufe = ( f ) => new Promise( ( gut ) => window.dctLaeufe( d, new Map( f ), ( ab ) => gut( Math.round( ab * 100 ) ) ) );
+		const feld = ( k ) => document.querySelectorAll( `.hundert ${ k }` ).length;
+		const aus = [];
+		for ( const o of [ 0, 1, 2 ] ) aus.push( await laeufe( [ [ +li.dataset.spiel, o ] ] ) );
+		return { ohne: await laeufe( [] ), jetzt: Math.round( d.jetzt[ 0 ] * 100 ), aus, da: [ ...li.querySelectorAll( 'b' ) ].map( ( b ) => parseInt( b.textContent.replace( /\D/g, '' ) ) ), kaesten: feld( 'i' ), ab: feld( '.ist-ab' ), zahl: +document.querySelector( '.prognose__feld li.ist-ab b' ).textContent };
+	} );
+	melde( r.ohne === r.jetzt && String( r.aus ) === String( r.da ), `${ s }: Server und Browser rechnen dasselbe (${ r.ohne }; ${ r.aus })` );
+	melde( r.kaesten === 100 && r.ab === r.zahl && Math.abs( r.ab - r.jetzt ) < 2, `${ s }: 100 Kästchen, davon ${ r.ab } abgestiegen` );
+	const stand = () => p.textContent( '.halten__stand' ), fertig = () => p.waitForFunction( () => ! document.querySelector( '.ist-dran' ), null, { timeout: 20000 } );
+	const knopf = p.locator( '.halten .ist-wir .ist-gut' ), vorher = await stand();
+	await knopf.click();
+	await fertig();
+	const eins = await stand();
+	await p.locator( '.halten li:not(.ist-wir) .ist-gut' ).first().click();
+	await fertig();
+	const zwei = await stand();
+	melde( eins !== vorher && eins.includes( 'diesem Tipp' ) && parseInt( eins ) === r.aus[ r.da.indexOf( Math.min( ...r.da ) ) ] && parseInt( zwei ) <= parseInt( eins ), `${ s }: Tippen rechnet neu (${ zwei.trim().replace( /\s+/g, ' ' ) })` );
+	await p.click( '[data-leer]' );
+	await fertig();
+	melde( await stand() === vorher && await p.locator( '.halten [aria-pressed="true"]' ).count() === 0, `${ s }: Leeren stellt den Anfang wieder her` );
+	await p.click( '.prognose [data-bild]' );
 	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
 	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
 	await p.close();

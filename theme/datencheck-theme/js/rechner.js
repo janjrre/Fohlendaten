@@ -14,7 +14,19 @@
 		return a + Array.from( { length: b - a + 1 }, ( _, i ) => alle[ tage.indexOf( a + i ) ] || '-' ).join( '' );
 	};
 	const mal = ( n ) => n === 1 ? 'einer' : n;
-	let text = '';
+	let text = '', warte = 0;
+
+	/* Abstieg in 100 Fällen: Der Tipp steht fest, der Rest wird durchgespielt. */
+	const p = f.dataset.prognose && window.dctLaeufe ? JSON.parse( f.dataset.prognose ) : null, abstieg = f.querySelector( '.rechner__prognose b' );
+	const hundert = ( w ) => { const r = Math.round( w * 100 ); return w > 0 && ! r ? 'unter 1' : w < 1 && r === 100 ? 'über 99' : `${ r }`; };
+	const prognose = ( alle ) => {
+		clearTimeout( warte );
+		const fest = new Map();
+		spiele.forEach( ( li, i ) => { if ( alle[ i ] && li.dataset.spiel ) fest.set( +li.dataset.spiel, alle[ i ] === 'U' ? 1 : ( alle[ i ] === 'S' ) === ( 'heim' in li.dataset ) ? 0 : 2 ); } );
+		if ( ! fest.size ) { window.dctLaeufe( null ); abstieg.textContent = hundert( p.jetzt[ 0 ] ); abstieg.classList.remove( 'ist-dran' ); return; }
+		abstieg.classList.add( 'ist-dran' );
+		warte = setTimeout( () => window.dctLaeufe( p, fest, ( ab ) => { abstieg.textContent = hundert( ab ); abstieg.classList.remove( 'ist-dran' ); } ), 120 );
+	};
 
 	const rechne = ( merken = true ) => {
 		const alle = spiele.map( tipp ), offen = alle.filter( ( t ) => ! t ).length;
@@ -35,6 +47,7 @@
 		f.classList.toggle( 'ist-getippt', offen < alle.length );
 		teilen.hidden = offen === alle.length;
 		meldung.textContent = '';
+		if ( p && abstieg ) prognose( alle );
 		if ( merken ) history.replaceState( null, '', offen === alle.length ? location.pathname + location.search : '#' + link( alle ) );
 	};
 

@@ -15,6 +15,7 @@ function dct_werkzeuge() {
 	}
 	$liste = array();
 	$alle  = array(
+		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000 Mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
@@ -61,6 +62,16 @@ function dct_werkzeug_bild( $slug ) {
 				}
 			}
 			break;
+		case 'prognose':
+			$p = dct_prognose();
+			if ( ! $p ) {
+				return '';
+			}
+			$teile = dct_prognose_jetzt( $p );
+			for ( $i = 0; $i < 100; $i++ ) {
+				$svg .= '<rect class="ist-' . ( $i < $teile[2] ? 's' : ( $i < $teile[2] + $teile[1] ? 'u' : 'schwarz' ) ) . '" x="' . $i % 20 * 8 . '" y="' . intdiv( $i, 20 ) * 8 . '" width="7" height="7"/>';
+			}
+			return '<svg viewBox="0 0 159 39" aria-hidden="true" focusable="false">' . $svg . '</svg>';
 		case 'spielzeiten':
 			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
 			foreach ( $zeiten as $i => $z ) {

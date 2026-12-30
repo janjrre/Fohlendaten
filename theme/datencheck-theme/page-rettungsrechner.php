@@ -13,6 +13,8 @@ $dct_jahre   = count( $dct_grenzen );
 $dct_seit    = dct_zeit_name( array_key_first( $dct_grenzen ) );
 $dct_ziel    = dct_ziel( $dct_grenzen );
 $dct_n       = count( $dct_offen );
+$dct_p       = dct_prognose();
+$dct_paare   = $dct_p ? array_flip( array_map( fn( $r ) => $r[0] . '-' . $r[1], $dct_p['rest'] ) ) : array();
 $dct_vorlagen = array_filter( array(
 	'Wie Mainz 2020/21'    => dct_endspurt( 2020, 81, $dct_n ),
 	'Wie Gladbach 2010/11' => dct_endspurt( 2010, DCT_VEREIN, $dct_n ),
@@ -32,11 +34,12 @@ while ( have_posts() ) :
 			</div>
 		</header>
 		<?php if ( $dct_wir && $dct_n ) : ?>
-			<form class="rechner__innen" data-punkte="<?php echo (int) $dct_wir['punkte']; ?>" data-seit="<?php echo esc_attr( $dct_seit ); ?>" autocomplete="off">
+			<form class="rechner__innen" data-punkte="<?php echo (int) $dct_wir['punkte']; ?>" data-seit="<?php echo esc_attr( $dct_seit ); ?>"<?php echo $dct_p ? ' data-prognose="' . esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ) . '"' : ''; ?> autocomplete="off">
 				<div class="rechner__tafel">
 				<div class="rechner__stand">
 					<p class="rechner__zahl"><output><b><?php echo (int) $dct_wir['punkte']; ?></b> <span>Punkte</span></output></p>
 					<p class="rechner__urteil" aria-live="polite"><?php echo esc_html( "Noch $dct_n Spiele offen." ); ?></p>
+					<?php if ( $dct_p ) : ?><p class="rechner__prognose">Direkter Abstieg: <b><?php echo esc_html( dct_hundert( $dct_p['vereine'][ DCT_VEREIN ]['ab'] ) ); ?></b> von 100 Fällen<?php if ( dct_prognose_seite() ) : ?><a href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie das geht</a><?php endif; ?></p><?php endif; ?>
 				</div>
 				<section class="rechner__frueher" aria-labelledby="r-frueher">
 					<h2 id="r-frueher">So viele Punkte hatte der 15. am Ende</h2>
@@ -54,7 +57,7 @@ while ( have_posts() ) :
 					</p>
 					<ol class="tipps">
 						<?php foreach ( $dct_offen as $dct_s ) : $dct_id = 't' . $dct_s['nummer']; ?>
-							<li data-tag="<?php echo (int) $dct_s['nummer']; ?>"<?php echo $dct_s['heim'] ? ' data-heim' : ''; ?>><div role="group" aria-labelledby="<?php echo esc_attr( $dct_id ); ?>">
+							<li data-tag="<?php echo (int) $dct_s['nummer']; ?>"<?php echo $dct_s['heim'] ? ' data-heim' : ''; ?><?php $dct_paar = $dct_s['heim'] ? DCT_VEREIN . '-' . ( $dct_s['gegner_id'] ?? 0 ) : ( $dct_s['gegner_id'] ?? 0 ) . '-' . DCT_VEREIN; echo isset( $dct_paare[ $dct_paar ] ) ? ' data-spiel="' . (int) $dct_paare[ $dct_paar ] . '"' : ''; ?>><div role="group" aria-labelledby="<?php echo esc_attr( $dct_id ); ?>">
 								<p id="<?php echo esc_attr( $dct_id ); ?>"><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo esc_html( $dct_s['nummer'] . '. Spieltag, ' . ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) ); ?></small></p>
 								<?php foreach ( array( 'S' => 'Sieg', 'U' => 'Unentschieden', 'N' => 'Niederlage' ) as $dct_k => $dct_wort ) : ?>
 									<label class="ist-<?php echo esc_attr( strtolower( $dct_k ) ); ?>" title="<?php echo esc_attr( $dct_wort ); ?>"><input type="radio" name="<?php echo esc_attr( $dct_id ); ?>" value="<?php echo esc_attr( $dct_k ); ?>" aria-label="<?php echo esc_attr( $dct_wort ); ?>"><span aria-hidden="true"><?php echo esc_html( $dct_k ); ?></span></label>

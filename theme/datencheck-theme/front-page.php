@@ -70,7 +70,7 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 		</section>
 	<?php endif; ?>
 
-	<?php echo dct_rechner_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php echo dct_prognose_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php echo dct_spielarchiv_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 

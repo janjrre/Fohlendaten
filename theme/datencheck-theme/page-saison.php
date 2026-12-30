@@ -83,7 +83,7 @@ while ( have_posts() ) :
 			<?php
 			echo dct_saisonvergleich( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
-			echo dct_rechner_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+			echo dct_prognose_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			?>
 			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Spätere Termine stehen hier, sobald sie näher rücken.</p>
 		<?php else : ?>

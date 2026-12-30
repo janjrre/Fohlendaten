@@ -215,6 +215,29 @@ if ( $l ) {
 	$gegen = array_sum( array_map( fn( $s ) => count( array_filter( $s['tore'], fn( $m ) => $m < 0 ) ), dct_abpfiff_spiele( $l, 91 ) ) );
 	$pruefe( 'Abpfiff: Viertelstunden ergeben alle Gegentore', dct_abpfiff_viertel( $l )['gegen'], $gegen );
 }
+
+// Prognose
+$pruefe( 'Prognose: Ergebnis drehen', array( dct_prognose_dreh( 1, 3, 0 ), dct_prognose_dreh( 1, 3, 1 ), dct_prognose_dreh( 1, 1, 2 ), dct_prognose_dreh( 2, 0, 0 ) ), array( array( 4, 3 ), array( 1, 1 ), array( 1, 2 ), array( 2, 0 ) ) );
+$pruefe( 'Prognose: Drei Teile ergeben 100', array_map( fn( $w ) => array_sum( dct_prognose_teile( ...$w ) ), array( array( .333, .333 ), array( .6573, .1607 ), array( 0, 0 ), array( 1, 0 ), array( .005, .005 ) ) ), array( 100, 100, 100, 100, 100 ) );
+$pruefe( 'Prognose: Knapp über null ist nicht null', array( dct_hundert( 0 ), dct_hundert( .002 ), dct_hundert( .5 ), dct_hundert( .998 ), dct_hundert( 1 ) ), array( '0', 'unter 1', '50', 'über 99', '1' . '00' ) );
+$vier  = array( array( 1, 2, 5, 0 ), array( 3, 4, 1, 1 ), array( 2, 3, 0, 2 ), array( 4, 1, 1, 3 ) );
+$basis = dct_prognose_basis_aus( $vier );
+$pruefe( 'Prognose: Wer mehr trifft, greift besser an', $basis['staerken'][1][0] > $basis['staerken'][3][0] && $basis['staerken'][3][0] > $basis['staerken'][2][0], true );
+$pruefe( 'Prognose: Angriff liegt im Schnitt bei 1', round( array_sum( array_column( $basis['staerken'], 0 ) ) / 4, 6 ), 1.0 );
+$offen = array( array( 1, 3 ), array( 2, 4 ), array( 3, 1 ), array( 4, 2 ) );
+$tore  = dct_prognose_tore( array( 1, 2, 3, 4 ), $vier, $offen, $basis );
+$eins  = dct_prognose_laeufe( array( 1, 2, 3, 4 ), $vier, $offen, $tore, 2, array( 1 ), 500 );
+$pruefe( 'Prognose: Jeder Durchlauf hat genau einen Platz', array_sum( $eins['plaetze'] ), 500 );
+$pruefe( 'Prognose: Gleiche Zahlen, gleiches Ergebnis', $eins, dct_prognose_laeufe( array( 1, 2, 3, 4 ), $vier, $offen, $tore, 2, array( 1 ), 500 ) );
+$pruefe( 'Prognose: Ein Sieg schadet nie', $eins['spiele'][1][0][0] <= $eins['spiele'][1][1][0] && $eins['spiele'][1][1][0] <= $eins['spiele'][1][2][0], true );
+$pruefe( 'Prognose: Ohne offene Spiele steht der Platz fest', array_keys( array_filter( dct_prognose_laeufe( array( 1, 2, 3, 4 ), $vier, array(), array(), 1, array(), 10 )['plaetze'] ) ), array( 1 ) );
+$p = dct_prognose();
+if ( $p ) {
+	$pruefe( 'Prognose: Zwei von achtzehn steigen direkt ab', round( array_sum( array_column( $p['vereine'], 'ab' ) ), 2 ), 2.0 );
+	$pruefe( 'Prognose: Einer wird Erster', round( array_sum( array_column( $p['vereine'], 'erster' ) ), 2 ), 1.0 );
+	$pruefe( 'Prognose: Verlauf ohne Lücken', array_keys( $p['verlauf'] ), range( 0, $p['fertig'] ) );
+	$pruefe( 'Prognose: Restprogramm hat alle Spiele', count( dct_prognose_rest( $p, $l ) ), 34 - count( dct_abpfiff_spiele( $l, 91 ) ) );
+}
 $ics = dct_kalender();
 $pruefe( 'Kalender: ein Eintrag je Spiel, jede Nummer einmal', array( substr_count( $ics, 'BEGIN:VEVENT' ), substr_count( $ics, 'END:VEVENT' ), count( array_unique( preg_match_all( '/^UID:.*$/m', $ics, $u ) ? $u[0] : array() ) ) ), array_fill( 0, 3, count( dct_saison()['spiele'] ) ) );
 $pruefe( 'Kalender: keine Zeile über 75 Bytes, sauber in UTF-8', array( array_filter( explode( "\r\n", $ics ), fn( $z ) => strlen( $z ) > 75 || ! mb_check_encoding( $z, 'UTF-8' ) ), substr_count( str_replace( "\r\n", '', $ics ), "\n" ) ), array( array(), 0 ) );

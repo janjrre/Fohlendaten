@@ -1,0 +1,144 @@
+<?php
+/**
+ * Seite „Prognose“: wie oft Gladbach absteigt, wenn man den Rest der Saison 20.000-mal durchspielt.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+$dct_p = dct_prognose();
+$dct_l = dct_liga();
+while ( have_posts() ) :
+	the_post();
+	?>
+	<main id="main" class="prognose">
+		<?php
+		if ( $dct_p ) :
+			$dct_teile   = dct_prognose_jetzt( $dct_p );
+			$dct_wir     = $dct_p['vereine'][ DCT_VEREIN ];
+			$dct_tag     = dct_prognose_spieltag( $dct_p, $dct_l );
+			$dct_rest    = dct_prognose_rest( $dct_p, $dct_l );
+			$dct_verlauf = $dct_p['verlauf'];
+			$dct_probe   = dct_prognose_probe( $dct_p['fertig'] );
+			?>
+		<div class="prognose__kopf" data-prognose="<?php echo esc_attr( wp_json_encode( dct_prognose_daten( $dct_p ) ) ); ?>">
+			<header>
+				<h1><?php the_title(); ?></h1>
+				<p class="prognose__antwort"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
+				<p><?php echo esc_html( 'Die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele, ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "\u{a0}Mal" . ' durchgespielt. Jedes Kästchen steht für einen von 100 Fällen. Im Schnitt kommt Gladbach auf ' . dct_menge( (int) round( $dct_wir['punkte'] ), 'Punkt', 'Punkte' ) . '.' ); ?></p>
+				<p class="prognose__knopf"><button type="button" data-bild hidden>Als Bild teilen</button></p>
+			</header>
+			<?php echo dct_prognose_bild( $dct_teile ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		</div>
+
+		<?php if ( $dct_tag['wichtig'] ) : ?>
+		<section class="halten" aria-labelledby="p-halten">
+			<div class="halten__kopf">
+				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Für wen du am ' . $dct_p['tag'] . '. Spieltag hältst' ); ?></h2>
+				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Grün hilft am meisten. <span class="nur-js">Tipp mehrere Spiele an, dann rechnet die Seite neu.</span></p>
+				<div class="halten__stand" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-leer hidden>Leeren</button></div>
+			</div>
+			<ol<?php echo 0 === ( count( $dct_tag['wichtig'] ) - 1 ) % 2 && ( count( $dct_tag['wichtig'] ) - 1 ) % 3 ? ' class="zu-zweit"' : ''; ?>>
+				<?php foreach ( $dct_tag['wichtig'] as $dct_s ) : ?>
+				<li data-spiel="<?php echo (int) $dct_s['nr']; ?>"<?php echo $dct_s['wir'] ? ' class="ist-wir"' : ''; ?>><div role="group" aria-label="<?php echo esc_attr( $dct_s['heim'] . ' gegen ' . $dct_s['gast'] ); ?>">
+					<?php foreach ( array( $dct_s['heim'], 'Remis', $dct_s['gast'] ) as $dct_o => $dct_wort ) : ?><button type="button" aria-pressed="false" data-aus="<?php echo (int) $dct_o; ?>"<?php echo $dct_o === $dct_s['gut'] ? ' class="ist-gut"' : ''; ?> disabled><span><?php echo esc_html( $dct_wort ); ?></span><b><?php echo esc_html( dct_hundert( $dct_s['werte'][ $dct_o ] ) ); ?></b></button><?php endforeach; ?>
+				</div></li>
+				<?php endforeach; ?>
+			</ol>
+			<?php if ( $dct_tag['egal'] ) : ?><p class="klein"><?php echo esc_html( 'Für Gladbach fast egal: ' . dct_aufzaehlung( array_map( fn( $s ) => $s['heim'] . ' gegen ' . $s['gast'], $dct_tag['egal'] ) ) . '.' ); ?></p><?php endif; ?>
+		</section>
+		<?php endif; ?>
+
+		<?php
+		if ( count( $dct_verlauf ) > 1 ) :
+			$dct_erster = reset( $dct_verlauf );
+			$dct_start  = array_key_first( $dct_verlauf );
+			?>
+		<section class="weg100" aria-labelledby="p-weg">
+			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( 0 === $dct_start ? 'Vor dem ersten Spieltag waren es ' . dct_hundert( $dct_erster[0] ) : 'Nach dem ' . $dct_start . '. Spieltag waren es ' . dct_hundert( $dct_erster[0] ) ); ?></h2>
+			<p class="unterzeile">Direkter Abstieg (schwarz), Relegation (grau) und Rettung (grün) in 100 Fällen, nach jedem Spieltag</p>
+			<p class="screen-reader-text">Direkter Abstieg in 100 Fällen: <?php echo esc_html( implode( ', ', array_map( fn( $t, $v ) => ( $t ? "nach dem $t. Spieltag " : 'vor der Saison ' ) . dct_hundert( $v[0] ), array_keys( $dct_verlauf ), $dct_verlauf ) ) ); ?>.</p>
+			<div class="weg100__bild" aria-hidden="true">
+				<?php
+				for ( $dct_i = 0; $dct_i <= 34; $dct_i++ ) :
+					$dct_v = $dct_verlauf[ $dct_i ] ?? null;
+					$dct_t = $dct_v ? dct_prognose_teile( ...$dct_v ) : null;
+					?>
+					<div<?php echo $dct_t ? ' style="--a:' . (int) $dct_t[0] . ';--r:' . (int) $dct_t[1] . '"' : ''; ?><?php echo 0 === $dct_i % 5 ? ' data-tag="' . (int) $dct_i . '"' : ''; ?>><?php if ( $dct_t ) : ?><i></i><i></i><?php endif; ?><?php if ( $dct_v && ( $dct_i === $dct_start || array_key_last( $dct_verlauf ) === $dct_i ) ) : ?><b><?php echo esc_html( dct_hundert( $dct_v[0] ) ); ?></b><?php endif; ?></div>
+				<?php endfor; ?>
+			</div>
+		</section>
+		<?php endif; ?>
+
+		<?php
+		if ( $dct_rest ) :
+			$dct_spannen = array_map( fn( $s ) => $s['nieder'] - $s['sieg'], $dct_rest );
+			$dct_top     = $dct_rest[ array_search( max( $dct_spannen ), $dct_spannen, true ) ];
+			$dct_von     = min( array_column( $dct_rest, 'sieg' ) ) * 100;
+			$dct_bis     = max( array_column( $dct_rest, 'nieder' ) ) * 100;
+			$dct_x       = fn( $w ) => round( ( $w * 100 - $dct_von ) / max( 1, $dct_bis - $dct_von ) * 100, 2 );
+			?>
+		<section class="hanteln" aria-labelledby="p-rest">
+			<div>
+				<h2 class="ueberschrift" id="p-rest"><?php echo esc_html( 1 === count( $dct_rest ) ? 'Das letzte Spiel' : 'Am meisten hängt am Spiel ' . dct_gegen( $dct_top ) ); ?></h2>
+				<p><?php echo esc_html( 'Gewinnt Gladbach am ' . $dct_top['tag'] . '. Spieltag, sinkt der Wert auf ' . dct_hundert( $dct_top['sieg'] ) . '. Nach einer Niederlage wären es ' . dct_hundert( $dct_top['nieder'] ) . '.' ); ?></p>
+				<p class="hanteln__legende"><span>nach einem Sieg</span><span>nach einer Niederlage</span></p>
+			</div>
+			<ol>
+				<?php foreach ( $dct_rest as $dct_s ) : ?>
+				<li<?php echo $dct_s === $dct_top ? ' class="ist-top"' : ''; ?>><p><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo (int) $dct_s['tag']; ?>. Spieltag<span>, <?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></small></p><div style="--s:<?php echo esc_attr( $dct_x( $dct_s['sieg'] ) ); ?>;--n:<?php echo esc_attr( $dct_x( $dct_s['nieder'] ) ); ?>"><i><span class="screen-reader-text">Nach einem Sieg </span><?php echo esc_html( dct_hundert( $dct_s['sieg'] ) ); ?></i><i><span class="screen-reader-text">, nach einer Niederlage </span><?php echo esc_html( dct_hundert( $dct_s['nieder'] ) ); ?></i></div></li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php endif; ?>
+
+		<div class="prognose__rest">
+			<section aria-labelledby="p-tabelle">
+				<h2 class="ueberschrift" id="p-tabelle">So endet die Saison im Schnitt</h2>
+				<table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th><th scope="col"><abbr title="Relegation, in 100 Fällen">Rel.</abbr></th><th scope="col"><abbr title="Direkter Abstieg, in 100 Fällen">Abstieg</abbr></th></tr></thead><tbody>
+					<?php
+					$dct_alle = $dct_p['vereine'];
+					uasort( $dct_alle, fn( $a, $b ) => $b['punkte'] <=> $a['punkte'] );
+					$dct_i = 0;
+					foreach ( $dct_alle as $dct_id => $dct_v ) :
+						?>
+					<tr<?php echo DCT_VEREIN === $dct_id ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) ++$dct_i; ?></td><th scope="row"><?php echo esc_html( $dct_l['vereine'][ $dct_id ] ?? '' ); ?></th><td><b><?php echo (int) round( $dct_v['punkte'] ); ?></b></td><td><?php echo esc_html( $dct_v['relegation'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['relegation'] ) ) : '' ); ?></td><td><?php echo esc_html( $dct_v['ab'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['ab'] ) ) : '' ); ?></td></tr>
+					<?php endforeach; ?>
+				</tbody></table>
+			</section>
+			<?php
+			if ( $dct_probe && $dct_probe['liste'] && $dct_teile[0] >= 25 ) :
+				$dct_n     = count( $dct_probe['liste'] );
+				$dct_unten = array_filter( $dct_probe['liste'], fn( $z ) => $z[3] > 16 );
+				$dct_davon = array_filter( $dct_probe['liste'], fn( $z ) => $z[3] < 17 );
+				$dct_zahl  = count( $dct_davon );
+				?>
+			<section class="probe" aria-labelledby="p-probe">
+				<h2 class="ueberschrift" id="p-probe"><?php echo esc_html( $dct_zahl ? ( 1 === $dct_zahl ? 'Einer' : dct_zahlwort( $dct_zahl, true ) ) . ' von ' . $dct_n . ( 1 === $dct_zahl ? ' hat' : ' haben' ) . ' es noch gedreht' : 'Gedreht hat es bisher keiner' ); ?></h2>
+				<p><?php echo esc_html( 'Seit ' . dct_zeit_name( $dct_probe['von'] ) . ' standen nach dem ' . $dct_p['fertig'] . '. Spieltag ' . $dct_n . ' Vereine bei mehr als 50. ' . ( $dct_unten ? count( $dct_unten ) . ' stiegen direkt ab.' : '' ) ); ?></p>
+				<?php foreach ( array( array( $dct_davon, 'ist-drin', 'Kamen davon' ), array( $dct_unten, '', 'Stiegen ab' ) ) as list( $dct_liste, $dct_klasse, $dct_wort ) ) : ?>
+					<?php if ( $dct_liste ) : ?>
+				<h3><?php echo esc_html( $dct_wort ); ?></h3>
+				<ul<?php echo $dct_klasse ? ' class="' . esc_attr( $dct_klasse ) . '"' : ''; ?>>
+						<?php foreach ( $dct_liste as $dct_z ) : ?><li><b><?php echo (int) $dct_z[2]; ?></b><span><?php echo esc_html( $dct_z[1] ); ?><small><?php echo esc_html( dct_zeit_name( $dct_z[0] ) . ', Platz ' . $dct_z[3] ); ?></small></span></li><?php endforeach; ?>
+				</ul>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</section>
+			<?php endif; ?>
+		</div>
+
+		<section class="prognose__weg" aria-labelledby="p-methode">
+			<h2 class="ueberschrift" id="p-methode">So wird gerechnet</h2>
+			<div>
+				<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content pokale__text"><?php the_content(); ?></div><?php endif; ?>
+				<p>Jeder Verein bekommt einen Wert für den Angriff und einen für die Abwehr. Beide kommen aus den Toren dieser Saison und zu einem Teil aus der vorigen. Daraus folgt für jedes offene Spiel, wie viele Tore beide Seiten im Schnitt schießen. Den Rest macht der Zufall, <?php echo esc_html( number_format( DCT_LAEUFE, 0, ',', '.' ) ); ?>&nbsp;Mal.</p>
+				<p>Verletzungen, Transfers und Trainerwechsel kennt die Rechnung nicht. <?php echo $dct_probe ? esc_html( 'Geprüft ist sie an allen Bundesliga-Spielzeiten von ' . dct_zeit_name( $dct_probe['von'] ) . ' bis ' . dct_zeit_name( $dct_probe['bis'] ) . ': Wo sie 20 bis 40 von 100 sagte, im Schnitt ' . $dct_probe['mitte'][0] . ', stiegen am Ende ' . $dct_probe['mitte'][1] . ' von 100 ab.' ) : ''; ?></p>
+				<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. Rechnung: Fohlendaten.</p>
+			</div>
+		</section>
+		<?php else : ?>
+		<div class="prognose__kopf"><header><h1><?php the_title(); ?></h1><p>Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p></header></div>
+		<?php endif; ?>
+	</main>
+	<?php
+endwhile;
+get_footer();
