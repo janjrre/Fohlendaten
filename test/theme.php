@@ -602,5 +602,7 @@ $pruefe( 'Zusammenhalt: „e. V.“, „De Kull“, „Platz 16“, Lizenzen und
 $pruefe( 'Zusammenhalt: nur im Text, nie in einer Adresse', str_replace( "\u{2060}", '~', dct_zusammen( '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-Pokal</a> mit S-Pulse in der Serie-A-Saison' ) ), '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-~Pokal</a> mit S-~Pulse in der Serie-~A-Saison' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );
+$pruefe( 'Hinweisseite: liest den Start aus dem Text, Unsinn zählt nicht', array_map( fn( $t ) => dct_hinweis_zeit( $t )?->format( 'c' ), array( 'Anpfiff am 6. Januar 2027 um 18 Uhr.', 'Los geht es am 1. März 2027 um 9:30 Uhr', 'Am 31. Juni 2027 um 18 Uhr', 'Am 6. Januar 2027 um 25 Uhr', 'Bald geht es los.' ) ), array( '2027-01-06T18:00:00+01:00', '2027-03-01T09:30:00+01:00', null, null, null ) );
+$pruefe( 'Hinweisseite: Tage, Stunden und angefangene Minuten', array_map( 'dct_hinweis_rest', array( 2 * 86400 + 3 * 3600 + 61, 60, 1, 0, -500 ) ), array( array( 2, 3, 2 ), array( 0, 0, 1 ), array( 0, 0, 1 ), array( 0, 0, 0 ), array( 0, 0, 0 ) ) );
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

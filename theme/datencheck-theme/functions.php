@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.42.6' );
+define( 'DCT_VERSION', '4.42.7' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -53,6 +53,7 @@ require get_template_directory() . '/inc/quiz.php';
 require get_template_directory() . '/inc/bloecke.php';
 require get_template_directory() . '/inc/tabellen.php';
 require get_template_directory() . '/inc/vorschau.php';
+require get_template_directory() . '/inc/hinweisseite.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -91,10 +92,16 @@ add_action( 'after_setup_theme', function () {
 
 $GLOBALS['content_width'] = 680;
 
+/**
+ * stil.css entsteht erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
+ */
+function dct_stil_adresse() {
+	return is_readable( get_template_directory() . '/stil.css' ) ? get_template_directory_uri() . '/stil.css' : get_stylesheet_uri();
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 	$basis = get_template_directory_uri();
-	// stil.css entsteht erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
-	wp_enqueue_style( 'dct-stil', is_readable( get_template_directory() . '/stil.css' ) ? "$basis/stil.css" : get_stylesheet_uri(), array(), DCT_VERSION );
+	wp_enqueue_style( 'dct-stil', dct_stil_adresse(), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;

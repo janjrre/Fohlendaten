@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.42.6
+Version: 4.42.7
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2660,6 +2660,26 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 }
 
 /* ---------- Fußzeile ---------- */
+/* ---------- Hinweisseite vor dem Start ---------- */
+.bald { overflow-x: clip; }
+.bald__seite { display: grid; grid-template-rows: minmax(11rem, 1fr) auto; min-height: 100vh; min-height: 100svh; background: var(--schwarz) !important; color: #fff; }
+.bald__bild { position: relative; min-height: 0; padding-bottom: 1rem; background: var(--streifen-q) bottom / 100% 1rem no-repeat; }
+.bald__bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.bald__text { padding: 1.25rem var(--rand) 1.25rem; }
+.bald__text h1 { margin-top: 1.5rem; font-size: var(--g6); }
+.bald__uhr { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.5rem; font: 900 var(--g5)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.bald__uhr b { display: block; font-weight: 900; } .bald__uhr small { display: block; margin-top: .25rem; font: 500 var(--t2)/1.3 var(--text); color: var(--d-text); }
+.bald__uhr span + span { padding-left: 1.5rem; border-left: 1px solid var(--d-linie); }
+.bald__worum { max-width: 34rem; margin-top: 1.5rem; } .bald__klein { max-width: 34rem; margin-top: 1.25rem; font-size: var(--t2); color: var(--d-text); } .bald__worum + .bald__klein { margin-top: .75rem; } .bald__links { display: flex; gap: 1.25rem; margin-top: .5rem; font-size: var(--t2); } .bald__links a { padding-block: .6rem; }
+.bald .bildtext { margin-top: 1.25rem; color: var(--d-leise); }
+@media (min-width: 60rem) {
+	.bald__seite { grid-template: minmax(100svh, auto) / minmax(0, 1fr) minmax(0, 1fr); }
+	.bald__bild { padding: 0 1.5rem 0 0; background: var(--streifen-h) right / 1.5rem 100% no-repeat; }
+	.bald__bild img { position: absolute; inset: 0; width: calc(100% - 1.5rem); }
+	.bald__text { display: flex; flex-direction: column; padding: 2.5rem var(--rand) 2rem 4rem; } .bald__text h1 { margin-top: auto; } .bald__text .bildtext { margin-top: auto; padding-top: 2rem; }
+}
+@media (max-height: 30rem) and (max-width: 59.99rem) { .bald__seite { grid-template-rows: 9rem auto; } }
+
 .fuss { border-top: 1px solid var(--d-linie); background: var(--schwarz); color: #fff; }
 .fuss__bild img { width: 100%; height: clamp(15rem, 56vw, 34rem); object-fit: cover; object-position: 50% 62%; }
 .fuss__bild figcaption { padding: .5rem var(--seite) 0; color: var(--d-leise); }

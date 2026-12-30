@@ -71,6 +71,7 @@ update_option( 'dcw_start', array( 'an' => 1, 'text' => 'Bald geht es los.', 'sc
 $a = holen( '/' );
 gleich( 'Hinweisseite antwortet mit 503', $a['code'], 503 );
 gleich( 'Hinweisseite verrät keinen Beitrag', str_contains( $a['text'], 'Namenstest' ), false );
+gleich( 'Hinweisseite nennt den Text und bleibt aus den Suchmaschinen', array( str_contains( $a['text'], 'Bald geht es los.' ), str_contains( $a['text'], 'noindex' ), (bool) preg_match( '/^x-robots-tag: noindex/mi', $a['kopf'] ) ), array( true, true, true ) );
 $a = holen( '/?fd_vorschau=nur-fuer-tests', array(), false );
 gleich( 'Vorschaulink setzt das Cookie', (bool) preg_match( '/set-cookie: dcw_start=([^;\s]+)/i', $a['kopf'], $m ), true );
 gleich( 'Mit Cookie ist die Website sichtbar', holen( '/', array( 'Cookie: dcw_start=' . ( $m[1] ?? '' ) ) )['code'], 200 );
