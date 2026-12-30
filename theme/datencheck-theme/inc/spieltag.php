@@ -201,7 +201,9 @@ function dct_spieltag( $holen = false ) {
 	$plaetze        = array_flip( array_column( $vorher, 'id' ) );
 	$aus['tabelle'] = array_map( fn( $z, $i ) => $z + array( 'mehr' => $aus['angefangen'] && array_sum( array_column( $vorher, 'spiele' ) ) ? $plaetze[ $z['id'] ] - $i : 0 ), $jetzt, array_keys( $jetzt ) );
 	$platz          = array_search( DCT_VEREIN, array_column( $jetzt, 'id' ), true );
-	$aus['platz']   = false === $platz ? null : $aus['tabelle'][ $platz ] + array( 'platz' => $platz + 1 );
+	$gespielt       = array_sum( array_column( $jetzt, 'spiele' ) );
+	$aus['tabelle'] = $gespielt ? $aus['tabelle'] : array();
+	$aus['platz']   = false === $platz || ! $gespielt ? null : $aus['tabelle'][ $platz ] + array( 'platz' => $platz + 1 );
 
 	$p               = dct_prognose();
 	$aus['prognose'] = null;
@@ -289,8 +291,8 @@ function dct_spieltag_html( $d ) {
 		}
 		$html .= '</section>';
 	}
-	if ( $platz ) {
-		$html .= '<ul class="spieltag__werte"><li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $d['laeuft'] ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>'
+	if ( $platz || $p ) {
+		$html .= '<ul class="spieltag__werte">' . ( $platz ? '<li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $d['laeuft'] ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>' : '' )
 			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b><i data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . "</i>\u{a0}%</b> <span>direkter Abstieg" . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? ', vorher ' . esc_html( dct_hundert( $p['vorher'] ) ) : '' ) . '</span></li>' : '' ) . '</ul>';
 	}
 	$html   .= '</div><div class="spieltag__rest"><section class="spieltag__spiele" aria-labelledby="s-spiele"><h2 class="ueberschrift" id="s-spiele">' . esc_html( $d['laeuft'] ? 'So steht es' : ( $d['fertig'] ? 'Alle Ergebnisse' : ( $d['angefangen'] ? 'Der Stand der Dinge' : 'Alle Spiele' ) ) ) . '</h2>';
@@ -300,6 +302,9 @@ function dct_spieltag_html( $d ) {
 	}
 	foreach ( $gruppen as $zeit => $spiele ) {
 		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . ' Uhr' ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
+	}
+	if ( ! $d['tabelle'] ) {
+		return $html . '</section></div>';
 	}
 	$html .= '</section><section class="spieltag__tabelle" aria-labelledby="s-tabelle"><h2 class="ueberschrift" id="s-tabelle">' . ( $d['laeuft'] ? 'Die Tabelle in diesem Moment' : 'Die Tabelle' ) . '</h2>'
 		. '<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th><th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';

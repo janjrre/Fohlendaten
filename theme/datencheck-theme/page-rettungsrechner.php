@@ -26,7 +26,7 @@ while ( have_posts() ) :
 		<header class="titelkopf rechner__kopf">
 				<h1><?php the_title(); ?></h1>
 				<?php if ( $dct_wir && $dct_n ) : ?>
-					<p class="titelkopf__satz"><?php echo esc_html( 'Borussia Mönchengladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : "die restlichen $dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
+					<p class="titelkopf__satz"><?php echo esc_html( ( $dct_wir['spiele'] ? 'Borussia Mönchengladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) : 'Die neue Saison beginnt bei null' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : ( $dct_wir['spiele'] ? 'die restlichen ' : 'alle ' ) . "$dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
 				<?php else : ?>
 					<p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Der Rechner ist wieder da, sobald Gladbach in der Bundesliga noch Spiele vor sich hat.</p>
 				<?php endif; ?>

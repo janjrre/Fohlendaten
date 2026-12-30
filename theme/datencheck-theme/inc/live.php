@@ -104,8 +104,10 @@ function dct_live_titel( $s, $l ) {
 function dct_live_html( $s, $l ) {
 	$heim = $s['heim'] ? 'Gladbach' : $s['gegner'];
 	$gast = $s['heim'] ? $s['gegner'] : 'Gladbach';
+	// Grün heißt Führung, Grau unentschieden, Schwarz Rückstand, wie überall auf der Website.
+	$lage = empty( $l['stand'] ) ? 0 : ( $l['stand'][0] <=> $l['stand'][1] ) * ( $s['heim'] ? 1 : -1 );
 	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? 'Läuft gerade' : 'Abgepfiffen' ) . '</h2>'
-		. '<p class="spiel__paarung">' . esc_html( $heim ) . ' ' . ( empty( $l['stand'] ) ? '<span>gegen</span>' : '<b class="live__stand">' . (int) $l['stand'][0] . ':' . (int) $l['stand'][1] . '</b>' ) . ' ' . esc_html( $gast ) . '</p>';
+		. '<p class="spiel__paarung">' . esc_html( $heim ) . ' ' . ( empty( $l['stand'] ) ? '<span>gegen</span>' : '<b class="live__stand ist-' . array( 'hinten', 'gleich', 'vorn' )[ $lage + 1 ] . '">' . (int) $l['stand'][0] . ':' . (int) $l['stand'][1] . '</b>' ) . ' ' . esc_html( $gast ) . '</p>';
 	if ( ! empty( $l['tore'] ) ) {
 		$html .= '<ol class="live__tore">';
 		foreach ( $l['tore'] as $t ) {

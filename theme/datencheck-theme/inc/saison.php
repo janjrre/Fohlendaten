@@ -328,6 +328,13 @@ function dct_platz( $d ) {
 	return $stelle === false ? 0 : $stelle + 1;
 }
 
+/**
+ * Vor dem ersten Spieltag stehen alle bei null, dann sagt ein Tabellenplatz nichts.
+ */
+function dct_tabelle_da( $d ) {
+	return dct_platz( $d ) && array_sum( array_column( $d['tabelle'], 'spiele' ) );
+}
+
 function dct_spiel_wort( $zeit ) {
 	return $zeit > time() ? 'Nächstes Spiel' : ( $zeit > time() - 2 * HOUR_IN_SECONDS ? 'Läuft gerade' : 'Ergebnis folgt' );
 }
@@ -385,6 +392,39 @@ function dct_danach( $d, $n ) {
 }
 
 /**
+ * Das Spiel von heute oder gestern: Ergebnis, Verlauf und der Satz vom Spielzettel. Bis zum Ende des nächsten Tages steht es über dem nächsten Spiel.
+ */
+function dct_abend( $d ) {
+	$s = array_filter( $d['spiele'] ?? array(), fn( $s ) => $s['tore'] && $s['zeit'] <= time() );
+	usort( $s, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
+	$s     = end( $s );
+	$heute = wp_date( 'Y-m-d' );
+	$tag   = $s ? wp_date( 'Y-m-d', $s['zeit'] ) : '';
+	if ( ! $s || dct_live_spiel() || ! in_array( $tag, array( $heute, wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) ), true ) ) {
+		return '';
+	}
+	$z   = dct_zettel( $d['jahr'] )[ dct_zettel_kurz( $s ) ] ?? null;
+	$url = dct_zettel_url( $s );
+	if ( ! $z || ! $z['tore'] || ! $url ) {
+		return '';
+	}
+	$wer  = $z['heim'] ? array( 'Gladbach', $z['gegner'] ) : array( $z['gegner'], 'Gladbach' );
+	$lage = ( $z['tore'][0] <=> $z['tore'][1] ) * ( $z['heim'] ? 1 : -1 );
+	$tore = array_map( fn( $t ) => $t[5] . ' ' . dct_schuetze( $t[3] ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ( $t[4] ? ', ' . $t[4] : '' ) . ')', $z['lauf'] ?? array() );
+	$lang = dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $z ), $z['dauer'] ) );
+	$lang = array_filter( array( 'vorn' => $lang[1], 'gleich' => $lang[0], 'hinten' => $lang[-1] ) );
+	// Fällt ein Tor erst in der letzten Minute oder in der Nachspielzeit, gehört zum Stand danach keine volle Minute. Seine Farbe ist im Verlauf trotzdem zu sehen.
+	$ende = array( 'hinten', 'gleich', 'vorn' )[ ( array_sum( array_map( fn( $t ) => $t <=> 0, dct_zettel_tore( $z ) ) ) <=> 0 ) + 1 ];
+	$ende = isset( $lang[ $ende ] ) ? '' : ' <span class="ist-' . $ende . '">am Ende ' . $ende . '</span>';
+	return '<div class="abend"><div class="abend__spiel"><h2 class="rubrik">' . ( $tag === $heute ? 'Abgepfiffen' : 'Gestern' ) . '</h2>'
+		. '<p class="spiel__paarung">' . esc_html( $wer[0] ) . ' <b class="live__stand ist-' . array( 'hinten', 'gleich', 'vorn' )[ $lage + 1 ] . '">' . esc_html( dct_zettel_stand( $z ) ) . '</b> ' . esc_html( $wer[1] ) . '</p>'
+		. '<p class="abend__wort">' . esc_html( dct_zettel_titel( $z ) ) . '</p><p><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a></p></div>'
+		. ( null === $z['lauf'] ? '' : '<div class="abend__lauf">' . dct_streifen( dct_zettel_tore( $z ), $z['dauer'] ) . '<p class="abend__achse" aria-hidden="true"><span>Anpfiff</span><span style="left:' . round( 45 / ( $z['dauer'] + 3 ) * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p>'
+			. '<p class="abend__minuten" aria-hidden="true">' . implode( ' ', array_map( fn( $k, $m ) => '<span class="ist-' . $k . '">' . $m . ( array_key_first( $lang ) === $k ? ' ' . ( 1 === $m ? 'Minute' : 'Minuten' ) : '' ) . ' ' . $k . '</span>', array_keys( $lang ), $lang ) ) . $ende . '</p>'
+			. ( $tore ? '<p class="klein">' . preg_replace( '/\(\d+\.(\+\d+)?[),]/', '<span class="fest">$0</span>', esc_html( implode( ', ', $tore ) ) ) . '</p>' : '' ) . '</div>' ) . '</div>';
+}
+
+/**
  * Spielbereich der Startseite: nächstes Spiel, die letzten fünf Ligaspiele, was danach kommt, Ausschnitt der Tabelle.
  */
 function dct_spielbereich() {
@@ -394,12 +434,13 @@ function dct_spielbereich() {
 		return;
 	}
 	$gespielt = array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => $s['tore'] && ! $s['pokal'] ), -5 );
-	$platz    = dct_platz( $d );
+	$platz    = dct_tabelle_da( $d ) ? dct_platz( $d ) : 0;
 	$von      = max( 1, min( 14, $platz - 2 ) );
 	$seite    = get_page_by_path( 'saison' );
 	$seite    = $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 	?>
 	<section class="spiel" id="spiel" aria-label="Gladbach in dieser Saison">
+		<?php echo $d ? dct_abend( $d ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="spiel__innen">
 			<?php if ( $n ) : ?>
 				<div class="spiel__naechstes">
@@ -430,7 +471,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo $gespielt ? 'Gladbachs Tore stehen vorn. ' : ''; ?><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo $gespielt ? ( count( $gespielt ) < 5 ? 'Bei den bisherigen Ligaspielen' : 'Bei den letzten fünf Ligaspielen' ) . ' stehen Gladbachs Tore vorn. ' : ''; ?><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

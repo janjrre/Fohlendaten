@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, JEDES, AUSWAERTS (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -57,8 +57,12 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	}
 	await p.click( '.menue > summary' );
 	melde( await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Menü geht auf` );
+	// Unter dem Finger liegt absichtlich ein Link: Der Tipp soll nur das Menü schließen.
+	await p.evaluate( () => { const a = document.createElement( 'a' ); a.href = '/?daneben'; a.id = 'daneben'; a.style = 'position:fixed;left:0;right:0;bottom:0;height:150px;z-index:1'; document.querySelector( 'main' ).append( a ); } );
 	await p.mouse.click( 100, 760 );
-	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Klick daneben schließt es` );
+	await p.waitForTimeout( 150 );
+	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ) && ! p.url().includes( 'daneben' ), `${ s }: Klick daneben schließt es und öffnet keinen Link` );
+	await p.evaluate( () => document.querySelector( '#daneben' ).remove() );
 	await p.click( '.menue > summary' );
 	await p.keyboard.press( 'Escape' );
 	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Escape schließt es` );
@@ -411,6 +415,78 @@ for ( const s of liste( 'MINUTEN' ) ) {
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( await ohne.locator( '.torzeit__saeulen i' ).count() === 90 && await ohne.locator( '.torzeit__liste li' ).count() === 12 && ! await ohne.locator( '.torzeit__uhr button' ).first().isVisible() && ! await ohne.locator( '[data-mehr]' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
+	await ohne.close();
+}
+// Deine Spiele: Gespeichert wird erst nach dem ersten Tipp, nur im Browser, und „Alles löschen“ löscht wirklich. Eine geteilte Auswahl wird erst nach Rückfrage übernommen.
+for ( const s of liste( 'DEINE' ) ) {
+	const ort = ( p ) => p.evaluate( () => localStorage.getItem( 'fd-spiele' ) ), zahl = ( p ) => p.evaluate( () => ( document.querySelector( '[data-stand]' ).hidden ? 0 : +document.querySelector( '[data-zahl]' ).textContent ) );
+	const text = ( p, q ) => p.evaluate( ( q ) => document.querySelector( q ).textContent.trim(), q ), offen = ( p ) => p.waitForSelector( '.deine.ist-bereit' );
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } ), rufe = [];
+		p.on( 'request', ( r ) => rufe.push( r.url() + ( r.postData() || '' ) ) );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await offen( p );
+		await p.selectOption( '#d-saison', '1994' );
+		await p.check( '[name="d-wo"][value="h"]', { force: true } );
+		const nur = await p.locator( '[data-liste] li' ).count();
+		await p.check( '[name="d-wo"][value=""]', { force: true } );
+		melde( await ort( p ) === null && await zahl( p ) === 0 && nur > 16 && nur < await p.locator( '[data-liste] li' ).count(), `${ s } ${ w }: Auswählen allein speichert nichts` );
+		await p.locator( '[data-liste] label' ).first().click();
+		melde( ( await ort( p ) )?.length === 3 && await zahl( p ) === 1 && await p.locator( '.deine__bilanz' ).isVisible(), `${ s } ${ w }: Ein Tipp merkt sich ein Spiel, die Bilanz erscheint` );
+		await p.click( '[data-alle]' );
+		const alle = await zahl( p ), code = await ort( p );
+		melde( alle >= nur && code.length === alle * 3 && /wieder abwählen/.test( await text( p, '[data-alle]' ) ), `${ s } ${ w }: Alle Heimspiele auf einmal (${ alle })` );
+		melde( await p.evaluate( () => { const n = ( k ) => parseInt( document.querySelector( `[data-${ k }]` ).textContent, 10 ); return n( 's' ) + n( 'u' ) + n( 'n' ) === +document.querySelector( '[data-zahl]' ).textContent && document.querySelectorAll( '[data-liste] :checked' ).length === +document.querySelector( '[data-zahl]' ).textContent; } ), `${ s } ${ w }: Siege, Remis und Niederlagen ergeben die Summe` );
+		await p.reload( { waitUntil: 'load' } );
+		await offen( p );
+		melde( await zahl( p ) === alle && await p.inputValue( '#d-saison' ) === '1994', `${ s } ${ w }: Nach dem Neuladen ist die Auswahl noch da` );
+		await p.click( '[data-leer]' );
+		const leer = await ort( p );
+		await p.click( '[data-zurueck] button' );
+		melde( leer === null && await ort( p ) === code && await zahl( p ) === alle, `${ s } ${ w }: Alles löschen entfernt den Eintrag, Rückgängig bringt ihn zurück` );
+		await p.click( '.deine__feld', { position: { x: 20, y: 2 } } );
+		melde( await p.inputValue( '#d-saison' ) === '1965', `${ s } ${ w }: Ein Tipp ins Feld wählt die Spielzeit` );
+		await p.goto( 'about:blank' );
+		await p.goto( `${ BASIS }${ s }#s=${ code.slice( 0, 6 ) }`, { waitUntil: 'load' } );
+		await offen( p );
+		const fremd = [ await zahl( p ), await ort( p ), await p.locator( '[data-wahl]' ).isVisible() ];
+		await p.click( '[data-lass]' );
+		melde( fremd[ 0 ] === 2 && fremd[ 1 ] === code && ! fremd[ 2 ] && await zahl( p ) === alle && await ort( p ) === code && ! p.url().includes( '#' ), `${ s } ${ w }: Geteilte Auswahl ansehen, die eigene bleibt` );
+		melde( ! rufe.some( ( r ) => r.includes( code.slice( 0, 6 ) ) ), `${ s } ${ w }: Nichts davon geht an den Server` );
+		await p.close();
+		const neu = await seite( { viewport: { width: w, height: h } } );
+		await neu.goto( `${ BASIS }${ s }#s=${ code }`, { waitUntil: 'load' } );
+		await offen( neu );
+		const davor = await ort( neu );
+		await neu.click( '[data-nimm]' );
+		melde( davor === null && await ort( neu ) === code && await zahl( neu ) === alle, `${ s } ${ w }: Auf dem anderen Gerät wird erst nach dem Tipp gespeichert` );
+		await neu.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.deine__feld svg' ).isVisible() && ! await ohne.locator( '[data-wahl]' ).isVisible() && ! await ohne.locator( '.deine__bilanz' ).isVisible() && await ohne.locator( 'noscript' ).count() > 0, `${ s }: ohne JavaScript steht nur das Feld da` );
+	await ohne.close();
+}
+// Das Häkchen auf dem Spielzettel schreibt in dieselbe Liste.
+for ( const s of liste( 'DABEI' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } ), ort = () => p.evaluate( () => localStorage.getItem( 'fd-spiele' ) );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await p.waitForSelector( '.dabei:not([hidden])' );
+	const davor = await ort(), ohneLink = ! await p.locator( '.dabei a' ).isVisible();
+	await p.click( '.dabei label' );
+	const drin = await ort();
+	await p.click( '.dabei a' );
+	await p.waitForSelector( '.deine.ist-bereit' );
+	melde( davor === null && ohneLink && drin?.length === 3 && await p.evaluate( () => document.querySelector( '[data-zahl]' ).textContent === '1' && document.querySelectorAll( '[data-liste] :checked' ).length === 1 ), `${ s }: Ein Häkchen auf dem Spielzettel steht auch in „Deine Spiele“` );
+	const zettel = await p.evaluate( () => document.querySelector( '.deine__fakten a' )?.pathname );
+	await p.goBack( { waitUntil: 'load' } );
+	await p.waitForFunction( () => document.querySelector( '.dabei input' ).checked );
+	await p.click( '.dabei label' );
+	melde( zettel === s && await ort() === null, `${ s }: Zurück am Spielzettel lässt es sich wieder wegnehmen` );
+	await p.close();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( ! await ohne.locator( '.dabei' ).isVisible(), `${ s }: ohne JavaScript steht kein Häkchen da` );
 	await ohne.close();
 }
 // Auswärts: Karte, Ortswahl, Abspielen und Schieberegler. Ohne JavaScript steht eine einfache Karte da.

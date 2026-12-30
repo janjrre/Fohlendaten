@@ -9,7 +9,16 @@
 				knopf.focus();
 			}
 		} );
-		addEventListener( 'click', ( e ) => { if ( menue.open && ! menue.contains( e.target ) ) menue.open = false; } );
+		/* Ein Tipp daneben schließt das Menü. Auf dem Handy liegt es über der Seite, da darf der Tipp nicht zugleich den Link darunter öffnen. */
+		let offen = false; /* Beim Loslassen ist das Menü oft schon zu, weil der Fokus gewandert ist. Deshalb zählt der Stand beim Drücken. */
+		addEventListener( 'pointerdown', () => { offen = menue.open; }, true );
+		addEventListener( 'click', ( e ) => {
+			const war = menue.open || ( offen && e.detail > 0 );
+			offen = false;
+			if ( ! war || menue.contains( e.target ) ) return;
+			menue.open = false;
+			if ( ! e.target.closest( '.kopf' ) && matchMedia( '(max-width: 59.99rem)' ).matches ) { e.preventDefault(); e.stopPropagation(); }
+		}, true );
 		menue.addEventListener( 'focusout', ( e ) => { if ( e.relatedTarget && ! menue.contains( e.relatedTarget ) ) menue.open = false; } );
 	}
 	/* Auf breiten Schirmen steckt hinter dem Knopf nur die Suche, dann kann man gleich lostippen. */

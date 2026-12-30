@@ -23,7 +23,7 @@ while ( have_posts() ) :
 			<header>
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
-				<p class="titelkopf__satz"><?php echo esc_html( dct_prognose_stand( $dct_p ) . ' Dafür haben wir die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . '-mal durchgespielt.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( dct_prognose_stand( $dct_p ) . ' Dafür haben wir ' . ( $dct_p['gespielt'] ? 'die restlichen ' : 'alle ' ) . count( $dct_p['rest'] ) . ' Ligaspiele ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . '-mal durchgespielt.' ); ?></p>
 				<p class="prognose__knopf"><button type="button" data-bild hidden>Als Bild teilen</button><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			</header>
 			<?php echo dct_prognose_bild( $dct_teile ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -164,8 +164,33 @@ while ( have_posts() ) :
 			</div>
 			<?php echo dct_wege( array( array( dct_rechner_link(), 'Restprogramm tippen' ), array( dct_seite_url( 'spieltag' ), 'Spieltag live' ), array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
-		<?php else : ?>
-		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p></header></div>
+		<?php
+		else :
+			// Nach dem letzten Spieltag steht hier die Antwort und wie die Zahl über die Saison gelaufen ist.
+			$dct_d       = dct_saison();
+			$dct_platz   = dct_platz( $dct_d );
+			$dct_fertig  = $dct_platz && ( $dct_d['liga'] ?? 'bl1' ) === 'bl1' && 34 === $dct_d['tabelle'][ $dct_platz - 1 ]['spiele'];
+			$dct_alt     = get_option( 'dct_prognose' );
+			$dct_verlauf = $dct_fertig && is_array( $dct_alt ) && ( $dct_alt['jahr'] ?? 0 ) === $dct_d['jahr'] ? ( $dct_alt['verlauf'] ?? array() ) : array();
+			$dct_erster  = reset( $dct_verlauf );
+			?>
+		<div class="titelkopf"><header>
+			<h1><?php the_title(); ?></h1>
+			<?php if ( $dct_fertig ) : ?>
+			<p class="titelkopf__fazit"><?php echo esc_html( $dct_platz < 16 ? "Nein, Gladbach wird $dct_platz." : ( 16 === $dct_platz ? 'Platz 16, das heißt Relegation.' : "Ja, Gladbach wird $dct_platz." ) ); ?></p>
+			<p class="titelkopf__satz"><?php echo esc_html( 'Die Saison ' . dct_zeit_name( $dct_d['jahr'] ) . ' ist gespielt, ' . dct_menge( $dct_d['tabelle'][ $dct_platz - 1 ]['punkte'], 'Punkt', 'Punkte' ) . ' sind es geworden. Sobald der neue Spielplan steht, rechnen wir hier weiter.' ); ?></p>
+			<?php else : ?>
+			<p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Sobald Gladbach in der Bundesliga wieder Spiele vor sich hat, steht hier die neue Rechnung.</p>
+			<?php endif; ?>
+		</header></div>
+			<?php if ( count( $dct_verlauf ) > 1 && 0 === array_key_first( $dct_verlauf ) ) : ?>
+		<section class="weg100" aria-labelledby="p-weg">
+			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( 'Vor der Saison waren es ' . dct_hundert( $dct_erster[0] ) . ' von 100' ); ?></h2>
+			<p class="unterzeile">Wie oft Gladbach direkt absteigt, vor der Saison und nach jedem Spieltag</p>
+				<?php echo dct_weg100( $dct_verlauf ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		</section>
+			<?php endif; ?>
+		<div class="prognose__weg prognose__weg--kurz"><?php echo dct_wege( array( array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ), array( dct_seite_url( 'abpfiff' ), 'Wann müsste Schluss sein?' ), array( dct_seite_url( 'spielzeiten' ), 'Alle Spielzeiten seit 1965' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<?php endif; ?>
 	</main>
 	<?php

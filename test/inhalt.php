@@ -131,6 +131,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jedes-spiel', 'post_title' => 'Jedes Spiel seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'auswaerts', 'post_title' => 'Auswärts seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'minute-fuer-minute', 'post_title' => 'Minute für Minute' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'deine-spiele', 'post_title' => 'Deine Spiele' ) );
 // Geschichte: Kapitel mit Foto, mit großer Zahl und ohne beides, dazu ein Absatz nur aus Links
 $jahre = '';
 foreach ( array( 1900 => 'Ein erfundener Anfang', 1919 => 'Ein Platz in der Grube', 1965 => 'Aufstieg mit elf Leuten', 1970 => 'Mit 29 Gegentoren zum Titel', 1978 => 'Zwölf Tore reichen nicht', 1985 => 'Ein Kapitel mit zehn Spielzeiten', 1995 => 'Ein Pokal', 1999 => 'Eine Etage tiefer', 2004 => 'Umzug in ein neues Haus', 2011 => 'Gerettet in der Nachspielzeit', 2026 => 'Ganz unten' ) as $j => $t ) {

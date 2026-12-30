@@ -234,7 +234,7 @@ function dct_profil_zeiten() {
 		$liste[] = array( 'jahr' => $z[0], 'liga' => $z[1], 'platz' => $z[2], 's' => $z[3], 'u' => $z[4], 'n' => $z[5], 'tore' => $z[6], 'gegen' => $z[7], 'punkte' => $z[8], 'titel' => $extra, 'laeuft' => false, 'neu' => false );
 	}
 	$d = dct_saison();
-	$p = dct_platz( $d );
+	$p = dct_tabelle_da( $d ) ? dct_platz( $d ) : 0;
 	$j = $d ? (int) ( $d['jahr'] ?? 0 ) : 0;
 	if ( $p && $liste && $j > end( $liste )['jahr'] ) {
 		$w = $d['tabelle'][ $p - 1 ];

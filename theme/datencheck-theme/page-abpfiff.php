@@ -30,7 +30,7 @@ while ( have_posts() ) :
 		<div class="titelkopf titelkopf--gruen abpfiff__kopf" data-abpfiff="<?php echo esc_attr( wp_json_encode( $dct_daten ) ); ?>">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz">So stünde Gladbach, wenn jedes Bundesligaspiel dieser Saison früher abgepfiffen worden wäre. Stell die Uhr.</p>
+				<p class="titelkopf__satz">So stünde Gladbach, wenn jedes Ligaspiel dieser Saison früher abgepfiffen worden wäre. Stell die Uhr.</p>
 			</header>
 			<div class="abpfiff__tafel">
 				<button type="button" data-schritt="-1" aria-label="Eine Minute früher" hidden>−</button>
@@ -90,7 +90,7 @@ while ( have_posts() ) :
 			<p class="klein">Tore in der Nachspielzeit der ersten Hälfte zählen zur 45. Minute, die der zweiten erst zum Abpfiff. <?php echo $dct_l['luecken'] ? esc_html( 'In ' . dct_menge( $dct_l['luecken'], 'Spiel', 'Spielen' ) . ' fehlt die Minute eines Tores, es zählt dort zur Pause oder zum Abpfiff. ' ) : ''; ?><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>.</p>
 		</div>
 		<?php else : ?>
-		<div class="titelkopf titelkopf--gruen"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.</p></header></div>
+		<div class="titelkopf titelkopf--gruen"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz"><?php echo dct_saison() ? 'Die neue Saison hat noch nicht begonnen. Nach dem ersten Spieltag kannst du hier wieder die Uhr stellen.' : 'Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.'; ?></p></header></div>
 		<?php endif; ?>
 	</main>
 	<?php

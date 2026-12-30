@@ -438,6 +438,20 @@ foreach ( array(
 	}
 }
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
+$dein = array_column( dct_dein_alle(), null, 'tag' );
+$pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );
+$pruefe( 'Deine Spiele: Alle Ligaspiele sind dabei', count( array_filter( $dein, fn( $s ) => ! $s['reihe'] ) ), count( dct_trainer_spiele() ) );
+$pruefe( 'Deine Spiele: Pokal, Europapokal und Relegation fehlen nicht', count( array_filter( $dein, fn( $s ) => $s['reihe'] && $s['saison'] < 2026 ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < 2026 ) ) + 2 );
+$ohne = array();
+for ( $j = DCT_ZETTEL_AB; $j <= 2026; $j++ ) {
+	foreach ( array_filter( dct_zettel( $j ), fn( $z ) => $z['tore'] ) as $k => $z ) {
+		$s = $dein[ (int) wp_date( 'Ymd', $z['zeit'] ) ] ?? null;
+		if ( ! $s || $s['tore'] !== $z['tore'][ $z['heim'] ? 0 : 1 ] || $s['gegen'] !== $z['tore'][ $z['heim'] ? 1 : 0 ] ) {
+			$ohne[] = "$j $k";
+		}
+	}
+}
+$pruefe( 'Deine Spiele: Zu jedem Spielzettel gehört genau das Spiel in der Liste', implode( ', ', $ohne ), '' );
 $reisen = array_filter( dct_reisen(), fn( $s ) => $s['saison'] < 2026 );
 $je     = array_count_values( array_column( $reisen, 'wett' ) );
 ksort( $je );

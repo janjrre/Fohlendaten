@@ -68,7 +68,7 @@ function dct_ziel_satz( $fehlt, $n, $schnitt ) {
 	if ( 1 === $n ) {
 		return 1 === $fehlt ? ' Dafür braucht Gladbach im letzten Spiel noch einen Punkt.' : ' Dafür muss Gladbach das letzte Spiel gewinnen.';
 	}
-	return ' Dafür braucht Gladbach noch ' . number_format( $fehlt / $n, 1, ',', '' ) . ' Punkte pro Spiel. Bisher sind es ' . number_format( $schnitt, 1, ',', '' ) . '.';
+	return ' Dafür braucht Gladbach noch ' . number_format( $fehlt / $n, 1, ',', '' ) . ' Punkte pro Spiel.' . ( $schnitt > 0 || $n < 34 ? ' Bisher sind es ' . number_format( $schnitt, 1, ',', '' ) . '.' : '' );
 }
 
 /**

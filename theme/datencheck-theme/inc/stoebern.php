@@ -29,6 +29,7 @@ function dct_werkzeuge() {
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Reicht das noch?', 'Tipp das Restprogramm im Rettungsrechner', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
 		'abpfiff'         => array( 'Wann müsste Schluss sein?', 'Die Tabelle für jede Minute', 'abpfiff minute schlussphase nachspielzeit pause halbzeit tabelle gegentore spaet uhr', 'gruen' ),
+		'deine-spiele'    => array( 'Deine Spiele', 'Bei welchen warst du im Stadion?', 'stadion besuch stadionbesuch dabei dauerkarte heimspiele bilanz gesehen groundhopping meine', 'dunkel' ),
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
@@ -94,6 +95,9 @@ function dct_werkzeug_bild( $slug ) {
 				$wir  = DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'];
 				$svg .= '<g transform="translate(' . $i % 3 * 54 . ' ' . intdiv( $i, 3 ) * 31 . ')"><rect class="ist-' . ( $wir ? 'schwarz' : 'weiss' ) . '" width="52" height="28"/><text x="26" y="21" class="stand' . ( $wir ? ' ist-weiss' : '' ) . '">' . implode( ':', dct_liga_stand( $s, DCT_ABPFIFF ) ) . '</text></g>';
 			}
+			break;
+		case 'deine-spiele':
+			$svg = dct_dein_kachel();
 			break;
 		case 'transfers':
 			$svg = dct_transfers_silhouette();
@@ -229,6 +233,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'minute-fuer-minute':
 			$m = dct_minuten_warten( 1 )[0];
 			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
+		case 'deine-spiele':
+			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
 		case 'geschichte':
 			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.';
 		case 'auswaerts':
@@ -292,7 +298,7 @@ function dct_stoebern_zufall() {
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	$html  = dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', 'duelle', 'geburtstag' ), 'h3' );
+	$html  = dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
 	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
 }

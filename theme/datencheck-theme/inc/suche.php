@@ -32,7 +32,7 @@ function dct_suche_saison( $q ) {
 	$hat = fn( ...$worte ) => (bool) array_filter( $worte, fn( $w ) => str_starts_with( $q, $w ) || ( strlen( $q ) > 4 && str_starts_with( $w, $q ) ) || str_contains( $q, "-$w" ) );
 	$aus = array();
 	if ( $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
-		$platz = array_search( DCT_VEREIN, array_column( $d['tabelle'] ?? array(), 'id' ), true );
+		$platz = dct_tabelle_da( $d ) ? dct_platz( $d ) - 1 : false;
 		$aus[] = array( 'Saison', 'Tabelle', false === $platz ? 'Bundesliga, dazu nur Heim, nur auswärts und die Pausentabelle' : 'Gladbach ist ' . ( $platz + 1 ) . '. mit ' . dct_menge( $d['tabelle'][ $platz ]['punkte'], 'Punkt', 'Punkten' ), $url . '#s-tabelle' );
 	}
 	$bald = $hat( 'spielplan', 'termine', 'kalender', 'naechste-', 'naechstes-', 'wann-spielt', 'anstoss', 'anpfiff', 'heute' );
