@@ -218,6 +218,8 @@ $pruefe( 'Kalenderblatt kennt auch Europa', array_map( 'dct_archiv_satz', array_
 $pruefe( 'Suche findet Gegner aus Europa', array_map( fn( $q ) => implode( ',', array_column( dct_suche_treffer( $q ), 1 ) ), array( 'Real Madrid', 'Lissabon', 'Elfmeterschießen' ) ), array( 'Gladbach gegen Real Madrid', 'Gladbach gegen Benfica', 'Pokal und Europa' ) );
 $pruefe( 'Suche findet Gegner aus dem DFB-Pokal nur mit ganzem Namen', array_map( fn( $q ) => implode( ',', array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'DFB-Pokal' === $t[0] ), 1 ) ), array( 'Viersen', 'Bayern', 'Bayern Hof' ) ), array( 'Gladbach gegen Viersen', '', 'Gladbach gegen Bayern Hof' ) );
 $pruefe( 'Pokal: 95 Gegner im DFB-Pokal, jedes Spiel steht in einer der beiden Listen', array( count( dct_pokal_dfb() ), array_sum( array_map( 'count', dct_pokal_dfb() ) ), array_sum( array_map( 'count', dct_pokal_europa() ) ) ), array( 95, 200, 176 ) );
+// Gegen Elversberg spielt Gladbach erst seit 2026/27 in der Liga. Ohne die Spiele dieser Saison sind es 49, mit ihnen 48.
+$pruefe( 'Pokal: Gegen 49 der 95 gab es bis 2026 nie ein Ligaspiel', array( count( dct_pokal_nie_liga() ) + ( isset( dct_duell_vereine()['Elversberg'] ) ? 1 : 0 ), in_array( 'Bayern Amateure', dct_pokal_nie_liga(), true ), in_array( 'Schalke', dct_pokal_nie_liga(), true ) ), array( 49, true, false ) );
 // Große Abende: Tore, Ergebnisse und Minuten passen zusammen und stehen so auch in pokal.json
 $pokal  = array();
 $falsch = array();

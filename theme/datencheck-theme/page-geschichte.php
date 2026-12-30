@@ -9,6 +9,7 @@ while ( have_posts() ) :
 	list( $dct_vor, $dct_kapitel, $dct_rest ) = dct_chronik( get_post(), apply_filters( 'the_content', get_the_content() ) );
 	$dct_ausblick = dct_chronik_ausblick( $dct_kapitel );
 	$dct_letztes  = count( $dct_kapitel ) - 1;
+	$dct_erstes   = array_key_first( array_filter( $dct_kapitel, fn( $k ) => $k['foto'] ) );
 	$dct_begonnen = false;
 	?>
 	<main id="main" class="chronik">
@@ -33,7 +34,7 @@ while ( have_posts() ) :
 					<?php if ( 0 === ( $dct_k['punkte'][0]['platz'] ?? 1 ) ) : ?><p class="kapitel__lies">Hier beginnt die Linie. Links steht Platz 1, rechts geht es in die 2. Liga. Jeder Punkt ist eine Saison, die Zahl darin der Platz am Ende.</p><?php endif; ?>
 					<?php echo $dct_i === $dct_letztes ? dct_chronik_vor_wegen( $dct_k['text'], $dct_ausblick ) : $dct_k['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- Inhalt der Seite ?>
 				</div>
-				<?php echo dct_chronik_bild( $dct_k ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo dct_chronik_bild( $dct_k, $dct_i === $dct_erstes ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<?php echo $dct_bahn; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</section>
 		<?php endforeach; ?>

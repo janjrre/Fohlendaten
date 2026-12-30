@@ -94,7 +94,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	</section>
 	<section class="europaweit" aria-labelledby="p-dfb">
 		<h2 class="ueberschrift" id="p-dfb"><?php echo esc_html( count( $dct_dfb ) . ' Gegner im DFB-Pokal' ); ?></h2>
-		<p><?php echo esc_html( 'Am häufigsten ging es gegen ' . array_search( max( $dct_wie ), $dct_wie, true ) . ', nämlich ' . dct_mal( max( $dct_wie ) ) . '. Gegen ' . count( array_filter( array_keys( $dct_dfb ), fn( $n ) => ! dct_pokal_gegner_url( $n ) ) ) . ' der ' . count( $dct_dfb ) . ' hat Gladbach seit ' . $dct_ab . ' nie in der Liga gespielt.' ); ?></p>
+		<p><?php echo esc_html( 'Am häufigsten ging es gegen ' . array_search( max( $dct_wie ), $dct_wie, true ) . ', nämlich ' . dct_mal( max( $dct_wie ) ) . '. Gegen ' . count( dct_pokal_nie_liga() ) . ' der ' . count( $dct_dfb ) . ' hat Gladbach seit ' . $dct_ab . ' nie in der Liga gespielt.' ); ?></p>
 		<?php echo dct_pokal_gegnerliste( $dct_dfb, 'd-' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<section class="europaweit" aria-labelledby="p-europa">
