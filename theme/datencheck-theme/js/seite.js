@@ -12,6 +12,22 @@
 		addEventListener( 'click', ( e ) => { if ( menue.open && ! menue.contains( e.target ) ) menue.open = false; } );
 		menue.addEventListener( 'focusout', ( e ) => { if ( e.relatedTarget && ! menue.contains( e.relatedTarget ) ) menue.open = false; } );
 	}
+	/* Auf breiten Schirmen steckt hinter dem Knopf nur die Suche, dann kann man gleich lostippen. */
+	menue?.addEventListener( 'toggle', () => {
+		if ( menue.open && matchMedia( '(min-width: 60rem)' ).matches ) menue.querySelector( 'input[type="search"]' )?.focus();
+	} );
+	/* Die Kopfzeile kommt wieder, sobald jemand ein Stück nach oben scrollt. In den Geschichten steht dort der Spielstand. */
+	const kopf = document.querySelector( '.kopf' );
+	if ( kopf && ! document.querySelector( '.stand' ) ) {
+		let vorher = scrollY, strecke = 0;
+		addEventListener( 'scroll', () => {
+			const schritt = scrollY - vorher;
+			vorher = scrollY;
+			strecke = schritt * strecke > 0 ? strecke + schritt : schritt;
+			if ( strecke > 12 && ! menue?.open ) kopf.classList.remove( 'ist-da' );
+			else if ( strecke < -60 ) kopf.classList.add( 'ist-da' );
+		}, { passive: true } );
+	}
 	const tabellen = document.querySelectorAll( '.wp-block-table' );
 	const pruefe = () => tabellen.forEach( ( t ) => t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ) );
 	if ( tabellen.length ) {

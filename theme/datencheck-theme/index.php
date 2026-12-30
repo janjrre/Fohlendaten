@@ -15,6 +15,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 			<?php else : ?>
 				<p class="rubrik">Suche</p>
 				<h1>„<?php echo esc_html( $dct_suche ); ?>“</h1>
+				<?php if ( have_posts() ) : ?><p class="meta"><?php echo esc_html( $GLOBALS['wp_query']->found_posts . ( 1 === (int) $GLOBALS['wp_query']->found_posts ? ' Beitrag' : ' Beiträge' ) ); ?></p><?php endif; ?>
 			<?php endif; ?>
 		<?php elseif ( is_archive() ) : ?>
 			<h1><?php echo esc_html( is_category() ? ( $dct_plural[ get_queried_object()->slug ] ?? single_cat_title( '', false ) ) : wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>

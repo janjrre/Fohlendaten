@@ -56,7 +56,7 @@ add_action( 'parse_request', function () {
 	// Erst das Veröffentlichte, dann der Rest in der Reihenfolge, in der er angelegt wurde.
 	add_filter( 'posts_orderby', function ( $sql, $q ) {
 		global $wpdb;
-		return $q->is_singular() || $q->get( 'orderby' ) === 'post__in' ? $sql : "($wpdb->posts.post_status = 'publish') DESC, IF($wpdb->posts.post_status = 'publish', 0, $wpdb->posts.ID) ASC" . ( $sql ? ", $sql" : '' );
+		return $q->is_singular() || $q->is_search() || $q->get( 'orderby' ) === 'post__in' ? $sql : "($wpdb->posts.post_status = 'publish') DESC, IF($wpdb->posts.post_status = 'publish', 0, $wpdb->posts.ID) ASC" . ( $sql ? ", $sql" : '' );
 	}, 10, 2 );
 	add_filter( 'body_class', fn( $k ) => array_merge( $k, array( 'ist-vorschau' ) ) );
 }, 99 );

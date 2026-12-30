@@ -193,8 +193,9 @@ function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) 
 /**
  * Unter dem Bild: erst was zu sehen ist (Titel in der Mediathek), dann Urheber und Lizenz.
  */
-function dct_unterschrift( $id, $text = null ) {
+function dct_unterschrift( $id, $text = null, $post = null ) {
 	$text = trim( $text ?? get_the_title( $id ) );
+	$text = $text !== '' && $post && dct_ist_alt( $text, $post ) ? 'Archivbild: ' . $text : $text;
 	return ( $text !== '' ? '<span>' . esc_html( $text ) . '</span> ' : '' ) . '<small>' . dct_nachweis( $id ) . '</small>';
 }
 
@@ -212,7 +213,7 @@ function dct_vergleich( $post ) {
 	foreach ( array( 1, 0 ) as $i ) {
 		$html .= '<div class="vergleich__bild vergleich__bild--' . ( $i ? 'neu' : 'alt' ) . '">' . dct_foto_html( $b[ $i ], 'text' ) . '<b>' . esc_html( $t[ $i ] ) . '</b></div>';
 	}
-	$html .= '<input type="range" min="0" max="100" value="72" step="1" hidden aria-label="' . esc_attr( "Zwischen $t[0] und $t[1] schieben" ) . '"></div>';
+	$html .= '<input type="range" min="0" max="100" value="64" step="1" hidden aria-label="' . esc_attr( "Zwischen $t[0] und $t[1] schieben" ) . '"></div>';
 	$html .= '<figcaption><span>' . esc_html( $z[2] ) . '</span> <small>' . dct_nachweis( $b[0] ) . '<br>' . dct_nachweis( $b[1] ) . '</small></figcaption></figure>';
 	return array( 'html' => $html, 'nach' => $z[3], 'bilder' => $b );
 }
@@ -235,13 +236,19 @@ function dct_nachweis( $id, $mit_links = true ) {
 }
 
 /**
+ * Liegt das Jahr in der Bildbeschreibung deutlich vor dem Beitrag? Bei den Geschichten versteht sich das von selbst.
+ */
+function dct_ist_alt( $text, $post ) {
+	return ! dct_ist_kull( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
+}
+
+/**
  * Beim Aufmacher steht kurz dabei, was das Foto zeigt (Beschreibung in der Mediathek).
  * Ist es älter als der Beitrag, heißt es „Archivbild“.
  */
 function dct_im_bild( $id, $post = null ) {
 	$text = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
-	$alt  = $post && ! dct_ist_kull( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
-	return $text !== '' ? ( $alt ? 'Archivbild: ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
+	return $text !== '' ? ( $post && dct_ist_alt( $text, $post ) ? 'Archivbild: ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
 }
 
 /**
@@ -315,9 +322,19 @@ function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel' ) {
 			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( dct_jahr( $post ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
 			<p class="kachel__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
+			<?php echo dct_kachel_bildzeile( $post, $gross ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 	</article>
 	<?php
+}
+
+/**
+ * Was das Foto zeigt. In kleinen Kacheln nur, wenn es aus einem anderen Jahr stammt als die Geschichte.
+ */
+function dct_kachel_bildzeile( $post, $gross ) {
+	$foto = dct_foto( $post );
+	$text = $foto ? trim( dct_im_bild( $foto[0] ) ) : '';
+	return $text !== '' && ( $gross || ! str_contains( $text, dct_jahr( $post ) ) ) ? '<p class="kachel__bildzeile">' . rtrim( $text, '.' ) . '</p>' : '';
 }
 
 /**
