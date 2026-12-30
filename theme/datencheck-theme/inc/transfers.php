@@ -211,7 +211,7 @@ function dct_transfers_eintrag( $e ) {
 	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
 	$belege  = ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e ) . '<h4>' . ( count( $e['quelle'] ) > 1 ? 'Quellen' : 'Quelle' ) . '</h4>' . dct_transfers_quellen( $e['quelle'] );
 	if ( $klein ) {
-		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '</summary><div>' . $belege . '</div></details>';
+		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '<span class="screen-reader-text"> zu ' . esc_html( $e['name'] ) . '</span></summary><div>' . $belege . '</div></details>';
 	}
 	$stufe   = '';
 	if ( 'gerücht' === $e['art'] ) {
