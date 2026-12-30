@@ -216,7 +216,7 @@ function dct_transfers_eintrag( $e ) {
 }
 
 /**
- * Für einen Hinweis an anderer Stelle: array( Stand als Zeit, Zahl der Gerüchte, der Eintrag ganz oben, Adresse ) oder null.
+ * Für einen Hinweis an anderer Stelle: array( Stand als Zeit, Zahl der Gerüchte, der Eintrag ganz oben, die ersten drei, Adresse ) oder null.
  */
 function dct_transfers_kurz() {
 	$seite = get_page_by_path( 'transfers' );
@@ -226,7 +226,26 @@ function dct_transfers_kurz() {
 	$t        = dct_transfers( $seite );
 	$geruecht = dct_transfers_von( $t, 'gerücht' );
 	$fest     = dct_transfers_von( $t, 'bestätigt' );
-	return $t['liste'] ? array( 'stand' => dct_transfers_zeit( $t['stand'] ), 'geruechte' => count( $geruecht ), 'oben' => $fest[0] ?? $geruecht[0] ?? null, 'fazit' => $t['fazit'], 'url' => get_permalink( $seite ) ) : null;
+	return $t['liste'] ? array( 'stand' => dct_transfers_zeit( $t['stand'] ), 'geruechte' => count( $geruecht ), 'oben' => $fest[0] ?? $geruecht[0] ?? null, 'vorn' => array_slice( array_merge( $fest, $geruecht ), 0, 3 ), 'fazit' => $t['fazit'], 'url' => get_permalink( $seite ) ) : null;
+}
+
+/**
+ * Der Hinweis unter dem nächsten Spiel auf der Startseite: das Fazit und die drei Namen, die am weitesten sind.
+ * Ist der Stand älter als zehn Tage, verschwindet er von selbst.
+ */
+function dct_transfers_hinweis() {
+	$t = dct_transfers_kurz();
+	if ( ! $t || ! $t['stand'] || $t['stand'] < time() - 10 * DAY_IN_SECONDS ) {
+		return '';
+	}
+	$html = '';
+	foreach ( $t['vorn'] as $e ) {
+		$fest  = 'bestätigt' === $e['art'];
+		$html .= '<li class="geruecht--' . esc_attr( $e['richtung'] ) . '"><a href="' . esc_url( $t['url'] . '#' . $e['id'] ) . '">' . esc_html( $e['kurz'] ) . '</a><span>' . esc_html( $e['richtung'] . ', ' . ( $fest ? 'bestätigt' : DCT_STUFEN[ $e['stufe'] ][0] ) ) . '</span>'
+			. '<span class="geruecht__balken" aria-hidden="true">' . str_repeat( '<i></i>', $fest ? 5 : $e['stufe'] ) . str_repeat( '<u></u>', $fest ? 0 : 5 - $e['stufe'] ) . '</span></li>';
+	}
+	return '<section class="markt" aria-labelledby="markt-titel"><div class="markt__innen"><div><p class="rubrik">Transfers</p><h2 class="ueberschrift" id="markt-titel"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['fazit'] ? rtrim( $t['fazit'], '.' ) : 'Wer kommt, wer geht?' ) . '</a></h2>'
+		. '<p><a class="pfeil" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['geruechte'] > 1 ? 'Alle ' . $t['geruechte'] . ' Gerüchte mit Quellen' : 'Alle Namen mit Quellen' ) . '</a></p></div><ul>' . $html . '</ul></div></section>';
 }
 
 /**

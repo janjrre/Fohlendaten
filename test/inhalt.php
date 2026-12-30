@@ -87,7 +87,7 @@ $fazit   = '<!-- wp:dcw/kurzfazit --><!-- wp:list --><ul class="wp-block-list"><
 $quellen = '<!-- wp:dcw/quellen {"stand":"1.1.2027"} --><!-- wp:paragraph --><p>Erfundene Quelle: <a href="https://example.org/">Beispiel</a></p><!-- /wp:paragraph --><!-- /wp:dcw/quellen -->' . "\n";
 
 $kat = array();
-foreach ( array( 'datencheck' => 'Datencheck', 'vorbericht' => 'Vorbericht', 'gegner' => 'Gegner-Analyse', 'kull' => 'Aus der Kull' ) as $slug => $name ) {
+foreach ( array( 'datencheck' => 'Datencheck', 'vorbericht' => 'Vorbericht', 'gegner' => 'Gegner-Analyse', 'kull' => 'Aus der Kull', 'fans' => 'Fans' ) as $slug => $name ) {
 	$da           = get_category_by_slug( $slug );
 	$kat[ $slug ] = $da ? $da->term_id : wp_insert_category( array( 'cat_name' => $name, 'category_nicename' => $slug ) );
 }
@@ -98,6 +98,10 @@ $beitraege = array(
 	array( 'gegner', 'gegner', 'Wo Nordstadt verwundbar ist', array( 'fd_kurz' => 'Nordstadt hat 43 Großchancen vergeben', 'fd_grafik' => 'punkte 43 vergeben; 22 genutzt', 'fd_grafik_text' => 'Großchancen nach 14 Spieltagen' ), array( 'Vorn', 'Hinten' ), true, 0 ),
 	array( 'datencheck', 'chancen', 'Ist Gladbach wirklich so schlecht, wie die Tabelle sagt?', array( 'fd_kurz' => 'Nach den Chancen hätte Gladbach fast 16 Punkte', 'fd_treppe' => '0 0 0 0 0 0 3 1 0 0 1 0 1 0', 'fd_treppe_2' => '0.2 1.5 0.1 1.4 1.2 0.4 2.1 1.6 1.4 0.8 1.8 0.1 1.0 2.2', 'fd_zahl' => '6', 'fd_zahl_text' => 'Punkte geholt', 'fd_zahl_2' => '15,8', 'fd_zahl_2_text' => 'Punkte nach den Chancen', 'fd_achse' => '1. Spieltag | 14. Spieltag', 'fd_quelle' => 'erfunden' ), array( 'Was die Werte messen', 'Die größte Lücke', 'Nach der 75. Minute', 'Was davon bleibt' ), true, 0 ),
 	array( 'datencheck', 'ohne-bild', 'Beitrag ohne Foto und ohne Kurztitel, damit auch dieser Fall geprüft ist', array( 'fd_zahl' => '91.' ), array( 'Ein Kapitel' ), false, 0 ),
+	array( 'fans', 'fans-trommel', 'Der Mann mit der Trommel', array( 'fd_jahr' => '1977', 'fd_tag' => '1977-05-21' ), array( 'Ein Platz auf dem Zaun', 'Der letzte Schlag' ), true, 1 ),
+	array( 'fans', 'fans-freunde', 'Mit wem die Kurve befreundet ist', array(), array( 'Die älteste Freundschaft', 'Die jüngste' ), true, 0 ),
+	array( 'fans', 'fans-lied', 'Das Lied kam aus der Dusche', array( 'fd_jahr' => '1995' ), array( 'Erst wollte es keiner' ), true, 2 ),
+	array( 'fans', 'fans-reise', 'Eine Nacht im Bus nach Südheim, und am Ende regnet es ab', array( 'fd_jahr' => '2016' ), array( 'Abfahrt' ), false, 0 ),
 	array( 'kull', 'kull-2004', '2004: Das letzte Tor im alten Stadion', array(), array( 'Der letzte Nachmittag', 'Abriss' ), true, 1 ),
 	array( 'kull', 'kull-1978', '1978: Zwölf Tore, und es reicht nicht', array( 'fd_tag' => '1978-04-29', 'fd_treppe' => '1:1 12:1 13:1 22:1 32:1 38:1 59:1 61:1 66:1 77:1 87:1 90:1', 'fd_quelle' => 'erfunden' ), array( 'Sechs Tore bis zur Pause', 'Fünf im anderen Stadion' ), true, 1 ),
 	array( 'kull', 'kull-1973', '1973: Einer wechselt sich selbst ein', array( 'fd_tag' => '1973-06-23', 'fd_grafik' => 'minuten 24 Muster; 94 Beispiel' ), array( 'Neunzig Minuten auf der Bank' ), true, 2 ),
@@ -108,7 +112,7 @@ $beitraege = array(
 );
 $ids = array();
 foreach ( $beitraege as $i => $b ) {
-	$inhalt = 'kull' === $b[0] ? $text( $b[4] ) : $fazit . ( count( $b[4] ) > 3 ? "<!-- wp:dcw/inhalt /-->\n" : '' ) . $text( $b[4] ) . ( 0 === $i ? '<!-- wp:paragraph --><p>Der Testwert liegt bei 0,4, und das ist eine große Probe.</p><!-- /wp:paragraph -->' . "\n" . $tabelle . $bau : '' );
+	$inhalt = in_array( $b[0], array( 'kull', 'fans' ), true ) ? $text( $b[4] ) : $fazit . ( count( $b[4] ) > 3 ? "<!-- wp:dcw/inhalt /-->\n" : '' ) . $text( $b[4] ) . ( 0 === $i ? '<!-- wp:paragraph --><p>Der Testwert liegt bei 0,4, und das ist eine große Probe.</p><!-- /wp:paragraph -->' . "\n" . $tabelle . $bau : '' );
 	$ids[]  = $id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => $b[1], 'post_title' => $b[2], 'post_excerpt' => 'Ein erfundener Vorspann, der in zwei Sätzen sagt, worum es geht. Er ist so lang wie die echten.', 'post_content' => wp_slash( $inhalt . $quellen ), 'post_category' => array( $kat[ $b[0] ] ), 'post_date' => gmdate( 'Y-m-d H:i:s', strtotime( '2026-12-28 18:00' ) - $i * 86400 ) ) );
 	if ( $b[5] ) {
 		$b[3]['fd_foto'] = test_bild( $i, 2 === $b[6] ? 1200 : 1920, 2 === $b[6] ? 1600 : 1280, $b[6] > 0 ) . ' | 50% 40%';

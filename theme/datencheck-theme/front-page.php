@@ -14,7 +14,10 @@ $dct_oben = get_option( 'sticky_posts' );
 $dct_oben = $dct_oben ? dct_beitraege( array( 'numberposts' => 1, 'post__in' => $dct_oben ) ) : array();
 $dct_oben = $dct_oben ?: dct_beitraege( array( 'numberposts' => 1, 'category__not_in' => $dct_ohne ) );
 $dct_oben = $dct_oben ? $dct_oben[0] : null;
-$dct_neu  = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => $dct_ohne, 'post__not_in' => $dct_oben ? array( $dct_oben->ID ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+// Die Fans haben weiter unten ihre eigene Reihe.
+$dct_schal = get_category_by_slug( 'fans' );
+$dct_fans  = array_slice( array_values( array_filter( $dct_schal ? dct_fans_beitraege() : array(), fn( $p ) => ! $dct_oben || $p->ID !== $dct_oben->ID ) ), 0, 3 );
+$dct_neu   = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => array_merge( $dct_ohne, $dct_schal ? array( $dct_schal->term_id ) : array() ), 'post__not_in' => $dct_oben ? array( $dct_oben->ID ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 
 $dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 7, 'category' => $dct_kat->term_id ) ) : array();
 if ( $dct_oben ) {
@@ -31,6 +34,8 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 	<?php endif; ?>
 
 	<?php dct_spielbereich(); ?>
+
+	<?php echo dct_transfers_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php if ( $dct_neu ) : ?>
 		<?php $dct_form = array( 1 => '', 2 => ' neu--paar', 3 => ' neu--spitze neu--drei' )[ count( $dct_neu ) ] ?? ' neu--spitze'; ?>
@@ -73,6 +78,8 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 	<?php endif; ?>
 
 	<?php echo dct_chronik_hinweis() ?: ( dct_jedes_seite() ? dct_jedes_hinweis() : dct_spielarchiv_hinweis() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+
+	<?php $dct_fans ? dct_fans_reihe( $dct_fans, dct_schal( 'h2', 'Fans', get_category_link( $dct_schal ), 'fans-titel' ), 'fans-titel' ) : null; ?>
 
 	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 

@@ -20,13 +20,13 @@ while ( have_posts() ) :
 		<div class="torzeit__kopf">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( $dct_um[1] ) . ' Ligatore seit 1965, sortiert nach der Spielminute. Jedes Kästchen ist ein Tor. Stell die Uhr und schau, wer getroffen hat.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( $dct_um[1] ) . ' Ligatore von Borussia Mönchengladbach seit 1965, sortiert nach der Spielminute. Jedes Kästchen ist ein Tor. Stell die Uhr und schau, wer getroffen hat.' ); ?></p>
 			</header>
 			<section class="torzeit__feld" aria-labelledby="m-satz" style="--i:<?php echo (int) $dct_m - 1; ?>">
 				<div class="torzeit__anzeige">
 					<p class="torzeit__uhr"><button type="button" data-schritt="-1" aria-label="Eine Minute früher" hidden>−</button><b data-minute><?php echo (int) $dct_m; ?>.</b><button type="button" data-schritt="1" aria-label="Eine Minute später" hidden>+</button> <span>Minute</span></p>
 					<h2 id="m-satz" data-satz><?php echo esc_html( dct_minuten_satz( $dct_m ) ); ?></h2>
-					<p data-wer><?php echo esc_html( dct_minuten_name( $dct_tore[ $dct_m ][0] ) . ', ' . dct_minuten_spiel( $dct_tore[ $dct_m ][0] ) ); ?></p>
+					<p data-wer><?php echo esc_html( dct_minuten_name( $dct_tore[ $dct_m ][0] ) . ' ' . dct_minuten_spiel( $dct_tore[ $dct_m ][0] ) ); ?></p>
 				</div>
 				<div class="torzeit__bild">
 					<div class="torzeit__saeulen" aria-hidden="true">
@@ -41,12 +41,13 @@ while ( have_posts() ) :
 					<input type="range" min="1" max="90" value="<?php echo (int) $dct_m; ?>" aria-label="Spielminute" autocomplete="off" hidden>
 				</div>
 				<p class="torzeit__achse" aria-hidden="true"><?php foreach ( array( 1, 15, 30, 45, 60, 75, 90 ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"<?php echo in_array( $dct_x, array( 15, 30, 60, 75 ), true ) ? ' class="ist-zwischen"' : ''; ?>><?php echo 45 === $dct_x ? 'Pause' : ( 90 === $dct_x ? '90.+' : (int) $dct_x . '.' ); ?></span><?php endforeach; ?></p>
-				<ul class="torzeit__legende"><li class="ist-alt">1965 bis 1999</li><li class="ist-neu">Seit 2009</li></ul>
+				<ul class="torzeit__legende"><li class="ist-alt">1965 bis 1999</li><li class="ist-neu">Seit 2009</li><li class="ist-luecke">Von 1999 bis 2009 fehlen die Minuten</li></ul>
 				<p class="torzeit__knopf"><button type="button" data-bild hidden>Als Bild teilen</button></p>
 			</section>
 		</div>
 		<section class="torzeit__liste" aria-labelledby="m-liste">
 			<h2 class="ueberschrift" id="m-liste" data-titel><?php echo esc_html( 'Alle Tore in der ' . $dct_m . '. Minute' ); ?></h2>
+			<p class="unterzeile">Die Zahl vorn ist das Endergebnis, Gladbachs Tore zuerst</p>
 			<ol>
 				<?php
 				foreach ( array_slice( $dct_tore[ $dct_m ], 0, $dct_zeigen ) as $dct_t ) {
@@ -88,7 +89,7 @@ while ( have_posts() ) :
 				<summary>Alle 90 Minuten als Tabelle</summary>
 				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Minute</th><th scope="col">Tore</th><th scope="col">Zuletzt</th></tr></thead><tbody>
 					<?php foreach ( $dct_tore as $dct_i => $dct_l ) : ?>
-					<tr><th scope="row"><?php echo (int) $dct_i; ?>.</th><td><?php echo count( $dct_l ); ?></td><td><?php echo esc_html( dct_minuten_name( $dct_l[0] ) . ', ' . dct_minuten_spiel( $dct_l[0] ) ); ?></td></tr>
+					<tr><th scope="row"><?php echo (int) $dct_i; ?>.</th><td><?php echo count( $dct_l ); ?></td><td><?php echo esc_html( dct_minuten_name( $dct_l[0] ) . ' ' . dct_minuten_spiel( $dct_l[0] ) ); ?></td></tr>
 					<?php endforeach; ?>
 				</tbody></table></div>
 			</details>

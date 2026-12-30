@@ -133,7 +133,7 @@ function dct_tag_spiele( $monat, $tag, $jahr ) {
  */
 function dct_tag_geschichten() {
 	$aus = array();
-	foreach ( dct_kull_geschichten() as $p ) {
+	foreach ( array_merge( dct_kull_geschichten(), dct_fans_beitraege() ) as $p ) {
 		if ( preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', dct_feld( $p, 'tag' ), $m ) ) {
 			$aus[ $m[2] . $m[3] ][] = array( $p, (int) $m[1] );
 		}
