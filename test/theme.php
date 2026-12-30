@@ -585,7 +585,7 @@ $nachweis = function ( $text ) {
 	wp_delete_attachment( $id, true );
 	return $ist;
 };
-$pruefe( 'Bildnachweis: „Foto:“ hält kurze Namen fest, lange dürfen in die nächste Zeile', array_map( $nachweis, array( 'Foto: Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto: imago' ) ), array( 'Foto:_Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto:_imago' ) );
+$pruefe( 'Bildnachweis: „Foto:“ hält kurze Namen fest, lange dürfen in die nächste Zeile', array_map( $nachweis, array( 'Foto: Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto: imago', 'Foto: -beispieler, CC BY 4.0' ) ), array( 'Foto:_Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto:_imago', "Foto:_-\u{2060}beispieler, CC_BY_4.0" ) );
 $zitat = fn( $html, $ort ) => preg_replace( array( '#<figure class="zitat-gross".*?</figure>#s', '/\s+/' ), array( '[Zitat]', '' ), dct_zitat_setzen( $html, 'So ist das', 'Wer', $ort ) );
 $pruefe( 'Großes Zitat: vor dem gewünschten Absatz, aber nie direkt unter einer Zwischenüberschrift', array( $zitat( "<p>Eins.</p>\n<p>Zwei.</p>\n<p>„So ist das.“</p>", 'Zwei' ), $zitat( "<h2>Titel</h2>\n<p>Eins.</p>\n<p>„So ist das.“</p>", 'Eins' ), $zitat( '<p>Eins.</p>', 'Eins' ) ), array( '<p>Eins.</p>[Zitat]<p>Zwei.</p><p>„Soistdas.“</p>', '<h2>Titel</h2><p>Eins.</p>[Zitat]<p>„Soistdas.“</p>', '<p>Eins.</p>' ) );
 // Zwei Bausteine mit demselben Klassennamen verstellen sich gegenseitig, ohne dass es bei der Arbeit am zweiten auffällt.

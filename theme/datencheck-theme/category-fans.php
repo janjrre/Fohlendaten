@@ -21,7 +21,7 @@ $dct_liste = dct_fans_beitraege();
 	<?php else : ?>
 		<p class="titelkopf__satz">Hier gibt es noch nichts zu lesen.</p>
 	<?php endif; ?>
-	<?php echo dct_wege( array( array( dct_seite_url( 'auswaerts' ), 'Auswärts seit 1965: alle Fahrten auf einer Karte' ), array( ( get_category_by_slug( 'kull' ) && dct_kull_geschichten() ) ? get_category_link( get_category_by_slug( 'kull' ) ) : '', 'Aus der Kull: Geschichten vom Bökelberg' ), array( dct_seite_url( 'geschichte' ), 'Gladbachs Geschichte seit 1900' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php echo dct_wege( array( array( dct_seite_url( 'auswaerts' ), 'Alle Auswärtsfahrten auf der Karte' ), array( ( get_category_by_slug( 'kull' ) && dct_kull_geschichten() ) ? get_category_link( get_category_by_slug( 'kull' ) ) : '', 'Aus der Kull: Geschichten vom Bökelberg' ), array( dct_seite_url( 'geschichte' ), 'Gladbachs Geschichte seit 1900' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>
 <?php
 get_footer();

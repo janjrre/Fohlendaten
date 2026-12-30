@@ -105,6 +105,8 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 		if ( ! browser.isConnected() ) browser = await starte();
 		const ctx = await browser.newContext( { viewport: { width: b, height: h }, hasTouch: handy, ...( art !== 'firefox' && handy ? { isMobile: true } : {} ), reducedMotion: 'reduce', locale: 'de-DE' } );
 		if ( process.env.KEKS ) await ctx.addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] );
+		// Ältere Browser kennen checkVisibility noch nicht. Hier hilft sich nur die Prüfung damit, die Seite selbst bekommt nichts davon.
+		await ctx.addInitScript( () => { Element.prototype.checkVisibility ??= function () { return this.getClientRects().length > 0 && getComputedStyle( this ).visibility !== 'hidden'; }; } );
 		const p = await ctx.newPage();
 		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter.
 		const wecker = setTimeout( () => { f.add( 'Seite hängt länger als eine Minute' ); ctx.close().catch( () => 0 ); }, 60000 );

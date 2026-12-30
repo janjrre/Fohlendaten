@@ -100,7 +100,7 @@ button, summary { cursor: pointer; }
 /* ---------- Kopfzeile ---------- */
 .kopf { z-index: 50; background: var(--schwarz); color: #fff; }
 .kopf { position: sticky; top: -7rem; transition: top .22s ease-out; }
-.kopf.ist-da, .kopf:has(:focus-visible, .menue[open]) { top: var(--leiste); }
+.kopf.ist-da { top: var(--leiste); } .kopf:has(:focus-visible, .menue[open]) { top: var(--leiste); }
 .kopf__innen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding-inline: var(--seite); }
 .kopf ul { list-style: none; }
 .kopf .marke, .kopf summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -468,7 +468,8 @@ mark.offen { padding: 0 .25rem; }
 .is-style-kasten :is(h2, h3, h4) { margin: 0 0 .5em; font-size: var(--g3); }
 .is-style-kasten :is(p, ul):last-child { margin-bottom: 0; }
 .is-style-zahl { margin: 2.5rem 0 !important; padding: 1rem 0 0; border-top: 3px solid var(--schwarz); }
-.is-style-zahl .wp-block-group__inner-container, .is-style-zahl:not(:has(.wp-block-group__inner-container)) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; }
+.is-style-zahl .wp-block-group__inner-container { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; }
+.is-style-zahl:not(:has(.wp-block-group__inner-container)) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; }
 .entry-content .is-style-zahl p { margin: 0; }
 .is-style-zahl p:first-of-type { font: 900 var(--g8)/.8 var(--titel); letter-spacing: -.02em; }
 .is-style-zahl p + p { grid-column: 2; font-size: var(--t4); line-height: 1.35; font-weight: 600; }
@@ -588,10 +589,11 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm--zwei .dcw-diagramm__spur { height: 1.3rem; }
 @media (min-width: 40rem) { .dcw-diagramm--zwei:not(.dcw-diagramm--hanteln) .dcw-diagramm__zeile { padding-block: .45rem; } }
 .dcw-diagramm .dcw-diagramm__balken, .dcw-diagramm .dcw-diagramm__balken.ist-negativ { border-radius: 0; opacity: 1; background: var(--balken); }
-.dcw-diagramm:not(:has(.ist-markiert)) .dcw-diagramm__balken--1, .dcw-diagramm--zwei .dcw-diagramm__balken--1, .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { background: var(--gruen); opacity: 1; }
+.dcw-diagramm--zwei .dcw-diagramm__balken--1, .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { background: var(--gruen); opacity: 1; } .dcw-diagramm:not(:has(.ist-markiert)) .dcw-diagramm__balken--1 { background: var(--gruen); opacity: 1; }
 .dcw-diagramm--zwei .dcw-diagramm__balken--2 { background: var(--balken); }
 /* Gegentore und andere schlechte Werte sind schwarz, auch wenn sie zu Gladbach gehören. */
-.dcw-diagramm.ist-gegen:not(:has(.ist-markiert), .dcw-diagramm--zwei) .dcw-diagramm__balken--1, .dcw-diagramm.ist-gegen .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1, .dcw-diagramm .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken.ist-negativ, .dcw-diagramm.is-style-abstieg .dcw-diagramm__zeile:not(.ist-markiert) .dcw-diagramm__balken--1 { background: var(--schwarz); }
+.dcw-diagramm.ist-gegen:not(:has(.ist-markiert), .dcw-diagramm--zwei) .dcw-diagramm__balken--1 { background: var(--schwarz); }
+.dcw-diagramm.ist-gegen .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1, .dcw-diagramm .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken.ist-negativ, .dcw-diagramm.is-style-abstieg .dcw-diagramm__zeile:not(.ist-markiert) .dcw-diagramm__balken--1 { background: var(--schwarz); }
 .dcw-diagramm--null .dcw-diagramm__spur::before { border-left: 2px solid var(--schwarz); }
 .dcw-diagramm.is-style-gegner .dcw-diagramm__balken--1, .is-style-gegner .dcw-diagramm__schluessel--1::before { background: var(--schwarz); }
 .dcw-diagramm.is-style-zweite-gruen .dcw-diagramm__balken--1, .is-style-zweite-gruen .dcw-diagramm__schluessel--1::before { background: var(--balken); }
@@ -2712,6 +2714,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.blaettern { gap: .5rem; font-size: var(--t2); } .blaettern > :nth-child(2) { text-align: center; }
 	.raetsel__leiste p { display: none; }
 	.stand p, .stand b, .suche__zeile { flex-wrap: wrap; }
+	.suche input { flex-basis: 100%; }
+	.treffer a { padding-inline: .5rem; } .treffer span { grid-column: 1 / -1; } .treffer a::after { grid-row: 1 / span 2; }
 	.stand p > span { text-align: left; }
 	.zeile { grid-template-columns: minmax(0, 1fr); }
 	.zeile__bild { display: none; }
@@ -3233,6 +3237,30 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.transfers__inhalt.transfers__inhalt { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; padding: 3.5rem var(--seite) 0; }
 	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
 }
+/* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
+@supports not selector(:has(a)) {
+	.kull__oben .blatt { margin-top: 2rem; }
+	.is-style-zahl { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; } .is-style-zahl .wp-block-group__inner-container { grid-column: 1 / -1; }
+	@media (min-width: 60rem) {
+		.auftakt--dunkel .auftakt__text { padding: 3rem var(--seite); } .entry-content > .dcw-toc { padding-right: 1.5rem; }
+	}
+}
+
+/* Browser ohne Containereinheiten (iPhones mit iOS 15, Firefox bis 109): Dort fiele jede Schriftgröße mit cqw auf die normale Textgröße zurück. */
+@supports not (width: 1cqw) {
+	.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 212vw / var(--wort, 8)); }
+	.abend .spiel__paarung { font-size: min(var(--g5), 9.4vw); }
+	:is(.zeile__bild, .kachel__bild) .schriftbild { font-size: clamp(2.5rem, 42vw / var(--n), 6rem); }
+	.minuten--namen.minuten--viele { font-size: 4rem; } .minuten--viele small { font-size: var(--t2); }
+	.lauf__tore i { --u: calc((min(100vw, var(--breit)) - 2 * var(--rand)) / var(--n)); }
+	.gegen__feld b { font: 900 min(1.7rem, 4.3vw)/1 var(--titel); }
+	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; }
+	@media (min-width: 60rem) {
+		.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 103vw / var(--wort, 8), 90rem / var(--wort, 8)); }
+		.auftakt--dunkel h1 { font-size: min(var(--g6), 84vw / var(--wort, 13), 67rem / var(--wort, 13)); } .auftakt--dunkel .auftakt__jahr + h1 { font-size: min(var(--g5), 84vw / var(--wort, 13), 67rem / var(--wort, 13)); }
+	}
+}
+
 @media print {
 	.transfers__kopf { background: none !important; } .transfers__kopf * { color: #000 !important; } .leiter li a { background: none !important; border: 1px solid #000 !important; } .leiter .leiter__kommt a { border: 3px solid var(--gruen) !important; } .leiter .zehner { --f: #000; --leer: #ccc; } .leiter__legende .ist-geht::before { border-color: #000; }
 	.geruecht details::details-content { content-visibility: visible; }
