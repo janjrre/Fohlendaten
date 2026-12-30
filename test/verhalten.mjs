@@ -149,6 +149,13 @@ for ( const s of liste( 'SAISON' ) ) {
 		await p.selectOption( '#damals-jahr', '2014' );
 		const r = await p.evaluate( () => [ document.querySelector( '.ist-gewaehlt' ).dataset.jahr, document.querySelector( '.kurve-ende b' ).textContent, document.querySelector( '.damals__satz' ).textContent ] );
 		melde( r[ 0 ] === '2014' && r[ 1 ] === '66' && r[ 2 ].includes( 'Platz 3' ), `${ s }: Vergleich mit 2014/15 (${ r.join( ', ' ) })` );
+		await p.click( '.damals__kurz [data-jahr="1969"]' );
+		const m = await p.evaluate( () => [ document.querySelector( '#damals-jahr' ).value, document.querySelector( '.damals__satz' ).textContent, document.querySelectorAll( '.damals__kurz [aria-pressed="true"]' ).length ] );
+		melde( m[ 0 ] === '1969' && m[ 1 ].includes( 'Deutscher Meister' ) && m[ 2 ] === 1, `${ s }: Kurzwahl erster Titel (${ m.join( ', ' ) })` );
+		await p.click( '.damals [data-bild]' );
+		await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+		melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Vergleich als Bild` );
+		await p.click( 'dialog [data-zu]' );
 	} else melde( false, `${ s }: Saisonvergleich fehlt` );
 	await p.close();
 }

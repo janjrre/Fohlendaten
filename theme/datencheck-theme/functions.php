@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.3.0' );
+define( 'DCT_VERSION', '4.4.0' );
 
 require get_template_directory() . '/inc/felder.php';
 require get_template_directory() . '/inc/grafik.php';
@@ -72,7 +72,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
 	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
-		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv' ), true ) ? array( 'dct-bild' ) : array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison' ), true ) ? array( 'dct-bild' ) : array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	}
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
@@ -162,6 +162,20 @@ add_filter( 'the_content', function ( $inhalt ) {
 	}
 	return $html->get_updated_html();
 }, 30 );
+
+/**
+ * Offene Stellen: Ein Absatz wie „[NACH DEM SPIEL ERGÄNZEN: …]“ ist ein Merkzettel für den Entwurf. In der Vorschau
+ * ist er markiert, Besucher und Feeds bekommen ihn nie zu sehen, auch wenn ein Beitrag damit online geht.
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! str_contains( $inhalt, '[' ) ) {
+		return $inhalt;
+	}
+	$zeigen = ! is_feed() && ( dct_vorschau() || current_user_can( 'edit_post', get_the_ID() ) );
+	$inhalt = preg_replace_callback( '#<p(?:\s[^>]*)?>\s*(\[\p{Lu}{2,}(?:(?!</p>).)*\])\s*</p>#us', fn( $m ) => $zeigen ? '<p class="offen"><b>Noch offen</b> ' . $m[1] . '</p>' : '', $inhalt ) ?? $inhalt;
+	// Steht so ein Merkzettel mitten im Satz, verschwindet nur die Klammer.
+	return preg_replace_callback( '#(?<!</b> )\[\p{Lu}{4,}[^\]<>]*\]#u', fn( $m ) => $zeigen ? '<mark class="offen">' . $m[0] . '</mark>' : '', $inhalt ) ?? $inhalt;
+}, 12 );
 
 /**
  * Geschichten: Text in Abschnitte teilen, damit der Spielstand oben mitläuft, und nach dem

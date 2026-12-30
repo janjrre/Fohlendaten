@@ -59,18 +59,25 @@ function dct_punkte_verlauf( $d ) {
 }
 
 /**
- * Die früheren Gladbacher Spielzeiten: Jahr => array( Punkte nach jedem Spiel, Platz ).
+ * Die früheren Bundesliga-Spielzeiten Gladbachs seit 1965: Jahr => array( Punkte nach jedem Spiel, Platz ).
+ * Ein Sieg zählt überall drei Punkte, auch vor 1995. Die Jahre in der 2. Liga fehlen.
  */
 function dct_gladbach_zeiten( $vor ) {
 	$liste = array();
-	foreach ( dct_zeiten()['zeiten'] as $z ) {
-		foreach ( $z['vereine'] as $i => $v ) {
-			if ( DCT_VEREIN === $v[0] && $z['jahr'] < $vor ) {
-				$liste[ $z['jahr'] ] = array( $v[1], $i + 1 );
-			}
+	foreach ( dct_archiv()['zeiten'] as $z ) {
+		if ( 1 === $z[1] && $z[0] < $vor ) {
+			$liste[ $z[0] ] = array( array(), $z[2] );
 		}
 	}
-	return $liste;
+	$spiele = array_map( 'dct_archiv_spiel', dct_archiv()['spiele'] );
+	usort( $spiele, fn( $a, $b ) => $a['datum'] <=> $b['datum'] );
+	foreach ( $spiele as $s ) {
+		$jahr = (int) gmdate( 'Y', $s['datum'] ) - ( (int) gmdate( 'n', $s['datum'] ) < 7 ? 1 : 0 );
+		if ( isset( $liste[ $jahr ] ) ) {
+			$liste[ $jahr ][0][] = ( $liste[ $jahr ][0] ? end( $liste[ $jahr ][0] ) : 0 ) + array( 0, 1, 3 )[ ( $s['tore'] <=> $s['gegen'] ) + 1 ];
+		}
+	}
+	return array_filter( $liste, fn( $z ) => count( $z[0] ) >= 34 );
 }
 
 /**
@@ -101,17 +108,19 @@ function dct_saisonvergleich( $d ) {
 	// Vorgewählt ist von den drei Spielzeiten, die nach gleich vielen Spielen am nächsten dran waren, die mit dem besten Ende.
 	uasort( $damals, fn( $a, $b ) => abs( $a - $punkte ) <=> abs( $b - $punkte ) );
 	$nah = array_keys( array_slice( $damals, 0, 3, true ) );
-	usort( $nah, fn( $a, $b ) => end( $frueh[ $b ][0] ) <=> end( $frueh[ $a ][0] ) );
+	usort( $nah, fn( $a, $b ) => $frueh[ $b ][0][33] <=> $frueh[ $a ][0][33] );
 	$wahl = $nah[0];
-	$hoch = max( 40, (int) ceil( max( array_map( fn( $z ) => end( $z[0] ), $frueh ) ) / 10 ) * 10 );
+	// 1991/92 hatte die Liga 20 Vereine und 38 Spieltage, die Kurve endet auch da nach 34 Spielen.
+	$nach = fn( $z ) => $z[0][33];
+	$hoch = max( 40, (int) ceil( max( array_map( $nach, $frueh ) ) / 10 ) * 10 );
 	$weg  = function ( $reihe ) use ( $hoch ) {
 		$pfad = 'M0 ' . $hoch;
-		foreach ( $reihe as $i => $p ) {
+		foreach ( array_slice( $reihe, 0, 34 ) as $i => $p ) {
 			$pfad .= 'L' . ( $i + 1 ) . ' ' . ( $hoch - $p );
 		}
 		return $pfad;
 	};
-	$satz = fn( $jahr, $z ) => dct_zeit_name( $jahr ) . ': ' . dct_menge( $z[0][ $n - 1 ], 'Punkt', 'Punkte' ) . " nach $n Spielen, " . end( $z[0] ) . ' am Ende, Platz ' . $z[1] . '.';
+	$satz = fn( $jahr, $z ) => dct_zeit_name( $jahr ) . ': ' . dct_menge( $z[0][ $n - 1 ], 'Punkt', 'Punkte' ) . " nach $n Spielen, " . end( $z[0] ) . ' am Ende' . ( count( $z[0] ) > 34 ? ' (nach ' . count( $z[0] ) . ' Spielen)' : '' ) . ', ' . ( 1 === $z[1] ? 'Deutscher Meister' : 'Platz ' . $z[1] ) . '.';
 
 	$linien = '';
 	$felder = '';
@@ -119,7 +128,7 @@ function dct_saisonvergleich( $d ) {
 		$linien .= '<path class="alt' . ( $jahr === $wahl ? ' ist-gewaehlt' : '' ) . '" data-jahr="' . $jahr . '" d="' . $weg( $z[0] ) . '"/>';
 	}
 	foreach ( array_reverse( $frueh, true ) as $jahr => $z ) {
-		$felder .= '<option value="' . $jahr . '" data-ende="' . (int) end( $z[0] ) . '" data-satz="' . esc_attr( $satz( $jahr, $z ) ) . '"' . selected( $jahr, $wahl, false ) . '>' . esc_html( dct_zeit_name( $jahr ) . ', Platz ' . $z[1] ) . '</option>';
+		$felder .= '<option value="' . $jahr . '" data-ende="' . (int) $nach( $z ) . '" data-satz="' . esc_attr( $satz( $jahr, $z ) ) . '"' . selected( $jahr, $wahl, false ) . '>' . esc_html( dct_zeit_name( $jahr ) . ', ' . ( 1 === $z[1] ? 'Meister' : 'Platz ' . $z[1] ) ) . '</option>';
 	}
 	$hilfe = '';
 	for ( $y = 0; $y <= $hoch; $y += 20 ) {
@@ -129,17 +138,24 @@ function dct_saisonvergleich( $d ) {
 	for ( $y = 0; $y <= $hoch; $y += 20 ) {
 		$gitter .= '<path class="hilfe" d="M0 ' . ( $hoch - $y ) . 'H34"/>';
 	}
-	$ende = end( $frueh[ $wahl ][0] );
+	$ende  = $nach( $frueh[ $wahl ] );
+	$kurz  = '';
+	$letzt = array_key_last( $frueh );
+	foreach ( array( 1969 => 'Erster Titel', 1998 => 'Abstieg 1999', 2010 => 'Rettung 2011', $letzt => 'Vorige Saison' ) as $jahr => $wort ) {
+		$kurz .= isset( $frueh[ $jahr ] ) ? '<button type="button" hidden data-jahr="' . (int) $jahr . '" aria-pressed="' . ( $jahr === $wahl ? 'true' : 'false' ) . '">' . esc_html( $wort ) . '</button>' : '';
+	}
 	return '<section class="damals" id="vergleich" aria-labelledby="s-vergleich"><h2 class="ueberschrift" id="s-vergleich">' . esc_html( $titel ) . '</h2>'
-		. '<div class="damals__innen"><figure class="damals__bild" data-hoch="' . $hoch . '"><p class="unterzeile">Gladbachs Punkte nach jedem Spiel, Bundesliga seit ' . esc_html( $seit ) . '</p>'
+		. '<div class="damals__innen"><figure class="damals__bild" data-hoch="' . $hoch . '"><p class="unterzeile">Gladbachs Punkte nach jedem Spiel, Bundesliga seit ' . esc_html( $seit ) . '. Ein Sieg zählt überall drei Punkte, auch vor 1995.</p>'
 		. '<div class="verlauf verlauf--damals"><div class="verlauf__feld">' . $hilfe . '<svg viewBox="0 0 34 ' . $hoch . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . $gitter . '<g class="fruehere">' . $linien . '</g><path class="linie--a" d="' . $weg( $wir ) . '"/></svg>'
 		. '<span class="kurve-punkt" style="left:' . round( $n / 34 * 100, 2 ) . '%;bottom:' . round( $punkte / $hoch * 100, 2 ) . '%"></span>'
 		. '<p class="kurve-wir" style="left:' . round( $n / 34 * 100, 2 ) . '%;bottom:' . round( $punkte / $hoch * 100, 2 ) . '%"><b>' . (int) $punkte . '</b> ' . esc_html( dct_zeit_name( $d['jahr'] ) ) . '</p>'
 		. '<p class="kurve-ende" aria-hidden="true" style="bottom:' . round( $ende / $hoch * 100, 2 ) . '%"><b>' . (int) $ende . '</b><span>' . esc_html( dct_zeit_name( $wahl ) ) . '</span></p></div>'
-		. '<p class="verlauf__achse" aria-hidden="true"><span>Start</span><span style="left:29.4%">10</span><span style="left:58.8%">20</span><span>34. Spiel</span></p></div><figcaption class="klein">' . dct_zeiten_quelle() . '</figcaption></figure>'
+		. '<p class="verlauf__achse" aria-hidden="true"><span>Start</span><span style="left:29.4%">10</span><span style="left:58.8%">20</span><span>34. Spiel</span></p></div><figcaption class="klein">' . dct_archiv_quelle() . '</figcaption></figure>'
 		. '<div class="damals__wahl"><p><label for="damals-jahr">Vergleichen mit</label> <select id="damals-jahr" autocomplete="off">' . $felder . '</select></p>'
+		. '<p class="damals__kurz">' . $kurz . '</p>'
 		. '<p class="damals__wir"><b>' . esc_html( dct_zeit_name( $d['jahr'] ) ) . ':</b> ' . esc_html( dct_menge( $punkte, 'Punkt', 'Punkte' ) . " nach $n Spielen." ) . '</p>'
-		. '<p class="damals__satz" aria-live="polite">' . esc_html( $satz( $wahl, $frueh[ $wahl ] ) ) . '</p></div></div></section>';
+		. '<p class="damals__satz" aria-live="polite">' . esc_html( $satz( $wahl, $frueh[ $wahl ] ) ) . '</p>'
+		. '<p><button type="button" class="archiv__leeren" data-bild hidden data-n="' . (int) $n . '" data-punkte="' . (int) $punkte . '" data-saison="' . esc_attr( dct_zeit_name( $d['jahr'] ) ) . '">Als Bild teilen</button></p></div></div></section>';
 }
 
 /**

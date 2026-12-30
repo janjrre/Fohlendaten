@@ -17,7 +17,17 @@ $pruefe( 'So oft reichen 32 bis 38 Punkte seit 2016/17 mindestens für Platz 16'
 $pruefe( '38 Punkte reichen in drei von vier Jahren', dct_ziel( $g ), array( 38, 24 ) );
 $pruefe( 'Mainz 2020/21 holt aus 20 Spielen 33 Punkte', array( strlen( dct_endspurt( 2020, 81, 20 ) ), array_sum( array_map( fn( $z ) => array( 'S' => 3, 'U' => 1, 'N' => 0 )[ $z ], str_split( dct_endspurt( 2020, 81, 20 ) ) ) ) ), array( 20, 33 ) );
 $pruefe( 'Höchstens 6 Punkte nach 14 Spielen', array_map( fn( $z ) => $z[0] . ' ' . $z[1], dct_aehnliche( 14, 6 ) ), array( 'Mainz 2020', 'Kiel 2024', 'Bochum 2024', 'Hertha 2009', 'Köln 2017', 'Fürth 2021', 'Schalke 2020' ) );
-$pruefe( 'Gladbach in 28 Spielzeiten', count( dct_gladbach_zeiten( 2026 ) ), 28 );
+$pruefe( 'Gladbach in 58 Spielzeiten', count( dct_gladbach_zeiten( 2026 ) ), 58 );
+$pruefe( 'Umgerechnet auf drei Punkte: 1969/70 und 1991/92', array( array_slice( dct_gladbach_zeiten( 2026 )[1969][0], 13, 1 ), end( dct_gladbach_zeiten( 2026 )[1969][0] ), count( dct_gladbach_zeiten( 2026 )[1991][0] ) ), array( array( 30 ), 74, 38 ) );
+$abweichung = array();
+foreach ( dct_zeiten()['zeiten'] as $z ) {
+	foreach ( $z['vereine'] as $v ) {
+		if ( DCT_VEREIN === $v[0] && end( $v[1] ) !== end( dct_gladbach_zeiten( 2026 )[ $z['jahr'] ][0] ) ) {
+			$abweichung[] = $z['jahr'];
+		}
+	}
+}
+$pruefe( 'Beide Datensätze kommen auf dieselben Punkte', $abweichung, array() );
 $pruefe( 'Gladbach 2014/15', array( end( dct_gladbach_zeiten( 2026 )[2014][0] ), dct_gladbach_zeiten( 2026 )[2014][1] ), array( 66, 3 ) );
 // Das Archiv: Jede Spielzeit muss sich aus den einzelnen Spielen genau so ergeben, wie sie in der Tabelle steht.
 $archiv = dct_archiv();

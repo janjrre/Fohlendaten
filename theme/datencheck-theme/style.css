@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.3.0
+Version: 4.4.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -191,6 +191,10 @@ button, summary { cursor: pointer; }
 .auftakt__bild figcaption { padding: .55rem var(--rand) 0; }
 figcaption span { color: var(--schwarz); }
 figcaption small { font-size: inherit; }
+a[href*="creativecommons.org"] { white-space: nowrap; }
+.offen { padding: .8rem 1rem; background: #ffe45c; color: var(--schwarz); }
+.offen b { display: block; font-size: .875rem; }
+mark.offen { padding: 0 .3rem; }
 .auftakt--dunkel { background: var(--schwarz); color: #fff; padding-bottom: 1.4rem; }
 .auftakt--dunkel :is(.meta, .bildtext) { color: #aebab3; }
 .auftakt--dunkel figcaption :is(span, b) { color: #fff; font-weight: 400; }
@@ -580,7 +584,7 @@ figcaption small { font-size: inherit; }
 .damals__innen { display: grid; gap: 1.4rem; }
 .damals__bild { min-width: 0; }
 .verlauf--damals { --platz: 4.2rem; padding-top: .8rem; }
-.verlauf--damals .alt { stroke: var(--balken); stroke-width: 1.5; }
+.verlauf--damals .alt { stroke: var(--balken); stroke-width: 1; }
 .verlauf--damals .alt.ist-gewaehlt { stroke: var(--schwarz); stroke-width: 3.5; }
 .verlauf--damals .kurve-ende { left: calc(100% + .6rem); width: calc(var(--platz) - .6rem); translate: 0 50%; }
 .verlauf--damals .kurve-ende b { font-size: 1.9rem; }
@@ -592,6 +596,11 @@ figcaption small { font-size: inherit; }
 .damals__wahl label { display: block; margin-bottom: .3rem; font-size: .9375rem; color: var(--grau); }
 .damals__wahl p + p { margin-top: .9rem; }
 .damals__wir b { color: var(--gruen); }
+.damals__kurz { display: flex; flex-wrap: wrap; gap: .5rem; }
+.damals__kurz button { min-height: 2.75rem; padding: 0 .8rem; border: 2px solid var(--linie); background: none; font: 600 .9375rem/1.2 var(--text); color: inherit; }
+.damals__kurz button:hover { border-color: var(--schwarz); }
+.damals__kurz [aria-pressed="true"] { background: var(--schwarz); border-color: var(--schwarz); color: #fff; }
+.damals__kurz:not(:has(:not([hidden]))) { display: none; }
 .duelle__bilanz, .duelle__letzte { list-style: none; }
 .duelle__bilanz { display: flex; gap: .2rem; margin-bottom: 1.4rem; }
 .duelle__bilanz li { flex: 1 1 4.6rem; min-width: 0; padding: .5rem .7rem .55rem; background: var(--balken); line-height: 1.2; font-size: .875rem; }
