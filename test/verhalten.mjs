@@ -111,7 +111,7 @@ for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [
 	const p = await seite( { viewport: { width: 1366, height: 768 } } );
 	await p.goto( BASIS + '/', { waitUntil: 'load' } );
 	await p.click( '.menue > summary' );
-	await p.waitForTimeout( 150 );
+	await p.waitForFunction( () => 'search' === document.activeElement?.type, null, { timeout: 3000 } ).catch( () => {} );
 	await p.keyboard.type( 'Test' );
 	melde( await p.evaluate( () => document.querySelector( '.menue input[type="search"]' ).value ) === 'Test', 'Suche: Nach dem Öffnen kann man gleich tippen' );
 	await p.close();
