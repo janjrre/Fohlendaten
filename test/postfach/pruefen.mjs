@@ -10,14 +10,14 @@ const basis = `http://127.0.0.1:${process.argv[3] || 8098}`;
 const bilder = process.env.BILDER || path.join(ziel, 'bilder');
 fs.mkdirSync(bilder, { recursive: true });
 const GEHEIM = 'geheim "ä" \\ 1';
-const lauf = Date.now(); // Damit der Schutz vor Doppelversand nicht den vorigen Testlauf wiedererkennt.
+const lauf = Date.now();
 let fehler = 0, anzahl = 0;
 const ok = (gut, was, mehr = '') => { anzahl++; if (!gut) fehler++; if (!gut || process.env.LAUT) console.log(gut ? '  ok    ' : '  FEHLER', was, gut ? '' : mehr); };
 const php = (code) => execFileSync('php', ['-r', `$_SERVER["HTTP_HOST"]="127.0.0.1"; require $argv[1]; ${code}`, `${ziel}/web/wp-load.php`], { encoding: 'utf8' });
 const raus = () => fs.existsSync(`${ziel}/raus`) ? fs.readdirSync(`${ziel}/raus`).filter((f) => f.endsWith('.eml')).sort() : [];
 const letzte = () => { const f = raus().at(-1); return { roh: fs.readFileSync(`${ziel}/raus/${f}`, 'utf8'), ...JSON.parse(fs.readFileSync(`${ziel}/raus/${f.replace('.eml', '.json')}`, 'utf8')) }; };
 const klar = (roh) => Buffer.from(roh.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8');
-php('delete_option("fdp_tresor"); delete_option("fdp_test_schmal"); delete_transient("fdp_ungelesen"); delete_transient("fdp_pause");');
+php('delete_option("fdp_tresor"); delete_option("fdp_test_schmal"); delete_transient("fdp_ungelesen"); delete_transient("fdp_pause"); global $wpdb; $wpdb->query("DELETE FROM $wpdb->options WHERE option_name LIKE \'fdp_weg_%\'");');
 
 const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
 const kontext = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin', viewport: { width: 1280, height: 900 }, acceptDownloads: true });

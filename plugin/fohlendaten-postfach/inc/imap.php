@@ -1,6 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Fehlertexte werden erst bei der Ausgabe maskiert, in fdp_seite_ausgeben().
+// phpcs:disable WordPress.WP.AlternativeFunctions -- Hier geht es um Netzverbindungen, nicht um Dateien.
+
 /** Fehler mit einem Text, der so angezeigt werden darf. „art“: verbindung, anmeldung, befehl, unklar. */
 class FDP_Fehler extends Exception {
 	public $art;

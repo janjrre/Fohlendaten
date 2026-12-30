@@ -1,6 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Fehlertexte werden erst bei der Ausgabe maskiert, in fdp_seite_ausgeben().
+
 /**
  * Ablauf der Postfach-Seite. Alles, was mit dem Mailserver spricht, passiert vor der ersten Ausgabe
  * (Haken „load-…“), damit danach weitergeleitet oder eine Datei ausgeliefert werden kann.
@@ -92,7 +94,7 @@ function fdp_ablauf() {
 
 	$post = isset( $_SERVER['REQUEST_METHOD'] ) && $_SERVER['REQUEST_METHOD'] === 'POST';
 	$tun  = $post ? fdp_feld( $_POST, 'fdp_tun' ) : '';
-	if ( $post && ! $_POST && (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 ) {
+	if ( $post && ! $_POST && isset( $_SERVER['CONTENT_LENGTH'] ) && (int) $_SERVER['CONTENT_LENGTH'] > 0 ) {
 		fdp_melden( 'fehler', 'Die Anhänge waren zu groß für den Webserver, deshalb kam nichts an. Geh im Browser einen Schritt zurück, dort steht dein Text meist noch.' );
 	}
 
@@ -343,7 +345,7 @@ function fdp_sperre_setzen( $schluessel ) {
 		return null;
 	}
 	$stand = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $schluessel ) );
-	// phpcs:enable
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	return substr( $stand, -5 ) === '|raus' ? 'raus' : 'laeuft';
 }
 
@@ -379,12 +381,14 @@ function fdp_tun_senden() {
 	}
 	$brief['betreff'] = trim( preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $brief['betreff'] ) );
 	// Die Anhänge des Originals stehen im Formular, damit sie auch nach einem Fehler noch angeboten werden.
+	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die Nummern werden nur verglichen, die Namen säubert fdp_dateiname().
 	$gewaehlt = array_filter( isset( $_POST['mitnehmen'] ) && is_array( $_POST['mitnehmen'] ) ? wp_unslash( $_POST['mitnehmen'] ) : array(), 'is_string' );
 	foreach ( isset( $_POST['original'] ) && is_array( $_POST['original'] ) ? wp_unslash( $_POST['original'] ) : array() as $nummer => $name ) {
 		if ( is_string( $name ) ) {
 			$brief['mitnehmen'][] = array( 'nummer' => (string) $nummer, 'name' => fdp_dateiname( mb_scrub( $name, 'UTF-8' ) ), 'an' => in_array( (string) $nummer, $gewaehlt, true ) );
 		}
 	}
+	// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$hochgeladen = '';
 	$sperre      = '';
 	$verschickt  = false;
@@ -464,7 +468,8 @@ function fdp_tun_senden() {
 
 /** Kommt die Anfrage von einer Seite dieser Website? Ohne Angabe des Browsers gilt sie als fremd. */
 function fdp_von_hier() {
-	$her  = wp_parse_url( (string) ( $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '' ) );
+	$feld = isset( $_SERVER['HTTP_ORIGIN'] ) ? 'HTTP_ORIGIN' : 'HTTP_REFERER';
+	$her  = isset( $_SERVER[ $feld ] ) ? wp_parse_url( sanitize_url( wp_unslash( $_SERVER[ $feld ] ) ) ) : array();
 	$hier = wp_parse_url( admin_url() );
 	foreach ( array( 'scheme', 'host', 'port' ) as $teil ) {
 		if ( ( $her[ $teil ] ?? '' ) !== ( $hier[ $teil ] ?? '' ) ) {
@@ -530,7 +535,8 @@ function fdp_kette( FDP_Imap $imap, array $mail ) {
 function fdp_hochgeladenes() {
 	$dateien = array();
 	$gemeint = (int) fdp_feld( $_POST, 'dateizahl' );
-	$f       = $_FILES['anhaenge'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification -- Die Namen säubert fdp_dateiname(), die Prüfnummer fdp_tun_senden().
+	$f = isset( $_FILES['anhaenge'] ) ? $_FILES['anhaenge'] : null;
 	foreach ( is_array( $f ) && is_array( $f['name'] ) ? array_keys( $f['name'] ) : array() as $i ) {
 		if ( (int) $f['error'][ $i ] === UPLOAD_ERR_NO_FILE ) {
 			continue;
