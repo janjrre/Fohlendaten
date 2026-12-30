@@ -1195,7 +1195,7 @@ mark.offen { padding: 0 .25rem; }
 .zeit > .blaettern { padding: .75rem var(--seite) 1.5rem; }
 .zeit__kopf { padding: .5rem var(--seite) 1.5rem; }
 .zeit__kopf .blaettern { position: relative; z-index: 1; } /* Der Zeilenkasten der großen Zahl ragt über die Links. */
-.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; white-space: nowrap; }
+.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; overflow-wrap: anywhere; }
 .zeit__rang { margin-top: 1rem; font: 900 var(--g4)/1 var(--titel); color: var(--gruen-hell); text-wrap: balance; }
 .zeit__satz { max-width: 32em; margin-top: .75rem; font-size: var(--t4); line-height: 1.5; }
 .zeit { --flaeche: var(--schwarz); --gut: var(--gruen-hell); --schlecht: #8d9a92; --leise: var(--d-leise); }
@@ -1631,7 +1631,7 @@ mark.offen { padding: 0 .25rem; }
 .jedes__fuss h2 { font-size: var(--g4); }
 .jedes__fuss p { max-width: 36em; margin-top: .75rem; color: var(--d-text); }
 .jedes__fuss .klein { color: var(--d-leise); }
-@media (min-width: 48rem), (orientation: landscape) and (max-height: 30rem) {
+@media (min-width: 48rem), (min-width: 35rem) and (orientation: landscape) and (max-height: 30rem) {
 	.jedes { --linie-bei: .62; }
 	.jedes__raster { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 5vw, 5rem); padding-top: 0; }
 	.jedes__kopf { min-height: calc(92vh - 3.75rem); min-height: calc(92svh - 3.75rem); padding-top: 3rem; }
@@ -1765,7 +1765,7 @@ mark.offen { padding: 0 .25rem; }
 	.reise__ziele > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
 	.reise__fern ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
 }
-@media (min-width: 48rem), (orientation: landscape) and (max-height: 30rem) {
+@media (min-width: 48rem), (min-width: 35rem) and (orientation: landscape) and (max-height: 30rem) {
 	.reise__oben { display: grid; grid-template-columns: minmax(min-content, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 4vw, 4rem); padding-top: 3rem; }
 	.reise h1 { font-size: var(--g6); }
 	.reise__bild { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
@@ -2566,6 +2566,21 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+/* Stark vergrößerte Schrift: Die Breite zählt hier in Buchstaben, normale Handys mit 320 px haben 20em. */
+@media (max-width: 19.9em) {
+	:is(.blaettern, .gegen > .blaettern, .gegen__kopf .blaettern) { display: flex; flex-wrap: wrap; justify-content: space-between; min-width: 0; }
+	.tabellenwahl, .trainer__sort, .reise__blick, .legende--punkte, .spiel__letzte ol, .spieltag__spiele li { flex-wrap: wrap; }
+	:is(.saison__raster, .saison__spalte, .prognose__rest, .abpfiff__rest, .spieltag__rest, .zettel__raster, .spiel__innen, .hinweis__innen, .regal, .stoeber, .wechsel, .damals__innen, .trainer__kopf.trainer__kopf) { grid-template-columns: minmax(0, 1fr); }
+	:is(.saison__tabelle, .prognose__rest > section, .abpfiff__tabelle, .spieltag__tabelle, .zeit__tabelle, .spiel__tabelle, .vor__vergleich) { overflow-x: auto; }
+	.reise__lauf { grid-template-columns: minmax(0, 1fr); }
+	.zeiten__raster.zeiten__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.fuehrung__liste.fuehrung__liste :is(a, div) { grid-template-columns: minmax(0, 1fr) auto; padding-block: .5rem; } .fuehrung__liste .ausschlag { grid-row: 2; grid-column: 1 / -1; min-height: 1.2rem; } .fuehrung__achse { display: none; }
+	.spieltag__werte.spieltag__werte { grid-template-columns: auto minmax(0, 1fr); } .spieltag__werte li:nth-child(3) { grid-column: 1 / -1; } .serien li, .halten li > div { grid-template-columns: minmax(0, 1fr); } .damals__wahl select { max-width: 100%; }
+	.wechsel__punkte { grid-template-columns: minmax(0, 1fr) auto auto; } .wechsel__punkte > * { min-width: 0; }
+	:is(.wege li, .wege .pfeil, .blaettern a, .spieltag__spiele li > div, .wechsel *) { min-width: 0; }
+	:is(h1, h2, h3, h4, .pfeil, .knopf, .blaettern a, .mannschaft li, .spiel__paarung, .reise li, .wechsel, .spieltag__spiele li) { overflow-wrap: anywhere; hyphens: auto; }
+	.pfeil, .knopf { white-space: normal; }
+}
 @media (forced-colors: active) {
 	.namen i::before, .saeulen li, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form > ol > li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .duell i, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before, .tore, .feld, .strahl li, .strahl a::after, .vergleich__feld { forced-color-adjust: none; }
 	.pfeil::after, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__bild, .grenze, .grenze__legende li::before, .karte svg, .karte__legende li::before, .damals__bild .verlauf__feld { forced-color-adjust: none; }
@@ -2583,6 +2598,35 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	:is(.skala i, .kurve-punkt, .reihen span::before) { outline: 2px solid CanvasText; }
 	.spiel__form > ol > li > b, .spiele i b { background: Canvas; color: CanvasText; border-color: CanvasText; }
 	.spiel__form .ist-s > b { background: var(--gruen); color: #fff; }
+
+	/* 1 Farbkästchen in Legenden und Balken, die sonst ganz verschwinden */
+	:is(.jedes__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende) li::before, .hanteln__legende span::before, .legende--punkte span::before, .vor__form h3 > span i, .reise__stufen i, .reise__ort li b, .reise__bilanz i, .duellpunkte i, .dabei .da, .dabei__legende i, .dabei td, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::before, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after, .dcw-diagramm--hanteln .dcw-diagramm__balken::after { forced-color-adjust: none; }
+
+	/* 2 Schwarze Flächen brauchen auf schwarzem Grund einen Rand */
+	:is(.jedes__legende, .reise__legende, .gegen__legende, .lage__zahlen, .grenze__legende, .fuehrung__legende, .prognose__feld, .ergebnisse__legende, .zeiten__legende) li::before, .hanteln__legende span::before, .dcw-diagramm__schluessel::before, .legende--punkte span::before, .vor__form h3 > span i, .hundert .ist-ab, .gegen__balken > *, .balken > *, .dcw-diagramm:not(.dcw-diagramm--hanteln) .dcw-diagramm__balken, .duell i, .duellpunkte i, .hanteln i, .probe li, .abpfiff__spiele i, .abpfiff__tafel p, .spieltag__tafel, .spieltag__spiele li > b, .spieltag__tabelle th i::before, .endspiele li, .elfmeter li, .stufe.ist-aus, .chancen li, .uhr li b, .weg100__bild i, .stoebern__wand .stoeber, .reise__ort li b, .reise__bilanz i { outline: 1px solid CanvasText; outline-offset: -1px; }
+	.dcw-diagramm--hanteln .dcw-diagramm__balken--2::after { outline: 1px solid CanvasText; }
+
+	/* 3 Grafiken mit fester Schriftfarbe bekommen ihren Grund dazu */
+	.uhr, .viertel ol, .ausschlag, .hinweis:is(.hinweis--hell, .hinweis--text) .grenze { background: #fff; color: #000; }
+	.uhr, .viertel ol { box-shadow: 0 0 0 .5rem #fff; }
+	.weg100__bild { --grund: #fff; forced-color-adjust: none; background: var(--grund); color: #000; box-shadow: 0 0 0 .5rem var(--grund), 0 1.4rem 0 .5rem var(--grund); }
+	.hinweis:not(.hinweis--hell) .weg100__bild { --grund: var(--schwarz); }
+
+	/* 4 Schrift folgt wieder den Farben des Systems */
+	.regal > .stoeber, .regal > .stoeber :is(h3, a, p), .strahl :is(a, span, small), .tore.ist-leer, .abpfiff__feld span { forced-color-adjust: auto; }
+	.regal > .stoeber > div + div > :is(svg, .hundert, [class*="bild"]) { forced-color-adjust: none; background: #fff; outline: .5rem solid #fff; }
+	.regal--dunkel > .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--schwarz); outline-color: var(--schwarz); }
+	.regal--gruen > .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--gruen); outline-color: var(--gruen); }
+
+	.pfeil::after { border-color: CanvasText; }
+
+	/* 5 Weiße Linien, die auf hellem Grund unsichtbar sind */
+	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) path, .lage__linie .ist-bisher path { stroke: CanvasText; }
+	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) .hilfe { stroke: GrayText; }
+	:is(.abpfiff__feld, .lage__linie) .ist-danach, :is(.abpfiff__feld, .lage__linie) .ist-danach path { stroke: GrayText; stroke-dasharray: 3 5; }
+	:is(.abpfiff__feld .lauf__zeiger, .lage__linie i), .abpfiff__feld .lauf__zeiger::after { forced-color-adjust: none; background: Highlight; }
+	.spieltag__tabelle th i::before { background: CanvasText; }
+	.reise__mond text { fill: CanvasText; } .reise__mond circle { fill: CanvasText; }
 }
 @media print {
 	html, body { background: none; }

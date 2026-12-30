@@ -53,6 +53,9 @@ jobs:
       - name: Barrierefreiheit
         if: always() && (startsWith(matrix.teil, '1/'))
         run: node test/barrierefrei.mjs ${{ matrix.art }}
+      - name: Kontrastmodus und große Schrift
+        if: always() && matrix.art != 'webkit'
+        run: node test/lesbarkeit.mjs ${{ matrix.art }}
       - name: PHP-Meldungen
         if: always()
         run: if [ -s "$RUNNER_TEMP/website/wp-content/debug.log" ]; then cat "$RUNNER_TEMP/website/wp-content/debug.log"; grep -q "datencheck-" "$RUNNER_TEMP/website/wp-content/debug.log" && exit 1; fi; exit 0
