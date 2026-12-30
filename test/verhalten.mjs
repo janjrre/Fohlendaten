@@ -1,17 +1,19 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
 const liste = ( n ) => ( process.env[ n ] || '' ).split( ' ' ).filter( Boolean );
-const b = await pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ] } : {} );
+const b = await pw[ art ].launch( art === 'chromium' ? { executablePath: process.env.CHROME || undefined, args: [ '--no-sandbox' ], proxy: process.env.PROXY ? { server: process.env.PROXY } : undefined } : {} );
+// Geschützte Seiten brauchen den Keks der Vorschau.
+const seite = async ( opt ) => { const p = await b.newPage( opt ); if ( process.env.KEKS ) await p.context().addCookies( [ { name: process.env.KEKS.split( '=' )[ 0 ], value: process.env.KEKS.split( '=' ).slice( 1 ).join( '=' ), url: BASIS } ] ); return p; };
 let fehler = 0;
 const melde = ( gut, text ) => { console.log( ( gut ? 'ok     ' : 'FEHLER ' ) + text ); if ( ! gut ) fehler++; };
 
 for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 	for ( const s of liste( 'SPIELE' ) ) {
-		const p = await b.newPage( { viewport: { width: w, height: h } } );
+		const p = await seite( { viewport: { width: w, height: h } } );
 		await p.goto( BASIS + s, { waitUntil: 'load' } );
 		const r = await p.evaluate( async () => {
 			const soll = [ ...document.querySelectorAll( '[data-stand]' ) ].map( ( e ) => e.dataset.stand + ' ' + e.dataset.wo ), ist = [];
@@ -25,7 +27,7 @@ for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 }
 
 for ( const s of liste( 'VERGLEICH' ) ) {
-	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const r = await p.evaluate( () => {
 		const f = document.querySelector( '.vergleich__feld' ), i = f.querySelector( 'input' ), k = f.getBoundingClientRect();
@@ -41,7 +43,7 @@ for ( const s of liste( 'VERGLEICH' ) ) {
 }
 
 for ( const s of liste( 'BEITRAG' ) ) {
-	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const zu = await p.locator( '.kommentare__neu' ).count();
 	if ( zu ) {
@@ -64,7 +66,7 @@ for ( const s of liste( 'BEITRAG' ) ) {
 }
 // Die Kopfzeile verschwindet beim Lesen und kommt beim Hochscrollen wieder. In den Geschichten bleibt der Platz dem Spielstand.
 for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [ x, true ] ), ...liste( 'SPIELE' ).slice( 0, 1 ).map( ( x ) => [ x, false ] ) ] ) {
-	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const roll = async ( weg, mal ) => { for ( let i = 0; i < mal; i++ ) { await p.evaluate( ( d ) => scrollBy( { top: d, behavior: 'instant' } ), weg ); await p.waitForTimeout( 30 ); } await p.waitForTimeout( 400 ); };
 	const da = () => p.evaluate( () => document.querySelector( '.kopf' ).getBoundingClientRect().bottom > 20 );
@@ -77,7 +79,7 @@ for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [
 	await p.close();
 }
 {
-	const p = await b.newPage( { viewport: { width: 1366, height: 768 } } );
+	const p = await seite( { viewport: { width: 1366, height: 768 } } );
 	await p.goto( BASIS + '/', { waitUntil: 'load' } );
 	await p.click( '.menue > summary' );
 	await p.waitForTimeout( 150 );
@@ -87,7 +89,7 @@ for ( const [ s, soll ] of [ ...liste( 'BEITRAG' ).slice( 0, 1 ).map( ( x ) => [
 }
 // Zeitstrahl: Jahre in der richtigen Folge, bei gleichem Jahr entscheidet der Monat, und nichts klebt aneinander.
 {
-	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + '/', { waitUntil: 'load' } );
 	const r = await p.evaluate( () => {
 		const monate = [ '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.' ];
