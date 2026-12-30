@@ -54,7 +54,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<?php if ( $dct_form ) : ?>
 		<section class="vor__form" aria-labelledby="v-form">
 			<h2 class="ueberschrift" id="v-form"><?php echo $dct_knapp ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
-			<?php if ( str_contains( implode( $dct_form ), 'fuehrung__balken' ) ) : ?><p class="unterzeile">Vom Anpfiff links bis zum Abpfiff rechts. <span class="vor__farben"><span class="vor__farbe ist-vorn">vorn</span> <span class="vor__farbe ist-gleich">unentschieden</span> <span class="vor__farbe ist-hinten">hinten</span></span></p><?php endif; ?>
+			<?php if ( str_contains( implode( $dct_form ), '"ausschlag"' ) ) : ?><p class="unterzeile">Jede Zeile ein Spiel vom Anpfiff bis zum Abpfiff. <span class="vor__farben"><span class="vor__farbe ist-vorn">vorn</span> <span class="vor__farbe ist-gleich">unentschieden</span> <span class="vor__farbe ist-hinten">hinten</span></span></p><?php endif; ?>
 			<?php foreach ( $dct_form as $dct_wer => $dct_html ) : ?>
 			<h3<?php echo 'Gladbach' === $dct_wer ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?></h3>
 				<?php echo $dct_html; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

@@ -10,6 +10,8 @@ $dct_die   = $dct_z['tore'][ $dct_z['heim'] ? 1 : 0 ];
 $dct_name  = dct_gegner_heute( dct_archiv_verein( $dct_z['gegner'] ) ?: $dct_z['gegner'] );
 $dct_fakt  = dct_zettel_fakten( $dct_z );
 $dct_dazu  = dct_duell_beitraege( $dct_name );
+$dct_alt   = dct_zettel_alt( $dct_z );
+$dct_ende  = $dct_alt && ! $dct_z['pokal'] ? dct_spielzeit( $dct_z['jahr'] ) : null;
 $dct_archiv = get_page_by_path( 'spielarchiv' );
 $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $dct_z['pokal'] ? get_permalink( $dct_archiv ) . '#' . http_build_query( array( 'ergebnis' => "$dct_wir-$dct_die" ) ) : '';
 ?>
@@ -27,7 +29,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<ul class="spieltag__werte">
 			<li><b><?php echo (int) $dct_nach[0]; ?>.</b> <span>Platz<?php echo $dct_vor ? esc_html( $dct_vor[0] === $dct_nach[0] ? ', wie vorher' : ', vorher ' . $dct_vor[0] . '.' ) : ''; ?></span></li>
 			<li><b><?php echo (int) $dct_nach[1]; ?></b> <span><?php echo 1 === $dct_nach[1] ? 'Punkt' : 'Punkte'; ?><?php echo $dct_vor ? esc_html( $dct_vor[1] === $dct_nach[1] ? ', wie vorher' : ', vorher ' . $dct_vor[1] ) : ''; ?></span></li>
-			<?php if ( $dct_ab ) : ?><li><b><?php echo esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_ab[1] ) ) ); ?></b> <span>Prozent: direkter Abstieg<?php echo null !== $dct_ab[0] ? esc_html( '. Vor dem Spieltag waren es ' . dct_hundert( $dct_ab[0] ) . '.' ) : ''; ?></span></li><?php endif; ?>
+			<?php if ( $dct_ab ) : ?><li><b><?php echo esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_ab[1] ) ) ); ?></b> <span>Prozent: direkter Abstieg<?php echo null !== $dct_ab[0] ? esc_html( '. Vor dem Spieltag waren es ' . dct_hundert( $dct_ab[0] ) . '.' ) : ''; ?></span></li><?php elseif ( $dct_ende ) : ?><li><b><?php echo (int) $dct_ende['platz']; ?>.</b> <span>Platz am Ende der Saison</span></li><?php endif; ?>
 		</ul>
 		<?php elseif ( ! $dct_z['pokal'] && $dct_z['zeit'] > time() - 6 * DAY_IN_SECONDS ) : ?>
 		<p class="zettel__pokal">Platz und Punkte stehen hier, sobald der Spieltag zu Ende ist.</p>
@@ -62,6 +64,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php endif; ?>
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
+		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 2009</a></p><?php endif; ?>
 		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>.<?php echo $dct_tab ? ' Rechnung: Fohlendaten.' : ''; ?></p>
 	</div>
 	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

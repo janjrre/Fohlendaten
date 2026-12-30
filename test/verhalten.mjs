@@ -355,13 +355,28 @@ for ( const s of liste( 'SAISON' ) ) {
 	if ( ! await erste.count() ) { console.log( `${ s }: noch kein Spielzettel, übersprungen` ); await p.close(); continue; }
 	const zeile = ( await p.locator( '.saison__ergebnisse li' ).first().textContent() ).match( /(\d+:\d+)/ )[ 1 ];
 	await Promise.all( [ p.waitForURL( /\/\d{4}-\d\d\/|spielzettel=/ ), erste.click() ] );
-	const z = await p.evaluate( () => ( { stand: [ ...document.querySelectorAll( '.spieltag__tafel b' ) ].map( ( b ) => b.textContent ).join( ':' ), minuten: [ ...document.querySelectorAll( '.fuehrung__legende b' ) ].reduce( ( a, b ) => a + +b.textContent, 0 ), balken: [ ...document.querySelectorAll( '.uhr__balken i' ) ].reduce( ( a, i ) => a + +i.style.flexGrow, 0 ), tore: document.querySelectorAll( '.uhr li' ).length, h1: document.querySelectorAll( 'h1' ).length, link: document.querySelector( 'link[rel="canonical"]' )?.href || '' } ) );
-	melde( z.stand === zeile && z.h1 === 1 && ( ! z.balken || ( z.balken === z.minuten && z.minuten % 30 === 0 && z.tore === z.stand.split( ':' ).reduce( ( a, b ) => a + +b, 0 ) ) ), `${ s }: Spielzettel zum letzten Spiel stimmt (${ z.stand }, ${ z.minuten } Minuten, ${ z.tore } Tore)` );
+	const z = await p.evaluate( () => ( { stand: [ ...document.querySelectorAll( '.spieltag__tafel b' ) ].map( ( b ) => b.textContent ).join( ':' ), minuten: [ ...document.querySelectorAll( '.fuehrung__legende b' ) ].reduce( ( a, b ) => a + +b.textContent, 0 ), felder: [ ...document.querySelectorAll( '.uhr li b' ) ].map( ( b ) => { const [ h, g ] = b.textContent.split( ':' ).map( Number ), d = document.querySelector( '.spieltag__tafel span' ).classList.contains( 'ist-wir' ) ? h - g : g - h; return b.className === ( d > 0 ? 'ist-vorn' : d ? 'ist-hinten' : 'ist-gleich' ); } ), letzter: [ ...document.querySelectorAll( '.uhr li b' ) ].at( -1 )?.textContent, tore: document.querySelectorAll( '.uhr li' ).length, h1: document.querySelectorAll( 'h1' ).length, link: document.querySelector( 'link[rel="canonical"]' )?.href || '' } ) );
+	melde( z.stand === zeile && z.h1 === 1 && ( ! z.tore || ( z.felder.every( Boolean ) && z.letzter === z.stand && z.minuten % 30 === 0 && z.tore === z.stand.split( ':' ).reduce( ( a, b ) => a + +b, 0 ) ) ), `${ s }: Spielzettel zum letzten Spiel stimmt (${ z.stand }, ${ z.minuten } Minuten, ${ z.tore } Tore)` );
 	melde( z.link === '' || z.link.replace( /^https?:\/\/[^/]+/, '' ) === p.url().replace( /^https?:\/\/[^/]+/, '' ), `${ s }: Spielzettel nennt seine eigene Adresse` );
 	const eng = await p.evaluate( () => { const r = [ ...document.querySelectorAll( '.uhr li' ) ].map( ( l ) => l.getBoundingClientRect() ); return r.some( ( a, i ) => r.some( ( b, j ) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1 ) ); } );
 	melde( ! eng, `${ s }: Kein Tor steht auf einem anderen` );
 	await Promise.all( [ p.waitForNavigation(), p.click( '.blaettern [rel="prev"]' ) ] );
 	melde( await p.locator( '.zettel h1' ).count() === 1 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Zurückblättern führt zum Spiel davor` );
+	await p.close();
+}
+for ( const s of liste( 'SAISON' ) ) {
+	// Frühere Spielzettel: aus dem Spielarchiv zum Spiel, von dort zur Spielzeit, und der Zufall führt immer zu einem Spiel.
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s.replace( /saison\/?$/, 'spielarchiv' ) + '#gegner=Union+Berlin', { waitUntil: 'load' } );
+	const alt = p.locator( '.archiv__liste li a[href*="/saison/20"]' ).last();
+	if ( ! await alt.count().catch( () => 0 ) && ! await alt.waitFor( { timeout: 4000 } ).then( () => 1, () => 0 ) ) { console.log( `${ s }: keine früheren Spielzettel, übersprungen` ); await p.close(); continue; }
+	await Promise.all( [ p.waitForURL( /\/saison\/\d{4}-\d\d\// ), alt.click() ] );
+	melde( await p.locator( '.zettel h1' ).count() === 1 && /union/.test( p.url() ) && await p.locator( '.spieltag__werte li' ).count() === 3, `${ s }: Vom Spielarchiv zu einem früheren Spiel (${ await p.locator( '.zettel h1' ).textContent() })` );
+	await Promise.all( [ p.waitForURL( /spielzeiten\/\d{4}/ ), p.locator( '.blaettern a:not([rel])' ).first().click() ] );
+	const m = await p.evaluate( () => ( { summe: [ ...document.querySelectorAll( '.zeit__minuten b' ) ].reduce( ( a, b ) => a + +b.textContent.replace( '.', '' ), 0 ), streifen: [ ...document.querySelectorAll( '.zeit__spiele .ausschlag' ) ].map( ( b ) => [ ...b.querySelectorAll( 'path:not(.halbzeit)' ) ].reduce( ( a, w ) => a + [ ...w.getAttribute( 'd' ).matchAll( /M(\d+) [\d.]+(?:V[\d.]+)?H(\d+)/g ) ].reduce( ( x, z ) => x + ( z[ 2 ] - z[ 1 ] ), 0 ), 0 ) - 3 ) } ) );
+	melde( m.streifen.length > 25 && m.streifen.every( ( n ) => n === 90 ) && m.summe === m.streifen.length * 90, `${ s }: Minuten der Spielzeit stimmen (${ m.streifen.length } Spiele, ${ m.summe } Minuten)` );
+	await p.goto( BASIS + '/saison/zufall/' );
+	melde( /\/saison\/\d{4}-\d\d\/[a-z-]+\/$/.test( p.url() ) && await p.locator( '.zettel h1' ).count() === 1, `${ s }: Irgendein Spiel (${ p.url().split( '/saison/' )[ 1 ] })` );
 	await p.close();
 }
 for ( const s of liste( 'SAISON' ) ) {
@@ -371,7 +386,7 @@ for ( const s of liste( 'SAISON' ) ) {
 	const link = p.locator( '.saison__naechstes a', { hasText: 'Chancen, Form und Vergleich' } );
 	if ( ! await link.count() ) { console.log( `${ s }: kein nächstes Spiel, übersprungen` ); await p.close(); continue; }
 	await Promise.all( [ p.waitForURL( /\/\d{4}-\d\d\/|spielzettel=/ ), link.click() ] );
-	const z = await p.evaluate( () => ( { h1: document.querySelector( 'h1' ).textContent, chancen: [ ...document.querySelectorAll( '.chancen b' ) ].map( ( b ) => +b.textContent ), streifen: [ ...document.querySelectorAll( '.vor__form .fuehrung__balken' ) ].map( ( b ) => [ ...b.children ].reduce( ( a, i ) => a + +i.style.flexGrow, 0 ) ), spalten: new Set( [ ...document.querySelectorAll( '.vor__vergleich tr' ) ].map( ( r ) => r.children.length ) ).size } ) );
+	const z = await p.evaluate( () => ( { h1: document.querySelector( 'h1' ).textContent, chancen: [ ...document.querySelectorAll( '.chancen b' ) ].map( ( b ) => +b.textContent ), streifen: [ ...document.querySelectorAll( '.vor__form .ausschlag' ) ].map( ( b ) => [ ...b.querySelectorAll( 'path:not(.halbzeit)' ) ].reduce( ( a, w ) => a + [ ...w.getAttribute( 'd' ).matchAll( /M(\d+) [\d.]+(?:V[\d.]+)?H(\d+)/g ) ].reduce( ( x, z ) => x + ( z[ 2 ] - z[ 1 ] ), 0 ), 0 ) - 3 ), spalten: new Set( [ ...document.querySelectorAll( '.vor__vergleich tr' ) ].map( ( r ) => r.children.length ) ).size } ) );
 	melde( ( ! z.chancen.length || ( z.chancen.reduce( ( a, b ) => a + b, 0 ) === 100 && ( z.h1.includes( 'Prozent' ) ? z.h1.replace( /\u00a0/g, ' ' ).includes( `${ z.chancen[ 0 ] } Prozent` ) : z.h1.length > 9 ) ) ) && z.streifen.every( ( n ) => n === 90 ) && z.spalten <= 1, `${ s }: Spielzettel vor dem Anpfiff stimmt (${ z.chancen.join( ', ' ) }, ${ z.streifen.length } Streifen)` );
 	await Promise.all( [ p.waitForNavigation(), p.locator( '.blaettern [rel="prev"]' ).first().click() ] );
 	melde( await p.locator( '.zettel .uhr, .zettel__verlauf, .zettel__raster' ).count() > 0 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Davor steht das letzte gespielte Spiel` );

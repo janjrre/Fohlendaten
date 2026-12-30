@@ -88,7 +88,8 @@ function dct_spielzeit( $jahr ) {
 }
 
 /**
- * Der Tabellenplatz nach jedem Spieltag: Es zählt der Stand am Abend vor Gladbachs nächstem Spiel.
+ * Der Tabellenplatz nach jedem Spieltag. Zum Spieltag zählt alles bis Montag, unter der Woche alles bis Donnerstag,
+ * spätestens der Abend vor Gladbachs nächstem Spiel. Gegen die Spieltage seit 2009/10 geprüft: Alle 578 Plätze stimmen.
  */
 function dct_plaetze( $jahr, $tage ) {
 	$stand = dct_archiv()['stand'][ $jahr ] ?? array();
@@ -96,7 +97,13 @@ function dct_plaetze( $jahr, $tage ) {
 	$i     = 0;
 	$platz = $stand[0][1] ?? 0;
 	foreach ( $tage as $n => $tag ) {
-		$grenze = $tage[ $n + 1 ] ?? 99999999;
+		$grenze = 99999999;
+		if ( isset( $tage[ $n + 1 ] ) ) {
+			$mittag = gmmktime( 12, 0, 0, intdiv( $tag, 100 ) % 100, $tag % 100, intdiv( $tag, 10000 ) );
+			$wtag   = (int) gmdate( 'N', $mittag );
+			$noch   = $wtag > 4 ? 8 - $wtag : ( 1 === $wtag ? 0 : 4 - $wtag );
+			$grenze = min( $tage[ $n + 1 ], (int) gmdate( 'Ymd', $mittag + ( $noch + 1 ) * DAY_IN_SECONDS ) );
+		}
 		while ( isset( $stand[ $i ] ) && ( $stand[ $i ][0] < $grenze || $stand[ $i ][0] <= $tag ) ) {
 			$platz = $stand[ $i ][1];
 			++$i;

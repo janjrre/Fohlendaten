@@ -80,10 +80,11 @@ while ( have_posts() ) :
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 und bei einzelnen anderen Spielen fehlen die Torschützen. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
+			<?php if ( dct_zufall_url() ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein Spiel seit 2009</a></p><?php endif; ?>
 			<?php if ( dct_spielzeiten_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_spielzeiten_seite() ) ); ?>">Alle Spielzeiten seit 1965</a></p><?php endif; ?>
 			<?php if ( dct_geburtstag_link() ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_geburtstag_link() ); ?>">Wo stand Gladbach, als du geboren wurdest?</a></p><?php endif; ?>
 		</div>
-		<script type="application/json" id="a-extra"><?php echo wp_json_encode( array( 'laufend' => $dct_neu, 'storys' => (object) array_map( fn( $p ) => array( dct_kurztitel( $p ), get_permalink( $p ) ), $dct_storys ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
+		<script type="application/json" id="a-extra"><?php echo wp_json_encode( array( 'laufend' => $dct_neu, 'zettel' => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '', 'storys' => (object) array_map( fn( $p ) => array( dct_kurztitel( $p ), get_permalink( $p ) ), $dct_storys ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 		<?php endif; ?>
 	</main>
 	<?php

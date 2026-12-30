@@ -20,7 +20,7 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 		<div class="elf__tafel" hidden>
 			<div class="elf__formation" role="group" aria-label="Formation"><?php foreach ( array_keys( $dct_daten['formationen'] ) as $dct_f ) : ?><button type="button" data-formation="<?php echo esc_attr( $dct_f ); ?>"><?php echo esc_html( $dct_f ); ?></button><?php endforeach; ?></div>
 			<div class="feld feld--hoch elf__feld">
-				<svg viewBox="-1 -21 70 74.5" aria-hidden="true"><path d="M0 -60V52.5H68V-60M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>
+				<svg viewBox="-1 -21 70 74.5" aria-hidden="true"><path d="M0 -60V52.5H68V-60M0 0H68M13.84 52.5V36H54.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>
 				<ol aria-label="Deine Aufstellung, hinten angefangen"></ol>
 			</div>
 		</div>

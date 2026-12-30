@@ -43,7 +43,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	$zeichen = 1;
 	$reihen  = array_values( $reihen );
 	$zahl    = count( $reihen );
-	// Der Torwart steht unten im Fünfmeterraum, die anderen Reihen verteilen sich davor.
+	// Der Torwart steht unten im Strafraum, die anderen Reihen verteilen sich davor.
 	$schritt = min( 38, 74 / ( $zahl - 1 ) );
 	foreach ( array_reverse( $reihen, true ) as $nr => $reihe ) {
 		$namen = array_filter( array_map( 'trim', explode( ',', $reihe ) ) );
@@ -63,7 +63,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	$quelle = trim( ( $offen ? 'Gestrichelt: Platz noch offen. ' : '' ) . ( $attr['quelle'] !== '' ? 'Quelle: ' . rtrim( $attr['quelle'], '. ' ) : '' ) );
 	// Gezeichnet wird nur die eigene Hälfte, in Metern. Ab vier Reihen kommt oben ein Stück der anderen dazu.
 	$oben   = $zahl > 3 ? 20 : 0;
-	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . 'M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>';
+	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . 'M0 0H68M13.84 52.5V36H54.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/><circle class="punkt" cx="34" cy="41.5" r=".5"/></svg>';
 	return '<figure class="einschub einschub--aufstellung">'
 		. ( $attr['titel'] !== '' ? '<p class="einschub__titel">' . esc_html( $attr['titel'] ) . '</p>' : '' )
 		. dct_grafik_unterzeile( $attr['text'] )

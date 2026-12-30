@@ -2,7 +2,7 @@
 ( () => {
 	const lauf = document.querySelector( '.lauf' ), regler = lauf?.querySelector( 'input' );
 	if ( ! regler ) return;
-	const $ = ( s ) => lauf.querySelector( s ), spiele = [ ...document.querySelectorAll( '.zeit__spiele li' ) ], tore = [ ...lauf.querySelectorAll( '.lauf__tore i' ) ];
+	const $ = ( s ) => lauf.querySelector( s ), spiele = [ ...document.querySelectorAll( '.zeit__spiele li' ) ], tore = [ ...lauf.querySelectorAll( '.lauf__tore i' ) ], zettel = $( '[data-zettel]' );
 	const zeige = () => {
 		const i = +regler.value, s = spiele[ i ], platz = `Danach Platz ${ s.dataset.platz }`, gegner = s.querySelector( 'p' ).firstChild.textContent, erg = s.querySelector( 'b' ).textContent;
 		lauf.style.setProperty( '--i', i );
@@ -12,6 +12,7 @@
 		$( '.lauf__ergebnis span' ).textContent = gegner;
 		$( '[data-text]' ).textContent = s.querySelector( 'small' ).textContent;
 		$( '[data-platz]' ).textContent = platz;
+		if ( zettel ) zettel.href = s.querySelector( 'a' ).href;
 		regler.setAttribute( 'aria-valuetext', `${ i + 1 }. Spiel, ${ erg } ${ gegner }. ${ platz }` );
 	};
 	regler.hidden = false;

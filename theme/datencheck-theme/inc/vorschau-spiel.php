@@ -219,10 +219,8 @@ function dct_vorschau_vergleich( $s, $l ) {
 function dct_vorschau_form( $id, $l ) {
 	$html = '';
 	foreach ( array_reverse( array_slice( dct_vorschau_spiele( $id, $l ), 0, 5 ) ) as $s ) {
-		$a     = dct_abschnitte( $s['tore'] );
-		$m     = dct_abschnitte_summe( $a );
 		$html .= '<li><div><span>' . esc_html( $s['gegner'] ) . ' <small>' . ( $s['heim'] ? 'H<span class="screen-reader-text">eimspiel</span>' : 'A<span class="screen-reader-text">uswärtsspiel</span>' ) . '</small></span>'
-			. ( $s['luecke'] ? '<span class="fuehrung__fehlt">Torminuten fehlen</span>' : '<span class="fuehrung__balken" role="img" aria-label="' . esc_attr( "$m[1] Minuten vorn, $m[0] gleich, {$m[-1]} hinten" ) . '">' . dct_abschnitte_html( $a ) . '</span>' )
+			. ( $s['luecke'] ? '<span class="fuehrung__fehlt">Torminuten fehlen</span>' : dct_streifen( $s['tore'] ) )
 			. '<b>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b></div></li>';
 	}
 	return $html ? '<ol class="fuehrung__liste">' . $html . '</ol>' : '';

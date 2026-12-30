@@ -225,7 +225,7 @@ function dct_werkzeug_fund( $w ) {
 /**
  * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste.
  */
-function dct_stoebern_regal( $titel, $art, $welche ) {
+function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '' ) {
 	$da    = array_column( dct_werkzeuge(), null, 'slug' );
 	$liste = array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $welche ) ) );
 	if ( ! $liste ) {
@@ -238,7 +238,16 @@ function dct_stoebern_regal( $titel, $art, $welche ) {
 	$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( 'duelle' === $oben['slug'] ? 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.' : '' );
 	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2>'
 		. '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>'
-		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . '</ul>' : '' ) . '</section>';
+		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . $dazu_li . '</ul>' : '' ) . '</section>';
+}
+
+/**
+ * Eintrag im Regal: ein Spiel, das der Zufall aussucht.
+ */
+function dct_stoebern_zufall() {
+	$url = dct_zufall_url();
+	$n   = $url ? array_sum( array_map( fn( $z ) => $z[0] >= DCT_ZETTEL_AB ? count( dct_zettel( $z[0] ) ) : 0, dct_archiv()['zeiten'] ) ) : 0;
+	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( "Der Zufall sucht eins von $n Ligaspielen seit 2009 aus. Dazu alle Tore, wer wann vorn lag und die Tabelle danach." ) . '</p></li>' : '';
 }
 
 /**

@@ -14,11 +14,18 @@
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
 	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+/g, ( z ) => z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
 	const feld = ( s ) => `${ Math.min( 8, s[ 3 ] ) }:${ Math.min( 7, s[ 4 ] ) }`, ort = () => orte.find( ( o ) => o.checked ).value;
+	// Jedes Spiel seit 2009/10 hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
+	const zettel = ( s ) => {
+		const n = Math.abs( s[ 0 ] ), j = Math.floor( n / 10000 ) - ( n % 10000 < 701 ? 1 : 0 );
+		if ( ! extra.zettel || j < 2009 ) return '';
+		const g = s[ 2 ].replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöü]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue' }[ z ] ) ).replace( /[^a-z0-9]+/g, '-' );
+		return `${ extra.zettel }${ j }-${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }/${ s[ 1 ] ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
+	};
 	const zeile = ( s ) => {
 		const n = Math.abs( s[ 0 ] ), li = el( 'li' ), p = el( 'p', `${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ den( s[ 2 ] ) }` ), story = extra.storys[ n ];
 		li.className = 'ist-' + ( s[ 3 ] > s[ 4 ] ? 's' : s[ 3 ] === s[ 4 ] ? 'u' : 'n' );
 		p.append( el( 'small', `${ s[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }${ s[ 5 ] ? `, ${ tore( s[ 5 ] ) }` : '' }` ) );
-		if ( story ) { const a = el( 'a', story[ 0 ] ); a.href = story[ 1 ]; a.className = 'pfeil'; p.append( a ); }
+		if ( story || zettel( s ) ) { const a = el( 'a', story ? story[ 0 ] : 'Zum Spielzettel' ); a.href = story ? story[ 1 ] : zettel( s ); a.className = 'pfeil'; p.append( a ); }
 		li.append( el( 'b', `${ s[ 3 ] }:${ s[ 4 ] }` ), p );
 		return li;
 	};
@@ -77,7 +84,7 @@
 				stufen.forEach( ( [ t, e, s ] ) => {
 					const ist = `${ t }:${ e }` === wahl;
 					c.globalAlpha = ist ? 1 : s ? .25 + s * .14 : 1;
-					c.fillStyle = ist ? f.WEISS : ! s ? '#16211d' : t > e ? f.GRUEN : t === e ? '#c9b27c' : '#7d8b84';
+					c.fillStyle = ist ? f.WEISS : ! s ? '#16211d' : t > e ? f.GRUEN : t === e ? '#aab5ae' : '#5a6961';
 					c.fillRect( t * d, e * w, d - 6, w - 6 );
 				} );
 				c.globalAlpha = 1;

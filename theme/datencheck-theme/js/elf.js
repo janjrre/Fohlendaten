@@ -126,7 +126,7 @@
 				c.fillStyle = '#00803c'; c.fillRect( 0, 0, b, h );
 				c.save(); c.beginPath(); c.rect( 0, 0, b, h ); c.clip();
 				c.translate( m, h - 53.5 * m ); c.scale( m, m ); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3 / m;
-				c.stroke( new Path2D( 'M0 -40V52.5H68V-40M0 0H68M13.84 52.5V36H54.16V52.5M24.84 52.5V47H43.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36M24.85 0a9.15 9.15 0 1 0 18.3 0a9.15 9.15 0 1 0 -18.3 0' ) );
+				c.stroke( new Path2D( 'M0 -40V52.5H68V-40M0 0H68M13.84 52.5V36H54.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36M24.85 0a9.15 9.15 0 1 0 18.3 0a9.15 9.15 0 1 0 -18.3 0' ) );
 				c.restore();
 				c.textAlign = 'center';
 				plaetze().forEach( ( [ , x, y ], i ) => {
