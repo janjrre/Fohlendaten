@@ -559,6 +559,9 @@ if ( 'Paul Pappel' === ( dct_transfers_kurz()['oben']['name'] ?? '' ) ) { // Nur
 	$pruefe( 'Transfers: Alter aus dem Geburtstag', $t['liste'][0]['wer'], 'Innenverteidiger, ' . date_diff( date_create( '2000-02-29' ), date_create( current_time( 'Y-m-d' ) ) )->y . ', FC Nordstadt' );
 	$pruefe( 'Transfers: Hinweis für andere Seiten', array( dct_transfers_kurz()['geruechte'], dct_transfers_kurz()['oben']['name'] ), array( 7, 'Paul Pappel' ) );
 }
+$pruefe( 'Transfers: Der Balken zeigt, wie viele von zehn klappen', array_map( fn( $n ) => substr_count( dct_transfers_balken( $n ), '<i>' ), array( 5, 4, 3, 2, 1 ) ), array( 9, 7, 5, 3, 1 ) );
+$pruefe( 'Überschrift: Was zusammenbleibt, zählt als ein Wort', array( dct_wort( 'Bayern hat 43 Großchancen vergeben' ), dct_wort( 'Die Hymne kam aus Marburg' ), dct_wort( 'Der DFB-Pokal 1995' ) ), array( 14, 7, 9 ) );
+$pruefe( 'Zusammenhalt: nur im Text, nie in einer Adresse', str_replace( "\u{2060}", '~', dct_zusammen( '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-Pokal</a> mit S-Pulse in der Serie-A-Saison' ) ), '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-~Pokal</a> mit S-~Pulse in der Serie-~A-Saison' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";

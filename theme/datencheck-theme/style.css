@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.37.0
+Version: 4.38.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -296,7 +296,7 @@ button, summary { cursor: pointer; }
 /* ---------- Beitrag ---------- */
 .auftakt__text { padding: 1.5rem var(--rand) 1.5rem; }
 .auftakt h1 { margin-top: .25rem; font-size: var(--g5); }
-.auftakt__vor { margin-top: 1rem; font-size: var(--t4); line-height: 1.5; font-weight: 500; }
+.auftakt__vor { max-width: 36em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; font-weight: 500; }
 .auftakt .meta { margin-top: .75rem; }
 .auftakt__bild img { width: 100%; }
 .beitrag:not(.geschichte) .auftakt__bild img { aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 40%); }
@@ -503,7 +503,6 @@ mark.offen { padding: 0 .25rem; }
 	.dcw-diagramm--null .dcw-diagramm__spur::before { inset-block: 0; }
 	/* Schatten am Rand zeigen, dass sich die Tabelle schieben lässt. */
 	.wp-block-table { background: linear-gradient(90deg, #fff 40%, rgb(255 255 255 / 0)) 0 0 / 3.5rem 100% no-repeat local, linear-gradient(270deg, #fff 40%, rgb(255 255 255 / 0)) 100% 0 / 3.5rem 100% no-repeat local, linear-gradient(90deg, rgb(13 20 17 / .3), transparent) 0 0 / 1rem 100% no-repeat scroll, linear-gradient(270deg, rgb(13 20 17 / .3), transparent) 100% 0 / 1rem 100% no-repeat scroll; }
-	.entry-content .wp-block-table table { font-size: var(--t2); }
 	.entry-content .wp-block-table :is(th, td) { padding: .5rem .5rem .5rem 0; }
 	.entry-content .wp-block-table thead :is(th, td) { font-size: var(--t1); font-stretch: 80%; }
 	.entry-content .wp-block-table .zahl { min-width: 3.1rem; padding-left: .25rem; }
@@ -527,6 +526,8 @@ mark.offen { padding: 0 .25rem; }
 .entry-content :is(th, td).zahl { text-align: right; }
 .entry-content td.zahl, .erste-kurz tbody :is(td, th):first-child { white-space: nowrap; }
 .entry-content :is(th, td).zahl:last-child { padding-right: 0; }
+/* Passt eine Tabelle nicht ganz, rückt sie erst zusammen. Wischen muss nur, wem das nicht reicht. */
+.entry-content .ist-eng table:not(#w) { font-size: var(--t2); font-stretch: 92%; } .entry-content .ist-eng .zahl + :not(.zahl):is(th, td) { padding-left: .6rem; } .entry-content .ist-eng table:not(#w) :is(th, td) { padding-right: .35rem; } .entry-content .ist-eng table:not(#w) .zahl { min-width: 0; padding-left: 0; }
 :is(.wp-block-table, .rolle).ist-breit::before { content: "Nach rechts wischen, die Tabelle geht weiter."; position: sticky; left: 0; display: block; margin-bottom: .25rem; font-size: var(--t1); line-height: 1.35; color: var(--grau); }
 
 /* Blöcke aus dem Plugin */
@@ -650,6 +651,8 @@ mark.offen { padding: 0 .25rem; }
 .saison__raster, .saison__spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-content: start; }
 .spiele { list-style: none; border-top: 3px solid var(--schwarz); }
 .spiele li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) minmax(4.4rem, auto); align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--linie); }
+/* Vor dem Spiel gibt es kein Ergebnis, dann gehört die ganze Breite dem Termin. */
+.spiele li:not([class]) > span { grid-column: 2 / -1; } .spiele li:not([class]) > i { display: none; }
 .spiele time { font-size: var(--t2); color: var(--grau); }
 .spiele span b { display: block; line-height: 1.2; }
 .spiele small { display: block; margin-top: .125rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
@@ -708,7 +711,7 @@ mark.offen { padding: 0 .25rem; }
 /* Unter den Geschichten */
 .wege { display: grid; gap: 0 2rem; margin: 1.5rem 0 0; border-top: 1px solid var(--linie); list-style: none; font-size: var(--t4); }
 .wege li { display: grid; border-bottom: 1px solid var(--linie); }
-.wege .pfeil { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .75rem 0; text-decoration: none; }
+.wege .pfeil { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .75rem 0; text-decoration: none; text-wrap: balance; }
 .wege .pfeil::after { position: static; flex: none; margin: 0 .25em 0 0; } @media (hover: hover) { .wege .pfeil:hover { text-decoration: underline; } }
 .neu .wege { margin-top: .5rem; } .duelle + .neu { padding-top: 3rem; } .wege + p { margin-top: 1rem; }
 .dazu { padding: 0 var(--seite) 3rem; background: #fff; color: var(--schwarz); } .dazu .wege { margin: 0; } .dazu--dunkel { padding-block: 0 3rem; background: var(--schwarz); color: #fff; } .dazu--dunkel .wege { --linie: var(--d-linie); } .dazu--dunkel :focus-visible { outline-color: #fff; }
@@ -2099,6 +2102,7 @@ mark.offen { padding: 0 .25rem; }
 .gegen__balken { display: flex; gap: 3px; margin-top: 1.5rem; }
 .gegen__balken i { flex-basis: 0; min-width: max-content; padding: .5rem .3rem .5rem 0; white-space: nowrap; text-indent: .5rem; font: 900 var(--g5)/1 var(--titel); color: #fff; }
 .gegen__balken :is(.ist-s, .ist-u) { color: var(--schwarz); }
+.gegen__legende, .entry-content .gegen__legende { padding: 0; } .entry-content .gegen__legende li { margin: 0; }
 .gegen__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .75rem; font-size: var(--t2); font-weight: 600; list-style: none; }
 .gegen__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); } .gegen__legende .ist-s { --f: var(--s); } .gegen__legende .ist-u { --f: var(--u); } .gegen__legende .ist-n { --f: var(--n); }
 .gegen__legende + p:not(.rubrik) { max-width: 38em; margin-top: 1rem; color: var(--d-text); }
@@ -2255,7 +2259,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber .ist-leer { fill: #1b2822; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
 .stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
-.stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
+.stoeber circle:is(.ist-s, .ist-weiss) { stroke: var(--schwarz); stroke-width: .7; } .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
 .stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; }
 .stoebern > .entry-content, .stoebern > .suche { margin: 2rem var(--seite) 3rem; }
 .stoebern--reihe .stoeber:nth-child(odd) { padding-left: var(--seite); }
@@ -2271,10 +2275,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Drei Regale: das Erste groß mit Bild, der Rest als Liste mit Fundstücken. */
 .regal { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 1.5rem; background: var(--hell); }
 .regal--dunkel { background: var(--schwarz); color: #fff; } .regal--gruen { background: var(--gruen); color: #fff; }
+.regal__gross { display: grid; gap: 3rem; min-width: 0; }
 .regal > h2 { font: 700 var(--t3)/1.35 var(--text); }
-.regal > .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
-.regal > .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal > .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
-.regal > .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; }
+.regal .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
+.regal .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
+.regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; }
 .regal > ul { list-style: none; } .regal li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
 .regal li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
 .regal:is(.regal--dunkel, .regal--gruen) li { border-color: rgb(255 255 255 / .28); }
@@ -2283,7 +2288,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .regal a:focus-visible { outline: 0; } .regal :is(li, .stoeber):has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: 2px; } .regal:is(.regal--dunkel, .regal--gruen) :is(li, .stoeber):has(a:focus-visible) { outline-color: #fff; }
 @media (min-width: 60rem) {
 	.regal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 5rem; padding-block: 3rem 3rem; }
-	.regal > h2 { grid-column: 1 / -1; } .regal > .stoeber { gap: 2rem; align-content: start; } .regal li:first-child { padding-top: .75rem; }
+	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: start; } .regal .stoeber { gap: 2rem; align-content: start; } .regal li:first-child { padding-top: .75rem; }
 }
 
 /* ---------- Spieltag live ---------- */
@@ -2859,10 +2864,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.hinweis:not(.hinweis--hell) .weg100__bild { --grund: var(--schwarz); }
 
 	/* 4 Schrift folgt wieder den Farben des Systems */
-	.regal > .stoeber, .regal > .stoeber :is(h3, a, p), .strahl :is(a, span, small), .tore.ist-leer, .abpfiff__feld span { forced-color-adjust: auto; }
-	.regal > .stoeber > div + div > :is(svg, .hundert, [class*="bild"]) { forced-color-adjust: none; background: #fff; outline: .5rem solid #fff; }
-	.regal--dunkel > .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--schwarz); outline-color: var(--schwarz); }
-	.regal--gruen > .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--gruen); outline-color: var(--gruen); }
+	.regal .stoeber, .regal .stoeber :is(h3, a, p), .strahl :is(a, span, small), .tore.ist-leer, .abpfiff__feld span { forced-color-adjust: auto; }
+	.regal .stoeber > div + div > :is(svg, .hundert, [class*="bild"]) { forced-color-adjust: none; background: #fff; outline: .5rem solid #fff; }
+	.regal--dunkel .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--schwarz); outline-color: var(--schwarz); }
+	.regal--gruen .stoeber > div + div > :is(svg, [class*="bild"]) { background: var(--gruen); outline-color: var(--gruen); }
 
 	.pfeil::after { border-color: CanvasText; }
 
@@ -2932,11 +2937,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .schal::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 2.6rem; background: repeating-linear-gradient(var(--gruen) 0 3px, transparent 3px 5px, var(--innen) 5px 8px, transparent 8px 10px); clip-path: polygon(0 0, 88% 0, 100% 9%, 86% 18%, 97% 29%, 90% 38%, 100% 49%, 85% 60%, 96% 70%, 88% 81%, 100% 91%, 92% 100%, 0 100%); }
 .schal a, .auftakt .schal--klein a { color: #fff; text-decoration: none; }
 @media (hover: hover) { .schal a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .1em; } }
-.schal :focus-visible { outline-color: #fff; outline-offset: 1px; } .schal--klein :focus-visible { outline-offset: 4px; }
+.schal.schal :focus-visible { outline-color: #fff; outline-offset: 1px; } .schal--klein.schal--klein :focus-visible { outline-offset: 4px; }
 .schal--klein { --h: 2.75rem; min-width: 0; margin-bottom: .5rem; padding-right: 1.4rem; } .auftakt--dunkel .schal--klein, .fans--seite .schal { --aussen: #fff; --innen: var(--schwarz); }
 .schal--klein > a { padding-right: 1.25rem; font-size: var(--g1); } .schal--klein::after { width: 1.4rem; }
 
-@media (forced-colors: active) { .schal { forced-color-adjust: none; } }
+@media (forced-colors: active) { .schal { forced-color-adjust: none; } .schal--klein.schal--klein :focus-visible { outline-color: CanvasText; } }
 @media print { .schal { margin-left: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .schal, .fans .kachel { break-inside: avoid; } .fans { padding-inline: 0; } .fans--seite { background: none !important; } .schal.schal.schal :is(a, span) { color: #fff !important; } .fans--seite .schal, .auftakt--dunkel .schal--klein { --aussen: var(--schwarz) !important; --innen: #fff !important; } .fans--seite :is(.kachel, .titelkopf__satz) * , .fans--seite .titelkopf__satz { color: #000 !important; background: none !important; } }
 
 .fans { padding: 3rem var(--seite) 2rem; background: #fff; }
@@ -2975,25 +2980,27 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .markt ul { display: grid; gap: 1rem; list-style: none; }
 .markt li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .1rem 1rem; }
 .markt li > a { font: 900 var(--g2)/1.15 var(--titel); text-decoration: none; } .markt li > a::after { content: ""; position: absolute; inset: -.5rem 0; }
-.markt li > span:not(.geruecht__balken) { font-weight: 600; } .markt .geruecht__balken { grid-column: 1 / -1; max-width: none; }
+.markt li > span:not(.zehner) { font-weight: 600; } .markt .zehner { grid-column: 1 / -1; max-width: none; }
 @media (hover: hover) { .markt :is(.ueberschrift a, li > a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
 @media (min-width: 60rem) {
 	.markt__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 3rem; align-items: start; } .markt { padding-bottom: 2.5rem; }
 	.markt ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; padding-top: 1.6rem; } .markt li { grid-template-columns: minmax(0, 1fr); }
 }
-/* Grün kommt, Weiß geht. Die Leiter steht am Handy als Liste, auf breiten Schirmen als Spalten: über der Linie wer kommt, darunter wer geht. */
+/* Grün kommt, Weiß geht. Die Leiter steht am Handy als Liste, auf breiten Schirmen als Spalten. */
 .transfers__kopf { display: grid; gap: 2rem; }
-.leiter__legende { display: flex; gap: 1.25rem; margin-bottom: .5rem; font-size: var(--t2); color: var(--d-text); }
+.leiter__legende { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin-bottom: .25rem; font-size: var(--t2); color: var(--d-text); }
+.leiter__legende p { display: flex; gap: 1.25rem; }
 .leiter__legende span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--gruen-hell); }
 .leiter__legende .ist-geht::before { background: none; border: 2px solid #fff; }
 .leiter > ol { list-style: none; }
-.leiter > ol > li { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); align-items: start; gap: .5rem 1rem; padding: .5rem 0; border-top: 1px solid var(--d-linie); }
-.leiter > ol > li > p { grid-row: 1 / span 2; padding-top: .55rem; font: 900 var(--g1)/1.1 var(--titel); }
+.leiter > ol > li { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); align-items: start; gap: .5rem 1.25rem; padding: .5rem 0; border-top: 1px solid var(--d-linie); }
+.leiter > ol > li > p { grid-row: 1 / span 2; padding-block: .3rem .25rem; font: 900 var(--g1)/1.1 var(--titel); }
 .leiter > ol > li > :not(p) { grid-column: 2; }
 .leiter ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; }
 .leiter ul > li { min-width: 0; }
 .leiter a { position: relative; display: block; min-height: 2.75rem; padding: calc((2.75rem - 1.2em) / 2) .7rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
 .leiter a i { margin-left: .35em; font-style: normal; }
+.leiter .leiter__legende a { display: flex; align-items: center; min-height: 2.75rem; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
 .leiter__kommt a { background: var(--gruen-hell); color: var(--schwarz); }
 .leiter__geht a { padding-block: calc((2.75rem - 1.2em) / 2 - 2px); border: 2px solid #fff; }
 @media (hover: hover) { .leiter a:hover { text-decoration: underline; } }
@@ -3016,10 +3023,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .geruecht__stufe b { font: 900 var(--g3)/1 var(--titel); }
 .geruecht__marke { padding: .15rem .45rem; border: 1.5px solid var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.3; }
 .geruecht__marke.ist-fest { border-color: var(--gruen); background: var(--gruen); color: #fff; }
-.geruecht__balken { --f: var(--gruen); display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; max-width: 17rem; margin-top: .25rem; }
-.geruecht--geht .geruecht__balken { --f: var(--schwarz); }
-.geruecht__balken :is(i, u) { height: .7rem; background: var(--f); }
-.geruecht__balken u { background: var(--linie); }
+/* Von zehn solchen Wechseln klappen so viele, wie Felder voll sind. Der Balken ist überall derselbe. */
+.zehner { --f: var(--gruen); display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 100%; max-width: 17rem; margin-top: .25rem; }
+.zehner :is(i, u) { height: .7rem; background: var(--f); } .zehner u { background: var(--leer, var(--linie)); }
+.geruecht--geht .zehner { --f: var(--schwarz); } .stufen .zehner { --f: var(--grau); max-width: 12rem; margin-top: .3rem; }
+.leiter .zehner { --f: #fff; --leer: var(--d-nieder); margin-top: .5rem; } .leiter .zehner :is(i, u) { height: .4rem; } .leiter .ist-leer .zehner { --f: var(--d-leise); }
 .geruecht__text > p + p { margin-top: .75rem; }
 .geruecht__text > * + :is(div, h4) { margin-top: 1.25rem; }
 .geruecht__gruende { display: grid; gap: 1.25rem; }
@@ -3043,17 +3051,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .geruecht.ist-klein .geruecht__stufe b { font-size: var(--g2); }
 .geruecht.ist-klein summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 .geruecht.ist-klein details { margin-top: .25rem; }
-.geruecht.ist-klein details .geruecht__gruende { padding: .5rem 0 .75rem; }
-.geruecht.ist-klein .geruecht__text h4 { margin-top: .5rem; }
+.geruecht.ist-klein details > div { padding: .5rem 0 .75rem; } .geruecht.ist-klein details > div > * + :is(div, h4) { margin-top: 1.25rem; }
 
 .stufen { max-width: 62rem; margin: 1.5rem 0 0; border-bottom: 1px solid var(--linie); }
 .stufen > div { display: grid; gap: .35rem 2rem; padding: .85rem 0; border-top: 1px solid var(--linie); }
 .stufen dt { font: 900 var(--g2)/1.05 var(--titel); }
 .stufen dd { margin: 0; }
 .stufen__zehn b { display: block; font-size: var(--t2); }
-.stufen__zehn span { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; max-width: 12rem; margin-top: .3rem; }
-.stufen__zehn :is(i, u) { height: .7rem; background: var(--grau); }
-.stufen__zehn u { background: var(--linie); }
 /* Bei sehr großer Schrift steht die Stufe über den Namen. */
 @media (max-width: 19.99rem) { .leiter > ol > li { grid-template-columns: minmax(0, 1fr); } .leiter > ol > li > :is(p, :not(p)) { grid-area: auto; } }
 @media (min-width: 40rem) {
@@ -3062,13 +3066,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 }
 @media (min-width: 60rem) {
 	.transfers__kopf { gap: 2.5rem; }
-	.leiter > ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 1fr auto auto; column-gap: 1rem; }
-	.leiter > ol > li { grid-row: 1 / span 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; gap: 0; padding: 0; border: 0; }
-	.leiter > ol > li > p { grid-area: 2 / 1; margin-block: .5rem; padding-top: .5rem; border-top: 3px solid var(--d-linie); }
-	.leiter > ol > li > :is(.leiter__geht, .leiter__leer) { grid-area: 3 / 1; align-self: start; padding-top: 0; }
-	.leiter > ol > li > .leiter__kommt { grid-area: 1 / 1; align-self: end; }
-	.leiter ul { flex-direction: column; align-items: stretch; gap: 3px; }
-	.leiter__kommt { flex-direction: column-reverse !important; }
+	/* Eine Stufe mit vielen Namen bekommt zwei Spalten. So stehen auch auf dem Laptop alle Stufen im ersten Bild. */
+	.leiter > ol { display: grid; grid-template-columns: var(--spalten); column-gap: 1.5rem; }
+	.leiter > ol > li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 3px; padding: 0; border: 0; }
+	.leiter > ol > li > :is(p, :not(p)) { grid-area: auto; } .leiter > ol > li > p { padding-block: 0 .6rem; }
+	.leiter ul { display: grid; grid-template-columns: repeat(var(--b, 1), minmax(0, 1fr)); gap: 3px; }
+	.leiter .zehner { max-width: none; }
+	@media (hover: hover) { .leiter a { min-height: 2.25rem; padding-block: calc((2.25rem - 1.2em) / 2); } .leiter__geht a { padding-block: calc((2.25rem - 1.2em) / 2 - 2px); } }
 	:is(.transfers__lage, .transfers__teil, .transfers__regeln) { padding-top: 3.5rem; }
 	.transfers__lage, .geruecht { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; }
 	.transfers__lage { display: grid; }
@@ -3081,9 +3085,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; max-width: 42rem; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; font-size: var(--g5); } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
 }
 @media print {
-	.transfers__kopf { background: none !important; } .transfers__kopf * { color: #000 !important; } .leiter a { background: none !important; border: 1px solid #000 !important; } .leiter__kommt a { border: 3px solid var(--gruen) !important; }
-	:is(.geruecht__balken, .stufen__zehn) :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
+	.transfers__kopf { background: none !important; } .transfers__kopf * { color: #000 !important; } .leiter li a { background: none !important; border: 1px solid #000 !important; } .leiter .leiter__kommt a { border: 3px solid var(--gruen) !important; } .leiter .zehner { --f: #000; --leer: #ccc; } .leiter__legende .ist-geht::before { border-color: #000; }
+	.geruecht details::details-content { content-visibility: visible; }
+	.zehner :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
 }
 @media (forced-colors: active) {
-	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } :is(.geruecht__balken, .stufen__zehn) i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } :is(.geruecht__balken, .stufen__zehn) u { outline: 1px solid GrayText; }
+	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } .zehner i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } .zehner u { outline: 1px solid GrayText; }
 }

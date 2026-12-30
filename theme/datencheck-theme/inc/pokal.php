@@ -257,7 +257,7 @@ function dct_pokal_duelle( $name ) {
 	foreach ( $spiele as $s ) {
 		$zeile = dct_pokal_geschichten()[ wp_date( 'Ymd', $s['datum'] ) ] ?? null;
 		$html .= '<li class="ist-' . ( $s['elfer'] ? ( $s['elfer'][0] > $s['elfer'][1] ? 's' : 'n' ) : dct_duell_art( $s ) ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] )
-			. '<small>' . esc_html( dct_pokal_wo( $s ) . ', ' . dct_pokal_tag( $s ) . ( $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $s['hinweis'] ? '. ' . ucfirst( $s['hinweis'] ) : '' ) ) . '</small>'
+			. '<small>' . esc_html( dct_pokal_wo( $s ) . ', ' . preg_replace( '/ (?=\d{4}$)/', "\u{a0}", dct_pokal_tag( $s ) ) . ( $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $s['hinweis'] ? '. ' . ucfirst( $s['hinweis'] ) : '' ) ) . '</small>'
 			. ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : '' ) . '</p></li>';
 	}
 	$summe = array_sum( $runden );

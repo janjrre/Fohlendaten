@@ -229,16 +229,23 @@ function dct_chronik_kurve() {
 }
 
 /**
- * Die Kurve klein, für die Kacheln zum Stöbern. Feld 160 mal 90.
+ * Die Kurve klein, für die Seite zum Stöbern. Feld 160 mal 90: grün die Meisterschaften, weiß die anderen Titel, unter der feinen Linie die 2. Liga.
  */
 function dct_chronik_silhouette() {
 	$zeiten = dct_profil_zeiten();
 	$n      = max( 1, count( $zeiten ) - 1 );
 	$pfad   = '';
+	$punkte = '';
 	foreach ( $zeiten as $i => $z ) {
-		$pfad .= ( $i ? 'L' : 'M' ) . round( 3 + $i / $n * 154, 1 ) . ' ' . round( 8 + dct_chronik_x( $z ) * .8, 1 );
+		$x     = round( 3 + $i / $n * 154, 1 );
+		$y     = round( 6 + dct_chronik_x( $z ) * .84, 1 );
+		$pfad .= ( $i ? 'L' : 'M' ) . "$x $y";
+		if ( $z['titel'] ) {
+			$meister = in_array( 'Meister', $z['titel'], true );
+			$punkte .= '<circle class="' . ( $meister ? 'ist-s' : 'ist-weiss' ) . '" cx="' . $x . '" cy="' . $y . '" r="' . ( $meister ? 2.4 : 2 ) . '"/>';
+		}
 	}
-	return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><path class="ist-linie" d="' . $pfad . '"/></svg>';
+	return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 76.6H160"/><path class="linie" d="' . $pfad . '"/>' . $punkte . '</svg>';
 }
 
 /**

@@ -211,12 +211,12 @@ function dct_abpfiff_seite() {
 }
 
 /**
- * „Nach 77 Minuten wäre Gladbach Zehnter.“
+ * „Nach 77 Minuten wäre Gladbach Zehnter“
  */
 function dct_abpfiff_satz( $l, $minute ) {
 	$platz = $l['reihe'][ $minute - 1 ][0];
 	$wort  = dct_platz_wort( $platz, count( $l['vereine'] ) );
-	return DCT_ABPFIFF === $minute ? "Nach dem Abpfiff ist Gladbach $wort." : 'Nach ' . ( 1 === $minute ? 'einer Minute' : "$minute Minuten" ) . " wäre Gladbach $wort.";
+	return DCT_ABPFIFF === $minute ? "Nach dem Abpfiff ist Gladbach $wort" : 'Nach ' . ( 1 === $minute ? 'einer Minute' : "$minute Minuten" ) . " wäre Gladbach $wort";
 }
 
 /**
@@ -238,7 +238,7 @@ function dct_abpfiff_hinweis() {
 	foreach ( array( 1, $n ) as $p ) {
 		$html .= '<span style="top:' . round( ( $p - .5 ) / $n * 100, 2 ) . '%">' . $p . '.</span>';
 	}
-	return '<section class="lage__teil lage__teil--dunkel" aria-labelledby="lage-minute"><h2 class="ueberschrift" id="lage-minute"><a href="' . $link . '">' . esc_html( rtrim( dct_abpfiff_satz( $l, $m ), '.' ) ) . '</a></h2>'
+	return '<section class="lage__teil lage__teil--dunkel" aria-labelledby="lage-minute"><h2 class="ueberschrift" id="lage-minute"><a href="' . $link . '">' . esc_html( dct_abpfiff_satz( $l, $m ) ) . '</a></h2>'
 		. '<p>' . esc_html( ( $weg ? dct_abpfiff_weg( $weg ) . '. ' : '' ) . 'Die Linie zeigt Gladbachs Platz, wenn jedes Spiel nach dieser Minute zu Ende gewesen wäre.' ) . '</p>'
 		. '<div class="lage__bild lage__linie" style="--n:' . DCT_ABPFIFF . ';--i:' . ( $m - 1 ) . '" role="img" aria-label="' . esc_attr( 'Zur Pause Platz ' . $l['reihe'][44][0] . ", nach $m Minuten Platz " . $l['reihe'][ $m - 1 ][0] . ", am Ende Platz $jetzt." ) . '"><div>' . $html
 		. '<svg viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 .5H91M0 ' . ( $n - .5 ) . 'H91M45 0V' . $n . '"/><path class="ist-danach" d="' . $linie . '"/></svg>'

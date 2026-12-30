@@ -31,9 +31,16 @@
 	/* Der Zeitstrahl ist auf dem Handy breiter als der Schirm. Die Geschichte, die man gerade liest, steht darin in der Mitte. */
 	const jahr = document.querySelector( '.strahl [aria-current]' ), strahl = jahr?.closest( '.strahl' );
 	if ( strahl ) strahl.scrollLeft += jahr.getBoundingClientRect().left + jahr.offsetWidth / 2 - strahl.getBoundingClientRect().left - strahl.clientWidth / 2;
+	/* Wer oben auf einen Namen tippt, sieht unten auch die Gründe und Quellen. */
+	const auf = () => { const e = location.hash.length > 1 && document.getElementById( decodeURIComponent( location.hash.slice( 1 ) ) ), d = e && e.matches( '.geruecht' ) && e.querySelector( 'details' ); if ( d ) d.open = true; };
+	if ( document.querySelector( '.geruecht details' ) ) { addEventListener( 'hashchange', auf ); auf(); }
 	const tabellen = document.querySelectorAll( '.wp-block-table, .rolle' );
 	const pruefe = () => tabellen.forEach( ( t ) => {
-		const breit = t.classList.toggle( 'ist-breit', t.scrollWidth > t.clientWidth + 4 ), name = t.querySelector( 'table' )?.getAttribute( 'aria-labelledby' );
+		// Erst rückt die Tabelle zusammen. Reicht das nicht, lässt sie sich schieben.
+		const zuviel = () => t.scrollWidth - t.clientWidth;
+		t.classList.remove( 'ist-eng', 'ist-breit' );
+		if ( zuviel() > 0 ) t.classList.add( 'ist-eng' );
+		const breit = t.classList.toggle( 'ist-breit', zuviel() > 4 ), name = t.querySelector( 'table' )?.getAttribute( 'aria-labelledby' );
 		// Nur wer schieben muss, braucht hier einen Halt für die Tabtaste.
 		if ( ! breit ) return [ 'tabindex', 'role', 'aria-label', 'aria-labelledby' ].forEach( ( a ) => t.removeAttribute( a ) );
 		t.tabIndex = 0;

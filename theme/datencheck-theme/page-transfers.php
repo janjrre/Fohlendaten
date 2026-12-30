@@ -48,11 +48,11 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content transfers__inhalt"><?php the_content(); ?></div><?php endif; ?>
 		<section class="transfers__regeln" aria-labelledby="t-regeln">
-			<h2 class="ueberschrift" id="t-regeln">So schätzen wir ein</h2>
+			<h2 class="ueberschrift" id="t-regeln" tabindex="-1">So schätzen wir ein</h2>
 			<p>Jedes Gerücht bekommt eine von fünf Stufen. Sie gilt bis zum Ende der laufenden Transferphase. Genauere Prozentzahlen wären geraten. Wenn wir richtig liegen, klappen von zehn Wechseln einer Stufe am Ende etwa so viele, wie der Balken zeigt.</p>
 			<dl class="stufen">
 				<?php foreach ( DCT_STUFEN as $dct_nr => $dct_s ) : ?>
-					<div><dt><?php echo esc_html( $dct_s[0] ); ?></dt><dd class="stufen__zehn"><b><?php echo esc_html( $dct_s[1] ); ?></b><span aria-hidden="true"><?php $dct_n = array( 5 => 9, 4 => 7, 3 => 5, 2 => 3, 1 => 1 )[ $dct_nr ]; echo str_repeat( '<i></i>', $dct_n ) . str_repeat( '<u></u>', 10 - $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></span></dd><dd><?php echo esc_html( $dct_s[2] ); ?></dd></div>
+					<div><dt><?php echo esc_html( $dct_s[0] ); ?></dt><dd class="stufen__zehn"><b><?php echo esc_html( $dct_s[1] ); ?></b><?php echo dct_transfers_balken( $dct_nr ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></dd><dd><?php echo esc_html( $dct_s[2] ); ?></dd></div>
 				<?php endforeach; ?>
 			</dl>
 			<p>Schreibt ein Portal nur ab, zählt das nicht als weitere Quelle. Wir nennen dann auch, wer es zuerst gemeldet hat. Bestätigt ist ein Wechsel erst, wenn einer der Vereine ihn meldet. Was nach dem Ende der Transferphase aus unseren Einschätzungen geworden ist, steht danach hier.</p>
