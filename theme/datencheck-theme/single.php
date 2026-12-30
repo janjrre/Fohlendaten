@@ -15,6 +15,9 @@ while ( have_posts() ) :
 	$dct_foto    = dct_foto( $dct_p );
 	$dct_stand   = $dct_kull ? dct_stand( $dct_p ) : null;
 	$dct_partner = dct_gegenstueck( $dct_p );
+	// Ohne Foto steht dort eine große Zahl, aber nicht das Jahr: Das steht schon über dem Titel.
+	$dct_tafel   = $dct_foto || ! $dct_kull ? '' : dct_bild( $dct_p, 'gross', true );
+	$dct_tafel   = wp_strip_all_tags( $dct_tafel ) === $dct_jahr ? '' : $dct_tafel;
 	$dct_format  = $dct_foto ? trim( dct_foto_format( $dct_foto[0] ) ) : '';
 	?>
 	<main id="main" class="beitrag<?php echo $dct_kull ? ' geschichte' : ''; ?>">
@@ -31,8 +34,8 @@ while ( have_posts() ) :
 					<?php if ( has_excerpt() ) : ?><p class="auftakt__vor"><?php echo esc_html( dct_auszug( $dct_p ) ); ?></p><?php endif; ?>
 					<p class="meta"><?php echo dct_metasatz( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</div>
-				<?php if ( $dct_foto || $dct_kull ) : ?>
-					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : dct_bild( $dct_p, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0], null, $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
+				<?php if ( $dct_foto || $dct_tafel ) : ?>
+					<figure class="auftakt__bild"><div class="auftakt__foto"><?php echo $dct_foto ? dct_foto_html( $dct_foto[0], 'gross', $dct_foto[1], true ) : $dct_tafel; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php if ( $dct_foto ) : ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0], null, $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption><?php endif; ?></figure>
 				<?php endif; ?>
 			</header>
 			<div class="entry-content"><?php the_content(); ?><?php wp_link_pages(); ?><?php echo comments_open() || get_comments_number() ? '' : dct_teilen(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></div>

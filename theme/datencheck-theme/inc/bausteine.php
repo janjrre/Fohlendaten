@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 // „9. Januar“, „14. Spieltag“, „43 Großchancen“, „zu Hause“ und „Borussia-Park“ brechen nicht mehr mitten durch.
 function dct_zusammen( $text ) {
+	static $fertig = null;
 	static $muster = array(
 		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
 		'/(?<=\d-)(?=mal\b)/u',
@@ -19,14 +20,22 @@ function dct_zusammen( $text ) {
 		'/\b(Borussia|FotMob|Klaus|Hans|Karl|Jan|Heinz|Jean)-(?=[A-ZÄÖÜ][a-zäöü])/',
 		// Torschützen: „2:1 Simonsen (70.)“ bleibt zusammen.
 		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.|ter |van |de )|(?<=\d:\d ter) (?=\p{Lu})|(?<=\d\.,) (?=\d{1,3}\.[,)])|(?<=\bper) (?=Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b|von \d)|(?<=\d von) (?=\d)|(?<=\(ab) (?=\d)|(?<=\bRidle) (?=Baku\b)|(?<=: Ein|: Der|: Die|: Das|: Eine) (?=\p{Lu})/u',
+		// „S-Pulse“, „U-Bahn“ und „Serie A“ in „Serie-A-Saison“: Ein einzelner Buchstabe steht nie allein am Zeilenende.
+		'/(?<![\p{L}\p{N}-])(\p{Lu})-(?=\p{L})/u',
+		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}" );
-	return is_string( $text ) && preg_match( '/\d|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
+	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
+	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
+	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
+	return is_string( $text ) && preg_match( '/\d|\b\p{Lu}-|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
+}
+function dct_nur_text( $muster ) {
+	return '/<[^>]*>(*SKIP)(*F)|' . substr( $muster, 1 );
 }
 // In Impressum und Datenschutz: „Art. 6“, „Abs. 1“, „lit. f“, „§ 25“, „E-Mail“ und „IP-Adresse“ bleiben zusammen.
 function dct_zusammen_recht( $text ) {
-	return preg_replace( array( '/(?<=\bArt\.|\bAbs\.|\blit\.|\bNr\.|§) (?=[\da-z]\d?\b)/u', '/\b(E|IP)-(?=[MA])/', '/\b(Double-)(Opt-)(?=in\b)/' ), array( "\u{a0}", "\$1-\u{2060}", "\$1\$2\u{2060}" ), $text ) ?? $text;
+	return preg_replace( array_map( 'dct_nur_text', array( '/(?<=\bArt\.|\bAbs\.|\blit\.|\bNr\.|§) (?=[\da-z]\d?\b)/u', '/\b(E|IP)-(?=[MA])/', '/\b(Double-)(Opt-)(?=in\b)/' ) ), array( "\u{a0}", "\$1-\u{2060}", "\$1\$2\u{2060}" ), $text ) ?? $text;
 }
 if ( ! is_admin() ) {
 	add_filter( 'esc_html', 'dct_zusammen' );
@@ -485,9 +494,9 @@ function dct_weiter_ausprobieren( $post ) {
 	return dct_wege( $wege );
 }
 
-/** Zeichen des längsten Worts. Danach richtet sich die größte Schrift, in der es noch in eine Zeile passt. */
+/** Zeichen des längsten Stücks, das nicht umbrechen darf, zum Beispiel „43 Großchancen“. Danach richtet sich die größte Schrift, in der es noch in eine Zeile passt. */
 function dct_wort( $titel ) {
-	return max( array_map( 'mb_strlen', preg_split( '/[\s\x{00AD}–-]+/u', $titel ) ) );
+	return max( array_map( fn( $w ) => mb_strlen( str_replace( "\u{2060}", '', $w ) ), preg_split( '/[ \x{00AD}]|[–-](?!\x{2060})/u', dct_zusammen( $titel ) ) ) );
 }
 
 /**

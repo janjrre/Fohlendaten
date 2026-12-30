@@ -217,7 +217,7 @@ function dct_tb_auswaerts() {
 		'titel'  => 'Auswärts seit 1965',
 		'rubrik' => number_format( count( $reisen ), 0, ',', '.' ) . ' Reisen auf einer Karte',
 		'jahr'   => '',
-		'fuss'   => rtrim( dct_reise_fazit( dct_reise_km( $reisen ) ), '.' ) . ': ' . number_format( dct_reise_km( $reisen ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( $orte ) . ' Städte',
+		'fuss'   => dct_reise_fazit( dct_reise_km( $reisen ) ) . ': ' . number_format( dct_reise_km( $reisen ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( $orte ) . ' Städte',
 		'rechts' => function ( $bild ) use ( $orte ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#121d18' );
 			$f = DCT_TB_FEIN;

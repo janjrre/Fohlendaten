@@ -205,7 +205,7 @@ function dct_werkzeug_fund( $w ) {
 			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
 		case 'abpfiff':
 			$l = dct_liga();
-			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . ' Stell die Uhr selbst.' : $w['text'];
+			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . '. Stell die Uhr selbst.' : $w['text'];
 		case 'rettungsrechner':
 			$z = dct_ziel( array_filter( dct_grenzen() ) );
 			return "{$z[0]} Punkte reichten in {$z[1]} von " . count( array_filter( dct_grenzen() ) ) . ' Jahren zum Klassenerhalt. Tipp das Restprogramm und schau, wo Gladbach landet.';
@@ -230,7 +230,7 @@ function dct_werkzeug_fund( $w ) {
 			$m = dct_minuten_warten( 1 )[0];
 			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
 		case 'geschichte':
-			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute, und daneben läuft der Tabellenplatz mit.';
+			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.';
 		case 'auswaerts':
 			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':
@@ -257,19 +257,25 @@ function dct_werkzeug_fund( $w ) {
 /**
  * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste.
  */
-function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '' ) {
+function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) {
 	$da    = array_column( dct_werkzeuge(), null, 'slug' );
 	$liste = array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $welche ) ) );
 	if ( ! $liste ) {
 		return '';
 	}
 	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
-	$oben = array_shift( $liste );
-	$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
-	$p    = $p ? dct_prognose_jetzt( $p ) : null;
-	$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( 'jedes-spiel' === $oben['slug'] ? 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.' : ( 'duelle' === $oben['slug'] ? 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.' : '' ) );
-	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2>'
-		. '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>'
+	$html = '';
+	foreach ( array_splice( $liste, 0, $gross ) as $oben ) {
+		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
+		$p    = $p ? dct_prognose_jetzt( $p ) : null;
+		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
+			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
+			'geschichte'  => 'Der Tabellenplatz seit 1965, Saison für Saison. Grün sind die Meisterschaften, weiß die anderen Titel. Unter der feinen Linie liegt die 2. Liga.',
+			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
+		)[ $oben['slug'] ] ?? '' );
+		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
+	}
+	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . $html . '</div>'
 		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . $dazu_li . '</ul>' : '' ) . '</section>';
 }
 

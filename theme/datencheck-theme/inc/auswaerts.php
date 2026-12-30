@@ -69,7 +69,7 @@ function dct_reise_orte( $reisen = null ) {
  */
 function dct_reise_fazit( $km ) {
 	$teil = $km / DCT_MOND / 2;
-	return $teil >= 1 ? 'Einmal zum Mond und zurück, und noch weiter.' : ( $teil > .85 ? 'Einmal zum Mond und fast wieder zurück.' : 'Einmal zum Mond und schon auf dem Rückweg.' );
+	return $teil >= 1 ? 'Einmal zum Mond und zurück, und noch weiter' : ( $teil > .85 ? 'Einmal zum Mond und fast wieder zurück' : 'Einmal zum Mond und schon auf dem Rückweg' );
 }
 
 function dct_reise_punkte( $spiele ) {
@@ -111,7 +111,7 @@ function dct_reise_rang_satz( $rang ) {
 	$oben  = $rang[0];
 	$unten = end( $rang );
 	$n     = count( $unten['spiele'] );
-	return 'In ' . $oben['stadt'] . ' holte Gladbach im Schnitt ' . number_format( $oben['punkte'], 1, ',', '' ) . ' Punkte, in ' . $unten['stadt'] . ( $unten['bilanz'][0] ? ' gewann es nur ' . dct_zahlwort( $unten['bilanz'][0] ) . ' von ' . dct_zahlwort( $n ) . ' Ligaspielen.' : ' gelang in ' . dct_zahlwort( $n ) . ' Ligaspielen kein Sieg.' );
+	return 'In ' . $oben['stadt'] . ' holte Gladbach im Schnitt ' . number_format( $oben['punkte'], 1, ',', '' ) . ' Punkte, in ' . $unten['stadt'] . ( $unten['bilanz'][0] ? ' gewann es nur ' . dct_zahlwort( $unten['bilanz'][0] ) . ' von ' . dct_zahlwort( $n ) . ' Ligaspielen' : ' gelang in ' . dct_zahlwort( $n ) . ' Ligaspielen kein Sieg' );
 }
 
 /**

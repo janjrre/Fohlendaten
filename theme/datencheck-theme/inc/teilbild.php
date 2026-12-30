@@ -215,7 +215,7 @@ function dct_tb_abpfiff() {
 	$m       = dct_abpfiff_minute( $l );
 	$plaetze = array_column( $l['reihe'], 0 );
 	return array(
-		'titel'  => rtrim( dct_abpfiff_satz( $l, $m ), '.' ),
+		'titel'  => dct_abpfiff_satz( $l, $m ),
 		'rubrik' => 'Die Tabelle für jede Minute',
 		'jahr'   => '',
 		'fuss'   => 'Gladbachs Platz, wenn jedes Spiel nach dieser Minute zu Ende gewesen wäre. Stand nach ' . dct_menge( dct_tb_gespielt( $l ), 'Spiel', 'Spielen' ),

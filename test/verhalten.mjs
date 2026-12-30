@@ -518,6 +518,25 @@ for ( const s of liste( 'SAISON' ) ) {
 	melde( await p.locator( '.zettel .uhr, .zettel__verlauf, .zettel__raster' ).count() > 0 && await p.locator( '.blaettern [rel="next"]' ).count() === 2, `${ s }: Davor steht das letzte gespielte Spiel` );
 	await p.close();
 }
+for ( const s of liste( 'TRANSFERS' ) ) {
+	// Oben auf einen Namen tippen: Der Eintrag steht im Bild, und Gründe und Quellen sind offen.
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s );
+	const wer = await p.evaluate( () => document.querySelector( '.geruecht.ist-klein' )?.id );
+	if ( ! wer ) { console.log( `${ s }: kein eingeklappter Eintrag, übersprungen` ); await p.close(); continue; }
+	const lies = () => p.evaluate( ( id ) => { const e = document.getElementById( id ), k = e.getBoundingClientRect(); return { auf: e.querySelector( 'details' ).open, oben: k.top }; }, wer );
+	const vor = await lies();
+	await p.click( `.leiter a[href="#${ wer }"]` );
+	await p.waitForTimeout( 500 );
+	const nach = await lies();
+	melde( ! vor.auf && nach.auf && nach.oben > -5 && nach.oben < 300, `${ s }: Vom Namen zum Eintrag, Gründe und Quellen gehen auf` );
+	const felder = await p.evaluate( () => [ ...document.querySelectorAll( '.geruecht .zehner' ) ].map( ( z ) => z.children.length ) );
+	melde( felder.length > 0 && felder.every( ( n ) => n === 10 ), `${ s }: Jeder Balken hat zehn Felder` );
+	await p.click( '.leiter__legende a' );
+	await p.waitForTimeout( 500 );
+	melde( await p.evaluate( () => { const y = document.querySelector( '#t-regeln' ).getBoundingClientRect().top; return y > -5 && y < 300; } ), `${ s }: Von der Übersicht zur Erklärung der Stufen` );
+	await p.close();
+}
 for ( const s of liste( 'ABPFIFF' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );

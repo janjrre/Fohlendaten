@@ -40,6 +40,15 @@ const DCT_STUFEN = array(
 	1 => array( 'unwahrscheinlich', 'höchstens 1 von 10', 'Dahinter steht nur ein einzelnes Konto in sozialen Netzwerken oder eine Vermutung, jemand mit Einblick hat widersprochen, oder seit Wochen ist nichts Neues dazugekommen.' ),
 );
 
+/**
+ * Zehn Felder, davon so viele voll, wie solche Wechsel klappen müssten: 9, 7, 5, 3 oder 1. Bestätigt sind alle zehn.
+ * Derselbe Balken steht am Gerücht, in der Übersicht, auf der Startseite und bei der Erklärung.
+ */
+function dct_transfers_balken( $stufe, $fest = false ) {
+	$n = $fest ? 10 : 2 * $stufe - 1;
+	return '<span class="zehner" aria-hidden="true">' . str_repeat( '<i></i>', $n ) . str_repeat( '<u></u>', 10 - $n ) . '</span>';
+}
+
 add_action( 'init', function () {
 	register_post_meta( 'page', 'fd_transfers', array(
 		'type'              => 'string',
@@ -150,19 +159,22 @@ function dct_transfers_leiter( $t ) {
 	$spalten = array();
 	$perfekt = dct_transfers_von( $t, 'bestätigt' );
 	if ( $perfekt ) {
-		$spalten['perfekt'] = $perfekt;
+		$spalten[] = array( 'perfekt', $perfekt, dct_transfers_balken( 5, true ) );
 	}
 	foreach ( DCT_STUFEN as $nr => $s ) {
-		$spalten[ $s[0] ] = array_filter( dct_transfers_von( $t, 'gerücht' ), fn( $e ) => $nr === $e['stufe'] );
+		$spalten[] = array( $s[0], array_filter( dct_transfers_von( $t, 'gerücht' ), fn( $e ) => $nr === $e['stufe'] ), dct_transfers_balken( $nr ) );
 	}
 	$html = '';
-	foreach ( $spalten as $name => $liste ) {
-		$html .= '<li' . ( $liste ? '' : ' class="ist-leer"' ) . '><p>' . esc_html( $name ) . '</p>'
+	$breit = array();
+	foreach ( $spalten as list( $name, $liste, $balken ) ) {
+		$viele   = count( $liste ) > 4;
+		$breit[] = $viele ? 'minmax(0,2fr)' : 'minmax(0,1fr)';
+		$html   .= '<li' . ( $liste ? ( $viele ? ' style="--b:2"' : '' ) : ' class="ist-leer"' ) . '><p>' . esc_html( $name ) . $balken . '</p>'
 			. $namen( array_filter( $liste, fn( $e ) => 'kommt' === $e['richtung'] ), 'kommt' )
 			. $namen( array_filter( $liste, fn( $e ) => 'geht' === $e['richtung'] ), 'geht' )
 			. ( $liste ? '' : '<span class="leiter__leer">niemand</span>' ) . '</li>';
 	}
-	return '<div class="leiter"><p class="leiter__legende" aria-hidden="true"><span class="ist-kommt">kommt</span> <span class="ist-geht">geht</span></p><ol aria-label="Wie sicher ist ein Wechsel?" style="--n:' . count( $spalten ) . '">' . $html . '</ol></div>';
+	return '<div class="leiter"><div class="leiter__legende"><p aria-hidden="true"><span class="ist-kommt">kommt</span> <span class="ist-geht">geht</span></p><a href="#t-regeln">So schätzen wir ein</a></div><ol aria-label="Wie sicher ist ein Wechsel?" style="--spalten:' . implode( ' ', $breit ) . '">' . $html . '</ol></div>';
 }
 
 /**
@@ -191,19 +203,19 @@ function dct_transfers_verlauf( $e ) {
 }
 
 /**
- * Ein Eintrag mit Einschätzung, Gründen und Quellen. Auf der untersten Stufe sind die Gründe eingeklappt, die Quellen stehen immer offen da.
+ * Ein Eintrag mit Einschätzung, Gründen und Quellen. Auf der untersten Stufe ist beides zusammen eingeklappt.
  */
 function dct_transfers_eintrag( $e ) {
 	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $gruende ) ) . '</li></ul></div>' : '';
 	$gruende = $liste( 'Dafür spricht', 'dafuer', $e['dafuer'] ) . $liste( 'Dagegen spricht', 'dagegen', $e['dagegen'] );
 	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
-	$gruende = $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '';
-	if ( $klein && $gruende ) {
-		$gruende = '<details><summary>' . ( $e['dafuer'] && $e['dagegen'] ? 'Was dafür und was dagegen spricht' : ( $e['dafuer'] ? 'Was dafür spricht' : 'Was dagegen spricht' ) ) . '</summary>' . $gruende . '</details>';
+	$belege  = ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e ) . '<h4>' . ( count( $e['quelle'] ) > 1 ? 'Quellen' : 'Quelle' ) . '</h4>' . dct_transfers_quellen( $e['quelle'] );
+	if ( $klein ) {
+		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '</summary><div>' . $belege . '</div></details>';
 	}
 	$stufe   = '';
 	if ( 'gerücht' === $e['art'] ) {
-		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke">Gerücht</span> <b>' . esc_html( DCT_STUFEN[ $e['stufe'] ][0] ) . '</b><span class="geruecht__balken" aria-hidden="true">' . str_repeat( '<i></i>', $e['stufe'] ) . str_repeat( '<u></u>', 5 - $e['stufe'] ) . '</span></p>';
+		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke">Gerücht</span> <b>' . esc_html( DCT_STUFEN[ $e['stufe'] ][0] ) . '</b>' . dct_transfers_balken( $e['stufe'] ) . '</p>';
 	} elseif ( 'bestätigt' === $e['art'] ) {
 		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke ist-fest">Bestätigt</span></p>';
 	}
@@ -211,8 +223,7 @@ function dct_transfers_eintrag( $e ) {
 	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . ( $klein ? ' ist-klein' : '' ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf"><h3>' . esc_html( $e['name'] ) . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
 		. ( $e['worum'] ? '<p>' . implode( '</p><p>', array_map( 'esc_html', $e['worum'] ) ) . '</p>' : '' )
 		. ( $beitrag && 'publish' === get_post_status( $beitrag ) ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $beitrag ) ) . '">' . esc_html( get_the_title( $beitrag ) ) . '</a></p>' : '' )
-		. $gruende . dct_transfers_verlauf( $e )
-		. '<h4>Quellen</h4>' . dct_transfers_quellen( $e['quelle'] ) . '</div></article>';
+		. $belege . '</div></article>';
 }
 
 /**
@@ -242,7 +253,7 @@ function dct_transfers_hinweis() {
 	foreach ( $t['vorn'] as $e ) {
 		$fest  = 'bestätigt' === $e['art'];
 		$html .= '<li class="geruecht--' . esc_attr( $e['richtung'] ) . '"><a href="' . esc_url( $t['url'] . '#' . $e['id'] ) . '">' . esc_html( $e['kurz'] ) . '</a><span>' . esc_html( $e['richtung'] . ', ' . ( $fest ? 'bestätigt' : DCT_STUFEN[ $e['stufe'] ][0] ) ) . '</span>'
-			. '<span class="geruecht__balken" aria-hidden="true">' . str_repeat( '<i></i>', $fest ? 5 : $e['stufe'] ) . str_repeat( '<u></u>', $fest ? 0 : 5 - $e['stufe'] ) . '</span></li>';
+			. dct_transfers_balken( (int) $e['stufe'], $fest ) . '</li>';
 	}
 	return '<section class="markt" aria-labelledby="markt-titel"><div class="markt__innen"><div><p class="rubrik">Transfers</p><h2 class="ueberschrift" id="markt-titel"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['fazit'] ? rtrim( $t['fazit'], '.' ) : 'Wer kommt, wer geht?' ) . '</a></h2>'
 		. '<p><a class="pfeil" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['geruechte'] > 1 ? 'Alle ' . $t['geruechte'] . ' Gerüchte mit Quellen' : 'Alle Namen mit Quellen' ) . '</a></p></div><ul>' . $html . '</ul></div></section>';

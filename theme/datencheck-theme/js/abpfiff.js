@@ -19,7 +19,7 @@
 	const mal = ( n, eins, viele ) => `${ n } ${ n === 1 ? eins : viele }`;
 	const nach = ( m ) => m === ENDE ? 'nach dem Abpfiff' : m === 1 ? 'nach einer Minute' : `nach ${ m } Minuten`;
 	const gross = ( s ) => s[ 0 ].toUpperCase() + s.slice( 1 );
-	const satz = ( m ) => `${ gross( nach( m ) ) } ${ m === ENDE ? 'ist' : 'wäre' } Gladbach ${ d.worte[ d.reihe[ m - 1 ][ 0 ] - 1 ] }.`;
+	const satz = ( m ) => `${ gross( nach( m ) ) } ${ m === ENDE ? 'ist' : 'wäre' } Gladbach ${ d.worte[ d.reihe[ m - 1 ][ 0 ] - 1 ] }`;
 	const lauf = $( '.abpfiff__lauf' ), knoepfe = [ ...kopf.querySelectorAll( '[data-schritt]' ) ];
 	const ansage = document.createElement( 'p' );
 	ansage.className = 'screen-reader-text';
@@ -52,7 +52,7 @@
 		} );
 		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus, und die Tastatur fängt oben auf der Seite neu an. */
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? m <= 1 : m >= ENDE ) ) );
-		regler.setAttribute( 'aria-valuetext', `${ satz( m ) } ${ mal( pkt, 'Punkt', 'Punkte' ) }.` );
+		regler.setAttribute( 'aria-valuetext', `${ satz( m ) }. ${ mal( pkt, 'Punkt', 'Punkte' ) }.` );
 	};
 	const setze = ( m, merken = true ) => { regler.value = m; zeige(); if ( merken ) history.replaceState( history.state, '', `#${ regler.value }` ); };
 	const ausAdresse = () => { const m = /^#(\d{1,2})$/.exec( location.hash ); if ( m && +m[ 1 ] >= 1 && +m[ 1 ] <= ENDE ) setze( +m[ 1 ], false ); };
@@ -74,7 +74,7 @@
 	knopf.addEventListener( 'click', () => {
 		const m = +regler.value, platz = d.reihe[ m - 1 ][ 0 ], ende = d.reihe.at( -1 )[ 0 ], n = Object.keys( d.vereine ).length;
 		window.dctBild( {
-			ueber: 'Gladbachs Platz, wenn früher Schluss wäre', zahl: `${ platz }.`, farbe: platz > 15 ? '#fff' : '', satz: m === ENDE ? 'nach dem Abpfiff' : `${ nach( m ) }, am Ende ${ ende }.`, datei: `gladbach-nach-${ m }-minuten`, text: `${ satz( m ) }${ m === ENDE ? '' : ` Am Ende ist es Platz ${ ende }.` }`,
+			ueber: 'Gladbachs Platz, wenn früher Schluss wäre', zahl: `${ platz }.`, farbe: platz > 15 ? '#fff' : '', satz: m === ENDE ? 'nach dem Abpfiff' : `${ nach( m ) }, am Ende ${ ende }.`, datei: `gladbach-nach-${ m }-minuten`, text: `${ satz( m ) }.${ m === ENDE ? '' : ` Am Ende ist es Platz ${ ende }.` }`,
 			grafikHoehe: 330,
 			grafik: ( c, b, h, f ) => {
 				const x = ( i ) => i * b / d.reihe.length, y = ( p ) => 6 + ( p - 1 ) / ( n - 1 ) * ( h - 12 );
