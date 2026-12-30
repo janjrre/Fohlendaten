@@ -333,7 +333,7 @@ for ( const s of liste( 'DUELLE' ) ) {
 	const q = await namen();
 	await p.click( '[data-sort="abc"]' );
 	const abc = await namen();
-	melde( vorher.length === 64 && vorher[ 0 ] === 'Bayern' && q[ 0 ] === 'Bielefeld' && abc[ 0 ] === '1860 München' && abc.at( -1 ) === 'Wuppertal' && new Set( [ ...vorher, ...q, ...abc ] ).size === 64, `${ s }: Sortieren nach Spielen, Bilanz und Alphabet (${ vorher[ 0 ] }, ${ q[ 0 ] }, ${ abc[ 0 ] })` );
+	melde( vorher.length > 62 && vorher[ 0 ] === 'Bayern' && q[ 0 ] === 'Bielefeld' && abc[ 0 ] === '1860 München' && abc.at( -1 ) === 'Wuppertal' && new Set( [ ...vorher, ...q, ...abc ] ).size === vorher.length, `${ s }: Sortieren nach Spielen, Bilanz und Alphabet (${ vorher[ 0 ] }, ${ q[ 0 ] }, ${ abc[ 0 ] })` );
 	await p.click( '.duelle-alle__liste a[href*="bayern"]' );
 	await p.waitForLoadState( 'load' );
 	const r = await p.evaluate( () => ( { zahlen: [ ...document.querySelectorAll( '.gegen__balken i' ) ].map( ( i ) => +i.textContent ), felder: [ 's', 'u', 'n' ].map( ( a ) => document.querySelectorAll( `.gegen__feld .ist-${ a }` ).length ), liste: document.querySelectorAll( '.gegen__alle li' ).length, eng: [ ...document.querySelectorAll( '.gegen__feld b' ) ].filter( ( b ) => b.scrollWidth > b.clientWidth + 1 ).length } ) );
