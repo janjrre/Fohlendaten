@@ -424,6 +424,9 @@ add_filter( 'dcw_seo_vorschaubild', function ( $bild, $post = null ) {
 	if ( $post instanceof WP_Post && ( ! has_post_thumbnail( $post ) || '' !== dct_tb_unterseite() || isset( dct_tb_seiten()[ $post->post_name ] ) ) ) {
 		$bild = dct_teilbild( $post ) ?? $bild;
 	}
+	if ( ! $bild && is_category( 'kull' ) ) {
+		return array( 'url' => get_template_directory_uri() . '/bilder/teilen-kull.jpg', 'breite' => 1200, 'hoehe' => 630, 'alt' => 'Aus der Kull: Geschichten vom Bökelberg und von anderswo.' );
+	}
 	return $bild ? $bild : array( 'url' => get_template_directory_uri() . '/bilder/teilen.jpg', 'breite' => 1200, 'hoehe' => 630, 'alt' => get_bloginfo( 'name' ) );
 }, 10, 2 );
 

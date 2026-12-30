@@ -23,7 +23,7 @@ while ( have_posts() ) :
 			<header>
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
-				<p class="titelkopf__satz"><?php echo esc_html( 'Die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele, ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchgespielt. Jedes Kästchen steht für einen von 100 Fällen. Im Schnitt kommt Gladbach auf ' . dct_menge( (int) round( $dct_wir['punkte'] ), 'Punkt', 'Punkte' ) . '.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( dct_prognose_stand( $dct_p ) . ' Dafür haben wir die restlichen ' . count( $dct_p['rest'] ) . ' Ligaspiele ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . '-mal durchgespielt.' ); ?></p>
 				<p class="prognose__knopf"><button type="button" data-bild hidden>Als Bild teilen</button><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			</header>
 			<?php echo dct_prognose_bild( $dct_teile ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -115,7 +115,7 @@ while ( have_posts() ) :
 		<div class="prognose__rest">
 			<section aria-labelledby="p-tabelle">
 				<h2 class="ueberschrift" id="p-tabelle">So endet die Saison im Schnitt</h2>
-				<table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th><th scope="col"><abbr title="Relegation, in 100 Fällen">Rel.</abbr></th><th scope="col"><abbr title="Direkter Abstieg, in 100 Fällen">Abstieg</abbr></th></tr></thead><tbody>
+				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th><th scope="col"><abbr title="Relegation, in 100 Fällen">Rel.</abbr></th><th scope="col"><abbr title="Direkter Abstieg, in 100 Fällen">Abstieg</abbr></th></tr></thead><tbody>
 					<?php
 					$dct_alle = $dct_p['vereine'];
 					uasort( $dct_alle, fn( $a, $b ) => $b['punkte'] <=> $a['punkte'] );
@@ -124,7 +124,7 @@ while ( have_posts() ) :
 						?>
 					<tr<?php echo DCT_VEREIN === $dct_id ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) ++$dct_i; ?></td><th scope="row"><?php echo esc_html( $dct_l['vereine'][ $dct_id ] ?? '' ); ?></th><td><b><?php echo (int) round( $dct_v['punkte'] ); ?></b></td><td><?php echo esc_html( $dct_v['relegation'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['relegation'] ) ) : '0' ); ?></td><td><?php echo esc_html( $dct_v['ab'] > 0 ? str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $dct_v['ab'] ) ) : '0' ); ?></td></tr>
 					<?php endforeach; ?>
-				</tbody></table>
+				</tbody></table></div>
 				<p class="klein">Rel. steht für die Relegation. Sie und der direkte Abstieg gelten für 100 Fälle.</p>
 			</section>
 			<?php

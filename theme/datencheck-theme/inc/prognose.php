@@ -375,6 +375,15 @@ function dct_prognose_satz( $p ) {
 }
 
 /**
+ * Der eine Satz, der auch ohne die Seite stimmt, mit Datum: So lässt er sich zitieren.
+ */
+function dct_prognose_stand( $p ) {
+	$wir  = $p['vereine'][ DCT_VEREIN ];
+	$satz = 'Stand ' . wp_date( 'j. F Y', dct_saison()['stand'] ?? time() ) . ', ' . ( $p['fertig'] ? 'nach ' . dct_menge( (int) $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag' ) . ': ';
+	return $satz . 'Borussia Mönchengladbach steigt ' . ( $wir['ab'] <= 0 ? 'in keinem von 100 Fällen' : 'in ' . dct_hundert( $wir['ab'] ) . ' von 100 Fällen' ) . ' direkt ab und kommt im Schnitt auf ' . dct_menge( (int) round( $wir['punkte'] ), 'Punkt', 'Punkte' ) . '.';
+}
+
+/**
  * Hundert Kästchen: oben gerettet, dann Relegation, unten abgestiegen.
  */
 function dct_hundert_feld( $teile ) {

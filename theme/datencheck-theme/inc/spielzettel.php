@@ -529,9 +529,16 @@ function dct_zettel_runde( $z ) {
 	return $z['pokal'] ? 'DFB-Pokal, ' . $z['runde'] : $z['nummer'] . '. Spieltag';
 }
 
+function dct_zettel_suchtitel( $z ) {
+	if ( ! $z['tore'] ) {
+		// Kurz genug für die Trefferliste bei Google. Solange der Termin nicht feststeht, gilt der Spieltag.
+		return dct_zettel_paarung( $z ) . ( empty( $z['offen'] ) ? ' am ' . wp_date( 'j. F Y', $z['zeit'] ) : ( $z['pokal'] ? ' im DFB-Pokal' : ' am ' . $z['nummer'] . '. Spieltag ' . dct_zeit_name( $z['jahr'] ) ) ) . ': ' . ( dct_vorschau_chancen( $z ) && empty( $z['offen'] ) ? 'Chancen und Form' : 'Form und Duelle' );
+	}
+	return dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ) . ', ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] );
+}
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$z = $post && 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
-	return $z ? dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : ': ' . dct_vorschau_inhalt( $z ) ) . ', ' . dct_zettel_runde( $z ) . ' ' . dct_zeit_name( $z['jahr'] ) : $titel;
+	return $z ? dct_zettel_suchtitel( $z ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$z = 'saison' === $post->post_name ? dct_zettel_gewaehlt() : null;
@@ -549,10 +556,10 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 		return $wert;
 	}
 	if ( ! $z['tore'] ) {
-		$text = ( $z['zeit'] > time() && dct_vorschau_chancen( $z ) ? dct_vorschau_titel( $z ) . '. ' : '' ) . dct_zettel_paarung( $z ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr: ' . dct_vorschau_inhalt( $z ) . '.';
+		$text = ( $z['zeit'] > time() && dct_vorschau_chancen( $z ) ? dct_vorschau_titel( $z ) . '. ' : '' ) . str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr: ' . dct_vorschau_inhalt( $z ) . '.';
 		return $einzeln ? $text : array( $text );
 	}
-	$text = dct_zettel_titel( $z ) . '. ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z ) . ' am ' . wp_date( 'j. F Y', $z['zeit'] ) . ': ' . ( $z['lauf'] ? 'alle Tore, wer wann vorn lag' : 'das Ergebnis' ) . ' und was es für Gladbach bedeutet.';
+	$text = dct_zettel_titel( $z ) . '. ' . str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' ' . dct_zettel_stand( $z ) . ' am ' . wp_date( 'j. F Y', $z['zeit'] ) . ': ' . ( $z['lauf'] ? 'alle Tore, wer wann vorn lag' : 'das Ergebnis' ) . ' und was es bedeutet.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 add_action( 'init', function () {

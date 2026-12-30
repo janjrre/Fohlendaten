@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.33.0
+Version: 4.34.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -140,7 +140,7 @@ button, summary { cursor: pointer; }
 
 /* ---------- Spielbereich ---------- */
 .spiel { background: var(--hell); }
-.spiel__innen { display: grid; gap: 1.5rem; padding: 1.5rem var(--seite) 1rem; }
+.spiel__innen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem var(--seite) 1rem; }
 .spiel__paarung { margin-top: .25rem; font: 900 var(--g5)/1 var(--titel); }
 .spiel__paarung span { font-weight: 500; }
 .spiel__zeit { margin-top: .5rem; }
@@ -160,6 +160,7 @@ button, summary { cursor: pointer; }
 .spiel__fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; }
 .spiel__fuss .pfeil { color: var(--schwarz); font-size: var(--t3); }
 
+.rolle { overflow-x: auto; scrollbar-width: thin; } /* Mit stark vergrößerter Schrift ist eine Tabelle breiter als das Handy. */
 .tabelle { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tabelle abbr { text-decoration: none; }
 .tabelle :is(th, td) { padding: .5rem .25rem; border-bottom: 1px solid var(--linie); text-align: right; font-weight: 400; }
@@ -393,7 +394,7 @@ mark.offen { padding: 0 .25rem; }
 .reihen .reihe-1::before, .skala .reihe-1, .verlauf--reihen .reihe-1 { border-color: var(--gruen); }
 .entry-content .skalen { list-style: none; margin: 0; padding: 0; }
 .entry-content .skalen li { margin: 0; padding: .5rem 0 .5rem; line-height: 1.35; }
-.entry-content .skalen li::marker { content: none; }
+.entry-content :is(.skalen, .gegen__legende) li::marker { content: none; }
 .skalen b { font-size: var(--t3); font-weight: 600; }
 .skala { position: relative; display: block; height: 1.1rem; margin: .25rem .5rem 0; background: linear-gradient(var(--remis), var(--remis)) 0 50% / 100% 2px no-repeat; }
 .skala::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed var(--schwarz); }
@@ -462,7 +463,7 @@ mark.offen { padding: 0 .25rem; }
 /* Mitlaufender Spielstand */
 .stand { --kopf: 3.75rem; position: sticky; top: var(--leiste); z-index: 40; transition: top .22s ease-out; background: var(--schwarz); color: #fff; border-top: 1px solid var(--d-linie); }
 :is(.kopf.ist-da, .kopf:has(:focus-visible, .menue[open])) ~ main .stand { top: calc(var(--leiste) + var(--kopf)); } @media (min-width: 60rem) { .stand { --kopf: 4.75rem; } }
-.stand p { display: flex; align-items: center; justify-content: space-between; gap: .25rem 1rem; min-height: 3.4rem; padding-inline: var(--seite); font-size: var(--t2); line-height: 1.2; }
+.stand p { display: flex; align-items: center; justify-content: space-between; gap: .25rem .6rem; min-height: 3.4rem; padding-inline: var(--seite); font-size: var(--t2); line-height: 1.2; }
 .stand p > span { text-align: right; text-wrap: balance; color: var(--d-text); }
 .stand b { display: inline-flex; gap: .5rem; align-items: center; font: 800 var(--g1)/1 var(--titel); white-space: nowrap; }
 .tore { position: relative; display: inline-block; min-width: 3.1rem; padding: .25rem .5rem .25rem; background: #fff; color: var(--schwarz); font-size: var(--g2); font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
@@ -522,7 +523,7 @@ mark.offen { padding: 0 .25rem; }
 .entry-content :is(th, td).zahl { text-align: right; }
 .entry-content td.zahl, .erste-kurz td:first-child { white-space: nowrap; }
 .entry-content :is(th, td).zahl:last-child { padding-right: 0; }
-.wp-block-table.ist-breit::before { content: "Nach rechts wischen, die Tabelle geht weiter."; position: sticky; left: 0; display: block; margin-bottom: .25rem; font-size: var(--t1); line-height: 1.35; color: var(--grau); }
+:is(.wp-block-table, .rolle).ist-breit::before { content: "Nach rechts wischen, die Tabelle geht weiter."; position: sticky; left: 0; display: block; margin-bottom: .25rem; font-size: var(--t1); line-height: 1.35; color: var(--grau); }
 
 /* Blöcke aus dem Plugin */
 .dcw-box { margin: 2rem 0; padding: 0; background: none; border: 0; border-radius: 0; }
@@ -639,10 +640,10 @@ mark.offen { padding: 0 .25rem; }
 .saison__naechstes p + p { margin-top: .5rem; }
 .saison__raster { padding: 2rem var(--seite) 0; }
 .saison__raster .tabelle { border-top: 3px solid var(--schwarz); }
-.saison__raster .tabelle + .klein { margin-top: .5rem; }
+.saison__raster .rolle + .klein { margin-top: .5rem; }
 .tabelle .ist-grenze > * { border-top: 2px solid var(--schwarz); }
 .saison .ueberschrift { margin-bottom: .5rem; font-size: var(--g4); }
-.saison__raster, .saison__spalte { display: grid; gap: 3rem; align-content: start; }
+.saison__raster, .saison__spalte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-content: start; }
 .spiele { list-style: none; border-top: 3px solid var(--schwarz); }
 .spiele li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) minmax(4.4rem, auto); align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--linie); }
 .spiele time { font-size: var(--t2); color: var(--grau); }
@@ -663,8 +664,8 @@ mark.offen { padding: 0 .25rem; }
 .quizseite { display: flex; flex-direction: column; }
 .quizseite__innen { padding: 1rem var(--seite) 2rem; }
 .quizseite__innen:last-child { min-height: calc(100svh - 3.75rem); }
-.quizseite__bild { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; min-height: 17rem; }
-.quizseite__bild img { flex: 1 0 14rem; width: 100%; height: 14rem; min-height: 0; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
+.quizseite__bild { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; }
+.quizseite__bild img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 .quizseite__bild::after { content: ""; order: 1; height: 1rem; background: var(--streifen-q); }
 .quizseite__bild figcaption span { color: #fff; }
 .quizseite__bild figcaption { order: 2; padding: .5rem var(--seite) 1rem; color: var(--d-leise); }
@@ -916,6 +917,7 @@ mark.offen { padding: 0 .25rem; }
 .comment-form-cookies-consent label { margin: 0; font-weight: 400; font-size: var(--t3); }
 .nachweise, .entry-content .nachweise { list-style: none; padding: 0; display: grid; gap: 1.5rem; margin-top: 2rem; font-size: var(--t3); line-height: 1.5; }
 .nachweise li { display: grid; grid-template-columns: min(6.5rem, 30%) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 22.49rem) { .nachweise li { grid-template-columns: 26% minmax(0, 1fr); gap: .75rem; } }
 .entry-content .nachweise li, .entry-content .nachweise p { margin: 0; }
 .entry-content .nachweise li::marker { content: none; }
 .nachweise b { font-weight: 600; }
@@ -1056,7 +1058,7 @@ mark.offen { padding: 0 .25rem; }
 .extreme { display: grid; gap: 2rem; padding: 3rem var(--seite) 0; }
 .bilanzen { padding: 3rem var(--seite) 0; }
 .bilanzen ol { margin-top: 1rem; list-style: none; }
-.bilanzen li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr) 2.6rem 4.8rem; align-items: center; gap: .5rem; }
+.bilanzen li { display: grid; grid-template-columns: minmax(min-content, 7.6rem) minmax(0, 1fr) minmax(min-content, 2.6rem) minmax(min-content, 4.8rem); align-items: center; gap: .5rem; }
 .bilanzen button { min-height: 2.5rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.2 var(--text); text-align: left; text-decoration: underline 1px; text-underline-offset: .22em; }
 .archiv:not(.ist-bereit) .bilanzen button { text-decoration: none; pointer-events: none; }
 .bilanzen i { height: 1.15rem; background: linear-gradient(var(--gruen), var(--gruen)) 0 0 / var(--w) 100% no-repeat, var(--hell); }
@@ -1187,15 +1189,16 @@ mark.offen { padding: 0 .25rem; }
 .zeiten__fuss p { max-width: 42em; margin-top: .75rem; color: var(--d-text); }
 .zeiten__fuss .klein { color: var(--d-leise); }
 
-.blaettern { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; font-weight: 700; }
+.blaettern { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; font-weight: 700; } .blaettern > * { flex: 1 1 0; } .blaettern > :nth-child(2) { flex: 0 1 auto; text-align: center; }
 .blaettern a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-left: .1em; font-variant-numeric: tabular-nums; }
-.blaettern .weiter { justify-self: end; padding-right: .2em; }
+.blaettern .weiter { justify-content: flex-end; padding-right: .2em; text-align: right; }
 .blaettern :is(.zurueck, .weiter)::before { content: ""; width: .6em; height: .6em; border: solid; border-width: 0 0 .17em .17em; rotate: 45deg; margin-right: .5em; }
 .blaettern .weiter::before { order: 1; rotate: 225deg; margin: 0 0 0 .5em; }
 .zeit > .blaettern { padding: .75rem var(--seite) 1.5rem; }
 .zeit__kopf { padding: .5rem var(--seite) 1.5rem; }
 .zeit__kopf .blaettern { position: relative; z-index: 1; } /* Der Zeilenkasten der großen Zahl ragt über die Links. */
-.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; white-space: nowrap; }
+.zeit__kopf h1 { margin-top: .75rem; font-size: min(28.5vw, 15rem); line-height: .8; }
+.zeit__kopf h1 span { display: block; margin-bottom: .5rem; font-size: var(--g3); line-height: 1.1; }
 .zeit__rang { margin-top: 1rem; font: 900 var(--g4)/1 var(--titel); color: var(--gruen-hell); text-wrap: balance; }
 .zeit__satz { max-width: 32em; margin-top: .75rem; font-size: var(--t4); line-height: 1.5; }
 .zeit { --flaeche: var(--schwarz); --gut: var(--gruen-hell); --schlecht: #8d9a92; --leise: var(--d-leise); }
@@ -1308,16 +1311,16 @@ mark.offen { padding: 0 .25rem; }
 .abpfiff__feld:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 6px; }
 .abpfiff__achse { position: relative; height: 1.5rem; margin: 1rem 2rem 0 0; font-size: var(--t2); }
 .abpfiff__achse span { position: absolute; left: calc((var(--x) - .5) * var(--e)); translate: -50% 0; font-variant-numeric: tabular-nums; }
-.tabellenwahl { display: flex; margin-bottom: 1rem; } .tabellenwahl[hidden] { display: none; }
-.tabellenwahl button { flex: 1 1 auto; min-height: 2.75rem; padding: 0 .25rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); color: var(--schwarz); }
+.tabellenwahl { display: flex; flex-wrap: wrap; margin-bottom: 1rem; padding: 0 2px 2px 0; } .tabellenwahl[hidden] { display: none; }
+.tabellenwahl button { flex: 1 1 auto; margin: 0 -2px -2px 0; min-height: 2.75rem; padding: 0 .25rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); color: var(--schwarz); }
 .tabellenwahl__wir { margin: 0 0 .75rem; font-weight: 700; }
-.tabellenwahl button + button { border-left: 0; } .tabellenwahl [aria-pressed="true"] { background: var(--schwarz); color: #fff; }
+.tabellenwahl [aria-pressed="true"] { background: var(--schwarz); color: #fff; }
 @media (hover: hover) { .tabellenwahl [aria-pressed="false"]:hover { background: var(--hell); } }
 .kalender { padding: 1rem; background: var(--hell); }
 .kalender h3 { font-size: var(--g3); } .kalender p { margin-top: .25rem; line-height: 1.35; }
 .kalender .kalender__wege { display: flex; flex-wrap: wrap; gap: .125rem 1.5rem; margin-top: .5rem; } .kalender a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 .abpfiff__knopf button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-.abpfiff__rest { display: grid; gap: 3rem; padding: 2rem var(--seite) 3rem; }
+.abpfiff__rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 3rem; }
 .abpfiff__spiele ol { margin-top: 1rem; list-style: none; border-top: 3px solid var(--schwarz); }
 .abpfiff__spiele li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 3rem; align-items: center; min-height: 3.6rem; padding: .25rem 0; border-bottom: 1px solid var(--linie); }
 .abpfiff__spiele b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; }
@@ -1426,8 +1429,8 @@ mark.offen { padding: 0 .25rem; }
 .hanteln li > div { position: relative; height: 1.9rem; margin: 0 1.5rem; } .hanteln li > div::before { content: ""; position: absolute; top: calc(50% - 2px); right: calc((100 - var(--n)) * 1%); left: calc(var(--s) * 1%); height: 4px; background: var(--linie); }
 .hanteln i { position: absolute; top: 0; left: calc(var(--s) * 1%); width: 1.9rem; height: 1.9rem; margin-left: -.95rem; border-radius: 50%; background: var(--gruen); color: #fff; font: 700 var(--t2)/1.9rem var(--text); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; } .hanteln i + i { left: calc(var(--n) * 1%); background: var(--schwarz); }
 .hanteln .ist-top > div::before { background: var(--schwarz); }
-.prognose__rest { display: grid; gap: 3rem; padding: 0 var(--seite) 3rem; }
-.prognose__rest .tabelle + .klein { margin-top: .75rem; } .prognose__rest .tabelle { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .prognose__rest .tabelle :is(th, td):nth-child(n+4) { width: 4.2rem; } .prognose__rest .tabelle :is(th, td):nth-child(4) { width: 3.2rem; }
+.prognose__rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 0 var(--seite) 3rem; }
+.prognose__rest .rolle + .klein { margin-top: .75rem; } .prognose__rest .tabelle { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .prognose__rest .tabelle :is(th, td):nth-child(n+4) { width: 4.2rem; } .prognose__rest .tabelle :is(th, td):nth-child(4) { width: 3.2rem; }
 .probe > p { max-width: 30em; margin-top: .75rem; } .probe h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.35 var(--text); letter-spacing: 0; }
 .probe ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.4rem, 1fr)); gap: 3px; margin-top: .5rem; list-style: none; }
 .probe li { display: flex; align-items: center; gap: .5rem; padding: .5rem .5rem; background: var(--schwarz); color: #fff; line-height: 1.2; font-weight: 600; } .probe li b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; }
@@ -1521,11 +1524,10 @@ mark.offen { padding: 0 .25rem; }
 .trainer__foto figcaption span { color: #fff; }
 .trainer__zeiten { padding: 2rem var(--seite) 3rem; }
 .trainer__leiste { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .75rem 1.5rem; margin-bottom: 1rem; }
-.trainer__sort { display: flex; }
+.trainer__sort { display: flex; flex-wrap: wrap; padding: 0 2px 2px 0; }
 .trainer__sort[hidden] { display: none; }
 .duelle-alle__liste ol .ist-strich { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 3px solid var(--schwarz); }
-.trainer__sort button { min-height: 2.75rem; padding: 0 1rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); color: var(--schwarz); cursor: pointer; }
-.trainer__sort button + button { border-left: 0; }
+.trainer__sort button { margin: 0 -2px -2px 0; min-height: 2.75rem; padding: 0 1rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); color: var(--schwarz); cursor: pointer; }
 .trainer__sort [aria-pressed="true"] { background: var(--schwarz); color: #fff; }
 .trainer__liste { display: grid; gap: 0 3rem; align-items: start; list-style: none; }
 /* Die Listen stehen auf Weiß: Grün ist ein Sieg, Schwarz eine Niederlage. */
@@ -1682,12 +1684,12 @@ mark.offen { padding: 0 .25rem; }
 .reise__legende .ist-n::before { box-shadow: 0 0 0 1px #a9b8b0; }
 .reise__legende .ist-gross::before { width: 1.4rem; border-radius: 0; background: radial-gradient(circle at .2rem 50%, var(--d-text) .15rem, transparent .19rem), radial-gradient(circle at 1rem 50%, var(--d-text) .35rem, transparent .39rem); }
 .reise__bild { margin-top: 1.5rem; }
-.reise__blick { display: flex; min-width: 0; margin: 0 0 .75rem; padding: 0; border: 0; }
+.reise__blick { display: flex; flex-wrap: wrap; min-width: 0; margin: 0 0 .75rem; padding: 0 2px 2px 0; border: 0; }
 .reise__blick[hidden], .reise__lauf[hidden], .reise__stand[hidden] { display: none; }
 .reise__blick label { position: relative; flex: 1 1 auto; }
 .reise__blick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.reise__blick span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 .4rem; margin-left: -2px; border: 2px solid #fff; font-size: var(--t2); font-weight: 600; white-space: nowrap; }
-.reise__blick label:first-of-type span { margin-left: 0; } @media (max-width: 22.49rem) { .reise__blick span { padding: 0 .25rem; font-stretch: 85%; } }
+.reise__blick span { display: grid; place-items: center; min-height: calc(2.75rem + 2px); padding: 0 .4rem; margin: 0 -2px -2px 0; border: 2px solid #fff; font-size: var(--t2); font-weight: 600; white-space: nowrap; }
+@media (max-width: 22.49rem) { .reise__blick span { padding: 0 .25rem; font-stretch: 85%; } }
 .reise__blick :checked + span { background: #fff; color: var(--schwarz); }
 .reise__blick :focus-visible + span { outline: 3px solid var(--gruen-hell); outline-offset: 2px; }
 .reise__karte { position: relative; height: 34rem; height: min(62vh, 125vw); height: min(62svh, 125vw); min-height: 21rem; margin-inline: calc(var(--seite) * -1); }
@@ -2091,7 +2093,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .spieltag__werte i { font-style: normal; }
 .spieltag__werte span { color: var(--leise); font-size: var(--t2); }
 .spieltag__werte [data-rechnet] b { opacity: .45; }
-.spieltag__rest { display: grid; gap: 3rem; padding: 2rem var(--seite) 1.5rem; }
+.spieltag__rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 1.5rem; }
 .spieltag__spiele h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.35 var(--text); letter-spacing: 0; }
 .spieltag__spiele ol { margin-top: .5rem; border-top: 3px solid var(--schwarz); list-style: none; }
 .spieltag__spiele li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; padding: .5rem; border-bottom: 1px solid var(--linie); line-height: 1.35; }
@@ -2128,7 +2130,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__pokal { font-size: var(--t4); }
 .zettel > .blaettern > :nth-child(2), .zettel__kopf .blaettern > :nth-child(2) { white-space: nowrap; }
 .zettel .spieltag__werte { grid-template-columns: minmax(4.6rem, auto) minmax(3.6rem, auto) minmax(0, 1fr); gap: 1rem; } .zettel .spieltag__werte li:not(:last-child) span { display: block; max-width: 5.4rem; }
-.zettel__raster { display: grid; gap: 3rem; padding: 2rem var(--seite) 3rem; }
+.zettel__raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 3rem; }
 .zettel__verlauf .fuehrung__legende { margin-top: 1rem; }
 .zettel__fakten ul { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }
 .zettel__fakten li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--linie); }
@@ -2165,7 +2167,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .fuehrung { padding: 3rem var(--seite) 0; }
 .fuehrung__kopf .fuehrung__legende { margin-top: 1rem; }
 .fuehrung__satz { margin-top: 1rem; }
-.fuehrung__feld { margin-top: 1.5rem; } .fuehrung__achse { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 3rem .25rem 7.9rem; font-size: var(--t1); line-height: 1.2; color: var(--grau); } .fuehrung__achse span:nth-child(2) { text-align: center; } .fuehrung__achse span:nth-child(3) { text-align: right; }
+.fuehrung__feld { margin-top: 1.5rem; container-type: inline-size; } @container (max-width: 15.5em) { .fuehrung__achse { display: none !important; } } .fuehrung__achse { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 3rem .25rem 7.9rem; font-size: var(--t1); line-height: 1.2; color: var(--grau); } .fuehrung__achse span:nth-child(2) { text-align: center; } .fuehrung__achse span:nth-child(3) { text-align: right; }
 .fuehrung__liste { border-top: 3px solid var(--schwarz); list-style: none; }
 .fuehrung__liste :is(a, div) { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 2.6rem; align-items: center; gap: .75rem; min-height: 2.2rem; color: inherit; text-decoration: none; }
 @media (hover: hover) { .fuehrung__liste a:hover > span:first-child { text-decoration: underline; text-underline-offset: .2em; } }
@@ -2181,7 +2183,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 :is(.zettel, .saison__kopf) .chancen .ist-s { color: var(--schwarz); }
 :is(.spiel, .saison__kopf) .chancen { max-width: 26rem; margin: .25rem 0 .25rem; } .chancen__wort { margin-top: 1rem !important; font-size: var(--t2); } :is(.spiel, .saison__kopf) .chancen li { padding-block: .5rem; } :is(.spiel, .saison__kopf) .chancen b { font-size: var(--g3); }
 .zettel__chancen > p { margin-top: .75rem; font-size: var(--t2); line-height: 1.5; color: var(--leise); }
-.vor__form h3 { display: flex; align-items: baseline; justify-content: space-between; margin-top: 1.5rem; font-size: var(--g3); } .vor__form h3.ist-wir { color: var(--gruen); }
+.vor__form h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-top: 1.5rem; font-size: var(--g3); } .vor__form h3.ist-wir { color: var(--gruen); }
 .vor__form .fuehrung__liste { margin-top: .5rem; }
 /* Beim Gegner steht Schwarz für seine Führung, Grün bleibt Gladbach. Rechts neben dem Namen steht, welche Farbe was heißt. */
 .vor__form h3:not(.ist-wir) .ist-vorn, .vor__form h3:not(.ist-wir) + * .ist-vorn { --f: var(--schwarz); } .vor__form h3:not(.ist-wir) .ist-hinten, .vor__form h3:not(.ist-wir) + * .ist-hinten { --f: var(--gegen); }
@@ -2481,6 +2483,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.saison__raster { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem 4rem; padding-top: 3rem; align-items: start; }
 	.damals, .duelle, .aehnlich { padding-top: 4rem; }
 	.quizseite__innen { padding-block: 3rem 4rem; }
+	.quizseite__bild { display: grid; grid-template-columns: min(60vw, 68rem) minmax(0, 1fr); align-items: end; }
+	.quizseite__bild::after { grid-column: 1 / -1; }
+	.quizseite__bild figcaption { order: 0; padding: 0 var(--seite) 1rem 1.5rem; }
 	.ist-bereit.quiz { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 46rem); gap: 0 5rem; align-items: start; margin-top: 2rem; }
 	.ist-bereit .quiz__stand { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
 	.ist-bereit > :is(.quiz__fragen, .quiz__weiter, .quiz__ende) { grid-column: 2; }

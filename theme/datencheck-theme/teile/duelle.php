@@ -15,7 +15,7 @@ $dct_bilanz = dct_gegner_bilanzen();
 <main id="main" class="duelle-alle">
 	<header class="titelkopf">
 		<h1><?php the_title(); ?></h1>
-		<p class="titelkopf__fazit"><?php echo esc_html( count( $dct_liste ) . ' Gegner seit 1965. Am liebsten spielt Gladbach gegen ' . dct_gegner_den( (string) array_key_first( $dct_bilanz ) ) . ', am wenigsten gern gegen ' . dct_gegner_den( (string) array_key_last( $dct_bilanz ) ) . '.' ); ?></p>
+		<p class="titelkopf__fazit"><?php echo esc_html( count( $dct_liste ) . ' Gegner seit 1965. Am liebsten spielt Borussia Mönchengladbach gegen ' . dct_gegner_den( (string) array_key_first( $dct_bilanz ) ) . ', am wenigsten gern gegen ' . dct_gegner_den( (string) array_key_last( $dct_bilanz ) ) . '.' ); ?></p>
 		<p class="titelkopf__satz">Je länger der Balken, desto öfter ging es gegeneinander. Dahinter steht, wie viel Prozent der Spiele Gladbach gewann. Lieblingsgegner und Angstgegner kommen auf mindestens 20 Spiele.</p>
 	</header>
 	<section class="duelle-alle__liste" aria-label="Alle Gegner">

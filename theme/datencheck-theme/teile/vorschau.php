@@ -64,10 +64,10 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<?php if ( $dct_vgl ) : ?>
 		<section class="vor__vergleich" aria-labelledby="v-vergleich">
 			<h2 class="ueberschrift" id="v-vergleich">Der Vergleich</h2>
-			<table>
+			<div class="rolle"><table>
 				<thead><tr><th scope="col"><span class="screen-reader-text">Wert</span></th><?php foreach ( $dct_teams as $dct_wer ) : ?><th scope="col"<?php echo 'Gladbach' === $dct_wer ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?></th><?php endforeach; ?></tr></thead>
 				<tbody><?php foreach ( $dct_vgl as $dct_v ) : ?><tr><th scope="row"><?php echo esc_html( $dct_v[0] ); ?></th><?php foreach ( array( 0, 1 ) as $dct_i ) : ?><td<?php echo $dct_v[3] === $dct_i ? ' class="ist-besser' . ( 'Gladbach' === $dct_teams[ $dct_i ] ? ' ist-wir' : '' ) . '"' : ''; ?>><?php echo esc_html( $dct_v[ $dct_i + 1 ] ); ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody>
-			</table>
+			</table></div>
 			<p class="klein">Fett ist der bessere Wert.</p>
 		</section>
 		<?php endif; ?>

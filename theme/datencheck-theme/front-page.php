@@ -55,7 +55,7 @@ usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_f
 				<div class="kull__oben">
 					<div>
 						<h2 class="ueberschrift" id="kull-titel"><a href="<?php echo esc_url( get_category_link( $dct_kat ) ); ?>">Aus der Kull</a></h2>
-						<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand, Gladbachs Stadion bis 2004. Hier stehen die Geschichten von dort.</p>
+						<p class="kull__text">„De Kull“ hieß bei den Leuten die Kiesgrube, in der später der Bökelberg stand, bis 2004 das Stadion von Borussia Mönchengladbach. Hier stehen die Geschichten von dort.</p>
 					</div>
 					<?php echo dct_kalenderblatt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>

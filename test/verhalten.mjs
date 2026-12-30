@@ -324,7 +324,7 @@ for ( const s of liste( 'ZEITEN' ) ) {
 	melde( los.nummer === '1. Spiel' && los.da === 0 && los.text !== ende.text, `${ s }: Regler springt an den Anfang (${ los.text.slice( 0, 50 ) })` );
 	await p.click( '.blaettern .weiter' );
 	await p.waitForLoadState( 'load' );
-	melde( ( await p.locator( 'h1' ).textContent() ) === '1971/72', `${ s }: Weiterblättern zur nächsten Spielzeit` );
+	melde( /Saison\s1971\/72$/.test( ( await p.locator( 'h1' ).textContent() ).trim() ), `${ s }: Weiterblättern zur nächsten Spielzeit` );
 	// Seit 2009 stehen über der Liste die Minuten in Führung. Der Regler darf sie nicht für Spiele halten.
 	await p.goto( k.find( ( u ) => u.includes( '2019-20' ) ), { waitUntil: 'load' } );
 	const roh = await p.evaluate( async () => { const d = new DOMParser().parseFromString( await ( await fetch( location.href ) ).text(), 'text/html' ); return d.querySelector( '.lauf__ergebnis' ).textContent; } ), neu = await lies();

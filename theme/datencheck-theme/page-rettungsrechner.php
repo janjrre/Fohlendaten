@@ -26,7 +26,7 @@ while ( have_posts() ) :
 		<header class="titelkopf rechner__kopf">
 				<h1><?php the_title(); ?></h1>
 				<?php if ( $dct_wir && $dct_n ) : ?>
-					<p class="titelkopf__satz"><?php echo esc_html( 'Gladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : "die restlichen $dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
+					<p class="titelkopf__satz"><?php echo esc_html( 'Borussia Mönchengladbach hat ' . dct_menge( $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' aus ' . dct_menge( $dct_wir['spiele'], 'Spiel', 'Spielen' ) . '. Tipp ' . ( 1 === $dct_n ? 'das letzte Spiel' : "die restlichen $dct_n Spiele" ) . ' durch und sieh, wie oft diese Punkte seit ' . $dct_seit . ' gereicht hätten.' ); ?></p>
 				<?php else : ?>
 					<p class="titelkopf__satz">Gerade gibt es nichts zu rechnen. Der Rechner ist wieder da, sobald Gladbach in der Bundesliga noch Spiele vor sich hat.</p>
 				<?php endif; ?>
@@ -78,11 +78,11 @@ while ( have_posts() ) :
 					<div class="aehnlich__innen">
 						<h2 class="ueberschrift" id="r-aehnlich"><?php echo esc_html( dct_zahlwort( count( $dct_gleich ), true ) . ' Vereine starteten so schlecht, ' . ( $dct_drin ? ( 1 === $dct_drin ? 'einer blieb' : dct_zahlwort( $dct_drin ) . ' blieben' ) . ' drin' : 'keiner blieb direkt drin' ) ); ?></h2>
 						<p class="unterzeile"><?php echo esc_html( 'Höchstens ' . dct_menge( (int) $dct_wir['punkte'], 'Punkt', 'Punkte' ) . ' nach ' . (int) $dct_wir['spiele'] . ' Spielen, Bundesliga seit ' . $dct_erste ); ?></p>
-						<table class="tabelle"><thead><tr><th scope="col">Verein</th><th scope="col">Nach <?php echo (int) $dct_wir['spiele']; ?></th><th scope="col">Ende</th><th scope="col">Platz</th></tr></thead><tbody>
+						<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Verein</th><th scope="col">Nach <?php echo (int) $dct_wir['spiele']; ?></th><th scope="col">Ende</th><th scope="col">Platz</th></tr></thead><tbody>
 							<?php foreach ( array_slice( $dct_gleich, 0, 10 ) as $dct_z ) : ?>
 								<tr<?php echo $dct_z[4] <= 15 ? ' class="ist-drin"' : ''; ?>><th scope="row"><?php echo esc_html( $dct_z[0] ); ?> <small><?php echo esc_html( dct_zeit_name( $dct_z[1] ) ); ?></small></th><td><?php echo (int) $dct_z[2]; ?></td><td><b><?php echo (int) $dct_z[3]; ?></b></td><td><?php echo (int) $dct_z[4]; ?></td></tr>
 							<?php endforeach; ?>
-						</tbody></table>
+						</tbody></table></div>
 						<?php if ( count( $dct_gleich ) > 10 ) : ?><p class="klein">Die zehn mit den meisten Punkten am Ende.</p><?php endif; ?>
 					</div>
 				</section>
@@ -93,9 +93,9 @@ while ( have_posts() ) :
 				<p>„Drin“ heißt: mehr Punkte als der damalige 15. Den 16. zu überholen reicht nicht, denn wer von unten kommt, schiebt ihn nur einen Platz weiter und steht dann selbst dort. „Platz 16“ heißt: mehr Punkte als der damalige 16., aber nicht mehr als der 15. Dafür gibt es seit 2008/09 die Relegation, davor stieg man auch als 16. ab.</p>
 				<p>Bei gleich vielen Punkten zählen wir Gladbach dahinter. Dann entscheidet die Tordifferenz, und die steht bei <?php echo esc_html( ( $dct_wir['tore'] < $dct_wir['gegen'] ? '−' : '+' ) . abs( $dct_wir['tore'] - $dct_wir['gegen'] ) ); ?>. Der Rechner speichert nichts, dein Tipp steht nur in der Adresse dieser Seite.</p>
 				<details class="rechner__liste klapp"><summary>Alle Spielzeiten als Tabelle</summary>
-					<table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Platz 15</th><th scope="col">Platz 16</th><th scope="col">Platz 17</th></tr></thead><tbody>
+					<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Platz 15</th><th scope="col">Platz 16</th><th scope="col">Platz 17</th></tr></thead><tbody>
 						<?php foreach ( array_reverse( $dct_grenzen, true ) as $dct_jahr => $dct_g ) : ?><tr><th scope="row"><?php echo esc_html( dct_zeit_name( $dct_jahr ) ); ?></th><td><?php echo (int) $dct_g[0]; ?></td><td><?php echo (int) $dct_g[1]; ?></td><td><?php echo (int) $dct_g[2]; ?></td></tr><?php endforeach; ?>
-					</tbody></table>
+					</tbody></table></div>
 				</details>
 				<p class="klein"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>. <?php echo dct_zeiten_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 			</div>

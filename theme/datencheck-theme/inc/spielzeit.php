@@ -347,7 +347,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	$offen = true;
 	$z     = dct_spielzeit_kopf();
 	$offen = false;
-	$text  = $z ? 'Alle ' . count( $z['spiele'] ) . ' Spiele, die Abschlusstabelle und der Weg durch die Saison ' . dct_zeit_name( $z['jahr'] ) . ': ' . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' : '';
+	$text  = $z ? 'Alle ' . count( $z['spiele'] ) . ' Spiele von Borussia Mönchengladbach ' . dct_zeit_name( $z['jahr'] ) . ', die Abschlusstabelle und der Weg durch die Saison: ' . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' : '';
 	return $z ? ( $einzeln ? $text : array( $text ) ) : $wert;
 }, 10, 4 );
 

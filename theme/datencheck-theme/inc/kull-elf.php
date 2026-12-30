@@ -53,19 +53,20 @@ function dct_elf_name( $name ) {
 }
 
 /**
- * In welchen anderen Jahren jemand dabei war: „auch 1985, als Spieler 1967, 1971“.
+ * In welchen anderen Jahren jemand dabei war: „auch 1985, als Spieler 1967, April 1971“. Gibt es zwei Spiele aus einem Jahr, steht der Monat dabei.
  */
 function dct_elf_auch( $name, $nummer ) {
 	$spiele  = dct_elf_spiele();
 	$rollen  = dct_elf_leute()[ $name ];
 	$trainer = 'trainer' === $rollen[ $nummer ];
 	$jahre   = array( array(), array() );
+	$oft     = array_count_values( array_column( $spiele, 'jahr' ) );
 	foreach ( $rollen as $i => $rolle ) {
 		if ( $i !== $nummer ) {
-			$jahre[ ( 'trainer' === $rolle ) === $trainer ? 0 : 1 ][] = $spiele[ $i ]['jahr'];
+			$jahre[ ( 'trainer' === $rolle ) === $trainer ? 0 : 1 ][ $spiele[ $i ]['jahr'] ][] = $oft[ $spiele[ $i ]['jahr'] ] > 1 ? DCT_MONATE_KURZ[ (int) substr( $spiele[ $i ]['tag'], 5, 2 ) ] . "\u{a0}" : '';
 		}
 	}
-	$jahre = array_map( fn( $j ) => implode( ', ', array_unique( $j ) ), $jahre );
+	$jahre = array_map( fn( $j ) => implode( ', ', array_map( fn( $jahr, $monate ) => ( count( $monate ) > 1 ? "zweimal\u{a0}" : $monate[0] ) . $jahr, array_keys( $j ), $j ) ), $jahre );
 	return implode( ', ', array_filter( array( $jahre[0] ? 'auch ' . $jahre[0] : '', $jahre[1] ? ( $trainer ? "als\u{a0}Spieler " : "als\u{a0}Trainer " ) . $jahre[1] : '' ) ) );
 }
 
