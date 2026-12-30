@@ -2712,6 +2712,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.blaettern { gap: .5rem; font-size: var(--t2); } .blaettern > :nth-child(2) { text-align: center; }
 	.raetsel__leiste p { display: none; }
 	.stand p, .stand b, .suche__zeile { flex-wrap: wrap; }
+	.suche input { flex-basis: 100%; }
+	.treffer a { padding-inline: .5rem; } .treffer span { grid-column: 1 / -1; } .treffer a::after { grid-row: 1 / span 2; }
 	.stand p > span { text-align: left; }
 	.zeile { grid-template-columns: minmax(0, 1fr); }
 	.zeile__bild { display: none; }
