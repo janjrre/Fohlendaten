@@ -2625,6 +2625,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 	.pfeil::after { border-color: CanvasText; }
 
+	/* Firefox vererbt die Systemfarbe auch in Kästen, die ihre eigene Fläche behalten. Die Schrift braucht dort ihre Farbe selbst. */
+	.zeiten__raster li > *, .abpfiff__tafel p, .saisonleiste li { color: #fff; } .saeulen li { color: var(--schwarz); } .zeiten__raster .ist-pokal > * { color: var(--schwarz); }
+
 	/* 5 Weiße Linien, die auf hellem Grund unsichtbar sind */
 	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) path, .lage__linie .ist-bisher path { stroke: CanvasText; }
 	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) .hilfe { stroke: GrayText; }
