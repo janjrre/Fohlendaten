@@ -32,7 +32,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				<h2 id="zahlen">Woher die Zahlen kommen</h2>
 				<?php foreach ( array( dct_archiv_quelle_lang(), dct_zeiten_quelle(), dct_pokal_quelle() ) as $dct_q ) : ?>
-					<p><?php echo $dct_q; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+					<p><?php echo dct_zusammen( $dct_q ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 				<?php endforeach; ?>
 				<p>Aufstellungen der Spiele aus der Kull: <a href="https://datencenter.dfb.de/" rel="noopener">DFB-Datencenter</a>, <a href="https://de.wikipedia.org/wiki/B%C3%BCchsenwurfspiel" rel="noopener">Wikipedia</a> für das 7:1 gegen Inter und <a href="https://rsssf.org/tablesd/duitec-borussiam86.html" rel="noopener">RSSSF</a> für das 5:1 gegen Real.</p>
 				<p>Orte und Entfernungen auf der Seite „Auswärts“: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license noopener">CC BY 4.0</a>. Umrisse der Karte: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>, gemeinfrei.</p>

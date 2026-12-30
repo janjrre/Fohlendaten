@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.42.2' );
+define( 'DCT_VERSION', '4.42.3' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -234,7 +234,9 @@ add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_feld( get_post(), 'zitat' ) === '' ) {
 		return $inhalt;
 	}
-	list( $satz, $wer, $ort ) = dct_feld_teile( get_post(), 'zitat', 3 );
+	return dct_zitat_setzen( $inhalt, ...dct_feld_teile( get_post(), 'zitat', 3 ) );
+}, 29 );
+function dct_zitat_setzen( $inhalt, $satz, $wer = '', $ort = '' ) {
 	$satz   = preg_replace( '/(?<![.!?…])$/u', '.', trim( $satz, " \n\t„“\"" ) );
 	$glatt  = fn( $t ) => preg_replace( '/[^\p{L}\p{N}]+/u', ' ', html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) );
 	$kasten = '<figure class="zitat-gross" aria-hidden="true"><blockquote><p>„' . esc_html( $satz ) . '“</p></blockquote>' . ( $wer !== '' ? '<figcaption>' . esc_html( $wer ) . '</figcaption>' : '' ) . '</figure>';
@@ -250,7 +252,9 @@ add_filter( 'the_content', function ( $inhalt ) {
 		if ( $ist_p( $i ) && str_starts_with( $t, trim( $glatt( $ort ) ) ) ) {
 			// Fängt mit dem Absatz ein neuer Spielstand an, steht das Zitat davor.
 			$davor = preg_replace( '#<section\b[^>]*>\s*$#', '', substr( $inhalt, 0, $m[0][ $i ][1] ) );
-			return substr_replace( $inhalt, $kasten, strlen( $davor ), 0 );
+			// Direkt unter einer Zwischenüberschrift stünden zwei große Zeilen übereinander. Dann kommt erst der Absatz.
+			$stelle = preg_match( '#</h[2-4]>\s*$#', $davor ) ? $m[0][ $i ][1] + strlen( $m[0][ $i ][0] ) : strlen( $davor );
+			return substr_replace( $inhalt, $kasten, $stelle, 0 );
 		}
 	}
 	// Sonst zwischen zwei Absätzen, gut eine Bildschirmhöhe vor der Stelle im Text. Sonst liest man denselben Satz zweimal kurz nacheinander.
@@ -265,7 +269,7 @@ add_filter( 'the_content', function ( $inhalt ) {
 		$beste = ! $beste || $preis < $beste[0] ? array( $preis, $stueck[1] ) : $beste;
 	}
 	return $beste ? substr_replace( $inhalt, $kasten, $beste[1], 0 ) : $inhalt;
-}, 29 );
+}
 
 /**
  * Datenchecks: Die Grafik aus den Feldern steht vor dem ersten Kapitel, das zweite Foto in der Mitte.

@@ -12,9 +12,10 @@ function dct_zusammen( $text ) {
 	static $muster = array(
 		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde|Bundesliga|FC|FSV)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
 		'/(?<=\d-)(?=mal\b)/u',
-		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=Mio\.|Mrd\.) (?=€|Euro\b)|(?<=\b[Ss]eit) (?=(?:19|20)\d\d\b)/u',
+		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=\bCC) (?=BY\b|0\b)|(?<=\bBY|\bSA) (?=\d\.\d)|(?<=\d\.\d) (?=DE\b)|(?<=\p{L}|\d) (?=\([HA]\))|(?<=Mio\.|Mrd\.) (?=€|Euro\b)|(?<=\b[Ss]eit) (?=(?:19|20)\d\d\b)|(?<!\d\.[ \x{a0}])\b(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=(?:19|20)\d\d\b)/u',
 		'/\bBY-(?=SA\b)/',
-		'/\b(DFB|UEFA)-(?=[CP])/',
+		// „DFB-Datencenter“, „VW-Bus“, „3:1-Endstand“ und „Rot-Weiss“: Kurzes bleibt nicht allein am Zeilenende. In Adressen darf der Bindestrich umbrechen, sonst zerbrechen sie bei großer Schrift.
+		'/(?<![\p{L}\p{N}-])(\p{Lu}{2,4}|Rot|Pay|\d{1,2}:\d{1,2})-(?=\p{L})/u',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
 		'/(?<![\d:.,\/-])(\d{1,3}(?:\.\d{3}|,\d+)?) (?=[A-ZÄÖÜ][a-zäöüß]{2,12}\b)/u',
 		'/\b([Zz]u) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)/',
@@ -29,7 +30,7 @@ function dct_zusammen( $text ) {
 	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
 	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
 	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
-	return is_string( $text ) && preg_match( '/\d|\b\p{Lu}-|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
+	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
 }
 function dct_nur_text( $muster ) {
 	return '/<[^>]*>(*SKIP)(*F)|' . substr( $muster, 1 );
@@ -39,6 +40,8 @@ function dct_zusammen_recht( $text ) {
 	return preg_replace( array_map( 'dct_nur_text', array( '/(?<=\bArt\.|\bAbs\.|\blit\.|\bNr\.|§) (?=[\da-z]\d?\b)/u', '/\b(E|IP)-(?=[MA])/', '/\b(Double-)(Opt-)(?=in\b)/' ) ), array( "\u{a0}", "\$1-\u{2060}", "\$1\$2\u{2060}" ), $text ) ?? $text;
 }
 // Der Seitentitel im Browser und bei Google bricht nicht um und braucht die unsichtbaren Zeichen nicht. WordPress schickt ihn trotzdem durch esc_html.
+// Ohne Suchwort stünde im Browser „Suchergebnisse für „““, und genau das liest ein Vorleseprogramm zuerst vor.
+add_filter( 'document_title_parts', fn( $teile ) => is_search() && trim( get_search_query( false ) ) === '' ? array( 'title' => 'Suche' ) + $teile : $teile );
 add_filter( 'document_title', fn( $titel ) => str_replace( array( "\u{2060}", "\u{a0}" ), array( '', ' ' ), $titel ), 99 );
 if ( ! is_admin() ) {
 	add_filter( 'esc_html', 'dct_zusammen' );
@@ -240,7 +243,7 @@ function dct_motiv( $name, $form = 'gross', $eilig = false ) {
  * Bildunterschrift mit Nachweis zu einem Foto aus dem Theme.
  */
 function dct_motiv_nachweis( $name ) {
-	return dct_motive()[ $name ][3] ?? '';
+	return dct_zusammen( dct_motive()[ $name ][3] ?? '' );
 }
 
 /**
@@ -499,7 +502,7 @@ function dct_weiter_ausprobieren( $post ) {
 	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
 		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
-		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Auswärts seit 1965: alle Fahrten auf einer Karte', 'geschichte' => 'Rauf und runter: Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) );
+		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Auswärts seit 1965: alle Fahrten auf einer Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) );
 	foreach ( $links as $slug => $text ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
