@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version:      4.0.0
+Version:      4.0.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -35,8 +35,9 @@ Text Domain:  datencheck
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--schwarz); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html:has(.stand) { scroll-padding-top: 5rem; }
-body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; background: #fff; color: var(--schwarz); font: 400 1.0625rem/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; overflow-x: clip; }
-body > main { flex: 1 0 auto; width: 100%; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; background: var(--schwarz); color: var(--schwarz); font: 400 1.0625rem/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; overflow-x: clip; }
+/* Dunkel ist der Grund, weil Safari damit die Statuszeile oben und den Rand unten einfärbt. Weiß ist erst der Hauptbereich. */
+body > main { flex: 1 0 auto; width: 100%; background: #fff; }
 h1, h2, h3, h4, p, figure, ul, ol { margin: 0; padding: 0; }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: .98; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
@@ -304,6 +305,10 @@ figcaption small { font-size: inherit; }
 .feld ul li { flex: 1; min-width: 0; display: grid; justify-items: center; gap: .25rem; text-align: center; translate: 0 -1.05rem; }
 .feld i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 2px solid #fff; border-radius: 50%; background: #fff; color: var(--schwarz); font: 900 1.2rem/1 var(--titel); }
 .feld b { padding-inline: .2em; background: var(--gruen); font: 800 clamp(1.125rem, 4.8vw, 1.5rem)/1 var(--titel); }
+@supports (width: 1cqw) {
+	.feld { container-type: inline-size; }
+	.feld b { padding-inline: .1em; font-size: clamp(.8125rem, 92cqw / var(--z, 24) / .46, 1.5rem); }
+}
 .feld .ist-offen i { background: var(--gruen); border-style: dashed; color: #fff; }
 
 /* Aufzählung, in der jeder Punkt mit einer Zahl beginnt */
@@ -698,6 +703,7 @@ figcaption small { font-size: inherit; }
 	.spiel__form .ist-s > b { background: var(--gruen); color: #fff; }
 }
 @media print {
+	html, body { background: none; }
 	.kopf nav, .menue, .kull:not(.kull--seite), .strahl, .neu, .kommentare, .fuss, .dcw-newsletter, .dcw-toc, .stand, .vergleich input, .werte, .marke__zusatz { display: none !important; }
 	.kopf, .auftakt, .aufmacher, .kull--seite, .saison__kopf, .einschub, .abschnitt--gestrichen { background: none !important; }
 	:is(.kopf, .auftakt, .aufmacher, .kull--seite, .saison__kopf, .abschnitt--gestrichen) * { color: #000 !important; }

@@ -16,7 +16,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /?s=gladbach /gibtsnicht/
+  SEITEN: / /saison/ /category/datencheck/ /category/kull/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /?s=gladbach /gibtsnicht/
 
 jobs:
   browser:

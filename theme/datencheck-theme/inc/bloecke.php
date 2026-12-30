@@ -23,15 +23,21 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	if ( count( $reihen ) < 2 ) {
 		return '';
 	}
-	$html  = '';
-	$offen = false;
-	$reihen = array_values( $reihen );
-	$zahl   = count( $reihen );
+	$html    = '';
+	$offen   = false;
+	$zeichen = 1;
+	$reihen  = array_values( $reihen );
+	$zahl    = count( $reihen );
 	// Der Torwart steht unten im Fünfmeterraum, die anderen Reihen verteilen sich davor.
 	$schritt = min( 38, 74 / ( $zahl - 1 ) );
 	foreach ( array_reverse( $reihen, true ) as $nr => $reihe ) {
+		$namen = array_filter( array_map( 'trim', explode( ',', $reihe ) ) );
+		foreach ( $namen as $name ) {
+			// So viele Zeichen wird die Reihe breit, wenn alle Namen so lang sind wie dieser. Danach richtet sich die Schriftgröße.
+			$zeichen = max( $zeichen, count( $namen ) * mb_strlen( preg_replace( '/^\d{1,2}\s+|\s*\?$/u', '', $name ) ) );
+		}
 		$html .= '<li style="--y:' . esc_attr( round( 86 - $schritt * $nr, 1 ) ) . '%"><ul>';
-		foreach ( array_filter( array_map( 'trim', explode( ',', $reihe ) ) ) as $name ) {
+		foreach ( $namen as $name ) {
 			$frage = str_ends_with( $name, '?' );
 			$offen = $offen || $frage;
 			preg_match( '/^(\d{1,2})\s+(.+)$/u', rtrim( $name, '? ' ), $m );
@@ -46,7 +52,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	return '<figure class="einschub einschub--aufstellung">'
 		. ( $attr['titel'] !== '' ? '<p class="einschub__titel">' . esc_html( $attr['titel'] ) . '</p>' : '' )
 		. dct_grafik_unterzeile( $attr['text'] )
-		. '<div class="feld' . ( $oben ? ' feld--hoch' : '' ) . '">' . $linien . '<ol aria-label="Aufstellung, Angriff zuerst">' . $html . '</ol></div>'
+		. '<div class="feld' . ( $oben ? ' feld--hoch' : '' ) . '" style="--z:' . (int) $zeichen . '">' . $linien . '<ol aria-label="Aufstellung, Angriff zuerst">' . $html . '</ol></div>'
 		. ( $quelle !== '' ? '<p class="klein">' . esc_html( $quelle ) . '</p>' : '' ) . '</figure>';
 }
 add_shortcode( 'aufstellung', 'dct_aufstellung' );

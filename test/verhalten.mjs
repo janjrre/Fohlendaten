@@ -62,6 +62,21 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	melde( ! await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Escape schließt es` );
 	await p.close();
 }
+// Zeitstrahl: Jahre in der richtigen Folge, bei gleichem Jahr entscheidet der Monat, und nichts klebt aneinander.
+{
+	const p = await b.newPage( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + '/', { waitUntil: 'load' } );
+	const r = await p.evaluate( () => {
+		const monate = [ '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.' ];
+		const punkte = [ ...document.querySelectorAll( '.strahl li' ) ].map( ( l ) => [ +l.querySelector( 'span' ).textContent * 100 + Math.max( 0, monate.indexOf( ( l.querySelector( 'small' ) || {} ).textContent || '' ) ), l ] );
+		const breit = ( e ) => { const g = document.createRange(); g.selectNodeContents( e ); return g.getBoundingClientRect(); };
+		const texte = [ ...document.querySelectorAll( '.strahl span, .strahl small' ) ].map( breit );
+		return { folge: punkte.map( ( x ) => x[0] ), eng: texte.some( ( x, i ) => texte.some( ( y, j ) => i !== j && x.top < y.bottom && y.top < x.bottom && x.left < y.left && y.left - x.right < 3 ) ) };
+	} );
+	melde( r.folge.every( ( x, i ) => ! i || x > r.folge[ i - 1 ] ), `Zeitstrahl in der richtigen Folge (${ r.folge.join( ' ' ) })` );
+	melde( ! r.eng, 'Zeitstrahl: Zwischen den Angaben ist Platz' );
+	await p.close();
+}
 await b.close();
 console.log( fehler ? fehler + ' Fehler' : art + ': alles in Ordnung' );
 process.exit( fehler ? 1 : 0 );
