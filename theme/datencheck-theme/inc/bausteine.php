@@ -610,7 +610,7 @@ function dct_fotozeile( $beitraege ) {
 	if ( ! $namen ) {
 		return;
 	}
-	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle Bildnachweise</a>' : '' );
+	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle' . "\u{a0}" . 'Bildnachweise</a>' : '' );
 	// Mehr als drei Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
 	echo count( $namen ) > 3 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">' . ( count( $namen ) > 1 ? 'Fotos: ' : 'Foto: ' ) . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
 }
@@ -714,4 +714,38 @@ function dct_pflichtlinks() {
 		$html .= '<li>' . dcw_einwilligung_link() . '</li>';
 	}
 	return $html;
+}
+
+/* ---------- Kommentare ---------- */
+
+/**
+ * Ein Kommentar: Name, Zeit, Text und der Link zum Antworten. Das schließende </li> setzt WordPress selbst, damit die Antworten hineinpassen.
+ *
+ * @param WP_Comment $kommentar Der Kommentar.
+ * @param array      $args      Angaben aus wp_list_comments().
+ * @param int        $tiefe     Wie tief die Antwort steckt.
+ */
+function dct_kommentar( $kommentar, $args, $tiefe ) {
+	$vom     = $kommentar->user_id && (int) get_post_field( 'post_author', $kommentar->comment_post_ID ) === (int) $kommentar->user_id;
+	$antwort = get_comment_reply_link( array_merge( $args, array(
+		'add_below'     => 'kommentar',
+		'depth'         => $tiefe,
+		'max_depth'     => $args['max_depth'],
+		'reply_text'    => 'Antworten',
+		'reply_to_text' => '%s antworten',
+	) ), $kommentar );
+	printf(
+		'<li id="comment-%1$d" class="kommentar%2$s"><article id="kommentar-%1$d" class="kommentar__blatt"><p class="kommentar__kopf"><b>%3$s</b>%4$s <a href="%5$s"><time datetime="%6$s">%7$s</time></a></p>',
+		(int) $kommentar->comment_ID,
+		$vom ? ' kommentar--blog' : '',
+		esc_html( get_comment_author( $kommentar ) ),
+		$vom ? ' <span class="kommentar__blog">Blog</span>' : '',
+		esc_url( get_comment_link( $kommentar ) ),
+		esc_attr( get_comment_date( 'c', $kommentar ) ),
+		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . ' Uhr' )
+	);
+	echo '0' === $kommentar->comment_approved ? '<p class="kommentar__wartet">Dein Kommentar ist da. Er erscheint für alle, sobald wir ihn gelesen haben.</p>' : '';
+	comment_text( $kommentar );
+	echo $antwort ? '<p class="kommentar__antwort">' . $antwort . '</p>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fertiger Link von WordPress
+	echo '</article>';
 }

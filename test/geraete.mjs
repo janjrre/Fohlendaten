@@ -7,6 +7,8 @@ const pw = laden( process.env.PLAYWRIGHT || 'playwright' );
 const [ , , art = 'chromium', ...eigene ] = process.argv;
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
 const SEITEN = eigene.length ? eigene : ( process.env.SEITEN || '/' ).split( ' ' );
+// Was eine einzelne Umgebung falsch macht und auf echten Geräten nicht vorkommt, lässt sich hier ausnehmen.
+const DULDEN = process.env.DULDEN ? new RegExp( process.env.DULDEN ) : null;
 const GROESSEN = ( process.env.BREITEN || '320x568 360x740 375x667 390x844 412x915 430x932 568x320 667x375 740x360 844x390 768x1024 820x1180 1024x768 1180x820 1280x720 1366x768 1440x900 1920x1080 2560x1440' ).split( ' ' ).map( x => x.split( 'x' ).map( Number ) );
 const BILDER = process.env.BILDER || '';
 if ( BILDER ) fs.mkdirSync( BILDER, { recursive: true } );
@@ -108,15 +110,26 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 		// Ältere Browser kennen checkVisibility noch nicht. Hier hilft sich nur die Prüfung damit, die Seite selbst bekommt nichts davon.
 		await ctx.addInitScript( () => { Element.prototype.checkVisibility ??= function () { return this.getClientRects().length > 0 && getComputedStyle( this ).visibility !== 'hidden'; }; } );
 		const p = await ctx.newPage();
-		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter.
-		const wecker = setTimeout( () => { f.add( 'Seite hängt länger als eine Minute' ); ctx.close().catch( () => 0 ); }, 60000 );
+		// Bleibt eine Seite ganz hängen, schließt sie sich nach einer Minute, und der Lauf geht weiter. Der Fund nennt den Schritt und in Chromium auch, was gerade lief.
+		let wo = 'Laden', lief = '';
+		const cdp = art === 'chromium' ? await ctx.newCDPSession( p ) : null;
+		if ( cdp ) {
+			cdp.on( 'Debugger.paused', ( e ) => { lief = e.callFrames.slice( 0, 4 ).map( ( k ) => `${ k.functionName || 'Datei' } ${ k.url.split( '/' ).pop() }:${ k.location.lineNumber + 1 }` ).join( ', ' ); } );
+			await cdp.send( 'Debugger.enable' );
+		}
+		const wecker = setTimeout( () => {
+			cdp?.send( 'Debugger.pause' ).catch( () => 0 );
+			setTimeout( () => { f.add( `Seite hängt länger als eine Minute, beim Schritt „${ wo }“ ${ lief }` ); ctx.close().catch( () => 0 ); }, 1500 );
+		}, 60000 );
 		p.on( 'pageerror', e => f.add( 'Skriptfehler: ' + e.message ) );
 		p.on( 'console', m => m.type() === 'error' && ! ( s.includes( 'gibtsnicht' ) && m.text().includes( '404' ) ) && f.add( 'Konsole: ' + m.text().slice( 0, 140 ) ) );
 		p.on( 'response', r => r.status() > 399 && ! s.includes( 'gibtsnicht' ) && f.add( r.status() + ' ' + r.url() ) );
 		p.on( 'request', r => ! r.url().startsWith( BASIS ) && ! /^(data|blob|about):/.test( r.url() ) && f.add( 'fremder Server: ' + r.url() ) );
 		try {
 			await p.goto( BASIS + s, { waitUntil: 'load', timeout: 45000 } );
+			wo = 'Schriften';
 			await p.evaluate( () => document.fonts.ready.then( () => 1 ) );
+			wo = 'Scrollen';
 			// Einmal durchscrollen, damit nachgeladene Bilder da sind.
 			await p.evaluate( async () => {
 				for ( let y = 0; y < document.documentElement.scrollHeight; y += innerHeight ) {
@@ -127,7 +140,9 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 				// Manche Browser antworten bei einem Bild nie. Darauf wartet die Prüfung höchstens vier Sekunden.
 				await Promise.race( [ Promise.all( [ ...document.images ].map( x => x.decode().catch( () => 0 ) ) ), new Promise( r => setTimeout( r, 4000 ) ) ] );
 			} );
-			( await p.evaluate( pruefe ) ).forEach( x => f.add( x ) );
+			wo = 'Prüfen';
+			( await p.evaluate( pruefe ) ).filter( x => ! DULDEN?.test( x ) ).forEach( x => f.add( x ) );
+			wo = 'Menü';
 			const menue = p.locator( '.menue summary' );
 			if ( await menue.isVisible() ) {
 				await menue.click();

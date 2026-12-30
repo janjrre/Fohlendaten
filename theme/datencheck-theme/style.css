@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.42.5
+Version: 4.42.6
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -13,11 +13,11 @@ Text Domain:  datencheck
 */
 
 /* Schriften: Sofia Sans Extra Condensed und Instrument Sans, beide unter der SIL Open Font License 1.1. */
-@font-face{font-family:Sofia;src:url(fonts/sofia-latin.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
-@font-face{font-family:Sofia;src:url(fonts/sofia-latin-ext.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+100-130, U+132-151, U+154-17E, U+1CD-1CE, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3}
-@font-face{font-family:Instrument;src:url(fonts/instrument-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
-@font-face{font-family:Instrument;src:url(fonts/instrument-latin-ext.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+100-130, U+132-151, U+154-17E, U+1CD-1CE, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3}
-@font-face{font-family:Instrument;font-style:italic;src:url(fonts/instrument-latin-kursiv.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
+@font-face{font-family:Sofia;src:url(fonts/sofia-latin.woff2?v=1) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
+@font-face{font-family:Sofia;src:url(fonts/sofia-latin-ext.woff2?v=1) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+100-130, U+132-151, U+154-17E, U+1CD-1CE, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3}
+@font-face{font-family:Instrument;src:url(fonts/instrument-latin.woff2?v=1) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
+@font-face{font-family:Instrument;src:url(fonts/instrument-latin-ext.woff2?v=1) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+100-130, U+132-151, U+154-17E, U+1CD-1CE, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3}
+@font-face{font-family:Instrument;font-style:italic;src:url(fonts/instrument-latin-kursiv.woff2?v=1) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
 :root {
 	/* Feste Stufen: Text (t) und Überschriften samt Zahlen (g) */
 	--t1: .8125rem; --t2: .9375rem; --t3: 1.0625rem; --t4: 1.1875rem;
@@ -45,9 +45,13 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 /* Dunkel ist der Grund, weil Safari damit die Statuszeile oben und den Rand unten einfärbt. Weiß ist erst der Hauptbereich. */
 body > main { flex: 1 0 auto; width: 100%; background: #fff; }
 h1, h2, h3, h4, p, figure, ul, ol { margin: 0; padding: 0; }
+/* Safari 15 und 16 geben Knöpfen von sich aus 2 Pixel Abstand. */
+:where(button, input, select, textarea) { margin: 0; }
 p, li, dd, figcaption { text-wrap: pretty; }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
+/* Als Raster, weil Safari bis 18 den Zeilenausgleich auslässt, sobald im selben Absatz ein Link oder ein ::after steht. */
+:is(h1, h2, h3) > a:not(:has(*)), .auftakt h1:has(> .screen-reader-text:only-child) { display: grid; grid-template-columns: minmax(0, 1fr); }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07em; }
@@ -934,21 +938,28 @@ mark.offen { padding: 0 .25rem; }
 .menue .suche input { border-color: #fff; color: var(--schwarz); }
 .kommentare { padding: 1.5rem var(--rand) 3rem; }
 .kommentare__titel, .comment-reply-title { font: 900 var(--g4)/1 var(--titel); margin-bottom: .75rem; }
+.kommentare__titel { margin: 3.25rem 0 0; padding-bottom: 1rem; border-bottom: 3px solid var(--schwarz); }
+.kommentare__liste + .comment-respond { margin-top: 3.25rem; }
 .kommentare__liste, .kommentare__liste .children { list-style: none; padding: 0; }
-.kommentare__liste .children { margin-left: 1.4rem; }
-.comment-reply-title small { display: block; font: 600 var(--t3)/1.5 var(--text); }
+.kommentare__liste .children { padding-left: 1rem; border-left: 3px solid var(--linie); } .kommentare__liste .children .children .children { margin-left: 0; padding-left: 0; border: 0; }
+.kommentar__blatt { padding: 1.25rem 0; } .kommentare__liste > .kommentar + .kommentar { border-top: 1px solid var(--linie); } .kommentare__liste .children .kommentar__blatt { padding: 0; } .kommentare__liste .children { margin-top: 1.25rem; } .kommentare__liste > .kommentar > .children { margin: 0 0 1.5rem; } .children > .kommentar + .kommentar { margin-top: 1.25rem; }
+.kommentar__kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .625rem; } .kommentar__kopf a { font-size: var(--t2); color: var(--grau); text-decoration: none; } .kommentar__kopf a:hover { text-decoration: underline; }
+.kommentar__blog { padding: .0625rem .4rem; background: var(--gruen); color: #fff; font-size: var(--t1); font-weight: 700; line-height: 1.35; }
+.kommentar__blatt > p:not([class]) { margin-top: .5rem; }
+.kommentar__wartet { margin: .75rem 0; padding: .75rem 1rem; background: var(--hell); font-size: var(--t2); }
+.kommentar__antwort { margin-top: .5rem; font-size: var(--t2); font-weight: 600; } .kommentar__antwort a { display: inline-block; padding-block: .3rem; }
+.comment-reply-title small { display: block; margin-top: .5rem; font: 600 var(--t2)/1.5 var(--text); } .comment-reply-title small a { display: inline-block; padding-block: .3rem; text-decoration: underline; } .kommentar > .comment-respond { margin-block: 1.25rem 2rem; }
 .kommentare--zu { display: flex; flex-wrap: wrap; gap: .75rem; } .kommentare--zu > :not([open]) { flex: 1 1 9rem; } .kommentare--zu > :not([open]) :is(summary, button) { width: 100%; justify-content: center; padding-inline: 1rem; } .kommentare--zu > [open] { flex: 0 0 100%; } .kommentare > .teilen { margin-bottom: 1.5rem; } .kommentare--zu > .teilen { margin: 0; }
 @media (min-width: 40rem) { .kommentare--zu > :not([open]) { flex: 0 0 auto; } .kommentare--zu > :not([open]) :is(summary, button) { padding-inline: 1.5rem; } }
 .kommentare__neu > summary { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 2px solid var(--gruen); background: var(--gruen); color: #fff; font-weight: 700; list-style: none; }
 .kommentare__neu > summary::-webkit-details-marker { display: none; }
 .kommentare__neu[open] > summary { display: none; }
-.comment-body { padding: 1rem 0; border-top: 1px solid var(--linie); }
-.comment-body p { margin: .5rem 0; }
-.comment-metadata, .kommentare__hinweis { font-size: var(--t2); color: var(--grau); }
-.comment-form p { margin: 0 0 1rem; }
+.kommentare__hinweis { font-size: var(--t2); color: var(--grau); }
+.comment-form p { margin: 0 0 1rem; } .comment-form textarea { height: 10rem; resize: vertical; }
+@media (min-width: 40rem) { .comment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; } .comment-form > * { grid-column: 1 / -1; } .comment-form > .comment-form-author { grid-column: 1; } .comment-form > .comment-form-email { grid-column: 2; } }
 .comment-form label { display: block; margin-bottom: .25rem; font-weight: 600; }
 .comment-form-cookies-consent { display: flex; gap: .75rem; align-items: flex-start; }
-.comment-form-cookies-consent label { margin: 0; font-weight: 400; font-size: var(--t3); }
+.comment-form-cookies-consent label { flex: 1; min-width: 0; margin: 0; font-weight: 400; font-size: var(--t3); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .nachweise, .entry-content .nachweise { list-style: none; padding: 0; display: grid; gap: 1.5rem; margin-top: 2rem; font-size: var(--t3); line-height: 1.5; }
 .nachweise li { display: grid; grid-template-columns: min(6.5rem, 30%) minmax(0, 1fr); gap: 1rem; align-items: start; }
 @media (max-width: 22.49rem) { .nachweise li { grid-template-columns: 26% minmax(0, 1fr); gap: .75rem; } }
@@ -2858,6 +2869,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 	/* Beitrag: Auftakt wie auf der Startseite, das Foto läuft bis an den rechten Rand. */
 	.beitrag { --links: calc((100vw - 41rem) / 2); }
+	/* Neben dem Inhaltsverzeichnis rückt der Text auf schmaleren Computern und Tablets nach rechts, die Kommentare rücken mit. */
+	.beitrag:has(.entry-content > .dcw-toc) { --links: max((100vw - 41rem) / 2, var(--seite) + 14rem); }
 	.auftakt--dunkel:has(.auftakt__bild) { display: grid; grid-template-columns: minmax(0, 1fr) 55vw; column-gap: 3rem; align-items: end; padding: 0 0 0 var(--seite); }
 	.auftakt--dunkel .auftakt__text { max-width: none; padding: 3rem 0; }
 	.auftakt--dunkel:not(:has(.auftakt__bild)) .auftakt__text { padding: 3rem var(--seite); }

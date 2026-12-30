@@ -43,6 +43,15 @@
 	/* Wer oben auf einen Namen tippt, sieht unten auch die Gründe und Quellen. */
 	const auf = () => { const e = location.hash.length > 1 && document.getElementById( decodeURIComponent( location.hash.slice( 1 ) ) ), d = e && e.matches( '.geruecht' ) && e.querySelector( 'details' ); if ( d ) d.open = true; };
 	if ( document.querySelector( '.geruecht details' ) ) { addEventListener( 'hashchange', auf ); auf(); }
+	/* Firefox und Safari bis 18 lassen am Ende eines Absatzes gern ein kurzes Wort allein stehen, text-wrap: pretty hilft dort nicht. Deshalb bleiben die letzten beiden Wörter zusammen, wo die Zeile dafür breit genug ist. Safari bis 17.4 kennt auch text-wrap: balance nicht, dort gilt das ebenso für Überschriften. */
+	const binde = ( wahl, muster, zeichen, breite ) => [ ...document.querySelectorAll( wahl ) ].map( ( e ) => {
+		let n = e.lastChild;
+		while ( n && n.nodeType === 1 && n.childNodes.length ) n = n.lastChild;
+		const paar = n?.nodeType === 3 && n.parentNode.textContent.trim().length >= zeichen && n.data.match( muster );
+		return paar && ( e.clientWidth || e.parentNode.clientWidth ) >= breite( paar[ 0 ].trim().length ) * parseFloat( getComputedStyle( e ).fontSize ) ? n : 0;
+	} ).forEach( ( n ) => { if ( n ) n.data = n.data.replace( muster, '$1\u00a0$2' ); } );
+	binde( 'main :is(p, li, dd, figcaption, small, .pfeil)', /(\s\S{1,12}) (\S{1,7}\s*)$/, 30, () => 14 );
+	if ( ! CSS.supports( 'text-wrap', 'balance' ) ) binde( 'main :is(h1, h2, h3, h4)', /(\s\S{1,12}) (\S{1,11}\s*)$/, 12, ( n ) => n / 2 );
 	const tabellen = document.querySelectorAll( '.wp-block-table, .rolle' );
 	const pruefe = () => tabellen.forEach( ( t ) => {
 		// Erst rückt die Tabelle zusammen. Reicht das nicht, lässt sie sich schieben.

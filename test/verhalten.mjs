@@ -67,6 +67,17 @@ for ( const s of liste( 'BEITRAG' ) ) {
 		const r = await p.evaluate( () => [ document.querySelector( '.kommentare__neu' ).open, document.querySelector( '#comment' ).value ] );
 		melde( ! r[1] || r[0], `${ s }: Formular bleibt offen, wenn der Text noch da ist (Text ${ r[1] ? 'da' : 'weg' })` );
 	}
+	// Wer auf „Antworten“ tippt, schreibt gleich unter dem Kommentar und kommt auch wieder zurück.
+	const antwort = p.locator( '.kommentar__antwort a' ).first();
+	if ( await antwort.count() ) {
+		const wo = () => p.evaluate( () => [ document.querySelector( '#respond' ).parentElement.className.split( ' ' )[ 0 ], document.querySelector( '.comment-reply-title' ).innerText.split( '\n' )[ 0 ].trim(), document.activeElement.id ] );
+		const vorher = await wo();
+		await antwort.click();
+		const offen = await wo();
+		await p.click( '#cancel-comment-reply-link' );
+		const nachher = await wo();
+		melde( offen[0] === 'kommentar' && / antworten$/.test( offen[1] ) && offen[2] === 'comment' && nachher[0] === vorher[0] && nachher[1] === vorher[1], `${ s }: Antworten öffnet das Formular unter dem Kommentar (${ offen[1] }), Abbrechen stellt es zurück` );
+	}
 	await p.click( '.menue > summary' );
 	melde( await p.evaluate( () => document.querySelector( '.menue' ).open ), `${ s }: Menü geht auf` );
 	// Unter dem Finger liegt absichtlich ein Link: Der Tipp soll nur das Menü schließen.

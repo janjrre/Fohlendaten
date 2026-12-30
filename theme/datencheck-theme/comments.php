@@ -12,15 +12,16 @@ $dct_zu = ! have_comments() && comments_open();
 		<h2 class="kommentare__titel">
 			<?php
 			$anzahl = (int) get_comments_number();
-			echo esc_html( 1 === $anzahl ? '1 Kommentar' : $anzahl . ' Kommentare' );
+			// Wer gerade geschrieben hat, sieht den eigenen Kommentar schon, bevor er freigegeben ist.
+			echo esc_html( array( 'Dein Kommentar', '1 Kommentar' )[ $anzahl ] ?? $anzahl . ' Kommentare' );
 			?>
 		</h2>
 		<ol class="kommentare__liste">
 			<?php
 			wp_list_comments( array(
-				'style'       => 'ol',
-				'short_ping'  => true,
-				'avatar_size' => 0,
+				'style'      => 'ol',
+				'short_ping' => true,
+				'callback'   => 'dct_kommentar',
 			) );
 			?>
 		</ol>
@@ -31,6 +32,8 @@ $dct_zu = ! have_comments() && comments_open();
 	echo $dct_zu ? '<details class="kommentare__neu"><summary>Kommentieren</summary>' : '';
 	comment_form( array(
 		'title_reply'          => 'Mitdiskutieren',
+		'title_reply_to'       => '%s antworten',
+		'cancel_reply_link'    => 'Doch nicht antworten',
 		'label_submit'         => 'Kommentar senden',
 		'comment_notes_before' => '<p class="kommentare__hinweis">Deine E-Mail-Adresse wird nicht veröffentlicht. Bitte bleib sachlich, auch wenn es um Gladbach geht.</p>',
 	) );

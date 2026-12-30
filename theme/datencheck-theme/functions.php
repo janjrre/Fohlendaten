@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.42.5' );
+define( 'DCT_VERSION', '4.42.6' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -93,7 +93,8 @@ $GLOBALS['content_width'] = 680;
 
 add_action( 'wp_enqueue_scripts', function () {
 	$basis = get_template_directory_uri();
-	wp_enqueue_style( 'dct-stil', get_stylesheet_uri(), array(), DCT_VERSION );
+	// stil.css entsteht erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
+	wp_enqueue_style( 'dct-stil', is_readable( get_template_directory() . '/stil.css' ) ? "$basis/stil.css" : get_stylesheet_uri(), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
@@ -113,7 +114,8 @@ add_action( 'wp_enqueue_scripts', function () {
  */
 add_action( 'wp_head', function () {
 	$basis = get_template_directory_uri() . '/fonts/';
-	foreach ( array( 'sofia-latin.woff2', 'instrument-latin.woff2' ) as $datei ) {
+	// Mit ?v=1 behält der Browser die Schriften ein Jahr statt einer halben Stunde. Die Adressen müssen dieselben sein wie in style.css.
+	foreach ( array( 'sofia-latin.woff2?v=1', 'instrument-latin.woff2?v=1' ) as $datei ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $basis . $datei ) );
 	}
 	echo '<meta name="theme-color" content="#0a1210">' . "\n";
