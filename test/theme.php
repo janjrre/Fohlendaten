@@ -44,6 +44,17 @@ $tag = dct_tag_spiele( 1, 7, 2027 );
 $pruefe( 'Am 7. Januar steht das 11:0 vorn', array( dct_archiv_satz( $tag[0] ), gmdate( 'Y', $tag[0]['datum'] ) ), array( '11:0 zu Hause gegen Schalke', '1967' ) );
 $pruefe( 'Torschützen im Satz', dct_archiv_tore( 'Heynckes 1, 12 E; Kulik 90' ), 'Heynckes (1., 12. per Elfmeter), Kulik (90.)' );
 
+// Serien, ohne die laufende Saison
+$fertig = array_map( 'dct_archiv_spiel', $archiv['spiele'] );
+$serie  = function ( $gilt, $liste = null ) use ( $fertig ) {
+	$l = dct_serie( $liste ?? $fertig, $gilt );
+	return count( $l ) . ', ' . dct_zeitspanne( $l[0]['datum'], end( $l )['datum'] );
+};
+$pruefe( 'Zwölf Siege in Folge 1987', $serie( fn( $s ) => $s['tore'] > $s['gegen'] ), '12, April bis August 1987' );
+$pruefe( '15 Spiele ohne Sieg 2025', $serie( fn( $s ) => $s['tore'] <= $s['gegen'] ), '15, April bis Oktober 2025' );
+$pruefe( '29 Heimspiele ohne Niederlage', $serie( fn( $s ) => $s['tore'] >= $s['gegen'], array_filter( $fertig, fn( $s ) => $s['heim'] ) ), '29, März 1983 bis November 1984' );
+$pruefe( 'Ergebnisfeld zählt jedes Spiel einmal', array_sum( array_map( 'intval', preg_match_all( '/>(\d+)<\/button>/', dct_ergebnisfeld( $fertig ), $m ) ? $m[1] : array() ) ), 2078 );
+
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );
 $pruefe( 'Begriff mit Kürzel', array( $b['id'], $b['worte'] ), array( 'b-xg', array( 'xG', 'Expected Goals' ) ) );

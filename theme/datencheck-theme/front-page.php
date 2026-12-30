@@ -87,6 +87,8 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 		</section>
 	<?php endif; ?>
 
+	<?php echo dct_spielarchiv_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+
 	<?php if ( dct_newsletter_bereit() ) : ?>
 		<div class="anmelden"><?php echo dcw_nl_formular(); // phpcs:ignore WordPress.Security.EscapeOutput -- im Plugin escaped ?></div>
 	<?php endif; ?>

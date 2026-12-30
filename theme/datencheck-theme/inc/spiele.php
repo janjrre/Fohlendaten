@@ -1,0 +1,175 @@
+<?php
+/**
+ * Das Spielarchiv: alle Ligaspiele seit 1965 mit Ergebnisfeld, Filtern und Rekorden.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Abgeschlossene Spielzeiten und die laufende zusammen, das älteste Spiel zuerst.
+ */
+function dct_alle_spiele() {
+	static $alle = null;
+	if ( $alle === null ) {
+		$alle = array_map( 'dct_archiv_spiel', dct_archiv()['spiele'] );
+		$bis  = $alle ? max( array_column( $alle, 'datum' ) ) : 0;
+		foreach ( dct_ligaspiele( dct_saison() ) as $s ) {
+			if ( $s['zeit'] > $bis + DAY_IN_SECONDS ) {
+				$n               = dct_laufendes_spiel( $s );
+				$name            = dct_archiv_verein( $n['gegner'] );
+				$n['gegner']     = $name ? $name : $n['gegner'];
+				$n['laeuft']     = true;
+				$alle[]          = $n;
+			}
+		}
+		usort( $alle, fn( $a, $b ) => $a['datum'] <=> $b['datum'] );
+	}
+	return $alle;
+}
+
+/**
+ * Die längste Serie von Spielen, die eine Bedingung erfüllen, bei Gleichstand die jüngere.
+ */
+function dct_serie( $spiele, $gilt ) {
+	$beste = array();
+	$jetzt = array();
+	foreach ( $spiele as $s ) {
+		if ( $gilt( $s ) ) {
+			$jetzt[] = $s;
+			$beste   = count( $jetzt ) >= count( $beste ) ? $jetzt : $beste;
+		} else {
+			$jetzt = array();
+		}
+	}
+	return $beste;
+}
+
+/**
+ * „April bis August 1987“, „November 1999 bis Mai 2000“, „Oktober 1996“
+ */
+function dct_zeitspanne( $a, $b ) {
+	$monat = fn( $t ) => wp_date( 'F', $t );
+	$jahr  = fn( $t ) => wp_date( 'Y', $t );
+	if ( $jahr( $a ) !== $jahr( $b ) ) {
+		return $monat( $a ) . ' ' . $jahr( $a ) . ' bis ' . $monat( $b ) . ' ' . $jahr( $b );
+	}
+	return ( $monat( $a ) === $monat( $b ) ? '' : $monat( $a ) . ' bis ' ) . $monat( $b ) . ' ' . $jahr( $b );
+}
+
+/**
+ * Die Serien als Liste: array( zahl, text, zeitraum, zusatz ).
+ */
+function dct_serien() {
+	$alle   = dct_alle_spiele();
+	$heim   = array_filter( $alle, fn( $s ) => $s['heim'] );
+	$zweite = array_column( array_filter( dct_archiv()['zeiten'], fn( $z ) => 2 === $z[1] ), 0 );
+	$liste  = array();
+	foreach ( array(
+		array( 'Siege in Folge', $alle, fn( $s ) => $s['tore'] > $s['gegen'] ),
+		array( 'Spiele ohne Niederlage', $alle, fn( $s ) => $s['tore'] >= $s['gegen'] ),
+		array( 'Heimspiele ohne Niederlage', $heim, fn( $s ) => $s['tore'] >= $s['gegen'] ),
+		array( 'Spiele ohne Sieg', $alle, fn( $s ) => $s['tore'] <= $s['gegen'] ),
+		array( 'Niederlagen in Folge', $alle, fn( $s ) => $s['tore'] < $s['gegen'] ),
+		array( 'Spiele ohne eigenes Tor', $alle, fn( $s ) => 0 === $s['tore'] ),
+	) as $r ) {
+		$serie = dct_serie( $r[1], $r[2] );
+		if ( count( $serie ) < 2 ) {
+			continue;
+		}
+		$a       = reset( $serie );
+		$b       = end( $serie );
+		$jahre   = array_unique( array_map( fn( $s ) => (int) gmdate( 'Y', $s['datum'] ) - ( (int) gmdate( 'nd', $s['datum'] ) < 701 ? 1 : 0 ), $serie ) );
+		$laeuft  = end( $r[1] ) === $b;
+		$liste[] = array( count( $serie ), $r[0], dct_zeitspanne( $a['datum'], $b['datum'] ), $laeuft ? 'läuft noch' : ( array_diff( $jahre, $zweite ) ? '' : 'zweite Liga' ) );
+	}
+	return $liste;
+}
+
+/**
+ * Bilanz je Gegner ab einer Mindestzahl an Spielen: Name => array( S, U, N ), der liebste Gegner zuerst.
+ */
+function dct_gegner_bilanzen( $mindestens = 20 ) {
+	$liste = array();
+	foreach ( dct_alle_spiele() as $s ) {
+		$n                   = 'Meiderich' === $s['gegner'] ? 'Duisburg' : $s['gegner'];
+		$liste[ $n ]       ??= array( 0, 0, 0 );
+		$liste[ $n ][ $s['tore'] > $s['gegen'] ? 0 : ( $s['tore'] === $s['gegen'] ? 1 : 2 ) ]++;
+	}
+	$liste = array_filter( $liste, fn( $b ) => array_sum( $b ) >= $mindestens );
+	uasort( $liste, fn( $a, $b ) => $b[0] / array_sum( $b ) <=> $a[0] / array_sum( $a ) );
+	return $liste;
+}
+
+/**
+ * Das Ergebnisfeld: Spalten sind Gladbachs Tore, Zeilen die Gegentore. Ab acht und ab sieben Toren wird zusammengefasst.
+ */
+function dct_ergebnisfeld( $spiele ) {
+	$zahl = array();
+	foreach ( $spiele as $s ) {
+		$k          = min( 8, $s['tore'] ) . ':' . min( 7, $s['gegen'] );
+		$zahl[ $k ] = ( $zahl[ $k ] ?? 0 ) + 1;
+	}
+	$hoch = max( 1, ...array_values( $zahl ) );
+	$html = '<tr><td></td>';
+	for ( $t = 0; $t <= 8; $t++ ) {
+		$html .= '<th scope="col">' . $t . ( 8 === $t ? '+' : '' ) . '</th>';
+	}
+	$html .= '</tr>';
+	for ( $g = 0; $g <= 7; $g++ ) {
+		$html .= '<tr><th scope="row">' . $g . ( 7 === $g ? '+' : '' ) . '</th>';
+		for ( $t = 0; $t <= 8; $t++ ) {
+			$n     = $zahl[ "$t:$g" ] ?? 0;
+			$art   = $t > $g ? 's' : ( $t === $g ? 'u' : 'n' );
+			$name  = ( 8 === $t ? 'acht oder mehr' : $t ) . ' zu ' . ( 7 === $g ? 'sieben oder mehr' : $g );
+			$html .= '<td><button type="button" class="ist-' . $art . ' w' . dct_stufe( $n, $hoch ) . '" data-e="' . $t . ':' . $g . '" aria-pressed="false" aria-label="' . esc_attr( $name . ', ' . dct_menge( $n, 'Spiel', 'Spiele' ) ) . '"' . ( $n ? '' : ' disabled' ) . '>' . ( $n ? $n : '' ) . '</button></td>';
+		}
+		$html .= '</tr>';
+	}
+	return '<table class="ergebnisse"><caption class="screen-reader-text">Wie oft es welches Ergebnis gab. Spalten: Gladbachs Tore, Zeilen: Gegentore.</caption>' . $html . '</table>';
+}
+
+/**
+ * Fünf Farbstufen. Die Wurzel zieht die vielen kleinen Zahlen auseinander.
+ */
+function dct_stufe( $n, $hoch ) {
+	return $n ? max( 1, (int) ceil( sqrt( $n / $hoch ) * 5 ) ) : 0;
+}
+
+/**
+ * Eine Zeile der Spielliste.
+ */
+function dct_spielzeile( $s ) {
+	$art = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
+	return '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( ( $s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) ) . '<small>' . esc_html( wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small></p></li>';
+}
+
+/**
+ * Hinweis auf das Spielarchiv mit einem kleinen Ergebnisfeld ohne Zahlen, sobald es die Seite gibt.
+ */
+function dct_spielarchiv_hinweis() {
+	$seite = get_page_by_path( 'spielarchiv' );
+	$alle  = $seite && 'publish' === get_post_status( $seite ) ? dct_alle_spiele() : array();
+	if ( count( $alle ) < 100 ) {
+		return '';
+	}
+	$zahl = array();
+	foreach ( $alle as $s ) {
+		$k          = $s['tore'] . ':' . $s['gegen'];
+		$zahl[ $k ] = ( $zahl[ $k ] ?? 0 ) + 1;
+	}
+	arsort( $zahl );
+	$oft   = array_key_first( $zahl );
+	$hoch  = $alle;
+	usort( $hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
+	$hoch  = $hoch[0]['tore'] . ':' . $hoch[0]['gegen'];
+	$felder = '';
+	for ( $g = 0; $g <= 7; $g++ ) {
+		for ( $t = 0; $t <= 12; $t++ ) {
+			$n       = $zahl[ "$t:$g" ] ?? 0;
+			$felder .= '<i class="ist-' . ( $t > $g ? 's' : ( $t === $g ? 'u' : 'n' ) ) . ' w' . dct_stufe( $n, $zahl[ $oft ] ) . '"></i>';
+		}
+	}
+	$url = get_permalink( $seite );
+	return '<section class="kurve kurve--archiv" aria-labelledby="archiv-titel"><div class="kurve__text"><h2 class="ueberschrift" id="archiv-titel">' . esc_html( $oft . ' gab es ' . $zahl[ $oft ] . "\u{a0}Mal, " . $hoch . ' nur ' . ( 1 === $zahl[ $hoch ] ? 'einmal' : $zahl[ $hoch ] . "\u{a0}Mal" ) ) . '</h2>'
+		. '<p>' . esc_html( 'Alle ' . number_format( count( $alle ), 0, ',', '.' ) . ' Ligaspiele Gladbachs seit 1965 zum Nachschlagen: nach Ergebnis, Gegner und Jahrzehnt.' ) . '</p><p><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielarchiv</a></p></div>'
+		. '<a class="kurve__grafik ergebnisse-klein" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true"><span class="ergebnisse">' . $felder . '</span><small>Gladbachs Tore von links nach rechts, Gegentore von oben nach unten</small></a></section>';
+}

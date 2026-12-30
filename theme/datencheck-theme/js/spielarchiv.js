@@ -1,0 +1,81 @@
+/* Spielarchiv: Ergebnis antippen, nach Gegner, Zeit und Ort filtern. Die Auswahl steht hinter dem # und lässt sich teilen. */
+( () => {
+	const main = document.querySelector( '.archiv' ), extra = JSON.parse( document.getElementById( 'a-extra' )?.textContent || 'null' );
+	if ( ! main || ! extra ) return;
+	const $ = ( s ) => main.querySelector( s ), gegner = $( '#a-gegner' ), zeit = $( '#a-zeit' ), orte = [ ...main.querySelectorAll( '[name="a-ort"]' ) ], zellen = [ ...main.querySelectorAll( '.ergebnisse button' ) ];
+	const liste = $( '.archiv__liste ol' ), titel = $( '.archiv__titel' ), summe = $( '[data-summe]' ), kopf = $( '.archiv__liste h2' ), mehr = $( '.archiv__mehr .knopf' ), leeren = $( '.archiv__leeren' );
+	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), SCHRITT = 20;
+	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
+	const zahl = ( n ) => n.toLocaleString( 'de-DE' ), menge = ( n, eins, viele ) => `${ zahl( n ) } ${ n === 1 ? eins : viele }`, den = ( n ) => n === 'HSV' ? 'den HSV' : n;
+	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
+	let spiele = null, laden = null, wahl = '', offen = SCHRITT, treffer = [];
+
+	// Zeile: [ Datum (minus = unsicher), heim, Gegner, Tore, Gegentore, Torschützen ]
+	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
+	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /(\d+)/g, '$1.' ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
+	const feld = ( s ) => `${ Math.min( 8, s[ 3 ] ) }:${ Math.min( 7, s[ 4 ] ) }`, ort = () => orte.find( ( o ) => o.checked ).value;
+	const zeile = ( s ) => {
+		const n = Math.abs( s[ 0 ] ), li = el( 'li' ), p = el( 'p', `${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ den( s[ 2 ] ) }` ), story = extra.storys[ n ];
+		li.className = 'ist-' + ( s[ 3 ] > s[ 4 ] ? 's' : s[ 3 ] === s[ 4 ] ? 'u' : 'n' );
+		p.append( el( 'small', `${ s[ 0 ] > 0 ? `${ n % 100 }. ` : '' }${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }${ s[ 5 ] ? `, ${ tore( s[ 5 ] ) }` : '' }` ) );
+		if ( story ) { const a = el( 'a', story[ 0 ] ); a.href = story[ 1 ]; a.className = 'pfeil'; p.append( a ); }
+		li.append( el( 'b', `${ s[ 3 ] }:${ s[ 4 ] }` ), p );
+		return li;
+	};
+	const name = ( e ) => { const [ t, g ] = e.split( ':' ); return ( t === '8' ? 'Acht und mehr' : t ) + ( t === '8' || g === '7' ? ' zu ' : ':' ) + ( g === '7' ? 'sieben und mehr' : g ); };
+	const zeige = () => {
+		liste.replaceChildren( ...treffer.slice( 0, offen ).map( zeile ) );
+		mehr.hidden = treffer.length <= offen;
+	};
+	const rechne = () => {
+		const g = gegner.value, z = +zeit.value, o = ort();
+		const auswahl = spiele.filter( ( s ) => ( ! g || s[ 2 ] === g ) && ( ! o || ( o === 'h' ) === !! s[ 1 ] ) && ( ! z || Math.floor( Math.abs( s[ 0 ] ) / 100000 ) * 10 === z ) );
+		const je = {}, b = [ 0, 0, 0, 0, 0 ];
+		auswahl.forEach( ( s ) => { je[ feld( s ) ] = ( je[ feld( s ) ] || 0 ) + 1; b[ s[ 3 ] > s[ 4 ] ? 0 : s[ 3 ] === s[ 4 ] ? 1 : 2 ]++; b[ 3 ] += s[ 3 ]; b[ 4 ] += s[ 4 ]; } );
+		if ( wahl && ! je[ wahl ] ) wahl = '';
+		const hoch = Math.max( 6, ...Object.values( je ) );
+		zellen.forEach( ( k ) => {
+			const n = je[ k.dataset.e ] || 0;
+			k.textContent = n || '';
+			k.disabled = ! n;
+			k.className = k.className.replace( /\bw\d/, `w${ n ? Math.max( 1, Math.ceil( Math.sqrt( n / hoch ) * 5 ) ) : 0 }` );
+			k.setAttribute( 'aria-pressed', String( k.dataset.e === wahl ) );
+			k.setAttribute( 'aria-label', `${ name( k.dataset.e ).replace( ':', ' zu ' ) }, ${ menge( n, 'Spiel', 'Spiele' ) }` );
+		} );
+		main.querySelector( '.ergebnisse' ).classList.toggle( 'hat-wahl', !! wahl );
+		titel.textContent = auswahl.length ? `${ menge( auswahl.length, 'Spiel', 'Spiele' ) }${ g ? ` gegen ${ den( g ) }` : '' }, ${ menge( b[ 0 ], 'Sieg', 'Siege' ) }` : `Kein Spiel${ g ? ` gegen ${ den( g ) }` : '' } in dieser Zeit`;
+		summe.textContent = `${ zahl( b[ 1 ] ) } Remis, ${ menge( b[ 2 ], 'Niederlage', 'Niederlagen' ) }, ${ zahl( b[ 3 ] ) }:${ zahl( b[ 4 ] ) } Tore`;
+		treffer = wahl ? auswahl.filter( ( s ) => feld( s ) === wahl ) : auswahl;
+		kopf.textContent = wahl ? `${ name( wahl ) } gab es ${ WORT[ treffer.length ] ? WORT[ treffer.length ] + 'mal' : zahl( treffer.length ) + '\u00a0Mal' }` : g || z || o ? 'Die Spiele dazu' : 'Die letzten Spiele';
+		leeren.hidden = ! ( g || z || o || wahl );
+		offen = wahl || g || z || o ? SCHRITT : 8;
+		zeige();
+		const h = new URLSearchParams( Object.entries( { gegner: g, zeit: zeit.value, ort: o, ergebnis: wahl.replace( ':', '-' ) } ).filter( ( x ) => x[ 1 ] ) ).toString();
+		history.replaceState( null, '', h ? '#' + h : location.pathname + location.search );
+	};
+	const los = ( danach ) => hole().then( () => { rechne(); danach?.(); }, () => { titel.textContent = 'Die Spiele ließen sich gerade nicht laden'; } );
+	const hin = ( e ) => { const r = e.getBoundingClientRect(); if ( r.top < 60 || r.top > innerHeight * .8 ) e.scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); };
+
+	[ gegner, zeit, ...orte ].forEach( ( e ) => e.addEventListener( 'change', () => los() ) );
+	zellen.forEach( ( k ) => k.addEventListener( 'click', () => { wahl = wahl === k.dataset.e ? '' : k.dataset.e; los( () => wahl && hin( kopf ) ); } ) );
+	mehr.addEventListener( 'click', () => { const n = offen; offen += SCHRITT; zeige(); const l = liste.children[ n ]; if ( l ) { l.tabIndex = -1; l.focus( { preventScroll: true } ); } } );
+	const leer = () => { gegner.value = zeit.value = ''; orte[ 0 ].checked = true; wahl = ''; };
+	leeren.addEventListener( 'click', () => { leer(); los( () => $( '.archiv__titel' ).scrollIntoView( { block: 'center', behavior: ruhig ? 'auto' : 'smooth' } ) ); } );
+	main.querySelectorAll( '[data-gegner]' ).forEach( ( k ) => k.addEventListener( 'click', () => { leer(); gegner.value = k.dataset.gegner; los( () => { $( '.archiv__suche' ).scrollIntoView( { block: 'start', behavior: ruhig ? 'auto' : 'smooth' } ); gegner.focus( { preventScroll: true } ); } ); } ) );
+	const lies = () => {
+		const h = new URLSearchParams( location.hash.slice( 1 ) );
+		if ( ! [ 'gegner', 'zeit', 'ort', 'ergebnis' ].some( ( n ) => h.has( n ) ) ) return false;
+		leer();
+		gegner.value = h.get( 'gegner' ) || ''; if ( gegner.selectedIndex < 0 ) gegner.value = '';
+		zeit.value = h.get( 'zeit' ) || ''; if ( zeit.selectedIndex < 0 ) zeit.value = '';
+		( orte.find( ( o ) => o.value === h.get( 'ort' ) ) || orte[ 0 ] ).checked = true;
+		wahl = zellen.map( ( k ) => k.dataset.e ).find( ( e ) => e === ( h.get( 'ergebnis' ) || '' ).replace( '-', ':' ) ) || '';
+		return true;
+	};
+	addEventListener( 'hashchange', () => { if ( lies() ) los(); } );
+	mehr.hidden = false;
+	main.classList.add( 'ist-bereit' );
+	if ( lies() ) los();
+	// Ohne Auswahl holt erst der erste Griff die Daten.
+	mehr.addEventListener( 'click', ( e ) => { if ( ! spiele ) { e.stopImmediatePropagation(); los( () => { offen = SCHRITT; zeige(); } ); } }, { capture: true } );
+} )();

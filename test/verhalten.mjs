@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -202,6 +202,34 @@ for ( const s of liste( 'GEBURT' ) ) {
 	await p.locator( '.profil input' ).focus();
 	await p.keyboard.press( 'Home' );
 	melde( await p.evaluate( () => document.querySelector( '.profil__karte b' ).textContent ) === '1965/66', `${ s }: Regler springt mit der Tastatur auf 1965/66` );
+	await p.close();
+}
+// Spielarchiv: Ergebnis antippen, filtern, Adresse, aufheben. Das Feld muss immer so viele Spiele zählen wie der Titel.
+for ( const s of liste( 'ARCHIV' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => ( { titel: document.querySelector( '.archiv__titel' ).textContent, kopf: document.querySelector( '.archiv__liste h2' ).textContent, zeilen: document.querySelectorAll( '.archiv__liste li' ).length, erste: document.querySelector( '.archiv__liste li' )?.textContent || '', summe: [ ...document.querySelectorAll( '.ergebnisse button' ) ].reduce( ( a, k ) => a + ( +k.textContent || 0 ), 0 ), hash: location.hash } ) );
+	const tipp = async ( e ) => { await p.locator( `[data-e="${ e }"]` ).click(); await p.waitForFunction( ( x ) => document.querySelector( `[data-e="${ x }"]` ).getAttribute( 'aria-pressed' ) === 'true', e ); };
+	await tipp( '8:0' );
+	const a = await lies();
+	melde( a.kopf === 'Acht und mehr zu 0 gab es viermal' && a.zeilen === 4, `${ s }: ${ a.kopf }` );
+	await p.locator( '.archiv__leeren' ).click();
+	await p.selectOption( '#a-gegner', 'Bayern' );
+	await p.selectOption( '#a-zeit', '1970' );
+	await p.locator( '.archiv__filter fieldset label' ).nth( 1 ).click();
+	await p.waitForFunction( () => document.querySelector( '.archiv__titel' ).textContent.startsWith( '10 ' ) );
+	const f = await lies();
+	melde( f.titel === '10 Spiele gegen Bayern, 6 Siege' && f.summe === 10 && f.zeilen === 10, `${ s }: ${ f.titel }` );
+	await tipp( '5:0' );
+	const e = await lies();
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + e.hash, { waitUntil: 'load' } );
+	await p.waitForFunction( () => document.querySelector( '.archiv__liste h2' ).textContent.includes( 'einmal' ) );
+	const g = await lies();
+	melde( g.erste.includes( '18. Mai 1974' ) && g.zeilen === 1, `${ s }: Der geteilte Link zeigt dieselbe Auswahl (${ e.hash })` );
+	await p.locator( '.archiv__leeren' ).click();
+	const z = await lies();
+	melde( ! z.hash && z.zeilen === 8 && z.summe > 2000, `${ s }: Aufheben zeigt wieder alles` );
 	await p.close();
 }
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.

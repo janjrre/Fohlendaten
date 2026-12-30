@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.2.0
+Version: 4.3.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -589,7 +589,6 @@ figcaption small { font-size: inherit; }
 .verlauf--damals .verlauf__achse { position: relative; padding-left: 0; }
 .verlauf--damals .verlauf__achse [style] { position: absolute; translate: -50% 0; }
 .damals figcaption { margin-top: .9rem; padding: 0; font-size: .8125rem; }
-.damals__wahl select { min-height: 2.75rem; padding: 0 2.4rem 0 .8rem; border: 2px solid var(--schwarz); border-radius: 0; font: 700 1.0625rem/1.2 var(--text); color: inherit; appearance: none; background: #fff linear-gradient(45deg, transparent 50%, var(--schwarz) 50%) calc(100% - 1.25rem) 55% / .45rem .45rem no-repeat, #fff; background: linear-gradient(45deg, transparent 50%, var(--schwarz) 50%) calc(100% - 1.3rem) 54% / .42rem .42rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--schwarz) 50%) calc(100% - .9rem) 54% / .42rem .42rem no-repeat, #fff; }
 .damals__wahl label { display: block; margin-bottom: .3rem; font-size: .9375rem; color: var(--grau); }
 .damals__wahl p + p { margin-top: .9rem; }
 .damals__wir b { color: var(--gruen); }
@@ -772,6 +771,105 @@ figcaption small { font-size: inherit; }
 .eintrag { padding-top: 1rem; border-top: 1px solid var(--linie); scroll-margin-top: 5.5rem; }
 .eintrag:target { box-shadow: -.9rem 0 0 -.55rem var(--gruen); }
 
+/* Spielarchiv */
+.archiv__kopf { padding: 1.8rem var(--seite) 1.2rem; }
+.archiv__kopf h1 { font-size: clamp(3.2rem, 14vw, 6rem); }
+.archiv__satz { max-width: 34em; margin-top: .5rem; font-size: 1.125rem; line-height: 1.45; }
+.archiv__suche { display: grid; gap: 1.6rem; padding: 0 var(--seite) 2.4rem; scroll-margin-top: 1rem; }
+.archiv__filter { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.archiv:not(.ist-bereit) .archiv__filter { display: none; }
+.archiv__filter :is(label, legend) { font-size: .9375rem; font-weight: 600; }
+.archiv__filter select, .damals__wahl select { min-height: 2.75rem; padding: 0 2.4rem 0 .8rem; border: 2px solid var(--schwarz); border-radius: 0; font: 700 1.0625rem/1.2 var(--text); color: inherit; appearance: none; background: linear-gradient(45deg, transparent 50%, var(--schwarz) 50%) calc(100% - 1.3rem) 54% / .42rem .42rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--schwarz) 50%) calc(100% - .9rem) 54% / .42rem .42rem no-repeat, #fff; }
+.archiv__filter select { width: 100%; margin-top: .25rem; }
+.archiv__filter fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0; border: 0; }
+.archiv__filter legend { float: left; width: 100%; margin-bottom: .25rem; }
+.archiv__filter fieldset label { position: relative; flex: 1; }
+.archiv__filter fieldset input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.archiv__filter fieldset span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 .8rem; border: 2px solid var(--schwarz); margin-left: -2px; font-size: 1rem; }
+.archiv__filter fieldset label:first-of-type span { margin-left: 0; }
+.archiv__filter input:checked + span { background: var(--schwarz); color: #fff; }
+.archiv__filter input:focus-visible + span { outline: 3px solid var(--gruen); outline-offset: 2px; }
+.archiv__titel { font-size: clamp(2.1rem, 9vw, 3.2rem); }
+.archiv .unterzeile { margin-top: .2rem; }
+.ergebnisse__oben { margin: 1rem 0 .1rem; padding-left: 2.2rem; font-size: .875rem; color: var(--grau); }
+.ergebnisse__rahmen { position: relative; padding-left: 1.1rem; }
+.ergebnisse__seite { position: absolute; left: 0; top: 2rem; font-size: .875rem; line-height: 1; color: var(--grau); writing-mode: vertical-rl; rotate: 180deg; }
+.ergebnisse { width: 100%; max-width: 44rem; table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+.ergebnisse :is(th, td) { padding: 0; text-align: center; }
+.ergebnisse th { font: 900 1.25rem/1.3 var(--titel); }
+.ergebnisse tr > :first-child { width: 1.1rem; }
+.ergebnisse button { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; font: 600 clamp(.8125rem, 3.4vw, 1.125rem)/1 var(--text); font-variant-numeric: tabular-nums; }
+.ergebnisse button:disabled { background: var(--hell); cursor: default; }
+.ergebnisse .ist-s.w1 { background: #d3eadc; color: var(--schwarz); }
+.ergebnisse .ist-s.w2 { background: #a3d3b7; color: var(--schwarz); }
+.ergebnisse .ist-s.w3 { background: #5cb084; color: var(--schwarz); }
+.ergebnisse .ist-s.w4 { background: #00803c; color: #fff; }
+.ergebnisse .ist-s.w5 { background: #005c2b; color: #fff; }
+.ergebnisse .ist-u.w1 { background: #e9e4d6; color: var(--schwarz); }
+.ergebnisse .ist-u.w2 { background: #d9d0b8; color: var(--schwarz); }
+.ergebnisse .ist-u.w3 { background: #c0b48f; color: var(--schwarz); }
+.ergebnisse .ist-u.w4 { background: #a1936a; color: var(--schwarz); }
+.ergebnisse .ist-u.w5 { background: #6d613e; color: #fff; }
+.ergebnisse .ist-n.w1 { background: #d9dedb; color: var(--schwarz); }
+.ergebnisse .ist-n.w2 { background: #b3bdb7; color: var(--schwarz); }
+.ergebnisse .ist-n.w3 { background: #7f8d85; color: var(--schwarz); }
+.ergebnisse .ist-n.w4 { background: #435048; color: #fff; }
+.ergebnisse .ist-n.w5 { background: #0a1210; color: #fff; }
+.ergebnisse button:not(:disabled):hover { outline: 3px solid var(--schwarz); outline-offset: -3px; }
+.ergebnisse [aria-pressed="true"], .ergebnisse button:focus-visible { position: relative; z-index: 1; outline: 4px solid var(--schwarz) !important; outline-offset: 1px !important; }
+.ergebnisse.hat-wahl button:not([aria-pressed="true"]) { opacity: .45; }
+.ergebnisse__legende { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .7rem; list-style: none; font-size: .9375rem; color: var(--grau); }
+.ergebnisse__legende [class]::before { content: ""; display: inline-block; width: .85em; height: .85em; margin-right: .4em; vertical-align: -.08em; background: var(--gruen); }
+.ergebnisse__legende .ist-u::before { background: #a1936a; }
+.ergebnisse__legende .ist-n::before { background: #435048; }
+.ergebnisse-klein { display: block; color: var(--grau); text-decoration: none; }
+.ergebnisse-klein .ergebnisse { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; max-width: none; }
+.ergebnisse-klein i { aspect-ratio: 1; }
+.ergebnisse-klein .w0 { background: var(--hell); }
+.ergebnisse-klein small { display: block; margin-top: .6rem; font-size: .875rem; }
+.archiv__liste h2 { outline: 0; scroll-margin-top: 1rem; }
+.archiv__liste ol, .extreme ol { margin-top: .6rem; list-style: none; }
+.archiv__liste li, .extreme li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: baseline; gap: .8rem; padding: .7rem 0; border-top: 1px solid var(--linie); outline: 0; }
+.archiv__liste li > b, .extreme li > b { font: 900 2.1rem/1 var(--titel); font-variant-numeric: tabular-nums; }
+.archiv__liste .ist-s > b { color: var(--gruen); }
+.archiv__liste small, .extreme small { display: block; font-size: .9375rem; line-height: 1.4; }
+.archiv__liste small, .extreme small { color: var(--grau); }
+.archiv__mehr { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1rem; }
+.archiv__leeren { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--text); text-decoration: underline; text-underline-offset: .2em; }
+.archiv [hidden] { display: none; }
+.serien { background: var(--schwarz); color: #fff; }
+.serien__innen { padding: 2.4rem var(--seite) 2.6rem; }
+.serien ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 3rem; margin-top: 1rem; list-style: none; }
+.serien li { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; gap: .8rem; padding: .9rem 0 1rem; border-top: 1px solid rgb(255 255 255 / .2); }
+.serien b { font: 900 5rem/.8 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen-hell); }
+.serien :is(strong, span) { display: block; }
+.serien strong { font-size: 1.125rem; line-height: 1.25; }
+.serien span { margin-top: .15rem; font-size: .9375rem; color: #dbe3de; }
+.extreme { display: grid; gap: 2.4rem; padding: 2.6rem var(--seite) 0; }
+.bilanzen { padding: 2.8rem var(--seite) 0; }
+.bilanzen ol { margin-top: 1rem; list-style: none; }
+.bilanzen li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr) 3rem 4.4rem; align-items: center; gap: .6rem; }
+.bilanzen button { min-height: 2.5rem; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--text); text-align: left; text-decoration: underline 1px; text-underline-offset: .22em; }
+.archiv:not(.ist-bereit) .bilanzen button { text-decoration: none; pointer-events: none; }
+.bilanzen i { height: 1.15rem; background: linear-gradient(var(--gruen), var(--gruen)) 0 0 / var(--w) 100% no-repeat, var(--hell); }
+.bilanzen b { text-align: right; font-variant-numeric: tabular-nums; }
+.bilanzen small { font-size: .875rem; color: var(--grau); white-space: nowrap; }
+@media (min-width: 40rem) {
+	.archiv__filter { grid-template-columns: 1fr 1fr 1.4fr; }
+	.archiv__filter fieldset { grid-column: auto; }
+	.extreme { grid-template-columns: 1fr 1fr; gap: 3rem; }
+}
+@media (min-width: 60rem) {
+	.archiv__kopf { padding-block: 3rem 1.8rem; }
+	.archiv__suche { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.2rem 4rem; padding-bottom: 4rem; }
+	.archiv__filter { grid-column: 1 / -1; max-width: 56rem; }
+	.serien__innen { padding-block: 3.4rem; }
+	.extreme { gap: 4rem; padding-top: 4rem; }
+	.bilanzen { padding-top: 4rem; }
+	.bilanzen ol { columns: 2; column-gap: 4rem; }
+	.bilanzen li { break-inside: avoid; }
+}
+
 /* Geburtstag und Höhenprofil */
 .geburt__innen { background: var(--schwarz); color: #fff; }
 .geburt__innen :focus-visible { outline-color: #fff; }
@@ -829,6 +927,7 @@ figcaption small { font-size: inherit; }
 .profil__trainer { margin-top: .2rem; }
 .profil__trainer span { position: absolute; left: calc(var(--i) * var(--s)); width: calc(var(--b) * var(--s) - 2px); padding-top: .15rem; border-top: 3px solid #75827b; font-size: .8125rem; font-stretch: 75%; white-space: nowrap; }
 @media (max-width: 39.99rem) { .profil__trainer .ist-kurz { font-size: 0; } }
+@media (max-width: 23.99rem) { .profil__achse span:nth-child(even) { display: none; } }
 .profil__karte { min-height: 7.6rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid rgb(255 255 255 / .2); }
 .profil__karte b { font: 900 2.2rem/1 var(--titel); }
 .profil__karte strong { margin-left: .3rem; font-size: 1.125rem; }
