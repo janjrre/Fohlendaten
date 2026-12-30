@@ -3240,6 +3240,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
 	.kull__oben .blatt { margin-top: 2rem; }
+	.rechner__stand { row-gap: .125rem; } .rechner__stand .rechner__zahl { grid-row: 1 / span 2; }
 	.is-style-zahl { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; } .is-style-zahl .wp-block-group__inner-container { grid-column: 1 / -1; }
 	@media (min-width: 60rem) {
 		.auftakt--dunkel .auftakt__text { padding: 3rem var(--seite); } .entry-content > .dcw-toc { padding-right: 1.5rem; }
