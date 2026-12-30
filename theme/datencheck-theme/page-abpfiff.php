@@ -87,7 +87,7 @@ while ( have_posts() ) :
 		</section>
 		<div class="abpfiff__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content pokale__text"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Tore in der Nachspielzeit der ersten Hälfte zählen zur 45. Minute, die der zweiten erst zum Abpfiff. <?php echo $dct_l['luecken'] ? esc_html( 'In ' . dct_menge( $dct_l['luecken'], 'Spiel', 'Spielen' ) . ' fehlt die Minute eines Tores, es zählt dort zur Pause oder zum Abpfiff. ' ) : ''; ?><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL 1.0</a>.</p>
+			<p class="klein">Tore in der Nachspielzeit der ersten Hälfte zählen zur 45. Minute, die der zweiten erst zum Abpfiff. <?php echo $dct_l['luecken'] ? esc_html( 'In ' . dct_menge( $dct_l['luecken'], 'Spiel', 'Spielen' ) . ' fehlt die Minute eines Tores, es zählt dort zur Pause oder zum Abpfiff. ' ) : ''; ?><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.</p>
 		</div>
 		<?php else : ?>
 		<div class="titelkopf titelkopf--gruen"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz"><?php echo dct_saison() ? 'Die neue Saison hat noch nicht begonnen. Nach dem ersten Spieltag kannst du hier wieder die Uhr stellen.' : 'Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.'; ?></p></header></div>

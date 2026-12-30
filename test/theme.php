@@ -598,6 +598,7 @@ foreach ( file( get_template_directory() . '/style.css' ) as $nr => $zeile ) {
 	}
 }
 $pruefe( 'Style: Kein Klassenname steht für zwei Bausteine', array( count( $orte ) > 200, implode( ', ', array_keys( array_filter( $orte, fn( $n ) => max( $n ) - min( $n ) > 100 ) ) ) ), array( true, '' ) );
+$pruefe( 'Zusammenhalt: „e. V.“, „De Kull“, „Platz 16“, Lizenzen und „20. Spiel“', str_replace( array( "\u{a0}", "\u{2060}" ), array( '_', '~' ), dct_zusammen( 'Borussia e. V. und „De Kull“, Platz 16 nach dem 20. Spiel, ODbL 1.0, dl-de/by-2-0' ) ), 'Borussia e._V. und „De_Kull“, Platz_16 nach dem 20._Spiel, ODbL_1.0, dl-~de/by-2-0' );
 $pruefe( 'Zusammenhalt: nur im Text, nie in einer Adresse', str_replace( "\u{2060}", '~', dct_zusammen( '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-Pokal</a> mit S-Pulse in der Serie-A-Saison' ) ), '<a href="https://example.org/DFB-Pokal_1994/95#200-mal">DFB-~Pokal</a> mit S-~Pulse in der Serie-~A-Saison' );
 $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit', array( '2027-02-30', '2.1.2027', '', '2027-01-02 25:00' ) ), array( null, null, null, null ) );
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );

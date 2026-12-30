@@ -10,10 +10,10 @@ defined( 'ABSPATH' ) || exit;
 function dct_zusammen( $text ) {
 	static $fertig = null;
 	static $muster = array(
-		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Minute|Liga|Runde|Bundesliga|FC|FSV)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[niz]\.) (?=[VEB]\.)/u',
+		'/(?<=\d\.) (?=(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Spieltag|Spiel|Minute|Liga|Runde|Bundesliga|FC|FSV)\b)|(?<=\d) (?=(?:Uhr|Prozent|Minuten?|Punkte?n?|Tore|Siege?|Spiele?n?|Unentschieden|Niederlagen?|Fällen|xG)\b)|(?<=\b[eniz]\.) (?=[VEB]\.)|(?<=\bDe) (?=Kull\b)|(?<=\bODbL) (?=\d)|(?<=\bPlatz) (?=\d{1,2}\b)/u',
 		'/(?<=\d-)(?=mal\b)/u',
 		'/(?<=\d) (?=Mio\.|Mrd\.|€)|(?<=\bCC) (?=BY\b|0\b)|(?<=\bBY|\bSA) (?=\d\.\d)|(?<=\d\.\d) (?=DE\b)|(?<=\p{L}|\d) (?=\([HA]\))|(?<=Mio\.|Mrd\.) (?=€|Euro\b)|(?<=\b[Ss]eit) (?=(?:19|20)\d\d\b)|(?<!\d\.[ \x{a0}])\b(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\K (?=(?:19|20)\d\d\b)/u',
-		'/\bBY-(?=SA\b)/',
+		'/\b(BY|dl)-(?=SA\b|de\b)/',
 		// „DFB-Datencenter“, „VW-Bus“, „3:1-Endstand“ und „Rot-Weiss“: Kurzes bleibt nicht allein am Zeilenende. In Adressen darf der Bindestrich umbrechen, sonst zerbrechen sie bei großer Schrift.
 		'/(?<![\p{L}\p{N}-])(\p{Lu}{2,4}|Rot|Pay|\d{1,2}:\d{1,2})-(?=\p{L})/u',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
@@ -27,10 +27,10 @@ function dct_zusammen( $text ) {
 		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
+	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "\$1-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
 	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
 	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
-	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
+	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|De Kull| e\. V|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
 }
 function dct_nur_text( $muster ) {
 	return '/<[^>]*>(*SKIP)(*F)|' . substr( $muster, 1 );
