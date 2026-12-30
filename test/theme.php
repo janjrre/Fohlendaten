@@ -86,6 +86,20 @@ $pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array
 $pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
 $pruefe( 'Der 30. Juni gehört zur alten Spielzeit, der 1. Juli zur neuen', array( dct_spielzeit_von( 19950630 ), dct_spielzeit_von( 19950701 ) ), array( 1994, 1995 ) );
 
+// Alle Trainer: Siege, Remis und Niederlagen wie beim DFB und in der Wikipedia. Jedes Spiel hat genau einen Trainer.
+$zeit = array();
+foreach ( dct_trainer_amtszeiten() as $a ) {
+	$zeit[ $a['nr'] ] = $a;
+}
+$pruefe( 'Alle Spiele sind auf die Trainer verteilt', array_sum( array_map( fn( $a ) => count( $a['spiele'] ), $zeit ) ), count( dct_alle_spiele() ) );
+$pruefe( 'Bilanzen bis 2023', array_map( fn( $n ) => implode( '-', $zeit[ $n ]['bilanz'] ), array( 0, 1, 2, 3, 4, 7, 8, 9, 10, 13, 14, 16, 17, 18, 19, 21, 22, 23, 26, 27, 28 ) ), array( '169-85-86', '65-39-32', '123-67-82', '29-24-32', '19-22-20', '61-31-49', '12-10-12', '2-4-5', '4-3-10', '6-5-6', '11-11-16', '4-6-8', '11-15-13', '4-4-11', '21-16-19', '7-6-13', '14-13-29', '70-38-45', '33-15-20', '12-9-13', '11-10-13' ) );
+$pruefe( 'Wechseltage', array_map( fn( $t ) => dct_trainer_liste()[ dct_trainer_am( $t ) ][1], array( 19891118, 19891125, 19910928, 19911005, 19990830, 19990911, 20041030, 20081017, 20161220, 20170121, 20250914, 20250921, 20260912, 20260919 ) ), array( 'Werner', 'vom Bruch', 'Krauss', 'Gelsdorf', 'Bonhof', 'Meyer', 'Köppel', 'Ziege', 'Schubert', 'Hecking', 'Seoane', 'Polanski', 'Polanski', 'Lichte' ) );
+$pruefe( 'Erfolge', array( $zeit[0]['erfolge'], $zeit[12]['erfolge'], $zeit[19]['erfolge'] ), array( array( 'Meister 1970, 1971 und 1975', 'Pokalsieger 1973', 'UEFA-Cup-Sieger 1975' ), array( 'Aufstieg 2001' ), array( 'Abstieg 2007', 'Aufstieg 2008' ) ) );
+$pruefe( 'Zweite Liga zählt nicht im Schnitt', array( round( $zeit[19]['schnitt'], 2 ), $zeit[19]['zweite'], $zeit[20]['schnitt'] ), array( .59, 34, null ) );
+$w = dct_trainer_wechsel();
+$pruefe( 'Trainerwechsel mit und ohne', array( count( array_filter( $w['liste'], fn( $x ) => $x['trainer'][2] < 20260701 ) ), round( $w['davor'], 2 ) < round( $w['danach'], 2 ), abs( $w['danach'] - $w['ohne'] ) < .15 ), array( 16, true, true ) );
+$pruefe( 'Trainer einer Spielzeit', array_map( fn( $j ) => wp_strip_all_tags( dct_trainer_satz( $j ) ), array( 1970, 2008 ) ), array( 'Trainer war Hennes Weisweiler.', 'Trainer waren Jos Luhukay, für ein Spiel Christian Ziege und ab Oktober Hans Meyer.' ) );
+
 // Fachbegriffe
 $b = dct_begriff( '<strong>Expected Goals (xG)</strong> sind Tore.' );
 $pruefe( 'Begriff mit Kürzel', array( $b['id'], $b['worte'] ), array( 'b-xg', array( 'xG', 'Expected Goals' ) ) );

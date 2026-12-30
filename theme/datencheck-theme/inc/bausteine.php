@@ -490,7 +490,7 @@ function dct_hauptlinks() {
  */
 function dct_extralinks() {
 	$html = '';
-	foreach ( array( 'spielarchiv' => 'Spielarchiv', 'spielzeiten' => 'Alle Spielzeiten', 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
+	foreach ( array( 'spielarchiv' => 'Spielarchiv', 'spielzeiten' => 'Alle Spielzeiten', 'trainer' => 'Alle Trainer', 'rettungsrechner' => 'Rettungsrechner', 'geburtstag' => 'Dein Geburtstag', 'quiz' => 'Quiz zur Kull', 'begriffe' => 'Begriffe erklärt' ) as $slug => $name ) {
 		$seite = get_page_by_path( $slug );
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
 			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';

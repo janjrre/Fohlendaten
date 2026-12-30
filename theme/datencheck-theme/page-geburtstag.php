@@ -75,7 +75,7 @@ while ( have_posts() ) :
 			</details>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</div>
-		<script type="application/json" id="g-extra"><?php echo wp_json_encode( array( 'zeiten' => array_map( fn( $z ) => array( $z['jahr'], $z['liga'], $z['platz'], $z['s'], $z['u'], $z['n'], $z['tore'], $z['gegen'], $z['punkte'], $z['titel'], $z['laeuft'] ), $dct_zeiten ), 'titel' => dct_titel_liste(), 'storys' => (object) $dct_storys, 'start' => $dct_start, 'laufend' => $dct_neu, 'adresse' => dct_spielzeit_url( 1970 ), 'bis' => $dct_fertig ? end( $dct_fertig )['jahr'] : 0 ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
+		<script type="application/json" id="g-extra"><?php echo wp_json_encode( array( 'zeiten' => array_map( fn( $z ) => array( $z['jahr'], $z['liga'], $z['platz'], $z['s'], $z['u'], $z['n'], $z['tore'], $z['gegen'], $z['punkte'], $z['titel'], $z['laeuft'] ), $dct_zeiten ), 'titel' => dct_titel_liste(), 'storys' => (object) $dct_storys, 'start' => $dct_start, 'laufend' => $dct_neu, 'trainer' => array_map( fn( $t ) => array( $t[2], $t[3], $t[0] ), dct_trainer_liste() ), 'adresse' => dct_spielzeit_url( 1970 ), 'bis' => $dct_fertig ? end( $dct_fertig )['jahr'] : 0 ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 	</main>
 	<?php
 endwhile;

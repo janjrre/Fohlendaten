@@ -24,6 +24,7 @@ foreach ( $dct_fertig as $dct_i => $dct_z ) {
 		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
 		<h2 class="ueberschrift">Woher die Zahlen kommen</h2>
 		<p>Den Platz nach jedem Spieltag rechnen wir aus allen Ergebnissen der Liga aus. Es zählt der Stand am Abend vor Gladbachs nächstem Spiel. Die Abschlusstabellen haben wir Zeile für Zeile mit einer zweiten Quelle verglichen.</p>
+		<?php if ( dct_trainer_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_trainer_seite() ) ); ?>">Alle Trainer seit 1965</a></p><?php endif; ?>
 		<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
 </main>

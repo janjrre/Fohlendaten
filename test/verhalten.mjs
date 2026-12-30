@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -215,6 +215,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 	melde( leer.fehler === 'Dieses Datum gibt es nicht.' && ! leer.da, `${ s }: Den 30. Februar gibt es nicht` );
 	for ( const [ d, zahl, titel, text ] of [
 		[ '29.4.1978', '2', 'letzte Spieltag', '12:0 zu Hause gegen Dortmund' ],
+		[ '6.1.1996', '4', 'Januar 1996', 'Bernd Krauss' ],
 		[ '21.5.1977', '1', 'Deutscher Meister', '2:2 auswärts gegen Bayern' ],
 		[ '5.10.1999', '13', 'zweiten Liga', 'Ein großer Titel war seitdem nicht dabei' ],
 		[ '15.7.1990', '15', 'Sommerpause', 'noch nie in der Liga gespielt' ],
@@ -305,6 +306,21 @@ for ( const s of liste( 'ZEITEN' ) ) {
 	melde( ( await p.locator( 'h1' ).textContent() ) === '1971/72', `${ s }: Weiterblättern zur nächsten Spielzeit` );
 	const falsch = await p.goto( p.url().replace( '1971-72', '1971-73' ), { waitUntil: 'load' } );
 	melde( falsch.status() === 404 || ( await p.locator( 'h1' ).textContent() ) !== '1971/73', `${ s }: Eine Spielzeit, die es nicht gibt, zeigt keine Zahlen` );
+	await p.close();
+}
+// Alle Trainer: sortieren und zurück, der Link aus einer Spielzeit trifft den richtigen Trainer.
+for ( const s of liste( 'TRAINER' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => [ ...document.querySelectorAll( '.trainer__liste > li' ) ].map( ( l ) => [ l.querySelector( 'h3' ).textContent, +l.dataset.punkte ] ) );
+	const vorher = await lies();
+	await p.click( '[data-sort="punkte"]' );
+	const punkte = await lies();
+	melde( vorher.length > 32 && punkte.length === vorher.length && punkte[ 0 ][ 0 ] === 'Hennes Weisweiler' && punkte[ 1 ][ 0 ] === 'Udo Lattek' && punkte.every( ( x, i ) => ! i || x[ 1 ] <= punkte[ i - 1 ][ 1 ] ) && punkte.at( -1 )[ 1 ] === -1, `${ s }: Nach Punkten (${ punkte.slice( 0, 3 ).map( ( x ) => x.join( ' ' ).slice( 0, 24 ) ).join( ', ' ) })` );
+	await p.click( '[data-sort="zeit"]' );
+	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ), `${ s }: Zurück nach Zeit` );
+	await p.goto( BASIS + s + '#t-23', { waitUntil: 'load' } );
+	melde( await p.evaluate( () => document.querySelector( ':target h3' )?.textContent ) === 'Lucien Favre', `${ s }: Anker trifft Lucien Favre` );
 	await p.close();
 }
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.

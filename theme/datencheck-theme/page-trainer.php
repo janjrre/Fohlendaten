@@ -1,0 +1,82 @@
+<?php
+/**
+ * Seite „Trainer“: jede Amtszeit seit 1965 mit allen Ligaspielen als Kästchen, darunter was ein Wechsel gebracht hat.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+$dct_alle    = dct_trainer_amtszeiten();
+$dct_wechsel = dct_trainer_wechsel();
+$dct_punkte  = fn( $n ) => number_format( $n, 2, ',', '' );
+while ( have_posts() ) :
+	the_post();
+	$dct_foto = dct_foto( get_post() );
+	?>
+	<main id="main" class="trainer">
+		<header class="trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+			<div class="trainer__text">
+				<h1><?php the_title(); ?></h1>
+				<p class="trainer__satz"><?php echo esc_html( 'Von 1965 bis 1987 kam Gladbach mit drei Trainern aus. Seitdem hat der Verein ' . ( count( $dct_alle ) - 3 ) . '-mal gewechselt.' ); ?></p>
+				<p>Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
+				<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li></ul>
+			</div>
+			<?php if ( $dct_foto ) : ?>
+				<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
+			<?php endif; ?>
+		</header>
+		<section class="trainer__zeiten" aria-labelledby="t-zeiten">
+			<div class="trainer__leiste">
+				<h2 class="ueberschrift" id="t-zeiten"><?php echo esc_html( count( $dct_alle ) . ' Amtszeiten' ); ?></h2>
+				<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
+			</div>
+			<ol class="trainer__liste">
+				<?php
+				foreach ( $dct_alle as $dct_a ) :
+					$dct_n    = count( $dct_a['spiele'] );
+					$dct_eins = $dct_a['spiele'][0];
+					?>
+					<li id="t-<?php echo (int) $dct_a['nr']; ?>" data-punkte="<?php echo esc_attr( $dct_a['schnitt'] ?? -1 ); ?>">
+						<div class="trainer__wer">
+							<div><h3><?php echo esc_html( $dct_a['name'] ); ?></h3><p><?php echo esc_html( $dct_a['zeit'] ); ?></p></div>
+							<p class="trainer__zahl"><b><?php echo esc_html( null === $dct_a['schnitt'] ? $dct_eins['tore'] . ':' . $dct_eins['gegen'] : $dct_punkte( $dct_a['schnitt'] ) ); ?></b><small><?php echo esc_html( null === $dct_a['schnitt'] ? dct_gegen( $dct_eins ) : 'Punkte je Spiel' ); ?></small></p>
+						</div>
+						<?php echo dct_trainer_bild( $dct_a['spiele'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?>
+						<?php if ( $dct_n > 1 ) : ?>
+							<p class="trainer__bilanz"><?php echo esc_html( $dct_n . ' Spiele: ' . dct_menge( $dct_a['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $dct_a['bilanz'][1] . ' Remis, ' . dct_menge( $dct_a['bilanz'][2], 'Niederlage', 'Niederlagen' ) . ( $dct_a['zweite'] ? '. ' . $dct_a['zweite'] . ' davon in der zweiten Liga, sie zählen im Schnitt nicht mit' : '' ) ); ?></p>
+						<?php else : ?>
+							<p class="trainer__bilanz">Sein einziges Ligaspiel, er half nur aus</p>
+						<?php endif; ?>
+						<?php if ( $dct_a['erfolge'] ) : ?><p class="trainer__titel"><?php echo esc_html( implode( ', ', $dct_a['erfolge'] ) ); ?></p><?php endif; ?>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php if ( $dct_wechsel ) : ?>
+		<section class="wechsel" aria-labelledby="t-wechsel">
+			<div class="wechsel__text">
+				<h2 id="t-wechsel">Mit neuem Trainer wird es besser. Ohne auch.</h2>
+				<p><?php echo esc_html( 'Gladbach hat ' . count( $dct_wechsel['liste'] ) . '-mal mitten in der Saison einen neuen Trainer geholt, der dann mindestens fünf Ligaspiele blieb. In den fünf Spielen davor gab es im Schnitt ' . $dct_punkte( $dct_wechsel['davor'] ) . ' Punkte, in den fünf danach ' . $dct_punkte( $dct_wechsel['danach'] ) . '.' ); ?></p>
+				<p><?php echo esc_html( 'Das sieht nach Wirkung aus. Wir haben aber nachgesehen, wie es nach genauso schwachen fünf Spielen weiterging, wenn der Trainer bleiben durfte: mit ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkten. Auf eine schlechte Phase folgt meistens eine bessere, wer auch immer auf der Bank sitzt.' ); ?></p>
+			</div>
+			<dl class="wechsel__zahlen">
+				<?php foreach ( array( 'Fünf Spiele davor' => 'davor', 'Mit neuem Trainer' => 'danach', 'Ohne Wechsel' => 'ohne' ) as $dct_name => $dct_k ) : ?>
+					<div class="ist-<?php echo esc_attr( $dct_k ); ?>" style="--p:<?php echo esc_attr( round( $dct_wechsel[ $dct_k ] / 1.5 * 100, 1 ) ); ?>%"><dt><?php echo esc_html( $dct_name ); ?></dt><dd><?php echo esc_html( $dct_punkte( $dct_wechsel[ $dct_k ] ) ); ?></dd></div>
+				<?php endforeach; ?>
+			</dl>
+			<ol class="wechsel__liste">
+				<?php foreach ( $dct_wechsel['liste'] as $dct_w ) : ?>
+					<li><p><b><?php echo esc_html( $dct_w['trainer'][1] ); ?></b> <?php echo esc_html( wp_date( 'Y', $dct_w['datum'] ) ); ?></p><span class="fuenf" aria-hidden="true"><?php echo dct_trainer_fuenf( $dct_w['davor'] ) . '<em></em>' . dct_trainer_fuenf( $dct_w['danach'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></span><p class="wechsel__punkte"><span class="screen-reader-text">Punkte davor und danach: </span><?php echo (int) $dct_w['punkte'][0]; ?> <i aria-hidden="true">→</i><span class="screen-reader-text"> und </span> <b><?php echo (int) $dct_w['punkte'][1]; ?></b></p></li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php endif; ?>
+		<section class="trainer__fuss">
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<h2 class="ueberschrift">So haben wir gerechnet</h2>
+			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europacup sind nicht dabei.</p>
+			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Ligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.</p>
+			<p class="klein">Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a>, August 1999 und 2019 bis 2023 nach <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		</section>
+	</main>
+	<?php
+endwhile;
+get_footer();

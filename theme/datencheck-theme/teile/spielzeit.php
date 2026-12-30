@@ -38,7 +38,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<h1><?php echo esc_html( dct_zeit_name( $dct_z['jahr'] ) ); ?></h1>
 		<p class="zeit__rang"><?php echo esc_html( dct_spielzeit_rang( $dct_z ) ); ?></p>
-		<p class="zeit__satz"><?php echo esc_html( dct_spielzeit_satz( $dct_z ) ); ?></p>
+		<p class="zeit__satz"><?php echo esc_html( dct_spielzeit_satz( $dct_z ) ) . ' ' . dct_trainer_satz( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	</div>
 	<section class="lauf" aria-labelledby="z-lauf" style="--n:<?php echo (int) $dct_n; ?>;--oben:<?php echo (int) $dct_oben; ?>;--unten:<?php echo (int) $dct_unten; ?>;--i:<?php echo (int) $dct_wahl; ?>">
 		<h2 class="ueberschrift" id="z-lauf"><?php echo esc_html( dct_spielzeit_kurventitel( $dct_z ) ); ?></h2>

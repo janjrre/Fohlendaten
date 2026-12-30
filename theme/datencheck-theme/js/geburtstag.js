@@ -106,6 +106,8 @@
 			}
 			if ( Math.abs( vor[ 0 ] ) === tag ) spiel( 'Das Spiel an diesem Tag', vor ); else spiel( 'Das letzte Spiel davor', vor );
 			if ( nach ) spiel( 'Das nächste Spiel danach', nach );
+			const trainer = extra.trainer.find( ( t ) => t[ 0 ] <= tag && ( ! t[ 1 ] || tag <= t[ 1 ] ) );
+			if ( trainer ) zeile( 'Trainer an diesem Tag', trainer[ 2 ] );
 			if ( ! fehlt && ! neu && ! vorbei ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
 			( extra.storys[ zv?.[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
 		}
