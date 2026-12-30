@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.42.2
+Version: 4.42.3
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -230,6 +230,7 @@ button, summary { cursor: pointer; }
 .mannschaft li { display: grid; grid-template-rows: auto auto 1fr; padding-top: .5rem; border-top: 1px solid var(--d-linie); font-size: var(--t2); line-height: 1.3; color: var(--d-text); }
 .mannschaft b { font: 900 var(--g3)/1.05 var(--titel); color: #fff; }
 .mannschaft small { margin-top: .2rem; font-size: var(--t1); color: var(--d-leise); }
+@media (min-width: 60rem) { .mannschaft .kull__text { max-width: none; } }
 .mannschaft h3 { margin-top: 2rem; font: 900 var(--g2)/1.1 var(--titel); }
 .mannschaft h3 + ol { margin-top: .75rem; }
 .mannschaft h3 + ol small:first-child { margin: 0 0 .2rem; color: var(--gruen-hell); }
@@ -457,8 +458,8 @@ mark.offen { padding: 0 .25rem; }
 .feld .ist-offen i { background: var(--gruen); border-style: dashed; color: #fff; }
 
 /* Aufzählung, in der jeder Punkt mit einer Zahl beginnt */
-.entry-content .zahlen { list-style: none; margin: 1.5rem 0; padding: 0; border-top: 3px solid var(--schwarz); }
-.entry-content .zahlen li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); gap: 1rem; align-items: center; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--linie); line-height: 1.5; }
+.entry-content .zahlen { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(1rem, 4vw, 1.8rem); list-style: none; margin: 1.5rem 0; padding: 0; border-top: 3px solid var(--schwarz); }
+.entry-content .zahlen li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--linie); line-height: 1.5; }
 .entry-content .zahlen li::marker { content: none; }
 .zahlen strong { font: 900 var(--g5)/.8 var(--titel); letter-spacing: -.01em; }
 
@@ -514,6 +515,9 @@ mark.offen { padding: 0 .25rem; }
 	.entry-content .wp-block-table :is(th, td) { padding: .5rem .5rem .5rem 0; }
 	.entry-content .wp-block-table thead :is(th, td) { font-size: var(--t1); font-stretch: 80%; }
 	.entry-content .wp-block-table .zahl { min-width: 3.1rem; padding-left: .25rem; }
+	/* Drei Spalten nur mit Text */
+	.entry-content .wp-block-table table:not(:has(.zahl)):has(th:nth-child(3)) { font-size: var(--t2); }
+	.entry-content .erste-kurz .zahl { min-width: 2.6rem; } .entry-content .erste-kurz tbody :is(td, th):first-child { font-stretch: 94%; }
 	/* Ab sechs Spalten rückt alles zusammen, damit niemand für ein paar Pixel wischen muss. */
 	.entry-content .wp-block-table table:has(th:nth-child(6)) :is(th, td) { padding-right: .4rem; }
 	.entry-content .wp-block-table table:has(th:nth-child(6)) .zahl { min-width: 2.5rem; padding-left: 0; }
@@ -530,7 +534,7 @@ mark.offen { padding: 0 .25rem; }
 .entry-content :is(th, td) { hyphens: manual; padding: .5rem 1rem .5rem 0; text-align: left; vertical-align: top; border: 0; border-bottom: 1px solid var(--linie); }
 .entry-content thead { border: 0; }
 .entry-content thead :is(th, td) { font-size: var(--t2); font-weight: 600; color: var(--grau); vertical-align: bottom; }
-.entry-content :is(td, tbody th):first-child { font-weight: 600; }
+.entry-content :is(td, tbody th):first-child { font-weight: 600; text-wrap: balance; }
 .entry-content :is(th, td).zahl { text-align: right; }
 .entry-content td.zahl, .erste-kurz tbody :is(td, th):first-child { white-space: nowrap; }
 .entry-content :is(th, td).zahl:last-child { padding-right: 0; }
@@ -546,8 +550,8 @@ mark.offen { padding: 0 .25rem; }
 .dcw-kurzfazit__frage { display: none; }
 /* Drei Zahlen statt drei Sätzen: Sie brauchen keine Überschrift, „Das Wichtigste“ hören nur noch Screenreader. */
 .dcw-kurzfazit:has(.zahlen) .dcw-box__kopf { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.entry-content .dcw-kurzfazit .zahlen { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: clamp(1rem, 4vw, 1.8rem); margin: 0; }
-.entry-content .dcw-kurzfazit .zahlen li { grid-column: 1 / -1; grid-template-columns: subgrid; padding: 1rem 0 1rem; font-size: var(--t4); font-weight: 400; }
+.entry-content .dcw-kurzfazit .zahlen { margin: 0; }
+.entry-content .dcw-kurzfazit .zahlen li { padding: 1rem 0 1rem; font-size: var(--t4); font-weight: 400; }
 .dcw-kurzfazit .zahlen strong { font-size: var(--g7); line-height: 1; }
 .dcw-kurzfazit .dcw-box__kopf { margin-bottom: .75rem; font: 900 var(--g5)/1 var(--titel); }
 .dcw-zwischenfazit { margin: 2.5rem 0; padding-top: 1rem; border: 0; border-top: 6px solid var(--gruen); font-weight: 600; font-size: var(--g1); line-height: 1.5; }
@@ -580,6 +584,7 @@ mark.offen { padding: 0 .25rem; }
 @media (max-width: 39.99rem) { .dcw-diagramm--hanteln .dcw-diagramm__label { font-size: var(--t2); } }
 .dcw-diagramm__spur { height: 1.7rem; }
 .dcw-diagramm--zwei .dcw-diagramm__spur { height: 1.3rem; }
+@media (min-width: 40rem) { .dcw-diagramm--zwei:not(.dcw-diagramm--hanteln) .dcw-diagramm__zeile { padding-block: .45rem; } }
 .dcw-diagramm .dcw-diagramm__balken, .dcw-diagramm .dcw-diagramm__balken.ist-negativ { border-radius: 0; opacity: 1; background: var(--balken); }
 .dcw-diagramm:not(:has(.ist-markiert)) .dcw-diagramm__balken--1, .dcw-diagramm--zwei .dcw-diagramm__balken--1, .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { background: var(--gruen); opacity: 1; }
 .dcw-diagramm--zwei .dcw-diagramm__balken--2 { background: var(--balken); }
@@ -2309,7 +2314,7 @@ mark.offen { padding: 0 .25rem; }
 .elfmeter { padding: 3rem var(--seite) 3rem; }
 .elfmeter > div > p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); }
 .elfmeter ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.2rem, 31%), 1fr)); gap: 3px; margin-top: 1rem; list-style: none; }
-.elfmeter li { padding: .75rem .5rem .75rem; } .elfmeter li > b { font-size: var(--g4); } .elfmeter strong { line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; } @media (min-width: 22.5rem) { .elfmeter strong { hyphens: manual; } } @media (min-width: 22.5rem) and (max-width: 24.3rem) { .elfmeter strong { font-stretch: 88%; } }
+.elfmeter li { padding: .75rem .5rem .75rem; } .elfmeter li > b { font-size: var(--g4); } .elfmeter strong { line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; } @media (min-width: 22.5rem) { .elfmeter strong { hyphens: manual; } } @media (min-width: 22.5rem) and (max-width: 24.3rem) { .elfmeter strong { font-stretch: 85%; } } @media (min-width: 24.31rem) and (max-width: 26.5rem) { .elfmeter strong { font-stretch: 93%; } }
 .elfmeter span { font-size: var(--t2); } @media (min-width: 24.3rem) { .elfmeter span { hyphens: none; } }
 div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .pokale__text > * { max-width: 40em; }
 .jahrfuerjahr, .europaweit { padding: 3rem var(--seite) 0; }
@@ -3078,7 +3083,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .schal a, .auftakt .schal--klein a { color: #fff; text-decoration: none; }
 @media (hover: hover) { .schal a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .1em; } }
 .schal.schal :focus-visible { outline-color: #fff; outline-offset: 1px; } .schal--klein.schal--klein :focus-visible { outline-offset: 4px; }
-.schal--klein { --h: 2.75rem; min-width: 0; margin-bottom: .5rem; padding-right: 1.4rem; } .auftakt--dunkel .schal--klein, .fans--seite .schal { --aussen: #fff; --innen: var(--schwarz); }
+.schal--klein { --h: 2.75rem; min-width: 0; margin-bottom: .8rem; padding-right: 1.4rem; } .auftakt--dunkel .schal--klein, .fans--seite .schal { --aussen: #fff; --innen: var(--schwarz); }
 .schal--klein > a { padding-right: 1.25rem; font-size: var(--g1); } .schal--klein::after { width: 1.4rem; }
 
 @media (forced-colors: active) { .schal { forced-color-adjust: none; } .schal--klein.schal--klein :focus-visible { outline-color: CanvasText; } }
