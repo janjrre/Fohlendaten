@@ -40,13 +40,16 @@
 .dcw-diagramm__balken-gruppe { display: flex; flex-direction: column; gap: 3px; }
 .dcw-diagramm__spur { position: relative; display: block; height: 1.15rem; }
 .dcw-diagramm--zwei .dcw-diagramm__spur { height: .95rem; }
-.dcw-diagramm--null .dcw-diagramm__spur::before { content: ""; position: absolute; top: -.3rem; bottom: -.3rem; left: var(--dcw-null); border-left: 1px solid var(--dcw-leise); }
+.dcw-diagramm--null .dcw-diagramm__spur::before { content: ""; position: absolute; z-index: 1; top: -.3rem; bottom: -.3rem; left: var(--dcw-null); border-left: 1px solid var(--dcw-leise); }
 .dcw-diagramm__balken { position: absolute; top: 0; bottom: 0; background: var(--dcw-akzent); opacity: .55; border-radius: 0 2px 2px 0; }
 .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { opacity: 1; }
-.dcw-diagramm:not(.dcw-diagramm--zwei):not(:has(.ist-markiert)) .dcw-diagramm__balken--1 { opacity: .9; }
+.dcw-diagramm:not(.dcw-diagramm--zwei):not(:has(.ist-markiert)) .dcw-diagramm__balken--1 { opacity: 1; }
 .dcw-diagramm--zwei .dcw-diagramm__balken--1 { opacity: 1; }
 .dcw-diagramm__balken--2 { background: #a9b3ac; opacity: 1; }
 .dcw-diagramm__balken.ist-negativ { background: #a4452f; border-radius: 2px 0 0 2px; }
+/* Farben mit Bedeutung: Grün ist Gladbach, Schwarz der Gegner oder ein Gegentor, Grau der Vergleich. */
+.dcw-diagramm.is-style-tore.dcw-diagramm--zwei .dcw-diagramm__balken--2, .dcw-diagramm.is-style-tore .dcw-diagramm__schluessel--2.dcw-diagramm__schluessel::before { background: var(--schwarz, #0a1210); }
+.dcw-diagramm.is-style-gegentore .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1 { background: var(--schwarz, #0a1210); opacity: 1; }
 .dcw-diagramm__wert { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 .35rem; font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dcw-text); }
 .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__wert { font-weight: 700; }
 .dcw-diagramm__quelle { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .75rem; color: var(--dcw-leise); border-top: 1px solid var(--dcw-linie); margin-top: .5rem; padding-top: .4rem; }

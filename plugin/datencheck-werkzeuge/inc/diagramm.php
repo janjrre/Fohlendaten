@@ -15,6 +15,8 @@ defined( 'ABSPATH' ) || exit;
  */
 
 add_action( 'init', function () {
+	register_block_style( 'dcw/diagramm', array( 'name' => 'tore', 'label' => 'Eigene Tore grün, Gegentore schwarz' ) );
+	register_block_style( 'dcw/diagramm', array( 'name' => 'gegentore', 'label' => 'Hervorgehobenes in Schwarz' ) );
 	register_block_type( 'dcw/diagramm', array(
 		'api_version'     => 3,
 		'category'        => 'dcw',
