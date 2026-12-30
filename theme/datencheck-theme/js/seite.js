@@ -118,6 +118,13 @@
 		griff = null;
 		setTimeout( () => { if ( regler.value !== wert ) { regler.value = wert; [ 'input', 'change' ].forEach( ( a ) => regler.dispatchEvent( new Event( a, { bubbles: true } ) ) ); } } );
 	}, true );
+	/* „Doch nicht antworten“ verschwindet beim Antippen. Der Fokus geht zurück zu dem „Antworten“, das das Formular geholt hat. */
+	let geholt = null;
+	document.addEventListener( 'click', ( e ) => {
+		const holen = e.target.closest?.( '.comment-reply-link' );
+		if ( holen ) geholt = holen;
+		else if ( geholt && e.target.closest?.( '#cancel-comment-reply-link' ) ) setTimeout( () => geholt.focus() );
+	} );
 	/* Nach dem Aufklappen soll der Fokus nicht verloren gehen. */
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {

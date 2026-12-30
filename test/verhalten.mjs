@@ -75,7 +75,9 @@ for ( const s of liste( 'BEITRAG' ) ) {
 		await antwort.click();
 		const offen = await wo();
 		await p.click( '#cancel-comment-reply-link' );
+		await p.waitForTimeout( 50 );
 		const nachher = await wo();
+		melde( await antwort.evaluate( ( e ) => e === document.activeElement ), `${ s }: Nach „Doch nicht antworten“ ist der Fokus wieder beim Kommentar` );
 		melde( offen[0] === 'kommentar' && / antworten$/.test( offen[1] ) && offen[2] === 'comment' && nachher[0] === vorher[0] && nachher[1] === vorher[1], `${ s }: Antworten öffnet das Formular unter dem Kommentar (${ offen[1] }), Abbrechen stellt es zurück` );
 	}
 	await p.click( '.menue > summary' );
