@@ -1,0 +1,139 @@
+<?php
+/**
+ * Spielstand während des Spiels.
+ *
+ * Der Browser fragt höchstens einmal je Minute diese Website, nie OpenLigaDB. Der Server holt den Stand
+ * dort höchstens alle 45 Sekunden, egal wie viele Leute gerade zuschauen.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Das Spiel, das gerade läuft: angepfiffen und noch ohne Ergebnis.
+ */
+function dct_live_spiel() {
+	$d = dct_saison();
+	foreach ( $d['spiele'] ?? array() as $s ) {
+		if ( ! $s['tore'] && ! empty( $s['id'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - ( $s['pokal'] ? 4 : 3 ) * HOUR_IN_SECONDS ) {
+			return $s;
+		}
+	}
+	return null;
+}
+
+/**
+ * Tore und Stand aus der Antwort von OpenLigaDB. Solange kein Tor gemeldet ist, bleibt der Stand leer.
+ */
+function dct_live_lesen( $m, $s ) {
+	$ende = null;
+	foreach ( $m['matchResults'] ?? array() as $r ) {
+		if ( isset( $r['resultTypeID'], $r['pointsTeam1'], $r['pointsTeam2'] ) && 1 !== (int) $r['resultTypeID'] ) {
+			$ende = array( (int) $r['pointsTeam1'], (int) $r['pointsTeam2'] );
+		}
+	}
+	$tore = array_filter( $m['goals'] ?? array(), fn( $t ) => isset( $t['scoreTeam1'], $t['scoreTeam2'] ) );
+	usort( $tore, fn( $a, $b ) => $a['scoreTeam1'] + $a['scoreTeam2'] <=> $b['scoreTeam1'] + $b['scoreTeam2'] );
+	$stand = array( 0, 0 );
+	$liste = array();
+	foreach ( $tore as $t ) {
+		$neu     = array( (int) $t['scoreTeam1'], (int) $t['scoreTeam2'] );
+		$heim    = $neu[0] > $stand[0];
+		$minute  = (int) ( $t['matchMinute'] ?? 0 );
+		$liste[] = array(
+			'stand'  => $neu[0] . ':' . $neu[1],
+			'wir'    => $heim === (bool) $s['heim'],
+			'minute' => $minute > 90 && ! $s['pokal'] ? '90.+' . ( $minute - 90 ) : ( $minute ? $minute . '.' : '' ),
+			'name'   => trim( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) . ( ! empty( $t['isPenalty'] ) ? ' (Elfmeter)' : '' ) . ( ! empty( $t['isOwnGoal'] ) ? ' (Eigentor)' : '' ) ),
+		);
+		$stand   = $neu;
+	}
+	$fertig = ! empty( $m['matchIsFinished'] ) && $ende;
+	return array(
+		'stand'  => $fertig ? $ende : ( $liste ? $stand : null ),
+		'tore'   => $liste,
+		'fertig' => (bool) $fertig,
+	);
+}
+
+/**
+ * Gemerkter Stand. Mit $holen darf er neu besorgt werden, das tut nur die Abfrage aus dem Browser, nie der Aufbau einer Seite.
+ */
+function dct_live( $s, $holen = false ) {
+	$alt = get_transient( 'dct_live' );
+	$alt = is_array( $alt ) && ( $alt['id'] ?? 0 ) === $s['id'] ? $alt : null;
+	if ( ! $holen || ( $alt && ( $alt['fertig'] || $alt['gefragt'] > time() - 45 ) ) ) {
+		return $alt;
+	}
+	$neu = $alt ?? array( 'id' => $s['id'], 'stand' => null, 'tore' => array(), 'fertig' => false, 'geholt' => 0 );
+	// Erst merken, dann fragen: So holt immer nur einer.
+	$neu['gefragt'] = time();
+	set_transient( 'dct_live', $neu, 6 * HOUR_IN_SECONDS );
+	$m = dct_liga_lesen( 'getmatchdata/' . (int) $s['id'], 6 );
+	if ( $m && (int) ( $m['matchID'] ?? 0 ) === $s['id'] ) {
+		$neu = array_merge( $neu, dct_live_lesen( $m, $s ), array( 'geholt' => time() ) );
+		set_transient( 'dct_live', $neu, 6 * HOUR_IN_SECONDS );
+		if ( $neu['fertig'] ) {
+			wp_schedule_single_event( time(), 'dct_saison_abruf' );
+		}
+	}
+	return $neu;
+}
+
+/**
+ * Stand und Tore als HTML.
+ */
+function dct_live_html( $s, $l ) {
+	$heim = $s['heim'] ? 'Gladbach' : $s['gegner'];
+	$gast = $s['heim'] ? $s['gegner'] : 'Gladbach';
+	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? 'Läuft gerade' : 'Abgepfiffen' ) . '</h2>'
+		. '<p class="spiel__paarung">' . esc_html( $heim ) . ' ' . ( empty( $l['stand'] ) ? '<span>gegen</span>' : '<b class="live__stand">' . (int) $l['stand'][0] . ':' . (int) $l['stand'][1] . '</b>' ) . ' ' . esc_html( $gast ) . '</p>';
+	if ( ! empty( $l['tore'] ) ) {
+		$html .= '<ol class="live__tore">';
+		foreach ( $l['tore'] as $t ) {
+			$html .= '<li' . ( $t['wir'] ? ' class="ist-wir"' : '' ) . '><b>' . esc_html( $t['stand'] ) . '</b> ' . esc_html( trim( $t['minute'] . ' ' . $t['name'] ) ) . '</li>';
+		}
+		$html .= '</ol>';
+	}
+	return $html . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( empty( $l['stand'] ) ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) ) . ' Uhr.' : 'Der Spielstand wird geladen.' ) . '</p>';
+}
+
+/**
+ * Hülle um den Bereich „Nächstes Spiel“. Das Skript füllt sie, sobald angepfiffen ist.
+ */
+function dct_live_huelle( $inhalt ) {
+	$s = dct_live_spiel();
+	if ( $s ) {
+		return '<div data-live="' . (int) $s['zeit'] . '">' . dct_live_html( $s, dct_live( $s ) ) . '</div>';
+	}
+	$bald = dct_live_bald();
+	return $bald ? '<div data-live="' . (int) $bald . '">' . $inhalt . '</div>' : $inhalt;
+}
+
+/**
+ * Anstoß, wenn er in den nächsten sechs Stunden liegt.
+ */
+function dct_live_bald() {
+	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
+		if ( ! $s['tore'] && ! empty( $s['id'] ) && $s['zeit'] > time() && $s['zeit'] < time() + 6 * HOUR_IN_SECONDS ) {
+			return $s['zeit'];
+		}
+	}
+	return 0;
+}
+
+add_action( 'wp_enqueue_scripts', function () {
+	if ( ( is_front_page() || is_page( 'saison' ) ) && ( dct_live_spiel() || dct_live_bald() ) ) {
+		wp_enqueue_script( 'dct-live', get_template_directory_uri() . '/js/live.js', array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		wp_add_inline_script( 'dct-live', 'window.dctLive=' . wp_json_encode( home_url( '/?dct_live=1' ) ) . ';', 'before' );
+	}
+}, 20 );
+
+// Nach der Hinweisseite einhängen: Vor dem Start bekommt niemand sonst eine Antwort.
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['dct_live'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur öffentliche Daten
+		return;
+	}
+	$s = dct_live_spiel();
+	$l = $s ? dct_live( $s, true ) : null;
+	nocache_headers();
+	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
+}, 20 );

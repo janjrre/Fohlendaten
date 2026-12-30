@@ -15,9 +15,9 @@ function dct_saison_beginn() {
 	return (int) wp_date( 'n' ) >= 7 ? (int) wp_date( 'Y' ) : (int) wp_date( 'Y' ) - 1;
 }
 
-function dct_liga_lesen( $pfad ) {
+function dct_liga_lesen( $pfad, $geduld = 12 ) {
 	$antwort = wp_safe_remote_get( 'https://api.openligadb.de/' . $pfad, array(
-		'timeout'             => 12,
+		'timeout'             => $geduld,
 		'redirection'         => 1,
 		'limit_response_size' => 3 * MB_IN_BYTES,
 		'user-agent'          => 'Fohlendaten (WordPress)',
@@ -87,6 +87,7 @@ function dct_saison_holen() {
 		$heim    = DCT_VEREIN === (int) $s['team1']['teamId'];
 		$gegner  = $heim ? $s['team2'] : $s['team1'];
 		$liste[] = array(
+			'id'     => (int) ( $s['matchID'] ?? 0 ),
 			'zeit'   => $zeit,
 			'pokal'  => 'dfb' === $liga,
 			'nummer' => (int) ( $s['group']['groupOrderID'] ?? 0 ),
@@ -94,6 +95,7 @@ function dct_saison_holen() {
 			'runde'  => sanitize_text_field( $s['group']['groupName'] ?? '' ),
 			'heim'   => $heim,
 			'gegner' => dct_verein_name( ( $gegner['shortName'] ?? '' ) ?: ( $gegner['teamName'] ?? '' ) ),
+			'gegner_id' => (int) $gegner['teamId'],
 			'tore'   => ! empty( $s['matchIsFinished'] ) && $ende ? array( (int) $ende['pointsTeam1'], (int) $ende['pointsTeam2'] ) : null,
 			'zusatz' => $ende && preg_match( '/Elfmeter|Verl/u', (string) ( $ende['resultName'] ?? '' ), $m ) ? ( 'Verl' === $m[0] ? 'n. V.' : 'n. E.' ) : '',
 		);
@@ -179,6 +181,7 @@ function dct_naechstes_spiel() {
 			'heim'   => $s['heim'] ? 'Gladbach' : $s['gegner'],
 			'gast'   => $s['heim'] ? $s['gegner'] : 'Gladbach',
 			'gegner' => $s['gegner'],
+			'gegner_id' => (int) ( $s['gegner_id'] ?? 0 ),
 			'zeit'   => $s['zeit'],
 			'runde'  => $s['pokal'] ? 'DFB-Pokal, ' . $s['runde'] : $s['runde'],
 			'ort'    => $s['heim'] ? 'im Borussia-Park' : 'auswärts',
@@ -296,9 +299,11 @@ function dct_spielbereich() {
 		<div class="spiel__innen">
 			<?php if ( $n ) : ?>
 				<div class="spiel__naechstes">
+					<?php ob_start(); ?>
 					<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $n['zeit'] ) ); ?></h2>
 					<p class="spiel__paarung"><?php echo esc_html( $n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $n['gast'] ); ?></p>
 					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) ); ?> Uhr</time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
+					<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 				</div>
 			<?php endif; ?>
@@ -319,7 +324,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php if ( dct_rechner_link() ) : ?><a class="pfeil" href="<?php echo esc_url( dct_rechner_link() ); ?>">Reicht das noch? Selbst rechnen</a><?php endif; ?><span><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

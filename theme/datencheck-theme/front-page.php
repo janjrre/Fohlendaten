@@ -67,10 +67,13 @@ foreach ( array_merge( $dct_oben ? array( $dct_oben ) : array(), $dct_neu ) as $
 					}
 					?>
 				</div>
+				<?php echo dct_quiz_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				<?php dct_fotozeile( $dct_kull ); ?>
 			</div>
 		</section>
 	<?php endif; ?>
+
+	<?php echo dct_rechner_hinweis( 'h2', 'hell' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php if ( $dct_kurve ) : ?>
 		<section class="kurve" aria-labelledby="kurve-titel">

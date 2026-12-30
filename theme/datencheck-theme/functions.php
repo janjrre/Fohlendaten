@@ -10,13 +10,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.0.3' );
+define( 'DCT_VERSION', '4.1.0' );
 
 require get_template_directory() . '/inc/felder.php';
 require get_template_directory() . '/inc/grafik.php';
 require get_template_directory() . '/inc/bausteine.php';
 require get_template_directory() . '/inc/geschichte.php';
 require get_template_directory() . '/inc/saison.php';
+require get_template_directory() . '/inc/live.php';
+require get_template_directory() . '/inc/zeiten.php';
+require get_template_directory() . '/inc/rechner.php';
+require get_template_directory() . '/inc/karte.php';
+require get_template_directory() . '/inc/quiz.php';
 require get_template_directory() . '/inc/bloecke.php';
 require get_template_directory() . '/inc/tabellen.php';
 require get_template_directory() . '/inc/vorschau.php';
@@ -61,6 +66,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dct-stil', get_stylesheet_uri(), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
+	$skript = is_page( 'rettungsrechner' ) ? 'rechner' : ( is_page( 'saison' ) ? 'saison' : $skript );
 	if ( $skript ) {
 		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	}
