@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, SPIELTAG, JEDES, AUSWAERTS (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, JEDES, AUSWAERTS (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -379,6 +379,38 @@ for ( const s of liste( 'JEDES' ) ) {
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( await ohne.locator( '.jedes__feld svg path' ).count() === 3 && ! await ohne.locator( '.jedes__wahl' ).isVisible(), `${ s }: Ohne JavaScript steht das Bild auch da` );
+	await ohne.close();
+}
+// Minute für Minute: Regler, Knöpfe, Adresse, lange Liste und die Minuten, auf die Gladbach am längsten wartet.
+for ( const s of liste( 'MINUTEN' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForSelector( '.torzeit__uhr button:not([hidden])' );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.torzeit ' + q ).textContent.trim(); return { uhr: t( '[data-minute]' ), satz: t( '[data-satz]' ), titel: t( '[data-titel]' ), wert: document.querySelector( '.torzeit input' ).value, zeilen: document.querySelectorAll( '.torzeit__liste li' ).length, hell: [ ...document.querySelectorAll( '.torzeit__saeulen i' ) ].findIndex( ( e ) => e.classList.contains( 'ist-da' ) ) + 1 }; } );
+		const eins = ( a, m ) => a.uhr === m + '.' && a.wert === String( m ) && a.hell === m && a.titel === `Alle Tore in der ${ m }. Minute`;
+		await p.focus( '.torzeit input' );
+		await p.keyboard.press( 'End' );
+		const ende = await lies();
+		melde( eins( ende, 90 ) && /^\d+ Tore, das letzte/.test( ende.satz ) && ende.zeilen === 12, `${ s } ${ w }: Regler bis ans Ende (${ ende.satz })` );
+		await p.click( '[data-mehr]' );
+		const alle = await lies();
+		melde( alle.zeilen === parseInt( ende.satz, 10 ) && ! await p.locator( '[data-mehr]' ).isVisible() && await p.evaluate( () => !! document.activeElement.closest( '.torzeit__liste li' ) ), `${ s } ${ w }: Alle ${ alle.zeilen } Tore stehen da, der Fokus ist in der Liste` );
+		const zu = await p.locator( '[data-schritt="1"]' ).isDisabled();
+		await p.click( '[data-schritt="-1"]' );
+		melde( zu && eins( await lies(), 89 ), `${ s } ${ w }: Knopf geht eine Minute zurück, nach 90 geht es nicht weiter` );
+		const warten = p.locator( '.torzeit__warten button' ).first(), m = parseInt( await warten.textContent(), 10 );
+		await warten.click();
+		await p.waitForFunction( ( m ) => location.hash === `#${ m }`, m );
+		melde( eins( await lies(), m ), `${ s } ${ w }: Die ${ m }. Minute aus der Warteliste stellt die Uhr` );
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + '#87', { waitUntil: 'load' } );
+		melde( eins( await lies(), 87 ), `${ s } ${ w }: Adresse mit Minute` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.torzeit__saeulen i' ).count() === 90 && await ohne.locator( '.torzeit__liste li' ).count() === 12 && ! await ohne.locator( '.torzeit__uhr button' ).first().isVisible() && ! await ohne.locator( '[data-mehr]' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
 	await ohne.close();
 }
 // Auswärts: Karte, Ortswahl, Abspielen und Schieberegler. Ohne JavaScript steht eine einfache Karte da.

@@ -11,6 +11,11 @@
  * Eine Zeile: Anstoß, Spieltag, Heimspiel, Gegner, Ergebnis (Heim, Gast), Pausenstand oder null,
  * Tore oder null, Platz und Punkte vorher oder null, Platz und Punkte nachher.
  * Ein Tor: Minute, Schalter (1 erste Hälfte, 2 Heimtor, 4 Eigentor, 8 Elfmeter), Nachname.
+ *
+ * Wo die Torliste der Quelle fehlt, nicht aufgeht oder nachweislich falsch ist, gilt torfolgen.json: Tag => Tore mit Minute, Heimtor, Name,
+ * E für Elfmeter oder O für Eigentor und einer 1, wenn das Tor in der Nachspielzeit der ersten Hälfte fiel.
+ * Zusammengetragen aus Spielberichten der Bundesliga, der Vereine und der englischen Wikipedia. Alle Tore von 2012 bis 2026 sind außerdem mit
+ * der freien Sammlung github.com/dcaribou/transfermarkt-datasets (CC0) verglichen. Auch im Spielarchiv stehen danach die Schützen.
  */
 define( 'ABSPATH', __DIR__ );
 const DAY_IN_SECONDS    = 86400;
@@ -28,12 +33,15 @@ foreach ( array( 'saison', 'abpfiff', 'spieltag', 'spielzettel' ) as $teil ) {
 }
 
 // So heißen Gladbacher und zwei andere Torschützen in der Quelle, wenn sie sich vertippt hat.
-const TIPPFEHLER = array( 'Hermann' => 'Herrmann', 'Hoffmann' => 'Hofmann', 'Carmargo' => 'De Camargo', 'Deams' => 'Daems', 'Stindel' => 'Stindl', 'Drimic' => 'Drmić', 'de Araujo' => 'Rafael', 'Mere' => 'Meré', 'P' => 'Cissé' );
+const TIPPFEHLER = array( 'Hermann' => 'Herrmann', 'Hoffmann' => 'Hofmann', 'Carmargo' => 'De Camargo', 'Deams' => 'Daems', 'Stindel' => 'Stindl', 'Drimic' => 'Drmić', 'de Araujo' => 'Raffael', 'Mere' => 'Meré', 'P' => 'Cissé' );
+// An diesen Tagen nennt die Quelle einen falschen Pausenstand, bei Union am 17. Oktober 2025 zum Beispiel 1:0 statt 2:1.
+const HALBZEIT_FALSCH = array( 20141018, 20141217, 20251017 );
 
 $lies     = fn( $name ) => json_decode( file_get_contents( "$theme/daten/$name.json" ), true );
 $archiv   = $lies( 'alle-spiele' );
 $tabellen = $lies( 'tabellen' );
 $bekannt  = array_column( $archiv['spiele'], null, 0 );
+$nachtrag = json_decode( file_get_contents( __DIR__ . '/torfolgen.json' ), true );
 $fehler   = array();
 $aus      = array();
 $zahl     = array( 0, 0 );
@@ -79,6 +87,23 @@ foreach ( glob( rtrim( $argv[1] ?? '', '/' ) . '/[12][0-9][0-9][0-9].json' ) as 
 		}
 		$tab  = dct_zettel_tabelle( array( 'nummer' => $s['tag'], 'zeit' => $s['zeit'] ), $l, array() );
 		$lauf = dct_zettel_lauf( $m );
+		if ( isset( $nachtrag[ $tag ] ) ) {
+			$lauf['lauf'] = array();
+			$stand        = array( 0, 0 );
+			$pause        = array( 0, 0 );
+			foreach ( $nachtrag[ $tag ] as $t ) {
+				++$stand[ $t[1] ? 0 : 1 ];
+				$erste          = $t[0] <= 45 || ! empty( $t[4] );
+				$lauf['lauf'][] = array( $t[0], $erste, (bool) $t[1], $t[2], array( 'E' => 'Elfmeter', 'O' => 'Eigentor' )[ $t[3] ?? '' ] ?? '' );
+				if ( $erste ) {
+					$pause = $stand;
+				}
+			}
+			if ( $stand !== $tore || ( $pause !== $lauf['halb'] && ! in_array( $tag, HALBZEIT_FALSCH, true ) ) ) {
+				$fehler[] = "$tag: Nachgetragene Tore ergeben " . implode( ':', $stand ) . ', zur Pause ' . implode( ':', $pause );
+			}
+			$lauf['halb'] = $pause;
+		}
 		$gegn = dct_verein_name( $archiv['gegner'][ $da[2] ?? 0 ] );
 		$liste = null === $lauf['lauf'] ? null : array_map( function ( $t ) {
 			$name = 'P,D. Cisse' === $t[3] ? 'Cissé' : dct_schuetze( $t[3] );
@@ -86,6 +111,16 @@ foreach ( glob( rtrim( $argv[1] ?? '', '/' ) . '/[12][0-9][0-9][0-9].json' ) as 
 		}, $lauf['lauf'] );
 
 		$aus[ $jahr ][] = array( $s['zeit'], $s['tag'], $heim ? 1 : 0, $gegn, $tore[0], $tore[1], $lauf['halb'], $liste, $tab['vorher'], $tab['nachher'] );
+		// Im Spielarchiv nachtragen, wer für Gladbach traf.
+		$schuetzen = array();
+		foreach ( $liste ?? array() as $t ) {
+			if ( ( $t[1] & 2 ) / 2 === ( $heim ? 1 : 0 ) ) {
+				$schuetzen[ $t[1] & 4 ? 'Eigentor' : $t[2] ][] = $t[0] . ( $t[1] & 8 ? ' E' : '' );
+			}
+		}
+		if ( $schuetzen && ( isset( $nachtrag[ $tag ] ) || '' === ( $da[5] ?? '' ) ) ) {
+			$archiv['spiele'][ array_search( $da, $archiv['spiele'], true ) ][5] = implode( '; ', array_map( fn( $n, $m ) => $n . ' ' . implode( ', ', $m ), array_keys( $schuetzen ), $schuetzen ) );
+		}
 		++$zahl[0];
 		$zahl[1] += null === $liste ? 1 : 0;
 	}
@@ -98,5 +133,6 @@ if ( $fehler || ! $aus ) {
 	exit( 1 );
 }
 ksort( $aus );
+file_put_contents( "$theme/daten/alle-spiele.json", json_encode( $archiv, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 file_put_contents( "$theme/daten/zettel.json", json_encode( $aus, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 echo "$zahl[0] Spiele, davon $zahl[1] ohne vollständige Torfolge, " . round( filesize( "$theme/daten/zettel.json" ) / 1024 ) . " KB\n";

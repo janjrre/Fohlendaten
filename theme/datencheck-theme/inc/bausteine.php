@@ -204,7 +204,7 @@ function dct_foto( $post, $feld = 'foto' ) {
 	if ( post_password_required( $post ) ) {
 		return null;
 	}
-	$teile = $feld === 'foto' ? dct_feld_teile( $post, $feld, 3 ) : array_merge( dct_feld_teile( $post, $feld ), array( '' ) );
+	$teile = dct_feld_teile( $post, $feld, 3 );
 	$id    = (int) $teile[0];
 	// Beim zweiten Foto steht hinter dem Strich die Bildunterschrift. Ein Ausschnitt wie „52% 45%“ ist keine.
 	$teile[1] = 'foto' !== $feld && preg_match( '/^\d{1,3}% \d{1,3}%$/', $teile[1] ) ? '' : $teile[1];
@@ -412,19 +412,21 @@ function dct_wege_dazu() {
 		'geschichte'     => 'Gladbachs Geschichte seit 1900',
 		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
+		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
 	);
 	$dazu  = array(
 		'auswaerts'       => array( 'duelle', 'pokal', 'jedes-spiel' ),
-		'abpfiff'         => array( 'prognose', 'rettungsrechner', 'saison' ),
+		'abpfiff'         => array( 'prognose', 'minute-fuer-minute', 'rettungsrechner' ),
 		'begriffe'        => array( 'prognose', 'abpfiff', 'saison' ),
 		'deine-elf'       => array( 'spieltag', 'prognose', 'saison' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'raetsel', 'spielzeiten', 'spielarchiv' ),
 		'geschichte'      => array( 'spielzeiten', 'jedes-spiel', 'quiz' ),
-		'jedes-spiel'     => array( 'auswaerts', 'spielzeiten', 'trainer' ),
+		'jedes-spiel'     => array( 'minute-fuer-minute', 'auswaerts', 'trainer' ),
+		'minute-fuer-minute' => array( 'abpfiff', 'jedes-spiel', 'spielarchiv' ),
 		'pokal'           => array( 'geschichte', 'auswaerts', 'spielzeiten' ),
 		'quiz'            => array( 'raetsel', 'geschichte', 'geburtstag' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),

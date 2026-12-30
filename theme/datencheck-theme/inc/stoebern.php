@@ -18,6 +18,7 @@ function dct_werkzeuge() {
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
+		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde torschuetze', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
@@ -55,6 +56,8 @@ function dct_werkzeug_bild( $slug ) {
 	switch ( $slug ) {
 		case 'jedes-spiel':
 			return dct_feld_silhouette();
+		case 'minute-fuer-minute':
+			return dct_minuten_silhouette();
 		case 'geschichte':
 			return dct_chronik_silhouette();
 		case 'auswaerts':
@@ -132,7 +135,10 @@ function dct_werkzeug_bild( $slug ) {
 			$svg .= '<path class="kante" d="M0 89.5H160"/>';
 			break;
 		case 'geburtstag':
-			$svg = '<rect class="ist-weiss" x="44" y="4" width="72" height="84"/><rect class="ist-schwarz" x="44" y="4" width="72" height="20"/><text x="80" y="19" class="klein">April</text><text x="80" y="77" class="tag">29</text>';
+			// Der 29. April 1978 war der letzte Spieltag, daneben läuft die Saison bis zu diesem Tag.
+			$z   = dct_spielzeit( 1977 );
+			$svg = '<rect class="ist-weiss" x="0" y="1" width="72" height="88"/><rect class="ist-schwarz" x="0" y="1" width="72" height="21"/><text x="36" y="17" class="klein">April</text><text x="36" y="77" class="tag">29</text>'
+				. ( ! empty( $z['plaetze'] ) ? '<path class="linie dick" transform="translate(84 6) scale(' . round( 70 / count( $z['plaetze'] ), 3 ) . ' ' . round( 80 / $z['vereine'], 3 ) . ')" d="' . dct_platzlinie( $z['plaetze'] ) . '"/>' : '' );
 			break;
 		case 'deine-elf':
 			foreach ( dct_formationen()['3-4-2-1'] as $p ) {
@@ -213,6 +219,9 @@ function dct_werkzeug_fund( $w ) {
 			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
 		case 'jedes-spiel':
 			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
+		case 'minute-fuer-minute':
+			$m = dct_minuten_warten( 1 )[0];
+			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
 		case 'geschichte':
 			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute, und daneben läuft der Tabellenplatz mit.';
 		case 'auswaerts':

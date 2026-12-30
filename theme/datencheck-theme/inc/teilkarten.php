@@ -138,6 +138,32 @@ function dct_tb_jedes_spiel() {
 	);
 }
 
+/** „Minute für Minute“: neunzig Säulen, jedes Kästchen ein Tor. Unten die Tore bis 1999, darüber die seit 2009. */
+function dct_tb_minuten() {
+	$tore = dct_minuten_tore();
+	if ( count( $tore ) < 90 ) {
+		return null;
+	}
+	$alt = array_map( fn( $m ) => count( array_filter( $m, fn( $t ) => $t['saison'] < DCT_MINUTEN_AB ) ), $tore );
+	$alle = array_map( 'count', $tore );
+	return array(
+		'titel'  => 'Minute für Minute',
+		'rubrik' => number_format( array_sum( $alle ), 0, ',', '.' ) . ' Ligatore seit 1965, sortiert nach der Spielminute',
+		'jahr'   => '',
+		'fuss'   => "Jedes Kästchen ist ein Tor, dunkel\u{a0}bis\u{a0}1999, hell\u{a0}seit\u{a0}2009",
+		'rechts' => function ( $bild ) use ( $alt, $alle ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 560 / max( $alle );
+			foreach ( $alle as $m => $n ) {
+				for ( $i = 0; $i < $n; $i++ ) {
+					dct_tb_flaeche( $bild, 630 + ( $m - 1 ) * 6, 595 - ( $i + 1 ) * $h, 5, $h - 1, $i < $alt[ $m ] ? '#00803c' : '#46c983' );
+				}
+			}
+		},
+		'spur'   => array( $alt, $alle ),
+	);
+}
+
 /** „Geschichte“: die Kurve durch alle Tabellenplätze, Meisterschaften als Punkte, die laufende Saison weiß. */
 function dct_tb_geschichte() {
 	$zeiten = dct_profil_zeiten();

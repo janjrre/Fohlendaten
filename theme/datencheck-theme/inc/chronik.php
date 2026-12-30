@@ -225,7 +225,7 @@ function dct_chronik_kurve() {
 			$dazu .= '<span' . ( ( $z['jahr'] + 1 ) % 20 ? '' : ' class="ist-zwischen"' ) . ' style="--x:' . $x . '%">' . ( $z['jahr'] + 1 ) . '</span>';
 		}
 	}
-	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path d="' . $pfad . '"/></svg>' . $dazu . '</div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li></ul>';
+	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path d="' . $pfad . '"/></svg>' . $dazu . '<b style="--y:0%">1.</b><b style="--y:76%">18.</b><b class="ist-zwei" style="--y:93%">2. Liga</b></div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li></ul>';
 }
 
 /**

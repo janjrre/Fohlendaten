@@ -169,7 +169,9 @@
 		let n = 0, km = 0;
 		orte.forEach( ( o ) => { n += o.n; km += 2 * o.n * o.km; } );
 		anzeige.hidden = ! takt && saison === letzte;
-		knopf.textContent = takt ? 'Anhalten' : saison === letzte ? 'Ab 1965 abspielen' : 'Weiter';
+		/* Nur anfassen, wenn sich etwas ändert: Wird die Schrift unter dem Finger ersetzt, verschluckt Safari den Klick. */
+		const aufschrift = takt ? 'Anhalten' : saison === letzte ? 'Ab 1965 abspielen' : 'Weiter';
+		if ( knopf.textContent !== aufschrift ) knopf.textContent = aufschrift;
 		anzeige.firstChild.textContent = wort( saison );
 		anzeige.lastChild.textContent = `${ zahl( km ) } km`;
 		bis.style.setProperty( '--teil', ( saison - erste ) / ( letzte - erste ) );
