@@ -198,11 +198,12 @@ for ( const s of liste( 'QUIZ' ) ) {
 	const v = await runde( false );
 	// Wer nach drei Antworten eine Geschichte liest und zurückkommt, macht bei der vierten Frage weiter.
 	await p.locator( '[data-nochmal]' ).click();
-	for ( let i = 0; i < 3; i++ ) { await p.locator( '.frage:not([hidden]) .frage__antworten button' + ( i ? '[data-richtig]' : ':not([data-richtig]) >> nth=0' ) ).click(); await p.locator( '.quiz__weiter button' ).click(); }
+	const bis = Math.min( 3, await p.locator( '.frage' ).count() - 1 );
+	for ( let i = 0; i < bis; i++ ) { await p.locator( '.frage:not([hidden]) .frage__antworten button' + ( i ? '[data-richtig]' : ':not([data-richtig]) >> nth=0' ) ).click(); await p.locator( '.quiz__weiter button' ).click(); }
 	await p.goto( BASIS + '/', { waitUntil: 'load' } );
 	await p.goBack( { waitUntil: 'load' } );
 	const zurueck = await p.evaluate( () => [ document.querySelector( '.quiz__stand .tore' ).textContent, [ ...document.querySelectorAll( '.frage' ) ].findIndex( ( f ) => ! f.hidden ) ].join() );
-	melde( zurueck === '2:1,3', `${ s }: Nach dem Zurückgehen geht es weiter (${ zurueck })` );
+	melde( zurueck === `${ bis - 1 }:1,${ bis }`, `${ s }: Nach dem Zurückgehen geht es weiter (${ zurueck })` );
 	melde( n > 0 && a === `${ n }:0 gewonnen` && v === `0:${ n } verloren`, `${ s }: ${ n } Fragen, ${ a }, ${ v }` );
 	await p.close();
 }
