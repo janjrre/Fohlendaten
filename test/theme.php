@@ -451,6 +451,13 @@ foreach ( array( 'München' => array( 48.1374, 11.5755 ), 'Berlin' => array( 52.
 }
 $pruefe( 'Auswärts: Die Stufen zählen jedes Ligaspiel einmal', array_sum( array_column( dct_reise_stufen(), 1 ) ), count( dct_reise_liga() ) );
 $pruefe( 'Auswärts: Gegen Sileks Kratovo ging es 1995 nach Skopje', array( isset( $orte['Skopje'] ), isset( $orte['Kratovo'] ) ), array( true, false ) );
+// Aufstellungen der Spiele aus der Kull
+$elf = wp_json_file_decode( get_template_directory() . '/daten/kull-elf.json', array( 'associative' => true ) );
+$pruefe( 'Kull-Elf: Elf Spiele mit je elf Namen', array_map( fn( $s ) => count( array_unique( $s['elf'] ) ), array_values( $elf ) ), array_fill( 0, 11, 11 ) );
+$pruefe( 'Kull-Elf: Gewechselt wird für jemanden aus der Elf', array_filter( $elf, fn( $s ) => array_filter( $s['ein'], fn( $e ) => ! in_array( $e[1], $s['elf'], true ) || in_array( $e[0], $s['elf'], true ) || $e[2] < 1 || $e[2] > 120 ) ), array() );
+$pruefe( 'Kull-Elf: Heynckes fünfmal als Spieler, zweimal als Trainer', array( count( array_filter( $elf, fn( $s ) => in_array( 'Jupp Heynckes', $s['elf'], true ) ) ), count( array_filter( $elf, fn( $s ) => 'Jupp Heynckes' === $s['trainer'] ) ) ), array( 5, 2 ) );
+$pruefe( 'Kull-Elf: Netzer kommt 1973 in der 91. Minute für Kulik', $elf['1973-06-23']['ein'][0], array( 'Günter Netzer', 'Christian Kulik', 91 ) );
+$pruefe( 'Kull-Elf: Vor- und Nachname', array_map( 'dct_elf_name', array( 'Ulrik le Fevre', 'Kai Erik Herlovsen', 'Joris van Hout', 'Klaus-Dieter Sieloff' ) ), array( array( 'Ulrik', 'le Fevre' ), array( 'Kai Erik', 'Herlovsen' ), array( 'Joris', 'van Hout' ), array( 'Klaus-Dieter', 'Sieloff' ) ) );
 // Startbildschirm: Manifest lesbar, alle Symbole da und so groß wie angegeben
 $ordner   = get_template_directory();
 $manifest = wp_json_file_decode( $ordner . '/manifest.json', array( 'associative' => true ) );

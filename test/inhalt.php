@@ -100,10 +100,10 @@ $beitraege = array(
 	array( 'datencheck', 'ohne-bild', 'Beitrag ohne Foto und ohne Kurztitel, damit auch dieser Fall geprüft ist', array( 'fd_zahl' => '91.' ), array( 'Ein Kapitel' ), false, 0 ),
 	array( 'kull', 'kull-2004', '2004: Das letzte Tor im alten Stadion', array(), array( 'Der letzte Nachmittag', 'Abriss' ), true, 1 ),
 	array( 'kull', 'kull-1978', '1978: Zwölf Tore, und es reicht nicht', array( 'fd_tag' => '1978-04-29', 'fd_treppe' => '1:1 12:1 13:1 22:1 32:1 38:1 59:1 61:1 66:1 77:1 87:1 90:1', 'fd_quelle' => 'erfunden' ), array( 'Sechs Tore bis zur Pause', 'Fünf im anderen Stadion' ), true, 1 ),
-	array( 'kull', 'kull-1973', '1973: Einer wechselt sich selbst ein', array( 'fd_grafik' => 'minuten 24 Muster; 94 Beispiel' ), array( 'Neunzig Minuten auf der Bank' ), true, 2 ),
+	array( 'kull', 'kull-1973', '1973: Einer wechselt sich selbst ein', array( 'fd_tag' => '1973-06-23', 'fd_grafik' => 'minuten 24 Muster; 94 Beispiel' ), array( 'Neunzig Minuten auf der Bank' ), true, 2 ),
 	array( 'kull', 'kull-1971', '1971: Das gestrichene Ergebnis', array( 'fd_stand' => "Gladbach : Südheim | Altes Stadion, 1. Mai 1971\nNach der Pause => 2:1 | Kurz nach der Pause\nAlle Zahlen => 7:1 | Von niemandem gewertet | gestrichen", 'fd_zahl' => '7:1', 'fd_jahr_stil' => 'gestrichen' ), array( 'Vor dem Spiel', 'Nach dem Abpfiff' ), true, 1 ),
-	array( 'kull', 'kull-1971-herbst', '1971: Noch eine Geschichte aus demselben Jahr', array( 'fd_stand' => "Gladbach : Nordstadt | Altes Stadion, 20. Oktober 1971\nNach der Pause => 1:0 | Kurz nach der Pause" ), array( 'Nach der Pause' ), true, 1 ),
-	array( 'kull', 'kull-1970', '1970: Mit 29 Gegentoren zum Titel', array( 'fd_treppe' => '=68 49 45 46 29', 'fd_achse' => '1966 | 1970', 'fd_grafik_text' => 'Gegentore je Saison', 'fd_quelle' => 'erfunden' ), array( 'Zwei Neue für die Abwehr' ), true, 2 ),
+	array( 'kull', 'kull-1971-herbst', '1971: Noch eine Geschichte aus demselben Jahr', array( 'fd_tag' => '1971-10-20', 'fd_stand' => "Gladbach : Nordstadt | Altes Stadion, 20. Oktober 1971\nNach der Pause => 1:0 | Kurz nach der Pause" ), array( 'Nach der Pause' ), true, 1 ),
+	array( 'kull', 'kull-1970', '1970: Mit 29 Gegentoren zum Titel', array( 'fd_tag' => '1970-04-30', 'fd_treppe' => '=68 49 45 46 29', 'fd_achse' => '1966 | 1970', 'fd_grafik_text' => 'Gegentore je Saison', 'fd_quelle' => 'erfunden' ), array( 'Zwei Neue für die Abwehr' ), true, 2 ),
 	array( 'kull', 'kull-1919', '1919: Ein Stadion aus einer Kiesgrube', array(), array( 'Gebaut mit Anteilsscheinen' ), true, 1 ),
 );
 $ids = array();

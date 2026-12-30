@@ -24,9 +24,14 @@ function dct_zusammen( $text ) {
 	static $dafuer = array( "\u{a0}", "\u{2060}", "BY-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}" );
 	return is_string( $text ) && preg_match( '/\d|(?:FA|FB|Mob|sia|aus|ans|arl|Jan|inz|ean)-|zu Hause|St\. P/', $text ) ? ( preg_replace( $muster, $dafuer, $text ) ?? $text ) : $text;
 }
+// In Impressum und Datenschutz: „Art. 6“, „Abs. 1“, „lit. f“, „§ 25“, „E-Mail“ und „IP-Adresse“ bleiben zusammen.
+function dct_zusammen_recht( $text ) {
+	return preg_replace( array( '/(?<=\bArt\.|\bAbs\.|\blit\.|\bNr\.|§) (?=[\da-z]\d?\b)/u', '/\b(E|IP)-(?=[MA])/', '/\b(Double-)(Opt-)(?=in\b)/' ), array( "\u{a0}", "\$1-\u{2060}", "\$1\$2\u{2060}" ), $text ) ?? $text;
+}
 if ( ! is_admin() ) {
 	add_filter( 'esc_html', 'dct_zusammen' );
 	add_filter( 'the_content', 'dct_zusammen', 99 );
+	add_filter( 'the_content', 'dct_zusammen_recht', 99 );
 }
 
 /* ---------- Beiträge finden ---------- */

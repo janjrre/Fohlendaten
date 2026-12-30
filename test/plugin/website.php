@@ -32,7 +32,7 @@ wp_update_post( array( 'ID' => $g, 'post_excerpt' => 'Kurz gesagt' ) );
 gleich( 'Seite mit Auszug nutzt ihn', str_contains( holen( "/?page_id=$g" )['text'], 'name="description" content="Kurz gesagt"' ), true );
 wp_delete_post( $g, true );
 
-// Das Vorschaubild steht in voller Größe im Kopf.
+// Das Vorschaubild steht in voller Größe im Kopf. WordPress 7.2 speichert Fotos als WebP.
 $g    = wp_insert_post( array( 'post_title' => 'Mit Bild', 'post_content' => 'Text', 'post_status' => 'publish' ) );
 $ziel = wp_upload_dir()['path'] . '/teilen-test.jpg';
 $bild = imagecreatetruecolor( 1200, 630 );
@@ -42,7 +42,7 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 wp_update_attachment_metadata( $b, wp_generate_attachment_metadata( $b, $ziel ) );
 set_post_thumbnail( $g, $b );
 $a = holen( "/?p=$g" )['text'];
-gleich( 'Vorschaubild in voller Größe', array( (bool) preg_match( '#og:image" content="[^"]*teilen-test\.jpg"#', $a ), str_contains( $a, 'og:image:width" content="1200"' ), str_contains( $a, 'og:image:height" content="630"' ) ), array( true, true, true ) );
+gleich( 'Vorschaubild in voller Größe', array( (bool) preg_match( '#og:image" content="[^"]*teilen-test\.(?:jpe?g|webp)"#', $a ), str_contains( $a, 'og:image:width" content="1200"' ), str_contains( $a, 'og:image:height" content="630"' ) ), array( true, true, true ) );
 wp_delete_attachment( $b, true );
 wp_delete_post( $g, true );
 

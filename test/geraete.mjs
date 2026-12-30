@@ -7,7 +7,7 @@ const pw = laden( process.env.PLAYWRIGHT || 'playwright' );
 const [ , , art = 'chromium', ...eigene ] = process.argv;
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8099';
 const SEITEN = eigene.length ? eigene : ( process.env.SEITEN || '/' ).split( ' ' );
-const GROESSEN = ( process.env.BREITEN || '320x568 360x740 375x667 390x844 412x915 430x932 568x320 740x360 844x390 768x1024 820x1180 1024x768 1180x820 1280x720 1366x768 1440x900 1920x1080 2560x1440' ).split( ' ' ).map( x => x.split( 'x' ).map( Number ) );
+const GROESSEN = ( process.env.BREITEN || '320x568 360x740 375x667 390x844 412x915 430x932 568x320 667x375 740x360 844x390 768x1024 820x1180 1024x768 1180x820 1280x720 1366x768 1440x900 1920x1080 2560x1440' ).split( ' ' ).map( x => x.split( 'x' ).map( Number ) );
 const BILDER = process.env.BILDER || '';
 if ( BILDER ) fs.mkdirSync( BILDER, { recursive: true } );
 
@@ -22,7 +22,7 @@ const pruefe = () => {
 	const darf = '.wp-block-table,.strahl,.screen-reader-text,.dcw-unsichtbar,.dcw-hp,.kopf__breit,.vergleich,[aria-hidden=true],svg';
 	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
 		const r = e.getBoundingClientRect();
-		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() ) continue;
+		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
 		if ( r.right > W + 1 || r.left < -1 ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 		if ( e.scrollWidth > e.clientWidth + 2 && ! [ 'inline', 'contents' ].includes( getComputedStyle( e ).display ) && e.clientWidth ) o.push( 'Text läuft über: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 	}
@@ -54,6 +54,13 @@ const pruefe = () => {
 			const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
 			if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > parseFloat( stil.fontSize ) * .5 ) o.push( 'Wort zerbricht: ' + w[ 0 ] );
 		}
+	}
+	// Eine Zahl steht immer in einer Zeile. In schmalen Balken rutschten die Ziffern sonst untereinander.
+	for ( const e of document.querySelectorAll( 'b,i,em,dd,strong,td,span,small,time' ) ) {
+		if ( ! /^[\d.,:%+−–-]*\d[\d.,:%+−–-]*$/.test( e.textContent.trim() ) || e.children.length || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
+		bereich.selectNodeContents( e );
+		const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
+		if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > 3 ) o.push( 'Zahl bricht um: ' + e.textContent.trim() + ' in ' + ( e.closest( '[class]' )?.className || '' ) );
 	}
 	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
 	return [ ...new Set( o ) ];

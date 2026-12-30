@@ -46,7 +46,7 @@ jobs:
         run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ABPFIFF='/abpfiff/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' node test/verhalten.mjs ${{ matrix.art }}
       - name: Pfeile hinter Links
         if: always() && (startsWith(matrix.teil, '1/'))
-        run: node test/pfeile.mjs ${{ matrix.art }}
+        run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}
       - name: Rechnungen im Theme
         if: always() && matrix.art == 'chromium'
         run: php test/theme.php "$RUNNER_TEMP/website"

@@ -41,6 +41,7 @@ while ( have_posts() ) :
 			comments_template();
 		}
 		if ( $dct_kull ) :
+			echo dct_elf_mannschaft( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			$dct_liste  = array_reverse( dct_kull_geschichten() );
 			$dct_stelle = array_search( $dct_p->ID, wp_list_pluck( $dct_liste, 'ID' ), true );
 			// Die erste und die letzte Geschichte haben nur einen Nachbarn, dann kommt der übernächste dazu.

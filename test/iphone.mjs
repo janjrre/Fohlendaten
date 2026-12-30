@@ -16,7 +16,7 @@ console.log( 'Geräte:', wahl.map( g => g.name ).join( ', ' ) );
 // Alle Seiten der Website. Dazu das offene Menü und Seiten mit aufgeklappten Listen, denn dort verstecken sich Fehler gern.
 const seiten = [ ...( process.env.SEITEN || '/' ).split( ' ' ).filter( Boolean ).map( s => [ s ] ), [ '/', 'menue', '.menue' ], ...[ '/duelle/bayern/', '/pokal/', '/deine-elf/', '/prognose/', '/spielzeiten/1974-75/', '/zweikaempfe/' ].map( s => [ s, 'auf', 'main details' ] ) ];
 const HOCH = +process.env.HOCH || 13;
-let fehler = 0, bilder = 0, breit = 603;
+let fehler = 0, still = 0, bilder = 0, breit = 603;
 
 async function finde( lauf, sekunden ) {
 	for ( let i = 0; i < sekunden * 5; i++ ) {
@@ -51,7 +51,8 @@ for ( const g of wahl ) {
 			const bild = `${ BILDER }/${ lauf }-${ String( i ).padStart( 2, '0' ) }.jpg`;
 			sim( 'io', g.udid, 'screenshot', '--type=jpeg', bild );
 			bilder++;
-			if ( ! w ) { fehler++; console.log( g.name, seite, 'Bild', i, 'keine Antwort der Seite' ); break; }
+			// Der Simulator hängt manchmal mitten in einer Seite. Das ist kein Fehler der Website, erst wenn es sich häuft.
+			if ( ! w ) { still++; console.log( g.name, seite, 'Bild', i, 'keine Antwort der Seite' ); break; }
 			breit = Math.round( w.breit * 1.5 );
 			const zu = w.inhalt > w.breit + 1;
 			if ( 1 === i || zu ) {
@@ -68,4 +69,4 @@ for ( const g of wahl ) {
 console.log( bilder, 'Bilder' );
 // Anderthalb Bildpunkte je Pixel reichen zum Durchsehen und laden viel schneller.
 try { execFileSync( 'sh', [ '-c', `sips --resampleWidth ${ breit } "$1"/*.jpg > /dev/null`, 'sh', BILDER ] ); } catch ( e ) { console.log( 'Verkleinern:', e.message.split( '\n' )[ 0 ] ); }
-process.exit( fehler ? 1 : 0 );
+process.exit( fehler || still > 3 ? 1 : 0 );

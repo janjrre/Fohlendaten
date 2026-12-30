@@ -230,7 +230,7 @@ function dct_pokal_abschnitt( $jahr ) {
 	$seite = dct_pokal_seite();
 	return '<section class="pokal" aria-labelledby="z-pokal"><h2 class="ueberschrift" id="z-pokal">' . ( count( $wege ) > 1 ? 'Pokal und Europa' : 'Im Pokal' ) . '</h2>'
 		. implode( '', array_map( 'dct_pokal_treppe', $wege ) )
-		. '<p class="klein">' . ( $seite ? '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Wie weit Gladbach in den anderen Jahren kam</a> ' : '' ) . '<span>' . dct_pokal_quelle() . '</span></p></section>';
+		. '<p class="klein">' . ( $seite ? '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Wie weit Gladbach sonst kam</a> ' : '' ) . '<span>' . dct_pokal_quelle() . '</span></p></section>';
 }
 
 /**
