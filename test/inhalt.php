@@ -120,8 +120,8 @@ foreach ( $beitraege as $i => $b ) {
 		update_post_meta( $id, $k, wp_slash( $v ) );
 	}
 }
-foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $titel ) {
-	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => 'saison' === $slug ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
+foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrechner' => 'Reicht das noch?', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $titel ) {
+	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
 wp_insert_comment( array( 'comment_post_ID' => $ids[0], 'comment_author' => 'Testleser', 'comment_content' => 'Ein erfundener Kommentar.', 'comment_approved' => 1 ) );
 
@@ -129,12 +129,12 @@ wp_insert_comment( array( 'comment_post_ID' => $ids[0], 'comment_author' => 'Tes
 $orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau', 'Gladbach' );
 $tabell = array();
 foreach ( $orte as $i => $o ) {
-	$tabell[] = array( 'id' => 'Gladbach' === $o ? 87 : 1000 + $i, 'name' => $o, 'spiele' => 14, 'tore' => 36 - $i, 'gegen' => 14 + $i, 'punkte' => 33 - 2 * $i );
+	$tabell[] = array( 'id' => 'Gladbach' === $o ? 87 : 1000 + $i, 'name' => $o, 'spiele' => 14, 'tore' => 36 - $i, 'gegen' => 14 + $i, 'punkte' => max( 6, 36 - 2 * $i ) );
 }
 $spiele = array();
-for ( $i = 0; $i < 22; $i++ ) {
-	$spiele[] = array( 'zeit' => time() + ( $i - 14 ) * 7 * 86400 + 7200, 'heim' => 0 === $i % 2, 'gegner' => $orte[ $i % 17 ], 'runde' => ( $i + 1 ) . '. Spieltag', 'pokal' => false, 'fest' => $i < 18, 'nummer' => $i + 1, 'tore' => $i < 14 ? array( $i % 4, ( $i * 3 ) % 5 ) : null );
+for ( $i = 0; $i < 34; $i++ ) {
+	$spiele[] = array( 'id' => 5000 + $i, 'zeit' => time() + ( $i - 14 ) * 7 * 86400 + 7200, 'heim' => 0 === $i % 2, 'gegner' => $orte[ $i % 17 ], 'gegner_id' => 14 === $i ? 40 : 1000 + $i % 17, 'runde' => ( $i + 1 ) . '. Spieltag', 'pokal' => false, 'fest' => $i < 18, 'nummer' => $i + 1, 'tore' => $i < 14 ? array( $i % 4, ( $i * 3 ) % 5 ) : null );
 }
-update_option( 'dct_saison', array( 'jahr' => function_exists( 'dct_saison_beginn' ) ? dct_saison_beginn() : 2026, 'tabelle' => $tabell, 'spiele' => $spiele, 'stand' => time() ), false );
+update_option( 'dct_saison', array( 'jahr' => function_exists( 'dct_saison_beginn' ) ? dct_saison_beginn() : 2026, 'tabelle' => $tabell, 'spiele' => $spiele, 'stand' => time(), 'liga' => 'bl1' ), false );
 flush_rewrite_rules();
 echo count( $ids ), " Beiträge angelegt\n";
