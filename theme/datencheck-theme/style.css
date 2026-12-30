@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.18.0
+Version: 4.19.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2072,6 +2072,17 @@ div.pokale__text { display: block; margin: 2.4rem var(--seite) 0; padding: 0; } 
 	.spiel__form small { font-size: .875rem; }
 	.aufmacher__innen { grid-template-columns: minmax(0, calc(var(--seite) + 35rem)) minmax(0, 1fr); }
 	.spiel__paarung { font-size: clamp(2.6rem, 3.7vw, 3.2rem); }
+}
+/* Übergang von Seite zu Seite: Kopfzeile bleibt stehen, das Foto wandert (inc/uebergang.php). */
+@media (prefers-reduced-motion: no-preference) {
+	.kopf { view-transition-name: kopf; }
+	::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+	::view-transition-group(foto) { animation-duration: .34s; animation-timing-function: cubic-bezier(.25, .8, .25, 1); }
+	::view-transition-old(foto), ::view-transition-new(foto) { height: 100%; object-fit: cover; animation-duration: .24s; }
+	/* Das alte Foto bleibt darunter stehen, falls das neue noch lädt. */
+	::view-transition-old(foto):not(:only-child) { animation: none; }
+	::view-transition-new(foto) { mix-blend-mode: normal; }
+	::view-transition-image-pair(foto) { overflow: clip; }
 }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

@@ -266,6 +266,28 @@ $ics = dct_kalender();
 $pruefe( 'Kalender: ein Eintrag je Spiel, jede Nummer einmal', array( substr_count( $ics, 'BEGIN:VEVENT' ), substr_count( $ics, 'END:VEVENT' ), count( array_unique( preg_match_all( '/^UID:.*$/m', $ics, $u ) ? $u[0] : array() ) ) ), array_fill( 0, 3, count( dct_saison()['spiele'] ) ) );
 $pruefe( 'Kalender: keine Zeile über 75 Bytes, sauber in UTF-8', array( array_filter( explode( "\r\n", $ics ), fn( $z ) => strlen( $z ) > 75 || ! mb_check_encoding( $z, 'UTF-8' ) ), substr_count( str_replace( "\r\n", '', $ics ), "\n" ) ), array( array(), 0 ) );
 $pruefe( 'Kalender: Zeichen maskiert', dct_kalender_zeile( 'SUMMARY', "a, b; c\nd" ), "SUMMARY:a\\, b\\; c\\nd\r\n" );
+// Vorschaubilder: Umbruch ohne Überlauf, richtige Maße, neuer Name bei neuem Inhalt
+if ( dct_tb_moeglich() ) {
+	$titel = 'Wie Gladbach mit nur 29 Gegentoren zum ersten Mal Deutscher Meister wurde';
+	$z     = dct_tb_zeilen( $titel, 'titel', 60, 464 );
+	$pruefe( 'Vorschaubild: Zeilen passen und nichts geht verloren', array( implode( ' ', $z ), max( array_map( fn( $x ) => dct_tb_breite( $x, 'titel', 60 ), $z ) ) <= 464 ), array( $titel, true ) );
+	$karte = array( 'titel' => $titel, 'rubrik' => 'Prüfung', 'jahr' => '1970', 'fuss' => 'Leszczyński, Kévin, Ömer: alle Zeichen da', 'rechts' => fn( $b ) => dct_tb_flaeche( $b, 600, 0, 600, 630, '#00803c' ) );
+	$bild  = dct_tb_karte( $karte );
+	$pruefe( 'Vorschaubild: Maße und Farben', array( imagesx( $bild ), imagesy( $bild ), imagecolorat( $bild, 900, 300 ), imagecolorat( $bild, 10, 620 ), imagecolorat( $bild, 564, 300 ) ), array( 1200, 630, 0x00803c, 0x0a1210, 0xffffff ) );
+	$schwarz = 0;
+	for ( $x = 520; $x < 560; $x++ ) {
+		for ( $y = 0; $y < 630; $y++ ) {
+			$schwarz += (int) ( 0x0a1210 !== imagecolorat( $bild, $x, $y ) );
+		}
+	}
+	$pruefe( 'Vorschaubild: Text bleibt im linken Feld', $schwarz, 0 );
+	foreach ( array_keys( dct_tb_seiten() ) as $name ) {
+		$k = dct_tb_angaben( get_page_by_path( $name ) );
+		if ( $k ) {
+			$pruefe( "Vorschaubild: $name", array( (bool) preg_match( "/^$name-[0-9a-f]{10}\.jpg$/", $k['name'] ), imagesx( dct_tb_karte( $k ) ) ), array( true, 1200 ) );
+		}
+	}
+}
 // Merkzettel für offene Stellen
 foreach ( array(
 	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',

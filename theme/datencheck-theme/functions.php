@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.18.0' );
+define( 'DCT_VERSION', '4.19.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -34,6 +34,8 @@ require get_template_directory() . '/inc/stoebern.php';
 require get_template_directory() . '/inc/suche.php';
 require get_template_directory() . '/inc/trainer.php';
 require get_template_directory() . '/inc/raetsel.php';
+require get_template_directory() . '/inc/teilbild.php';
+require get_template_directory() . '/inc/uebergang.php';
 require get_template_directory() . '/inc/begriffe.php';
 require get_template_directory() . '/inc/rechner.php';
 require get_template_directory() . '/inc/karte.php';
@@ -106,12 +108,11 @@ add_action( 'wp_head', function () {
 		printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen.svg' ) );
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen-180.png' ) );
 	}
-	// Mit Beitragsbild schreibt das Plugin die Angaben. Sonst gilt das Foto des Beitrags oder das Bild des Blogs.
-	if ( ! ( is_singular() && has_post_thumbnail() ) ) {
-		$foto = is_singular( 'post' ) ? dct_foto( get_queried_object_id() ) : null;
-		$bild = $foto ? wp_get_attachment_image_src( $foto[0], 'dct-teilen-16x9' ) : null;
-		$bild = $bild ? $bild : array( get_template_directory_uri() . '/bilder/teilen.jpg', 1200, 630 );
-		printf( '<meta property="og:image" content="%s"><meta property="og:image:width" content="%d"><meta property="og:image:height" content="%d">' . "\n", esc_url( $bild[0] ), (int) $bild[1], (int) $bild[2] );
+	// Ab Version 1.4.8 fragt das Plugin über einen Filter nach dem Bild (inc/teilbild.php). Davor schreibt es die Angaben nur bei Beiträgen mit Beitragsbild.
+	if ( ! did_filter( 'dcw_seo_vorschaubild' ) && ! ( is_singular() && has_post_thumbnail() ) ) {
+		$bild = is_singular() ? dct_teilbild( get_queried_object_id() ) : null;
+		$bild = $bild ? $bild : array( 'url' => get_template_directory_uri() . '/bilder/teilen.jpg', 'breite' => 1200, 'hoehe' => 630, 'alt' => get_bloginfo( 'name' ) );
+		printf( '<meta property="og:image" content="%s"><meta property="og:image:width" content="%d"><meta property="og:image:height" content="%d"><meta property="og:image:alt" content="%s">' . "\n", esc_url( $bild['url'] ), (int) $bild['breite'], (int) $bild['hoehe'], esc_attr( $bild['alt'] ) );
 	}
 }, 2 );
 

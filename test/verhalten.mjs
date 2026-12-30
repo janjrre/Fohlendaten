@@ -449,6 +449,7 @@ for ( const s of liste( 'POKAL' ) ) {
 	melde( erste[ 0 ] === '1965/66' && erste[ 3 ] === 'Nicht dabei', `${ s }: Ohne Europapokal steht „Nicht dabei“ da` );
 	await p.goto( `${ BASIS }${ s }#g-real-madrid`, { waitUntil: 'load' } );
 	await p.evaluate( () => { location.hash = ''; location.hash = 'g-real-madrid'; } );
+	await p.waitForFunction( () => document.getElementById( 'g-real-madrid' ).open, null, { timeout: 5000 } ).catch( () => {} );
 	await p.waitForTimeout( 200 );
 	const auf = await p.evaluate( () => { const d = document.getElementById( 'g-real-madrid' ), r = d.getBoundingClientRect(); return [ d.open, d.querySelectorAll( 'li' ).length, r.top >= 0 && r.top < innerHeight ]; } );
 	melde( auf[ 0 ] && auf[ 1 ] === 6 && auf[ 2 ], `${ s }: Link zu einem Gegner klappt seine Spiele auf (${ auf.join( ', ' ) })` );
@@ -512,6 +513,29 @@ for ( const s of liste( 'ELF' ) ) {
 	await p.close();
 }
 // Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.
+// Übergang: Das Foto wandert von der Startseite in den Beitrag und zurück. Firefox kann das noch nicht und wechselt einfach die Seite.
+{
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.addInitScript( () => addEventListener( 'pagereveal', ( e ) => {
+		const v = e.viewTransition;
+		v?.ready.then( () => { sessionStorage.weg = ( sessionStorage.weg || '' ) + ( document.getAnimations().some( ( a ) => a.effect.pseudoElement === '::view-transition-group(foto)' ) ? 'foto ' : 'nichts ' ); }, () => { sessionStorage.weg = ( sessionStorage.weg || '' ) + 'abgebrochen '; } );
+	} ) );
+	await p.goto( BASIS + '/', { waitUntil: 'load' } );
+	const link = p.locator( 'main .zeile a' ).first();
+	if ( await link.count() ) {
+		const kann = await p.evaluate( () => 'onpagereveal' in window && CSS.supports( 'view-transition-name: a' ) );
+		await link.scrollIntoViewIfNeeded();
+		await link.click();
+		await p.waitForSelector( '.auftakt' );
+		await p.waitForTimeout( 900 );
+		const hin = p.url();
+		await p.goBack( { waitUntil: 'load' } );
+		await p.waitForTimeout( 900 );
+		const weg = await p.evaluate( () => sessionStorage.weg || '' ), rest = await p.evaluate( () => [ ...document.images ].filter( ( b ) => b.style.viewTransitionName ).length );
+		melde( hin !== BASIS + '/' && ! rest && ( ! kann || weg === 'foto foto ' ), `Übergang: Das Foto wandert hin und zurück (${ kann ? weg.trim() : 'Browser ohne Übergänge' })` );
+	}
+	await p.close();
+}
 for ( const s of liste( 'RAETSEL' ) ) {
 	const p = await seite( { viewport: { width: 320, height: 640 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
