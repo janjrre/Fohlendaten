@@ -163,6 +163,40 @@ $pruefe( 'Nur die Halbzeit ist noch kein Ergebnis', dct_live_lesen( array( 'goal
 $e = dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 2, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel );
 $pruefe( 'Endstand 0:0', array( $e['stand'], $e['fertig'] ), array( array( 0, 0 ), true ) );
 $pruefe( 'Namen werden sicher ausgegeben', str_contains( dct_live_html( $spiel, dct_live_lesen( array( 'goals' => array( $tor( 1, 0, 3, '<img src=x>A' ) ) ), $spiel ) ), '<img' ), false );
+// Pokal und Europa: Ob Gladbach weiterkam, muss sich aus den Ergebnissen genauso ergeben wie aus der nächsten Runde.
+$falsch = array();
+$runden = 0;
+foreach ( dct_pokal_jahre() as $jahr => $wege ) {
+	foreach ( $wege as $weg ) {
+		foreach ( $weg['schritte'] as $s ) {
+			$x = array_values( array_filter( $s['spiele'], fn( $q ) => $q['zaehlt'] ) );
+			if ( ! $x || $x[0]['gruppe'] ) {
+				continue;
+			}
+			++$runden;
+			$elfer = array_values( array_filter( array_column( $x, 'elfer' ) ) );
+			$zwei  = 'dfb' === $weg['art'] && ! in_array( $jahr, array( 1970, 1971, 1972 ), true );
+			// Im DFB-Pokal zählt bei einem Wiederholungsspiel nur das zweite.
+			$wert  = $zwei ? array( end( $x ) ) : $x;
+			$diff  = array_sum( array_column( $wert, 'tore' ) ) - array_sum( array_column( $wert, 'gegen' ) );
+			$fort  = array_sum( array_map( fn( $q ) => 1 === $q['heim'] ? -$q['gegen'] : $q['tore'], $x ) );
+			$rein  = $elfer ? $elfer[0][0] > $elfer[0][1] : ( $diff ? $diff > 0 : $fort > 0 );
+			if ( $rein !== $s['weiter'] ) {
+				$falsch[] = $jahr . ' ' . $s['runde'];
+			}
+		}
+	}
+}
+$pruefe( 'Pokal: In jeder Runde passen Ergebnis und Weiterkommen zusammen', array( $runden, $falsch ), array( 257, array() ) );
+$pruefe( 'Pokal: 199 gewertete Spiele im DFB-Pokal, 175 in Europa', array( count( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && 'DFB-Pokal' === $s['wett'] ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && 'DFB-Pokal' !== $s['wett'] ) ) ), array( 199, 175 ) );
+$pruefe( 'Pokal: Titel wie auf der Seite der Spielzeiten', array_keys( array_filter( dct_pokal_jahre(), fn( $w ) => array_filter( $w, fn( $x ) => $x['titel'] ) ) ), array_values( array_map( fn( $z ) => $z['jahr'], array_filter( dct_profil_zeiten(), fn( $z ) => array_diff( $z['titel'], array( 'Meister' ) ) ) ) ) );
+$pruefe( 'Pokal: 17 Elfmeterschießen, fünf gewonnen', array( count( dct_pokal_elfmeter() ), count( array_filter( dct_pokal_elfmeter(), fn( $s ) => $s['elfer'][0] > $s['elfer'][1] ) ) ), array( 17, 5 ) );
+$pruefe( 'Pokal: Endspiele', array_map( fn( $e ) => $e[0] . ( $e[2] ? '+' : '-' ), dct_pokal_endspiele() ), array( '1960+', '1973-', '1973+', '1975+', '1977-', '1979+', '1980-', '1984-', '1992-', '1995+' ) );
+$wie = fn( $jahr, $art ) => dct_pokal_ende( dct_pokal_jahre()[ $jahr ][ $art ] ) . ': ' . dct_pokal_letztes( dct_pokal_jahre()[ $jahr ][ $art ] );
+$pruefe( 'Pokal: Wie es ausging', array( $wie( 1985, 'europa' ), $wie( 1991, 'dfb' ), $wie( 1994, 'dfb' ), $wie( 2012, 'europa' ), $wie( 2015, 'europa' ), $wie( 1965, 'dfb' ) ), array( 'Aus im Achtelfinale: 5:1 und 0:4 gegen Real Madrid', "Finale verloren: 0:0, 3:4 i.\u{a0}E. gegen Hannover", 'Pokalsieger: 3:0 gegen Wolfsburg', 'Aus im Sechzehntelfinale: 3:3 und 0:2 gegen Lazio Rom', 'Aus in der Gruppenphase: Platz 4', "Aus in der 1. Runde: 0:1 n.\u{a0}V. gegen Neunkirchen" ) );
+$pruefe( 'Pokal: Amateure sind ein anderer Gegner', array( dct_pokal_gegner_url( 'Bayern Amateure' ), (bool) dct_pokal_gegner_url( 'Bayern' ), str_contains( dct_pokal_duelle( 'Bayern' ), 'Amateure' ) ), array( '', true, false ) );
+$pruefe( 'Kalenderblatt kennt auch Europa', array_map( 'dct_archiv_satz', array_slice( dct_tag_spiele( 11, 27, 2026 ), 0, 2 ) ), array( '5:0 zu Hause gegen Real Saragossa im UEFA-Cup', '5:1 in Düsseldorf gegen Real Madrid im UEFA-Cup' ) );
+$pruefe( 'Suche findet Gegner aus Europa', array_map( fn( $q ) => implode( ',', array_column( dct_suche_treffer( $q ), 1 ) ), array( 'Real Madrid', 'Lissabon', 'Elfmeterschießen' ) ), array( 'Gladbach gegen Real Madrid', 'Gladbach gegen Benfica', 'Pokal und Europa' ) );
 // Merkzettel für offene Stellen
 foreach ( array(
 	'<p>Vorher.</p><p>[NACH DEM SPIEL ERGÄNZEN: Ergebnis, xG (siehe [1])]</p><p>Nachher.</p>' => '<p>Vorher.</p><p>Nachher.</p>',

@@ -40,6 +40,21 @@ const pruefe = () => {
 		// Bei srcset meldet naturalWidth die Breite geteilt durch die Dichte, deshalb zählt die geladene Datei.
 		if ( b.naturalWidth && zoom > 1.35 && ! b.srcset ) o.push( 'Bild ' + zoom.toFixed( 2 ) + '-fach vergrößert: ' + b.currentSrc.split( '/' ).pop() );
 	}
+	// Kein Wort darf ohne Trennstrich mitten durch brechen. Das passiert, wenn eine Spalte zu schmal wird.
+	const lauf = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT ), bereich = document.createRange();
+	while ( lauf.nextNode() ) {
+		const t = lauf.currentNode, e = t.parentElement, stil = getComputedStyle( e );
+		if ( t.data.trim().length < 5 || e.closest( darf ) || e.closest( 'script,style,noscript' ) || ! e.checkVisibility() || stil.hyphens === 'auto' ) continue;
+		bereich.selectNodeContents( t );
+		if ( bereich.getBoundingClientRect().height < parseFloat( stil.fontSize ) * 1.7 ) continue;
+		for ( const w of t.data.matchAll( /[\p{L}\d]{4,}/gu ) ) {
+			bereich.setStart( t, w.index );
+			bereich.setEnd( t, w.index + w[ 0 ].length );
+			if ( e.clientWidth === 1 || t.data[ w.index - 1 ] === '\u00ad' ) continue;
+			const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
+			if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > parseFloat( stil.fontSize ) * .5 ) o.push( 'Wort zerbricht: ' + w[ 0 ] );
+		}
+	}
 	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
 	return [ ...new Set( o ) ];
 };

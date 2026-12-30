@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -336,6 +336,27 @@ for ( const s of liste( 'TRAINER' ) ) {
 	await p.close();
 }
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
+// Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.
+for ( const s of liste( 'POKAL' ) ) {
+	const p = await seite( { viewport: { width: 1280, height: 900 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( `.jahre__karte ${ q }` ).textContent.trim(); return [ t( '[data-jahr]' ), t( '[data-dfb]' ), t( '[data-wett]' ), t( '[data-europa]' ), document.querySelector( '.jahre input' ).getAttribute( 'aria-valuetext' ) ]; } );
+	const vor = await lies();
+	await p.focus( '.jahre input' );
+	await p.keyboard.press( 'ArrowRight' );
+	await p.keyboard.press( 'ArrowRight' );
+	const nach = await lies();
+	melde( vor[ 0 ] === '1972/73' && nach[ 0 ] === '1974/75' && nach[ 3 ].startsWith( 'UEFA-Cup-Sieger' ) && nach[ 4 ].includes( '1974/75' ) && nach[ 4 ].includes( 'UEFA-Cup-Sieger' ), `${ s }: Regler zeigt die Spielzeit (${ nach.slice( 0, 4 ).join( ', ' ) })` );
+	await p.keyboard.press( 'Home' );
+	const erste = await lies();
+	melde( erste[ 0 ] === '1965/66' && erste[ 3 ] === 'Nicht dabei', `${ s }: Ohne Europapokal steht „Nicht dabei“ da` );
+	await p.goto( `${ BASIS }${ s }#g-real-madrid`, { waitUntil: 'load' } );
+	await p.evaluate( () => { location.hash = ''; location.hash = 'g-real-madrid'; } );
+	await p.waitForTimeout( 200 );
+	const auf = await p.evaluate( () => { const d = document.getElementById( 'g-real-madrid' ), r = d.getBoundingClientRect(); return [ d.open, d.querySelectorAll( 'li' ).length, r.top >= 0 && r.top < innerHeight ]; } );
+	melde( auf[ 0 ] && auf[ 1 ] === 6 && auf[ 2 ], `${ s }: Link zu einem Gegner klappt seine Spiele auf (${ auf.join( ', ' ) })` );
+	await p.close();
+}
 for ( const s of liste( 'DUELLE' ) ) {
 	const p = await seite( { viewport: { width: 320, height: 640 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );

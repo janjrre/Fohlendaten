@@ -1,13 +1,13 @@
 <?php
 /**
- * Seite „Bildnachweise“: Text der Seite und darunter alle Fotos aus den Beiträgen mit Urheber,
+ * Seite „Bildnachweise“: Text der Seite und darunter alle Fotos aus Beiträgen und Seiten mit Urheber,
  * Lizenz und Quelle. Die Liste entsteht aus den Beschriftungen in der Mediathek.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
 
 $dct_fotos = array();
-foreach ( dct_beitraege( array( 'numberposts' => 300 ) ) as $dct_p ) {
+foreach ( array_merge( dct_beitraege( array( 'numberposts' => 300 ) ), get_posts( array( 'post_type' => 'page', 'numberposts' => 50, 'meta_key' => 'fd_foto' ) ) ) as $dct_p ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- eine Handvoll Seiten
 	foreach ( dct_fotos( $dct_p ) as $dct_id ) {
 		$dct_fotos[ $dct_id ][ $dct_p->ID ] = $dct_p;
 	}

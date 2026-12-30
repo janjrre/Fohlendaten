@@ -49,14 +49,14 @@ function dct_archiv_spiel( $z ) {
  * „12:0 zu Hause gegen Dortmund“
  */
 function dct_archiv_satz( $s ) {
-	return $s['tore'] . ':' . $s['gegen'] . ( $s['heim'] ? ' zu Hause' : ' auswärts' ) . ' gegen ' . dct_gegner_den( $s['gegner'] );
+	return $s['tore'] . ':' . $s['gegen'] . ' ' . ( isset( $s['wett'] ) ? dct_pokal_wo( $s ) : ( $s['heim'] ? 'zu Hause' : 'auswärts' ) ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) . ( isset( $s['wett'] ) ? ' ' . dct_pokal_im( $s['wett'] ) : '' );
 }
 
 /**
  * Den HSV und die Kickers nennt man mit Artikel, alle anderen ohne.
  */
 function dct_gegner_den( $name ) {
-	return array( 'HSV' => 'den HSV', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
+	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
 }
 
 /**
@@ -90,19 +90,27 @@ function dct_archiv_tore( $text ) {
 }
 
 /**
- * Alle Ligaspiele an einem Kalendertag, das sehenswerteste zuerst. Spiele mit unsicherem Datum fehlen.
+ * Alle Spiele an einem Kalendertag, auch die im Pokal und in Europa, das sehenswerteste zuerst. Spiele mit unsicherem Datum fehlen.
  * Hohe Siege und runde Jahrestage zählen mehr.
  */
 function dct_tag_spiele( $monat, $tag, $jahr ) {
 	$liste = array();
 	foreach ( dct_archiv()['spiele'] as $z ) {
 		if ( $z[0] > 0 && $z[0] % 10000 === $monat * 100 + $tag ) {
-			$s     = dct_archiv_spiel( $z );
-			$alter = $jahr - (int) gmdate( 'Y', $s['datum'] );
-			$s['wert'] = ( $s['tore'] > $s['gegen'] ? 3 : 0 ) + abs( $s['tore'] - $s['gegen'] ) + ( $s['tore'] + $s['gegen'] ) / 5 + ( 0 === $alter % 10 ? 2 : ( 0 === $alter % 5 ? 1 : 0 ) ) + ( $s['schuetzen'] !== '' ? .5 : 0 );
-			$liste[] = $s;
+			$liste[] = dct_archiv_spiel( $z );
 		}
 	}
+	foreach ( dct_pokal() as $s ) {
+		// Das letzte Spiel im laufenden Jahr ist noch kein Jahrestag.
+		if ( $s['sicher'] && $s['zaehlt'] && gmdate( 'nj', $s['datum'] ) === $monat . $tag && (int) gmdate( 'Y', $s['datum'] ) < $jahr ) {
+			$liste[] = $s + array( 'schuetzen' => '' );
+		}
+	}
+	foreach ( $liste as &$s ) {
+		$alter     = $jahr - (int) gmdate( 'Y', $s['datum'] );
+		$s['wert'] = ( $s['tore'] > $s['gegen'] ? 3 : 0 ) + abs( $s['tore'] - $s['gegen'] ) + ( $s['tore'] + $s['gegen'] ) / 5 + ( 0 === $alter % 10 ? 2 : ( 0 === $alter % 5 ? 1 : 0 ) ) + ( '' !== $s['schuetzen'] ? .5 : 0 ) + ( str_ends_with( $s['runde'] ?? '', 'finale' ) ? 1.5 : 0 );
+	}
+	unset( $s );
 	usort( $liste, fn( $a, $b ) => array( $b['wert'], $b['datum'] ) <=> array( $a['wert'], $a['datum'] ) );
 	return $liste;
 }
@@ -165,12 +173,12 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		$html .= '<' . $stufe . ' id="blatt-titel"><a href="' . esc_url( get_permalink( $g[0] ) ) . '">' . esc_html( dct_kurztitel( $g[0] ) ) . '</a></' . $stufe . '><p>' . esc_html( dct_kurztext( $g[0] ) ) . '</p>';
 	} else {
 		$html .= '<' . $stufe . ' id="blatt-titel">' . esc_html( $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
-			. '<p>' . esc_html( ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) ) . '</p>';
+			. '<p>' . esc_html( ( isset( $s['wett'] ) ? ucfirst( dct_pokal_wo( $s ) ) . ' ' . dct_pokal_im( $s['wett'] ) . ', ' . $s['runde'] : ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) ) . ', am ' . $datum . ' ' . $jahr . '.' . ( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) ) . '</p>';
 	}
-	$rest = $g ? $f['spiele'] : array_slice( $f['spiele'], 1 );
+	$rest = $g ? array_filter( $f['spiele'], fn( $r ) => (int) gmdate( 'Y', $r['datum'] ) !== $jahr ) : array_slice( $f['spiele'], 1 );
 	if ( $rest ) {
 		usort( $rest, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
-		$html .= '<details><summary>' . esc_html( 1 === count( $rest ) ? 'Noch ein Ligaspiel an diesem Tag' : dct_zahlwort( count( $rest ), true ) . ' weitere Ligaspiele an diesem Tag' ) . '</summary><ul>';
+		$html .= '<details><summary>' . esc_html( 1 === count( $rest ) ? 'Noch ein Spiel an diesem Tag' : dct_zahlwort( count( $rest ), true ) . ' weitere Spiele an diesem Tag' ) . '</summary><ul>';
 		foreach ( $rest as $r ) {
 			$html .= '<li><b>' . esc_html( gmdate( 'Y', $r['datum'] ) ) . '</b> ' . esc_html( dct_archiv_satz( $r ) ) . '</li>';
 		}

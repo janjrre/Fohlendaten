@@ -15,7 +15,7 @@ function dct_suche_treffer( $frage ) {
 	}
 	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
 	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	$aus = array_merge( dct_suche_gegner( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
+	$aus = array_merge( dct_suche_gegner( $q, $hat ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -52,6 +52,29 @@ function dct_suche_gegner( $q, $hat ) {
 		$b = dct_bilanz( $vereine[ $name ] );
 		return array( 'Gegner', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $vereine[ $name ] ), 'Ligaspiel', 'Ligaspielen' ), dct_duell_url( $name ) );
 	}, array_slice( array_values( $wahl ), 0, 3 ) );
+}
+
+/**
+ * Gegner aus dem Europapokal, die es in der Liga nie gab: „Real Madrid“, „Inter“, „Lissabon“.
+ */
+function dct_suche_europa( $q, $hat ) {
+	$seite = dct_pokal_seite();
+	if ( ! $seite ) {
+		return array();
+	}
+	$stadt = array( 'Benfica' => 'lissabon', 'Juventus' => 'turin', 'Feyenoord' => 'rotterdam', 'Fenerbahçe' => 'istanbul', 'Başakşehir' => 'istanbul', 'Celtic' => 'glasgow', 'AC Mailand' => 'milan', 'Barcelona' => 'barca' );
+	$aus   = array();
+	foreach ( dct_pokal_europa() as $name => $spiele ) {
+		$worte = array_filter( explode( '-', dct_duell_kurz( $name ) . '-' . ( $stadt[ $name ] ?? '' ) ), fn( $w ) => strlen( $w ) > 2 );
+		$gut   = count( array_filter( $worte, $hat ) );
+		if ( $gut && ! isset( dct_duell_vereine()[ $name ] ) ) {
+			$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
+			$aus[] = array( $gut, array( 'Europapokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#g-' . dct_duell_kurz( $name ) ) );
+		}
+	}
+	// „Real Madrid“ meint nicht auch Saragossa: Wer die meisten Wörter trifft, gewinnt.
+	$best = $aus ? max( array_column( $aus, 0 ) ) : 0;
+	return array_slice( array_column( array_filter( $aus, fn( $a ) => $a[0] === $best ), 1 ), 0, 4 );
 }
 
 /**
@@ -110,7 +133,7 @@ function dct_suche_begriffe( $hat ) {
 function dct_suche_werkzeuge( $q ) {
 	$aus = array();
 	foreach ( dct_werkzeuge() as $w ) {
-		if ( array_filter( explode( ' ', $w['worte'] ), fn( $wort ) => str_contains( "-$q", "-$wort" ) ) ) {
+		if ( array_filter( explode( ' ', $w['worte'] ), fn( $wort ) => str_contains( strlen( $wort ) > 3 ? "-$q" : "-$q-", strlen( $wort ) > 3 ? "-$wort" : "-$wort-" ) ) ) {
 			$aus[] = array( 'Seite', $w['name'], $w['text'], $w['url'] );
 		}
 	}
@@ -128,7 +151,7 @@ function dct_suche_meintest( $frage ) {
 			$worte[ $w ] = $sicher || ! empty( $worte[ $w ] );
 		}
 	};
-	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ), true );
+	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ), true );
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {
 		$dazu( html_entity_decode( wp_strip_all_tags( $p->post_title . ' ' . $p->post_excerpt . ' ' . $p->post_content ), ENT_QUOTES, 'UTF-8' ), false );
 	}

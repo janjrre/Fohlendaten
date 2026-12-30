@@ -18,6 +18,7 @@ function dct_werkzeuge() {
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell', 'dunkel' ),
+		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter titel', 'dunkel' ),
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Rettungsrechner', 'Reicht das noch für den Klassenerhalt?', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt', 'gruen' ),
@@ -69,6 +70,12 @@ function dct_werkzeug_bild( $slug ) {
 			foreach ( dct_duell_vereine()['Köln'] ?? array() as $s ) {
 				$j    = dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) );
 				$svg .= '<rect class="ist-' . dct_duell_art( $s ) . '" x="' . $j % 10 * 16 . '" y="' . ( ( intdiv( $j, 10 ) - 196 ) * 13 + ( $s['heim'] ? 0 : 6 ) ) . '" width="15" height="5.4"/>';
+			}
+			break;
+		case 'pokal':
+			$weg = dct_pokal_jahre()[1978]['europa']['schritte'] ?? array();
+			foreach ( $weg as $i => $s ) {
+				$svg .= '<rect class="ist-' . ( 'Finale' === $s['runde'] ? 'weiss' : 's' ) . '" x="' . $i * 27 . '" y="' . ( 70 - $i * 14 ) . '" width="25.4" height="' . ( 20 + $i * 14 ) . '"/>';
 			}
 			break;
 		case 'trainer':
