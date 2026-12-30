@@ -9,7 +9,7 @@
 .dcw-extern__immer { font-size: .8125rem; color: var(--dcw-leise, #5d6468); display: inline-flex; gap: .35rem; align-items: center; }
 .dcw-extern__link { font-size: .8125rem; margin: 0; }
 .dcw-extern__geladen iframe { display: block; width: 100%; }
-.dcw-extern__geladen:focus { outline: none; }
+.dcw-extern__geladen:focus, .dcw-einwilligung:focus { outline: none; }
 .dcw-extern__laden:focus-visible, .dcw-einwilligung__knopf:focus-visible { outline: 3px solid #16181a; outline-offset: 2px; }
 .dcw-einwilligung__knopf:not(.dcw-einwilligung__knopf--leise):focus-visible { outline-color: #1d5c3a; }
 

@@ -79,7 +79,8 @@
 		banner.hidden = false;
 		platzSchaffen();
 		zuvorFokus = document.activeElement;
-		banner.querySelector( '.dcw-einwilligung__knopf' ).focus( { preventScroll: true } );
+		// Der Fokus geht auf den ganzen Hinweis, sonst überspringt er Text und Auswahl.
+		banner.focus( { preventScroll: true } );
 	}
 
 	function bannerZu() {
