@@ -7,6 +7,16 @@ defined( 'ABSPATH' ) || exit;
 add_filter( 'wp_die_handler', fn( $wer ) => 'wp-comments-post.php' === ( $GLOBALS['pagenow'] ?? '' ) ? 'dct_kommentar_fehler' : $wer );
 
 /**
+ * In der Vorschau sind die Beiträge noch Entwürfe. WordPress bricht dort ohne ein Wort ab, und man sieht eine leere Seite.
+ */
+function dct_kommentar_im_entwurf() {
+	if ( dct_vorschau() ) {
+		wp_die( 'Dieser Beitrag ist noch nicht veröffentlicht. Kommentieren kannst du, sobald er online ist.', '', 403 );
+	}
+}
+add_action( 'comment_on_draft', 'dct_kommentar_im_entwurf' );
+
+/**
  * Was der Leser geschrieben hatte. Es kommt aus der eigenen Anfrage und wird nur an ihn zurückgegeben.
  */
 function dct_kommentar_eingabe( $feld ) {
@@ -17,9 +27,10 @@ function dct_kommentar_eingabe( $feld ) {
 function dct_kommentar_fehler( $meldung, $titel = '', $args = array() ) {
 	list( $meldung, , $args ) = _wp_die_process_input( $meldung, $titel, $args );
 	$post    = get_post( absint( dct_kommentar_eingabe( 'comment_post_ID' ) ) );
-	$post    = $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) ? $post : null;
+	$offen   = $post && is_post_publicly_viewable( $post );
+	$post    = $post && ( $offen || dct_vorschau() ) && ! post_password_required( $post ) ? $post : null;
 	$doppelt = 409 === (int) $args['response'];
-	$nochmal = $post && ! $doppelt && comments_open( $post );
+	$nochmal = $offen && $post && ! $doppelt && ! did_action( 'comment_on_draft' ) && comments_open( $post );
 	$meldung = trim( preg_replace( '#^\s*(?:<p>)?\s*<strong>[^<]*</strong>:?\s*#u', '', $meldung ) );
 	if ( str_contains( $meldung, 'lade die Seite neu' ) ) {
 		// Der Schutz vor Werbung im Plugin. Neu laden hilft auf dieser Seite nicht, noch einmal senden schon.

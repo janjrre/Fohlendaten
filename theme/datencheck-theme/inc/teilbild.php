@@ -164,20 +164,25 @@ function dct_tb_karte( $k ) {
 
 /* ---------- Was darauf steht ---------- */
 
+/** Was das Foto zeigt und von wem es ist. */
+function dct_tb_bildzeile( $id ) {
+	$was = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+	$von = html_entity_decode( dct_nachweis( $id, false ), ENT_QUOTES, 'UTF-8' );
+	$von = $von !== '' && ! str_contains( $von, 'Ausschnitt' ) ? $von . ', Ausschnitt' : $von;
+	return preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) );
+}
+
 /** Beitrag: Titel, Rubrik oder Jahr, Foto mit Nachweis. */
 function dct_tb_beitrag( $post ) {
 	$foto = dct_foto( $post );
 	if ( ! $foto ) {
 		return null;
 	}
-	$was = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $foto[0] ) ) );
-	$von = html_entity_decode( dct_nachweis( $foto[0], false ), ENT_QUOTES, 'UTF-8' );
-	$von = $von !== '' && ! str_contains( $von, 'Ausschnitt' ) ? $von . ', Ausschnitt' : $von;
 	return array(
 		'titel'  => html_entity_decode( wp_strip_all_tags( dct_titel( $post ) ), ENT_QUOTES, 'UTF-8' ),
 		'rubrik' => dct_rubrik( $post )[0],
 		'jahr'   => dct_erzaehljahr( $post ),
-		'fuss'   => preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) ),
+		'fuss'   => dct_tb_bildzeile( $foto[0] ),
 		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
 		'spur'   => array( $foto, get_post_field( 'post_modified', $foto[0] ) ),
 	);
@@ -357,7 +362,7 @@ function dct_tb_tippspiel() {
 
 /** Seiten, deren Vorschaubild sich mit den Zahlen ändert. */
 function dct_tb_seiten() {
-	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'torjaeger' => 'dct_tb_torjaeger', 'ueberraschungen' => 'dct_tb_ueberraschungen', 'saisonschal' => 'dct_tb_schal', 'grosse-abende' => 'dct_tb_abende', 'zu-hause' => 'dct_tb_zu_hause', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele', 'tippspiel' => 'dct_tb_tippspiel', 'stadionheft' => 'dct_tb_stadionheft', 'spieler' => 'dct_tb_kader', 'vergleich' => 'dct_tb_vergleich' );
+	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'torjaeger' => 'dct_tb_torjaeger', 'ueberraschungen' => 'dct_tb_ueberraschungen', 'saisonschal' => 'dct_tb_schal', 'grosse-abende' => 'dct_tb_abende', 'zu-hause' => 'dct_tb_zu_hause', 'fotos' => 'dct_tb_fotos', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele', 'tippspiel' => 'dct_tb_tippspiel', 'stadionheft' => 'dct_tb_stadionheft', 'spieler' => 'dct_tb_kader', 'vergleich' => 'dct_tb_vergleich' );
 }
 
 /**
