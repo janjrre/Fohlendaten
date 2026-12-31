@@ -2178,6 +2178,8 @@ mark.offen { padding: 0 .25rem; }
 .abende__rest { padding: 0 var(--seite) 3rem; } .abende__rest .entry-content { display: block; max-width: 44rem; margin: 0; padding: 0; }
 @media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele li span { font-stretch: 88%; } }
 @media (max-width: 22.4rem) { .abende__kopf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+/* Hin- und Rückspiel: Ort, Datum und Tore stehen links und rechts auf einer Höhe, auch wenn eine Zeile umbricht. */
+@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; } } }
 @media (min-width: 40rem) { .abende__kopf ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; } .partie__spiele li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; } } @media (min-width: 52rem) { .abende__kopf ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
 	.abende { --tor: 1.5rem; }
@@ -2323,7 +2325,7 @@ mark.offen { padding: 0 .25rem; }
 .gegen__pokal { padding: 2rem var(--seite) 1.5rem; background: #fff; color: var(--schwarz); }
 .gegen__pokal > p { margin-top: .5rem; font-size: var(--t4); } .gegen__pokal small { text-wrap: balance; }
 .gegen__pokal + .gegen__alle { padding-top: .75rem; }
-.gegen__alle summary { min-height: 2.75rem; padding: .5rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
+.gegen__alle summary { min-height: 2.75rem; padding: .5rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; text-wrap: balance; }
 .gegen__alle ol { margin: .5rem 0 1.5rem; }
 .gegen__dazu .ueberschrift { margin-bottom: 1rem; }
 .gegen__alle .klein { font-weight: 400; }
@@ -2396,7 +2398,7 @@ mark.offen { padding: 0 .25rem; }
 div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .pokale__text > * { max-width: 40em; }
 .jahrfuerjahr, .europaweit { padding: 3rem var(--seite) 0; }
 .jahrfuerjahr details { border-top: 3px solid var(--schwarz); } .jahrfuerjahr h2 { margin-bottom: 1rem; }
-:is(.jahrfuerjahr, .europaweit__alle) > summary, .jahrfuerjahr summary { min-height: 3rem; padding: .75rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
+:is(.jahrfuerjahr, .europaweit__alle) > summary, .jahrfuerjahr summary { min-height: 3rem; padding: .75rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; text-wrap: balance; }
 .jahrfuerjahr ol { list-style: none; padding-bottom: 1rem; }
 .jahrfuerjahr li { display: grid; gap: .5rem 1.5rem; padding: .75rem 0 1rem; border-top: 1px solid var(--linie); }
 .jahrfuerjahr h3 { font: 900 var(--g2)/1.05 var(--titel); font-variant-numeric: tabular-nums; }
