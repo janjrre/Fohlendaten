@@ -249,6 +249,41 @@ function dct_tb_ueberraschungen() {
 	);
 }
 
+/** „Der Saisonschal“: rechts der Schal der Saison, ein Streifen je Spiel. Ohne Saison der grünste. */
+function dct_tb_schal( $kurz = '' ) {
+	$jahr   = '' === $kurz ? ( dct_schal_besondere()[0][0] ?? 0 ) : (int) $kurz;
+	$spiele = dct_schal_saisons()[ $jahr ] ?? array();
+	if ( ! $spiele || ( '' !== $kurz && dct_schal_kurz( $jahr ) !== $kurz ) ) {
+		return null;
+	}
+	$arten = array_column( $spiele, 'art' );
+	return array(
+		'titel'  => '' === $kurz ? 'Der Saisonschal' : 'Gladbachs Saison ' . dct_zeit_name( $jahr ) . ' als Schal',
+		'rubrik' => '' === $kurz ? 'Jede Saison seit 1965, zum Teilen und Nachstricken' : dct_schal_bilanz( dct_schal_werte( $spiele ) ),
+		'jahr'   => '',
+		'fuss'   => "Ein Streifen je\u{a0}Ligaspiel. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, schwarz\u{a0}verloren",
+		'rechts' => function ( $bild ) use ( $arten ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#f0f3ef' );
+			$h    = min( 530 / count( $arten ), 30 );
+			$oben = 315 - $h * count( $arten ) / 2;
+			for ( $x = 707; $x < 1090; $x += 14 ) {
+				dct_tb_flaeche( $bild, $x, $oben - 24, 8, $h * count( $arten ) + 48, '#00803c' );
+			}
+			foreach ( $arten as $i => $art ) {
+				dct_tb_flaeche( $bild, 707, $oben + $i * $h, 386, $h + 1, array( 's' => '#00803c', 'u' => '#b7c1ba', 'n' => '#16211c' )[ $art ] );
+			}
+			// Zwei rechts, zwei links: Jede zweite Rippe liegt tiefer.
+			$furche = imagecolorallocatealpha( $bild, 0, 0, 0, 102 );
+			$f      = imagesx( $bild ) / 1200;
+			for ( $x = 737; $x < 1090; $x += 48 ) {
+				imagefilledrectangle( $bild, (int) round( $x * $f ), (int) round( $oben * $f ), (int) round( ( $x + 18 ) * $f ), (int) round( ( $oben + $h * count( $arten ) ) * $f ), $furche );
+			}
+		},
+		'spur'   => $arten,
+		'name'   => 'saisonschal' . ( '' === $kurz ? '' : '-' . $kurz ),
+	);
+}
+
 /** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
 function dct_tb_torseite( $kurz ) {
 	$s = dct_torseiten()[ $kurz ] ?? null;

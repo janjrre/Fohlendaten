@@ -16,6 +16,12 @@ window.dctBild = ( () => {
 	const male = async ( k ) => {
 		await Promise.all( [ document.fonts.load( '900 100px Sofia', k.zahl + k.satz ), document.fonts.load( '600 40px Instrument', k.ueber + adresse() ), document.fonts.load( '400 40px Instrument', 'a' ) ] );
 		const l = document.createElement( 'canvas' ), c = l.getContext( '2d' );
+		// Ein Hintergrund fürs Handy ist nur die Grafik, in seiner eigenen Größe.
+		if ( k.ganz ) {
+			[ l.width, l.height ] = k.ganz;
+			k.grafik( c, ...k.ganz, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF, GRAU } );
+			return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
+		}
 		l.width = B; l.height = H;
 		c.fillStyle = SCHWARZ; c.fillRect( 0, 0, B, H );
 		// Die Streifen vom Trikot der 70er
@@ -74,7 +80,7 @@ window.dctBild = ( () => {
 		document.body.append( fenster );
 	};
 
-	/* k: ueber, zahl (oder leer), farbe der Zahl (sonst Grün), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
+	/* ganz: [ Breite, Höhe ] für ein Bild, das nur aus der Grafik besteht. k: ueber, zahl (oder leer), farbe der Zahl (sonst Grün), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
 	return async ( k ) => {
 		if ( ! window.HTMLDialogElement ) return false;
 		let blob;
@@ -87,6 +93,7 @@ window.dctBild = ( () => {
 		fenster.querySelector( '[data-los]' ).textContent = kann ? 'Bild teilen' : 'Bild speichern';
 		fenster.querySelector( '[role="status"]' ).textContent = '';
 		const bild = fenster.querySelector( 'img' );
+		[ bild.width, bild.height ] = k.ganz || [ B, H ];
 		bild.src = URL.createObjectURL( blob );
 		bild.alt = k.alt || `${ k.ueber }: ${ k.zahl.replace( /\.$/, '' ) }. ${ k.satz }`;
 		fenster.showModal();

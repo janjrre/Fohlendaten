@@ -24,6 +24,7 @@ function dct_werkzeuge() {
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
 		'torjaeger'       => array( 'Gladbachs Torjäger', 'Wer die Tore seit 1965 schoss, Saison für Saison', 'torjaeger torschuetze torschuetzen torschuetzenliste torschuetzenkoenig rekordtorschuetze rekord knipser stuermer angreifer treffer', 'dunkel' ),
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
+		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
@@ -74,6 +75,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_torjaeger_silhouette();
 		case 'ueberraschungen':
 			return dct_chancen_silhouette();
+		case 'saisonschal':
+			return dct_schal_silhouette();
 		case 'geschichte':
 			return dct_chronik_kurve();
 		case 'auswaerts':
@@ -275,6 +278,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'ueberraschungen':
 			$s = dct_chancen_liste( 's', 1 )[0] ?? null;
 			return $s ? 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ' hätte vorher kaum einer getippt: ' . $s['prozent'][0] . ' Prozent. Die zehn Siege und Niederlagen, mit denen keiner rechnete.' : $w['text'];
+		case 'saisonschal':
+			$s = dct_schal_besondere()[0] ?? null;
+			return $s ? 'Ein Streifen für jedes Spiel. Am grünsten ist der Schal von ' . dct_zeit_name( $s[0] ) . '. Als Bild zum Teilen, fürs Handy und zum Nachstricken.' : $w['text'] . '.';
 		case 'deine-spiele':
 			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
 		case 'geschichte':
@@ -331,6 +337,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 			'spieler'     => 'Die elf mit den meisten Minuten, jedes Feld ist ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1965.',
+			'saisonschal' => 'Die zehn Schals der Siebziger. Grün ist ein Sieg, der letzte Spieltag hängt unten.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
 		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';

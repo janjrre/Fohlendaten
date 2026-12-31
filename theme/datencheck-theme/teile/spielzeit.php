@@ -83,6 +83,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 	<div class="zeit__rest">
 		<section class="archiv__liste zeit__spiele" aria-labelledby="z-spiele">
 			<h2 class="ueberschrift" id="z-spiele"><?php echo esc_html( 'Alle ' . $dct_n . ' Spiele' ); ?></h2>
+			<?php echo dct_schal_band( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php echo $dct_minuten; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<div><?php foreach ( $dct_teilen as $dct_name => $dct_r ) : ?><div><h3><?php echo esc_html( $dct_name ); ?></h3><ol start="<?php echo (int) $dct_r[0] + 1; ?>"><?php for ( $dct_i = $dct_r[0]; $dct_i < $dct_r[1]; $dct_i++ ) { echo $dct_zeile( $dct_z['spiele'][ $dct_i ], $dct_i ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol></div><?php endforeach; ?></div>
 		</section>

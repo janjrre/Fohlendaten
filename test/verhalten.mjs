@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, SCHAL, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -867,6 +867,65 @@ for ( const s of liste( 'CHANCE' ) ) {
 	melde( ! await ohne.locator( '[data-schritt]' ).first().isVisible() && await ohne.locator( '.chance__saeulen' ).isVisible() && await ohne.locator( '[data-wer] a' ).count() > 0, `${ s }: Ohne JavaScript bleiben Bild und Text, ohne tote Knöpfe` );
 	await ohne.close();
 }
+// Der Saisonschal: andere Saison über Auswahl, Pfeil und Wand, die Zurück-Taste und was dabei stehen bleibt.
+for ( const s of liste( 'SCHAL' ) ) {
+	for ( const [ w, h ] of [ [ 320, 640 ], [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const lies = () => p.evaluate( () => { const q = ( x ) => document.querySelector( x ), l = [ ...document.querySelectorAll( '.strick__schal li' ) ]; return { name: q( '#s-saison' ).textContent, wahl: q( '.strick__wahl select' ).selectedOptions[ 0 ].textContent, spiele: l.length, passt: [ 's', 'u', 'n' ].every( ( a ) => l.filter( ( x ) => x.classList.contains( `ist-${ a }` ) ).length === +q( `.strick__wolle .ist-${ a } b` ).textContent ), farbe: l.every( ( x ) => { const [ t, g ] = x.querySelector( 'b' ).textContent.split( ':' ).map( Number ); return x.classList.contains( t > g ? 'ist-s' : t === g ? 'ist-u' : 'ist-n' ); } ), titel: document.title, pfad: location.pathname, wolle: q( '[data-neu="wolle"] h3' ).textContent, wand: q( '.strick__wand [aria-current]' )?.textContent || '' }; } );
+		const fertig = ( name ) => p.waitForFunction( ( n ) => document.querySelector( '#s-saison' ).textContent === n && ! document.querySelector( '.strick__buehne.ist-unterwegs' ), name, { timeout: 8000 } ).then( () => true, () => false );
+		const gut = ( a, name ) => a.name === name && a.wahl === name && a.passt && a.farbe && a.wolle.includes( name ) && a.wand.startsWith( name );
+		const anfang = await lies();
+		melde( gut( anfang, anfang.name ) && await p.evaluate( () => document.querySelector( '.strick__wahl [data-schritt="1"]' ).getAttribute( 'aria-disabled' ) === 'true' ), `${ s } ${ w }: Zuerst hängt ${ anfang.name } da, ${ anfang.spiele } Streifen` );
+		await p.selectOption( '.strick__wahl select', { label: '1970/71' } );
+		await fertig( '1970/71' );
+		const a = await lies();
+		melde( gut( a, '1970/71' ) && a.spiele === 34 && a.pfad.endsWith( '/1970-71/' ) && a.titel.includes( '1970/71' ), `${ s } ${ w }: Die Auswahl hängt 1970/71 auf, Adresse und Titel gehen mit (${ a.titel })` );
+		await p.focus( '.strick__wahl [data-schritt="-1"]' );
+		await p.keyboard.press( 'Enter' );
+		await fertig( '1969/70' );
+		const c = await lies();
+		melde( gut( c, '1969/70' ) && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' && /1969\/70: 23 Siege/.test( document.querySelector( '[data-ansage]' ).textContent ) ), `${ s } ${ w }: Der Pfeil geht eine Saison zurück, der Fokus bleibt, die Bilanz wird angesagt` );
+		await p.locator( '.strick__wand a', { hasText: '1991/92' } ).click();
+		await fertig( '1991/92' );
+		await p.waitForTimeout( 150 );
+		const d = await lies(), oben = await p.evaluate( () => document.querySelector( '.strick__buehne' ).getBoundingClientRect().top );
+		melde( gut( d, '1991/92' ) && d.spiele === 38 && oben > -40 && oben < h / 2 && await p.evaluate( () => document.activeElement.id === 's-saison' ), `${ s } ${ w }: Ein Schal von der Wand hängt groß da, mit 38 Streifen` );
+		await p.goBack();
+		await fertig( '1969/70' );
+		await p.goBack();
+		await fertig( '1970/71' );
+		await p.goBack();
+		await fertig( anfang.name );
+		const e = await lies();
+		melde( gut( e, anfang.name ) && e.spiele === anfang.spiele && ( BASIS + s ).endsWith( e.pfad ), `${ s } ${ w }: Dreimal zurück, dann ist alles wie am Anfang` );
+		melde( await p.evaluate( () => ! localStorage.length && document.documentElement.scrollWidth <= innerWidth ), `${ s } ${ w }: Nichts gespeichert, nichts ragt hinaus` );
+		await p.close();
+	}
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await p.click( '[data-hintergrund]' );
+	await p.waitForSelector( 'dialog.bildkarte[open]' );
+	await p.waitForFunction( () => document.querySelector( '.bildkarte img' ).complete );
+	const g = await p.evaluate( () => { const i = document.querySelector( '.bildkarte img' ), r = document.querySelector( '.bildkarte' ).getBoundingClientRect(); return [ i.naturalWidth, i.naturalHeight, i.alt, r.top >= 0 && r.bottom <= innerHeight, Math.abs( i.width / i.height - i.naturalWidth / i.naturalHeight ) < .01 ]; } );
+	melde( g[ 0 ] === 1290 && g[ 1 ] === 2796 && g[ 2 ].length > 20 && g[ 3 ] && g[ 4 ], `${ s }: Hintergrund fürs Handy, ${ g[ 0 ] } mal ${ g[ 1 ] } und unverzerrt` );
+	await p.close();
+	const weg = await seite( { viewport: { width: 390, height: 844 } } );
+	await weg.goto( BASIS + s, { waitUntil: 'load' } );
+	const druckt = await weg.evaluate( () => { let n = 0; window.print = () => n++; document.querySelector( '.strick [data-drucken]' ).click(); return n; } );
+	melde( druckt === 1, `${ s }: Der Knopf druckt die Strickvorlage` );
+	await weg.evaluate( () => { window.fetch = () => Promise.reject( new Error( 'aus' ) ); } );
+	await weg.selectOption( '.strick__wahl select', { label: '1974/75' } );
+	melde( await weg.waitForURL( /1974-75/ ).then( () => true, () => false ), `${ s }: Kommt die Saison nicht an, lädt die Seite ganz normal` );
+	await weg.close();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await ohne.locator( '.strick__schal li' ).count();
+	await ohne.locator( '.strick__wand a', { hasText: '1970/71' } ).click();
+	await ohne.waitForURL( /1970-71/ );
+	melde( da > 0 && ! await ohne.locator( '.strick__wahl' ).isVisible() && ! await ohne.locator( '[data-bild]' ).isVisible() && await ohne.locator( '.strick__schal li' ).count() === 34, `${ s }: Ohne JavaScript führen die Schals an der Wand zu ihrer Seite` );
+	await ohne.close();
+}
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
 // Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.
 // Abpfiff: Der Regler rechnet Tabelle, Platz und Spiele neu, die Adresse merkt sich die Minute.
@@ -1318,6 +1377,7 @@ for ( const [ s, tun ] of [
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZWEI' ).map( ( s ) => [ s, async ( p ) => { await p.click( '[data-bild]:not([hidden])' ); } ] ),
+	...liste( 'SCHAL' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.strick [data-bild]' ); } ] ),
 	...liste( 'CHANCE' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.chance__knoepfe [data-schritt="1"]' ); await p.click( '.chance [data-bild]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {
