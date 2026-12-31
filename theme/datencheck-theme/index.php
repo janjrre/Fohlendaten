@@ -5,9 +5,11 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'gegner' => 'Gegner-Analysen', 'vorbericht' => 'Vorberichte', 'spiel-in-zahlen' => 'Spiele in Zahlen', 'meinung' => 'Meinungen' );
+// Vorberichte und Gegner-Analysen zeigen auch ohne Beitrag, gegen wen es als Nächstes geht.
+$dct_rubrik = is_category() && ( have_posts() || ( is_category( array( 'vorbericht', 'gegner' ) ) && dct_naechstes_spiel() ) );
 ?>
-<main id="main" class="liste">
-	<header class="titelkopf liste__kopf">
+<main id="main" class="<?php echo $dct_rubrik ? 'rubrikseite' : 'liste'; ?>">
+	<header class="titelkopf<?php echo $dct_rubrik ? '' : ' liste__kopf'; ?>">
 		<?php if ( is_search() ) : ?>
 			<?php $dct_suche = trim( get_search_query( false ) ); ?>
 			<?php if ( $dct_suche === '' ) : ?>
@@ -29,7 +31,10 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 	</header>
 	<?php
 	echo dct_suche_kasten( $dct_treffer ?? array() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
-	if ( have_posts() ) {
+	if ( $dct_rubrik ) {
+		$dct_alle = $GLOBALS['wp_query']->posts;
+		dct_rubrikseite( $dct_alle );
+	} elseif ( have_posts() ) {
 		$dct_alle = array();
 		$dct_leer = is_search() && '' === $dct_suche;
 		if ( $dct_leer ) {
@@ -43,17 +48,13 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 		dct_fotozeile( $dct_alle );
 		the_posts_pagination( array( 'mid_size' => 1, 'prev_text' => 'Neuere', 'next_text' => 'Ältere' ) );
 	} else {
-		// Vorberichte und Gegner-Analysen: Statt einer leeren Seite steht hier, gegen wen es als Nächstes geht.
-		$dct_n     = is_category( array( 'vorbericht', 'gegner' ) ) ? dct_naechstes_spiel() : null;
 		$dct_meint = is_search() && empty( $dct_treffer ) ? dct_suche_meintest( $dct_suche ) : '';
 		if ( '' !== $dct_meint ) {
 			echo '<p class="vor">Meintest du <a href="' . esc_url( get_search_link( $dct_meint ) ) . '">' . esc_html( $dct_meint ) . '</a>?</p>';
 		} else {
-			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' . ( $dct_n ? ' Für Gladbach geht es so weiter:' : '' ) ) . '</p>';
+			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
 		}
-		if ( $dct_n ) {
-			echo '<div class="liste__naechstes"><h2>' . esc_html( $dct_n['heim'] . ' gegen ' . $dct_n['gast'] ) . '</h2><p>' . esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr" ) . '</p>' . dct_duell_link( $dct_n['gegner'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
-		} elseif ( ! is_search() ) {
+		if ( ! is_search() ) {
 			get_search_form();
 		}
 		$dct_nichts = is_search() && empty( $dct_treffer );

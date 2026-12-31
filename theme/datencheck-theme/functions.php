@@ -46,6 +46,7 @@ require get_template_directory() . '/inc/transfers.php';
 require get_template_directory() . '/inc/abende.php';
 require get_template_directory() . '/inc/spieler.php';
 require get_template_directory() . '/inc/raetsel.php';
+require get_template_directory() . '/inc/rubrik.php';
 require get_template_directory() . '/inc/teilbild.php';
 require get_template_directory() . '/inc/teilkarten.php';
 require get_template_directory() . '/inc/uebergang.php';

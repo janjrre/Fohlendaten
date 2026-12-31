@@ -190,6 +190,33 @@ button, summary { cursor: pointer; }
 @media (max-width: 23.4rem) { .tabelle { font-size: var(--t2); } .tabelle :is(th, td) { padding-inline: .2rem; } }
 .tabelle .ist-wir > * { background: var(--gruen); color: #fff; border-color: var(--gruen); font-weight: 700; }
 
+/* ---------- Übersicht einer Rubrik ---------- */
+.rubrikseite > .titelkopf { padding-bottom: 1.25rem; }
+.auftritt { position: relative; display: grid; grid-template-columns: var(--rand) minmax(0, 1fr); background: linear-gradient(var(--schwarz) 0 8rem, #fff 8rem); }
+.auftritt__bild { grid-area: 1 / 1 / auto / -1; } .auftritt__bild :is(img, .schriftbild) { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 40%); }
+.auftritt__tafel { position: relative; grid-area: 2 / 2; margin-top: -3rem; padding: 1.25rem var(--rand) 1.5rem 1.25rem; container-type: inline-size; background: var(--gruen); color: #fff; }
+.auftritt .schriftbild { background: #004f25; }
+.auftritt h2 { font-size: min(var(--g7), 225cqw / var(--wort, 8)); line-height: 1; text-wrap: balance; }
+.auftritt h2 a { color: inherit; text-decoration: none; } .auftritt h2 a::after { content: ""; position: absolute; inset: 0; }
+.auftritt h2 + p { margin-top: .75rem; } .auftritt .meta { margin-top: .75rem; font-size: var(--t2); color: #fff; }
+.auftritt .bildtext { grid-area: 3 / 1 / auto / -1; padding: .75rem var(--rand) 0; color: var(--grau); }
+.auftritt h2 a:focus-visible { outline: 0; } .auftritt__tafel:has(a:focus-visible) { outline: 3px solid #fff; outline-offset: -6px; }
+.rubrikseite__liste { padding: 2.5rem var(--seite) 3rem; background: #fff; }
+.rubrikseite > .spiel, .gegnerband { margin-top: 2.5rem; }
+.rubrikseite > .auftritt:last-child { padding-bottom: 2.5rem; } .rubrikseite__leer { padding: 2rem var(--seite) 0; background: #fff; } .rubrikseite__leer + * { margin-top: 1.5rem; }
+.mosaik .zeile:first-of-type { padding-top: 0; border-top: 0; }
+@media (max-width: 39.99rem) { .mosaik.mosaik .zeile--halb.zeile--halb { grid-template: none / minmax(0, 1fr); padding-bottom: 1.5rem; } .mosaik.mosaik .zeile--halb.zeile--halb > *, .mosaik.mosaik .zeile--halb.zeile--halb .zeile__text > * { grid-area: auto; } .mosaik .zeile--halb .zeile__bild { order: -1; margin-bottom: .75rem; } .mosaik .zeile--halb :is(img, .schriftbild) { aspect-ratio: 3/2; } .mosaik .zeile--halb .zeile__titel { font-size: var(--g4); } .mosaik .zeile--halb .meta { order: 2; } }
+.gegnerband { padding: 2rem var(--seite); background: var(--hell); }
+.gegnerband h2 { font-size: var(--g5); }
+.gegnerband ol { display: grid; gap: 1.5rem 2rem; margin-top: 1.25rem; list-style: none; }
+.gegnerband li { position: relative; padding-top: .75rem; border-top: 3px solid var(--schwarz); }
+.gegnerband li > p:first-child { font-size: var(--t2); font-weight: 600; }
+.gegnerband h3 { margin-top: .125rem; font-size: var(--g4); } .gegnerband h3 a { text-decoration: none; } .gegnerband h3 a::after { content: ""; position: absolute; inset: 0; }
+.gegnerband__balken { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); display: flex; gap: 2px; margin-top: .75rem; }
+.gegnerband__balken i { flex-basis: 0; min-width: max-content; padding: .3rem .4rem; font: 900 var(--g1)/1 var(--titel); background: var(--n); color: #fff; } .gegnerband__balken .ist-s { background: var(--s); } .gegnerband__balken .ist-u { background: var(--u); color: #000; }
+.gegnerband .klein { margin-top: .5rem; color: var(--grau); }
+@media (hover: hover) { .auftritt:hover h2 a, .gegnerband li:hover h3 a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; } }
+
 /* ---------- Zeilen mit kleinem Bild ---------- */
 .neu, .liste { padding: 2rem var(--seite) 3rem; }
 .neu .ueberschrift { margin-bottom: 1rem; }
@@ -936,7 +963,6 @@ mark.offen { padding: 0 .25rem; }
 .liste > .ueberschrift { margin-bottom: 1.5rem; }
 .titelkopf .suche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .titelkopf .suche input { border-color: #fff; color: var(--schwarz); }
-.liste__naechstes { margin-top: 1.5rem; padding-top: 1rem; border-top: 3px solid var(--schwarz); } .liste__naechstes h2 { font-size: var(--g4); } .liste__naechstes p { margin-top: .25rem; }
 .fehlt__neu { margin-top: 3rem; }
 .fehlt__neu .ueberschrift { margin-bottom: 1rem; }
 .menue .suche input { border-color: #fff; color: var(--schwarz); }
@@ -2767,6 +2793,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 40rem) and (max-width: 59.99rem) { .fuss__innen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1.25rem; } .fuss__blog { grid-column: 1 / -1; } .fuss ul { columns: auto; } }
 
 @media (min-width: 40rem) {
+	.mosaik { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } .mosaik > .zeile.zeile { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: 0; border: 0; } .mosaik .zeile__bild { order: -1; }
+	.mosaik > .zeile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+	.mosaik--1.mosaik--1 { grid-template-columns: minmax(0, 1fr); } .mosaik--1 > .zeile.zeile.zeile { grid-column: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; } .mosaik--1.mosaik--1 .zeile__bild { order: 0; }
+	.gegnerband ol { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.5rem; } .gegnerband:has(li:nth-child(4)) ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.zeile { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; }
 	.zeile__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 	.zeile__vor { display: block; margin-top: .5rem; max-width: 38em; text-wrap: pretty; }
@@ -2859,6 +2889,14 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.menue__inhalt { padding-block: 1.5rem 2rem; }
 	.menue .suche { margin: 0 0 0 auto; }
 
+	.rubrikseite > .titelkopf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; gap: .25rem clamp(2.5rem, 6vw, 6rem); padding-bottom: 2.25rem; } .rubrikseite > .titelkopf > :not(h1) { grid-column: 2; margin: 0; } .rubrikseite > .titelkopf > h1 { grid-area: 1 / 1 / span 2; }
+	.auftritt { grid-template-columns: minmax(0, 7fr) minmax(0, 1fr) minmax(0, 5fr) var(--seite); background: linear-gradient(var(--schwarz) 0 calc(100% - 7rem), #fff calc(100% - 7rem)); }
+	.auftritt__bild { grid-area: 1 / 1 / auto / 3; margin-bottom: 4rem; } .auftritt__bild :is(img, .schriftbild) { height: 100%; min-height: clamp(24rem, 38vw, 36rem); aspect-ratio: auto; }
+	.auftritt__tafel { grid-area: 1 / 2 / auto / 4; align-self: end; margin: 3rem 0 0; padding: 2rem 2rem 2rem; } .auftritt h2 + p { margin-top: 1rem; font-size: var(--t4); }
+	.auftritt .bildtext { grid-area: 1 / 1; align-self: end; height: 4rem; padding: .75rem 2rem 0 var(--seite); }
+	.mosaik { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3rem 2rem; } .mosaik > .zeile.zeile { grid-column: span 2; } .mosaik > .zeile--halb.zeile--halb { grid-column: span 3; } .mosaik--1 > .zeile.zeile.zeile { gap: 3rem; }
+	.mosaik .zeile--halb .zeile__titel { font-size: var(--g5); }
+	.gegnerband { padding-block: 2.5rem 3rem; } .gegnerband.gegnerband ol { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2rem; }
 	.aufmacher__innen { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); column-gap: clamp(1.8rem, 3vw, 3rem); align-items: end; padding: 0 var(--seite) 0 0; }
 	.aufmacher__bild { display: grid; grid-template-columns: minmax(0, 1fr) clamp(3.4rem, 6vw, 5.5rem); min-height: clamp(28rem, 43vw, 40rem); align-self: stretch; }
 	.aufmacher__bild img { height: 100%; aspect-ratio: auto; }

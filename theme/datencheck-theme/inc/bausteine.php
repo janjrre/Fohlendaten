@@ -420,7 +420,7 @@ function dct_zeile( $post, $ebene = 'h2', $text = false, $form = 'klein' ) {
 	$rubrik = dct_rubrik( $post );
 	$jahr   = dct_erzaehljahr( $post );
 	?>
-	<article class="zeile">
+	<article class="zeile<?php echo 'halb-breit' === $form ? ' zeile--halb' : ''; ?>">
 		<div class="zeile__text">
 			<?php if ( $rubrik[0] && ! ( is_category() && ! $jahr ) ) : ?><p class="rubrik"><?php echo esc_html( $rubrik[0] . ( $jahr !== '' ? ', ' . $jahr : '' ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?> class="zeile__titel"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
