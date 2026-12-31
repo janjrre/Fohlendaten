@@ -447,9 +447,9 @@ mark.offen { padding: 0 .25rem; }
 .namen__mitte { position: absolute; grid-column: 2; inset: 0 3.6rem 0 0; z-index: 1; pointer-events: none; font: 600 var(--t1)/1 var(--text); }
 .namen__mitte::before { content: ""; position: absolute; left: 50%; top: 1.1rem; bottom: 0; border-left: 2px solid var(--schwarz); }
 .namen__mitte span { position: absolute; left: 50%; translate: -50%; white-space: nowrap; }
-.legende--punkte { display: flex; gap: 1.5rem; margin: 1rem 0 0; font-weight: 700; }
-.legende--punkte span { display: flex; align-items: center; gap: .5rem; }
-.legende--punkte span::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; background: currentColor; }
+.legende--punkte { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin: 1rem 0 0; font-weight: 700; }
+.legende--punkte span { display: flex; align-items: center; gap: .5rem; line-height: 1.3; }
+.legende--punkte span::before { content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%; background: currentColor; }
 .legende--punkte span + span::before { background: none; border: .17rem solid var(--gegen); }
 /* Aus Tabellen: Punkte von 0 bis 100 und Linien über Spieltage */
 .reihe-0 { --farbe: var(--schwarz); } .reihe-1 { --farbe: var(--gruen); } .reihe-2 { --farbe: #fff; }
