@@ -97,7 +97,7 @@ function dct_spieler_daten() {
 	if ( null !== $daten ) {
 		return $daten;
 	}
-	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'spiele' => array(), 'spieler' => array() );
+	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'spiele' => array(), 'spieler' => array() );
 	$seite = get_page_by_path( 'spieler' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_spieler', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
@@ -192,6 +192,11 @@ function dct_spieler_teile() {
 	return array_filter( $aus );
 }
 
+/** Der ganze Name im Satz, ohne Umbruch zwischen Vor- und Nachnamen. */
+function dct_spieler_ganz( $s ) {
+	return str_replace( ' ', "\u{00A0}", $s['name'] );
+}
+
 /**
  * Kurz für Tabellen und Knöpfe: „Dorn“, ein doppelter Nachname bleibt zusammen.
  */
@@ -207,12 +212,19 @@ function dct_spieler_pos( $s ) {
 }
 
 /**
+ * Wer schon einmal hier gespielt hat, ist „wieder“ da. Der Verein steht dann auch unter den früheren.
+ */
+function dct_spieler_seit( $s ) {
+	return $s['seit'] ? ( in_array( 'Borussia Mönchengladbach', $s['vereine'], true ) ? 'seit ' . $s['seit'] . ' wieder' : 'seit ' . $s['seit'] ) : '';
+}
+
+/**
  * „Rechtsverteidiger, 24 Jahre alt, seit 2021 bei Borussia Mönchengladbach. Der Vertrag läuft bis 2027.“
  */
 function dct_spieler_wer( $s ) {
 	$alter = dct_spieler_alter( $s );
 	$ende  = substr( (string) $s['vertrag'], 0, 4 );
-	$satz  = $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ( $s['seit'] ? ', seit ' . $s['seit'] . ' bei Borussia Mönchengladbach' : '' ) . '.';
+	$satz  = $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ( $s['seit'] ? ', ' . dct_spieler_seit( $s ) . ' bei Borussia Mönchengladbach' : '' ) . '.';
 	if ( $s['leihe'] ) {
 		return $satz . ' Ausgeliehen von ' . $s['leihe'] . ( $ende ? ' bis Sommer ' . $ende : '' ) . '.';
 	}
@@ -237,7 +249,7 @@ function dct_spieler_spitze() {
 	if ( ! $lang || ! $gut ) {
 		return '';
 	}
-	return $lang === $gut ? $alle[ $lang ]['name'] . ' spielt am meisten und am besten.' : 'Am längsten auf dem Platz stand ' . $alle[ $lang ]['name'] . ', die beste Note hat ' . $alle[ $gut ]['name'] . '.';
+	return $lang === $gut ? dct_spieler_ganz( $alle[ $lang ] ) . ' spielt am meisten und am besten.' : 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ', die beste Note hat ' . dct_spieler_ganz( $alle[ $gut ] ) . '.';
 }
 
 /**
@@ -250,6 +262,41 @@ function dct_spieler_reihen() {
 	return $liga ? array_map( fn( $s ) => array_map( fn( $i ) => round( min( 90, (int) ( $s['spiele'][ $i ][0] ?? 0 ) ) / 90, 2 ), $liga ), $wer ) : array();
 }
 
+/** Die Ligaspiele der Reihe nach, der Schlüssel zählt mit dem Pokal zusammen. */
+function dct_spieler_liga() {
+	return array_filter( dct_spieler_daten()['spiele'], fn( $g ) => ! $g[5] );
+}
+
+/**
+ * Eine Säule je Ligaspiel, so hoch wie die Zeit auf dem Platz. Ein Punkt steht für ein Tor.
+ */
+function dct_spieler_streifen( $s ) {
+	$weg   = '';
+	$punkt = '';
+	$n     = 0;
+	foreach ( array_keys( dct_spieler_liga() ) as $i ) {
+		$zeit = min( 90, (int) ( $s['spiele'][ $i ][0] ?? 0 ) );
+		if ( $zeit ) {
+			$weg .= 'M' . $n * 10 . ' 90V' . ( 90 - max( 9, $zeit ) ) . 'h9V90z';
+		}
+		if ( $s['spiele'][ $i ][2] ?? 0 ) {
+			$punkt .= '<u style="--x:' . $n . '"></u>';
+		}
+		++$n;
+	}
+	return $n ? '<i aria-hidden="true"><svg viewBox="0 0 ' . $n * 10 . ' 90" preserveAspectRatio="none"><path d="' . $weg . '"/></svg>' . $punkt . '</i>' : '';
+}
+
+/** Über den Säulen: wie die Spiele ausgingen. */
+function dct_spieler_ausgaenge() {
+	$html = '';
+	foreach ( dct_spieler_liga() as $g ) {
+		$art   = $g[3] <=> $g[4];
+		$html .= '<span class="ist-' . array( 'n', 'u', 's' )[ $art + 1 ] . '">' . array( 'N', 'U', 'S' )[ $art + 1 ] . '</span>';
+	}
+	return $html ? '<p class="profis__spiele' . ( count( dct_spieler_liga() ) > 20 ? ' ist-eng' : '' ) . '" aria-hidden="true">' . $html . '</p>' : '';
+}
+
 /** Dasselbe als Bild für die Kachel, Feld 160 mal 90. */
 function dct_spieler_feld() {
 	$reihen = array_slice( dct_spieler_reihen(), 0, 18 );
@@ -258,7 +305,7 @@ function dct_spieler_feld() {
 	foreach ( $reihen as $i => $r ) {
 		$b = 160 / count( $r );
 		foreach ( $r as $j => $m ) {
-			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( ( $b - 1 ) * $m, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' : '' );
+			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h + ( $h - 1 ) * ( 1 - $m ), 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( ( $h - 1 ) * $m, 1 ) . '"/>' : '' );
 		}
 	}
 	return $svg;
@@ -281,7 +328,7 @@ function dct_spieler_fazit( $s ) {
 	foreach ( array( 't' => array( 'Tor', 'Tore', 3 ), 'v' => array( 'Vorlage', 'Vorlagen', 2 ) ) as $feld => $k ) {
 		$mit = $s[ $feld ] >= $k[2] ? $da( $feld ) : null;
 		if ( null !== $mit && count( $mit ) < 2 ) {
-			$aus[] = dct_zahlwort( $s[ $feld ], true ) . ' ' . $k[1] . ( $mit ? ', so viele hat sonst nur ' . $alle[ $mit[0] ]['name'] . '.' : ', mehr hat bei Gladbach niemand.' );
+			$aus[] = dct_zahlwort( $s[ $feld ], true ) . ' ' . $k[1] . ( $mit ? ', so viele hat sonst nur ' . dct_spieler_ganz( $alle[ $mit[0] ] ) . '.' : ', mehr hat bei Gladbach niemand.' );
 		}
 	}
 	if ( array() === $da( 'min' ) ) {
@@ -571,7 +618,7 @@ function dct_spieler_urteil( $a, $b, $zeilen ) {
 	if ( $l === $r ) {
 		return 'Unentschieden: Jeder liegt in ' . ( 1 === $l ? 'einem' : dct_zahlwort( $l ) ) . ' von ' . count( $wer ) . ' Werten vorn.' . $gleich;
 	}
-	return ( $l > $r ? $a : $b )['name'] . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . ( $l > $r ? $b : $a )['name'] . ' in ' . min( $l, $r ) . '.' . $gleich;
+	return dct_spieler_ganz( $l > $r ? $a : $b ) . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . dct_spieler_ganz( $l > $r ? $b : $a ) . " in\u{00A0}" . min( $l, $r ) . '.' . $gleich;
 }
 
 /**
@@ -610,7 +657,8 @@ function dct_spieler_kopf() {
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$s = $post && 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
-	return $s ? $s['name'] . ' bei Gladbach: Zahlen und Stärken' : $titel;
+	// Wie in der Beschreibung: Stärken zeigt die Seite erst ab genug Spielzeit.
+	return $s ? $s['name'] . ' bei Gladbach: ' . ( $s['min'] >= DCT_SPIELER_AB ? 'Zahlen und Stärken' : ( $s['min'] ? 'Zahlen und Stationen' : 'Steckbrief' ) ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$s = 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
@@ -629,9 +677,34 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	// Was die Seite wirklich zeigt: ohne genug Spielzeit keine Stärken, ohne Mitteilung des Vereins kein Vertrag.
 	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB ? array( 'Stärken', 'Schwächen' ) : array(), array( 'Stationen' ), $s['vertrag'] ? array( 'Vertrag' ) : array() );
-	$text  = $s['name'] . ' spielt seit ' . $s['seit'] . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
+	$text  = $s['name'] . ' spielt ' . dct_spieler_seit( $s ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
+
+// Strukturierte Daten: Um wen geht es auf der Seite? Der Verein bleibt als zweites Thema stehen.
+add_filter( 'dcw_seo_graph', function ( $graph ) {
+	$s = dct_spieler_kopf();
+	foreach ( $s ? $graph : array() as $i => $teil ) {
+		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
+			$verein               = $teil['about'] ?? array();
+			$graph[ $i ]['about'] = array_values( array_filter( array(
+				array_filter( array(
+					'@type'     => 'Person',
+					'@id'       => dct_spieler_url( $s['id'] ) . '#person',
+					'name'      => $s['name'],
+					'birthDate' => dct_spieler_zeit( $s['geboren'] ) ? $s['geboren'] : '',
+					'jobTitle'  => 'Fußballspieler',
+					'memberOf'  => $verein,
+				) ),
+				$verein,
+			) ) );
+		}
+	}
+	return $graph;
+} );
+
+// Für die Sitemap: Neue Zahlen kommen über das Feld fd_spieler, das Datum der Seite bleibt dabei stehen.
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'spieler', 'vergleich' ), true ) ? max( (int) $zeit, min( time(), (int) dct_spieler_zeit( dct_spieler_daten()['stand'] ) ) ) : $zeit, 10, 2 );
 
 /**
  * Zeigt die Seite genug, dass eine Suchmaschine sie anbieten sollte? Wer kaum gespielt hat, steht hier nur für die Leser.

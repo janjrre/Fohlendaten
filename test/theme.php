@@ -258,6 +258,7 @@ $pruefe( 'Spieler: Minuten, Tore und Einsätze ergeben sich aus den Ligaspielen,
 	$da = array_filter( array_intersect_key( $s['spiele'], array_flip( $liga ) ), 'is_array' );
 	return array( count( $da ), array_sum( array_column( $da, 0 ) ), array_sum( array_column( $da, 2 ) ) ) !== array( $s['sp'], $s['min'], $s['t'] );
 } ) ), array() );
+$pruefe( 'Spieler: Wer zurückgekommen ist, ist „wieder“ da', array_map( 'dct_spieler_seit', array( array( 'seit' => '2024', 'vereine' => array( '1. FC Mönchengladbach' ) ), array( 'seit' => '2026', 'vereine' => array( 'Borussia Mönchengladbach', 'Ajax Amsterdam' ) ), array( 'seit' => '', 'vereine' => array() ) ) ), array( 'seit 2024', 'seit 2026 wieder', '' ) );
 $pruefe( 'Spieler: Adressen', array( dct_spieler_url( 'dirk-dorn' ), dct_spieler_url( 'gibt-es-nicht' ), dct_spieler_vergleich_url( 'dirk-dorn', 'finn-farn' ) ), array( home_url( '/spieler/dirk-dorn/' ), '', home_url( '/vergleich/?a=dirk-dorn&b=finn-farn' ) ) );
 $muster = array( 'id' => 'muster', 'gruppe' => 'iv', 'min' => 900, 'sp' => 10, 'st' => 10, 't' => 0, 'v' => 0, 'note' => 6.5, 'tempo' => 20, 'spiele' => array() );
 $stark  = fn( $werte, $gruppe = 'iv', $min = 900 ) => array_map( fn( $l ) => array_column( $l, 1, 0 ), dct_spieler_stark( array( 'werte' => array_map( fn( $r ) => array( 1, 1.0, $r ), $werte ), 'gruppe' => $gruppe, 'min' => $min ) + $muster ) );
@@ -273,6 +274,9 @@ $pruefe( 'Vergleich: Gleich ist, was gleich aussieht, und bei Fouls gewinnt der 
 $fremd = $zwei( array( 'passquote' => array( 80, null, 1 ) ), array( 'passquote' => array( 60, null, 1 ) ), 'iv', 'tw' );
 $pruefe( 'Vergleich: Torhüter und Feldspieler nur im Ganzen', array( array_keys( dct_spieler_zeilen( ...$fremd ) ), dct_spieler_urteil( $fremd[0], $fremd[1], dct_spieler_zeilen( ...$fremd ) ) ), array( array( 'Die Saison' ), 'Ein Torhüter und ein Feldspieler: Da lässt sich nur die Saison im Ganzen vergleichen.' ) );
 $pruefe( 'Suche findet Spieler', array_map( fn( $q ) => implode( ',', array_column( array_filter( dct_suche_treffer( $q ), fn( $x ) => in_array( $x[0], array( 'Spieler', 'Vergleich' ), true ) ), 1 ) ), array( 'Dorn', 'dorn farn', 'Dirk', 'Dirk Meier', 'Langenhorst-Beispielmann', 'xyz' ) ), array( 'Dirk Dorn', 'Dorn oder Farn?,Dirk Dorn,Finn Farn', 'Dirk Dorn', '', 'Maximilian Langenhorst-Beispielmann', '' ) );
+$saeulen = array_map( fn( $s ) => array( substr_count( dct_spieler_streifen( $s ), 'M' ), substr_count( dct_spieler_streifen( $s ), '<u ' ) ), array_values( $leute ) );
+$soll    = array_map( fn( $s ) => array( count( array_filter( array_keys( dct_spieler_liga() ), fn( $i ) => $s['spiele'][ $i ][0] ?? 0 ) ), count( array_filter( array_keys( dct_spieler_liga() ), fn( $i ) => $s['spiele'][ $i ][2] ?? 0 ) ) ), array_values( $leute ) );
+$pruefe( 'Spieler: Je Einsatz eine Säule, je Spiel mit Tor ein Punkt, der Pokal fehlt', array( $saeulen, substr_count( dct_spieler_ausgaenge(), '<span' ) ), array( $soll, count( dct_spieler_liga() ) ) );
 $pruefe( 'Spieler: Vorschaubilder', array_map( fn( $u ) => dct_tb_angaben( get_page_by_path( $u[0] ), $u[1] )['titel'] ?? null, array( array( 'spieler', '' ), array( 'spieler', 'dirk-dorn' ), array( 'spieler', 'gibt-es-nicht' ), array( 'vergleich', '' ), array( 'vergleich', 'dirk-dorn~finn-farn' ) ) ), array( 'Gladbachs Kader', 'Dirk Dorn', null, 'Wer ist besser?', 'Dorn oder Farn?' ) );
 // Abpfiff: Minuten, Tabellen und Kalender
 $tor   = fn( $a, $b, $m ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m );

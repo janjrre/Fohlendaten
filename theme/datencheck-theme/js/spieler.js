@@ -2,8 +2,8 @@
 ( () => {
 	const kasten = document.querySelector( '.profis__liste' ), leiste = kasten?.querySelector( '.trainer__sort' );
 	if ( leiste ) {
-		const zeilen = [ ...kasten.querySelectorAll( 'li' ) ], hinweis = kasten.querySelector( '[data-hinweis]' ), teile = [ ...kasten.querySelectorAll( 'h2, ol' ) ], heim = zeilen.map( ( z ) => z.parentNode );
-		const eine = document.createElement( 'ol' );
+		const zeilen = [ ...kasten.querySelectorAll( 'li' ) ], hinweis = kasten.querySelector( '[data-hinweis]' ), teile = [ ...kasten.querySelectorAll( '.profis__teil, ol' ) ], heim = zeilen.map( ( z ) => z.parentNode );
+		const eine = document.createElement( 'ol' ), wie = kasten.querySelector( '.profis__spiele' )?.cloneNode( true );
 		const minuten = zeilen.map( ( z ) => z.querySelector( 'em' ).innerHTML );
 		// Je Reihenfolge: Richtung, was rechts steht, was darüber zu lesen ist. Ohne Wert steht ein Spieler am Ende.
 		const arten = {
@@ -19,10 +19,10 @@
 			hinweis.textContent = art?.[ 2 ] || '';
 			teile.forEach( ( t ) => { t.hidden = !! art; } );
 			eine.hidden = ! art;
+			if ( wie ) wie.hidden = ! art;
 			zeilen.forEach( ( z, i ) => {
 				const em = z.querySelector( 'em' ), wert = +z.dataset[ nach ];
 				em.innerHTML = minuten[ i ];
-				z.classList.toggle( 'ist-ohne-balken', !! art?.[ 1 ] );
 				if ( ! art ) heim[ i ].append( z );
 				else if ( art[ 1 ] ) {
 					const [ zahl, wort ] = wert ? art[ 1 ]( z.dataset ) : [ '–', '' ], klein = document.createElement( 'small' );
@@ -32,6 +32,10 @@
 			} );
 			if ( art ) eine.append( ...[ ...zeilen ].sort( ( a, b ) => ! +a.dataset[ nach ] - ! +b.dataset[ nach ] || art[ 0 ] * ( a.dataset[ nach ] - b.dataset[ nach ] ) || a.dataset.nr - b.dataset.nr ) );
 		};
+		if ( wie ) {
+			wie.hidden = true;
+			kasten.append( wie );
+		}
 		kasten.append( eine );
 		eine.hidden = true;
 		leiste.hidden = false;
