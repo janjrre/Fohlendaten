@@ -52,11 +52,11 @@
 		$( '[data-satz]' ).textContent = l.satz;
 		const weg = $( '[data-weg]' );
 		weg.hidden = ! l.gesamt;
-		if ( l.gesamt ) { weg.href = l.seite; weg.textContent = `Alle ${ l.gesamt } Tore von ${ l.nach }`; }
+		if ( l.gesamt ) { weg.href = l.seite; $( '[data-gesamt]' ).textContent = l.gesamt; $( '[data-von]' ).textContent = ` von ${ l.name }`; }
 		$( '[data-legende]' ).textContent = `Tore von ${ l.nach }`;
 		auswahl.value = l.kurz;
 		saeulen.forEach( ( s, k ) => { const n = l.saisons[ d.jahre[ k ] ] || 0; s.style.setProperty( '--tw', n ); s.style.setProperty( '--twl', Math.ceil( n / 2 ) ); s.style.setProperty( '--twr', Math.floor( n / 2 ) ); } );
-		main.querySelectorAll( '.torjaeger__liste li' ).forEach( ( li ) => { const da = li.querySelector( '[data-wer]' ).dataset.wer === l.kurz; li.classList.toggle( 'ist-wahl', da ); li.querySelector( '[data-wer] button' )?.setAttribute( 'aria-current', da ); } );
+		main.querySelectorAll( '.torjaeger__liste li' ).forEach( ( li ) => { const da = li.querySelector( '[data-wer]' ).dataset.wer === l.kurz; li.classList.toggle( 'ist-wahl', da ); li.querySelector( '[data-wer] a, [data-wer] button' )?.setAttribute( 'aria-current', da ); } );
 		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus. */
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? i < 1 : i > leute.length - 2 ) ) );
 		if ( springen && beste ) regler.value = d.jahre.indexOf( beste );

@@ -16,7 +16,7 @@
 		wahl.style.setProperty( '--y', `${ y }%` );
 		$( '[data-stand]' ).textContent = stand;
 		$( '[data-wann]' ).textContent = wann;
-		$( '[data-nr]' ).textContent = `Tor ${ i + 1 } von ${ d.tore.length }`;
+		$( '[data-nr]' ).textContent = `Tor ${ i + 1 }\u00a0von\u00a0${ d.tore.length }`;
 		$( '[data-spiel]' ).textContent = text;
 		if ( zettel ) { zettel.hidden = ! adresse; if ( adresse ) zettel.href = adresse; }
 		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus. */

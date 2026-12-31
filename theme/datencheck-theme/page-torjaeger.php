@@ -44,7 +44,7 @@ while ( have_posts() ) :
 				<div>
 					<p data-zeile><?php echo esc_html( dct_torjaeger_unterzeile( $dct_s ) ); ?></p>
 					<p data-satz><?php echo esc_html( dct_torjaeger_satz( $dct_s ) ); ?></p>
-					<p><a class="pfeil" data-weg href="<?php echo esc_url( dct_torseite_url( $dct_s['wer'] ) ); ?>"><?php echo esc_html( 'Alle ' . ( $dct_s['liga'] + $dct_s['zweite'] + $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ) . ' Tore von ' . $dct_s['wer'] ); ?></a></p>
+					<p><a class="pfeil" data-weg href="<?php echo esc_url( dct_torseite_url( $dct_s['wer'] ) ); ?>">Alle <span data-gesamt><?php echo (int) ( $dct_s['liga'] + $dct_s['zweite'] + $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ); ?></span> Tore<span class="screen-reader-text" data-von><?php echo esc_html( ' von ' . $dct_s['name'] ); ?></span></a></p>
 				</div>
 				<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Einen Platz nach oben">‹</button><label><span class="screen-reader-text">Spieler</span><select data-spieler></select></label><button type="button" data-schritt="1" aria-label="Einen Platz nach unten">›</button></p>
 			</section>

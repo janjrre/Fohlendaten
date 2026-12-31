@@ -63,12 +63,6 @@ function dct_torseite_nach( $s ) {
 	return explode( ',', $s['wer'] )[0];
 }
 
-/** „Heynckes’“, „Netzers“ */
-function dct_torseite_wessen( $s ) {
-	$nach = dct_torseite_nach( $s );
-	return $nach . ( preg_match( '/(?:s|ß|x|z|ce)$/u', $nach ) ? '’' : 's' );
-}
-
 /**
  * Alles für die Seite: tore, spiele (je Spiel: tor, anzahl, tore), saisons (Jahr => Tore, auch die Jahre ohne), laenge (90 oder 120), viertel,
  * bilanz (Siege, Remis, Niederlagen in Spielen mit Tor), wo (zu Hause, auswärts, neutraler Platz), fuehrung, elfer, serie (Zahl, erster und letzter Tag), gegner, gross.
@@ -227,12 +221,12 @@ function dct_torseite_wege( $s ) {
 /** Was js/torseite.js braucht: tore (x, y, Spiel, Zwischenstand, Zeit), spiele (Text, Adresse). */
 function dct_torseite_daten( $d ) {
 	$jahre  = array_keys( $d['saisons'] );
-	$spiele = array_map( fn( $x ) => array( dct_torseite_spiel( $x['tor'] ) . ( $x['tor']['wett'] ? ', ' . $x['tor']['wett'] : '' ), $x['tor']['url'] ), $d['spiele'] );
+	$spiele = array_map( fn( $x ) => array( dct_fest( dct_torseite_spiel( $x['tor'] ) . ( $x['tor']['wett'] ? ', ' . $x['tor']['wett'] : '' ) ), $x['tor']['url'] ), $d['spiele'] );
 	$tore   = array();
 	foreach ( $d['spiele'] as $nr => $x ) {
 		foreach ( $x['tore'] as $t ) {
 			list( $links, $oben ) = dct_torseite_ort( $t, $jahre, $d['laenge'] );
-			$tore[]               = array( round( $links * 100, 2 ), round( $oben * 100, 2 ), $nr, $t['zum'], $t['min'] . ' Minute' . ( $t['elfer'] ? ' per Elfmeter' : '' ) );
+			$tore[]               = array( round( $links * 100, 2 ), round( $oben * 100, 2 ), $nr, $t['zum'], dct_fest( $t['min'] . ' Minute' ) . ( $t['elfer'] ? ' per Elfmeter' : '' ) );
 		}
 	}
 	return array( 'tore' => $tore, 'spiele' => $spiele );

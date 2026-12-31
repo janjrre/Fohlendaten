@@ -902,6 +902,20 @@ $pruefe( 'Torjäger: Die bekannten Zahlen stimmen', array_map( $t_vor, array( 'H
 $pruefe( 'Torjäger: Zwei Nielsens, zwei Kremers, zwei Schulz', array( isset( $t_wer['Nielsen'], $t_wer['Kremers'] ), dct_torjaeger_name( 'Nielsen, Peter' ), dct_torjaeger_name( 'Kremers, Erwin' ), $t_wer['Nielsen, Peter']['kurz'], count( array_filter( array_keys( $t_wer ), fn( $w ) => 'Schulz' === explode( ',', $w )[0] ) ) ), array( false, 'Peter Nielsen', 'Erwin Kremers', 'nielsen-peter', 2 ) );
 $pruefe( 'Torjäger: Das annullierte 7:1 gegen Inter zählt nicht, jede Adresse gibt es einmal', array( count( array_filter( $t_alt, fn( $t ) => '19711020' === wp_date( 'Ymd', $t['zeit'] ) ) ), count( array_unique( array_column( $t_wer, 'kurz' ) ) ) ), array( 0, count( $t_wer ) ) );
 $pruefe( 'Torjäger: Gleich viele Tore, gleicher Platz, und die Liste fällt', array( count( array_filter( array_values( $t_wer ), fn( $s ) => $s['platz'] !== 1 + count( array_filter( $t_wer, fn( $x ) => $x['liga'] > $s['liga'] ) ) ) ) ), array( 0 ) );
+// Jeder mit mindestens zehn Bundesligatoren hat eine eigene Seite.
+$t_seiten = dct_torseiten();
+$t_summen = array_map( 'dct_torseite', $t_seiten );
+$pruefe( 'Torseiten: Jeder mit mindestens zehn Ligatoren, jede Adresse einmal und ohne Umlaut', array( count( $t_seiten ), array_filter( array_keys( $t_seiten ), fn( $k ) => ! preg_match( '/^[a-z0-9-]+$/', $k ) ), isset( $t_seiten['jupp-heynckes'], $t_seiten['guenter-netzer'], $t_seiten['raffael'], $t_seiten['arie-van-lent'] ) ), array( count( array_filter( $t_wer, fn( $s ) => $s['liga'] > 9 ) ), array(), true ) );
+$pruefe( 'Torseiten: Saisons, Viertelstunden, Orte und Gegner ergeben dieselbe Summe, die Bilanz so viele Spiele', array_keys( array_filter( $t_summen, function ( $d ) {
+	$n = count( $d['tore'] );
+	return array_sum( $d['saisons'] ) !== $n || array_sum( $d['viertel'] ) !== $n || array_sum( $d['wo'] ) !== $n || array_sum( $d['gegner'] ) !== $n || array_sum( $d['bilanz'] ) !== count( $d['spiele'] );
+} ) ), array() );
+$pruefe( 'Torseiten: Jedes Tor hat Minute und Spielstand, kein Punkt liegt außerhalb', array_sum( array_map( fn( $d ) => count( array_filter( $d['tore'], function ( $t ) use ( $d ) {
+	$ort = dct_torseite_ort( $t, array_keys( $d['saisons'] ), $d['laenge'] );
+	return ! preg_match( '/^\d+:\d+$/', $t['zum'] ) || '' === $t['min'] || min( $ort ) < 0 || max( $ort ) > 1;
+} ) ), $t_summen ) ), 0 );
+$t_h = dct_torseite( $t_seiten['jupp-heynckes'] );
+$pruefe( 'Torseiten: Heynckes 263 Tore, fünf beim 12:0. Das Eigentor von 1972 zählt nicht für Nickel', array( count( array_filter( $t_h['tore'], fn( $t ) => $t['saison'] < $t_jetzt ) ), count( $t_h['gross'][0]['tore'] ), $t_h['gross'][0]['tor']['tore'], array_key_first( dct_torseite( $t_seiten['harald-nickel'] )['saisons'] ) ), array( 263, 5, 12, 1979 ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );
