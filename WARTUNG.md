@@ -66,6 +66,22 @@ Noten, Stärken und Schwächen zeigt das Theme nur, wenn in der Datei `note` und
 
 Verlässt jemand den Verein, bleibt der Eintrag in `kader.json` und bekommt `bis` (Tag des Abgangs, `2027-01-20`) und, wenn bekannt, `danach` (ein ganzer Satz: wohin) und `meldung` (Adresse der Nachricht vom Verein). Seine Spiele bleiben in `spiele.json`. Die eigene Seite und ihr Text bleiben auch, im Kader, im Vergleich und in „Deine Elf“ fehlt der Name.
 
+## Nach einem Spieltag
+
+Auf der Website rechnet das Theme selbst neu. Dazu legt der Ablauf „Zahlen zum Spieltag“ einen Bericht mit den Zahlen, dem Vergleich zu früheren Spielzeiten und drei Grafiken in den Zweig `zahlen`, sobald der Spieltag zu Ende ist. Von Hand: `python3 -I werkzeuge/spieltag.py zielordner`. Vor dem Veröffentlichen mit dem Spielbericht auf borussia.de vergleichen, denn bei OpenLigaDB tragen Freiwillige ein.
+
+Im selben Zweig liegen die Auszählungen seit 1965 zum Herunterladen. Was dort hinein darf und was nicht, steht oben in `werkzeuge/offene_daten.py`.
+
+## Wenn GitHub etwas meldet
+
+- **„Die Website antwortet nicht“** oder **„Der tägliche Check der Website hat etwas gefunden“**: `python3 -I werkzeuge/website.py` zeigt den Stand von jetzt. Eine verlegte Anstoßzeit kann eine Stunde lang abweichen, so lange braucht die Website zum Nachholen. Der Eintrag schließt sich von selbst.
+- **„Die Zahlen zum Spieltag widersprechen sich“**: Vermutlich fehlt bei OpenLigaDB ein Tor oder ein Ergebnis. Dort nachsehen und eintragen, der nächste Lauf rechnet neu.
+- GitHub schaltet Abläufe nach Zeitplan ab, wenn 60 Tage lang nichts im Repository passiert. Sie lassen sich unter „Actions“ wieder einschalten.
+
+## Newsletter
+
+Liegt fertig im Plugin und ist aus, bis in den Einstellungen ein Schlüssel von Brevo steht und die Datenschutzseite Brevo nennt. Vorher erscheint nirgends ein Formular. „Beiträge“, „Newsletter“ stellt die Ausgabe der Woche zusammen und legt sie bei Brevo als Entwurf ab. Verschickt wird nur dort und nur von Hand.
+
 ## Nach einem Pokalspiel
 
 ```bash
