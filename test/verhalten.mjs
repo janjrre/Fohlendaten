@@ -508,7 +508,7 @@ for ( const s of liste( 'TORSEITE' ) ) {
 		const k = await feld.boundingBox();
 		await p.mouse.move( k.x + tore[ ziel ][ 0 ] / 100 * k.width, k.y + tore[ ziel ][ 1 ] / 100 * k.height );
 		const ende = await lies();
-		melde( passt( ende, ziel ) && ende.spiel.length > 12 && /\/saison\/\d{4}-\d\d\/[a-z-]+\/$/.test( ende.weg ), `${ s } ${ w }: Unter der Maus erscheint das letzte Tor, ${ ende.wann } zum ${ ende.stand }` );
+		melde( passt( ende, ziel ) && ende.spiel.length > 12 && /\/saison\/\d{4}-\d\d\/[a-z0-9-]+\/$/.test( ende.weg ), `${ s } ${ w }: Unter der Maus erscheint das letzte Tor, ${ ende.wann } zum ${ ende.stand }` );
 		const saison = p.locator( '.torseite__liste details:not( [open] )' ).first(), zu = ! await saison.locator( 'li' ).first().isVisible();
 		await p.locator( '.torseite__liste details:not( [open] ) summary' ).first().click();
 		melde( zu && await p.locator( '.torseite__liste details[open]' ).count() === 2 && await p.locator( '.torseite__liste details[open] li' ).last().isVisible(), `${ s } ${ w }: Die nächste Saison klappt auf` );
@@ -789,7 +789,7 @@ for ( const s of liste( 'SAISON' ) ) {
 	const m = await p.evaluate( () => ( { summe: [ ...document.querySelectorAll( '.zeit__minuten b' ) ].reduce( ( a, b ) => a + +b.textContent.replace( '.', '' ), 0 ), streifen: [ ...document.querySelectorAll( '.zeit__spiele .ausschlag' ) ].map( ( b ) => [ ...b.querySelectorAll( 'path:not(.halbzeit)' ) ].reduce( ( a, w ) => a + [ ...w.getAttribute( 'd' ).matchAll( /M(\d+) [\d.]+(?:V[\d.]+)?H(\d+)/g ) ].reduce( ( x, z ) => x + ( z[ 2 ] - z[ 1 ] ), 0 ), 0 ) - 3 ) } ) );
 	melde( m.streifen.length > 25 && m.streifen.every( ( n ) => n === 90 ) && m.summe === m.streifen.length * 90, `${ s }: Minuten der Spielzeit stimmen (${ m.streifen.length } Spiele, ${ m.summe } Minuten)` );
 	await p.goto( BASIS + '/saison/zufall/' );
-	melde( /\/saison\/\d{4}-\d\d\/[a-z-]+\/$/.test( p.url() ) && await p.locator( '.zettel h1' ).count() === 1, `${ s }: Irgendein Spiel (${ p.url().split( '/saison/' )[ 1 ] })` );
+	melde( /\/saison\/\d{4}-\d\d\/[a-z0-9-]+\/$/.test( p.url() ) && await p.locator( '.zettel h1' ).count() === 1, `${ s }: Irgendein Spiel (${ p.url().split( '/saison/' )[ 1 ] })` );
 	await p.close();
 }
 for ( const s of liste( 'SAISON' ) ) {
