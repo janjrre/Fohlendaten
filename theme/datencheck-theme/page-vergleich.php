@@ -15,6 +15,8 @@ if ( count( $dct_paare ) > 1 && count( $dct_paare ) % 2 ) {
 	$dct_minuten = array_map( fn( $p ) => array_sum( array_column( $p, 'min' ) ), $dct_paare );
 	unset( $dct_paare[ array_search( min( $dct_minuten ), $dct_minuten, true ) ] );
 }
+// Ist die Seite selbst noch ein Entwurf, gibt es keine Links und auch keine Überschrift dafür.
+$dct_wege    = dct_wege( array_map( fn( $p ) => array( dct_spieler_vergleich_url( $p[0]['id'], $p[1]['id'] ), $p[0]['name'] . ' und ' . $p[1]['name'] ), array_values( $dct_paare ) ) );
 $dct_wertung = (bool) dct_spieler_gewertet( $dct_zeilen );
 $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 ?>
@@ -80,10 +82,10 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 		</div>
 		<p><button type="button" class="knopf" data-bild data-saison="<?php echo esc_attr( dct_spieler_daten()['saison'] ); ?>" hidden>Als Bild teilen</button></p>
 	</section>
-	<?php if ( $dct_paare ) : ?>
+	<?php if ( $dct_wege ) : ?>
 	<section class="zweikampf__paare" aria-labelledby="z-paare">
 		<h2 class="ueberschrift" id="z-paare">Andere Duelle im Kader</h2>
-		<?php echo dct_wege( array_map( fn( $p ) => array( dct_spieler_vergleich_url( $p[0]['id'], $p[1]['id'] ), $p[0]['name'] . ' und ' . $p[1]['name'] ), array_values( $dct_paare ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<?php echo $dct_wege; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<?php endif; ?>
 	<div class="zeiten__fuss">
