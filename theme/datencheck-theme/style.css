@@ -215,6 +215,7 @@ button, summary { cursor: pointer; }
 .gegnerband__balken { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); display: flex; gap: 2px; margin-top: .75rem; }
 .gegnerband__balken i { flex-basis: 0; min-width: max-content; padding: .3rem .4rem; font: 900 var(--g1)/1 var(--titel); background: var(--n); color: #fff; } .gegnerband__balken .ist-s { background: var(--s); } .gegnerband__balken .ist-u { background: var(--u); color: #000; }
 .gegnerband .klein { margin-top: .5rem; color: var(--grau); }
+@media (forced-colors: active) { .schriftbild { forced-color-adjust: none; } .auftritt__tafel { border: 1px solid; } .gegnerband__balken i { forced-color-adjust: none; outline: 1px solid CanvasText; outline-offset: -1px; } }
 @media (hover: hover) { .auftritt:hover h2 a, .gegnerband li:hover h3 a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; } }
 
 /* ---------- Zeilen mit kleinem Bild ---------- */
@@ -3625,6 +3626,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 }
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
+	.auftritt h2 a:focus-visible { outline: 3px solid #fff; }
 	.kull__oben .blatt { margin-top: 2rem; }
 	.rechner__stand { row-gap: .125rem; } .rechner__stand .rechner__zahl { grid-row: 1 / span 2; }
 	.is-style-zahl { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; } .is-style-zahl .wp-block-group__inner-container { grid-column: 1 / -1; }
@@ -3635,6 +3637,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 /* Browser ohne Containereinheiten (iPhones mit iOS 15, Firefox bis 109): Dort fiele jede Schriftgröße mit cqw auf die normale Textgröße zurück. */
 @supports not (width: 1cqw) {
+	.auftritt h2 { font-size: min(var(--g7), 185vw / var(--wort, 8)); }
 	.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 212vw / var(--wort, 8)); }
 	.abend .spiel__paarung { font-size: min(var(--g5), 9.4vw); }
 	:is(.zeile__bild, .kachel__bild) .schriftbild { font-size: clamp(2.5rem, 42vw / var(--n), 6rem); }
@@ -3646,6 +3649,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.gegen__feld b { font: 900 min(1.7rem, 4.3vw)/1 var(--titel); }
 	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; }
 	@media (min-width: 60rem) {
+		.auftritt h2 { font-size: min(var(--g7), 76vw / var(--wort, 8)); }
 		.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 103vw / var(--wort, 8), 90rem / var(--wort, 8)); }
 		.auftakt--dunkel h1 { font-size: min(var(--g6), 84vw / var(--wort, 13), 67rem / var(--wort, 13)); } .auftakt--dunkel .auftakt__jahr + h1 { font-size: min(var(--g5), 84vw / var(--wort, 13), 67rem / var(--wort, 13)); }
 	}
