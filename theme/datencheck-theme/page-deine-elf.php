@@ -6,6 +6,12 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 the_post();
 $dct_kader = dct_kader( get_post() );
+$dct_leute = dct_spieler_daten()['spieler'];
+if ( count( $dct_leute ) > 17 ) {
+	$dct_kader           = dct_elf_abgleich( $dct_kader, $dct_leute );
+	$dct_kader['quelle'] = implode( ' und ', array_unique( array_filter( array( $dct_kader['quelle'], 'borussia.de' ) ) ) );
+	$dct_kader['stand']  = wp_date( 'j. F Y', strtotime( dct_spieler_daten()['stand'] . ' 12:00' ) );
+}
 $dct_n     = dct_elf_spiel();
 $dct_gegen = dct_elf_gegen();
 $dct_daten = array( 'formationen' => dct_formationen(), 'plaetze' => dct_elf_plaetze(), 'gegen' => $dct_gegen, 'gegner' => $dct_n ? $dct_n['gegner'] : '', 'alle' => array_values( array_unique( array_column( dct_saison()['spiele'] ?? array(), 'gegner' ) ) ) );

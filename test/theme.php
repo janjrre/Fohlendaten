@@ -130,6 +130,9 @@ $k_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 
 $k    = dct_kader( $k_id );
 wp_delete_post( $k_id, true );
 $pruefe( 'Kader aus dem Text der Seite', array( array_map( fn( $l ) => array_map( fn( $p ) => $p['nr'] . ' ' . $p['kurz'] . ' ' . implode( '/', $p['pos'] ), $l ), $k['gruppen'] ), $k['stand'], $k['quelle'] ), array( array( 'Tor' => array( '1 Ast GK' ), 'Abwehr' => array( '5 Łąka CB/RM', '14 Dorn LB' ), 'Sturm' => array( '9 Čaj ' ) ), '3. Januar 2027', 'FotMob' ) );
+$ab = fn( $nr, $name, $teil, $pos ) => compact( 'nr', 'name', 'teil', 'pos' );
+$k2 = dct_elf_abgleich( $k, array( $ab( 1, 'Anton Ast', 'Torwart', 'Torwart' ), $ab( 5, 'Jan Uwe Łąka', 'Abwehr', 'Linksverteidiger' ), $ab( 14, 'Zeno Zimt', 'Mittelfeld', 'Zentrales Mittelfeld' ), $ab( 39, 'Ian de Neu', 'Sturm', 'Offensive Außenbahn' ) ) );
+$pruefe( 'Kader: Namen und Zugänge von den Spielerseiten, Positionen von der Seite', array_map( fn( $l ) => array_map( fn( $p ) => $p['nr'] . ' ' . $p['name'] . ' ' . implode( '/', $p['pos'] ), $l ), $k2['gruppen'] ), array( 'Tor' => array( '1 Anton Ast GK' ), 'Abwehr' => array( '5 Jan Uwe Łąka CB/RM' ), 'Mittelfeld' => array( '14 Zeno Zimt CM' ), 'Sturm' => array( '39 Ian de Neu LW/RW' ) ) );
 $pruefe( 'Jede Formation hat elf bekannte Plätze und stimmt mit ihrem Namen überein', array_filter( dct_formationen(), fn( $f, $n ) => count( $f ) !== 11 || array_sum( explode( '-', $n ) ) !== 10 || 'TW' !== $f[0][0] || array_diff( array_column( $f, 0 ), array_keys( dct_elf_plaetze() ) ), ARRAY_FILTER_USE_BOTH ), array() );
 
 // Suche: Seiten zum Nachschlagen stehen über den Beiträgen.
