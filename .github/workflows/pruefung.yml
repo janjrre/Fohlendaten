@@ -32,10 +32,10 @@ jobs:
           git cat-file -e "$ab^{commit}" 2> /dev/null || ab=
           python3 -I test/oeffentlich.py ${ab:+"$ab"}
       - name: Codeanalyse
-        if: always()
+        if: ${{ !cancelled() }}
         run: werkzeuge/analyse/analyse.sh "$RUNNER_TEMP/analyse"
       - name: Diese Abläufe hier
-        if: always()
+        if: ${{ !cancelled() }}
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
 
   website:
@@ -55,11 +55,11 @@ jobs:
         if: startsWith(matrix.teil, '1/')
         run: php test/theme.php "$WEBSITE"
       - name: Fotos und ihre Angaben
-        if: always() && startsWith(matrix.teil, '1/')
+        if: ${{ !cancelled() && startsWith(matrix.teil, '1/') }}
         run: python3 -I test/fotos.py "$WEBSITE/wp-content/plugins/fohlendaten-fotos/bilder"
       - name: Jede Seite lesen, jedem Link folgen
-        if: always()
+        if: ${{ !cancelled() }}
         run: TEIL=${{ matrix.teil }} node test/rundgang.mjs
       - name: PHP-Meldungen
-        if: always()
+        if: ${{ !cancelled() }}
         run: test/meldungen.sh

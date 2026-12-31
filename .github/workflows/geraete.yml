@@ -42,10 +42,10 @@ jobs:
       - name: Alle Seiten in 18 Größen
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
       - name: PHP-Meldungen
-        if: always()
+        if: ${{ !cancelled() }}
         run: test/meldungen.sh
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: 'bilder-${{ matrix.art }}-${{ strategy.job-index }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
   bedienung:
@@ -65,20 +65,20 @@ jobs:
       - name: Bedienung
         run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/ /vorbericht/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' HEIM='/zu-hause/' SUCHE='/?s=bayern' DEINE='/deine-spiele/' TIPP='/tippspiel/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' CHANCE='/ueberraschungen/' TORE='/torjaeger/' WAND='/gladbacher/' TORSEITE='/gladbacher/jupp-heynckes/' BANK='/trainer/hennes-weisweiler/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ALBUM='/fotos/' HEFT='/stadionheft/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' SPIELER='/spieler/' PROFI='/spieler/dirk-dorn/' ZWEI='/vergleich/?a=dirk-dorn&b=finn-farn' node test/verhalten.mjs ${{ matrix.art }}
       - name: Pfeile hinter Links
-        if: always()
+        if: ${{ !cancelled() }}
         run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}
       - name: Barrierefreiheit
-        if: always()
+        if: ${{ !cancelled() }}
         run: node test/barrierefrei.mjs ${{ matrix.art }}
       # In Chromium dauert das am längsten und läuft deshalb unten für sich.
       - name: Kontrastmodus, große Schrift und weite Abstände
-        if: always() && matrix.art != 'chromium'
+        if: ${{ !cancelled() && matrix.art != 'chromium' }}
         run: node test/lesbarkeit.mjs ${{ matrix.art }}
       - name: PHP-Meldungen
-        if: always()
+        if: ${{ !cancelled() }}
         run: test/meldungen.sh
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: 'pfeile-${{ matrix.art }}', path: '${{ runner.temp }}/bilder', if-no-files-found: ignore, retention-days: 5 }
 
   chromium:
@@ -104,10 +104,10 @@ jobs:
         if: matrix.was == 'ruhe'
         run: ARBEITER=3 node test/ruhe.mjs
       - name: Kleiner Stil für den Blog
-        if: always() && matrix.was == 'ruhe'
+        if: ${{ !cancelled() && matrix.was == 'ruhe' }}
         run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/
       - name: PHP-Meldungen
-        if: always()
+        if: ${{ !cancelled() }}
         run: test/meldungen.sh
 
   android:
@@ -131,7 +131,7 @@ jobs:
           disable-animations: true
           script: BILDER="$RUNNER_TEMP/bilder" node test/android.mjs
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: bilder-android, path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
   tempo:
@@ -147,5 +147,5 @@ jobs:
       - name: Laden die Seiten so schnell wie vereinbart?
         run: BERICHT="$RUNNER_TEMP/tempo" node test/tempo.mjs
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: ladezeiten, path: '${{ runner.temp }}/tempo', retention-days: 14 }

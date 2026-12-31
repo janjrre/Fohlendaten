@@ -40,5 +40,5 @@ jobs:
           docker run --rm --network host --ipc host -v "$RUNNER_TEMP/alt:/alt" -w /alt -e BASIS -e SEITEN -e DULDEN -e LAUT=1 -e GANZ=1 -e ARBEITER=3 -e BREITEN="375x667 768x1024 1366x768" -e BILDER=/alt/bilder -e PLAYWRIGHT=playwright-core \
             mcr.microsoft.com/playwright:v${{ matrix.fassung }}-focal sh -c "npm install --no-save playwright-core@${{ matrix.fassung }} && node geraete.mjs ${{ matrix.art }}"
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: 'bilder-${{ matrix.kurz }}', path: '${{ runner.temp }}/alt/bilder', retention-days: 5 }

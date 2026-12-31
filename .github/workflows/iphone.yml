@@ -70,5 +70,5 @@ jobs:
       - name: Echtes Safari im Simulator
         run: GERAET=${{ matrix.geraet }} TEIL=${{ matrix.teil }} BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: ${{ !cancelled() }}
         with: { name: 'bilder-iphone-${{ matrix.kurz }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
