@@ -281,6 +281,7 @@ foreach ( $partie as $i => &$g ) {
 		}
 		$g[6][] = array( $z[0], $g[3], $g[4], $z[3], $z[4], $z[5] );
 	}
+	$g[7] = $i % 5 ? 'https://example.org/bericht' : '';
 	foreach ( $kader as &$s ) {
 		$s   += array( 'auf' => array( 0, 0 ), 'zunull' => 0 );
 		$e    = $s['spiele'][ $i ];

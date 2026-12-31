@@ -31,7 +31,7 @@
 				em.innerHTML = minuten[ i ];
 				if ( ! art ) heim[ i ].append( z );
 				else if ( art[ 1 ] ) {
-					const [ zahl, wort ] = wert ? art[ 1 ]( z.dataset ) : [ '–', '' ], klein = document.createElement( 'small' );
+					const [ zahl, wort ] = wert || nach === 'tore' ? art[ 1 ]( z.dataset ) : [ '–', '' ], klein = document.createElement( 'small' );
 					klein.textContent = wort && ` ${ wort }`;
 					em.replaceChildren( zahl, klein );
 				}
@@ -59,7 +59,7 @@
 	wink.textContent = ' Tippe ein Spiel an.';
 	document.querySelector( '.profi__saison .unterzeile' ).append( wink );
 	const zeige = ( z ) => {
-		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a' ), text = karte.querySelector( '[data-text]' );
+		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a:not([data-bericht])' ), text = karte.querySelector( '[data-text]' );
 		feld.querySelector( '.ist-da' )?.classList.remove( 'ist-da' );
 		z.classList.add( 'ist-da' );
 		karte.querySelector( 'b' ).textContent = s.querySelector( 'b' ).textContent;

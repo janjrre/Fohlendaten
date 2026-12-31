@@ -306,7 +306,7 @@ def bauen(kaderdatei, spieledatei, jahredatei, ziel):
         fremd = [n for n in (*z, *s["bank"], *s["gelb"]) if n not in bekannt]
         if fremd:
             fehler.append(f"{s['tag']}: {fremd} fehlen in kader.json")
-        partien.append([s["tag"], s["gegner"], s["heim"], *(stand[-1] if stand else (0, 0)), s["pokal"], s["tore"]])
+        partien.append([s["tag"], s["gegner"], s["heim"], *(stand[-1] if stand else (0, 0)), s["pokal"], s["tore"], s["bericht"]])
 
     aus = []
     for s in kader["spieler"]:

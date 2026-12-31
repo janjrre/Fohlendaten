@@ -50,7 +50,7 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 		<div>
 		<?php foreach ( $dct_spalte as $dct_titel => $dct_liste ) : ?>
 		<table class="gegenueber">
-			<caption><?php echo esc_html( $dct_titel ); ?><?php if ( ! in_array( $dct_titel, array( 'Die Saison', 'Alle Jahre in der Bundesliga' ), true ) ) : ?> <small>je 90 Minuten</small><?php endif; ?></caption>
+			<caption><?php echo esc_html( $dct_titel ); ?><?php if ( ! in_array( $dct_titel, array( 'Diese Saison in der Bundesliga', 'Alle Jahre in der Bundesliga' ), true ) ) : ?> <small>je 90 Minuten</small><?php endif; ?></caption>
 			<thead><tr><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[0] ) ); ?></th><th scope="col"><span class="screen-reader-text">Wert</span></th><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[1] ) ); ?></th></tr></thead>
 			<tbody>
 				<?php
