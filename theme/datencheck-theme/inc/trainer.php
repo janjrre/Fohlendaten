@@ -86,6 +86,10 @@ function dct_trainer_spiele() {
  * Je Amtszeit: name, kurz, zeit, spiele, bilanz, schnitt (nur Bundesliga, null unter zehn Spielen), zweite, erfolge, auf (Saisons mit Aufstieg).
  */
 function dct_trainer_amtszeiten() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
 	$liste  = dct_trainer_liste();
 	$spiele = array_fill( 0, count( $liste ), array() );
 	$letzte = array();

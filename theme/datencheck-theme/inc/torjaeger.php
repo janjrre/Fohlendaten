@@ -33,18 +33,41 @@ const DCT_TORKOENIGE = array( 1973 => array( 'Heynckes', 'Gerd Müller' ), 1974 
  * Jedes Gladbacher Tor in einem gewerteten Pflichtspiel seit 1965, das älteste zuerst.
  * Köppels 1:0 gegen Bremen im Spiel mit dem Pfostenbruch ist dabei: Gewertet wurde es mit 0:2, beim DFB blieb das Tor stehen.
  * Ein Tor: wer („Heynckes“, „Nielsen, Peter“, „Eigentor“, leer, wenn der Name fehlt), wo („liga“, „zweite“, „pokal“, „europa“, „relegation“), wett („UEFA-Cup“, leer in der Liga), saison, zeit, gegner, heim, neutral, tore, gegen,
- * elfer, bei (Spielminute, die Nachspielzeit zählt zur letzten), min („90.+3“), zum („2:1“ aus Gladbacher Sicht), dauer, url.
+ * elfer, bei (Spielminute, die Nachspielzeit zählt zur letzten), min („90.+3“), zum („2:1“ aus Gladbacher Sicht), dauer, kurz (für dct_tor_url()).
  */
 function dct_tor_liste() {
 	static $aus = null;
 	if ( null === $aus ) {
-		$aus = array_merge( ...array_map( 'dct_tore_saison', dct_profil_zeiten() ) );
+		$alt = dct_tore_alt();
+		$aus = array_merge( ...array_map( fn( $p ) => $alt[ $p['jahr'] ] ?? dct_tore_saison( $p ), dct_profil_zeiten() ) );
 		usort( $aus, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 	}
 	return $aus;
 }
 
-/** Dasselbe für eine Spielzeit aus dct_profil_zeiten(). */
+/**
+ * Die Tore der Spielzeiten, an denen sich nichts mehr ändert: Jahr => Tore. Eine Woche lang gemerkt und mit jeder Fassung neu gebaut,
+ * sonst läse jede Seite über Torjäger und Trainer alle Spielzettel seit 1965. Wo eine Spielzeit noch in den Einstellungen steht, fehlt sie hier.
+ */
+function dct_tore_alt() {
+	$felder = array( 'wer', 'wo', 'wett', 'saison', 'zeit', 'gegner', 'heim', 'neutral', 'tore', 'gegen', 'elfer', 'bei', 'min', 'zum', 'dauer', 'kurz' );
+	$fest   = array_values( array_filter( dct_profil_zeiten(), fn( $p ) => ! $p['neu'] && ! get_option( 'dct_zettel_' . $p['jahr'] ) ) );
+	$marke  = DCT_VERSION . '-' . md5( (string) wp_json_encode( array_column( $fest, 'liga', 'jahr' ) ) );
+	$da     = get_transient( 'dct_tore' );
+	if ( ! is_string( $da ) || ! str_starts_with( $da, $marke . "\n" ) ) {
+		$alle = array_combine( array_column( $fest, 'jahr' ), array_map( fn( $p ) => array_map( fn( $t ) => array_map( fn( $f ) => $t[ $f ], $felder ), dct_tore_saison( $p ) ), $fest ) );
+		$da   = $marke . "\n" . wp_json_encode( $alle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		set_transient( 'dct_tore', $da, WEEK_IN_SECONDS );
+	}
+	return array_map( fn( $jahr ) => array_map( fn( $t ) => array_combine( $felder, $t ), $jahr ), (array) json_decode( substr( $da, strlen( $marke ) + 1 ), true ) );
+}
+
+/** Adresse des Spielzettels zu einem Tor. */
+function dct_tor_url( $t ) {
+	return dct_zettel_adresse( $t['kurz'], $t['saison'] );
+}
+
+/** Dasselbe wie dct_tor_liste() für eine Spielzeit aus dct_profil_zeiten(). */
 function dct_tore_saison( $p ) {
 	$aus = array();
 	foreach ( dct_zettel( $p['jahr'] ) as $z ) {
@@ -55,12 +78,13 @@ function dct_tore_saison( $p ) {
 		$wo      = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
 		$wir     = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 		$pfosten = ! $z['pokal'] && '19710403' === wp_date( 'Ymd', $z['zeit'] );
+		$kurz    = dct_zettel_kurz( $z );
 		foreach ( $pfosten ? array( array( 7, true, true, 'Köppel', '', '1:0' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
 			if ( $t[2] !== $z['heim'] ) {
 				continue;
 			}
 			$zum   = explode( ':', $t[5] ?? '' );
-			$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'wett' => $wett, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'neutral' => ! empty( $z['neutral'] ), 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'bei' => min( $t[1] ? 45 : $z['dauer'], $t[0] ), 'min' => dct_zettel_minute( $t, $z['dauer'] ), 'zum' => implode( ':', $z['heim'] ? $zum : array_reverse( $zum ) ), 'dauer' => $z['dauer'], 'url' => dct_zettel_url( $z, $p['jahr'] ) );
+			$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'wett' => $wett, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'neutral' => ! empty( $z['neutral'] ), 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'bei' => min( $t[1] ? 45 : $z['dauer'], $t[0] ), 'min' => dct_zettel_minute( $t, $z['dauer'] ), 'zum' => implode( ':', $z['heim'] ? $zum : array_reverse( $zum ) ), 'dauer' => $z['dauer'], 'kurz' => $kurz );
 		}
 	}
 	return $aus;

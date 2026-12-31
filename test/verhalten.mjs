@@ -485,6 +485,7 @@ for ( const s of liste( 'TORE' ) ) {
 	}
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.torjaeger a[href*="/saison/"] >> visible=true' ).count() > 5, `${ s }: Die Spiele mit den meisten Toren führen zum Spielzettel` );
 	melde( await ohne.locator( '.torjaeger__saeulen i' ).count() > 50 && await ohne.locator( '.torjaeger__liste li' ).count() > 20 && ( await ohne.locator( '[data-zahl]' ).textContent() ).trim() === '195' && ! await ohne.locator( '[data-spieler]' ).isVisible() && ! await ohne.locator( '[data-schritt]' ).first().isVisible() && ! await ohne.locator( '.torjaeger__bild input' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Listen, ohne tote Knöpfe` );
 	await ohne.close();
 }

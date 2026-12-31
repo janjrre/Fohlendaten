@@ -2,7 +2,7 @@
 /**
  * Eine Seite für jeden mit zehn und mehr Bundesligatoren: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten.
  *
- * Adressen: /torjaeger/ und /torjaeger/jupp-heynckes/. Gerechnet wird mit dct_tor_liste(), gespeichert wird nichts.
+ * Adressen: /torjaeger/ und /torjaeger/jupp-heynckes/. Gerechnet wird mit dct_tor_liste(), im Browser wird nichts gespeichert.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -243,7 +243,7 @@ function dct_torseite_wege( $s ) {
 /** Was js/torseite.js braucht: tore (x, y, Spiel, Zwischenstand, Zeit), spiele (Text, Adresse). */
 function dct_torseite_daten( $d ) {
 	$jahre  = array_keys( $d['saisons'] );
-	$spiele = array_map( fn( $x ) => array( dct_fest( dct_torseite_spiel( $x['tor'] ) . ( $x['tor']['wett'] ? ', ' . $x['tor']['wett'] : '' ) ), $x['tor']['url'] ), $d['spiele'] );
+	$spiele = array_map( fn( $x ) => array( dct_fest( dct_torseite_spiel( $x['tor'] ) . ( $x['tor']['wett'] ? ', ' . $x['tor']['wett'] : '' ) ), dct_tor_url( $x['tor'] ) ), $d['spiele'] );
 	$tore   = array();
 	foreach ( $d['spiele'] as $nr => $x ) {
 		foreach ( $x['tore'] as $t ) {

@@ -902,6 +902,11 @@ $pruefe( 'Torjäger: Die bekannten Zahlen stimmen', array_map( $t_vor, array( 'H
 $pruefe( 'Torjäger: Zwei Nielsens, zwei Kremers, zwei Schulz', array( isset( $t_wer['Nielsen'], $t_wer['Kremers'] ), dct_torjaeger_name( 'Nielsen, Peter' ), dct_torjaeger_name( 'Kremers, Erwin' ), $t_wer['Nielsen, Peter']['kurz'], count( array_filter( array_keys( $t_wer ), fn( $w ) => 'Schulz' === explode( ',', $w )[0] ) ) ), array( false, 'Peter Nielsen', 'Erwin Kremers', 'nielsen-peter', 2 ) );
 $pruefe( 'Torjäger: Das annullierte 7:1 gegen Inter zählt nicht, jede Adresse gibt es einmal', array( count( array_filter( $t_alt, fn( $t ) => '19711020' === wp_date( 'Ymd', $t['zeit'] ) ) ), count( array_unique( array_column( $t_wer, 'kurz' ) ) ) ), array( 0, count( $t_wer ) ) );
 $pruefe( 'Torjäger: Gleich viele Tore, gleicher Platz, und die Liste fällt', array( count( array_filter( array_values( $t_wer ), fn( $s ) => $s['platz'] !== 1 + count( array_filter( $t_wer, fn( $x ) => $x['liga'] > $s['liga'] ) ) ) ) ), array( 0 ) );
+$t_frisch = array();
+foreach ( dct_profil_zeiten() as $p ) {
+	$t_frisch[ $p['jahr'] ] = dct_tore_saison( $p );
+}
+$pruefe( 'Torjäger: Der Zwischenspeicher hält dieselben Tore wie die Spielzettel, die laufende Saison fehlt darin', array( dct_tore_alt() === array_intersect_key( $t_frisch, dct_tore_alt() ), count( dct_tore_alt() ) > 59, isset( dct_tore_alt()[ $t_jetzt ] ) && dct_saison() ), array( true, true, false ) );
 // Jeder mit mindestens zehn Bundesligatoren hat eine eigene Seite.
 $t_seiten = dct_torseiten();
 $t_summen = array_map( 'dct_torseite', $t_seiten );

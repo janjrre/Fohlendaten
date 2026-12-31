@@ -74,6 +74,12 @@ function dct_bank_plaetze( $jahr ) {
  * hoch (der höchste Sieg), tief (die höchste Niederlage), titel (x, stand, jahr).
  */
 function dct_bank( $b ) {
+	static $da = array();
+	return $da[ $b['kurz'] ] ??= dct_bank_rechne( $b );
+}
+
+/** Die Rechnung dazu. */
+function dct_bank_rechne( $b ) {
 	$n      = array_sum( array_map( fn( $a ) => count( $a['spiele'] ), $b['zeiten'] ) );
 	$luecke = max( 1, round( $n * .03 ) );
 	$spiele = array();
@@ -129,7 +135,9 @@ function dct_bank_zuletzt( $spiele, $zeit, $passt ) {
 
 /** Ob ein Tag in eine der Amtszeiten fällt. */
 function dct_bank_seins( $b, $zeit ) {
-	return in_array( dct_trainer_am( (int) wp_date( 'Ymd', $zeit ) ), array_column( $b['zeiten'], 'nr' ), true );
+	static $nr    = array();
+	$nr[ $zeit ] ??= dct_trainer_am( (int) wp_date( 'Ymd', $zeit ) );
+	return in_array( $nr[ $zeit ], array_column( $b['zeiten'], 'nr' ), true );
 }
 
 /** Spiele im DFB-Pokal und im Europapokal. Ein Elfmeterschießen zählt als Remis. */
