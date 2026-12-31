@@ -439,18 +439,17 @@ function dct_prognose_bild( $teile ) {
  * Der Weg durch die Saison: für den Start und jeden Spieltag eine Säule aus 100 Fällen, rechts daneben der Stand von heute.
  *
  * @param array $verlauf Spieltag => array( direkter Abstieg, Relegation ), Werte zwischen 0 und 1.
- * @param array $opta    Spieltag => Abstieg in Prozent, was das Modell von Opta sagte.
  */
-function dct_weg100( $verlauf, $opta = array() ) {
+function dct_weg100( $verlauf ) {
 	$letzt = array_key_last( $verlauf );
 	$satz  = array();
 	$html  = '';
 	for ( $i = 0; $i <= 34; $i++ ) {
 		$v = $verlauf[ $i ] ?? null;
 		$t = $v ? dct_prognose_teile( ...$v ) : null;
-		$html .= '<div' . ( $t ? ' style="--a:' . (int) $t[0] . ';--r:' . (int) $t[1] . '"' : '' ) . ( 0 === $i % 5 ? ' data-tag="' . $i . '"' : '' ) . '>' . ( $t ? '<i></i><i></i>' : '' ) . ( isset( $opta[ $i ] ) ? '<u style="--o:' . esc_attr( $opta[ $i ] ) . '"></u>' : '' ) . '</div>';
+		$html .= '<div' . ( $t ? ' style="--a:' . (int) $t[0] . ';--r:' . (int) $t[1] . '"' : '' ) . ( 0 === $i % 5 ? ' data-tag="' . $i . '"' : '' ) . '>' . ( $t ? '<i></i><i></i>' : '' ) . '</div>';
 		if ( $v ) {
-			$satz[] = ( $i ? "nach dem $i. Spieltag " : 'vor der Saison ' ) . dct_hundert( $v[0] ) . ( isset( $opta[ $i ] ) ? ' (Opta ' . round( $opta[ $i ] ) . ')' : '' );
+			$satz[] = ( $i ? "nach dem $i. Spieltag " : 'vor der Saison ' ) . dct_hundert( $v[0] );
 		}
 	}
 	$t      = dct_prognose_teile( ...$verlauf[ $letzt ] );
@@ -478,7 +477,7 @@ function dct_prognose_hinweis( $stufe = 'h2', $art = '' ) {
 	$rechne = dct_rechner_link();
 	$spiele = dct_prognose_wann( $p );
 	return '<section class="hinweis' . ( $art ? " hinweis--$art" : '' ) . '"><div class="hinweis__innen"><div><' . $stufe . ' class="ueberschrift"><a href="' . esc_url( $link ) . '">Steigt Gladbach ab?</a></' . $stufe . '>'
-		. '<p>' . esc_html( 'In ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . ' von 100 Fällen geht es direkt runter, in ' . $teile[1] . ' in die Relegation. Das ist der Stand ' . $spiele . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
+		. '<p>' . esc_html( 'In ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . ' von 100 Fällen geht es direkt runter, in ' . $teile[1] . ' in die Relegation, zwei Entscheidungsspiele gegen den Dritten der 2. Liga. Das ist der Stand ' . $spiele . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
 		. '<p class="hinweis__wege"><a class="knopf" href="' . esc_url( $link ) . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></div><figure>' . ( count( $p['verlauf'] ) > 1 ? dct_weg100( $p['verlauf'] ) . '<figcaption>In 100 Fällen, vor der Saison und nach jedem Spieltag</figcaption>' : dct_prognose_bild( $teile ) ) . '</figure></div></section>';
 }
 
@@ -650,39 +649,37 @@ function dct_prognose_probe( $tag ) {
 }
 
 /**
- * Was das Modell von Opta nach denselben Spieltagen sagte.
+ * Was das Modell von Opta zuletzt sagte. Nur der eine Wert mit Quelle, keine Reihe: Die Daten gehören Opta.
  *
- * Die Werte liegen in daten/prognose-vergleich.json. Neue kommen in das Feld „fd_opta“ der Prognoseseite,
- * eine Zeile je Spieltag: 15 | 70,12 | 14,05 | https://…
+ * Er liegt in daten/prognose-vergleich.json. Einen neueren nimmt das Feld „fd_opta“ der Prognoseseite: 15 | 70,12 | 14,05 | https://…
  *
  * @param array $p Prognose.
- * @return array|null „werte“ (Spieltag => direkter Abstieg), „tag“, „ab“, „relegation“, „link“ und „abstand“ (größter Unterschied).
+ * @return array|null „tag“, „ab“, „relegation“, „wir“ (unser Wert nach demselben Spieltag) und „link“.
  */
 function dct_prognose_vergleich( $p ) {
 	$d     = wp_json_file_decode( get_template_directory() . '/daten/prognose-vergleich.json', array( 'associative' => true ) );
-	$werte = $d && $d['jahr'] === $p['jahr'] ? $d['werte'] : array();
-	$link  = $werte ? $d['link'] : '';
-	$tag   = $werte ? max( array_keys( $werte ) ) : -1;
 	$seite = get_page_by_path( 'prognose' );
-	foreach ( preg_split( '/\R/', $seite ? (string) get_post_meta( $seite->ID, 'fd_opta', true ) : '' ) as $zeile ) {
-		if ( preg_match( '/^\s*(\d+)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*(?:\|\s*(https:\S+))?\s*$/', $zeile, $t ) ) {
-			$werte[ (int) $t[1] ] = array( (float) strtr( $t[2], ',', '.' ), (float) strtr( $t[3], ',', '.' ) );
-			$link                 = (int) $t[1] >= $tag && ! empty( $t[4] ) ? $t[4] : $link;
-			$tag                  = max( $tag, (int) $t[1] );
+	$feld  = $seite ? (string) get_post_meta( $seite->ID, 'fd_opta', true ) : '';
+	if ( preg_match_all( '/^\s*(\d+)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(https:\S+)\s*$/m', $feld, $t, PREG_SET_ORDER ) ) {
+		$t = end( $t );
+		if ( ! $d || (int) $t[1] >= $d['tag'] || $d['jahr'] !== $p['jahr'] ) {
+			$d = array(
+				'jahr'       => $p['jahr'],
+				'tag'        => (int) $t[1],
+				'ab'         => (float) strtr( $t[2], ',', '.' ),
+				'relegation' => (float) strtr( $t[3], ',', '.' ),
+				'link'       => $t[4],
+			);
 		}
 	}
-	$werte = array_intersect_key( $werte, $p['verlauf'] );
-	if ( ! $werte ) {
+	if ( ! $d || $d['jahr'] !== $p['jahr'] || ! isset( $p['verlauf'][ $d['tag'] ] ) ) {
 		return null;
 	}
-	$tag     = max( array_keys( $werte ) );
-	$abstand = array_map( fn( $t ) => abs( round( $werte[ $t ][0] ) - round( $p['verlauf'][ $t ][0] * 100 ) ), array_keys( $werte ) );
 	return array(
-		'werte'      => array_map( fn( $w ) => $w[0], $werte ),
-		'tag'        => $tag,
-		'ab'         => $werte[ $tag ][0] / 100,
-		'relegation' => $werte[ $tag ][1] / 100,
-		'link'       => $link,
-		'abstand'    => (int) max( $abstand ),
+		'tag'        => $d['tag'],
+		'ab'         => $d['ab'] / 100,
+		'relegation' => $d['relegation'] / 100,
+		'wir'        => $p['verlauf'][ $d['tag'] ][0],
+		'link'       => $d['link'],
 	);
 }

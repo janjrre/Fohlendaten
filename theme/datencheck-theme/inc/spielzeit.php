@@ -194,10 +194,31 @@ function dct_spielzeit_kurventitel( $z ) {
 	$rest = array_slice( $p, min( 4, $n - 1 ) );
 	$a    = min( $rest );
 	$b    = max( $rest );
+	$ende = $z['platz'];
+	// „Nach 13 Spielen Erster, am Ende Zweiter“: der letzte Spieltag auf dem besten oder dem schlechtesten Platz.
+	$nach = fn( $platz ) => 'Nach ' . ( 5 + max( array_keys( $rest, $platz, true ) ) ) . ' Spielen ' . dct_platz_wort( $platz, $z['vereine'] ) . ', am Ende ' . ( 2010 === $z['jahr'] ? 'gerettet' : dct_platz_wort( $ende, $z['vereine'] ) );
+	if ( $n > 9 && ( 1 === $a || $b === $z['vereine'] ) && $ende > 1 && $ende < $z['vereine'] ) {
+		return $nach( 1 === $a ? $a : $b );
+	}
 	foreach ( array( $b, $a ) as $wende ) {
-		if ( abs( $wende - $z['platz'] ) >= 8 ) {
-			return 'Von Platz ' . $wende . ' auf Platz ' . $z['platz'];
+		if ( abs( $wende - $ende ) >= 8 ) {
+			return 'Von Platz ' . $wende . ' auf Platz ' . $ende;
 		}
+	}
+	if ( $n > 9 && $p[ $n - 2 ] - $ende >= 3 ) {
+		return 'Am letzten Spieltag von Platz ' . $p[ $n - 2 ] . ' auf Platz ' . $ende;
+	}
+	foreach ( $n > 24 ? array( 2, 3, 4, 5 ) : array() as $grenze ) {
+		$i = $n;
+		while ( $i > 0 && $p[ $i - 1 ] <= $grenze ) {
+			--$i;
+		}
+		if ( $n - $i >= 20 ) {
+			return 'Seit dem ' . ( $i + 1 ) . '. Spiel immer ' . ( 1 === count( array_unique( array_slice( $p, $i ) ) ) ? dct_platz_wort( $ende, $z['vereine'] ) : 'unter den ersten ' . dct_zahlwort( $grenze ) );
+		}
+	}
+	if ( $n > 9 && max( $b - $ende, $ende - $a ) >= 3 ) {
+		return $nach( $b - $ende >= min( 5, $ende - $a ) ? $b : $a );
 	}
 	return $a === $b ? 'Fast die ganze Saison auf Platz ' . $a : 'Ab dem 5. Spiel immer zwischen Platz ' . $a . ' und ' . $b;
 }

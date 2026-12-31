@@ -63,9 +63,9 @@ $dct_pass     = array_filter( array(
 <main id="main" class="profi">
 	<header class="profi__kopf">
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-		<div class="profi__name">
+		<div class="profi__name" style="--n:<?php echo (int) dct_wort( $dct_nenn ); ?>">
 			<p aria-hidden="true"><?php echo (int) $dct_s['nr']; ?></p>
-			<h1 style="--n:<?php echo (int) dct_wort( $dct_nenn ); ?>"><span><?php echo esc_html( trim( substr( $dct_s['name'], 0, -strlen( $dct_nenn ) ) ) ); ?></span> <?php echo esc_html( $dct_nenn ); ?></h1>
+			<h1><span><?php echo esc_html( trim( substr( $dct_s['name'], 0, -strlen( $dct_nenn ) ) ) ); ?></span> <?php echo esc_html( $dct_nenn ); ?></h1>
 		</div>
 		<div class="profi__wer">
 			<?php if ( $dct_fazit ) : ?><p class="titelkopf__fazit"><?php echo esc_html( $dct_fazit ); ?></p><?php endif; ?>

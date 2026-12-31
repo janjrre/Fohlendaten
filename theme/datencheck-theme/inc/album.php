@@ -80,6 +80,42 @@ function dct_album() {
 }
 
 /**
+ * Verteilt Fotos so auf Reihen, dass jede die ganze Breite füllt und alle etwa gleich hoch werden. Die Reihenfolge bleibt.
+ *
+ * @param float[] $breiten Breite durch Höhe je Foto.
+ * @param float   $ziel    Wie breit eine Reihe im Verhältnis zu ihrer Höhe ungefähr werden soll.
+ * @param int     $viele   Mehr Fotos kommen nicht in eine Reihe, sonst wird der Text darunter zu schmal.
+ * @return array[] Je Foto: Anteil an der Reihe, Lücken in der Reihe.
+ */
+function dct_album_reihen( $breiten, $ziel, $viele = 4 ) {
+	$n      = count( $breiten );
+	$anzahl = max( 1, (int) ceil( $n / $viele ), min( $n, (int) round( array_sum( $breiten ) / $ziel ) ) );
+	$soll   = array_sum( $breiten ) / $anzahl;
+	// $beste[ Reihen ][ Fotos ]: die kleinste Abweichung und wo die letzte Reihe anfängt. Ein Foto allein in der Reihe wäre riesig.
+	$beste = array( array( 0 => array( 0, 0 ) ) );
+	for ( $r = 1; $r <= $anzahl; $r++ ) {
+		for ( $bis = $r; $bis <= $n; $bis++ ) {
+			for ( $ab = $r - 1; $ab < $bis; $ab++ ) {
+				if ( isset( $beste[ $r - 1 ][ $ab ] ) ) {
+					$preis = $beste[ $r - 1 ][ $ab ][0] + ( array_sum( array_slice( $breiten, $ab, $bis - $ab ) ) - $soll ) ** 2 + ( 1 === $bis - $ab ? 9 : 0 ) + ( $bis - $ab > $viele ? 99 : 0 );
+					if ( ! isset( $beste[ $r ][ $bis ] ) || $preis < $beste[ $r ][ $bis ][0] ) {
+						$beste[ $r ][ $bis ] = array( $preis, $ab );
+					}
+				}
+			}
+		}
+	}
+	$aus = array();
+	for ( $r = $anzahl, $bis = $n; $r > 0; $r-- ) {
+		$ab    = $beste[ $r ][ $bis ][1];
+		$reihe = array_slice( $breiten, $ab, $bis - $ab );
+		$aus   = array_merge( array_map( fn( $v ) => array( floor( $v / array_sum( $reihe ) * 10000 ) / 10000, count( $reihe ) - 1 ), $reihe ), $aus );
+		$bis   = $ab;
+	}
+	return $aus;
+}
+
+/**
  * Was in einem Jahrzehnt geschah: „Meister 1970, 1971 und 1975“, „Abgestiegen 1999“. Aufstiege und Abstiege kommen aus dem Archiv.
  */
 function dct_album_taten( $ab ) {

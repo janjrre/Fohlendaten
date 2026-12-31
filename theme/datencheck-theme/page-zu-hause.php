@@ -32,7 +32,7 @@ while ( have_posts() ) :
 		<div class="daheim__oben">
 			<header class="daheim__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_alle ) ) . ' Heimspiele auf zwei Tribünen. Jeder Platz ist ein Spiel, jede Reihe eine Saison. Unten am Tor sitzt die älteste.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_alle ) ) . ' Heimspiele auf zwei Tribünen. Jeder Platz ist ein Spiel, jede Reihe eine Saison. Unten am Tor sitzt die älteste.' ); ?> <span class="mit-js">Tipp auf einen Platz, dann siehst du das Spiel.</span></p>
 			</header>
 			<div class="daheim__wahl mit-js">
 				<p><label for="h-gegner">Gegner</label><select id="h-gegner" autocomplete="off"><option value="">alle Gegner</option><?php foreach ( $dct_gegner as $dct_name => $dct_l ) : ?><option><?php echo esc_html( $dct_name ); ?></option><?php endforeach; ?></select></p>

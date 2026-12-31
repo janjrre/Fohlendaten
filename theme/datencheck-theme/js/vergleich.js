@@ -28,8 +28,8 @@
 	} );
 	const namen = [ ...document.querySelectorAll( '.zweikampf__namen a' ) ].map( ( n ) => n.textContent ), urteil = document.querySelector( '[data-urteil]' ).textContent;
 	// Aufs Bild kommen die sechs Werte, in denen die beiden am weitesten auseinander liegen.
-	const besser = zeilen.filter( ( z ) => z.besser ).sort( ( p, q ) => Math.abs( q.wx - q.wy ) - Math.abs( p.wx - p.wy ) );
-	// Gibt es keinen besseren, stehen die gezählten Zahlen drauf: diese Saison und alle Jahre. Die Tore der Mannschaft sähen ohne Überschrift aus wie eigene.
+	const besser = zeilen.filter( ( z ) => z.besser && ! /Bundesliga|auf dem Platz/.test( z.ueber ) ).sort( ( p, q ) => Math.abs( q.wx - q.wy ) - Math.abs( p.wx - p.wy ) );
+	// Gibt es solche Werte nicht, stehen die gezählten Zahlen drauf: diese Saison und alle Jahre. Die Tore der Mannschaft sähen ohne Überschrift aus wie eigene.
 	const gezaehlt = zeilen.filter( ( z ) => /Bundesliga/.test( z.ueber ) && ( z.wx > 0 || z.wy > 0 ) ).map( ( z ) => /^Alle/.test( z.ueber ) ? { ...z, name: `Bundesliga${ z.name.toLowerCase() } insgesamt` } : z );
 	const wahl = ( besser.length ? besser : gezaehlt ).slice( 0, 6 );
 	if ( wahl.length < ( besser.length ? 4 : 3 ) ) return;
@@ -39,7 +39,7 @@
 		window.dctBild( {
 			ueber: besser.length ? 'Spielervergleich, je 90 Minuten' : `Spielervergleich, Bundesliga ${ knopf.dataset.saison }`, zahl: '', satz: `${ namen[ 0 ] } oder ${ namen[ 1 ] }?`, datei: `vergleich-${ a.value }-${ b.value }`, text: `${ urteil }`, url: location.href.split( '#' )[ 0 ], alt: `${ lang }. ${ wahl.map( ( z ) => `${ z.name }: ${ z.x } zu ${ z.y }` ).join( ', ' ) }`,
 			grafik: ( c, breit, hoch, f ) => {
-				// Wie auf der Seite: links grün, rechts die andere Farbe, die Namen darüber. Fett und hell ist der bessere Wert.
+				// Wie auf der Seite: links grün, rechts die andere Farbe, die Namen darüber. Dünn und grau ist der schlechtere Wert.
 				const mitte = breit / 2, je = ( hoch - 90 ) / wahl.length, balken = Math.min( 44, je * .34 );
 				c.font = '900 48px Sofia';
 				[ [ f.GRUEN, 'left', 0 ], [ f.WEISS, 'right', breit ] ].forEach( ( [ farbe, wo, x ], i ) => { c.fillStyle = farbe; c.textAlign = wo; c.fillText( namen[ i ], x, 40 ); } );
@@ -50,7 +50,7 @@
 						const l = ( mitte - 150 ) * w / 100;
 						c.fillStyle = seite < 0 ? f.GRUEN : f.WEISS;
 						if ( l > 1 ) c.fillRect( seite < 0 ? mitte - 4 - l : mitte + 4, y + 48, l, balken );
-						const fett = z.besser === seite || ! besser.length;
+						const fett = z.besser !== -seite;
 						c.fillStyle = fett ? f.WEISS : f.GRAU; c.font = `${ fett ? 900 : 500 } 50px Sofia`; c.textAlign = seite < 0 ? 'left' : 'right';
 						c.fillText( text, seite < 0 ? 0 : breit, y + 48 + balken * .9 );
 					} );

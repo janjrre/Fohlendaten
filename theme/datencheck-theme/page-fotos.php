@@ -26,16 +26,19 @@ foreach ( $dct_album as $dct_f ) {
 		<?php endfor; $dct_davor = $dct_z; ?>
 	<section class="album__zeit" id="ab-<?php echo (int) $dct_z; ?>" aria-labelledby="t-<?php echo (int) $dct_z; ?>">
 		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php if ( $dct_t ) : ?><ul><?php foreach ( $dct_t as $dct_w ) : ?><li<?php echo str_starts_with( $dct_w, 'Ab' ) ? ' class="ist-abstieg"' : ''; ?>><?php echo esc_html( $dct_w ); ?></li><?php endforeach; ?></ul><?php endif; ?></div>
-		<ul class="album__fotos<?php echo count( $dct_l ) < 3 ? ' album__fotos--wenig' : ''; ?>">
+		<ul class="album__fotos">
 			<?php
-			foreach ( $dct_l as $dct_f ) :
-				// Hochformate zeigt die Übersicht als Quadrat, sonst wird der Text darunter zu schmal und zu lang. Groß ist das ganze Foto zu sehen.
-				$dct_v = dct_foto_mass( $dct_f['id'] );
+			// Hochformate zeigt die Übersicht als Quadrat, sonst wird der Text darunter zu schmal und zu lang. Groß ist das ganze Foto zu sehen.
+			$dct_masse  = array_map( fn( $f ) => (float) dct_foto_mass( $f['id'] ), $dct_l );
+			$dct_tablet = dct_album_reihen( $dct_masse, 3.9, 3 );
+			$dct_breit  = dct_album_reihen( $dct_masse, 4.4 );
+			foreach ( $dct_l as $dct_i => $dct_f ) :
+				$dct_v = $dct_masse[ $dct_i ];
 				$dct_w = $dct_f['tag'] % 100 ? strtotime( $dct_f['tag'] . ' 12:00' ) : 0;
 				$dct_w = $dct_w && $dct_w < time() ? ( dct_zettel_am( $dct_w ) ?: dct_zettel_am( $dct_w, true ) ) : '';
 				?>
-			<li id="foto-<?php echo (int) $dct_f['id']; ?>" style="--v:<?php echo esc_attr( $dct_v ); ?>"><figure>
-				<a href="<?php echo esc_url( wp_get_attachment_image_url( $dct_f['id'], 'full' ) ); ?>" data-ort="<?php echo esc_url( get_permalink( $dct_f['ort'] ) ); ?>"<?php echo $dct_w ? ' data-spiel="' . esc_url( $dct_w ) . '"' : ''; ?> data-titel="<?php echo esc_attr( wp_strip_all_tags( get_the_title( $dct_f['ort'] ) ) ); ?>"><?php echo wp_get_attachment_image( $dct_f['id'], '2048x2048', false, ( $dct_f === $dct_album[0] ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'sizes' => '(max-width:639px) and (min-resolution:2.1dppx) ' . ( 1 === count( $dct_l ) ? '63vw, (max-width:639px) 100vw, ' : round( $dct_v * 9 ) . 'rem, (max-width:639px) ' . round( $dct_v * 13.5 ) . 'rem, ' ) . round( $dct_v * 17 ) . 'rem' ) ); ?></a>
+			<li id="foto-<?php echo (int) $dct_f['id']; ?>" style="<?php echo esc_attr( vsprintf( '--v:%s;--ta:%s;--tl:%d;--ba:%s;--bl:%d', array( $dct_v, ...$dct_tablet[ $dct_i ], ...$dct_breit[ $dct_i ] ) ) ); ?>"><figure>
+				<a href="<?php echo esc_url( wp_get_attachment_image_url( $dct_f['id'], 'full' ) ); ?>" data-ort="<?php echo esc_url( get_permalink( $dct_f['ort'] ) ); ?>"<?php echo $dct_w ? ' data-spiel="' . esc_url( $dct_w ) . '"' : ''; ?> data-titel="<?php echo esc_attr( wp_strip_all_tags( get_the_title( $dct_f['ort'] ) ) ); ?>"><?php echo wp_get_attachment_image( $dct_f['id'], '2048x2048', false, ( trim( (string) get_post_meta( $dct_f['id'], '_wp_attachment_image_alt', true ) ) === '' ? array( 'alt' => get_the_title( $dct_f['id'] ) ) : array() ) + ( $dct_f === $dct_album[0] ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'sizes' => '(max-width:639px) and (min-resolution:2.1dppx) ' . ( 1 === count( $dct_l ) ? '63vw, (max-width:639px) 100vw, ' : round( $dct_v * 9 ) . 'rem, (max-width:639px) ' . round( $dct_v * 13.5 ) . 'rem, ' ) . '(min-width:960px) ' . round( ( 1 === count( $dct_l ) ? .6 : $dct_breit[ $dct_i ][0] ) * 61 ) . 'rem, ' . round( ( 1 === count( $dct_l ) ? .6 : $dct_tablet[ $dct_i ][0] ) * 92 ) . 'vw' ) ); ?></a>
 				<figcaption><?php echo dct_unterschrift( $dct_f['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
 			</figure></li>
 			<?php endforeach; ?>

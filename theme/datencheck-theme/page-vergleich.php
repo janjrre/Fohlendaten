@@ -18,12 +18,13 @@ if ( count( $dct_paare ) > 1 && count( $dct_paare ) % 2 ) {
 // Ist die Seite selbst noch ein Entwurf, gibt es keine Links und auch keine Überschrift dafür.
 $dct_wege    = dct_wege( array_map( fn( $p ) => array( dct_spieler_vergleich_url( $p[0]['id'], $p[1]['id'] ), $p[0]['name'] . ' und ' . $p[1]['name'] ), array_values( $dct_paare ) ) );
 $dct_wertung = (bool) dct_spieler_gewertet( $dct_zeilen );
-$dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
+$dct_fett    = (bool) array_filter( array_merge( array(), ...array_map( fn( $l ) => array_column( $l, 5 ), array_values( $dct_zeilen ) ) ) );
+$dct_eine    = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 ?>
 <main id="main" class="zweikampf">
 	<header class="titelkopf zweikampf__kopf">
 		<h1><?php the_title(); ?></h1>
-		<p class="titelkopf__satz">Wähl zwei Spieler. Der längere Balken gehört zum höheren Wert<?php echo $dct_wertung ? ', fett steht der bessere' : ''; ?>.</p>
+		<p class="titelkopf__satz">Wähl zwei Spieler. Der längere Balken gehört zum höheren Wert<?php echo $dct_fett ? ', fett steht der bessere' : ''; ?>.</p>
 		<?php if ( $dct_zwei ) : ?>
 		<form action="<?php echo esc_url( (string) get_permalink() ); ?>" method="get" class="ist-flink">
 			<?php foreach ( array( 'a' => 'Erster Spieler', 'b' => 'Zweiter Spieler' ) as $dct_k => $dct_t ) : $dct_s = $dct_zwei[ 'a' === $dct_k ? 0 : 1 ]; ?>

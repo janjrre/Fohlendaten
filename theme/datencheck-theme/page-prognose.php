@@ -52,14 +52,13 @@ while ( have_posts() ) :
 			$dct_erster = reset( $dct_verlauf );
 			$dct_start  = array_key_first( $dct_verlauf );
 			$dct_andere = dct_prognose_vergleich( $dct_p );
-			$dct_opta   = $dct_andere['werte'] ?? array();
 			?>
 		<section class="weg100" aria-labelledby="p-weg">
-			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( 0 === $dct_start ? 'Vor der Saison waren es ' . dct_hundert( $dct_erster[0] ) . ' von 100' : 'Nach dem ' . $dct_start . '. Spieltag waren es ' . dct_hundert( $dct_erster[0] ) . ' von 100' ); ?></h2>
+			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( ( 0 === $dct_start ? 'Vor der Saison ' : 'Nach dem ' . $dct_start . '. Spieltag ' ) . dct_hundert( $dct_erster[0] ) . ' von 100, jetzt ' . dct_hundert( end( $dct_verlauf )[0] ) ); ?></h2>
 			<p class="unterzeile">Wie oft Gladbach direkt absteigt, vor der Saison und nach jedem Spieltag</p>
-			<?php echo dct_weg100( $dct_verlauf, $dct_opta ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo dct_weg100( $dct_verlauf ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $dct_andere ) : ?>
-			<p class="weg100__opta"><?php echo esc_html( 'Die weiße Linie zeigt, wie oft das Modell von Opta den direkten Abstieg sah. ' . ( $dct_andere['tag'] ? 'Nach dem ' . $dct_andere['tag'] . '. Spieltag' : 'Vor dem ersten Spieltag' ) . ' waren es dort ' . dct_hundert( $dct_andere['ab'] ) . ' von 100, dazu ' . dct_hundert( $dct_andere['relegation'] ) . ' in der Relegation. Größter Abstand zu unserer Rechnung bisher: ' . $dct_andere['abstand'] . '.' ); ?> Quelle: <a href="<?php echo esc_url( $dct_andere['link'] ); ?>" rel="noopener">Opta bei <?php echo esc_html( preg_replace( '/^www\./', '', (string) wp_parse_url( $dct_andere['link'], PHP_URL_HOST ) ) ); ?></a>.</p>
+			<p class="weg100__opta"><?php echo esc_html( 'Zum Vergleich: Das Modell von Opta ließ Gladbach ' . ( $dct_andere['tag'] ? 'nach dem ' . $dct_andere['tag'] . '. Spieltag' : 'vor dem ersten Spieltag' ) . ' in ' . dct_hundert( $dct_andere['ab'] ) . ' von 100 Fällen direkt absteigen, unsere Rechnung in ' . dct_hundert( $dct_andere['wir'] ) . '.' ); ?> Quelle: <a href="<?php echo esc_url( $dct_andere['link'] ); ?>" rel="noopener">Opta bei <?php echo esc_html( preg_replace( '/^www\./', '', (string) wp_parse_url( $dct_andere['link'], PHP_URL_HOST ) ) ); ?></a>.</p>
 			<?php endif; ?>
 		</section>
 		<?php endif; ?>

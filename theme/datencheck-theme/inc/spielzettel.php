@@ -745,6 +745,11 @@ function dct_zettel_uhr( $z ) {
 	return '<div class="uhr"><p class="uhr__seiten" aria-hidden="true"><span>vorn</span><span>hinten</span></p><p class="uhr__rand">Anpfiff</p>' . $html . '</div>';
 }
 
+/** „So oft verlor Gladbach 1:2“, dahinter steht die Zahl. */
+function dct_zettel_so_oft( $wir, $die ) {
+	return 'So oft ' . array( 'verlor Gladbach', 'spielte Gladbach', 'gewann Gladbach' )[ ( $wir <=> $die ) + 1 ] . " $wir:$die";
+}
+
 /**
  * Was an dem Ergebnis auffällt, aus allen Ligaspielen seit 1965 bis zu diesem Tag: array( Zahl, Text, Zusatz ).
  */
@@ -769,8 +774,8 @@ function dct_zettel_fakten( $z ) {
 	// In den ersten Wochen in der Bundesliga war jedes Ergebnis neu.
 	if ( $gleich || count( $bisher ) > 67 ) {
 		$liste[] = $gleich
-			? array( (string) ( count( $gleich ) + 1 ), "Mal $wir:$die aus Gladbacher Sicht", ( $alt ? 'In der Liga von 1965 bis zu diesem Tag. Davor zuletzt ' : 'In der Liga seit 1965. Davor zuletzt ' ) . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
-			: array( '1.', "Mal $wir:$die", $alt ? 'Das hatte es aus Gladbacher Sicht in der Liga seit 1965 noch nie gegeben.' : 'Das gab es aus Gladbacher Sicht in der Liga seit 1965 noch nie.' );
+			? array( (string) ( count( $gleich ) + 1 ), dct_zettel_so_oft( $wir, $die ), ( $alt ? 'In der Liga von 1965 bis zu diesem Tag, dieses Spiel mitgezählt. Davor zuletzt ' : 'In der Liga seit 1965, dieses Spiel mitgezählt. Davor zuletzt ' ) . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
+			: array( '1.', "Mal $wir:$die", $alt ? 'So war für Gladbach in der Liga seit 1965 noch nie ein Spiel ausgegangen.' : 'So ging für Gladbach in der Liga seit 1965 noch nie ein Spiel aus.' );
 	}
 
 	// Die auffälligste Serie, die mit diesem Spiel weiterläuft.

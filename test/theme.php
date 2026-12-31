@@ -84,6 +84,11 @@ $pruefe( 'Fünfmal Meister', array_keys( array_filter( $rang, fn( $r ) => str_co
 $pruefe( 'Abstiege und Aufstiege', array( array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Abstieg' ) ) ), array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Aufstieg' ) ) ) ), array( array( 1998, 2006 ), array( 2000, 2007 ) ) );
 $pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array( 'Deutscher Meister und UEFA-Cup-Sieger', "Platz\u{a0}18 und Abstieg", 'Zweitligameister und Aufstieg' ) );
 $pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
+$pruefe(
+	'Überschriften über der Kurve: so genau wie möglich',
+	array_map( fn( $j ) => dct_spielzeit_kurventitel( dct_spielzeit( $j ) ), array( 1966, 1971, 1995, 2010, 2015, 2024 ) ),
+	array( 'Am letzten Spieltag von Platz 11 auf Platz 8', 'Seit dem 12. Spiel immer Dritter', 'Seit dem 9. Spiel immer unter den ersten vier', 'Nach 30 Spielen Letzter, am Ende gerettet', 'Nach 5 Spielen Letzter, am Ende Vierter', 'Nach 27 Spielen Fünfter, am Ende Zehnter' )
+);
 $pruefe( 'Der 30. Juni gehört zur alten Spielzeit, der 1. Juli zur neuen', array( dct_spielzeit_von( 19950630 ), dct_spielzeit_von( 19950701 ) ), array( 1994, 1995 ) );
 
 // Jedes Spiel: Was der Text behauptet, muss im Archiv stehen.
@@ -289,6 +294,9 @@ $sortiert = function ( $l ) {
 	}, $l );
 };
 $pruefe( 'Spielseiten: Fotos vom Spieltag stehen beim richtigen Spiel (' . count( $a_soll ) . ')', $sortiert( $a_ist ), $sortiert( $a_soll ) );
+$reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
+$pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );
+$pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );
 $pruefe( 'Album: Titel und Abstiege je Jahrzehnt', array( dct_album_taten( 1970 ), dct_album_taten( 1980 ), dct_album_taten( 1990 ), dct_album_taten( 2000 ) ), array( array( 'Meister 1970, 1971, 1975, 1976 und 1977', 'Pokalsieger 1973', 'UEFA-Cup-Sieger 1975 und 1979' ), array(), array( 'Pokalsieger 1995', 'Abgestiegen 1999' ), array( 'Aufgestiegen 2001 und 2008', 'Abgestiegen 2007' ) ) );
 $b_namen = array( 'xg', 'xga', 'xgot', 'grosschance', 'groschance', 'erwartete-punkte', 'zweikampfquote', 'klaerende-aktionen', 'klarende-aktionen', 'pressing', 'dreierkette', 'standards', 'passquote', 'linienbrechende-paesse', 'linienbrechende-passe', 'pro-90-minuten', 'perzentil', 'kleine-stichprobe', 'simulation' );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
@@ -419,7 +427,8 @@ if ( $p ) {
 	$pruefe( 'Prognose: Einer wird Erster', round( array_sum( array_column( $p['vereine'], 'erster' ) ), 2 ), 1.0 );
 	$pruefe( 'Prognose: Verlauf ohne Lücken', array_keys( $p['verlauf'] ), range( 0, $p['fertig'] ) );
 	$v = dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ), 14 => array( .6573, .16 ) ) ) );
-	$pruefe( 'Prognose: Vergleich nimmt nur Spieltage, die es gibt', array( array_keys( $v['werte'] ), $v['tag'], round( $v['ab'], 4 ), $v['abstand'] ), array( array( 13, 14 ), 14, .6928, 5 ) );
+	$pruefe( 'Prognose: Vergleich mit einem Wert', array( array_keys( $v ), $v['tag'], round( $v['ab'], 4 ), $v['wir'] ), array( array( 'tag', 'ab', 'relegation', 'wir', 'link' ), 14, .6928, .6573 ) );
+	$pruefe( 'Prognose: Kein Vergleich, wenn der Spieltag fehlt', dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ) ) ) ), null );
 	$pruefe( 'Prognose: Kein Vergleich in anderen Jahren', dct_prognose_vergleich( array( 'jahr' => 2031, 'verlauf' => array( 1 => array( .1, .1 ) ) ) ), null );
 	$prog = dct_prognose_programm( $p, $l );
 	if ( $prog ) {

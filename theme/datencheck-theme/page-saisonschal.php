@@ -69,7 +69,7 @@ while ( have_posts() ) :
 			<?php endif; ?>
 		<section class="strick__wand" id="alle" aria-labelledby="s-alle">
 			<h2 class="ueberschrift" id="s-alle"><?php echo esc_html( 'Alle ' . count( $dct_alle ) . ' Schals' ); ?></h2>
-			<p class="unterzeile">Oben das erste Spiel, unten das letzte. Tipp auf einen, dann hängt er groß da.</p>
+			<p class="unterzeile">Oben das erste Spiel, unten das letzte. Grün ist ein Sieg, Grau ein Remis, Schwarz eine Niederlage. Tipp auf einen, dann hängt er groß da.</p>
 			<div>
 				<?php
 				$dct_jahrzehnte = array();

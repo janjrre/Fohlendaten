@@ -41,7 +41,7 @@ while ( have_posts() ) :
 				</div>
 				<section class="rechner__frueher" aria-labelledby="r-frueher">
 					<h2 id="r-frueher">So viele Punkte hatte der 15. am Ende</h2>
-					<p class="unterzeile">Jedes Kästchen ist eine Spielzeit seit <?php echo esc_html( $dct_seit ); ?>.</p>
+					<p class="unterzeile">Der 15. ist der Letzte, der sicher drinbleibt. Jedes Kästchen ist eine Spielzeit seit <?php echo esc_html( $dct_seit ); ?>, darunter stehen die Punkte.</p>
 					<?php echo dct_grenzbild( $dct_grenzen, $dct_wir['punkte'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					<ul class="grenze__legende"><li class="ist-drin">drin</li><li class="ist-relegation">Platz 16</li><li>abgestiegen</li></ul>
 					<p class="rechner__ziel"><?php echo esc_html( "{$dct_ziel[0]} Punkte hätten in {$dct_ziel[1]} von $dct_jahre Spielzeiten direkt gereicht." . dct_ziel_satz( $dct_ziel[0] - $dct_wir['punkte'], $dct_n, $dct_wir['punkte'] / max( 1, $dct_wir['spiele'] ) ) ); ?></p>
