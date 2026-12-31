@@ -3687,21 +3687,27 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.album__fotos { --h: 13rem; margin: 0; padding: 0; } .album__fotos--wenig { --h: 17rem; }
 }
 .gross { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
-.gross[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.gross[open] { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
 .gross::backdrop { background: #000; }
 .hat-gross { overflow: hidden; }
-.gross__oben { display: flex; justify-content: space-between; align-items: center; padding: .25rem var(--seite); font-size: var(--t2); font-variant-numeric: tabular-nums; color: var(--d-leise); }
+.gross__oben { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .25rem var(--seite); font-size: var(--t2); font-variant-numeric: tabular-nums; color: var(--d-leise); }
 .gross__bild { position: relative; min-height: 0; }
 .gross__bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .gross__text { max-height: 40vh; padding: 1rem var(--seite) 0; overflow: auto; }
 .gross__was { font-size: var(--t3); }
 .gross__ort { margin-top: .5rem; } .gross__ort a { color: #fff; font-weight: 600; }
-.gross__knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: 1rem var(--seite) max(1rem, env(safe-area-inset-bottom)); }
+.gross__knoepfe { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem var(--seite) max(1rem, env(safe-area-inset-bottom)); }
 .gross button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--d-remis); background: none; color: #fff; font: 600 var(--t3)/1.2 var(--text); cursor: pointer; }
+.gross__knoepfe button { flex: 1 1 0; min-width: min-content; padding: 0 .5rem; overflow-wrap: normal; }
 .gross [data-zu] { padding: 0; border: 0; text-decoration: underline; text-underline-offset: .2em; }
 .gross :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (hover: hover) { .gross button:hover { background: #fff; color: #000; } .gross [data-zu]:hover { background: none; color: #fff; text-decoration-thickness: 2px; } }
-@media (min-width: 60rem), (orientation: landscape) and (max-height: 30rem) {
+/* Stark vergrößert passt nicht alles ins Fenster: Dann rollt es als Ganzes, und die Knöpfe bleiben unten stehen. */
+@media (max-width: 29.99rem) and (max-height: 30rem) {
+	.gross { scroll-padding-bottom: 8rem; }
+	.gross[open] { grid-template-rows: auto min(60vh, 75vw) auto auto; } .gross__text { max-height: none; overflow: visible; } .gross__knoepfe { position: sticky; bottom: 0; padding-block: .5rem; background: #000; }
+}
+@media (min-width: 60rem), (min-width: 30rem) and (orientation: landscape) and (max-height: 30rem) {
 	.gross[open] { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(15rem, 25vw, 22rem); }
 	.gross__bild { grid-area: 1 / 1 / 4 / 2; } .gross__oben { padding: .5rem 1.5rem; } .gross__text { align-self: end; max-height: 100%; padding: 0 1.5rem; } .gross__knoepfe { padding: 1rem 1.5rem; }
 }

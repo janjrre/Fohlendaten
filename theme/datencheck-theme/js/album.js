@@ -9,7 +9,9 @@
 	const was = fenster.querySelector( '.gross__was' );
 	const ort = fenster.querySelector( '.gross__ort a' );
 	const stelle = fenster.querySelector( '.gross__oben span' );
+	const ansage = fenster.querySelector( '[role="status"]' );
 	let nr = 0;
+	let still = 0;
 	const anker = ( i ) => '#' + alle[ i ].closest( 'li' ).id;
 	const zeigen = ( i ) => {
 		nr = ( i + alle.length ) % alle.length;
@@ -22,15 +24,18 @@
 		bild.src = alle[ nr ].href;
 		bild.alt = klein.alt;
 		was.innerHTML = alle[ nr ].closest( 'figure' ).querySelector( 'figcaption' ).innerHTML;
+		was.querySelector( 'span' )?.setAttribute( 'id', 'gross-text' );
 		ort.href = alle[ nr ].dataset.ort;
 		ort.textContent = alle[ nr ].dataset.titel;
 		stelle.textContent = ( nr + 1 ) + ' von ' + alle.length;
+		fenster.scrollTop = was.parentElement.scrollTop = 0;
 	};
 	const oeffnen = ( i ) => {
 		zeigen( i );
 		fenster.showModal();
 		document.documentElement.classList.add( 'hat-gross' );
 	};
+	alle.forEach( ( a ) => a.setAttribute( 'aria-haspopup', 'dialog' ) );
 	alle.forEach( ( a, i ) => a.addEventListener( 'click', ( e ) => {
 		if ( e.metaKey || e.ctrlKey || e.shiftKey ) {
 			return;
@@ -41,6 +46,10 @@
 	} ) );
 	const weiter = ( d ) => {
 		zeigen( nr + d );
+		// Beim Öffnen liest ein Vorleser Stelle, Bild und Text als Beschreibung des Fensters, beim Blättern steht dasselbe kurz in der Ansage.
+		ansage.textContent = [ stelle.textContent + '.', bild.alt, was.querySelector( 'span' )?.textContent ].filter( Boolean ).join( ' ' );
+		clearTimeout( still );
+		still = setTimeout( () => ansage.textContent = '', 7000 );
 		history.replaceState( history.state, '', anker( nr ) );
 	};
 	fenster.addEventListener( 'click', ( e ) => {
