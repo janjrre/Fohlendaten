@@ -28,8 +28,11 @@ window.dctBild = ( () => {
 		[ [ WEISS, 0, .22 ], [ SCHWARZ, .22, .32 ], [ '#00803c', .32, .68 ], [ SCHWARZ, .68, .78 ], [ WEISS, .78, 1 ] ].forEach( ( [ f, a, b ] ) => { c.fillStyle = f; c.fillRect( a * 60, 0, ( b - a ) * 60, H ); } );
 		c.textBaseline = 'alphabetic';
 
-		// Unten: Adresse der Seite
-		c.fillStyle = WEISS; c.font = '600 34px Instrument'; c.fillText( adresse().replace( /^https?:\/\/(www\.)?|\/$/g, '' ), L, H - 72 );
+		// Unten: Adresse der Seite, lange etwas kleiner
+		const wo = adresse().replace( /^https?:\/\/(www\.)?|\/$/g, '' );
+		let wg = 35;
+		do { wg--; c.font = `600 ${ wg }px Instrument`; } while ( c.measureText( wo ).width > BREIT && wg > 20 );
+		c.fillStyle = WEISS; c.fillText( wo, L, H - 72 );
 
 		// Oben: worum es geht
 		c.font = '600 46px Instrument';
@@ -39,7 +42,7 @@ window.dctBild = ( () => {
 		if ( ! k.zahl ) {
 			let g = 132;
 			do { g -= 4; c.font = `900 ${ g }px Sofia`; } while ( c.measureText( k.satz ).width > BREIT && g > 76 );
-			const gy = schreibe( c, umbruch( c, k.satz, BREIT ), y + 26 + g * .74, g * .95 ) + 44;
+			const gy = schreibe( c, umbruch( c, k.satz, BREIT ), y + 34 + g * .74, g * .95 ) + 44;
 			c.save(); c.translate( L, gy ); k.grafik( c, BREIT, H - 142 - gy, { WEISS, SCHWARZ, GRUEN, MATT, DUMPF, GRAU } ); c.restore();
 			return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
 		}

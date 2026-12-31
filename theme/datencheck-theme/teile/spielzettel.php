@@ -40,7 +40,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo ! empty( $dct_z['elfer'] ) ? esc_html( str_replace( ' i. E.', ' im Elfmeterschießen', dct_zettel_stand( $dct_z ) ) ) : ( 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung' ); ?></p><?php endif; ?>
 			<p class="zettel__zusatz"><?php echo ( $dct_rahmen ? esc_html( $dct_rahmen ) . ', ' : '' ) . dct_bank_am( $dct_z['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			<?php if ( $dct_story || $dct_abend ) : ?><div class="zettel__wege"><?php if ( $dct_story && ! $dct_blick ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_story ) ); ?>"><?php echo esc_html( 'Die Geschichte dazu: ' . dct_kurztitel( $dct_story ) ); ?></a></p><?php endif; ?><?php if ( $dct_abend ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_abend ); ?>">Einer der großen Abende</a></p><?php endif; ?></div><?php endif; ?>
-			<?php echo dct_tipp_link( $dct_z['zeit'] ) . dct_dabei( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo dct_tipp_link( $dct_z['zeit'] ) . '<div class="zettel__tun">' . dct_dabei( $dct_z ) . dct_spielbild( $dct_z ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php if ( $dct_z['pokal'] && ! $dct_tab ) : ?>
 		<p class="zettel__pokal"><?php echo esc_html( dct_zettel_pokalsatz( $dct_z ) ); ?></p>

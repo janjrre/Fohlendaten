@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.76.5
+Version: 4.77.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4505,6 +4505,12 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.tribuene, .daheim__stand, .daheim__legende li::before, .daheim__balken i, .daheim__serie b, .daheim__saeulen i, .daheim__leutelegende li::before { forced-color-adjust: none; }
 	.tribuene { background: #0a1210; } .daheim__balken i, .daheim__legende li::before, .daheim__leutelegende li::before, .daheim__serie b, .daheim__saeulen i { outline: 1px solid CanvasText; } .daheim__blaettern button { border: 1px solid; } .daheim__blaettern [aria-disabled="true"] { border-color: GrayText; color: GrayText; } .billett { border: 1px solid; } .billett__stand { forced-color-adjust: none; color: CanvasText; }
 }
+
+/* Das Spiel als Bild verschicken: der Knopf im Kopf des Spielzettels neben dem Häkchen und in der Vorschau unter den Chancen */
+.zettel__tun { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; margin-top: 1rem; } .zettel__tun > p { margin-top: 0; }
+.spielbild button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.35 var(--text); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.zettel__chancen > .spielbild { margin-top: 0; color: inherit; font-size: inherit; }
+@media print { .spielbild { display: none !important; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

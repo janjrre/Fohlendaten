@@ -48,6 +48,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<?php echo dct_chancen_html( $dct_c['chancen'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Wörter ?>
 			<?php $dct_tipp = dct_tipp_link( $dct_z['zeit'] ) . dct_heft_link( $dct_z['zeit'] ); ?>
 			<?php if ( $dct_vor && ( $dct_beitrag[0] || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag[0] ? '<p><a class="pfeil" href="' . esc_url( $dct_beitrag[0] ) . '">' . esc_html( $dct_beitrag[1] ) . '</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
+			<?php echo dct_spielbild( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php endif; ?>
 	</header>

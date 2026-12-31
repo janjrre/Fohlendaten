@@ -307,9 +307,10 @@ function dct_suche_tag( $frage ) {
 }
 
 /**
- * „koeln“ findet dasselbe wie „Köln“: Namen, die es hier gibt, bekommen ihre Umlaute zurück.
+ * „koeln“ findet dasselbe wie „Köln“: Namen, die es hier gibt, bekommen ihre Umlaute zurück. „7.1.1967“ wird zu „7. Januar 1967“, so steht es in den Beiträgen.
  */
 function dct_suche_umlaute( $frage ) {
+	$frage = preg_replace_callback( '~(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.\s?((?:19|20)\d\d)(?!\d)~', fn( $t ) => checkdate( (int) $t[2], (int) $t[1], (int) $t[3] ) ? (int) $t[1] . '. ' . $GLOBALS['wp_locale']->get_month( (int) $t[2] ) . ' ' . $t[3] : $t[0], $frage );
 	if ( ! preg_match( '/[aou]e/i', $frage ) ) {
 		return $frage;
 	}

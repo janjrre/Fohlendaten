@@ -1412,6 +1412,7 @@ for ( const [ s, tun ] of [
 	...liste( 'SCHAL' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.strick [data-bild]' ); } ] ),
 	...liste( 'HEIM' ).map( ( s ) => [ s, async ( p ) => { await p.selectOption( '#h-gegner', 'Bayern' ); await p.click( '.daheim [data-bild]' ); } ] ),
 	...liste( 'CHANCE' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.chance__knoepfe [data-schritt="1"]' ); await p.click( '.chance [data-bild]' ); } ] ),
+	...liste( 'DABEI' ).map( ( s ) => [ s, ( p ) => p.click( '[data-spielbild]' ) ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
@@ -1433,7 +1434,7 @@ for ( const [ s, tun ] of [
 	const t = await p.evaluate( () => [ window.kopiert || '', window.geteilt || '' ] );
 	melde( /https?:/.test( t[ 0 ] ) && t[ 1 ].startsWith( 'image/png' ) && t[ 1 ].endsWith( '.png' ), `${ s }: Bild und Link lassen sich weitergeben (${ t[ 1 ] })` );
 	await p.click( '[data-zu]' );
-	melde( await p.evaluate( () => ! document.querySelector( '.bildkarte' ).open && document.activeElement.matches( '[data-teilen], [data-bild]' ) ), `${ s }: Fenster zu, Fokus wieder auf dem Knopf` );
+	melde( await p.evaluate( () => ! document.querySelector( '.bildkarte' ).open && document.activeElement.matches( '[data-teilen], [data-bild], [data-spielbild]' ) ), `${ s }: Fenster zu, Fokus wieder auf dem Knopf` );
 	await p.close();
 }
 // Teilen: Ohne Teilen-Menü kommt der Link in die Zwischenablage.

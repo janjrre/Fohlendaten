@@ -159,7 +159,7 @@ $pruefe( 'Meintest du', array_map( 'dct_suche_meintest', array( 'Dortmud', 'Weis
 $erste = fn( $q ) => implode( ' ', array_slice( dct_suche_treffer( $q )[0] ?? array( '', '' ), 0, 2 ) );
 $pruefe( 'Suche: Was genau so heißt, steht vorn', array_map( $erste, array( 'live', 'Schal', 'Impressum', 'wer schoss die meisten Tore' ) ), array_map( fn( $s ) => get_page_by_path( $s[0] ) && 'publish' === get_post_status( get_page_by_path( $s[0] ) ) ? 'Seite ' . $s[1] : $erste( $s[2] ), array( array( 'spieltag', 'Spieltag live', 'live' ), array( 'saisonschal', 'Der Saisonschal', 'Schal' ), array( 'impressum', 'Impressum', 'Impressum' ), array( 'torjaeger', 'Gladbachs Torjäger', 'wer schoss die meisten Tore' ) ) ) );
 $pruefe( 'Suche: ein Tag führt zum Spiel', array_map( $erste, array( '7.1.1967', '7. Januar 1967', '23. juni 1973', '31.2.1999' ) ), dct_zufall_url() ? array( 'Spielzettel Gladbach gegen Schalke 11:0', 'Spielzettel Gladbach gegen Schalke 11:0', $erste( '23.06.1973' ), 'Spielzeit 1998/99' ) : array_map( $erste, array( '1967', '1967', '1973', '1999' ) ) );
-$pruefe( 'Suche: Umlaute', array_map( 'dct_suche_umlaute', array( 'koeln', '1. FC Koeln', 'bayern muenchen', 'boekelberg', 'Bauer', 'Neuer Trainer', 'Heynckes' ) ), array( 'Köln', '1. FC Köln', 'bayern München', 'Bökelberg', 'Bauer', 'Neuer Trainer', 'Heynckes' ) );
+$pruefe( 'Suche: Umlaute', array_map( 'dct_suche_umlaute', array( 'koeln', '1. FC Koeln', 'bayern muenchen', 'boekelberg', 'Bauer', 'Neuer Trainer', 'Heynckes', '7.1.1967', '31.2.1999' ) ), array( 'Köln', '1. FC Köln', 'bayern München', 'Bökelberg', 'Bauer', 'Neuer Trainer', 'Heynckes', '7. ' . $GLOBALS['wp_locale']->get_month( 1 ) . ' 1967', '31.2.1999' ) );
 
 // Drei Zahlen statt drei Merksätzen
 $l_liste = fn( $a, $z ) => str_contains( render_block( array( 'blockName' => 'core/list', 'attrs' => array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array( "<ul class=\"wp-block-list\"><li><strong>$a</strong> Punkte.</li><li><strong>$z</strong> Tore.</li></ul>" ) ) ), 'zahlen ' );
@@ -667,6 +667,14 @@ $pruefe( 'Beschreibungen: Zwischenstände, sonst Minuten, sonst nur Namen, Heimt
 	'Dortmund gegen Borussia Mönchengladbach 3:1 am 9. März 2002. Tore: Amoroso (63. per Elfmeter), Koller (77.), Eigentor Nielsen (10.); Eigentor Dede (48.).',
 	'Hertha gegen Borussia Mönchengladbach 4:2 am 7. November 1970. Tore: Weber, Steffenhagen, Horr, Varga; Laumen, Heynckes. Dazu: Verlauf und Tabelle.',
 ) );
+// Das Bild zum Verschicken: Der letzte Zwischenstand ist das Ergebnis, die Minuten laufen vorwärts, jedes Spiel hat eins.
+$bild = array_map( 'dct_spielbild_angaben', $alte );
+$pruefe( 'Spiel als Bild: Zu jedem Spiel gibt es eins, Tore und Ergebnis passen zusammen', array_map( $nenne, array_intersect_key( $alte, array_filter( $bild, function ( $d ) {
+	$minuten = array_column( $d['tore'] ?? array(), 0 );
+	$sortiert = $minuten;
+	sort( $sortiert );
+	return ! $d || $minuten !== $sortiert || $minuten && end( $d['tore'] )[1] !== ( $d['heim'] ? 1 : -1 ) * ( $d['stand'][0] - $d['stand'][1] ) || array() === $d['tore'] && array_sum( $d['stand'] );
+} ) ) ), array() );
 $pruefe( 'Spielzettel seit 1965: jeder hat eine Überschrift', array_map( $nenne, array_filter( $alte, fn( $z ) => mb_strlen( dct_zettel_titel( $z ) ) < 3 ) ), array() );
 $plan = array( wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf', 'post_category' => array( get_category_by_slug( 'kull' )->term_id ) ) ) );
 update_post_meta( $plan[0], 'fd_tag', '1985-11-27' );
