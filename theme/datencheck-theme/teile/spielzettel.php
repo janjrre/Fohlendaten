@@ -48,7 +48,6 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<p class="zettel__pokal"><?php echo esc_html( dct_zettel_pokalsatz( $dct_z ) ); ?></p>
 		<?php endif; ?>
 	</header>
-	<p class="zettel__bericht"><?php echo dct_zettel_bericht( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	<?php if ( $dct_z['lauf'] || $dct_elfer || $dct_fakt || ! empty( $dct_z['elf'] ) ) : ?>
 	<div class="zettel__raster<?php echo $dct_elfer && $dct_z['lauf'] ? ' hat-elfer' : ''; ?>">
 		<?php if ( $dct_z['lauf'] ) : ?>
@@ -86,6 +85,12 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php endif; ?>
 	<?php if ( $dct_lage ) : ?>
 	<section class="zettel__weg" aria-label="Der Weg durch den Wettbewerb"><?php echo dct_pokal_treppe( $dct_lage['weg'], 'h2', $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section>
+	<?php endif; ?>
+	<?php $dct_bericht = dct_zettel_bericht( $dct_z ); if ( $dct_bericht ) : ?>
+	<section class="zettel__bericht" aria-labelledby="z-bericht">
+		<h2 class="ueberschrift" id="z-bericht">Kurz erzählt</h2>
+		<p><?php echo $dct_bericht; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+	</section>
 	<?php endif; ?>
 	<?php echo dct_duelle( $dct_z['gegner'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<?php if ( $dct_dazu ) : ?>

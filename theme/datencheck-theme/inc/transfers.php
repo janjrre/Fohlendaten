@@ -162,17 +162,17 @@ function dct_transfers_leiter( $t ) {
 	$spalten = array();
 	$perfekt = dct_transfers_von( $t, 'bestätigt' );
 	if ( $perfekt ) {
-		$spalten[] = array( 'perfekt', $perfekt, dct_transfers_balken( 5, true ) );
+		$spalten[] = array( 'perfekt', $perfekt, dct_transfers_balken( 5, true ), 5 );
 	}
 	foreach ( DCT_STUFEN as $nr => $s ) {
-		$spalten[] = array( $s[0], array_filter( dct_transfers_von( $t, 'gerücht' ), fn( $e ) => $nr === $e['stufe'] ), dct_transfers_balken( $nr ) );
+		$spalten[] = array( $s[0], array_filter( dct_transfers_von( $t, 'gerücht' ), fn( $e ) => $nr === $e['stufe'] ), dct_transfers_balken( $nr ), $nr );
 	}
 	$html = '';
 	$breit = array();
-	foreach ( $spalten as list( $name, $liste, $balken ) ) {
+	foreach ( $spalten as list( $name, $liste, $balken, $nr ) ) {
 		$viele   = count( $liste ) > 4;
 		$breit[] = $viele ? 'minmax(0,2fr)' : 'minmax(0,1fr)';
-		$html   .= '<li' . ( $liste ? ( $viele ? ' style="--b:2"' : '' ) : ' class="ist-leer"' ) . '><p>' . esc_html( $name ) . $balken . '</p>'
+		$html   .= '<li class="' . ( $liste ? 'stufe-' . $nr . '"' . ( $viele ? ' style="--b:2"' : '' ) : 'ist-leer"' ) . '><p>' . esc_html( $name ) . $balken . '</p>'
 			. $namen( array_filter( $liste, fn( $e ) => 'kommt' === $e['richtung'] ), 'kommt' )
 			. $namen( array_filter( $liste, fn( $e ) => 'geht' === $e['richtung'] ), 'geht' )
 			. ( $liste ? '' : '<span class="leiter__leer">niemand</span>' ) . '</li>';
@@ -206,14 +206,14 @@ function dct_transfers_verlauf( $e ) {
 }
 
 /**
- * Ein Eintrag mit Einschätzung, Gründen und Quellen. Bei „eher nicht“ und „unwahrscheinlich“ ist beides zusammen eingeklappt.
+ * Ein Eintrag mit Einschätzung, Gründen und Quellen. Offen stehen sie nur bei „fast sicher“ und „wahrscheinlich“, sonst wird die Seite am Handy endlos.
  */
 function dct_transfers_eintrag( $e ) {
 	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $gruende ) ) . '</li></ul></div>' : '';
 	$gruende = $liste( 'Dafür spricht', 'dafuer', $e['dafuer'] ) . $liste( 'Dagegen spricht', 'dagegen', $e['dagegen'] );
 	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
 	$belege  = ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e ) . '<h4>' . ( count( $e['quelle'] ) > 1 ? 'Quellen' : 'Quelle' ) . '</h4>' . dct_transfers_quellen( $e['quelle'] );
-	if ( 'gerücht' === $e['art'] && $e['stufe'] < 3 ) {
+	if ( 'gerücht' === $e['art'] && $e['stufe'] < 4 ) {
 		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '<span class="screen-reader-text"> zu ' . esc_html( $e['name'] ) . '</span></summary><div>' . $belege . '</div></details>';
 	}
 	$stufe   = '';

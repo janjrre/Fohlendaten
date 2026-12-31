@@ -328,12 +328,12 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
 		$p    = $p ? dct_prognose_jetzt( $p ) : null;
 		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
-			'spieler'     => 'Jede Zeile ist ein Spieler, jedes Feld ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
+			'spieler'     => 'Die elf mit den meisten Minuten, jedes Feld ist ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1965.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
-		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . dct_werkzeug_bild( $oben['slug'] ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
+		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
 	}
 	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . $html . '</div>'
 		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . $dazu_li . '</ul>' : '' ) . '</section>';
@@ -345,7 +345,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 function dct_stoebern_zufall() {
 	$url = dct_zufall_url();
 	$n   = $url ? array_sum( array_map( fn( $z ) => count( dct_zettel_frueher( $z[0], false ) ), dct_archiv()['zeiten'] ) ) : 0;
-	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen seit 1965 aus, mit allen Toren und wer wann vorn lag.' ) . '</p></li>' : '';
+	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen zwischen 1965 und ' . ( max( array_column( dct_archiv()['zeiten'], 0 ) ) + 1 ) . ' aus, mit allen Toren und wer wann vorn lag.' ) . '</p></li>' : '';
 }
 
 /**

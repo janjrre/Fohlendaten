@@ -91,7 +91,7 @@ function dct_heft_lage( $s ) {
 			$art    = array( 'n', 'u', 's' )[ ( $x['stand'][0] <=> $x['stand'][1] ) + 1 ];
 			$reihe .= '<li class="ist-' . $art . '"><b>' . (int) $x['stand'][0] . ':' . (int) $x['stand'][1] . '</b> <small>' . esc_html( dct_gegen( $x ) ) . '</small></li>';
 		}
-		$html .= $reihe ? '<div class="heft__form' . ( DCT_VEREIN === $id ? ' ist-wir' : '' ) . '"><h3>' . esc_html( $wer ) . ' zuletzt' . ( DCT_VEREIN === $id ? ' <small>(rechts das jüngste Spiel)</small>' : '' ) . '</h3><ol>' . $reihe . '</ol></div>' : '';
+		$html .= $reihe ? '<div class="heft__form' . ( DCT_VEREIN === $id ? ' ist-wir' : '' ) . '"><h3>' . esc_html( $wer ) . ' zuletzt' . ( DCT_VEREIN === $id ? ' <small>(rechts das jüngste Spiel)</small>' : ' <small>(schwarz Sieg, weiß Niederlage)</small>' ) . '</h3><ol>' . $reihe . '</ol></div>' : '';
 	}
 	// Vor dem ersten Spieltag gibt es weder Tabelle noch Ergebnisse.
 	return $html ? '<h2>' . esc_html( $titel ) . '</h2>' . $html : '<h2>Notizen</h2><p class="heft__satz">Hier ist Platz für alles, was dir vor dem Anpfiff auffällt.</p><p class="heft__zeilen" aria-hidden="true">' . str_repeat( '<i></i>', 9 ) . '</p>';

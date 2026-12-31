@@ -266,7 +266,7 @@ function dct_chancen_bild( $saisons ) {
 	$unten = array_keys( $weg, min( $weg ), true )[0];
 	$marke = fn( $jahr, $wort ) => '<span class="ueber__marke ' . $wort . ( ( $jahr - $von ) / $n > .6 ? ' ist-links' : '' ) . '" style="--x:' . round( ( $jahr - $von + ( ( $jahr - $von ) / $n > .6 ? 0 : 1 ) ) / $n * 100, 2 ) . '%;--y:' . round( .5 - $weg[ $jahr ] / $hoch / 2, 3 ) . '"><b>' . dct_chancen_plus( $weg[ $jahr ] ) . '</b> ' . esc_html( dct_zeit_name( $jahr ) ) . '</span>';
 	$achse = '';
-	foreach ( $jahre as $jahr ) {
+	for ( $jahr = $von; $jahr <= max( $jahre ); $jahr++ ) {
 		$achse .= 0 === $jahr % 10 ? '<span style="--x:' . round( ( $jahr - $von + .5 ) / $n * 100, 2 ) . '%">' . (int) $jahr . '</span>' : '';
 	}
 	return '<div class="ueber" aria-hidden="true"><div class="ueber__feld"><svg viewBox="0 0 ' . ( 10 * $n ) . ' 200" preserveAspectRatio="none" focusable="false"><path class="ist-s" d="' . $pfad[0] . '"/><path class="ist-n" d="' . $pfad[1] . '"/></svg>' . $marke( $oben, 'ist-oben' ) . $marke( $unten, 'ist-unten' ) . '</div><p class="ueber__jahre">' . $achse . '</p></div>';

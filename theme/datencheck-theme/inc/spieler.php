@@ -326,10 +326,10 @@ function dct_spieler_ausgaenge() {
 	return $html ? '<p class="profis__spiele' . ( count( dct_spieler_liga() ) > 20 ? ' ist-eng' : '' ) . '" aria-hidden="true">' . $html . '</p>' : '';
 }
 
-/** Dasselbe als Bild für die Kachel, Feld 160 mal 90. */
-function dct_spieler_feld() {
-	$reihen = array_slice( dct_spieler_reihen(), 0, 18 );
-	$h      = 90 / max( 9, count( $reihen ) );
+/** Dasselbe als Bild für die Kachel, Feld 160 mal 90, oder flacher mit weniger Reihen. */
+function dct_spieler_feld( $wie_viele = 18, $hoch = 90 ) {
+	$reihen = array_slice( dct_spieler_reihen(), 0, $wie_viele );
+	$h      = $hoch / max( min( 9, $wie_viele ), count( $reihen ) );
 	$svg    = '';
 	foreach ( $reihen as $i => $r ) {
 		$b = 160 / count( $r );
@@ -473,10 +473,25 @@ function dct_spieler_leiste( $s, $wahl ) {
 			$punkte  = is_array( $e ) ? str_repeat( '<u class="ist-tor"></u>', (int) $e[2] ) . str_repeat( '<u></u>', (int) $e[3] ) : '';
 			$felder .= '<li data-i="' . (int) $i . '" class="' . ( ! is_array( $e ) ? 'ist-weg' : ( $e[0] ? 'ist-dabei' : 'ist-bank' ) ) . ( $i === $wahl ? ' ist-da' : '' ) . '"' . ( ! empty( $e[0] ) ? ' style="--m:' . min( 100, round( $e[0] / 0.9 ) ) . '%"' : '' ) . '><b>' . ( ! empty( $e[1] ) ? esc_html( dct_spieler_zahl( $e[1], 1 ) ) : '' ) . '</b><i>' . $punkte . '</i></li>';
 		}
-		$felder .= str_repeat( '<li class="ist-offen"><b></b><i></i></li>', max( 0, $platz - count( $reihen[ $name ] ) ) );
-		$html   .= '<div><p>' . esc_html( $name ) . '</p><ol>' . $felder . '</ol></div>';
+		$felder .= str_repeat( '<li class="' . ( dct_spieler_weg( $s ) ? 'ist-weg' : 'ist-offen' ) . '"><b></b><i></i></li>', max( 0, $platz - count( $reihen[ $name ] ) ) );
+		$html   .= '<div><p>' . esc_html( $name ) . ' <span>90 Minuten</span></p><ol>' . $felder . '</ol></div>';
 	}
 	return '<div class="einsatz" aria-hidden="true">' . $html . '</div>';
+}
+
+/** Die Zeichen unter den Säulen, nur die, die beim Spieler vorkommen. */
+function dct_spieler_zeichen( $s ) {
+	$e    = array_filter( $s['spiele'], 'is_array' );
+	$html = '';
+	foreach ( array(
+		'tor'   => array( 'Tor', array_sum( array_column( $e, 2 ) ) ),
+		'ring'  => array( 'Vorlage', array_sum( array_column( $e, 3 ) ) ),
+		'bank'  => array( 'auf der Bank', array_filter( $e, fn( $x ) => ! $x[0] ) ),
+		'offen' => array( 'noch nicht gespielt', count( dct_spieler_liga() ) % 17 && ! dct_spieler_weg( $s ) ),
+	) as $k => $z ) {
+		$html .= $z[1] ? '<li class="ist-' . $k . '">' . $z[0] . '</li>' : '';
+	}
+	return $html ? '<ul class="einsatz__zeichen" aria-hidden="true">' . $html . '</ul>' : '';
 }
 
 /**
@@ -661,6 +676,16 @@ function dct_spieler_urteil( $a, $b, $zeilen ) {
 		return 'Unentschieden: Jeder liegt in ' . ( 1 === $l ? 'einem' : dct_zahlwort( $l ) ) . ' von ' . count( $wer ) . ' Werten vorn.' . $gleich;
 	}
 	return dct_spieler_ganz( $l > $r ? $a : $b ) . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . dct_spieler_ganz( $l > $r ? $b : $a ) . " in\u{00A0}" . min( $l, $r ) . '.' . $gleich;
+}
+
+/** Unter dem Satz: wie sich die Werte auf die beiden verteilen, in der Mitte grau, was gleich ist. */
+function dct_spieler_strich( $zeilen ) {
+	$wer = array_count_values( array_merge( ...array_values( array_map( fn( $z ) => array_column( $z, 5 ), array_slice( $zeilen, 1 ) ) ) ) );
+	$aus = '';
+	foreach ( array( -1, 0, 1 ) as $k ) {
+		$aus .= empty( $wer[ $k ] ) ? '' : '<b class="ist-' . array( 'links', 'gleich', 'rechts' )[ $k + 1 ] . '" style="flex-grow:' . (int) $wer[ $k ] . '">' . (int) $wer[ $k ] . '</b>';
+	}
+	return $aus ? '<div class="zweikampf__strich" aria-hidden="true">' . $aus . '</div>' : '';
 }
 
 /**

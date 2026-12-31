@@ -1,10 +1,10 @@
 <?php
 /**
- * Alle Geschichten aus der Kull mit Zeitstrahl, das jüngste Jahr zuerst.
+ * Alle Geschichten aus der Kull mit Zeitstrahl, beides von der Kiesgrube bis zum letzten Spiel.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
-$dct_liste = dct_kull_geschichten();
+$dct_liste = array_reverse( dct_kull_geschichten() );
 ?>
 <main id="main" class="kull kull--seite">
 	<div class="kull__innen">

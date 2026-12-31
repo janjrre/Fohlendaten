@@ -46,7 +46,7 @@ $dct_pass     = array_filter( array(
 	'Größe'                => $dct_s['groesse'] ? dct_spieler_zahl( $dct_s['groesse'] / 100, 2 ) . ' Meter' : '',
 	'Starker Fuß'          => $dct_s['fuss'],
 	'Von Beginn an'        => $dct_s['sp'] ? $dct_s['st'] . ' von ' . dct_menge( $dct_s['sp'], 'Spiel', 'Spielen' ) : '',
-	'Karten'               => $dct_s['gelb'] || $dct_s['rot'] ? implode( ', ', array_filter( array( $dct_s['gelb'] ? $dct_s['gelb'] . "\u{a0}Gelbe" : '', $dct_s['rot'] ? $dct_s['rot'] . "\u{a0}Rote" : '' ) ) ) : '',
+	'Karten'               => $dct_s['gelb'] || $dct_s['rot'] ? implode( ', ', array_filter( array( $dct_s['gelb'] ? $dct_s['gelb'] . "\u{a0}Gelbe" : '', $dct_s['rot'] ? $dct_s['rot'] . "\u{a0}Platzverweis" . ( $dct_s['rot'] > 1 ? 'e' : '' ) : '' ) ) ) : '',
 	'Höchsttempo'          => $dct_s['tempo'] ? dct_spieler_zahl( $dct_s['tempo'], 1 ) . "\u{a0}km/h" : '',
 	'Laufweg je 90 Minuten' => $dct_s['km'] && $dct_s['min'] >= 90 ? dct_spieler_zahl( $dct_s['km'] / $dct_s['min'] * 90, 1 ) . "\u{a0}km" : '',
 	'Früher bei'           => implode( ', ', $dct_s['vereine'] ),
@@ -63,7 +63,7 @@ $dct_pass     = array_filter( array(
 			<?php if ( $dct_fazit ) : ?><p class="titelkopf__fazit"><?php echo esc_html( $dct_fazit ); ?></p><?php endif; ?>
 			<p><?php echo esc_html( dct_spieler_wer( $dct_s ) ); ?></p>
 		</div>
-		<?php if ( $dct_s['min'] ) : ?><ul class="profi__zahlen"><?php foreach ( array_filter( $dct_zahlen ) as $dct_z ) : ?><li><b><?php echo esc_html( $dct_z[0] ); ?></b> <?php echo esc_html( $dct_z[1] ); ?></li><?php endforeach; ?></ul><?php endif; ?>
+		<?php if ( $dct_s['min'] ) : ?><div class="profi__zahlen"><p><?php echo esc_html( trim( 'Bundesliga ' . $dct_daten['saison'] ) ); ?></p><ul><?php foreach ( array_filter( $dct_zahlen ) as $dct_z ) : ?><li><b><?php echo esc_html( $dct_z[0] ); ?></b> <?php echo esc_html( $dct_z[1] ); ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 	</header>
 	<?php if ( null !== $dct_wahl ) : $dct_e = $dct_s['spiele'][ $dct_wahl ]; $dct_g = $dct_daten['spiele'][ $dct_wahl ]; $dct_u = dct_spieler_zettel( $dct_g ); ?>
 	<section class="profi__saison" aria-labelledby="p-saison">
@@ -73,7 +73,7 @@ $dct_pass     = array_filter( array(
 			<p data-text><?php echo esc_html( wp_date( 'j. F', dct_spieler_zeit( $dct_g[0] ) ) . ( $dct_g[5] ? ', DFB-Pokal' : '' ) . ': ' . dct_spieler_einsatz( $dct_e ) ); ?><?php if ( $dct_u ) : ?><br><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p>
 		</div>
 		<?php echo dct_spieler_leiste( $dct_s, $dct_wahl ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-		<p class="unterzeile">Je höher die Säule, desto länger auf dem Platz.<span class="nur-breit"> Die Zahl darüber ist die Note.</span><?php echo $dct_s['t'] || $dct_s['v'] ? ' Ein voller Punkt ist ein Tor, ein Ring eine Vorlage.' : ''; ?> Ein Strich heißt Bank.</p>
+		<div class="profi__lesen"><p class="unterzeile">Je höher die Säule, desto länger auf dem Platz.<span class="nur-breit"> Darunter steht die Note.</span></p><?php echo dct_spieler_zeichen( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></div>
 	</section>
 	<?php endif; ?>
 	<?php if ( $dct_text ) : ?>
@@ -97,7 +97,7 @@ $dct_pass     = array_filter( array(
 	<?php elseif ( $dct_s['werte'] ) : ?>
 	<section class="profi__werte" aria-labelledby="p-werte">
 		<h2 class="ueberschrift" id="p-werte">Alle Werte</h2>
-		<p class="unterzeile"><?php echo esc_html( 'Der Balken zeigt den Platz unter allen ' . $dct_wer . ' der Liga: ganz rechts der Beste, der Strich ist die Mitte. Dahinter der Wert je 90 Minuten oder die Quote.' ); ?><?php if ( $dct_lexikon ) : ?> <a href="<?php echo esc_url( $dct_lexikon ); ?>">Was die Begriffe bedeuten</a><?php endif; ?></p>
+		<p class="unterzeile"><?php echo esc_html( 'Der Balken zeigt den Platz unter allen ' . $dct_wer . ' der Liga, der Strich ist die Mitte. Grün heißt: unter den besten 35 von 100, Schwarz: unter den letzten 35. Dahinter der Wert je 90 Minuten oder die Quote.' ); ?><?php if ( $dct_lexikon ) : ?> <a href="<?php echo esc_url( $dct_lexikon ); ?>">Was die Begriffe bedeuten</a><?php endif; ?></p>
 		<div>
 		<?php foreach ( DCT_SPIELER_GRUPPEN as $dct_g => $dct_t ) : $dct_liste = array_filter( $dct_s['werte'], fn( $w, $k ) => DCT_SPIELER_WERTE[ $k ][2] === $dct_g, ARRAY_FILTER_USE_BOTH ); if ( $dct_liste ) : ?>
 			<table class="messwerte">

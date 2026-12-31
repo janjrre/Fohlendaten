@@ -23,8 +23,11 @@ $dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 7, 'category' => $
 if ( $dct_oben ) {
 	$dct_kull = array_values( array_filter( $dct_kull, fn( $p ) => $p->ID !== $dct_oben->ID ) );
 }
-// Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste.
+// Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste. Die anderen stehen in der Reihenfolge der Jahre.
 usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_feld( $a, 'gross' ) !== '' ) );
+$dct_rest = array_slice( $dct_kull, 1 );
+usort( $dct_rest, fn( $a, $b ) => array( dct_jahr( $a ), dct_monat( $a ) ) <=> array( dct_jahr( $b ), dct_monat( $b ) ) );
+$dct_kull = array_merge( array_slice( $dct_kull, 0, 1 ), $dct_rest );
 ?>
 <main id="main">
 	<?php if ( $dct_oben ) : ?>

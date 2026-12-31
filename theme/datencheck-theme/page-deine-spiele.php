@@ -44,7 +44,7 @@ while ( have_posts() ) :
 				<fieldset class="deine__nach"><legend>Suchen nach</legend><label><input type="radio" name="d-nach" value="saison" checked><span>Saison</span></label><label><input type="radio" name="d-nach" value="gegner"><span>Gegner</span></label></fieldset>
 				<div class="deine__was" data-nach="saison">
 					<label for="d-saison">Saison</label>
-					<p><button type="button" data-schritt="-1" aria-label="Eine Saison früher">−</button><select id="d-saison"></select><button type="button" data-schritt="1" aria-label="Eine Saison später">+</button></p>
+					<p><button type="button" data-schritt="-1" aria-label="Eine Saison früher">‹</button><select id="d-saison"></select><button type="button" data-schritt="1" aria-label="Eine Saison später">›</button></p>
 				</div>
 				<div class="deine__was" data-nach="gegner" hidden><label for="d-gegner">Gegner</label><p><select id="d-gegner"></select></p></div>
 				<fieldset class="deine__wo"><legend>Wo</legend><label><input type="radio" name="d-wo" value="" checked><span>Überall</span></label><label><input type="radio" name="d-wo" value="h"><span>Zu Hause</span></label><label><input type="radio" name="d-wo" value="a"><span>Auswärts</span></label></fieldset>

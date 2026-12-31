@@ -9,12 +9,13 @@ defined( 'ABSPATH' ) || exit;
  * Der große Beitrag am Anfang: Foto bis an den Rand, darüber die Tafel mit dem Titel.
  */
 function dct_auftritt( $post ) {
-	$foto = dct_foto( $post );
+	$foto  = dct_foto( $post );
+	$titel = dct_grosstitel( $post );
 	?>
 	<article class="auftritt">
 		<div class="auftritt__bild"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<div class="auftritt__tafel">
-			<h2 style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $post ) ); ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h2>
+			<h2 style="--wort:<?php echo (int) $titel[1]; ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo $titel[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a></h2>
 			<p><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 			<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		</div>

@@ -382,6 +382,11 @@ function dct_bank_jahre( $d ) {
 			$x = $s['x'] / $d['breit'];
 			if ( $x - $weit >= .055 && $x < .97 ) {
 				$schmal = $x - $eng < .15 || $x > .9;
+				if ( $schmal && 1 === count( $aus ) && $x < .15 ) {
+					// Fing einer mitten in der Saison an, weicht deren kurzes Stück der ersten ganzen.
+					$aus[0][2] = 'ist-breit';
+					$schmal    = false;
+				}
 				$aus[]  = array( $x, substr( dct_torjaeger_zeit( $s['saison'] ), 2 ), $schmal ? 'ist-breit' : '' );
 				$weit   = $x;
 				$eng    = $schmal ? $eng : $x;

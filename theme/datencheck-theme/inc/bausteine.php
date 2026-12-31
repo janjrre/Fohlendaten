@@ -18,7 +18,7 @@ function dct_zusammen( $text ) {
 		'/(?<![\p{L}\p{N}-])(\p{Lu}{2,4}|Rot|Pay|\d{1,2}:\d{1,2})-(?=\p{L})/u',
 		// Zahl und Hauptwort, aber keine Jahreszahl.
 		'/(?<![\d:.,\/-])(\d{1,3}(?:\.\d{3}|,\d+)?) (?=[A-ZÄÖÜ][a-zäöüß]{2,12}\b)/u',
-		'/\b([Zz]u) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)/',
+		'/\b([Zz]u) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)|\b(Hannover|Darmstadt|Mainz|Como) (?=(?:96|98|05|1907)\b)/',
 		'/\b(Borussia|FotMob|Klaus|Hans|Karl|Jan|Heinz|Jean)-(?=[A-ZÄÖÜ][a-zäöü])/',
 		// Torschützen: „2:1 Simonsen (70.)“ bleibt zusammen.
 		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.|ter |van |de )|(?<=\d:\d ter) (?=\p{Lu})|(?<=\d\.,) (?=\d{1,3}\.[,)])|(?<=\bper) (?=Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b|von \d)|(?<=\d von) (?=\d)|(?<=\(ab) (?=\d)|(?<=\bRidle) (?=Baku\b)|(?<=: Ein|: Der|: Die|: Das|: Eine) (?=\p{Lu})/u',
@@ -27,7 +27,7 @@ function dct_zusammen( $text ) {
 		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "\$1-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
+	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "\$1-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\$4\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
 	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
 	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
 	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|De Kull| e\. V|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
@@ -409,13 +409,14 @@ function dct_bild( $post, $form = 'gross', $eilig = false ) {
  */
 function dct_aufmacher( $post ) {
 	$foto   = dct_foto( $post );
+	$titel  = dct_grosstitel( $post );
 	$rubrik = dct_rubrik( $post );
 	?>
 	<section class="aufmacher" aria-label="Aktuell">
 		<div class="aufmacher__innen">
 			<a class="aufmacher__bild" href="<?php echo esc_url( get_permalink( $post ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo dct_bild( $post, 'gross', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a>
 			<div class="aufmacher__text">
-				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?> style="--wort:<?php echo (int) dct_wort( dct_kurztitel( $post ) ); ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></h1>
+				<h1<?php echo mb_strlen( dct_kurztitel( $post ) ) > 52 ? ' class="ist-lang"' : ''; ?> style="--wort:<?php echo (int) $titel[1]; ?>"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo $titel[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></a></h1>
 				<p class="aufmacher__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 				<p class="meta"><?php echo $rubrik[0] ? '<b>' . esc_html( $rubrik[0] ) . '</b>, ' : ''; ?><?php echo esc_html( get_the_date( '', $post ) ); ?></p>
 			</div>
@@ -438,6 +439,7 @@ function dct_zeile( $post, $ebene = 'h2', $text = false, $form = 'klein' ) {
 			<<?php echo $ebene; // phpcs:ignore ?> class="zeile__titel"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
 			<p class="zeile__vor<?php echo $text ? ' zeile__vor--immer' : ''; ?>"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 			<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<?php echo 'spitze' === $form ? dct_kachel_bildzeile( $post, 'zeile__bildzeile' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<div class="zeile__bild"><?php echo dct_bild( $post, $form ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 	</article>
@@ -526,32 +528,37 @@ function dct_wege_dazu() {
 	);
 	$dazu  = array(
 		'auswaerts'       => array( 'deine-spiele', 'duelle', 'pokal' ),
-		'abpfiff'         => array( 'prognose', 'minute-fuer-minute', 'rettungsrechner' ),
-		'begriffe'        => array( 'prognose', 'abpfiff', 'saison' ),
-		'deine-elf'       => array( 'spieler', 'vergleich', 'spieltag', 'prognose', 'saison' ),
+		'abpfiff'         => array( 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
+		'begriffe'        => array( 'spieler', 'vergleich', 'abpfiff', 'prognose' ),
+		'deine-elf'       => array( 'spieler', 'vergleich', 'transfers', 'saison' ),
 		'deine-spiele'    => array( 'auswaerts', 'jedes-spiel', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
-		'geburtstag'      => array( 'deine-spiele', 'raetsel', 'spielzeiten' ),
+		'geburtstag'      => array( 'deine-spiele', 'spielzeiten', 'trainer' ),
 		'fotos'           => array( 'geschichte', 'grosse-abende', 'quiz' ),
 		'geschichte'      => array( 'fotos', 'spielzeiten', 'jedes-spiel', 'quiz' ),
 		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
 		'jedes-spiel'     => array( 'ueberraschungen', 'deine-spiele', 'minute-fuer-minute' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'abpfiff', 'jedes-spiel' ),
 		'pokal'           => array( 'grosse-abende', 'torjaeger', 'geschichte', 'auswaerts' ),
-		'quiz'            => array( 'raetsel', 'geschichte', 'geburtstag' ),
+		'quiz'            => array( 'geschichte', 'geburtstag', 'fotos', 'raetsel' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
-		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
-		'saison'          => array( 'spieltag', 'spieler', 'abpfiff', 'spielzeiten' ),
-		'spieler'         => array( 'deine-elf', 'transfers', 'torjaeger', 'saison' ),
+		'rettungsrechner' => array( 'abpfiff', 'ueberraschungen', 'duelle', 'prognose' ),
+		'saison'          => array( 'spieler', 'abpfiff', 'spielzeiten', 'spieltag' ),
+		'spieler'         => array( 'transfers', 'torjaeger', 'minute-fuer-minute', 'deine-elf' ),
 		'spielzeiten'     => array( 'geschichte', 'torjaeger', 'trainer', 'duelle' ),
-		'stadionheft'     => array( 'deine-elf', 'tippspiel', 'deine-spiele' ),
-		'tippspiel'       => array( 'stadionheft', 'prognose', 'deine-elf', 'raetsel' ),
+		'stadionheft'     => array( 'deine-spiele', 'spieler', 'auswaerts', 'tippspiel' ),
+		'tippspiel'       => array( 'stadionheft', 'deine-spiele', 'ueberraschungen', 'raetsel' ),
 		'torjaeger'       => array( 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
 		'trainer'         => array( 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
-		'ueberraschungen' => array( 'grosse-abende', 'prognose', 'trainer', 'duelle' ),
-		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
+		'ueberraschungen' => array( 'grosse-abende', 'trainer', 'duelle' ),
+		'vergleich'       => array( 'spieler', 'transfers', 'torjaeger', 'deine-elf' ),
+		// Auf den Seiten einzelner Spiele
+		'spiel'           => array( 'deine-spiele', 'jedes-spiel', 'ueberraschungen', 'spielzeiten' ),
+		'vorschau'        => array( 'spieler', 'transfers', 'abpfiff', 'spielzeiten' ),
 	);
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
+	$z     = 'saison' === $slug ? dct_zettel_gewaehlt() : null;
+	$slug  = $z ? ( $z['tore'] ? 'spiel' : 'vorschau' ) : $slug;
 	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'torjaeger' === $slug && dct_torseite_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
@@ -577,6 +584,19 @@ function dct_weiter_ausprobieren( $post ) {
 /** Zeichen des längsten Stücks, das nicht umbrechen darf, zum Beispiel „43 Großchancen“. Danach richtet sich die größte Schrift, in der es noch in eine Zeile passt. */
 function dct_wort( $titel ) {
 	return max( array_map( fn( $w ) => mb_strlen( str_replace( "\u{2060}", '', $w ) ), preg_split( '/[ \x{00AD}]|[–-](?!\x{2060})/u', dct_zusammen( $titel ) ) ) );
+}
+
+/**
+ * Ein großer Titel: array( HTML, längstes Stück für dct_wort() ). Steht vorn etwas Kurzes mit Doppelpunkt wie „Gladbachs Abwehr:“, bekommt es
+ * eine eigene Zeile, sonst hängt der Doppelpunkt mitten im Satz.
+ */
+function dct_grosstitel( $post ) {
+	$titel = dct_kurztitel( $post );
+	if ( ! preg_match( '/^([^:]{3,18}:) (.{12,})$/u', $titel, $m ) ) {
+		return array( esc_html( $titel ), dct_wort( $titel ) );
+	}
+	$vorn = str_replace( ' ', "\u{a0}", $m[1] );
+	return array( '<span class="titelteil">' . esc_html( $vorn ) . '</span> <span class="titelteil">' . esc_html( $m[2] ) . '</span>', max( dct_wort( $vorn ), dct_wort( $m[2] ) ) );
 }
 
 /**
@@ -622,10 +642,10 @@ function dct_jahr_genau( $post ) {
 /**
  * Was das Foto zeigt.
  */
-function dct_kachel_bildzeile( $post ) {
+function dct_kachel_bildzeile( $post, $klasse = 'kachel__bildzeile' ) {
 	$foto = dct_foto( $post );
 	$text = $foto ? trim( dct_im_bild( $foto[0] ) ) : '';
-	return $text !== '' ? '<p class="kachel__bildzeile">' . rtrim( $text, '.' ) . '</p>' : '';
+	return $text !== '' ? '<p class="' . esc_attr( $klasse ) . '">' . rtrim( $text, '.' ) . '</p>' : '';
 }
 
 /**
@@ -673,8 +693,8 @@ function dct_fotozeile( $beitraege ) {
 		return;
 	}
 	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle' . "\u{a0}" . 'Bildnachweise</a>' : '' );
-	// Mehr als drei Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
-	echo count( $namen ) > 3 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">' . ( count( $namen ) > 1 ? 'Fotos: ' : 'Foto: ' ) . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
+	// Mehrere Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
+	echo count( $namen ) > 1 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">Foto: ' . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
 }
 
 /**

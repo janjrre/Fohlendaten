@@ -214,7 +214,7 @@ function dct_zettel_satz( $z ) {
 		$knapp = ! $siegtor[1] && $siegtor[0] >= $z['dauer'] - 5;
 		$dann  = $siegtor[0] > $z['dauer'] ? 'Nachspielzeit' : ( $siegtor[1] ? min( 45, $siegtor[0] ) : $siegtor[0] ) . '. Minute';
 		if ( $tief[0] < 0 ) {
-			return $knapp ? "Aus $tief[1] wird $wir:$die, Siegtor in der $dann" : "Gladbach dreht ein $tief[1]";
+			return $knapp ? "Aus $tief[1] wird\u{a0}$wir:$die, Siegtor in der $dann" : "Gladbach dreht ein $tief[1]";
 		}
 		return $knapp ? "Siegtor in der $dann" : ( ! $gleich ? "Ab der $wann vorn" : ( $siegtor === $wende[1] ? "Das Siegtor fällt in der $dann" : "Ab der $wann endgültig vorn" ) );
 	}
