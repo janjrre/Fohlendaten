@@ -751,7 +751,7 @@ function dct_zettel_fakten( $z ) {
 	if ( ! $bisher || $dies['tore'] !== $wir || $dies['gegen'] !== $die || abs( $dies['datum'] - $z['zeit'] ) > DAY_IN_SECONDS ) {
 		return array();
 	}
-	$liste = array();
+	$liste = array_filter( array( dct_chancen_fakt( $z ) ) );
 	$alt   = dct_zettel_alt( $z );
 	$wann  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] );
 	$am    = fn( $s ) => ( $s['sicher'] ? 'am ' : 'im ' ) . $wann( $s );

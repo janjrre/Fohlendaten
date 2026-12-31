@@ -102,9 +102,12 @@ function dct_torjaeger_name( $wer ) {
 	return ltrim( "$vor $nach" );
 }
 
+/** Wer zwischendurch bei einem anderen Verein war. Bei allen anderen heißt eine Lücke nur, dass sie nicht trafen. */
+const DCT_ZURUECK = array( 'Heynckes', 'Rupp', 'Köppel', 'Lienen', 'Effenberg', 'Frontzeck', 'Schäfer', 'Kramer' );
+
 /**
  * Alle Schützen, die meisten Bundesligatore zuerst: wer, name, kurz (Adresse), liga, zweite, pokal, europa, relegation, elfer (Bundesliga),
- * saisons (Spielzeit => Ligatore), erst und letzt (Ligatore), gegner (array( Name, Tore ) oder null) und platz.
+ * saisons (Spielzeit => Ligatore), erst und letzt (Ligatore), zeiten (Jahre mit Bundesligatoren, je Rückkehr eine neue: array( von, bis )), gegner (array( Name, Tore ) oder null) und platz.
  */
 function dct_torjaeger() {
 	static $aus = null;
@@ -117,7 +120,7 @@ function dct_torjaeger() {
 			continue;
 		}
 		$s = &$aus[ $t['wer'] ];
-		$s ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'kurz' => dct_duell_kurz( str_replace( ', ', '-', $t['wer'] ) ), 'liga' => 0, 'zweite' => 0, 'pokal' => 0, 'europa' => 0, 'relegation' => 0, 'elfer' => 0, 'saisons' => array(), 'gegen' => array(), 'erst' => null, 'letzt' => null );
+		$s ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'kurz' => dct_duell_kurz( str_replace( ', ', '-', $t['wer'] ) ), 'liga' => 0, 'zweite' => 0, 'pokal' => 0, 'europa' => 0, 'relegation' => 0, 'elfer' => 0, 'saisons' => array(), 'gegen' => array(), 'erst' => null, 'letzt' => null, 'zeiten' => array() );
 		++$s[ $t['wo'] ];
 		if ( 'liga' === $t['wo'] || 'zweite' === $t['wo'] ) {
 			$s['saisons'][ $t['saison'] ] = ( $s['saisons'][ $t['saison'] ] ?? 0 ) + 1;
@@ -127,6 +130,11 @@ function dct_torjaeger() {
 			$g                = dct_gegner_heute( dct_archiv_verein( $t['gegner'] ) ? dct_archiv_verein( $t['gegner'] ) : $t['gegner'] );
 			$s['gegen'][ $g ] = ( $s['gegen'][ $g ] ?? 0 ) + 1;
 			$s['erst']      ??= $t;
+			$jahr             = (int) wp_date( 'Y', $t['zeit'] );
+			if ( ! $s['zeiten'] || ( in_array( $s['wer'], DCT_ZURUECK, true ) && $t['saison'] - $s['letzt']['saison'] > 2 ) ) {
+				$s['zeiten'][] = array( $jahr, $jahr );
+			}
+			$s['zeiten'][ count( $s['zeiten'] ) - 1 ][1] = $jahr;
 			$s['letzt']       = $t;
 		}
 		unset( $s );
@@ -186,13 +194,12 @@ function dct_torjaeger_beste( $s ) {
 	return $s['saisons'] ? array_search( max( $s['saisons'] ), $s['saisons'], true ) : 0;
 }
 
-/** „Platz 1, Bundesligatore von 1965 bis 1978“ */
+/** „Platz 1, Bundesligatore von 1965 bis 1967 und von 1970 bis 1978“ */
 function dct_torjaeger_unterzeile( $s ) {
 	if ( ! $s['liga'] ) {
 		return 'Traf für Gladbach, aber nie in der Bundesliga';
 	}
-	list( $von, $bis ) = array( wp_date( 'Y', $s['erst']['zeit'] ), wp_date( 'Y', $s['letzt']['zeit'] ) );
-	return 'Platz ' . $s['platz'] . ', ' . ( 1 === $s['liga'] ? 'Bundesligator' : 'Bundesligatore' ) . ( $von === $bis ? " im Jahr $von" : " von $von bis $bis" );
+	return 'Platz ' . $s['platz'] . ', ' . ( 1 === $s['liga'] ? 'Bundesligator ' : 'Bundesligatore ' ) . dct_aufzaehlung( array_map( fn( $z ) => $z[0] === $z[1] ? "im Jahr $z[0]" : "von $z[0] bis $z[1]", $s['zeiten'] ) );
 }
 
 /** „Davon elf vom Punkt. Dazu 23 im DFB-Pokal und 45 im Europapokal. Die meisten gegen Essen: 15.“ */
@@ -232,9 +239,8 @@ function dct_torjaeger_liga( $jahr ) {
 
 /** Eine Zeile der Rangliste. */
 function dct_torjaeger_zeile( $s, $jahre, $hoch, $kader ) {
-	$von = wp_date( 'Y', $s['erst']['zeit'] );
-	$bis = wp_date( 'Y', $s['letzt']['zeit'] );
-	return '<li value="' . (int) $s['platz'] . '"><b aria-hidden="true">' . (int) $s['platz'] . '.</b><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $von === $bis ? $von : $von . '–' . $bis ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
+	$zeit = implode( ', ', array_map( fn( $z ) => $z[0] === $z[1] ? $z[0] : $z[0] . '–' . $z[1], $s['zeiten'] ) );
+	return '<li value="' . (int) $s['platz'] . '"><b aria-hidden="true">' . (int) $s['platz'] . '.</b><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $zeit ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
 }
 
 /** Die besten Schützen in einem Wettbewerb („pokal“, „europa“), bei Gleichstand auf dem letzten Platz kommen alle mit. */

@@ -72,7 +72,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 		<h2 class="ueberschrift" id="b-bilanz"><?php echo esc_html( $dct_d['bilanz'][0] ? 'Gladbach gewann ' . $dct_d['bilanz'][0] . ' von ' . $dct_n . ' Ligaspielen' : 'Noch kein Sieg in ' . $dct_n . ' Ligaspielen' ); ?></h2>
 		<?php echo dct_bilanz_html( ...$dct_d['bilanz'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
-	<div class="torseite__mitte<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+	<div class="torseite__mitte<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>">
 		<?php if ( $dct_foto ) : ?><figure><?php echo dct_foto_html( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 		<section class="torseite__fakten" aria-labelledby="b-fakten">
 			<h2 class="ueberschrift" id="b-fakten">Was auffällt</h2>

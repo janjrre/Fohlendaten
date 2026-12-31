@@ -64,7 +64,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<p class="unterzeile"><?php echo esc_html( 'So gingen die ' . count( $dct_d['spiele'] ) . ' Pflichtspiele aus, in denen mindestens ein Tor von ' . $dct_nach . ' fiel' ); ?></p>
 		<?php echo dct_bilanz_html( ...$dct_d['bilanz'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
-	<div class="torseite__mitte<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+	<div class="torseite__mitte<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>">
 		<?php if ( $dct_foto ) : ?><figure><?php echo dct_foto_html( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 		<section class="torseite__fakten" aria-labelledby="s-fakten">
 			<h2 class="ueberschrift" id="s-fakten">Was auffällt</h2>

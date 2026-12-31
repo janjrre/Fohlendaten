@@ -72,7 +72,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php if ( $dct_fakt ) : ?>
 		<section class="zettel__fakten" aria-labelledby="z-fakten">
 			<h2 class="ueberschrift" id="z-fakten">Was dazu im Archiv steht</h2>
-			<ul><?php foreach ( $dct_fakt as $dct_f ) : ?><li><b><?php echo esc_html( $dct_f[0] ); ?></b><p><strong><?php echo esc_html( $dct_f[1] ); ?></strong> <span><?php echo esc_html( $dct_f[2] ); ?></span></p></li><?php endforeach; ?></ul>
+			<ul><?php foreach ( $dct_fakt as $dct_f ) : ?><li><b><?php echo esc_html( $dct_f[0] ); ?></b><p><strong><?php echo esc_html( $dct_f[1] ); ?></strong> <span><?php echo esc_html( $dct_f[2] ); ?></span><?php if ( ! empty( $dct_f[3] ) ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_f[3] ); ?>">Gladbachs größte Überraschungen</a><?php endif; ?></p></li><?php endforeach; ?></ul>
 			<?php if ( $dct_archiv ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_archiv ); ?>"><?php echo esc_html( "Alle Ligaspiele, die $dct_wir:$dct_die endeten" ); ?></a></p><?php endif; ?>
 		</section>
 		<?php endif; ?>

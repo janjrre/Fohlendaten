@@ -219,6 +219,36 @@ function dct_tb_torjaeger() {
 	);
 }
 
+/** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
+function dct_tb_ueberraschungen() {
+	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );
+	$erst    = dct_chancen_liste( 's', 1 )[0] ?? null;
+	if ( ! $erst || count( $saeulen ) < 40 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die größten Überraschungen', // „Gladbachs größte“ bricht so um, dass das g in die Punkte vom Ü läuft
+		'rubrik' => $erst['tore'] . ':' . $erst['gegen'] . ' ' . dct_gegen( $erst ) . ' ' . wp_date( 'Y', $erst['datum'] ) . ', Chance vorher: ' . $erst['prozent'][0] . "\u{a0}Prozent",
+		'jahr'   => '',
+		'fuss'   => "Jedes Kästchen ist ein Bundesligaspiel, links die mit kleinen Chancen. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, schwarz\u{a0}verloren",
+		'rechts' => function ( $bild ) use ( $saeulen ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 560 / max( array_map( 'array_sum', $saeulen ) );
+			$b = 540 / count( $saeulen );
+			foreach ( $saeulen as $i => $s ) {
+				$y = 0;
+				foreach ( array( '#00803c', '#b7c1ba', '#0a1210' ) as $k => $farbe ) {
+					for ( $n = 0; $n < $s[ $k ]; $n++ ) {
+						++$y;
+						dct_tb_flaeche( $bild, round( 630 + $i * $b, 1 ), 595 - $y * $h, $b - 1, $h - 1, $farbe );
+					}
+				}
+			}
+		},
+		'spur'   => $saeulen,
+	);
+}
+
 /** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
 function dct_tb_torseite( $kurz ) {
 	$s = dct_torseiten()[ $kurz ] ?? null;

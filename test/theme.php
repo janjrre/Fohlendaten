@@ -930,6 +930,28 @@ $pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Li
 $t_kopf = fn( $jahr ) => preg_match( '#<h2[^>]*>([^<]+)</h2>#', str_replace( "\u{a0}", ' ', dct_saisontore_html( dct_spielzeit( $jahr ) ) ), $m ) ? $m[1] : '';
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
 // Jeder Trainer mit mehr als einem Ligaspiel hat eine eigene Seite. Die Treppe endet bei Siegen minus Niederlagen, und kein Tor fehlt.
+// Überraschungen: zu jedem Bundesligaspiel eine Chance, und über alle Spiele hinweg stimmt sie ungefähr.
+$t_ch  = dct_chancen();
+$t_erw = array_filter( dct_trainer_spiele(), fn( $s ) => 1 === $s['liga'] && ( isset( dct_chancen_datei()['spiele'][ $s['saison'] ] ) || dct_chancen_laufend( $s['saison'] ) ) );
+$pruefe( 'Überraschungen: jedes Bundesligaspiel hat eine Chance, die drei ergeben 100', array( count( $t_ch ) > 1900, count( $t_ch ) - count( $t_erw ), count( array_filter( $t_ch, fn( $s ) => 1000 !== $s['sieg'] + $s['remis'] + $s['nieder'] || 100 !== array_sum( $s['prozent'] ) || min( $s['prozent'] ) < 1 ) ) ), array( true, 0, 0 ) );
+$t_je = array();
+foreach ( dct_trainer_spiele() as $s ) {
+	if ( 1 === $s['liga'] ) {
+		$t_je[ $s['saison'] ] = ( $t_je[ $s['saison'] ] ?? 0 ) + 1;
+	}
+}
+$t_da = array_map( 'count', dct_chancen_datei()['spiele'] );
+$pruefe( 'Überraschungen: die Datei hat je Spielzeit so viele Spiele wie das Archiv', array_diff_assoc( $t_da, $t_je ), array() );
+$t_top = dct_chancen_liste( 's', 10 );
+$pruefe( 'Überraschungen: das 2:1 in München von 2022 steht oben, das 0:2 gegen Bielefeld von 1971 bei den Niederlagen', array( count( $t_top ), $t_top[0]['prozent'][0], wp_date( 'Ymd', $t_top[0]['datum'] ), wp_date( 'Ymd', dct_chancen_liste( 'n', 1 )[0]['datum'] ) ), array( 10, 9, '20220107', '19710213' ) );
+$pruefe( 'Überraschungen: gewonnen und erwartet liegen in keiner Stufe mehr als fünf von 100 auseinander', array_filter( dct_chancen_datei()['stufen'], fn( $s ) => $s[0] > 200 && abs( $s[1] - $s[2] ) / $s[0] > .05 ), array() );
+$t_weg = array_map( fn( $z ) => (int) round( $z[2] - $z[1] ), dct_chancen_saisons() );
+$pruefe( 'Überraschungen: 1983/84 am weitesten über, 1998/99 am weitesten unter der Erwartung', array( array_search( max( $t_weg ), $t_weg, true ), array_search( min( $t_weg ), $t_weg, true ) ), array( 1983, 1998 ) );
+$t_z  = dct_zettel_finden( '2021-22/bayern-gladbach' );
+$t_f  = $t_z ? dct_zettel_fakten( $t_z )[0] ?? null : null;
+$pruefe( 'Überraschungen: der Spielzettel nennt dieselbe Chance und führt zur Liste', $t_f ? array( str_replace( "\u{a0}", ' ', $t_f[0] ), $t_f[1], str_contains( $t_f[2], 'Kein Gladbacher Bundesligasieg' ), $t_f[3] ) : null, array( '9 %', 'Siegchance vor dem Anpfiff', true, dct_seite_url( 'ueberraschungen' ) ) );
+$pruefe( 'Überraschungen: im Pokal steht keine Chance', array_filter( dct_zettel_fakten( current( array_filter( dct_zettel( 2016 ), fn( $z ) => $z['pokal'] ) ) ), fn( $f ) => str_contains( $f[1], 'Siegchance' ) ), array() );
+$pruefe( 'Überraschungen: Teilen-Bild da', (bool) dct_tb_ueberraschungen(), true );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );
 $pruefe( 'Trainerseiten: 27 oder mehr, jede Adresse ohne Umlaut, Ziege und Lichte haben keine', array( count( $t_bank ) > 26, array_filter( array_keys( $t_bank ), fn( $k ) => ! preg_match( '/^[a-z-]+$/', $k ) ), isset( $t_bank['christian-ziege'] ) || isset( $t_bank['jan-moritz-lichte'] ), isset( $t_bank['gerd-vom-bruch'], $t_bank['adi-huetter'] ) ), array( true, array(), false, true ) );
