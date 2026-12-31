@@ -23,9 +23,9 @@ $dct_alle  = array_keys( $dct_daten['spieler'] );
 $dct_stelle = array_search( $dct_s['id'], $dct_alle, true );
 $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle, $dct_daten ) {
 	$html = '';
-	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+	foreach ( array( -1, 1 ) as $d ) {
 		$wer   = false === $dct_stelle ? null : $dct_daten['spieler'][ $dct_alle[ $dct_stelle + $d ] ?? '' ] ?? null;
-		$html .= $wer ? '<a class="' . $klasse . '" href="' . esc_url( dct_spieler_url( $wer['id'] ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( dct_spieler_nachname( $wer ) ) . '</a>' : '<span></span>';
+		$html .= $wer ? dct_blatt_link( $d, dct_spieler_url( $wer['id'] ), dct_spieler_nachname( $wer ) ) : dct_blatt_link( $d );
 		$html .= $d < 0 ? '<a href="' . esc_url( (string) get_permalink( get_queried_object_id() ) ) . '">Alle Spieler</a>' : '';
 	}
 	return '<nav class="blaettern" aria-label="' . esc_attr( 'Spieler' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';

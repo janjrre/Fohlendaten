@@ -799,3 +799,10 @@ function dct_kommentar( $kommentar, $args, $tiefe ) {
 	echo $antwort ? '<p class="kommentar__antwort">' . $antwort . '</p>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fertiger Link von WordPress
 	echo '</article>';
 }
+
+/**
+ * Link zum Nachbarn beim Blättern, $d ist -1 für zurück und 1 für weiter. Die Richtung zeigt sonst nur ein Pfeil, vorgelesen steht sie vor dem Namen.
+ */
+function dct_blatt_link( $d, $url = '', $name = '' ) {
+	return $url ? '<a class="' . ( $d < 0 ? 'zurueck' : 'weiter' ) . '" href="' . esc_url( $url ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '"><span class="screen-reader-text">' . ( $d < 0 ? 'Zurück: ' : 'Weiter: ' ) . '</span>' . esc_html( $name ) . '</a>' : '<span></span>';
+}

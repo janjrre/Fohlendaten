@@ -31,9 +31,9 @@ $dct_ab    = dct_abstiegsraum( $dct_z );
 $dct_ab    = $dct_ab && max( $dct_z['plaetze'] ) >= $dct_ab ? $dct_ab : 0;
 $dct_blatt = function ( $ort ) use ( $dct_z ) {
 	$html = '';
-	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+	foreach ( array( -1, 1 ) as $d ) {
 		$url   = dct_spielzeit_url( $dct_z['jahr'] + $d );
-		$html .= $url ? '<a class="' . $klasse . '" href="' . esc_url( $url ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( dct_zeit_name( $dct_z['jahr'] + $d ) ) . '</a>' : '<span></span>';
+		$html .= dct_blatt_link( $d, $url, dct_zeit_name( $dct_z['jahr'] + $d ) );
 		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( dct_spielzeiten_seite() ) ) . '">Alle Spielzeiten</a>' : '';
 	}
 	return '<nav class="blaettern" aria-label="' . esc_attr( 'Spielzeiten' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
