@@ -21,7 +21,15 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 
 ## Felder
 
-Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`, `spieler` liest `fd_spieler` (Nummer der Datei in der Mediathek). `vergleich` nimmt dieselben Zahlen. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+
+## Nach jedem Spieltag
+
+```bash
+python3 -I werkzeuge/spieler.py kader.json arbeitsordner spieler.txt
+```
+
+Der Befehl holt die Zahlen für `/spieler/` und `/vergleich/`. `kader.json` liegt nicht hier. Danach kommt `spieler.txt` in die Mediathek und ihre Nummer in das Feld `fd_spieler`. Meldet er einen Unterschied zwischen DFL und FotMob, gehört das Tor in `kader.json` unter `korrekturen`. Die Texte über die Spieler stehen auf der Seite `spieler`, je Name eine Überschrift.
 
 ## Nach einem Pokalspiel
 

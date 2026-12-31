@@ -340,26 +340,26 @@ function dct_tb_spieltag() {
 
 /** Seiten, deren Vorschaubild sich mit den Zahlen ändert. */
 function dct_tb_seiten() {
-	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'grosse-abende' => 'dct_tb_abende', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele' );
+	return array( 'prognose' => 'dct_tb_prognose', 'abpfiff' => 'dct_tb_abpfiff', 'raetsel' => 'dct_tb_raetsel', 'spieltag' => 'dct_tb_spieltag', 'saison' => 'dct_tb_saison', 'spielarchiv' => 'dct_tb_spielarchiv', 'jedes-spiel' => 'dct_tb_jedes_spiel', 'geschichte' => 'dct_tb_geschichte', 'minute-fuer-minute' => 'dct_tb_minuten', 'grosse-abende' => 'dct_tb_abende', 'auswaerts' => 'dct_tb_auswaerts', 'deine-spiele' => 'dct_tb_deine_spiele', 'spieler' => 'dct_tb_kader', 'vergleich' => 'dct_tb_vergleich' );
 }
 
 /**
- * Welche Unterseite gerade gemeint ist: Spielzettel, Gegner oder Spielzeit. Leer auf der Seite selbst.
+ * Welche Unterseite gerade gemeint ist: Spielzettel, Gegner, Spielzeit, Spieler oder zwei Spieler im Vergleich. Leer auf der Seite selbst.
  */
 function dct_tb_unterseite() {
-	foreach ( array( 'spielzettel', 'duell', 'spielzeit' ) as $name ) {
+	foreach ( array( 'spielzettel', 'duell', 'spielzeit', 'profi' ) as $name ) {
 		$wert = (string) get_query_var( $name );
 		if ( '' !== $wert ) {
 			return $wert;
 		}
 	}
-	return '';
+	return is_page( 'vergleich' ) ? dct_spieler_paar_bild() : '';
 }
 
 /**
  * Die Angaben zur Karte einer Seite oder eines Beitrags, null, wenn es keine eigene gibt.
  *
- * @param string $unter Auf der Saisonseite der Spielzettel, „2026-27/schalke-gladbach“, sonst der Gegner („bayern“) oder die Spielzeit („1998-99“).
+ * @param string $unter Auf der Saisonseite der Spielzettel, „2026-27/schalke-gladbach“, sonst der Gegner („bayern“), die Spielzeit („1998-99“), der Spieler oder beide Spieler („anton-ast~bernd-buche“).
  */
 function dct_tb_angaben( $post, $unter = '' ) {
 	$post = get_post( $post );
@@ -376,6 +376,10 @@ function dct_tb_angaben( $post, $unter = '' ) {
 		$k = dct_tb_duell( $unter );
 	} elseif ( '' !== $unter && 'spielzeiten' === $post->post_name ) {
 		$k = dct_tb_spielzeit( $unter );
+	} elseif ( '' !== $unter && 'spieler' === $post->post_name ) {
+		$k = dct_tb_profi( $unter );
+	} elseif ( '' !== $unter && 'vergleich' === $post->post_name ) {
+		$k = dct_tb_vergleich( $unter );
 	} elseif ( 'page' === $post->post_type && isset( dct_tb_seiten()[ $post->post_name ] ) ) {
 		$k = dct_tb_seiten()[ $post->post_name ]();
 	}

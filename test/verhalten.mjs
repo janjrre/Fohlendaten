@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -966,6 +966,55 @@ for ( const s of liste( 'BEGRIFF' ) ) {
 		await p.close();
 	}
 }
+// Spieler: Übersicht sortieren, die Reihenfolge überlebt das Neuladen.
+for ( const s of liste( 'SPIELER' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => [ ...document.querySelectorAll( '.profis__liste li' ) ].filter( ( z ) => z.checkVisibility() ).map( ( z ) => ( { ...z.dataset, zahl: z.querySelector( 'em' ).textContent.trim() } ) ) );
+	const koepfe = () => p.evaluate( () => [ ...document.querySelectorAll( '.profis__liste h2' ) ].filter( ( h ) => h.checkVisibility() ).length );
+	const vorher = await lies();
+	for ( const [ art, feld, ab ] of [ [ 'min', 'min', -1 ], [ 'note', 'note', -1 ], [ 'alter', 'alter', -1 ], [ 'vertrag', 'vertrag', 1 ] ] ) {
+		await p.click( `[data-sort="${ art }"]` );
+		const z = await lies(), mit = z.map( ( d ) => +d[ feld ] ).filter( Boolean );
+		melde( z.length === vorher.length && await koepfe() === 0 && mit.every( ( w, i ) => ! i || ab * ( w - mit[ i - 1 ] ) >= 0 ) && z.slice( mit.length ).every( ( d ) => ! +d[ feld ] ), `${ s }: sortiert nach ${ art } (${ z[ 0 ].zahl } bis ${ z[ mit.length - 1 ].zahl })` );
+	}
+	await p.reload( { waitUntil: 'load' } );
+	melde( await p.getAttribute( '[data-sort="vertrag"]', 'aria-pressed' ) === 'true' && await koepfe() === 0, `${ s }: Die Reihenfolge ist nach dem Neuladen noch da` );
+	await p.click( '[data-sort="teil"]' );
+	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ) && await koepfe() === 4, `${ s }: zurück zur Ordnung nach Position` );
+	await p.close();
+}
+// Ein Spieler: Jede angetippte Säule zeigt dasselbe Spiel wie die Liste.
+for ( const s of liste( 'PROFI' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const r = await p.evaluate( () => [ ...document.querySelectorAll( '.einsatz [data-i]' ) ].map( ( z ) => {
+		z.click();
+		const li = document.getElementById( `p-${ z.dataset.i }` ), karte = document.querySelector( '.profi__karte' );
+		return z.classList.contains( 'ist-da' ) && document.querySelectorAll( '.einsatz .ist-da' ).length === 1 && karte.querySelector( 'b' ).textContent === li.querySelector( 'b' ).textContent && li.textContent.includes( karte.querySelector( '[data-gegen]' ).textContent ) && karte.querySelector( '[data-text]' ).textContent.startsWith( li.querySelector( 'small' ).textContent );
+	} ) );
+	melde( r.length > 10 && r.every( Boolean ), `${ s }: ${ r.filter( Boolean ).length } von ${ r.length } Spielen lassen sich antippen` );
+	await p.close();
+}
+// Vergleich: Eine neue Auswahl lädt sofort, zweimal derselbe tauscht die Seiten, nach „Zurück“ passen Auswahl und Zahlen zusammen.
+for ( const s of liste( 'ZWEI' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const wer = () => p.evaluate( () => [ ...document.querySelectorAll( '.zweikampf select' ) ].map( ( w ) => w.value ).join() + '|' + [ ...document.querySelectorAll( '.zweikampf__namen a' ) ].map( ( a ) => a.href.split( '/' ).at( -2 ) ).join() );
+	const [ a, b1 ] = ( await wer() ).split( '|' )[ 0 ].split( ',' );
+	const dritter = await p.evaluate( ( da ) => [ ...document.querySelectorAll( '#w-b option' ) ].map( ( o ) => o.value ).find( ( w ) => ! da.includes( w ) ), [ a, b1 ] );
+	await Promise.all( [ p.waitForURL( ( u ) => u.search.includes( dritter ) ), p.selectOption( '#w-b', dritter ) ] );
+	await p.waitForLoadState( 'load' );
+	melde( await wer() === `${ a },${ dritter }|${ a },${ dritter }`, `${ s }: Eine neue Auswahl lädt sofort (${ dritter })` );
+	await Promise.all( [ p.waitForURL( ( u ) => u.searchParams.get( 'a' ) === dritter ), p.selectOption( '#w-a', dritter ) ] );
+	await p.waitForLoadState( 'load' );
+	melde( await wer() === `${ dritter },${ a }|${ dritter },${ a }`, `${ s }: Zweimal derselbe tauscht die Seiten` );
+	await p.goBack( { waitUntil: 'load' } );
+	await p.waitForTimeout( 100 );
+	const w = ( await wer() ).split( '|' );
+	melde( w[ 0 ] === w[ 1 ], `${ s }: Nach „Zurück“ passen Auswahl und Zahlen zusammen (${ w[ 0 ] })` );
+	await p.close();
+}
 // Bild zum Teilen: Karte in 1080 mal 1350, Link kopieren, Fenster schließen und Fokus zurück. Mit Teilen-Menü geht die Datei dorthin.
 for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
@@ -973,6 +1022,7 @@ for ( const [ s, tun ] of [
 	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
+	...liste( 'ZWEI' ).map( ( s ) => [ s, async ( p ) => { await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );

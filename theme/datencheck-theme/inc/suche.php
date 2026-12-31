@@ -15,7 +15,7 @@ function dct_suche_treffer( $frage ) {
 	}
 	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
 	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	$aus = array_merge( dct_suche_saison( $q ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
+	$aus = array_merge( dct_suche_saison( $q ), dct_suche_spieler( $q, $hat ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -49,6 +49,22 @@ function dct_suche_saison( $q ) {
 		$aus[]  = array( 'Saison', 'Ergebnisse', $l ? 'Zuletzt ' . ( $l['heim'] ? $l['tore'][0] . ':' . $l['tore'][1] : $l['tore'][1] . ':' . $l['tore'][0] ) . ' ' . dct_gegen( $l ) : 'Alle Spiele dieser Saison', $url . '#s-ergebnisse' );
 	}
 	return $aus;
+}
+
+/**
+ * Wer im Kader so heißt. Stehen genau zwei Namen da, will jemand die beiden vergleichen.
+ */
+function dct_suche_spieler( $q, $hat ) {
+	if ( ! dct_spieler_seite( 'spieler' ) ) {
+		return array();
+	}
+	$alle = dct_spieler_daten()['spieler'];
+	$wer  = array_values( array_filter( $alle, fn( $s ) => $hat( $s['id'] ) || $hat( dct_duell_kurz( dct_spieler_nachname( $s ) ) ) ) );
+	$zwei = 2 === count( $wer ) ? dct_spieler_vergleich_url( $wer[0]['id'], $wer[1]['id'] ) : '';
+	// Nur ein Vorname: Dann sind alle gemeint, die so heißen. „Hans Meyer“ meint keinen anderen Hans.
+	$wer = $wer || str_contains( $q, '-' ) ? $wer : array_filter( $alle, fn( $s ) => $hat( strtok( $s['id'], '-' ) ) );
+	$aus = array_map( fn( $s ) => array( 'Spieler', $s['name'], 'Nummer ' . $s['nr'] . ', ' . $s['pos'], dct_spieler_url( $s['id'] ) ), array_slice( array_values( $wer ), 0, 4 ) );
+	return array_merge( $zwei ? array( array( 'Vergleich', dct_spieler_nachname( $wer[0] ) . ' oder ' . dct_spieler_nachname( $wer[1] ) . '?', 'Die beiden nebeneinander', $zwei ) ) : array(), $aus );
 }
 
 function dct_suche_gegner( $q, $hat, $frage ) {
@@ -246,7 +262,7 @@ function dct_suche_meintest( $frage ) {
 			$worte[ $w ] = $sicher || ! empty( $worte[ $w ] );
 		}
 	};
-	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ), true );
+	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_daten()['spieler'] ) ), true );
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {
 		$dazu( html_entity_decode( wp_strip_all_tags( $p->post_title . ' ' . $p->post_excerpt . ' ' . $p->post_content ), ENT_QUOTES, 'UTF-8' ), false );
 	}
