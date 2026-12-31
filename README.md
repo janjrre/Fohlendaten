@@ -1,3 +1,3 @@
 # Fotos
 
-Die Bilder zu `plugin/fohlendaten-fotos`, Stand der Fassung 1.2.0. Urheber, Lizenz und Quelle jedes Fotos stehen in `fotos.json`, jedes behält seine eigene Lizenz. Alle sind verkleinert, Einträge mit `x` sind ein Ausschnitt.
+Die Bilder zu `plugin/fohlendaten-fotos`, Stand der Fassung 1.3.0. Urheber, Lizenz und Quelle jedes Fotos stehen in `fotos.json`, jedes behält seine eigene Lizenz. Alle sind verkleinert, Einträge mit `x` sind ein Ausschnitt.
