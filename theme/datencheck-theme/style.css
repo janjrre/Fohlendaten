@@ -2732,7 +2732,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .bald__uhr { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.5rem; font: 900 var(--g5)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .bald__uhr b { display: block; font-weight: 900; } .bald__uhr small { display: block; margin-top: .25rem; font: 500 var(--t2)/1.3 var(--text); color: var(--d-text); }
 .bald__uhr span + span { padding-left: 1.5rem; border-left: 1px solid var(--d-linie); }
-.bald__worum { max-width: 34rem; margin-top: 1.5rem; } .bald__klein { max-width: 34rem; margin-top: 1.25rem; font-size: var(--t2); color: var(--d-text); } .bald__worum + .bald__klein { margin-top: .75rem; } .bald__links { display: flex; gap: 1.25rem; margin-top: .5rem; font-size: var(--t2); } .bald__links a { padding-block: .6rem; }
+.bald__worum { max-width: 34rem; margin-top: 1.5rem; } .bald__klein { max-width: 34rem; margin-top: 1.25rem; font-size: var(--t2); color: var(--d-text); } .bald__worum + .bald__klein { margin-top: .75rem; } .bald__links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .5rem; font-size: var(--t2); } .bald__links a { padding-block: .6rem; }
 .bald .bildtext { margin-top: 1.25rem; color: var(--d-leise); }
 @media (min-width: 60rem) {
 	.bald__seite { grid-template: minmax(100svh, auto) / minmax(0, 1fr) minmax(0, 1fr); }

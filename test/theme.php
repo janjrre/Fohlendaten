@@ -649,6 +649,7 @@ $antworten = function ( $frei ) {
 $pruefe( 'Kommentare: „Antworten“ steht nur unter freigegebenen', array( $antworten( '1' ), $antworten( '0' ) ), array( array( true, false ), array( false, true ) ) );
 $pruefe( 'Fotos: Die letzte Kachel einer ungeraden Reihe geht über die ganze Breite', array( dct_kachel_form( 1, 7 ), dct_kachel_form( 5, 6 ), dct_kachel_form( 6, 7 ), dct_kachel_form( 3, 4 ), dct_kachel_form( 2, 4 ) ), array( 'mittel', 'mittel-breit', 'mittel', 'halb-breit', 'halb' ) );
 $pruefe( 'Fotos: Handys mit dreifacher Dichte bekommen Dateien für die doppelte', array( str_starts_with( dct_foto_sizes( 'text' ), '(max-width:639px) and (min-resolution:2.1dppx) 63vw, ' ), dct_foto_sizes( 'klein' ), dct_foto_sizes( 'voll' ) ), array( true, '(min-width:900px) 22rem, 10rem', '100vw' ) );
+$pruefe( 'Fotos: Ein Panorama wird im Rahmen vergrößert und bekommt eine größere Datei', array( dct_foto_sizes( 'mittel-breit', 2 ), dct_foto_sizes( 'klein', 1 ), dct_foto_sizes( 'klein', .5 ) ), array( '(max-width:639px) and (min-resolution:2.1dppx) 126vw, (min-width:900px) 48rem, (min-width:640px) 100vw, 200vw', '(min-width:900px) 22rem, 10rem', '(min-width:900px) 22rem, 10rem' ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );
