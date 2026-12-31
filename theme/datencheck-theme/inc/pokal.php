@@ -304,15 +304,15 @@ function dct_pokal_jahre() {
 }
 
 /**
- * Alle Endspiele: Jahr, Wettbewerb, gewonnen, Text, Spielzeit. Das von 1960 liegt vor den Daten, belegt bei RSSSF und Wikipedia.
+ * Alle Endspiele: Jahr, Wettbewerb, gewonnen, Text, Spielzeit, Tag, das letzte Spiel. Das von 1960 liegt vor den Daten, belegt bei RSSSF und Wikipedia.
  */
 function dct_pokal_endspiele() {
-	$aus = array( array( 1960, 'DFB-Pokal', true, '3:2 gegen Karlsruhe', 0, 0 ) );
+	$aus = array( array( 1960, 'DFB-Pokal', true, '3:2 gegen Karlsruhe', 0, 0, null ) );
 	foreach ( dct_pokal_jahre() as $jahr => $wege ) {
 		foreach ( $wege as $weg ) {
 			if ( 'Finale' === end( $weg['schritte'] )['runde'] ) {
 				$spiele = end( $weg['schritte'] )['spiele'];
-				$aus[]  = array( $jahr + 1, $weg['name'], $weg['titel'], dct_pokal_letztes( $weg ), $jahr, end( $spiele )['datum'] );
+				$aus[]  = array( $jahr + 1, $weg['name'], $weg['titel'], dct_pokal_letztes( $weg ), $jahr, end( $spiele )['datum'], end( $spiele ) );
 			}
 		}
 	}
@@ -328,7 +328,7 @@ function dct_pokal_elfmeter() {
 }
 
 /**
- * Was auffällt: array( Zahl, Überschrift, Text ).
+ * Was auffällt: array( Zahl, Überschrift, Text, Adresse des Spiels ).
  */
 function dct_pokal_auffaellig() {
 	$aus = array();
@@ -337,7 +337,7 @@ function dct_pokal_auffaellig() {
 		$spiele = array_values( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && ( 'DFB-Pokal' === $s['wett'] ) === $dfb ) );
 		foreach ( array( 'Höchster Sieg ' => 1, 'Höchste Niederlage ' => -1 ) as $was => $v ) {
 			usort( $spiele, fn( $a, $b ) => array( $v * ( $b['tore'] - $b['gegen'] ), $v > 0 ? $b['tore'] : $b['gegen'], $b['datum'] ) <=> array( $v * ( $a['tore'] - $a['gegen'] ), $v > 0 ? $a['tore'] : $a['gegen'], $a['datum'] ) );
-			$aus[] = array( $spiele[0]['tore'] . ':' . $spiele[0]['gegen'], $was . $name, $ort( $spiele[0] ) );
+			$aus[] = array( $spiele[0]['tore'] . ':' . $spiele[0]['gegen'], $was . $name, $ort( $spiele[0] ), dct_pokal_zettel_url( $spiele[0] ) );
 		}
 	}
 	$oft   = array_count_values( array_map( fn( $s ) => $s['gegner'], dct_pokal() ) );
@@ -391,7 +391,9 @@ function dct_pokal_gegnerliste( $gegner, $vor ) {
 			$art     = esc_attr( dct_duell_art( $s ) );
 			$zusatz  = $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' );
 			$punkte .= '<i class="ist-' . $art . '"></i>';
-			$spiele .= '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( $s['runde'] . ', ' . dct_pokal_wo( $s ) ) . '<small>' . esc_html( dct_pokal_tag( $s ) . $zusatz . ( $s['zaehlt'] ? '' : ', nicht gewertet' ) ) . '</small></p></li>';
+			$url     = dct_pokal_zettel_url( $s );
+			$was     = esc_html( $s['runde'] . ', ' . dct_pokal_wo( $s ) );
+			$spiele .= '<li class="ist-' . $art . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $was . '</a>' : $was ) . '<small>' . esc_html( dct_pokal_tag( $s ) . $zusatz . ( $s['zaehlt'] ? '' : ', nicht gewertet' ) ) . '</small></p></li>';
 		}
 		$html .= '<li><details id="' . esc_attr( $vor . dct_duell_kurz( $name ) ) . '"><summary><b>' . esc_html( $name ) . '</b> <span class="duellpunkte" aria-hidden="true">' . $punkte . '</span><span class="screen-reader-text">' . esc_html( dct_menge( count( $liste ), 'Spiel', 'Spiele' ) ) . '</span></summary><ol>' . $spiele . '</ol></details></li>';
 	}

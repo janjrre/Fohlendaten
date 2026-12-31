@@ -115,6 +115,13 @@ add_filter( 'the_content', function ( $inhalt ) {
 	$GLOBALS['dct_begriffe_hier'] = $benutzt;
 	return $inhalt;
 }, 7 );
+// Zu jedem Eintrag gehören die Zeichnung und alle Absätze bis zum nächsten Eintrag oder zur nächsten Überschrift.
+add_filter( 'the_content', fn( $inhalt ) => is_page( 'begriffe' ) && in_the_loop() && is_main_query() ? implode( '', array_map( function ( $teil ) {
+	if ( ! preg_match( '#^<p class="eintrag[^"]*" id="([^"]+)">#', $teil, $t ) ) {
+		return $teil;
+	}
+	return '<div class="eintrag" id="' . esc_attr( $t[1] ) . '">' . dct_begriff_bild( $t[1] ) . '<div><p>' . substr( $teil, strlen( $t[0] ) ) . '</div></div>';
+}, preg_split( '#(?=<h[2-4][ >]|<p class="eintrag)#', $inhalt ) ) ) : $inhalt, 12 );
 
 /**
  * Die Erklärungen zu den verlinkten Begriffen. Ohne JavaScript führt der Link auf die Seite.
@@ -122,7 +129,7 @@ add_filter( 'the_content', function ( $inhalt ) {
 function dct_begriff_karten() {
 	$html = '';
 	foreach ( $GLOBALS['dct_begriffe_hier'] ?? array() as $b ) {
-		$html .= '<div class="begriff-karte" id="' . esc_attr( $b['id'] ) . '" popover hidden role="dialog" aria-label="' . esc_attr( $b['name'] ) . '" tabindex="-1"><p>' . wp_kses( $b['html'], array( 'strong' => array(), 'em' => array() ) ) . '</p>'
+		$html .= '<div class="begriff-karte" id="' . esc_attr( $b['id'] ) . '" popover hidden role="dialog" aria-label="' . esc_attr( $b['name'] ) . '" tabindex="-1">' . dct_begriff_bild( $b['id'] ) . '<p>' . wp_kses( $b['html'], array( 'strong' => array(), 'em' => array() ) ) . '</p>'
 			. '<p class="begriff-karte__fuss"><a class="pfeil" href="' . esc_url( get_permalink( get_page_by_path( 'begriffe' ) ) ) . '">Alle Begriffe</a><button type="button">Schließen</button></p></div>';
 	}
 	return $html;

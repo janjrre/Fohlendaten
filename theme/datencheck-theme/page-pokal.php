@@ -62,8 +62,8 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	<section class="endspiele" aria-labelledby="p-ende">
 		<h2 class="ueberschrift" id="p-ende"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele' ); ?></h2>
 		<ol>
-			<?php foreach ( $dct_ende as $dct_e ) : $dct_url = $dct_e[4] ? dct_spielzeit_url( $dct_e[4] ) : ''; ?>
-			<li class="<?php echo $dct_e[2] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_e[0]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url . '#z-pokal' ) . '">' . esc_html( $dct_e[1] ) . '</a>' : esc_html( $dct_e[1] ); ?></strong> <span><?php echo esc_html( $dct_e[3] ); ?></span></p></li>
+			<?php foreach ( $dct_ende as $dct_e ) : $dct_url = $dct_e[6] ? dct_pokal_zettel_url( $dct_e[6] ) : ''; ?>
+			<li class="<?php echo $dct_e[2] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_e[0]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_e[1] ) . '</a>' : esc_html( $dct_e[1] ); ?></strong> <span><?php echo esc_html( $dct_e[3] ); ?></span></p></li>
 			<?php endforeach; ?>
 		</ol>
 	</section>
@@ -75,9 +75,9 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 			<h2 class="ueberschrift" id="p-elf">Bloß kein Elfmeterschießen</h2>
 			<p><?php echo esc_html( dct_mal( count( $dct_elfer ), true ) . ' musste Gladbach seit ' . $dct_ab . ' vom Punkt. ' . dct_mal( $dct_drin, true ) . ' ging es gut, ' . dct_mal( count( $dct_elfer ) - $dct_drin ) . ' nicht.' ); ?></p>
 		</div>
-		<ol><?php foreach ( $dct_elfer as $dct_s ) : ?><li class="<?php echo $dct_s['elfer'][0] > $dct_s['elfer'][1] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_s['elfer'][0] . ':' . (int) $dct_s['elfer'][1]; ?></b><p><strong><?php echo esc_html( $dct_s['gegner'] ); ?></strong> <span><?php echo esc_html( ( 'DFB-Pokal' === $dct_s['wett'] ? '' : 'Europa, ' ) . str_replace( 'telfinale', "tel\u{ad}finale", $dct_s['runde'] ) . ' ' . wp_date( 'Y', $dct_s['datum'] ) ); ?></span></p></li><?php endforeach; ?></ol>
+		<ol><?php foreach ( $dct_elfer as $dct_s ) : $dct_url = dct_pokal_zettel_url( $dct_s ); ?><li class="<?php echo $dct_s['elfer'][0] > $dct_s['elfer'][1] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_s['elfer'][0] . ':' . (int) $dct_s['elfer'][1]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_s['gegner'] ) . '</a>' : esc_html( $dct_s['gegner'] ); ?></strong> <span><?php echo esc_html( ( 'DFB-Pokal' === $dct_s['wett'] ? '' : 'Europa, ' ) . str_replace( 'telfinale', "tel\u{ad}finale", $dct_s['runde'] ) . ' ' . wp_date( 'Y', $dct_s['datum'] ) ); ?></span></p></li><?php endforeach; ?></ol>
 	</section>
-	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_pokal_auffaellig() as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
+	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_pokal_auffaellig() as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo empty( $dct_a[3] ) ? esc_html( $dct_a[2] ) : '<a href="' . esc_url( $dct_a[3] ) . '">' . esc_html( $dct_a[2] ) . '</a>'; ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content pokale__text"><?php the_content(); ?></div><?php endif; ?>
 	<section class="jahrfuerjahr" aria-labelledby="p-liste">
 		<h2 class="ueberschrift" id="p-liste">Jahr für Jahr</h2>

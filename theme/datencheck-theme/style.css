@@ -1018,7 +1018,7 @@ mark.offen { padding: 0 .25rem; }
 .entry-content a.begriff { color: inherit; font-weight: inherit; text-decoration: underline dotted 2px var(--gruen); text-underline-offset: .22em; }
 @media (hover: hover) { .entry-content a.begriff:hover { text-decoration-style: solid; } }
 .begriff-karte { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 80vh; margin: 0; padding: 1.4rem var(--seite) max(.8rem, env(safe-area-inset-bottom)); overflow: auto; border: 0; border-top: 6px solid var(--gruen); background: #fff; color: var(--schwarz); box-shadow: 0 0 0 100vmax rgb(10 18 16 / .45); outline: 0; }
-.begriff-karte strong, .eintrag > strong:first-child { font: 900 var(--g3)/1 var(--titel); }
+.begriff-karte strong, .eintrag p:first-child > strong:first-child { font: 900 var(--g3)/1 var(--titel); }
 .begriff-karte__fuss { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .5rem; }
 .begriff-karte button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.2 var(--text); text-decoration: underline; text-underline-offset: .2em; }
 @media (min-width: 40rem) { .begriff-karte { position: absolute; inset: auto; width: 25rem; padding: 1rem 1.5rem .5rem; box-shadow: 0 .6rem 2.4rem rgb(10 18 16 / .28); } }
@@ -1026,8 +1026,25 @@ mark.offen { padding: 0 .25rem; }
 .begriffe__liste ul { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 52rem; list-style: none; }
 .begriffe__liste a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .25rem 1rem; border: 1px solid var(--d-linie); color: #fff; font-weight: 600; line-height: 1.2; text-decoration: none; }
 @media (hover: hover) { .begriffe__liste a:hover { background: #fff; color: var(--schwarz); } }
-.eintrag { padding-top: 1rem; border-top: 1px solid var(--linie); scroll-margin-top: 5.5rem; }
-.eintrag:target { box-shadow: -.9rem 0 0 -.55rem var(--gruen); }
+.eintrag { padding-block: 1.25rem; border-top: 1px solid var(--linie); scroll-margin-top: 5.5rem; }
+.eintrag:target { border-top: 4px solid var(--gruen); }
+.begriff-bild { display: block; width: 100%; height: auto; background: var(--hell); forced-color-adjust: none; }
+.begriff-bild path { fill: none; stroke: none; }
+.begriff-bild :is(.ist-feld, .ist-netz, .ist-linie) { stroke: #a9b5ad; stroke-width: 1.5; } .begriff-bild .ist-netz { stroke: #cfd7d1; stroke-width: 1; } .begriff-bild .ist-marke { fill: #a9b5ad; }
+.begriff-bild .ist-linie { stroke: var(--schwarz); }
+.begriff-bild .ist-tor { stroke: var(--schwarz); stroke-width: 3; } .begriff-bild .ist-unser { stroke: var(--gruen); } .begriff-bild .ist-pfosten { stroke: var(--schwarz); stroke-width: 4; stroke-linejoin: round; }
+.begriff-bild .ist-gruen { fill: var(--gruen); } .begriff-bild .ist-schwarz { fill: var(--schwarz); } .begriff-bild .ist-remis { fill: var(--remis); }
+.begriff-bild .ist-hohl { fill: var(--hell); stroke: var(--gruen); stroke-width: 2.5; } .begriff-bild .ist-ball { fill: #fff; stroke: var(--schwarz); stroke-width: 1.5; }
+.begriff-bild :is(.ist-winkel, .ist-zone) { fill: var(--gruen); fill-opacity: .18; }
+.begriff-bild .ist-weg { stroke: var(--gruen); stroke-width: 2.5; } .begriff-bild .ist-spitze { stroke-linecap: round; stroke-linejoin: round; } .begriff-bild .ist-aus { stroke: var(--schwarz); stroke-dasharray: 4 3; }
+.begriff-bild .ist-offen { stroke: var(--gruen); stroke-width: 2; stroke-dasharray: 5 4; } .begriff-bild .ist-schnitt { stroke: var(--hell); stroke-width: 2; }
+.begriff-bild .ist-kurve { stroke: var(--gruen); stroke-width: 3; stroke-linejoin: round; } .begriff-bild .ist-frueh { stroke: var(--schwarz); }
+.begriff-bild .ist-bahn { stroke: #a9b5ad; stroke-width: 2; } .begriff-bild .ist-treffer { stroke: var(--gruen); }
+.begriff-bild text { fill: var(--schwarz); font: 600 13px/1 var(--text); text-anchor: middle; } .begriff-bild .ist-zahl { font: 900 19px/1 var(--titel); } .begriff-bild .ist-gross { font: 900 32px/1 var(--titel); } .begriff-bild .ist-weiss { fill: #fff; } .begriff-bild .ist-links { text-anchor: start; } .begriff-bild .ist-rechts { text-anchor: end; }
+.begriff-karte .begriff-bild { max-width: 15rem; margin-bottom: 1rem; }
+.begriffe .eintrag > div > p { margin: 0; } .begriffe .eintrag > div > p + p { margin-top: .9rem; }
+@media (max-width: 39.99rem) { .eintrag .begriff-bild { max-width: 22rem; margin-bottom: 1rem; } }
+@media (min-width: 40rem) { .eintrag { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; } .eintrag > div:only-child { grid-column: 2; } }
 
 /* Spielarchiv */
 .archiv__suche { display: grid; gap: 1.5rem; padding: 2rem var(--seite); scroll-margin-top: 1rem; }
@@ -2416,7 +2433,7 @@ mark.offen { padding: 0 .25rem; }
 :is(.endspiele, .elfmeter) li > p { margin-top: .5rem; line-height: 1.35; }
 :is(.endspiele, .elfmeter) :is(strong, span) { display: block; }
 .endspiele span { font-size: var(--t2); } .endspiele strong { line-height: 1.2; } @media (max-width: 22.49rem) { .endspiele strong { font-size: var(--t2); } }
-.endspiele a { color: inherit; } .endspiele a::after { content: ""; position: absolute; inset: 0; } .endspiele li:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: 2px; } .endspiele a:focus-visible { outline: 0; }
+:is(.endspiele, .elfmeter) a { color: inherit; } :is(.endspiele, .elfmeter) a::after { content: ""; position: absolute; inset: 0; } :is(.endspiele, .elfmeter) li:has(a:focus-visible) { z-index: 1; outline: 3px solid var(--schwarz); outline-offset: 2px; } :is(.endspiele, .elfmeter) a:focus-visible { outline: 0; }
 .elfmeter { padding: 3rem var(--seite) 3rem; }
 .elfmeter > div > p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); }
 .elfmeter ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.2rem, 31%), 1fr)); gap: 3px; margin-top: 1rem; list-style: none; }
@@ -2443,7 +2460,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .europaweit details[open] summary b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .duellpunkte { display: flex; gap: 3px; } .duellpunkte i { width: .95rem; height: .95rem; background: var(--remis); } .duellpunkte .ist-s { background: var(--gruen); } .duellpunkte .ist-n { background: var(--schwarz); }
 .europaweit ol { padding: .25rem 0 1rem; list-style: none; }
-.europaweit ol li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; padding: .25rem 0; }
+.europaweit ol li { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; padding: .3rem 0; } .europaweit ol a { color: inherit; } .europaweit ol a::after { content: ""; position: absolute; inset: 0; } .europaweit ol li:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: -1px; } .europaweit ol a:focus-visible { outline: 0; }
 .europaweit ol b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .europaweit ol .ist-s b { color: var(--gruen); }
 .europaweit ol p { line-height: 1.35; } .europaweit small { display: block; font-size: var(--t2); color: var(--grau); }
 @media (min-width: 40rem) {
@@ -3020,10 +3037,12 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.auftakt--dunkel .auftakt__vor { font-size: var(--t4); margin-top: 1rem; }
 	.auftakt--hoch:has(.auftakt__bild) { grid-template-columns: minmax(0, 1fr) 40vw; }
 	.auftakt__jahr { font-size: var(--g9); }
-	.begriffe .entry-content { padding-top: 2rem; }
 	.entry-content { max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41rem) minmax(0, 1fr); padding: 3rem var(--seite) 1rem; }
 	.entry-content:has(> .dcw-toc) { grid-template-columns: minmax(11rem, 1fr) minmax(0, 41rem) minmax(0, 1fr); column-gap: 3rem; }
 	.entry-content > * { grid-column: 2; min-width: 0; }
+	/* Links steht das Thema, rechts daneben seine Begriffe. */
+	.begriffe .entry-content { grid-template-columns: 13rem minmax(0, 1fr); column-gap: 2rem; padding-top: 2.5rem; } .begriffe .entry-content > h2 { grid-column: 1; margin: 2.5rem 0 0; padding-top: 1rem; border-top: 3px solid var(--schwarz); -webkit-hyphens: manual; hyphens: manual; }
+	.begriffe .entry-content > :not(h2, .eintrag) { max-width: 38rem; } .begriffe h2 + * { margin-top: 2.5rem; } .begriffe h2 + .eintrag { border-top: 3px solid var(--schwarz); } .begriffe h2 + p { padding-top: 1rem; }
 	/* Im Raster fallen Abstände nicht zusammen, der Absatz davor bringt seinen schon mit. */
 	.entry-content > p + :is(.dcw-diagramm, .einschub, .duelle, .wp-block-table, .is-style-kasten, .is-style-zahl, .dcw-zwischenfazit) { margin-top: 1.25rem !important; }
 	.entry-content > :is(.wp-block-table:has(th:nth-child(6)), .tabellentitel:has(+ .wp-block-table th:nth-child(6)), .bild, .vergleich) { grid-column: 1 / -1; width: 100%; max-width: 59rem; justify-self: center; }
@@ -3124,7 +3143,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.knopf, .reise__lauf button, .karte__wahl button, .abpfiff__tafel button, .torzeit__uhr button { border: 1px solid ButtonText; }
 	[data-schritt][data-schritt][aria-disabled="true"] { border-color: GrayText; color: GrayText; }
 	.torzeit__anzeige { background: Canvas content-box; }
-	.raetsel__leiste input:focus-visible, .abpfiff__feld:has(input:focus-visible), .zeiten__raster :focus-visible, .endspiele li:has(a:focus-visible), .ergebnisse button:focus-visible { outline-color: Highlight !important; }
+	.raetsel__leiste input:focus-visible, .abpfiff__feld:has(input:focus-visible), .zeiten__raster :focus-visible, :is(.endspiele, .elfmeter, .europaweit ol) li:has(a:focus-visible), .ergebnisse button:focus-visible { outline-color: Highlight !important; }
 	.raetsel__leiste input { forced-color-adjust: none; --bahn: linear-gradient(90deg, GrayText var(--von, 0%), CanvasText var(--von, 0%) var(--bis, 100%), GrayText var(--bis, 100%)) center / calc(100% - 1.3rem) .55rem no-repeat; }
 	.reise__lauf input::-webkit-slider-runnable-track { forced-color-adjust: none; background: CanvasText; }
 	.reise__lauf input::-moz-range-track { forced-color-adjust: none; background: CanvasText; }
