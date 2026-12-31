@@ -33,7 +33,7 @@ $dct_reihe = function ( $s, $offen ) {
 		esc_attr( wp_date( 'c', $s['zeit'] ) ),
 		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
 		$url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $paarung ) . '</a>' : esc_html( $paarung ), // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped
-		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . ' Uhr' : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
+		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . "\u{a0}Uhr" : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
 		$a ? '<b role="img" aria-label="' . esc_attr( $a[1] ) . '" title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
 	);
 };
@@ -62,7 +62,7 @@ while ( have_posts() ) :
 						<?php ob_start(); ?>
 						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
-						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?></p>
+						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr, " . $dct_n['ort'] ); ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<?php if ( $dct_n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 						<?php echo dct_vorschau_link( $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

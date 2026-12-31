@@ -17,7 +17,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /deine-spiele/ /geschichte/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /raetsel/ /deine-elf/ /category/kull/ /category/fans/ /fans-trommel/ /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1919/ /ueber/ /stoebern/ /?s=gladbach /gibtsnicht/
+  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /auswaerts/ /deine-spiele/ /tippspiel/ /tippspiel/?tipps=1 /geschichte/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /trainer/ /duelle/ /duelle/bayern/ /spieler/ /spieler/dirk-dorn/ /vergleich/ /raetsel/ /deine-elf/ /category/kull/ /category/fans/ /fans-trommel/ /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1919/ /ueber/ /stoebern/ /?s=gladbach /gibtsnicht/
 
 jobs:
   alt:

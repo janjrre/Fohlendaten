@@ -21,7 +21,7 @@ while ( have_posts() ) :
 				<h1><?php the_title(); ?></h1>
 				<?php if ( $dct_t['fazit'] ) : ?><p class="titelkopf__fazit"><?php echo esc_html( $dct_t['fazit'] ); ?></p><?php endif; ?>
 				<?php if ( $dct_t['satz'] ) : ?><p class="titelkopf__satz"><?php echo esc_html( $dct_t['satz'] ); ?></p><?php endif; ?>
-				<?php if ( $dct_stand ) : ?><p class="meta">Stand: <?php echo esc_html( wp_date( 'j. F Y, G:i', $dct_stand ) . ' Uhr' ); ?></p><?php endif; ?>
+				<?php if ( $dct_stand ) : ?><p class="meta">Stand: <?php echo esc_html( wp_date( 'j. F Y, G:i', $dct_stand ) . "\u{a0}Uhr" ); ?></p><?php endif; ?>
 			</div>
 			<?php echo $dct_t['liste'] ? dct_transfers_leiter( $dct_t ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</header>

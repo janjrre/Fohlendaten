@@ -39,6 +39,39 @@ function dct_kader( $post ) {
 }
 
 /**
+ * Gleicht die Liste mit den Zahlen der Spielerseiten ab: Namen von dort, neue Spieler dazu, wer weg ist fällt heraus.
+ * Die Positionen bleiben, wie sie auf der Seite stehen. Neue bekommen die aus ihrem Steckbrief.
+ */
+function dct_elf_abgleich( $kader, $spieler ) {
+	$alt = array_column( array_merge( ...array_values( $kader['gruppen'] ? $kader['gruppen'] : array( array() ) ) ), null, 'nr' );
+	$neu = array();
+	foreach ( $spieler as $s ) {
+		$teil = 'Torwart' === $s['teil'] ? 'Tor' : $s['teil'];
+		$da   = $alt[ $s['nr'] ] ?? null;
+		if ( $da ) {
+			similar_text( $da['name'], $s['name'], $gleich );
+			$da = $gleich > 60 ? $da : null;
+			foreach ( $da ? $kader['gruppen'] : array() as $g => $leute ) {
+				$teil = in_array( $da, $leute, true ) ? $g : $teil;
+			}
+		}
+		$pos = $da ? $da['pos'] : array();
+		foreach ( $da ? array() : array( 'Torwart' => 'GK', 'Innen' => 'CB', 'Linksverteidiger' => 'LB', 'Rechtsverteidiger' => 'RB', 'Zentrales' => 'CM', 'Defensives' => 'CDM', 'Sechser' => 'CDM', 'Offensives' => 'CAM', 'Linksaußen' => 'LW', 'Rechtsaußen' => 'RW', 'Offensive Außenbahn' => 'LW,RW', 'türmer' => 'ST' ) as $wort => $kuerzel ) {
+			$pos = str_contains( $s['pos'], $wort ) ? array_merge( $pos, explode( ',', $kuerzel ) ) : $pos;
+		}
+		$worte          = explode( ' ', $s['name'] );
+		$neu[ $teil ][] = array(
+			'nr'   => (int) $s['nr'],
+			'name' => $s['name'],
+			'kurz' => end( $worte ),
+			'pos'  => $pos,
+		);
+	}
+	$kader['gruppen'] = array_filter( array_merge( array_fill_keys( array( 'Tor', 'Abwehr', 'Mittelfeld', 'Sturm' ), array() ), $neu ) );
+	return $kader;
+}
+
+/**
  * Die Plätze: Kürzel im Kreis, wie man danach fragt, und welche Positionen dort passen (beste zuerst).
  */
 function dct_elf_plaetze() {

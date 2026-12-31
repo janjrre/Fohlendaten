@@ -130,6 +130,9 @@ $k_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 
 $k    = dct_kader( $k_id );
 wp_delete_post( $k_id, true );
 $pruefe( 'Kader aus dem Text der Seite', array( array_map( fn( $l ) => array_map( fn( $p ) => $p['nr'] . ' ' . $p['kurz'] . ' ' . implode( '/', $p['pos'] ), $l ), $k['gruppen'] ), $k['stand'], $k['quelle'] ), array( array( 'Tor' => array( '1 Ast GK' ), 'Abwehr' => array( '5 Łąka CB/RM', '14 Dorn LB' ), 'Sturm' => array( '9 Čaj ' ) ), '3. Januar 2027', 'FotMob' ) );
+$ab = fn( $nr, $name, $teil, $pos ) => compact( 'nr', 'name', 'teil', 'pos' );
+$k2 = dct_elf_abgleich( $k, array( $ab( 1, 'Anton Ast', 'Torwart', 'Torwart' ), $ab( 5, 'Jan Uwe Łąka', 'Abwehr', 'Linksverteidiger' ), $ab( 14, 'Zeno Zimt', 'Mittelfeld', 'Zentrales Mittelfeld' ), $ab( 39, 'Ian de Neu', 'Sturm', 'Offensive Außenbahn' ) ) );
+$pruefe( 'Kader: Namen und Zugänge von den Spielerseiten, Positionen von der Seite', array_map( fn( $l ) => array_map( fn( $p ) => $p['nr'] . ' ' . $p['name'] . ' ' . implode( '/', $p['pos'] ), $l ), $k2['gruppen'] ), array( 'Tor' => array( '1 Anton Ast GK' ), 'Abwehr' => array( '5 Jan Uwe Łąka CB/RM' ), 'Mittelfeld' => array( '14 Zeno Zimt CM' ), 'Sturm' => array( '39 Ian de Neu LW/RW' ) ) );
 $pruefe( 'Jede Formation hat elf bekannte Plätze und stimmt mit ihrem Namen überein', array_filter( dct_formationen(), fn( $f, $n ) => count( $f ) !== 11 || array_sum( explode( '-', $n ) ) !== 10 || 'TW' !== $f[0][0] || array_diff( array_column( $f, 0 ), array_keys( dct_elf_plaetze() ) ), ARRAY_FILTER_USE_BOTH ), array() );
 
 // Suche: Seiten zum Nachschlagen stehen über den Beiträgen.
@@ -247,6 +250,30 @@ $florenz = array_values( array_filter( dct_abende(), fn( $a ) => 2017 === $a['ja
 $pruefe( 'Große Abende: Das Rückspiel beginnt mit dem Stand aus dem Hinspiel', array( array_map( fn( $s ) => array_column( $s, 2 ), dct_abende_stufen( $florenz['partien'][0] ) ), dct_abende_spanne( $florenz['partien'] ) ), array( array( array( 0, -1 ), array( -1, -2, -3, -2, -1, 0, 1 ) ), array( 1, 3 ) ) );
 $k = dct_abende_kapitel( '<p>Vorspann</p><h2 class="wp-block-heading">1973: Regen</h2><p>Text</p><h2>1973: Netzer</h2><p>Text</p><h2>1999: Ohne</h2><p>Text</p><section class="dcw-quellen">Quellen</section>' );
 $pruefe( 'Große Abende: Der zweite Abend eines Jahres bekommt den zweiten Eintrag', array( $k[0], array_column( $k[1], 'id' ), array_map( fn( $a ) => $a['daten']['name'] ?? '', $k[1] ), $k[2] ), array( '<p>Vorspann</p>', array( 'abend-1973', 'abend-1973-2', 'abend-1999' ), array( 'Liverpool', 'Köln', '' ), '<section class="dcw-quellen">Quellen</section>' ) );
+// Spieler: erfundener Kader aus inhalt.php
+$leute = dct_spieler_daten()['spieler'];
+$pruefe( 'Spieler: 14 im Kader, nach Rückennummer', array( count( $leute ), array_slice( array_column( $leute, 'nr' ), 0, 4 ), array_map( 'count', dct_spieler_teile() ) ), array( 14, array( 1, 2, 3, 4 ), array( 'Torwart' => 3, 'Abwehr' => 4, 'Mittelfeld' => 4, 'Sturm' => 3 ) ) );
+$liga = array_keys( array_filter( dct_spieler_daten()['spiele'], fn( $g ) => ! $g[5] ) );
+$pruefe( 'Spieler: Minuten, Tore und Einsätze ergeben sich aus den Ligaspielen, ohne den Pokal', array_keys( array_filter( $leute, function ( $s ) use ( $liga ) {
+	$da = array_filter( array_intersect_key( $s['spiele'], array_flip( $liga ) ), 'is_array' );
+	return array( count( $da ), array_sum( array_column( $da, 0 ) ), array_sum( array_column( $da, 2 ) ) ) !== array( $s['sp'], $s['min'], $s['t'] );
+} ) ), array() );
+$pruefe( 'Spieler: Adressen', array( dct_spieler_url( 'dirk-dorn' ), dct_spieler_url( 'gibt-es-nicht' ), dct_spieler_vergleich_url( 'dirk-dorn', 'finn-farn' ) ), array( home_url( '/spieler/dirk-dorn/' ), '', home_url( '/vergleich/?a=dirk-dorn&b=finn-farn' ) ) );
+$muster = array( 'id' => 'muster', 'gruppe' => 'iv', 'min' => 900, 'sp' => 10, 'st' => 10, 't' => 0, 'v' => 0, 'note' => 6.5, 'tempo' => 20, 'spiele' => array() );
+$stark  = fn( $werte, $gruppe = 'iv', $min = 900 ) => array_map( fn( $l ) => array_column( $l, 1, 0 ), dct_spieler_stark( array( 'werte' => array_map( fn( $r ) => array( 1, 1.0, $r ), $werte ), 'gruppe' => $gruppe, 'min' => $min ) + $muster ) );
+$pruefe( 'Spieler: höchstens drei Stärken und drei Schwächen, verwandte Werte nur einmal', $stark( array( 'tor' => 90, 'xg' => 92, 'passquote' => 70, 'zweikampf' => 66, 'kopfball' => 65, 'linie' => 35, 'verlust' => 36, 'erobert' => 1, 'foul' => 20, 'ausgespielt' => 30 ) ), array( array( 'xg' => 92, 'passquote' => 70, 'zweikampf' => 66 ), array( 'erobert' => 1, 'foul' => 20, 'ausgespielt' => 30 ) ) );
+$pruefe( 'Spieler: Wer hinten spielt, muss nicht schießen', $stark( array( 'schuss' => 2, 'dribbling' => 5, 'passquote' => 50 ) ), array( array(), array() ) );
+$pruefe( 'Spieler: Was auf der Position nicht zählt, steht nur da, wenn sonst fast nichts dasteht', array( array_keys( $stark( array( 'geklaert' => 99, 'tor' => 70, 'schuss' => 68 ), 'st' )[0] ), array_keys( $stark( array( 'geklaert' => 99, 'tor' => 70 ), 'st' )[0] ) ), array( array( 'tor', 'schuss' ), array( 'tor', 'geklaert' ) ) );
+$pruefe( 'Spieler: Unter 270 Minuten keine Stärken und Schwächen', $stark( array( 'passquote' => 99 ), 'iv', 269 ), array( array(), array() ) );
+$fazit = fn( $r, $mehr = array() ) => dct_spieler_fazit( $mehr + array( 'werte' => array( 'passquote' => array( 90, null, $r ) ) ) + $muster );
+$pruefe( 'Spieler: der auffälligste Wert als Satz', array( $fazit( 88 ), $fazit( 100 ), $fazit( 60 ), $fazit( 60, array( 'st' => 0 ) ), $fazit( 60, array( 'sp' => 1, 'min' => 12 ) ), $fazit( 60, array( 'min' => 0 ) ) ), array( 'Bei der Passquote besser als 88 von 100 Innenverteidigern der Liga.', 'Bei der Passquote hat kein Innenverteidiger der Liga einen besseren Wert.', 'Zehn Einsätze in dieser Bundesligasaison, alle davon von Beginn an.', 'Zehn Einsätze in dieser Bundesligasaison, keiner davon von Beginn an.', 'Ein Einsatz in dieser Bundesligasaison, 12 Minuten lang.', 'In dieser Saison noch ohne Einsatz in der Bundesliga.' ) );
+$zwei = fn( $x, $y, $ga = 'iv', $gb = 'iv' ) => array( array( 'name' => 'Erste', 'werte' => $x, 'gruppe' => $ga ) + $muster, array( 'name' => 'Zweite', 'werte' => $y, 'gruppe' => $gb ) + $muster );
+$paar = $zwei( array( 'xg' => array( 1, 0.204, 1 ), 'foul' => array( 9, 1.5, 1 ), 'passquote' => array( 80.4, null, 1 ) ), array( 'xg' => array( 1, 0.196, 1 ), 'foul' => array( 9, 0.5, 1 ), 'passquote' => array( 79.4, null, 1 ) ) );
+$pruefe( 'Vergleich: Gleich ist, was gleich aussieht, und bei Fouls gewinnt der kleinere Wert', array( array_map( fn( $z ) => array_column( $z, 5, 3 ), array_slice( dct_spieler_zeilen( ...$paar ), 1 ) ), dct_spieler_urteil( $paar[0], $paar[1], dct_spieler_zeilen( ...$paar ) ) ), array( array( 'Nach vorn' => array( '0,20' => 0 ), 'Mit dem Ball' => array( "80\u{a0}%" => -1 ), 'Gegen den Ball' => array( '1,5' => 1 ) ), 'Unentschieden: Jeder liegt in einem von 3 Werten vorn. Einmal steht es gleich.' ) );
+$fremd = $zwei( array( 'passquote' => array( 80, null, 1 ) ), array( 'passquote' => array( 60, null, 1 ) ), 'iv', 'tw' );
+$pruefe( 'Vergleich: Torhüter und Feldspieler nur im Ganzen', array( array_keys( dct_spieler_zeilen( ...$fremd ) ), dct_spieler_urteil( $fremd[0], $fremd[1], dct_spieler_zeilen( ...$fremd ) ) ), array( array( 'Die Saison' ), 'Ein Torhüter und ein Feldspieler: Da lässt sich nur die Saison im Ganzen vergleichen.' ) );
+$pruefe( 'Suche findet Spieler', array_map( fn( $q ) => implode( ',', array_column( array_filter( dct_suche_treffer( $q ), fn( $x ) => in_array( $x[0], array( 'Spieler', 'Vergleich' ), true ) ), 1 ) ), array( 'Dorn', 'dorn farn', 'Dirk', 'Dirk Meier', 'Langenhorst-Beispielmann', 'xyz' ) ), array( 'Dirk Dorn', 'Dorn oder Farn?,Dirk Dorn,Finn Farn', 'Dirk Dorn', '', 'Maximilian Langenhorst-Beispielmann', '' ) );
+$pruefe( 'Spieler: Vorschaubilder', array_map( fn( $u ) => dct_tb_angaben( get_page_by_path( $u[0] ), $u[1] )['titel'] ?? null, array( array( 'spieler', '' ), array( 'spieler', 'dirk-dorn' ), array( 'spieler', 'gibt-es-nicht' ), array( 'vergleich', '' ), array( 'vergleich', 'dirk-dorn~finn-farn' ) ) ), array( 'Gladbachs Kader', 'Dirk Dorn', null, 'Wer ist besser?', 'Dorn oder Farn?' ) );
 // Abpfiff: Minuten, Tabellen und Kalender
 $tor   = fn( $a, $b, $m ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m );
 $spiel = fn( $hz, $ende, $tore ) => array( 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => $hz[0], 'pointsTeam2' => $hz[1] ), array( 'resultTypeID' => 2, 'pointsTeam1' => $ende[0], 'pointsTeam2' => $ende[1] ) ), 'goals' => $tore );
@@ -417,7 +444,7 @@ if ( $bald ) {
 		$pruefe( "Vorschau $kurz: Chancen ergeben 100 und passen zur Abstiegsrechnung", array( array_sum( $c['chancen'] ), abs( $probe - $c['jetzt'] ) < .015 ), array( 100, true ) );
 		$z = dct_zettel_finden( $d['jahr'] . '-' . sprintf( '%02d', ( $d['jahr'] + 1 ) % 100 ) . '/' . $kurz );
 		$titel = dct_zettel_suchtitel( $z );
-		$pruefe( "Vorschau $kurz: Suchtitel kurz genug, mit Termin ($titel)", array( mb_strlen( $titel ) < 66, (bool) preg_match( '/ (am \d+\. \p{L}+ 20\d\d|am \d+\. Spieltag \d{4}\/\d\d|im DFB-Pokal): (Chancen und Form|Form und Duelle)$/u', $titel ) ), array( true, true ) );
+		$pruefe( "Vorschau $kurz: Suchtitel kurz genug, mit Termin ($titel)", array( mb_strlen( $titel ) < 66, (bool) preg_match( '/ (am \d+\. \p{L}+ 20\d\d|am \d+\. Spieltag \d{4}\/\d\d|im DFB-Pokal): (Chancen und Form|Form und Duelle)$/u', str_replace( "\u{a0}", ' ', $titel ) ) ), array( true, true ) );
 		$pruefe( "Vorschau $kurz: Adresse und Titel", array( $z['zeit'], str_contains( dct_zettel_url( $s ), $kurz ) ), array( $s['zeit'], true ) );
 		$v = dct_vorschau_vergleich( $s, dct_liga() );
 		$t = array_column( $d['tabelle'], null, 'id' );
@@ -468,6 +495,69 @@ foreach ( array(
 		$pruefe( 'Spielzettel-Titel, ' . ( $heim ? 'Heim' : 'auswärts' ) . ": $name", str_replace( "\u{a0}", ' ', dct_zettel_titel( $z + array( 'heim' => $heim, 'tore' => $e, 'zusatz' => '', 'pokal' => false ) ) ), $soll );
 	}
 }
+// Tippspiel: Punkte, der Tipp der Rechnung und was ein Tipp nach dem Anpfiff noch ändern darf.
+$punkte = array();
+foreach ( array( '2:1 2:1', '2:1 3:2', '2:1 1:0', '2:1 3:0', '1:1 1:1', '1:1 2:2', '0:0 1:1', '2:1 1:1', '1:1 2:1', '1:2 2:1', '0:2 1:3', '0:2 0:1', '0:0 0:0' ) as $z ) {
+	$punkte[] = dct_tipp_punkte( ...array_map( fn( $x ) => array_map( 'intval', explode( ':', $x ) ), explode( ' ', $z ) ) );
+}
+$pruefe( 'Tippspiel: vier Punkte genau, drei für die Differenz, zwei für den Ausgang, beim Remis nie drei', $punkte, array( 4, 3, 3, 2, 4, 2, 2, 0, 0, 0, 3, 2, 4 ) );
+$beste = array();
+foreach ( array( array( 1.4, 1.4 ), array( 2.6, 0.7 ), array( 0.7, 2.6 ), array( 1.9, 1.1 ) ) as list( $h, $g ) ) {
+	// Zweite Rechnung über die Anteile statt über alle Ergebnisse: Ausgang mal zwei, dazu Differenz und genaues Ergebnis.
+	$p     = dct_tore_verteilt( $h );
+	$q     = dct_tore_verteilt( $g );
+	$diff  = array();
+	$werte = array();
+	foreach ( $p as $i => $x ) {
+		foreach ( $q as $j => $y ) {
+			$diff[ $i - $j ] = ( $diff[ $i - $j ] ?? 0 ) + $x * $y;
+		}
+	}
+	for ( $i = 0; $i < 7; $i++ ) {
+		for ( $j = 0; $j < 7; $j++ ) {
+			$werte["$i:$j"] = 2 * array_sum( array_filter( $diff, fn( $k ) => ( $k <=> 0 ) === ( $i <=> $j ), ARRAY_FILTER_USE_KEY ) ) + ( $i === $j ? 2 : 1 ) * $p[ $i ] * $q[ $j ] + ( $i === $j ? 0 : $diff[ $i - $j ] );
+		}
+	}
+	$beste[] = array( implode( ':', dct_tipp_rechnung( $h, $g ) ), array_search( max( $werte ), $werte, true ) );
+}
+$pruefe( 'Tippspiel: Die Rechnung tippt das Ergebnis mit den meisten Punkten, auch nach einer zweiten Rechnung', array_filter( $beste, fn( $b ) => $b[0] !== $b[1] ), array() );
+$lauf = fn( $stand ) => array( array( 0, 0, 0, 0, 0, $stand ) );
+$pruefe( 'Tippspiel: Nach einem Elfmeterschießen gilt der Stand davor', array( dct_tipp_ende( array( 'tore' => array( 5, 4 ), 'zusatz' => 'n. E.', 'lauf' => $lauf( '1:1' ) ) ), dct_tipp_ende( array( 'tore' => array( 3, 4 ), 'zusatz' => 'n. E.', 'lauf' => array() ) ), dct_tipp_ende( array( 'tore' => array( 3, 4 ), 'zusatz' => 'n. E.' ) ), dct_tipp_ende( array( 'tore' => array( 2, 1 ), 'zusatz' => 'n. V.', 'lauf' => $lauf( '2:1' ) ) ) ), array( array( 1, 1 ), array( 0, 0 ), null, array( 2, 1 ) ) );
+$saison = get_option( 'dct_saison' );
+$tipps  = get_option( 'dct_tipps' );
+delete_option( 'dct_tipps' );
+$offen = array_filter( $saison['spiele'], fn( $s ) => ! $s['tore'] && $s['zeit'] > time() );
+$da    = dct_tipp_spiele();
+// In den erfundenen Daten passen Spielplan und Liga nicht überall zusammen. Ein Tipp der Rechnung fehlt genau dort.
+$paare = array_map( fn( $r ) => "$r[0]-$r[1]", dct_prognose()['rest'] );
+$ohne  = array_filter( $offen, fn( $s ) => ! in_array( $s['heim'] ? DCT_VEREIN . '-' . $s['gegner_id'] : $s['gegner_id'] . '-' . DCT_VEREIN, $paare, true ) );
+$pruefe( 'Tippspiel: Beim Start stehen genau die offenen Spiele da, mit Tipp der Rechnung, wo die Prognose das Spiel kennt', array( count( $da ), count( array_filter( $da, fn( $s ) => ! $s['rechnung'] ) ), count( $ohne ) < count( $offen ) ), array( count( $offen ), count( $ohne ), true ) );
+dct_tipp_sichern();
+$erste = array_key_first( array_filter( $da, fn( $s ) => $s['rechnung'] ) );
+$i     = array_search( $da[ $erste ]['zeit'], array_column( $saison['spiele'], 'zeit' ), true );
+$fest  = get_option( 'dct_tipps' );
+$fest[ $erste ]['rechnung'] = array( 6, 6 );
+update_option( 'dct_tipps', $fest );
+$pruefe( 'Tippspiel: Vor dem Anpfiff rechnet die Rechnung neu', dct_tipp_spiele( true )[ $erste ]['rechnung'] === array( 6, 6 ), false );
+$danach = $saison;
+$danach['spiele'][ $i ]['zeit'] = time() - 60;
+update_option( 'dct_saison', $danach );
+$lief = dct_tipp_spiele( true )[ $erste ];
+$danach['spiele'][ $i ]['tore'] = array( 1, 0 );
+update_option( 'dct_saison', $danach );
+$aus = dct_tipp_spiele( true )[ $erste ];
+$pruefe( 'Tippspiel: Mit dem Anpfiff steht ihr Tipp fest, danach kommt das Ergebnis dazu', array( $lief['rechnung'], $lief['tore'], $aus['rechnung'], $aus['tore'] ), array( array( 6, 6 ), null, array( 6, 6 ), array( 1, 0 ) ) );
+dct_tipp_sichern();
+unset( $danach['spiele'][ $i ] );
+$danach['spiele'] = array_values( $danach['spiele'] );
+$danach['jahr']  += 1;
+update_option( 'dct_saison', $danach );
+$naechste = dct_tipp_spiele( true );
+$pruefe( 'Tippspiel: In der neuen Saison bleiben die Ergebnisse der alten, die Nummern fangen bei hundert an', array( $naechste[ $erste ]['tore'] ?? null, count( array_filter( array_keys( $naechste ), fn( $n ) => $n > 100 ) ) > 0, dct_tipp_kurz( 134 ), dct_tipp_nr( array( 'nummer' => 34, 'pokal' => false ), 2027 ), dct_tipp_nr( array( 'nummer' => 2, 'pokal' => true ), 2026 ) ), array( array( 1, 0 ), true, '03q', 134, 52 ) );
+update_option( 'dct_saison', $saison );
+false === $tipps ? delete_option( 'dct_tipps' ) : update_option( 'dct_tipps', $tipps );
+$probe = dct_tipp_probe();
+$pruefe( 'Tippspiel: Die Zahlen aus der Probe sind da', array( $probe['spiele'], $probe['bis'] - $probe['von'] + 1, $probe['rechnung'] > $probe['immer'] ), array( 510, 15, true ) );
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
 $dein = array_column( dct_dein_alle(), null, 'tag' );
 $pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );
@@ -515,7 +605,7 @@ foreach ( dct_elf_leute() as $name => $rollen ) {
 $pruefe( 'Kull-Elf: Bei zwei Spielen aus einem Jahr steht der Monat dabei', array_values( array_filter( $auch, fn( $a ) => array_filter( $doppelt, fn( $s ) => preg_match( '/(?<!zweimal|\.|April|März|Mai|Juni|Juli)[ \x{a0}]' . $s['jahr'] . '/u', $a ) ) ) ), array() );
 $pruefe( 'Kull-Elf: ein Beispiel dafür gibt es', ! $doppelt || array_filter( $auch, fn( $a ) => preg_match( '/zweimal|Okt\.|April/', $a ) ), true );
 if ( dct_prognose() ) {
-	$pruefe( 'Prognose: der Satz zum Zitieren nennt Datum, Spieltag und Verein', (bool) preg_match( '/^Stand \d+\. \p{L}+ 20\d\d, (nach \d+ Spieltag(en)?|vor dem ersten Spieltag): Borussia Mönchengladbach steigt in (keinem|\d+|.+) von 100 Fällen direkt ab und kommt im Schnitt auf \d+ Punkte\.$/u', dct_prognose_stand( dct_prognose() ) ), true );
+	$pruefe( 'Prognose: der Satz zum Zitieren nennt Datum, Spieltag und Verein', (bool) preg_match( '/^Stand \d+\. \p{L}+ 20\d\d, (nach \d+ Spieltag(en)?|vor dem ersten Spieltag): Borussia Mönchengladbach steigt in (keinem|\d+|.+) von 100 Fällen direkt ab und kommt im Schnitt auf \d+ Punkte\.$/u', str_replace( "\u{a0}", ' ', dct_prognose_stand( dct_prognose() ) ) ), true );
 	$pruefe( 'Sitemap: die Prognose ist so jung wie die letzte Rechnung', apply_filters( 'dcw_seo_stand', 1, get_page_by_path( 'prognose' ) ) >= dct_prognose()['stand'], (bool) get_page_by_path( 'prognose' ) );
 }
 $pruefe( 'Abschnitte: Überschriften im Kasten zählen nicht', preg_split( DCT_ABSCHNITTE, '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div><h2>d</h2><p>e</p><div class="y"><h2 class="z">f</h2></div>' ), array( '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div>', '<h2>d</h2><p>e</p><div class="y">', '<h2 class="z">f</h2></div>' ) );
@@ -601,7 +691,7 @@ if ( 'Paul Pappel' === ( dct_transfers_kurz()['oben']['name'] ?? '' ) ) { // Nur
 	$pruefe( 'Transfers: Namen nach Stufe, ohne den ohne Quelle und den ohne Stufe', array_column( $t['liste'], 'kurz' ), array( 'Buchenholz-E.', 'Moos', 'Immergrün', 'Nelke', 'Olive', 'Klee', 'Linde', 'Pappel', 'Quitte' ) );
 	$pruefe( 'Transfers: gestiegen und gefallen', array_column( $t['liste'], 'tendenz' ), array( 1, -1, 0, 0, 0, 0, 0, 0, 0 ) );
 	$pruefe( 'Transfers: Quellen, die neueste zuerst, Adresse unverändert', array( $t['liste'][0]['quelle'][0]['medium'], $t['liste'][0]['quelle'][1]['url'] ), array( 'Rundfunk Nordstadt', 'https://example.org/m%C3%BCnchen?a=1&b=2' ) );
-	$pruefe( 'Transfers: Stand in deutscher Zeit', wp_date( 'j. F Y, G:i', dct_transfers_zeit( $t['stand'] ) ), '2. Januar 2027, 17:30' );
+	$pruefe( 'Transfers: Stand in deutscher Zeit', wp_date( 'j. F Y, G:i', dct_transfers_zeit( $t['stand'] ) ), "2.\u{a0}Januar 2027, 17:30" );
 	$pruefe( 'Transfers: Alter aus dem Geburtstag', $t['liste'][0]['wer'], 'Innenverteidiger, ' . date_diff( date_create( '2000-02-29' ), date_create( current_time( 'Y-m-d' ) ) )->y . ', FC Nordstadt' );
 	$pruefe( 'Transfers: Hinweis für andere Seiten', array( dct_transfers_kurz()['geruechte'], dct_transfers_kurz()['oben']['name'] ), array( 7, 'Paul Pappel' ) );
 }
@@ -649,6 +739,7 @@ $antworten = function ( $frei ) {
 $pruefe( 'Kommentare: „Antworten“ steht nur unter freigegebenen', array( $antworten( '1' ), $antworten( '0' ) ), array( array( true, false ), array( false, true ) ) );
 $pruefe( 'Fotos: Die letzte Kachel einer ungeraden Reihe geht über die ganze Breite', array( dct_kachel_form( 1, 7 ), dct_kachel_form( 5, 6 ), dct_kachel_form( 6, 7 ), dct_kachel_form( 3, 4 ), dct_kachel_form( 2, 4 ) ), array( 'mittel', 'mittel-breit', 'mittel', 'halb-breit', 'halb' ) );
 $pruefe( 'Fotos: Handys mit dreifacher Dichte bekommen Dateien für die doppelte', array( str_starts_with( dct_foto_sizes( 'text' ), '(max-width:639px) and (min-resolution:2.1dppx) 63vw, ' ), dct_foto_sizes( 'klein' ), dct_foto_sizes( 'voll' ) ), array( true, '(min-width:900px) 22rem, 10rem', '100vw' ) );
+$pruefe( 'Fotos: Ein Panorama wird im Rahmen vergrößert und bekommt eine größere Datei', array( dct_foto_sizes( 'mittel-breit', 2 ), dct_foto_sizes( 'klein', 1 ), dct_foto_sizes( 'klein', .5 ) ), array( '(max-width:639px) and (min-resolution:2.1dppx) 126vw, (min-width:900px) 48rem, (min-width:640px) 100vw, 200vw', '(min-width:900px) 22rem, 10rem', '(min-width:900px) 22rem, 10rem' ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );

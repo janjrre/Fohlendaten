@@ -22,6 +22,7 @@ ZEILEN=0 schritt 'Punkte je Spieltag'    python3 "$w/spielzeiten.py" "$q/oldb" "
 ZEILEN=0 schritt 'Punkte vor 2008'       python3 -I "$w/frueher.py" "$q/punkte-je-spiel-1995-2007.csv" "$q/abstiegskampf-saisons.csv"
 schritt 'Probe der Prognose (dauert)'    php "$w/prognose.php" "$q/liga"
 schritt 'Probe der Siegchancen'          php "$w/spielprobe.php" "$q/liga"
+ZEILEN=0 schritt 'Probe des Tippspiels'  php "$w/tippprobe.php" "$q/liga"
 cp "$aus/gladbach-ligaspiele.csv" "$q/"
 echo "== Geändert:"; git status --short -- "$daten" || true
 echo 'Danach: php test/theme.php website, die Seiten Spielzeiten, Spielarchiv, Trainer und Jedes Spiel ansehen, Version hochzählen.'
