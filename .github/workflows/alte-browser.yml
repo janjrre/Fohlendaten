@@ -17,7 +17,7 @@ concurrency:
 
 env:
   BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /torjaeger/ /torjaeger/jupp-heynckes/ /ueberraschungen/ /saisonschal/ /saisonschal/1970-71/ /auswaerts/ /deine-spiele/ /tippspiel/ /tippspiel/?tipps=1 /geschichte/ /fotos/ /stadionheft/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /saison/1971-72/europa-gladbach-inter-mailand/ /saison/1983-84/pokal-bayern-gladbach/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /spieltag/13/ /spieltag/20/ /trainer/ /trainer/hennes-weisweiler/ /duelle/ /duelle/bayern/ /spieler/ /spieler/dirk-dorn/ /vergleich/ /raetsel/ /deine-elf/ /category/kull/ /category/fans/ /fans-trommel/ /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1919/ /ueber/ /stoebern/ /?s=gladbach /gibtsnicht/
+  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /torjaeger/ /torjaeger/jupp-heynckes/ /ueberraschungen/ /zu-hause/ /saisonschal/ /saisonschal/1970-71/ /auswaerts/ /deine-spiele/ /tippspiel/ /tippspiel/?tipps=1 /geschichte/ /fotos/ /stadionheft/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /saison/1971-72/europa-gladbach-inter-mailand/ /saison/1983-84/pokal-bayern-gladbach/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /spieltag/13/ /spieltag/20/ /trainer/ /trainer/hennes-weisweiler/ /duelle/ /duelle/bayern/ /spieler/ /spieler/dirk-dorn/ /vergleich/ /raetsel/ /deine-elf/ /category/kull/ /category/fans/ /fans-trommel/ /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1919/ /ueber/ /stoebern/ /?s=gladbach /gibtsnicht/
 
 jobs:
   alt:

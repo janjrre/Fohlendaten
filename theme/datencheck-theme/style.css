@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.74.0
+Version: 4.75.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2048,7 +2048,7 @@ mark.offen { padding: 0 .25rem; }
 .reise__ziele > div { display: grid; gap: 2rem; margin-top: 1.5rem; }
 .reise__ziele h3 { font: 700 var(--t4)/1.3 var(--text); }
 .reise__ziele ol { margin-top: .5rem; list-style: none; }
-.reise__ziele li { display: grid; grid-template-columns: minmax(4rem, auto) minmax(0, 1fr); align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
+.reise__ziele li { display: grid; grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr); column-gap: .75rem; align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
 .reise__ziele li b { font: 900 var(--g4)/1 var(--titel); white-space: nowrap; }
 .reise__ziele li p { display: grid; line-height: 1.35; } .reise__ziele li span { font-size: var(--t2); color: var(--grau); }
 .reise__balken { grid-column: 2; display: flex; gap: 2px; height: .5rem; margin-top: .5rem; }
@@ -4396,6 +4396,110 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.strick__buehne, .strick__anleitung { display: block; padding: 0; background: none; } .strick__buehne h2 { margin-top: .75rem; font-size: 20pt; } .strick__rang { margin-top: .2rem; font-size: 12pt; } .strick__text { position: static; } .strick__wolle { display: flex; gap: 2rem; margin-block: .5rem; } .strick__wolle li { grid-template-columns: auto auto minmax(0, 1fr); } .strick__knaeuel { width: 1.6rem; height: 1.6rem; } .strick__wolle small { display: none; }
 	.strick__schal { --b: 2.4cm; --z: .54cm; padding: 0; columns: 2; column-gap: 1cm; font-size: 8.5pt; } .strick__schal::before, .strick__schal::after { content: none; } .strick__schal li { grid-template-columns: var(--b) .8cm minmax(0, 1fr) auto; column-gap: .25cm; break-inside: avoid; } .strick__schal li > :is(a, span) { white-space: nowrap; font-stretch: 86%; } .strick__schal time { display: block; } .strick__schal :is(a, li > span) { padding-block: 0; }
 	.strick :is(i, circle, path) { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .strick__anleitung { margin-top: 1rem; break-inside: avoid; } .strick__anleitung .ueberschrift { font-size: 20pt; } .strick__schritte { gap: 1cm; grid-template-columns: 1fr 2fr; margin-block: .5rem; font-size: 9pt; } .strick__schritte ol { gap: .35rem; } .strick__anleitung .klein { font-size: 7.5pt; }
+}
+
+/* ---------- Zu Hause: zwei Tribünen aus allen Heimspielen ---------- */
+.daheim { background: var(--schwarz); color: #fff; }
+.daheim :focus-visible { outline-color: #fff; }
+.daheim .ist-s { --f: var(--gruen-hell); } .daheim .ist-u { --f: var(--d-remis); } .daheim .ist-n { --f: var(--d-nieder); }
+.daheim__oben { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 2.5rem; }
+.daheim h1 { font-size: var(--g7); }
+.daheim .titelkopf__satz { max-width: 26em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.daheim__wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; }
+.daheim__wahl label { font-size: var(--t2); font-weight: 600; }
+.daheim__wahl select { width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: .6rem 2rem .6rem .75rem; border: 2px solid #fff; border-radius: 0; font: 700 var(--t3)/1.2 var(--text); color: #fff; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .75rem center/.75rem var(--schwarz); }
+.daheim__wahl option { background: #fff; color: var(--schwarz); }
+.daheim__legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; font-size: var(--t2); list-style: none; }
+.daheim__legende b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; }
+.daheim__legende li::before { content: ""; display: inline-block; width: .8rem; height: 1rem; margin-right: .4rem; border-radius: .3rem .3rem 0 0; vertical-align: -.1rem; background: var(--f); }
+.daheim__legende .ist-u::before { height: .65rem; border-radius: .2rem .2rem 0 0; } .daheim__legende .ist-n::before { height: .3rem; border-radius: .1rem .1rem 0 0; }
+.daheim__tafel { position: sticky; z-index: 2; top: var(--leiste); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; min-height: 7.75rem; margin-inline: calc(var(--seite) * -1); padding: .75rem var(--seite); border-block: 1px solid var(--d-linie); background: var(--schwarz); }
+.daheim__stand { min-width: 4.75rem; padding: .5rem .4rem .6rem; background: var(--f, var(--d-linie)); font: 900 var(--g5)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: center; color: var(--schwarz); }
+.daheim__stand:not(.ist-s, .ist-u) { color: #fff; } .daheim__stand.ist-offen { outline: 2px dashed var(--d-leise); outline-offset: -2px; background: none; }
+.daheim__spiel { display: grid; line-height: 1.3; } .daheim__spiel b { font-size: var(--t4); } .daheim__spiel :is(span, small) { font-size: var(--t2); color: var(--d-text); } .daheim__spiel small { color: var(--d-leise); }
+.daheim__wege { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 0 1.25rem; min-height: 2.75rem; } .daheim__wege a { color: #fff; }
+.daheim__blaettern { grid-area: 1 / 3 / span 2; display: grid; gap: 2px; }
+.daheim__blaettern button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: var(--gruen); color: #fff; cursor: pointer; } @media (hover: hover) { .daheim__blaettern button:not([aria-disabled="true"]):hover { background: #006a31; } }
+.daheim__blaettern [aria-disabled="true"] { background: var(--d-linie); color: var(--d-leise); cursor: default; }
+.daheim__stadion h2 { font-size: var(--g4); } .daheim__stadion h2 span { margin-left: .35rem; font: 500 var(--t3)/1.2 var(--text); color: var(--d-text); white-space: nowrap; }
+.daheim__raenge { margin: .75rem calc(min(var(--seite), 1rem) * -1) 0; }
+.tribuene { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tribuene :is(.ist-s, .ist-u, .ist-n) { fill: var(--f); }
+.tribuene.ist-gesiebt > :is(.ist-s, .ist-u, .ist-n, .offen, .fern) { opacity: .2; }
+.tribuene :is(.offen, .fern) { fill: none; stroke: var(--d-leise); stroke-width: .9; } .tribuene .fern { stroke: #fff; stroke-width: 1.2; }
+.tribuene__wahl { fill: none; stroke: #fff; stroke-width: 2.4; }
+.tribuene__platz path { fill: none; stroke: rgb(240 243 239 / .38); stroke-width: 1.5; } .tribuene__platz path:first-child { fill: var(--gruen); stroke: none; } .tribuene__platz .netz { stroke: rgb(240 243 239 / .16); stroke-width: 1; }
+.tribuene__jahre text { font: 600 12.5px/1 var(--text); fill: var(--d-text); text-anchor: end; }
+.tribuene .meister { fill: none; stroke: #fff; stroke-width: 2; }
+.daheim__zeichen { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .5rem; font-size: var(--t2); color: var(--d-text); list-style: none; }
+.daheim__zeichen li { display: grid; grid-template-columns: .9rem minmax(0, 1fr); align-items: start; gap: .5rem; }
+.daheim__zeichen li::before { content: ""; width: .75rem; height: .75rem; margin-top: .2em; border: 2px solid #fff; border-radius: 50%; } .daheim__zeichen .ist-fern::before { border-width: 1.5px; border-radius: 0; } .daheim__zeichen .ist-offen::before { border: 1.5px solid var(--d-leise); border-radius: .3rem .3rem 0 0; }
+.daheim__vergleich { display: grid; gap: 2rem; padding: 3rem var(--seite); background: #fff; color: var(--schwarz); } .daheim__vergleich :focus-visible, .daheim__gaeste :focus-visible { outline-color: var(--schwarz); }
+.daheim__text p { max-width: 34em; margin-top: .75rem; font-size: var(--t4); line-height: 1.5; }
+.daheim__tabelle { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+.daheim__tabelle thead th { padding: 0 0 .75rem; font: 900 var(--g2)/1.1 var(--titel); hyphens: none; -webkit-hyphens: none; } .daheim__tabelle thead td { width: 32%; }
+.daheim__fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1.5rem; } .daheim__fotos img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); } .daheim__fotos figcaption { margin-top: .4rem; }
+.daheim__tabelle tbody tr { border-top: 1px solid var(--linie); } .daheim__tabelle tbody td { padding: .65rem .25rem .7rem; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--grau); }
+.daheim__tabelle tbody th { padding: .65rem .25rem; font: 500 var(--t2)/1.25 var(--text); } .daheim__tabelle .ist-vorn { color: var(--gruen); }
+.daheim__serie { padding: 3rem var(--seite); background: var(--gruen); }
+.daheim__serie p { max-width: 34em; margin-top: .75rem; font-size: var(--t4); line-height: 1.5; }
+.daheim__serie ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: .5rem .35rem; margin-top: 1.5rem; list-style: none; }
+.daheim__serie li b { display: grid; place-items: center; min-height: 2.75rem; border-radius: .6rem .6rem 0 0; background: #fff; font: 900 var(--g2)/1 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen); }
+.daheim__serie .ist-u b { background: #b9d9c6; color: var(--schwarz); } .daheim__serie .ist-n b { background: var(--schwarz); color: #fff; }
+.daheim__serie a { display: block; text-decoration: none; } @media (hover: hover) { .daheim__serie a:hover b { outline: 2px solid #fff; outline-offset: 2px; } }
+.daheim__gaeste { padding: 3rem var(--seite); background: var(--hell); color: var(--schwarz); }
+.daheim__gaeste > div { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.daheim__gaeste h3 { font: 700 var(--t4)/1.3 var(--text); }
+.daheim__gaeste ol { margin-top: .5rem; list-style: none; }
+.daheim__gaeste li { display: grid; grid-template-columns: minmax(4.25rem, auto) minmax(0, 1fr); column-gap: .5rem; align-items: baseline; padding-block: .7rem; border-top: 1px solid var(--linie); }
+.daheim__gaeste li b { font: 900 var(--g4)/1 var(--titel); white-space: nowrap; }
+.daheim__gaeste li p { display: grid; line-height: 1.35; } .daheim__gaeste li span { font-size: var(--t2); color: var(--grau); } .daheim__gaeste li a { display: inline-block; padding-block: .3rem; margin-block: -.3rem; }
+.daheim__balken { grid-column: 2; display: flex; gap: 2px; height: .5rem; margin-top: .5rem; } .daheim__balken i { background: var(--f); } .daheim__balken .ist-s { --f: var(--gruen); } .daheim__balken .ist-u { --f: var(--remis); } .daheim__balken .ist-n { --f: var(--schwarz); }
+.daheim__nie { max-width: 34em; margin-top: 1.5rem; font-size: var(--t4); line-height: 1.5; }
+.daheim__karten { padding: 3rem var(--seite); } .daheim__karten h2 { font-size: var(--g5); }
+.daheim__karten ul { display: grid; gap: 1.25rem; margin-top: 1.5rem; list-style: none; }
+.billett { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; background: var(--hell); color: var(--schwarz); -webkit-mask: radial-gradient(circle .55rem at calc(100% - 5.5rem) 0, transparent 97%, #000) top/100% 51% no-repeat, radial-gradient(circle .55rem at calc(100% - 5.5rem) 100%, transparent 97%, #000) bottom/100% 51% no-repeat; mask: radial-gradient(circle .55rem at calc(100% - 5.5rem) 0, transparent 97%, #000) top/100% 51% no-repeat, radial-gradient(circle .55rem at calc(100% - 5.5rem) 100%, transparent 97%, #000) bottom/100% 51% no-repeat; }
+.billett > div { padding: 1rem 1.25rem 1.1rem; border-top: .4rem solid var(--gruen); line-height: 1.35; }
+.billett h3 { font: 600 var(--t3)/1.3 var(--text); } .billett h3 a { color: inherit; text-decoration: none; } .billett h3 a::after { content: ""; position: absolute; inset: 0; } .billett h3 a:focus-visible { outline: 0; } .billett h3 a:focus-visible::after { outline: 3px solid var(--schwarz); outline-offset: -.6rem; }
+@media (hover: hover) { .billett:hover .billett__stand { color: var(--gruen); } }
+.billett__stand { margin-block: .4rem .35rem; font: 900 var(--g7)/.9 var(--titel); font-variant-numeric: tabular-nums; }
+.billett__abriss { display: grid; align-content: center; justify-items: center; padding: 1rem .25rem; border-top: .4rem solid var(--gruen); border-left: 2px dashed #9aa79f; line-height: 1.2; text-align: center; } .billett__abriss span { font-size: var(--t1); color: var(--grau); } .billett__abriss b { font: 900 var(--g2)/1.1 var(--titel); font-variant-numeric: tabular-nums; } .billett__abriss b + span { margin-top: .5rem; }
+.daheim__leute { display: grid; gap: 2rem; padding: 3rem var(--seite); background: #fff; color: var(--schwarz); }
+.daheim__leute figure { min-width: 0; }
+.daheim__saeulen { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: 1px; height: 15rem; padding: 0; margin: 0; border-bottom: 2px solid var(--schwarz); list-style: none; }
+.daheim__saeulen::after { content: "34.500 Plätze"; position: absolute; left: 0; bottom: var(--voll); width: var(--berg); border-bottom: 2px dashed var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.6; }
+.daheim__saeulen li { position: relative; height: 100%; display: flex; align-items: flex-end; } .daheim__saeulen i { display: block; width: 100%; height: var(--h); background: var(--gegen); }
+.daheim__saeulen .ist-meister i { background: var(--gruen); } .daheim__saeulen .ist-park i { background: var(--schwarz); }
+.daheim__jahre { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin: .25rem 0 .75rem; font-size: var(--t2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.daheim__leutelegende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--t2); font-weight: 600; list-style: none; } .daheim__leutelegende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--gegen); } .daheim__leutelegende .ist-meister::before { background: var(--gruen); } .daheim__leutelegende .ist-park::before { background: var(--schwarz); }
+.daheim__leute figcaption { max-width: 40em; margin-top: .75rem; }
+.daheim__fuss { padding: 2.5rem var(--seite) 3rem; } .daheim__fuss h2 { font-size: var(--g4); } .daheim__fuss p { max-width: 40em; margin-top: .75rem; color: var(--d-text); } .daheim__fuss .klein { color: var(--d-leise); } .daheim__fuss a { color: #fff; }
+.silhouette--heim { --f: var(--d-nieder); } .silhouette--heim .ist-s { --f: var(--gruen-hell); } .silhouette--heim .ist-u { --f: var(--d-remis); }
+@media (min-width: 40rem) {
+	.daheim__karten ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .daheim__legende { column-gap: 1.25rem; font-size: var(--t3); }
+	.daheim__oben { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; } .daheim__oben > :not(.daheim__stadion) { grid-column: 1 / -1; } .daheim__stadion { display: flex; flex-direction: column; } .daheim__raenge { margin: auto 0 0; padding-top: .75rem; } .daheim__zeichen { min-height: 5.5em; align-content: start; } .tribuene { overflow: visible; } .tribuene__jahre text { font-size: 15px; }
+	.daheim__gaeste > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
+	.daheim__tabelle { max-width: 58rem; } .daheim__tabelle thead th { font-size: var(--g3); } .daheim__tabelle tbody th { font-size: var(--t3); }
+	.daheim__saeulen { height: 20rem; } .daheim__saeulen, .daheim__jahre { gap: 2px; }
+}
+@media (min-width: 60rem) {
+	.daheim__oben { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); grid-template-rows: auto auto auto auto 1fr auto; gap: 1.25rem 4rem; padding-block: 2.5rem 3rem; }
+	.daheim__oben > :not(.daheim__stadion) { grid-column: 2; } .daheim__stadion--berg { grid-area: 1 / 1 / 6 / 2; } .daheim__stadion--park { grid-area: 5 / 2 / span 2; } .daheim__oben > .daheim__teilen { grid-area: 6 / 1; } .daheim__zeichen { min-height: 0; } .tribuene__jahre text { font-size: 12.5px; }
+	.daheim__tafel { position: static; margin-inline: 0; padding-inline: 0; }
+	.daheim__karten ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.daheim__vergleich { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; }
+	.daheim__leute { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 4rem; }
+}
+@media (max-height: 30rem) { .daheim__tafel { position: static; } }
+@media (max-width: 18em) {
+	.daheim__tafel { position: static; grid-template-columns: minmax(0, 1fr) auto; } .daheim__stand { justify-self: start; } .daheim__spiel, .daheim__wege { grid-column: 1 / -1; } .daheim__blaettern { grid-area: 1 / 2; grid-auto-flow: column; }
+	.daheim__tabelle thead th, .daheim__tabelle tbody th { font: 600 var(--t1)/1.15 var(--text); font-stretch: 75%; } .daheim__tabelle thead th { font-weight: 700; } .daheim__tabelle thead td { width: 38%; } .daheim__tabelle tbody td { font-size: var(--g2); } .daheim__fotos { grid-template-columns: minmax(0, 1fr); }
+	.daheim__jahre span:nth-child(even) { display: none; } .daheim__jahre { overflow-wrap: normal; } .daheim__gaeste li { grid-template-columns: minmax(0, 1fr); } .daheim__balken { grid-column: 1; }
+	.billett { grid-template-columns: minmax(0, 1fr); -webkit-mask: none; mask: none; } .billett > .billett__abriss { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0 .4rem; padding: .6rem 1.25rem .75rem; border-top: 2px dashed #9aa79f; border-left: 0; } .billett__abriss b + span { margin-top: 0; }
+}
+@media (forced-colors: active) {
+	.tribuene, .daheim__stand, .daheim__legende li::before, .daheim__balken i, .daheim__serie b, .daheim__saeulen i, .daheim__leutelegende li::before { forced-color-adjust: none; }
+	.tribuene { background: #0a1210; } .daheim__balken i, .daheim__legende li::before, .daheim__leutelegende li::before, .daheim__serie b, .daheim__saeulen i { outline: 1px solid CanvasText; } .daheim__blaettern button { border: 1px solid; } .daheim__blaettern [aria-disabled="true"] { border-color: GrayText; color: GrayText; } .billett { border: 1px solid; } .billett__stand { forced-color-adjust: none; color: CanvasText; }
 }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */

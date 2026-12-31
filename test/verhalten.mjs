@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, SCHAL, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -926,6 +926,38 @@ for ( const s of liste( 'SCHAL' ) ) {
 	melde( da > 0 && ! await ohne.locator( '.strick__wahl' ).isVisible() && ! await ohne.locator( '[data-bild]' ).isVisible() && await ohne.locator( '.strick__schal li' ).count() === 34, `${ s }: Ohne JavaScript führen die Schals an der Wand zu ihrer Seite` );
 	await ohne.close();
 }
+// Zu Hause: sieben, blättern, einen Platz antippen. Die Zahlen stimmen mit dem überein, was ohne JavaScript dasteht.
+for ( const s of liste( 'HEIM' ) ) {
+	for ( const [ w, h ] of [ [ 320, 640 ], [ 390, 844 ], [ 768, 1024 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h } } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const lies = () => p.evaluate( () => ( { zahlen: [ ...document.querySelectorAll( '.daheim__legende b' ) ].map( ( b ) => +b.textContent ), tafel: document.querySelector( '.daheim__tafel' ).textContent.replace( /[\u00a0\u2060\u00ad]/g, ( z ) => ( z === '\u00a0' ? ' ' : '' ) ), weg: document.querySelector( '.daheim__wege a' )?.getAttribute( 'href' ) || '', zu: [ ...document.querySelectorAll( '.daheim__blaettern button' ) ].map( ( k ) => k.getAttribute( 'aria-disabled' ) ), rahmen: document.querySelectorAll( '.tribuene__wahl[d^="M"]' ).length } ) );
+		const summe = ( z ) => z.reduce( ( a, b ) => a + b, 0 ), anfang = await lies(), im_bild = await p.evaluate( () => [ ...document.querySelectorAll( '.tribuene > path:is(.ist-s, .ist-u, .ist-n)' ) ].reduce( ( n, e ) => n + e.getAttribute( 'd' ).split( 'z' ).length - 1, 0 ) );
+		melde( summe( anfang.zahlen ) === im_bild && anfang.rahmen === 1 && /gegen/.test( anfang.tafel ), `${ s } ${ w }: ${ im_bild } Plätze, so viele wie Spiele, das jüngste steht auf der Tafel` );
+		/* Antippen: der letzte Platz von 1977/78, das 12:0 */
+		const ziel = await p.evaluate( () => { const t = document.querySelector( '.tribuene' ); t.scrollIntoView( { block: 'center' } ); const f = t.querySelector( '.fern' ).getBBox(), r = t.getBoundingClientRect(), k = r.width / 394; return [ r.left + ( f.x + f.width - 8 ) * k, r.top + ( f.y + f.height - 6 ) * k ]; } );
+		await p.mouse.click( ...ziel );
+		const zwoelf = await lies();
+		melde( /12:0gegen Dortmund29\. April 1978, im Düsseldorfer Rheinstadion/.test( zwoelf.tafel ) && zwoelf.weg.endsWith( '/1977-78/gladbach-dortmund/' ) && zwoelf.rahmen === 1, `${ s } ${ w }: Der letzte Platz von 1977/78 ist das 12:0 in Düsseldorf` );
+		await p.click( '.daheim__blaettern button:first-child' );
+		melde( /gegen Schalke8\. April 1978/.test( ( await lies() ).tafel ), `${ s } ${ w }: Der Pfeil geht ein Heimspiel zurück` );
+		await p.selectOption( '#h-gegner', 'Offenbach' );
+		const o = await lies();
+		melde( summe( o.zahlen ) === 9 && o.zahlen[ 2 ] === 0 && /gegen Offenbach/.test( o.tafel ) && o.zu[ 1 ] === 'true' && o.zu[ 0 ] === 'false' && await p.locator( '.tribuene.ist-gesiebt' ).count() === 2, `${ s } ${ w }: Offenbach kam neunmal und gewann nie` );
+		await p.selectOption( '#h-art', 'n' );
+		const leer = await lies();
+		melde( summe( leer.zahlen ) === 0 && /Kein Spiel/.test( leer.tafel ) && leer.rahmen === 0 && leer.zu.every( ( z ) => z === 'true' ), `${ s } ${ w }: Gibt es kein Spiel, sagt die Tafel das` );
+		await p.selectOption( '#h-gegner', '' );
+		await p.selectOption( '#h-art', '' );
+		const ende = await lies();
+		melde( ende.zahlen.join() === anfang.zahlen.join() && ende.rahmen === 1 && await p.evaluate( () => ! localStorage.length && ! sessionStorage.length && document.documentElement.scrollWidth <= innerWidth ), `${ s } ${ w }: Ohne Auswahl ist alles wie am Anfang, nichts gespeichert, nichts ragt hinaus` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.tribuene' ).count() === 2 && ! await ohne.locator( '#h-gegner' ).isVisible() && ! await ohne.locator( '.daheim__tafel' ).isVisible() && ! await ohne.locator( '.daheim [data-bild]' ).isVisible() && await ohne.locator( '.billett' ).count() === 6, `${ s }: Ohne JavaScript stehen die Tribünen da, ohne tote Knöpfe` );
+	await ohne.close();
+}
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
 // Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.
 // Abpfiff: Der Regler rechnet Tabelle, Platz und Spiele neu, die Adresse merkt sich die Minute.
@@ -1378,6 +1410,7 @@ for ( const [ s, tun ] of [
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZWEI' ).map( ( s ) => [ s, async ( p ) => { await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'SCHAL' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.strick [data-bild]' ); } ] ),
+	...liste( 'HEIM' ).map( ( s ) => [ s, async ( p ) => { await p.selectOption( '#h-gegner', 'Bayern' ); await p.click( '.daheim [data-bild]' ); } ] ),
 	...liste( 'CHANCE' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.chance__knoepfe [data-schritt="1"]' ); await p.click( '.chance [data-bild]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {

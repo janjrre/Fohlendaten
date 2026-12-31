@@ -284,6 +284,34 @@ function dct_tb_schal( $kurz = '' ) {
 	);
 }
 
+/** „Zu Hause“: rechts die Tribüne am Bökelberg, jeder Platz ein Heimspiel. */
+function dct_tb_zu_hause() {
+	$reihen = array_values( dct_heim_reihen( false ) );
+	if ( count( $reihen ) < 30 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Zu Hause',
+		'rubrik' => number_format( count( dct_heim_spiele() ), 0, ',', '.' ) . ' Heimspiele auf zwei Tribünen',
+		'jahr'   => '',
+		'fuss'   => "Jeder Platz ein Ligaspiel, jede Reihe eine Saison am\u{a0}Bökelberg. Grün\u{a0}gewonnen, grau\u{a0}unentschieden",
+		'rechts' => function ( $bild ) use ( $reihen ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$h = 580 / count( $reihen );
+			foreach ( $reihen as $i => $spiele ) {
+				$n = count( $spiele );
+				$b = ( 430 + 3 * $i ) / $n;
+				foreach ( $spiele as $k => $s ) {
+					$t    = ( $k - ( $n - 1 ) / 2 ) / ( $n / 2 );
+					$hoch = $h * array( 's' => .76, 'u' => .5, 'n' => .24 )[ $s['art'] ];
+					dct_tb_flaeche( $bild, 900 + ( $k - ( $n - 1 ) / 2 ) * $b - $b * .38, 612 - $i * $h - 14 * ( 1 - $t * $t ) - $hoch, $b * .76, $hoch, array( 's' => '#46c983', 'u' => '#93a098', 'n' => '#566a5f' )[ $s['art'] ] );
+				}
+			}
+		},
+		'spur'   => array_map( 'count', $reihen ),
+	);
+}
+
 /** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
 function dct_tb_torseite( $kurz ) {
 	$s = dct_torseiten()[ $kurz ] ?? null;

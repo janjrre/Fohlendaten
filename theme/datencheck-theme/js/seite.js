@@ -129,7 +129,11 @@
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {
 		let selbst = false;
-		document.querySelectorAll( 'a[href="#kommentare"]' ).forEach( ( a ) => a.addEventListener( 'click', () => { neu.open = true; } ) );
+		document.querySelectorAll( 'a[href="#kommentare"]' ).forEach( ( a ) => a.addEventListener( 'click', () => {
+			neu.open = true;
+			/* Firefox springt erst nach dem Aufklappen zur Sprungmarke und nimmt dem Feld dabei den Fokus wieder weg. */
+			setTimeout( () => neu.querySelector( 'textarea' )?.focus( { preventScroll: true } ), 80 );
+		} ) );
 		neu.addEventListener( 'toggle', () => {
 			if ( neu.open && ! selbst ) neu.querySelector( 'textarea' )?.focus( { preventScroll: true } );
 			selbst = false;

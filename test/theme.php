@@ -1159,6 +1159,15 @@ $pruefe( 'Saisonschal: Auf den Spielseiten zeigt er auf das richtige Spiel, im P
 	array_values( array_unique( array_map( fn( $x ) => preg_replace( '/\d+ von/', 'x von', $x[1] ), array_filter( $sch, fn( $x ) => $x[0] ) ) ) ),
 ) === array( true, array( 'Vor dem ersten Ligaspiel', 'Nach Ligaspiel x von 34' ) ), true );
 $pruefe( 'Saisonschal: Teilen-Bild für die Seite und jede Saison, keins für eine falsche', array( (bool) dct_tb_schal(), (bool) dct_tb_schal( '1970-71' ), dct_tb_schal( '1970-72' ), dct_tb_schal( '1950-51' ) ), array( true, true, null, null ) );
+$t_h = dct_heim_spiele();
+$pruefe( 'Zu Hause: jedes Heimspiel in der Liga hat einen Platz, 628 Bundesligaspiele am Bökelberg, drei woanders', array( count( $t_h ) === count( array_filter( dct_alle_spiele(), fn( $s ) => $s['heim'] ) ), count( array_filter( dct_heim_spiele( 'berg' ), fn( $s ) => 1 === $s['liga'] ) ), array_map( fn( $s ) => $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'], dct_heim_spiele( 'fern' ) ) ), array( true, 628, array( 'Düsseldorf 3:2', 'Schalke 2:1', 'Dortmund 12:0' ) ) );
+$t_r = dct_heim_reihen( false ) + dct_heim_reihen( true );
+$pruefe( 'Zu Hause: 17 Plätze je Reihe, 1991/92 sind es 19', array_diff( array_map( 'count', array_filter( $t_r, fn( $j ) => $j < (int) ( dct_saison()['jahr'] ?? 9999 ) && $j < 2026, ARRAY_FILTER_USE_KEY ) ), array( 17 ) ), array( 1991 => 19 ) );
+$t_l = dct_heim_serie();
+$pruefe( 'Zu Hause: 29 Spiele ohne Niederlage, dann kam Düsseldorf', count( $t_l[0] ) > 29 || array( count( $t_l[0] ), wp_date( 'Ymd', $t_l[0][0]['datum'] ), $t_l[1]['gegner'], $t_l[1]['gegen'] ) === array( 29, '19830312', 'Düsseldorf', 2 ), true );
+$t_z = dct_heim_zuschauer();
+$pruefe( 'Zu Hause: Zuschauer für 44 Saisons, keine über dem, was hineinpasst', array( count( $t_z ), array_filter( $t_z, fn( $n, $j ) => $n > ( $j < 2004 ? 34500 : 54067 ) || $n < 10000, ARRAY_FILTER_USE_BOTH ) ), array( 44, array() ) );
+$pruefe( 'Zu Hause: Teilen-Bild da, jede Karte zeigt auf ein anderes Spiel', array( (bool) dct_tb_zu_hause(), count( array_unique( array_map( fn( $k ) => $k[1]['tag'], dct_heim_karten() ) ) ) ), array( true, 6 ) );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );
 $pruefe( 'Trainerseiten: 27 oder mehr, jede Adresse ohne Umlaut, Ziege und Lichte haben keine', array( count( $t_bank ) > 26, array_filter( array_keys( $t_bank ), fn( $k ) => ! preg_match( '/^[a-z-]+$/', $k ) ), isset( $t_bank['christian-ziege'] ) || isset( $t_bank['jan-moritz-lichte'] ), isset( $t_bank['gerd-vom-bruch'], $t_bank['adi-huetter'] ) ), array( true, array(), false, true ) );

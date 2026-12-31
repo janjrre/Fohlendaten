@@ -27,6 +27,7 @@ function dct_werkzeuge() {
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
+		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
@@ -82,6 +83,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_schal_silhouette();
 		case 'geschichte':
 			return dct_chronik_kurve();
+		case 'zu-hause':
+			return dct_heim_silhouette();
 		case 'auswaerts':
 			return dct_reise_svg( 'reise__svg' );
 		case 'spielarchiv':
@@ -291,6 +294,10 @@ function dct_werkzeug_fund( $w ) {
 		case 'fotos':
 			$a = dct_album();
 			return $a ? count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ) . ': der Bökelberg in der Kiesgrube, der UEFA-Cup in Enschede, das letzte Heimspiel vor dem Abstieg.' : $w['text'];
+		case 'zu-hause':
+			$b = dct_heim_spiele( 'berg' );
+			$p = dct_heim_spiele( 'park' );
+			return $b && $p ? count( $b ) . ' Ligaspiele am Bökelberg, ' . count( $p ) . ' im Borussia-Park. Jedes hat hier seinen Platz auf der Tribüne.' : $w['text'] . '.';
 		case 'auswaerts':
 			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':

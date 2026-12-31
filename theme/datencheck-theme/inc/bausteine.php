@@ -515,6 +515,7 @@ function dct_wege_dazu() {
 		'fotos'          => 'Gladbach in Bildern',
 		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
+		'zu-hause'       => 'Alle Heimspiele auf zwei Tribünen',
 		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
 		'torjaeger'      => 'Gladbachs Torjäger seit 1965',
 		'ueberraschungen' => 'Gladbachs größte Überraschungen',
@@ -528,17 +529,17 @@ function dct_wege_dazu() {
 		'stadionheft'    => 'Stadionheft zum Drucken und Falten',
 	);
 	$dazu  = array(
-		'auswaerts'       => array( 'deine-spiele', 'duelle', 'pokal' ),
+		'auswaerts'       => array( 'zu-hause', 'deine-spiele', 'duelle' ),
 		'abpfiff'         => array( 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
 		'begriffe'        => array( 'spieler', 'vergleich', 'abpfiff', 'prognose' ),
 		'deine-elf'       => array( 'spieler', 'vergleich', 'transfers', 'saison' ),
-		'deine-spiele'    => array( 'auswaerts', 'saisonschal', 'geburtstag' ),
+		'deine-spiele'    => array( 'zu-hause', 'auswaerts', 'saisonschal', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'saisonschal', 'deine-spiele', 'spielzeiten' ),
-		'fotos'           => array( 'geschichte', 'grosse-abende', 'quiz' ),
+		'fotos'           => array( 'zu-hause', 'geschichte', 'grosse-abende', 'quiz' ),
 		'geschichte'      => array( 'fotos', 'spielzeiten', 'jedes-spiel', 'quiz' ),
 		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
-		'jedes-spiel'     => array( 'saisonschal', 'deine-spiele', 'minute-fuer-minute' ),
+		'jedes-spiel'     => array( 'zu-hause', 'saisonschal', 'deine-spiele', 'minute-fuer-minute' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'abpfiff', 'jedes-spiel' ),
 		'pokal'           => array( 'grosse-abende', 'torjaeger', 'geschichte', 'auswaerts' ),
 		'quiz'            => array( 'geschichte', 'geburtstag', 'fotos', 'raetsel' ),
@@ -554,6 +555,7 @@ function dct_wege_dazu() {
 		'trainer'         => array( 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
 		'ueberraschungen' => array( 'grosse-abende', 'trainer', 'duelle' ),
 		'vergleich'       => array( 'spieler', 'transfers', 'torjaeger', 'deine-elf' ),
+		'zu-hause'        => array( 'auswaerts', 'jedes-spiel', 'deine-spiele', 'fotos' ),
 		// Auf den Seiten einzelner Spiele
 		'spiel'           => array( 'deine-spiele', 'jedes-spiel', 'ueberraschungen', 'spielzeiten' ),
 		'vorschau'        => array( 'spieler', 'transfers', 'abpfiff', 'spielzeiten' ),
@@ -565,7 +567,7 @@ function dct_wege_dazu() {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
-	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
+	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'zu-hause', 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 
 /**
