@@ -37,4 +37,24 @@
 		gleich = setTimeout( () => { ansage.textContent = regler.getAttribute( 'aria-valuetext' ); }, 400 );
 	} ) );
 	zeige( +regler.value );
+
+	/* Das Bild zum Teilen: die gewählte Chance, das bekannteste Spiel dazu und das ganze Feld. */
+	const knopf = $( '[data-bild]' );
+	knopf.hidden = ! window.dctBild;
+	knopf.addEventListener( 'click', () => {
+		const i = +regler.value, [ prozent, bilanz, , spiele ] = d[ i ], [ was, , jahr ] = spiele[ 0 ] || [], wert = ( s, n ) => +s.style.getPropertyValue( n ), hoch = Math.max( ...saeulen.map( ( s ) => wert( s, '--n' ) ) );
+		window.dctBild( {
+			ueber: 'So standen die Chancen auf einen Gladbacher Sieg', zahl: `${ prozent } %`, satz: was ? `Am Ende ${ was }, ${ jahr }` : bilanz, datei: `gladbach-siegchance-${ prozent }-prozent`,
+			text: `Siegchance vor dem Anpfiff: ${ prozent } Prozent. ${ was ? `Am Ende stand es ${ was } (${ jahr }).` : `${ bilanz }.` }`,
+			grafikHoehe: 330,
+			grafik: ( c, b, h, f ) => {
+				const e = b / saeulen.length, k = ( h - 34 ) / hoch;
+				saeulen.forEach( ( s, n ) => {
+					const x = Math.round( n * e ), w = Math.round( ( n + 1 ) * e ) - x - 2;
+					[ [ '--n', f.DUMPF ], [ '--u', f.GRAU ], [ '--s', f.GRUEN ] ].forEach( ( [ name, farbe ] ) => { c.fillStyle = farbe; c.fillRect( x, h - 34 - wert( s, name ) * k, w, wert( s, name ) * k ); } );
+				} );
+				c.fillStyle = f.WEISS; c.beginPath(); c.arc( ( i + .5 ) * e, h - 12, 11, 0, 7 ); c.fill();
+			},
+		} );
+	} );
 } )();

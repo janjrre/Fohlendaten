@@ -58,6 +58,15 @@ for ( const s of liste( 'BEITRAG' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const zu = await p.locator( '.kommentare__neu' ).count();
+	// Die Frage am Ende führt zum Kommentarfeld und klappt es auf.
+	const frage = p.locator( '.entry-content a[href="#kommentare"]' );
+	if ( zu && await frage.count() ) {
+		await frage.first().click();
+		await p.waitForTimeout( 400 );
+		const r = await p.evaluate( () => { const k = document.querySelector( '#comment' ), o = k.getBoundingClientRect(); return [ document.querySelector( '.kommentare__neu' ).open, document.activeElement === k, o.top > 0 && o.top < innerHeight ]; } );
+		melde( r.every( Boolean ), `${ s }: Die Schlussfrage öffnet das Kommentarfeld (${ r })` );
+		await p.reload( { waitUntil: 'load' } );
+	}
 	if ( zu ) {
 		await p.click( '.kommentare__neu > summary' );
 		await p.fill( '#comment', 'Ein Kommentar ohne Namen' );
@@ -1303,6 +1312,7 @@ for ( const [ s, tun ] of [
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZWEI' ).map( ( s ) => [ s, async ( p ) => { await p.click( '[data-bild]:not([hidden])' ); } ] ),
+	...liste( 'CHANCE' ).map( ( s ) => [ s, async ( p ) => { await p.click( '.chance__knoepfe [data-schritt="1"]' ); await p.click( '.chance [data-bild]' ); } ] ),
 	...liste( 'QUIZ' ).map( ( s ) => [ s, async ( p ) => { while ( ! await p.locator( '.quiz__ende' ).isVisible() ) { await p.locator( '.frage:not([hidden]) .frage__antworten button[data-richtig]' ).click(); await p.click( '.quiz__weiter button' ); } await p.click( '.quiz__ende [data-teilen]' ); } ] ),
 ] ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );

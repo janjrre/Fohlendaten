@@ -113,7 +113,7 @@ $beitraege = array(
 );
 $ids = array();
 foreach ( $beitraege as $i => $b ) {
-	$inhalt = in_array( $b[0], array( 'kull', 'fans' ), true ) ? $text( $b[4] ) : $fazit . ( count( $b[4] ) > 3 ? "<!-- wp:dcw/inhalt /-->\n" : '' ) . $text( $b[4] ) . ( 0 === $i ? '<!-- wp:paragraph --><p>Der Testwert liegt bei 0,4, und das ist eine große Probe.</p><!-- /wp:paragraph -->' . "\n" . $tabelle . $bau : '' );
+	$inhalt = in_array( $b[0], array( 'kull', 'fans' ), true ) ? $text( $b[4] ) : $fazit . ( count( $b[4] ) > 3 ? "<!-- wp:dcw/inhalt /-->\n" : '' ) . $text( $b[4] ) . ( 0 === $i ? '<!-- wp:paragraph --><p>Der Testwert liegt bei 0,4, und das ist eine große Probe.</p><!-- /wp:paragraph -->' . "\n" . $tabelle . $bau : ( 'vorbericht' === $b[1] ? $p( 'Was glaubst du, reicht es für einen Punkt?' ) : '' ) );
 	$ids[]  = $id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_name' => $b[1], 'post_title' => $b[2], 'post_excerpt' => 'Ein erfundener Vorspann, der in zwei Sätzen sagt, worum es geht. Er ist so lang wie die echten.', 'post_content' => wp_slash( $inhalt . $quellen ), 'post_category' => array( $kat[ $b[0] ] ), 'post_date' => gmdate( 'Y-m-d H:i:s', strtotime( '2026-12-28 18:00' ) - $i * 86400 ) ) );
 	if ( $b[5] ) {
 		$b[3]['fd_foto'] = test_bild( $i, 2 === $b[6] ? 1200 : 1920, 2 === $b[6] ? 1600 : 1280, $b[6] > 0 ) . ' | 50% 40%';

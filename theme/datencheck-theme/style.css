@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.68.0
+Version: 4.69.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -60,6 +60,8 @@ h1, h2, h3, h4, p, figure, ul, ol { margin: 0; padding: 0; }
 /* Safari 15 und 16 geben Knöpfen von sich aus 2 Pixel Abstand. */
 :where(button, input, select, textarea) { margin: 0; }
 p, li, dd, figcaption { text-wrap: pretty; }
+/* In langen Absätzen rückt „pretty“ die letzten vier Zeilen schmal zusammen, das sieht nach verrutschtem Umbruch aus. Einzelne kurze Wörter am Ende fängt seite.js ab. */
+:where(.entry-content, .seitentext) p { text-wrap: wrap; }
 /* In schmalen Spalten werden nur lange Wörter getrennt, mit mindestens fünf Buchstaben auf jeder Seite. Sonst flattert der Rand. */
 @media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text) > :is(p, ul, ol) { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
@@ -2622,7 +2624,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__pokal { font-size: var(--t4); }
 .zettel > .blaettern > :nth-child(2), .zettel__kopf .blaettern > :nth-child(2) { white-space: nowrap; }
 .zettel .spieltag__werte { grid-template-columns: minmax(4.6rem, auto) minmax(3.6rem, auto) minmax(0, 1fr); gap: 1rem; } .zettel .spieltag__werte li:not(:last-child) span { display: block; max-width: 5.4rem; }
-.zettel__bericht { padding: 0 var(--seite) 3rem; } .zettel__bericht p { max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: pretty; } .zettel__kopf + .zettel__bericht { padding-top: 2rem; }
+.zettel__bericht { padding: 0 var(--seite) 3rem; } .zettel__bericht p { max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: wrap; } .zettel__kopf + .zettel__bericht { padding-top: 2rem; }
 .zettel__raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 3rem; }
 .zettel__verlauf .fuehrung__legende { margin-top: 1rem; }
 .zettel__fakten ul { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }

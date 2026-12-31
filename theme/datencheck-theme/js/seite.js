@@ -129,6 +129,7 @@
 	const neu = document.querySelector( '.kommentare__neu' );
 	if ( neu ) {
 		let selbst = false;
+		document.querySelectorAll( 'a[href="#kommentare"]' ).forEach( ( a ) => a.addEventListener( 'click', () => { neu.open = true; } ) );
 		neu.addEventListener( 'toggle', () => {
 			if ( neu.open && ! selbst ) neu.querySelector( 'textarea' )?.focus( { preventScroll: true } );
 			selbst = false;

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.68.0' );
+define( 'DCT_VERSION', '4.69.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -135,7 +135,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_register_script( 'dct-tipp', "$basis/js/tipp.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-laeufe', "$basis/js/laeufe.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
-		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array_merge( in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison', 'spielzeit', 'raetsel', 'elf', 'abpfiff', 'prognose', 'minuten', 'deine-spiele', 'tippspiel', 'vergleich', 'torjaeger' ), true ) ? array( 'dct-bild' ) : array(), in_array( $skript, array( 'prognose', 'rechner', 'spieltag' ), true ) ? array( 'dct-laeufe' ) : array(), 'deine-spiele' === $skript || 'saison' === $skript && dct_zettel_gewaehlt() && dct_dein_seite() ? array( 'dct-dabei' ) : array(), 'tippspiel' === $skript ? array( 'dct-tipp' ) : array() ), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array_merge( in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison', 'spielzeit', 'raetsel', 'elf', 'abpfiff', 'prognose', 'minuten', 'deine-spiele', 'tippspiel', 'vergleich', 'torjaeger', 'chancen' ), true ) ? array( 'dct-bild' ) : array(), in_array( $skript, array( 'prognose', 'rechner', 'spieltag' ), true ) ? array( 'dct-laeufe' ) : array(), 'deine-spiele' === $skript || 'saison' === $skript && dct_zettel_gewaehlt() && dct_dein_seite() ? array( 'dct-dabei' ) : array(), 'tippspiel' === $skript ? array( 'dct-tipp' ) : array() ), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	}
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
@@ -252,6 +252,21 @@ add_filter( 'the_content', function ( $inhalt ) {
 	}
 	return $html->get_updated_html();
 }, 30 );
+
+/**
+ * Endet ein Beitrag mit einer Frage an die Leser, führt sie direkt zum Kommentarfeld. Dazwischen stehen sonst Quellen und Methodik.
+ */
+add_filter( 'the_content', function ( $inhalt ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || ! comments_open() ) {
+		return $inhalt;
+	}
+	return preg_replace_callback( '#<p(?: class="wp-block-paragraph")?>((?:(?!</p>).)*)</p>(?=\s*(?:<section class="dcw-box dcw-quellen"|$))#s', function ( $m ) {
+		if ( str_contains( $m[1], 'in die Kommentare' ) ) {
+			return str_replace( 'in die Kommentare', '<a href="#kommentare">in die Kommentare</a>', $m[0] );
+		}
+		return str_ends_with( rtrim( wp_strip_all_tags( $m[1] ) ), '?' ) ? substr( $m[0], 0, -4 ) . ' <a href="#kommentare">Schreib es in die Kommentare.</a></p>' : $m[0];
+	}, $inhalt, 1 );
+}, 20 );
 
 /**
  * Geschichten: Text in Abschnitte teilen, damit der Spielstand oben mitläuft, und nach dem

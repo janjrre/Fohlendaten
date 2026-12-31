@@ -37,7 +37,7 @@ while ( have_posts() ) :
 		<header class="titelkopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 			<div class="trainer__text">
 				<h1><?php echo str_replace( 'Überraschungen', '<span class="ganz">Über&shy;raschungen</span>', esc_html( get_the_title() ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- vor dem Einsetzen escaped ?></h1>
-				<p class="titelkopf__fazit"><?php echo esc_html( $dct_erst['tore'] . ':' . $dct_erst['gegen'] . ' ' . dct_gegen( $dct_erst ) . ' ' . ( $dct_erst['sicher'] ? 'am ' : 'im ' ) . dct_chancen_tag( $dct_erst ) . ". Vor dem Anpfiff standen die Chancen bei $dct_wahl\u{a0}Prozent." ); ?></p>
+				<p class="titelkopf__fazit"><?php echo esc_html( $dct_erst['tore'] . ':' . $dct_erst['gegen'] . ' ' . dct_gegen( $dct_erst ) . ' ' . ( $dct_erst['sicher'] ? 'am ' : 'im ' ) . str_replace( ' ', "\u{a0}", dct_chancen_tag( $dct_erst ) ) . ". Vor dem Anpfiff standen die Chancen bei $dct_wahl\u{a0}Prozent." ); ?></p>
 				<p class="titelkopf__satz"><?php echo esc_html( ( $dct_traf ? $dct_traf . ' ' : '' ) . 'Wir haben für alle ' . $dct_zahl( count( dct_chancen() ) ) . ' Bundesligaspiele seit 1965 nachgerechnet, wie es vor dem Anpfiff aussah.' ); ?></p>
 			</div>
 			<?php if ( $dct_foto ) : ?>
@@ -64,6 +64,7 @@ while ( have_posts() ) :
 			<ul class="torjaeger__legende chance__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 			<p class="screen-reader-text">Ein Bild zeigt jedes Bundesligaspiel nach seiner Siegchance. Mit dem Regler oder den Knöpfen gehst du von Chance zu Chance.</p>
 			<p class="chance__lesen" aria-hidden="true">Jedes Kästchen ist ein Bundesligaspiel. Links standen Gladbachs Chancen schlecht, rechts gut.</p>
+			<p class="torjaeger__knopf"><button type="button" class="mit-js" data-bild>Als Bild teilen</button></p>
 			<?php if ( $dct_next ) : ?>
 			<p class="chance__jetzt"><?php echo esc_html( 'Am ' . wp_date( 'j. F', $dct_next['spiel']['zeit'] ) . ' ' . dct_gegen( $dct_next['spiel'] ) . ' sind es ' . $dct_next['prozent'] . "\u{a0}Prozent. Bei " . $dct_next['prozent'] . ' oder ' . ( $dct_next['prozent'] < 50 ? 'weniger' : 'mehr' ) . ' gewann Gladbach bisher ' . $dct_next['siege'] . ' von ' . $dct_next['spiele'] . ' Spielen.' ); ?> <?php if ( dct_zettel_url( $dct_next['spiel'] ) ) : ?><a class="pfeil" href="<?php echo esc_url( dct_zettel_url( $dct_next['spiel'] ) ); ?>"><?php echo esc_html( dct_vorschau_inhalt( $dct_next['spiel'] ) ); ?></a><?php endif; ?></p>
 			<?php endif; ?>
