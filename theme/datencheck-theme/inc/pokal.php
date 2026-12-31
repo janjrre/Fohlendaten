@@ -271,8 +271,8 @@ function dct_pokal_duelle( $name ) {
 	return '<section class="gegen__pokal archiv__liste zeit__spiele" aria-labelledby="d-pokal"><h2 class="ueberschrift" id="d-pokal">' . esc_html( array_filter( $spiele, fn( $s ) => 'DFB-Pokal' !== $s['wett'] ) ? 'Im Pokal und in Europa' : 'Im Pokal' ) . '</h2><p>' . esc_html( $satz ) . '</p><ol reversed>' . $html . '</ol></section>';
 }
 
-function dct_pokal_quelle() {
-	return 'Pokalspiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>, <a href="https://de.wikipedia.org/wiki/DFB-Pokal" rel="noopener">Wikipedia</a> und <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, miteinander abgeglichen.';
+function dct_pokal_quelle( $elfer = false ) {
+	return ( $elfer ? 'Schützen im Elfmeterschießen: <a href="https://datencenter.dfb.de/" rel="noopener">DFB-Datencenter</a>. ' : '' ) . 'Pokalspiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>, <a href="https://de.wikipedia.org/wiki/DFB-Pokal" rel="noopener">Wikipedia</a> und <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, miteinander abgeglichen.';
 }
 
 function dct_pokal_seite() {

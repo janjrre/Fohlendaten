@@ -218,6 +218,20 @@ $pruefe( 'Pokal: In jeder Runde passen Ergebnis und Weiterkommen zusammen', arra
 $pruefe( 'Pokal: 199 gewertete Spiele im DFB-Pokal, 175 in Europa', array( count( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && 'DFB-Pokal' === $s['wett'] ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && 'DFB-Pokal' !== $s['wett'] ) ) ), array( 199, 175 ) );
 $pruefe( 'Pokal: Titel wie auf der Seite der Spielzeiten', array_keys( array_filter( dct_pokal_jahre(), fn( $w ) => array_filter( $w, fn( $x ) => $x['titel'] ) ) ), array_values( array_map( fn( $z ) => $z['jahr'], array_filter( dct_profil_zeiten(), fn( $z ) => array_diff( $z['titel'], array( 'Meister' ) ) ) ) ) );
 $pruefe( 'Pokal: 17 Elfmeterschießen, fünf gewonnen', array( count( dct_pokal_elfmeter() ), count( array_filter( dct_pokal_elfmeter(), fn( $s ) => $s['elfer'][0] > $s['elfer'][1] ) ) ), array( 17, 5 ) );
+$falsch = array();
+foreach ( dct_pokal_elfmeter() as $s ) {
+	$e = dct_elfer( $s['datum'] );
+	$d = new DOMDocument();
+	$d->loadHTML( '<?xml encoding="UTF-8">' . dct_elfer_leiter( $e, $s['gegner'] ), LIBXML_NOERROR );
+	$stand = $d->getElementsByTagName( 'th' );
+	if ( null !== $e['ab'] && implode( ':', $s['elfer'] ) !== $stand->item( $stand->length - 1 )->textContent ) {
+		$falsch[] = $s['gegner'];
+	}
+	if ( substr_count( dct_elfer_punkte( $e ), '<i' ) !== count( $e['s'] ) ) {
+		$falsch[] = $s['gegner'] . ', Bälle';
+	}
+}
+$pruefe( 'Elfmeter: 183 Schüsse, die Leiter endet beim Ergebnis', array( dct_elfer_quote(), $falsch ), array( array( 64, 91, 73, 92 ), array() ) );
 $pruefe( 'Pokal: jedes Elfmeterschießen, jedes Endspiel seit 1965 und jeder Rekord führt zum Spielzettel', array( count( array_filter( array_map( 'dct_pokal_zettel_url', dct_pokal_elfmeter() ) ) ), count( array_filter( array_map( fn( $e ) => $e[6] ? dct_pokal_zettel_url( $e[6] ) : '', dct_pokal_endspiele() ) ) ), count( array_filter( array_column( dct_pokal_auffaellig(), 3 ) ) ) ), array( 17, 9, 4 ) );
 $pruefe( 'Album: Tag aus der Beschreibung', array_map( 'dct_album_tag', array( 'Gladbach läuft am 21. Mai 1970 ein.', 'Die Mannschaft 2026/27 am 14. Oktober 2026', 'Der Park, Herbst 2008.', 'Der Bökelberg 1951 von oben. Der Platz', 'Ohne Jahr' ) ), array( 19700521, 20261014, 20081000, 19510000, 0 ) );
 $pruefe( 'Album: Fotos vom Gegner bleiben draußen', array_map( fn( $t ) => (bool) dct_album_passt( $t, array() ), array( 'Kölner Fans am 24. März 1965 in Rotterdam. Später kam Gladbach.', 'Die Nordkurve am 6. April 2013', 'Elfmeter gegen Gladbach am 26. Mai 1963.' ) ), array( false, true, true ) );

@@ -17,6 +17,7 @@ $dct_fertig = ! empty( $dct_z['fertig'] );
 $dct_story  = $dct_alt ? dct_zettel_geschichte( $dct_z ) : null;
 $dct_abend  = $dct_alt ? dct_abende_zu( $dct_z ) : '';
 $dct_rahmen = $dct_fertig ? dct_zettel_rahmen( $dct_z ) : '';
+$dct_elfer  = ! empty( $dct_z['elfer'] ) ? dct_elfer( $dct_z['zeit'] ) : null;
 $dct_lage   = $dct_fertig ? dct_zettel_lage( $dct_z ) : null;
 $dct_dazu   = $dct_story ? array_filter( $dct_dazu, fn( $p ) => $p->ID !== $dct_story->ID ) : $dct_dazu;
 $dct_archiv = get_page_by_path( 'spielarchiv' );
@@ -48,8 +49,8 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php endif; ?>
 	</header>
 	<p class="zettel__bericht"><?php echo dct_zettel_bericht( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
-	<?php if ( $dct_z['lauf'] || $dct_fakt || ! empty( $dct_z['elf'] ) ) : ?>
-	<div class="zettel__raster">
+	<?php if ( $dct_z['lauf'] || $dct_elfer || $dct_fakt || ! empty( $dct_z['elf'] ) ) : ?>
+	<div class="zettel__raster<?php echo $dct_elfer && $dct_z['lauf'] ? ' hat-elfer' : ''; ?>">
 		<?php if ( $dct_z['lauf'] ) : ?>
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
 			<h2 class="ueberschrift" id="z-verlauf">Wer wann vorn lag</h2>
@@ -60,6 +61,12 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
 			<h2 class="ueberschrift" id="z-verlauf"><?php echo empty( $dct_z['hinweis'] ) ? 'Die Torschützen fehlen uns' : 'Am grünen Tisch entschieden'; ?></h2>
 			<p class="zettel__mehr"><?php echo esc_html( empty( $dct_z['hinweis'] ) ? 'Wer wann traf, steht in keiner der Quellen, aus denen dieses Archiv besteht.' : 'Beim Stand von 1:1 brach in der 88. Minute ein Torpfosten. Das Spiel wurde abgebrochen und später gegen Gladbach gewertet.' ); ?></p>
+		</section>
+		<?php endif; ?>
+		<?php if ( $dct_elfer ) : ?>
+		<section class="zettel__elfer" aria-labelledby="z-elfer">
+			<h2 class="ueberschrift" id="z-elfer"><?php echo esc_html( $dct_z['elfer'][0] . ':' . $dct_z['elfer'][1] . ' vom Punkt' ); ?></h2>
+			<div><?php echo dct_elfer_leiter( $dct_elfer, $dct_z['gegner'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		</section>
 		<?php endif; ?>
 		<?php if ( $dct_fakt ) : ?>

@@ -368,7 +368,7 @@ function dct_zettel_quelle( $z ) {
 	$autor = ' (Matthias Arnhold, Marcel Haisma, Antonio Zea)';
 	$wiki  = '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $z['artikel'] ?? '' ) ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
 	$von   = array( 'R' => $rsssf . ( $z['pokal'] ? $autor : '' ), 'W' => $wiki, 'T' => '<a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>', 'A' => 'Fohlendaten, Seite „Große Abende“' )[ $z['quelle'] ?? '' ] ?? '';
-	return ( $von ? "Torfolge: $von. " : '' ) . ( ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? "Aufstellung: $rsssf$autor. " : '' ) . ( $z['pokal'] ? dct_pokal_quelle() : dct_archiv_quelle() );
+	return ( $von ? "Torfolge: $von. " : '' ) . ( ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? "Aufstellung: $rsssf$autor. " : '' ) . ( $z['pokal'] ? dct_pokal_quelle( ! empty( $z['elfer'] ) && dct_elfer( $z['zeit'] ) ) : dct_archiv_quelle() );
 }
 
 /** Für die Seite „Bildnachweise“: woher die Spielzettel vor dem Start des Blogs ihre Tore haben. */

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.50.0' );
+define( 'DCT_VERSION', '4.51.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -58,6 +58,7 @@ require get_template_directory() . '/inc/begriffe-bilder.php';
 require get_template_directory() . '/inc/begriffe.php';
 require get_template_directory() . '/inc/rechner.php';
 require get_template_directory() . '/inc/karte.php';
+require get_template_directory() . '/inc/elfmeter.php';
 require get_template_directory() . '/inc/quiz.php';
 require get_template_directory() . '/inc/bloecke.php';
 require get_template_directory() . '/inc/tabellen.php';

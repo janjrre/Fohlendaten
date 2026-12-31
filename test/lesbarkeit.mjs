@@ -138,7 +138,7 @@ const eng = () => {
 		for ( const w of t.data.matchAll( /[\p{L}\d]{4,}/gu ) ) {
 			stueck.setStart( t, w.index ); stueck.setEnd( t, w.index + w[ 0 ].length );
 			const oben = [ ...stueck.getClientRects() ].filter( ( r ) => r.width > 1 ).map( ( r ) => r.top );
-			if ( oben.length > 1 && Math.max( ...oben ) - Math.min( ...oben ) > parseFloat( k.fontSize ) * .5 && ! ( k.hyphens === 'auto' && w[ 0 ].length > 5 ) ) raus.push( `zerbrochen: „${ w[ 0 ] }“ in ${ e.parentElement.className || e.parentElement.tagName } > ${ e.tagName.toLowerCase() }` );
+			if ( oben.length > 1 && Math.max( ...oben ) - Math.min( ...oben ) > parseFloat( k.fontSize ) * .5 && ! ( k.hyphens === 'auto' && w[ 0 ].length > 5 ) && t.data[ w.index - 1 ] !== '\u00ad' ) raus.push( `zerbrochen: „${ w[ 0 ] }“ in ${ e.parentElement.className || e.parentElement.tagName } > ${ e.tagName.toLowerCase() }` );
 		}
 	}
 	// In einem Suchfeld oder bei einer Adresse muss man lesen können, was man tippt.

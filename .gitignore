@@ -5,3 +5,5 @@ __pycache__/
 theme/datencheck-theme/stil.css
 theme/datencheck-theme/stil-blog.css
 theme/datencheck-theme/stil-seiten.json
+/*.png
+/*.jpg

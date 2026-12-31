@@ -62,6 +62,7 @@ Danach von Hand:
 - Neue Vereine brauchen einen Kurznamen und ihre Nummer in `werkzeuge/spielnamen.py`.
 - Fehlt in einem Spiel ein Torschütze, meldet es `spielzettel.php`. Die richtige Torfolge kommt in `werkzeuge/torfolgen.json`.
 - Trainer, die gegangen oder gekommen sind, in `inc/trainer.php` eintragen.
+- Musste Gladbach ins Elfmeterschießen, kommen die Schützen in die CSV für `werkzeuge/elfmeter.py`. Bis dahin stehen Ergebnis und Spiel da, nur ohne Bälle.
 - `php test/theme.php website` rechnet einige feste Zahlen nach, zum Beispiel die Zahl der Spiele. Sie wachsen mit und müssen angepasst werden.
 
 **Falls Gladbach im Mai in die Relegation muss:** `dct_saison()` holt nur die 34 Spieltage. Die beiden Relegationsspiele fehlen dann im Spielplan, auf der Startseite und im Tippspiel und müssen vorher ergänzt werden, am besten bis April.
