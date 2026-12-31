@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 const DCT_ZETTEL_AB = 2009;
 // Was in der Quelle fehlt oder falsch ist und im Spielbericht steht: Nummer des Spiels, Stand nach dem Tor, Art oder Minute.
 const DCT_NACHGETRAGEN = array(
-	83199 => array( '2:1' => 67 ), // El Mala in Köln, laut bundesliga.com und FotMob.
+	83199 => array( '2:1' => 67 ), // El Mala in Köln, laut bundesliga.com.
 	83257 => array( '1:1' => 'Elfmeter' ), // Schick in Leverkusen, Handelfmeter, laut kicker.
 );
 

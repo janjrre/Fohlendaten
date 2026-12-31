@@ -11,7 +11,7 @@ function dct_felder() {
 		'fd_anreisser'   => array( 'Text auf der Startseite', 'Ein bis zwei Sätze. Leer = Auszug.' ),
 		'fd_grafik'      => array( 'Grafik', 'namen Diks 59; Chiarodia 58; Sander 48 oder punkte 43 vergeben; 22 genutzt oder minuten 24 Wimmer; 94 Netzer oder verlauf (zeichnet die Werte je Spieltag von unten). Leer = verlauf, falls Werte da sind.' ),
 		'fd_grafik_text' => array( 'Was die Grafik zeigt', 'Zum Beispiel: Gewonnene Zweikämpfe nach 14 Spieltagen.' ),
-		'fd_quelle'      => array( 'Quelle der Grafiken', 'Zum Beispiel: FotMob, Stand 29. Dezember 2026.' ),
+		'fd_quelle'      => array( 'Quelle der Grafiken', 'Zum Beispiel: OpenLigaDB, Stand 29. Dezember 2026.' ),
 		'fd_zahl'        => array( 'Große Zahl', 'Endwert der Kurve oder Ergebnis, zum Beispiel 36 oder 12:0.' ),
 		'fd_zahl_text'   => array( 'Was die Zahl zählt', 'Zum Beispiel: Gegentore nach 14 Spielen.' ),
 		'fd_treppe'      => array( 'Werte', 'Je Spieltag, mit Leerzeichen getrennt: 3 4 5 4 2. Das Theme zählt sie zusammen. Mit = am Anfang gelten die Werte einzeln: =68 49 45. Für Tore mit Minute: 7:1 21:1 34:1.' ),

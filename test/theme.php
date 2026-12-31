@@ -265,6 +265,30 @@ $pruefe( 'Elfmeter: 183 Schüsse, die Leiter endet beim Ergebnis', array( dct_el
 $pruefe( 'Pokal: jedes Elfmeterschießen, jedes Endspiel seit 1965 und jeder Rekord führt zum Spielzettel', array( count( array_filter( array_map( 'dct_pokal_zettel_url', dct_pokal_elfmeter() ) ) ), count( array_filter( array_map( fn( $e ) => $e[6] ? dct_pokal_zettel_url( $e[6] ) : '', dct_pokal_endspiele() ) ) ), count( array_filter( array_column( dct_pokal_auffaellig(), 3 ) ) ) ), array( 17, 9, 4 ) );
 $pruefe( 'Album: Tag aus der Beschreibung', array_map( 'dct_album_tag', array( 'Gladbach läuft am 21. Mai 1970 ein.', 'Die Mannschaft 2026/27 am 14. Oktober 2026', 'Der Park, Herbst 2008.', 'Der Bökelberg 1951 von oben. Der Platz', 'Ohne Jahr' ) ), array( 19700521, 20261014, 20081000, 19510000, 0 ) );
 $pruefe( 'Album: Fotos vom Gegner bleiben draußen', array_map( fn( $t ) => (bool) dct_album_passt( $t, array() ), array( 'Kölner Fans am 24. März 1965 in Rotterdam. Später kam Gladbach.', 'Die Nordkurve am 6. April 2013', 'Elfmeter gegen Gladbach am 26. Mai 1963.' ) ), array( false, true, true ) );
+// Jedes Foto vom Tag eines Spiels steht auf der Seite dieses Spiels, und nur dort.
+$a_soll = $a_ist = array();
+foreach ( dct_album() as $f ) {
+	$zeit = $f['tag'] % 100 ? strtotime( $f['tag'] . ' 12:00' ) : 0;
+	if ( $zeit && $zeit < time() && ( dct_zettel_am( $zeit ) || dct_zettel_am( $zeit, true ) ) ) {
+		$a_soll[ $f['tag'] ][] = $f['id'];
+	}
+}
+foreach ( array_unique( array_map( 'dct_spielzeit_von', array_keys( $a_soll ) ) ) as $j ) {
+	foreach ( dct_zettel( $j ) as $z ) {
+		$ids = dct_zettel_fotos( $z );
+		if ( $ids ) {
+			$a_ist[ (int) wp_date( 'Ymd', $z['zeit'] ) ] = $ids;
+		}
+	}
+}
+$sortiert = function ( $l ) {
+	ksort( $l );
+	return array_map( function ( $x ) {
+		sort( $x );
+		return $x;
+	}, $l );
+};
+$pruefe( 'Spielseiten: Fotos vom Spieltag stehen beim richtigen Spiel (' . count( $a_soll ) . ')', $sortiert( $a_ist ), $sortiert( $a_soll ) );
 $pruefe( 'Album: Titel und Abstiege je Jahrzehnt', array( dct_album_taten( 1970 ), dct_album_taten( 1980 ), dct_album_taten( 1990 ), dct_album_taten( 2000 ) ), array( array( 'Meister 1970, 1971, 1975, 1976 und 1977', 'Pokalsieger 1973', 'UEFA-Cup-Sieger 1975 und 1979' ), array(), array( 'Pokalsieger 1995', 'Abgestiegen 1999' ), array( 'Aufgestiegen 2001 und 2008', 'Abgestiegen 2007' ) ) );
 $b_namen = array( 'xg', 'xga', 'xgot', 'grosschance', 'groschance', 'erwartete-punkte', 'zweikampfquote', 'klaerende-aktionen', 'klarende-aktionen', 'pressing', 'dreierkette', 'standards', 'passquote', 'linienbrechende-paesse', 'linienbrechende-passe', 'pro-90-minuten', 'perzentil', 'kleine-stichprobe', 'simulation' );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
@@ -615,7 +639,7 @@ $pruefe( 'Spielberichte im Wortlaut', array_map( $satz, array( 20151205, 1986041
 $tisch = array_combine( array( 19710403, 19930911 ), array_map( fn( $tag ) => array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0], array( 19710403, 19930911 ) ) );
 $seite = array_map( function ( $z ) {
 	ob_start();
-	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $z ) );
+	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $z + array( 'kurz' => dct_zettel_kurz( $z ) ) ) );
 	return preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( preg_replace( '/<[^>]+>/', ' ', ob_get_clean() ) ), ENT_QUOTES, 'UTF-8' ) );
 }, $tisch );
 $pruefe( 'Am grünen Tisch: Der Pfostenbruch endet mit dem Abbruch beim 1:1, die Kastanie steht nur bei Karlsruhe', array(
