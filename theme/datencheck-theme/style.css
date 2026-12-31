@@ -4053,7 +4053,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .treppen__achse { grid-area: 2 / 1; position: relative; height: 1.5rem; margin-top: .5rem; color: var(--d-text); } .treppen__achse span { position: absolute; left: var(--x); white-space: nowrap; transform: translateX(-50%); } .treppen__achse span:first-child { transform: none; }
 @media (min-width: 60rem) { .treppen { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; padding-block: 3rem; } .treppen__bild { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 3rem; } .treppen__feld { height: 32rem; } .treppen__wer { min-height: 0; } }
 @media (max-width: 18em) { .treppen__bild { grid-template-columns: minmax(0, 1fr) 2rem; } .treppen__achse span:not(:first-child) { display: none; } }
-@media (forced-colors: active) { .treppen__feld { forced-color-adjust: none; background: #0a1210; color: #fff; } }
+/* Namen und Jahre ragen über den Rand des Bildes. Der dunkle Grund reicht deshalb etwas weiter. */
+@media (forced-colors: active) { .treppen__feld { forced-color-adjust: none; background: #0a1210; box-shadow: 0 -1.5rem 0 #0a1210, 0 .4rem 0 #0a1210; color: #fff; } }
 @media print { .treppen { padding-inline: 0; background: none; } .treppen__name { text-shadow: none; } .treppen :is(h2, p, b, span, a, .treppen__kopf b) { color: #000; } .treppen__eine { stroke: var(--gruen); } .treppen__alle { stroke: #93a098; } }
 
 /* ---------- Ein Trainer ---------- */
@@ -4098,7 +4099,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.bank .torseite__tafel { grid-template-columns: minmax(0, 1fr) auto; } .bank .torseite__tafel :is(h2, div p, div p:first-child) { grid-area: auto; grid-column: 1 / -1; } .bank .torseite__tafel h2 { grid-row: 1; } .bank .torseite__stand { grid-area: 2 / 1; } .bank .torseite__schritt { grid-area: 2 / 2; margin-bottom: .5rem; } .bank .torseite__tafel b, .bank__legende li { white-space: normal; } .bank .ueberschrift { font-size: min(var(--g4), 10.5vw); }
 }
 @media (max-width: 18em) { .bank__bild { grid-template-columns: minmax(0, 1fr) 2rem; } .bank__jahre span:not(:first-child) { display: none; } .bank__saisons table { font-size: var(--t2); } .bank .bank__saisons :is(th, td) { padding-left: .3rem; } .bank .bank__saisons :is(th, td):first-child { padding-left: 0; } .bank .bank__saisons :is(th, td):nth-child(5) { display: none; } }
-@media (forced-colors: active) { .bank__feld, .bank__legende li::before { forced-color-adjust: none; } .bank__feld { background: #0a1210; color: #fff; } .bank .bank__legende li::before { outline: 1px solid CanvasText; } }
+@media (forced-colors: active) { .bank__feld, .bank__legende li::before { forced-color-adjust: none; } .bank__feld { background: #0a1210; box-shadow: 0 -1.6rem 0 #0a1210; color: #fff; } .bank .bank__legende { forced-color-adjust: auto; background: none; } .bank .bank__legende li::before { outline: 1px solid CanvasText; } }
 @media print {
 	.bank .bank__weg { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); } .bank__feld .ist-s { fill: var(--gruen); } .bank__feld .ist-u { fill: var(--remis); } .bank__feld .ist-n { fill: var(--schwarz); } .bank__linie { stroke: #dfe5e1; } .bank__null { stroke: #000; } .bank__zweite, .bank .bank__legende .ist-liga2::before { fill: #eef2ef; background: #eef2ef; } .bank__berg { fill: #d9ebe0; } .bank__tal { fill: #dfe3e1; } .bank .torseite__tafel > :not(h2) { display: none; }
 	.bank :is(.bank__marken, .bank__jahre, .bank__titel, .bank__legende, .bank__verlauf) { color: #000; } .bank__titel::after, .bank .bank__legende .ist-titel::before { background: #fff; box-shadow: inset 0 0 0 3px #000; } .bank__legende li::before, .bank__titel::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -4159,7 +4160,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 }
 @media (forced-colors: active) {
 	.chance :is(.chance__saeulen i, .chance__balken i, .chance__zeichen span::before, .chance__probe i, .ueber svg) { forced-color-adjust: none; } .chance .chance__legende li::before, .chance .chance__zeichen span::before { forced-color-adjust: none; } .chance .chance__legende li::before { outline: 1px solid CanvasText; }
-	.chance__saeulen .ist-da { box-shadow: 0 0 0 2px CanvasText; } .chance__balken i { outline: 1px solid CanvasText; opacity: 1; } .chance .chance__balken i:not(.ist-so) { background: Canvas; } .chance__probe i { background: linear-gradient(to right, CanvasText calc(var(--ist) * 1%), Canvas 0); outline: 1px solid CanvasText; } .chance__probe i::after, .chance__zeichen .ist-soll::before { background: Highlight; } .chance__zeichen .ist-ist::before { background: CanvasText; }
+	.chance__saeulen .ist-da { box-shadow: 0 0 0 2px CanvasText; } .chance__balken i { outline: 1px solid CanvasText; opacity: 1; } .chance .chance__balken i:not(.ist-so) { background: Canvas; } .chance .chance__balken .ist-n.ist-so { background: CanvasText; } .chance__probe i { background: linear-gradient(to right, CanvasText calc(var(--ist) * 1%), Canvas 0); outline: 1px solid CanvasText; } .chance__probe i::after, .chance__zeichen .ist-soll::before { background: Highlight; } .chance__zeichen .ist-ist::before { background: CanvasText; }
 	.ueber .ist-s { fill: Highlight; } .ueber .ist-n { fill: CanvasText; } .chance__tafel h2 :is(b, span) { forced-color-adjust: none; color: CanvasText; }
 }
 @media print {
