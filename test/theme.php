@@ -124,6 +124,11 @@ $pruefe( 'Alle Spiele sind auf die Gegner verteilt', array( array_sum( array_map
 $pruefe( 'Bilanzen bis 2026', array_map( fn( $n ) => implode( '-', array_slice( dct_bilanz( $d_alle[ $n ] ), 0, 3 ) ), array( 'Bayern', 'Köln', 'HSV', 'Wuppertal' ) ), array( '28-31-57', '54-22-28', '34-28-40', '6-0-0' ) );
 $pruefe( 'Kurze Adressen', array_map( 'dct_duell_kurz', array( '1860 München', 'Fürth', 'St. Pauli', 'Blau-Weiß 90 Berlin' ) ), array( '1860-muenchen', 'fuerth', 'st-pauli', 'blau-weiss-90-berlin' ) );
 $pruefe( 'Auffällig gegen Köln', array_map( fn( $a ) => $a[0] . ' ' . $a[1], dct_duell_auffaellig( array_values( $d_alle['Köln'] ) ) ), array( '5:1 Höchster Sieg', '0:4 Höchste Niederlage', '3:1 Letzter Sieg zu Hause', '3:1 Letzter Sieg auswärts', '10 Duelle ohne Niederlage', '4 Duelle ohne Sieg' ) );
+$d_titel = array_map( 'dct_duell_suchtitel', array_map( 'strval', array_keys( dct_duell_vereine() ) ) );
+$pruefe( 'Suchtitel der Duelle: höchstens 62 Zeichen, keiner doppelt', array( array_values( array_filter( $d_titel, fn( $x ) => mb_strlen( $x ) > 62 ) ), count( array_unique( $d_titel ) ) ), array( array(), count( $d_titel ) ) );
+$pruefe( 'Suchtitel bei langem und kurzem Namen', array( dct_duell_suchtitel( 'Blau-Weiß 90 Berlin' ), dct_duell_suchtitel( 'Kaiserslautern' ), dct_duell_suchtitel( 'Bayern' ) ), array( 'Gladbach gegen Blau-Weiß 90 Berlin: Bilanz seit 1986', 'Gladbach gegen Kaiserslautern: Bilanz und Duelle seit 1965', 'Gladbach gegen Bayern: Bilanz und alle Duelle seit 1965' ) );
+$r_texte = apply_filters( 'dcw_seo_rubriken', array( 'gegner' => array( 'titel' => 'Bleibt' ) ) );
+$pruefe( 'Beschreibungen der Rubriken: 120 bis 155 Zeichen, die Titel aus dem Plugin bleiben', array( array_keys( array_filter( $r_texte, fn( $x ) => mb_strlen( $x['beschreibung'] ) < 120 || mb_strlen( $x['beschreibung'] ) > 155 || ! str_contains( $x['beschreibung'], 'Borussia Mönchengladbach' ) ) ), $r_texte['gegner']['titel'] ), array( array(), 'Bleibt' ) );
 
 // Deine Elf
 $k_id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Kaderprobe', 'post_content' => "<p>Tor: 1 Anton Ast</p><p>Abwehr: 5 Jan-Uwe Łąka (CB, RM), 14 Bo Ü. Dorn (LB)<br>Sturm: 9 Čaj</p><p>Ein Satz ohne Spieler.</p><p>Stand: 3. Januar 2027</p><p>Quelle: FotMob</p>" ) );

@@ -69,13 +69,19 @@ function dct_ist_kull( $post ) {
 function dct_ist_fans( $post ) {
 	return has_category( 'fans', $post );
 }
-// Titel und Beschreibung der Rubrik für Suchmaschinen. Auf der Seite selbst steht weiter nur „Fans“.
-add_filter( 'dcw_seo_rubriken', fn( $texte ) => $texte + array(
-	'fans' => array(
+// Titel und Beschreibung der Rubriken für Suchmaschinen. Auf der Seite selbst steht weiter nur „Fans“ und der kurze Vorspann.
+add_filter( 'dcw_seo_rubriken', fn( $texte ) => array_replace_recursive( $texte, array(
+	'datencheck' => array( 'beschreibung' => 'Abwehr, Torchancen, Heimvorteil, Trainerwechsel: ausführliche Analysen zu Borussia Mönchengladbach mit offengelegten Quellen und einem klaren Urteil.' ),
+	'vorbericht' => array( 'beschreibung' => 'Vorberichte zu den nächsten Spielen von Borussia Mönchengladbach: mögliche Aufstellung, Stärken des Gegners und Chancen, dazu Termine und Tabelle.' ),
+	'gegner'     => array( 'beschreibung' => 'Stärken und Schwächen der nächsten Gegner von Borussia Mönchengladbach: wie sie zu ihren Toren kommen, wo sie zu packen sind und wie die Bilanz aussieht.' ),
+	'kader'      => array( 'beschreibung' => 'Neue Spieler bei Borussia Mönchengladbach: was sie können, was die Daten über sie sagen und ob sie der Mannschaft sofort helfen.' ),
+	'fans'       => array(
 		'titel'        => 'Gladbachs Fans: Geschichten, Lieder, Freundschaften',
 		'beschreibung' => 'Geschichten über die Fans von Borussia Mönchengladbach: Freundschaften, Lieder, Auswärtsfahrten und Leute, die in der Kurve jeder kannte.',
 	),
-) );
+) ) );
+// Eine Rubrik ohne Beitrag hat bei Suchmaschinen nichts verloren. Mit dem ersten Beitrag gilt das nicht mehr.
+add_filter( 'wp_robots', fn( $r ) => is_category() && ! have_posts() ? array( 'noindex' => true, 'follow' => true ) + array_diff_key( $r, array( 'index' => 1, 'nofollow' => 1 ) ) : $r, 20 );
 
 /**
  * Das Jahr, das bei Geschichten groß über dem Titel steht, bei allen anderen Beiträgen leer.
