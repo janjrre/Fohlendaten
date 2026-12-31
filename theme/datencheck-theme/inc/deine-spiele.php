@@ -20,7 +20,7 @@ function dct_dabei( $z ) {
 	if ( ! $seite || ! $z['tore'] ) {
 		return '';
 	}
-	return '<p class="imstadion" data-dabei hidden><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
+	return '<p class="imstadion mit-js" data-dabei><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
 }
 
 /**

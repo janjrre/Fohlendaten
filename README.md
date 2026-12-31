@@ -19,6 +19,8 @@ npm install --prefix test playwright axe-core
 BASIS=http://127.0.0.1:8099 node test/geraete.mjs chromium / /saison/
 ```
 
+`test/ruhe.mjs` lädt die Seiten mit langsamer Leitung und meldet, was dabei verrutscht. Was erst mit JavaScript geht, bekommt deshalb die Klasse `mit-js` statt `hidden`: Es steht von Anfang an da, und nur ohne JavaScript nimmt `functions.php` es weg.
+
 `test/lesbarkeit.mjs` öffnet dieselben Seiten im Kontrastmodus von Windows, mit Schrift auf 150 und 200 % und mit weiten Zeichen- und Zeilenabständen. Sie meldet Schrift und Linien, die sich dann nicht mehr abheben, und alles, was über den Rand läuft oder abgeschnitten wird.
 
 Theme und Plugin haben eigene Tests. Sie brauchen dieselbe Testwebsite:

@@ -53,6 +53,9 @@ jobs:
       - name: Kleiner Stil für den Blog
         if: always() && matrix.art == 'chromium'
         run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$RUNNER_TEMP/website/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/
+      - name: Sprünge beim Laden
+        if: always() && matrix.art == 'chromium'
+        run: ARBEITER=3 node test/ruhe.mjs $SEITEN
       - name: Barrierefreiheit
         if: always() && (startsWith(matrix.teil, '1/'))
         run: node test/barrierefrei.mjs ${{ matrix.art }}
