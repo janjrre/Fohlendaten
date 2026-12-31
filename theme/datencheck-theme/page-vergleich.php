@@ -45,8 +45,14 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 		</div>
 		<?php if ( $dct_kurz && $dct_wertung ) : ?><p class="unterzeile"><?php echo esc_html( implode( ' und ', array_map( fn( $s ) => dct_spieler_ganz( $s ) . ' (' . dct_menge( $s['min'], 'Minute', 'Minuten' ) . ')', $dct_kurz ) ) . ( 1 === count( $dct_kurz ) ? ' hat' : ' haben' ) . ' noch wenig gespielt. Da reicht ein guter Tag, um die Werte zu drehen.' ); ?></p><?php endif; ?>
 		<?php if ( ! $dct_eine && $dct_wertung ) : ?><p class="unterzeile">Die beiden spielen auf verschiedenen Positionen und haben verschiedene Aufgaben. Wer vorn spielt, schießt öfter, wer hinten spielt, erobert mehr Bälle.</p><?php endif; ?>
-		<div class="zweikampf__spalten<?php echo 3 === count( $dct_zeilen ) ? ' ist-drei' : ''; ?>">
-		<?php foreach ( array_chunk( $dct_zeilen, 2, true ) as $dct_spalte ) : ?>
+		<?php
+		// Bei drei Tabellen steht die längste allein: die erste links, die zweite rechts.
+		$dct_lang    = array_map( 'count', array_values( $dct_zeilen ) );
+		$dct_rechts  = 3 === count( $dct_lang ) && $dct_lang[1] > $dct_lang[0];
+		$dct_spalten = 3 === count( $dct_lang ) && ! $dct_rechts ? array( array_slice( $dct_zeilen, 0, 1, true ), array_slice( $dct_zeilen, 1, null, true ) ) : array_chunk( $dct_zeilen, 2, true );
+		?>
+		<div class="zweikampf__spalten<?php echo $dct_rechts ? ' ist-drei' : ''; ?>">
+		<?php foreach ( $dct_spalten as $dct_spalte ) : ?>
 		<div>
 		<?php foreach ( $dct_spalte as $dct_titel => $dct_liste ) : ?>
 		<table class="gegenueber">
@@ -72,7 +78,7 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 		</div>
 		<?php endforeach; ?>
 		</div>
-		<p><button type="button" class="knopf" data-bild hidden>Als Bild teilen</button></p>
+		<p><button type="button" class="knopf" data-bild data-saison="<?php echo esc_attr( dct_spieler_daten()['saison'] ); ?>" hidden>Als Bild teilen</button></p>
 	</section>
 	<?php if ( $dct_paare ) : ?>
 	<section class="zweikampf__paare" aria-labelledby="z-paare">

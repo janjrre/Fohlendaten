@@ -24,17 +24,20 @@
 	if ( ! knopf || ! window.dctBild ) return;
 	const zeilen = [ ...document.querySelectorAll( '.gegenueber tbody tr' ) ].map( ( tr ) => {
 		const [ x, y ] = tr.querySelectorAll( 'td' ), w = ( z ) => parseFloat( z.querySelector( 'i' ).style.getPropertyValue( '--w' ) );
-		return { name: tr.querySelector( 'th' ).firstChild.textContent.trim().replaceAll( '\u00ad', '' ), x: x.textContent.trim(), y: y.textContent.trim(), wx: w( x ), wy: w( y ), besser: x.className ? -1 : y.className ? 1 : 0 };
+		return { ueber: tr.closest( 'table' ).caption.textContent.replaceAll( '\u00ad', '' ).trim(), name: tr.querySelector( 'th' ).firstChild.textContent.trim().replaceAll( '\u00ad', '' ), x: x.textContent.trim(), y: y.textContent.trim(), wx: w( x ), wy: w( y ), besser: x.className ? -1 : y.className ? 1 : 0 };
 	} );
 	const namen = [ ...document.querySelectorAll( '.zweikampf__namen a' ) ].map( ( n ) => n.textContent ), urteil = document.querySelector( '[data-urteil]' ).textContent;
 	// Aufs Bild kommen die sechs Werte, in denen die beiden am weitesten auseinander liegen.
-	const wahl = zeilen.filter( ( z ) => z.besser ).sort( ( p, q ) => Math.abs( q.wx - q.wy ) - Math.abs( p.wx - p.wy ) ).slice( 0, 6 );
-	if ( wahl.length < 4 ) return;
+	const besser = zeilen.filter( ( z ) => z.besser ).sort( ( p, q ) => Math.abs( q.wx - q.wy ) - Math.abs( p.wx - p.wy ) );
+	// Gibt es keinen besseren, stehen die gezählten Zahlen drauf: diese Saison und alle Jahre. Die Tore der Mannschaft sähen ohne Überschrift aus wie eigene.
+	const gezaehlt = zeilen.filter( ( z ) => /Bundesliga/.test( z.ueber ) && ( z.wx > 0 || z.wy > 0 ) ).map( ( z ) => /^Alle/.test( z.ueber ) ? { ...z, name: `Bundesliga${ z.name.toLowerCase() } insgesamt` } : z );
+	const wahl = ( besser.length ? besser : gezaehlt ).slice( 0, 6 );
+	if ( wahl.length < ( besser.length ? 4 : 3 ) ) return;
 	knopf.hidden = false;
 	knopf.addEventListener( 'click', () => {
 		const lang = `${ namen[ 0 ] } und ${ namen[ 1 ] } im Vergleich`;
 		window.dctBild( {
-			ueber: 'Spielervergleich, je 90 Minuten', zahl: '', satz: `${ namen[ 0 ] } oder ${ namen[ 1 ] }?`, datei: `vergleich-${ a.value }-${ b.value }`, text: `${ urteil }`, url: location.href.split( '#' )[ 0 ], alt: `${ lang }. ${ wahl.map( ( z ) => `${ z.name }: ${ z.x } zu ${ z.y }` ).join( ', ' ) }`,
+			ueber: besser.length ? 'Spielervergleich, je 90 Minuten' : `Spielervergleich, Bundesliga ${ knopf.dataset.saison }`, zahl: '', satz: `${ namen[ 0 ] } oder ${ namen[ 1 ] }?`, datei: `vergleich-${ a.value }-${ b.value }`, text: `${ urteil }`, url: location.href.split( '#' )[ 0 ], alt: `${ lang }. ${ wahl.map( ( z ) => `${ z.name }: ${ z.x } zu ${ z.y }` ).join( ', ' ) }`,
 			grafik: ( c, breit, hoch, f ) => {
 				// Wie auf der Seite: links grün, rechts die andere Farbe, die Namen darüber. Fett und hell ist der bessere Wert.
 				const mitte = breit / 2, je = ( hoch - 90 ) / wahl.length, balken = Math.min( 44, je * .34 );
@@ -47,7 +50,8 @@
 						const l = ( mitte - 150 ) * w / 100;
 						c.fillStyle = seite < 0 ? f.GRUEN : f.WEISS;
 						if ( l > 1 ) c.fillRect( seite < 0 ? mitte - 4 - l : mitte + 4, y + 48, l, balken );
-						c.fillStyle = z.besser === seite ? f.WEISS : f.GRAU; c.font = `${ z.besser === seite ? 900 : 500 } 50px Sofia`; c.textAlign = seite < 0 ? 'left' : 'right';
+						const fett = z.besser === seite || ! besser.length;
+						c.fillStyle = fett ? f.WEISS : f.GRAU; c.font = `${ fett ? 900 : 500 } 50px Sofia`; c.textAlign = seite < 0 ? 'left' : 'right';
 						c.fillText( text, seite < 0 ? 0 : breit, y + 48 + balken * .9 );
 					} );
 				} );
