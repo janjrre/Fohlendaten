@@ -30,7 +30,7 @@ s.on('pageerror', (e) => konsole.push(String(e)));
 const foto = (name) => s.screenshot({ path: `${bilder}/${name}.png`, fullPage: true });
 const klick = (q) => Promise.all([s.waitForNavigation(), typeof q === 'string' ? s.click(q) : q.click()]);
 const text = (q) => s.locator(q).first().innerText();
-const anmelden = async (seite, name, pw) => { await seite.goto(`${basis}/wp-login.php`); await seite.fill('#user_login', name); await seite.fill('#user_pass', pw); await seite.click('#wp-submit'); await seite.waitForURL(/wp-admin/); };
+const anmelden = async (seite, name, pw) => { await seite.goto(`${basis}/wp-login.php`); await seite.fill('#user_login', name); await seite.fill('#user_pass', pw); await seite.click('#wp-submit'); await seite.waitForURL(/wp-admin/, { timeout: 60000 }); }; // Der erste Aufruf der Verwaltung dauert auf GitHub manchmal länger als 10 Sekunden.
 const PF = `${basis}/wp-admin/admin.php?page=fohlendaten-postfach`;
 const mail = async (betreff, suche = '') => { await s.goto(PF + (suche ? `&suche=${encodeURIComponent(suche)}` : '')); await klick(s.locator('.fdp-mails a', { hasText: betreff }).first()); await s.waitForSelector('.fdp-mail h2'); };
 
