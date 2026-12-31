@@ -415,9 +415,9 @@ def wikipedia():
 
 # Aus Tabellen der Wikipedia-Artikel „2002–03 1. FC Nürnberg season“ und „2002–03 FC Bayern Munich season“
 VON_HAND = {
-    20021102: dict(quelle='Wikipedia', heim=False, e=(2, 1), t=[(8, True, True, '', 'Nikl'), (22, True, True, 'p', 'Ćirić'), (75, False, False, '', 'Strasser')]),
-    20030412: dict(quelle='Wikipedia', heim=True, e=(2, 0), t=[(12, True, True, '', 'Ulich'), (56, False, True, '', 'Forssell')]),
-    20030126: dict(quelle='Wikipedia', heim=False, e=(3, 0), t=[(25, True, True, '', 'Hargreaves'), (85, False, True, '', 'Zickler'), (89, False, True, '', 'Élber')]),
+    20021102: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=False, e=(2, 1), t=[(8, True, True, '', 'Nikl'), (22, True, True, 'p', 'Ćirić'), (75, False, False, '', 'Strasser')]),
+    20030412: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=True, e=(2, 0), t=[(12, True, True, '', 'Ulich'), (56, False, True, '', 'Forssell')]),
+    20030126: dict(quelle='Wikipedia', f='en_2002–03 FC Bayern Munich season', heim=False, e=(3, 0), t=[(25, True, True, '', 'Hargreaves'), (85, False, True, '', 'Zickler'), (89, False, True, '', 'Élber')]),
 }
 
 
@@ -473,6 +473,9 @@ def spiele():
         s = s + [0] * (12 - len(s))
         if s[0] < 2026:
             aus.append(dict(tag=int(s[3]) if len(s[3]) == 8 else 0, jahr=s[0], liga=False, wett=s[1], runde=s[2], roh=s[3], heim=s[4] == 1, gegner=s[5], wir=s[6], die=s[7], alt='', ort=s[4]))
+    # Die Relegation zählt weder zur Liga noch zum Pokal und steht deshalb in keiner der beiden Dateien.
+    for tag, heim, wir, die in ((20110519, 1, 1, 0), (20110525, 0, 1, 1)):
+        aus.append(dict(tag=tag, jahr=2010, liga=False, wett=-1, runde='Relegation', roh=str(tag), heim=bool(heim), gegner='Bochum', wir=wir, die=die, alt='', ort=heim))
     return aus
 
 
@@ -483,7 +486,7 @@ def spieltage(aus, je_jahr):
         n = 38 if j == 1991 else 34
         paare = collections.defaultdict(list)
         for tag, d in aus[j].items():
-            if isinstance(d, dict) and 'n' in d:
+            if 'n' in d:
                 paare[d['g']].append(d)
         fest, offen = set(), []
         for g, p in paare.items():
@@ -512,11 +515,9 @@ def spieltage(aus, je_jahr):
         else:
             melden['Spieltage unklar'].append((j, len(loesung), len(fest), offen and [(p[0]['g'], k) for p, k in offen]))
             for d in aus[j].values():
-                if isinstance(d, dict):
-                    d.pop('n', None)
+                d.pop('n', None)
         for d in aus[j].values():
-            for x in d if isinstance(d, list) else [d]:
-                x.pop('g', None)
+            d.pop('g', None)
 
 
 def main():
@@ -560,7 +561,11 @@ def main():
             if tag in quelle:
                 dazu(quelle[tag])
         gut = [x for x in q if x['t'] is not None]
-        art = 'Liga' if s['liga'] else POKAL['wettbewerbe'][s['wett']] if not s['wett'] else 'Europapokal'
+        # Beim Pfostenbruch stand es 1:1, gewertet wurde ein 0:2. Dazu passt keine Torfolge.
+        gut = [] if tag == 19710403 else gut
+        if not sum(e) and not gut:
+            gut = [dict(quelle='', heim=s['heim'] and s['ort'] != 2, e=(0, 0), t=[])]
+        art = 'Liga' if s['liga'] else 'Relegation' if s['wett'] < 0 else POKAL['wettbewerbe'][s['wett']] if not s['wett'] else 'Europapokal'
         zahl[art, 'Spiele'] += 1; zahl[art, 'mit Torfolge'] += bool(gut)
         d = {}
         if gut:
@@ -595,7 +600,9 @@ def main():
                 h = re.match(r'(\d+):(\d+)', wahl['halb']); erste = [x for x in d['t'] if x[1] & 1]
                 if h and wahl['quelle'] == 'RSSSF' and (int(h[1]), int(h[2])) != ((sum(bool(x[1] & 2) for x in erste), sum(not x[1] & 2 for x in erste)) if heim == wahl['heim'] else None):
                     melden['Pausenstand passt nicht'].append((tag, s['gegner'], wahl['halb'], d['t']))
-            d['q'] = 'R' if wahl['quelle'] == 'RSSSF' else 'W' if wahl['quelle'] == 'Wikipedia' else 'T' if wahl['quelle'].startswith('transfer') else 'A'
+            d['q'] = '' if not wahl['quelle'] else 'R' if wahl['quelle'] == 'RSSSF' else 'W' if wahl['quelle'] == 'Wikipedia' else 'T' if wahl['quelle'].startswith('transfer') else 'A'
+            if d['q'] == 'W':
+                d['w'] = wahl['f'][3:].replace('_', ' ')
         z = [x['z'] for x in q if x.get('z')]
         if z:
             # Zuschauer nur, wenn sich die Quellen einig sind: höchstens ein Zehntel auseinander.
@@ -610,7 +617,8 @@ def main():
         d.update(mehr)
         if s.get('nr'):
             d['n'], d['g'] = s['nr'], 'Duisburg' if s['gegner'] == 'Meiderich' else s['gegner']
-        aus[s['jahr']][s['roh'] if not s['liga'] else str(tag)] = d if not aus[s['jahr']].get(s.get('roh')) else [aus[s['jahr']][s['roh']], d]
+        # Steht der Tag nicht fest, unterscheidet der Ort das Hin- und das Rückspiel: „197504a“, „197504h“.
+        aus[s['jahr']][str(tag) if tag else s['roh'] + 'ah'[s['ort']]] = d
     spieltage(aus, je_jahr)
     (DATEN / 'spiele').mkdir(exist_ok=True)
     for j, d in aus.items():

@@ -1,6 +1,7 @@
 <?php
 /**
  * Ein Spielzettel: Ergebnis und Tabelle, wer wann vorn lag, was am Ergebnis auffällt, alle Duelle mit diesem Gegner.
+ * Bei Spielen von früher dazu Aufstellung, Zuschauer, der Weg durch den Pokal und die Geschichte zum Spiel, soweit es sie gibt.
  */
 defined( 'ABSPATH' ) || exit;
 $dct_z     = $args['zettel'];
@@ -12,6 +13,12 @@ $dct_fakt  = dct_zettel_fakten( $dct_z );
 $dct_dazu  = dct_duell_beitraege( $dct_name );
 $dct_alt   = dct_zettel_alt( $dct_z );
 $dct_ende  = $dct_alt && ! $dct_z['pokal'] ? dct_spielzeit( $dct_z['jahr'] ) : null;
+$dct_fertig = ! empty( $dct_z['fertig'] );
+$dct_story  = $dct_alt ? dct_zettel_geschichte( $dct_z ) : null;
+$dct_abend  = $dct_alt ? dct_abende_zu( $dct_z ) : '';
+$dct_rahmen = $dct_fertig ? dct_zettel_rahmen( $dct_z ) : '';
+$dct_lage   = $dct_fertig ? dct_zettel_lage( $dct_z ) : null;
+$dct_dazu   = $dct_story ? array_filter( $dct_dazu, fn( $p ) => $p->ID !== $dct_story->ID ) : $dct_dazu;
 $dct_archiv = get_page_by_path( 'spielarchiv' );
 $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $dct_z['pokal'] ? get_permalink( $dct_archiv ) . '#' . http_build_query( array( 'ergebnis' => "$dct_wir-$dct_die" ) ) : '';
 ?>
@@ -19,11 +26,13 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<header class="zettel__kopf">
 		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
-			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . wp_date( 'l, j. F Y', $dct_z['zeit'] ) ); ?></p>
+			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . dct_zettel_tag( $dct_z ) ); ?></p>
 			<h1><?php echo esc_html( dct_zettel_titel( $dct_z ) ); ?></h1>
 			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo esc_html( dct_zettel_wort( $dct_z )[1] ); ?></p><?php endif; ?>
 			<p class="spieltag__tafel"><?php foreach ( $dct_z['heim'] ? array( 'Gladbach', $dct_z['gegner'] ) : array( $dct_z['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?> <b><?php echo (int) $dct_z['tore'][ $dct_i ]; ?></b></span> <?php endforeach; ?></p>
-			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung'; ?></p><?php endif; ?>
+			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo ! empty( $dct_z['elfer'] ) ? esc_html( str_replace( ' i. E.', ' im Elfmeterschießen', dct_zettel_stand( $dct_z ) ) ) : ( 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung' ); ?></p><?php endif; ?>
+			<?php if ( $dct_rahmen ) : ?><p class="zettel__zusatz"><?php echo esc_html( $dct_rahmen ); ?></p><?php endif; ?>
+			<?php if ( $dct_story || $dct_abend ) : ?><div class="zettel__wege"><?php if ( $dct_story ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_story ) ); ?>"><?php echo esc_html( 'Die Geschichte dazu: ' . dct_kurztitel( $dct_story ) ); ?></a></p><?php endif; ?><?php if ( $dct_abend ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_abend ); ?>">Einer der großen Abende</a></p><?php endif; ?></div><?php endif; ?>
 			<?php echo dct_dabei( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php if ( $dct_tab ) : $dct_nach = $dct_tab['nachher']; $dct_vor = $dct_tab['vorher']; $dct_ab = $dct_tab['ab']; ?>
@@ -35,15 +44,21 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php elseif ( ! $dct_z['pokal'] && $dct_z['zeit'] > time() - 6 * DAY_IN_SECONDS ) : ?>
 		<p class="zettel__pokal">Platz und Punkte stehen hier, sobald der Spieltag zu Ende ist.</p>
 		<?php elseif ( $dct_z['pokal'] ) : ?>
-		<p class="zettel__pokal"><?php echo $dct_wir === $dct_die ? '' : ( $dct_wir > $dct_die ? ( 'Finale' === $dct_z['runde'] ? 'Gladbach gewinnt den DFB-Pokal.' : 'Gladbach ist eine Runde weiter.' ) : 'Damit war der Pokal für Gladbach vorbei.' ); ?></p>
+		<p class="zettel__pokal"><?php echo esc_html( dct_zettel_pokalsatz( $dct_z ) ); ?></p>
 		<?php endif; ?>
 	</header>
-	<?php if ( $dct_z['lauf'] || $dct_fakt ) : ?>
+	<?php if ( $dct_z['lauf'] || $dct_fakt || ! empty( $dct_z['elf'] ) ) : ?>
 	<div class="zettel__raster">
 		<?php if ( $dct_z['lauf'] ) : ?>
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
 			<h2 class="ueberschrift" id="z-verlauf">Wer wann vorn lag</h2>
 			<?php echo dct_minuten_legende( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $dct_z ), $dct_z['dauer'] ) ) ) . dct_zettel_uhr( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+			<?php $dct_mehr = trim( dct_zettel_offene_folge( $dct_z ) . ' ' . dct_zettel_beiwerk( $dct_z ) ); if ( $dct_mehr ) : ?><p class="zettel__mehr"><?php echo esc_html( $dct_mehr ); ?></p><?php endif; ?>
+		</section>
+		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : ?>
+		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
+			<h2 class="ueberschrift" id="z-verlauf"><?php echo empty( $dct_z['hinweis'] ) ? 'Nur das Ergebnis ist überliefert' : 'Am grünen Tisch entschieden'; ?></h2>
+			<p class="zettel__mehr"><?php echo esc_html( empty( $dct_z['hinweis'] ) ? 'Wer wann traf, steht in keiner der Quellen, aus denen dieses Archiv besteht.' : 'Beim Stand von 1:1 brach in der 88. Minute ein Torpfosten. Das Spiel wurde abgebrochen und später gegen Gladbach gewertet.' ); ?></p>
 		</section>
 		<?php endif; ?>
 		<?php if ( $dct_fakt ) : ?>
@@ -53,7 +68,17 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<?php if ( $dct_archiv ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_archiv ); ?>"><?php echo esc_html( "Alle Ligaspiele, die $dct_wir:$dct_die endeten" ); ?></a></p><?php endif; ?>
 		</section>
 		<?php endif; ?>
+		<?php if ( ! empty( $dct_z['elf'] ) ) : ?>
+		<section class="zettel__elf" aria-labelledby="z-elf">
+			<h2 class="ueberschrift" id="z-elf">So spielte Gladbach</h2>
+			<p><?php echo esc_html( $dct_z['elf'][0] ); ?></p>
+			<?php if ( $dct_z['elf'][1] ) : ?><p class="unterzeile"><?php echo esc_html( 'Trainer: ' . $dct_z['elf'][1] ); ?></p><?php endif; ?>
+		</section>
+		<?php endif; ?>
 	</div>
+	<?php endif; ?>
+	<?php if ( $dct_lage ) : ?>
+	<section class="zettel__weg" aria-label="Der Weg durch den Wettbewerb"><?php echo dct_pokal_treppe( $dct_lage['weg'], 'h2', $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section>
 	<?php endif; ?>
 	<?php echo dct_duelle( $dct_z['gegner'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<?php if ( $dct_dazu ) : ?>
@@ -65,8 +90,12 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php endif; ?>
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
-		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 2009</a></p><?php endif; ?>
+		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 1965</a></p><?php endif; ?>
+		<?php if ( $dct_fertig ) : ?>
+		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<?php else : ?>
 		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_tab ? ' Rechnung: Fohlendaten.' : ''; ?></p>
+		<?php endif; ?>
 	</div>
 	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

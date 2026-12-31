@@ -24,6 +24,22 @@ function dct_abende_seite() {
 }
 
 /**
+ * Adresse des Abends auf der Seite „Große Abende“, zu dem dieses Spiel gehört, sonst leer.
+ */
+function dct_abende_zu( $z ) {
+	$seite = $z['pokal'] && ( $z['sicher'] ?? true ) ? dct_abende_seite() : null;
+	$tag   = wp_date( 'Y-m-d', $z['zeit'] );
+	foreach ( $seite ? dct_abende_kapitel( $seite->post_content )[1] : array() as $a ) {
+		foreach ( $a['daten']['partien'] ?? array() as $p ) {
+			if ( in_array( $tag, array_column( $p['spiele'], 'datum' ), true ) ) {
+				return get_permalink( $seite ) . '#' . $a['id'];
+			}
+		}
+	}
+	return '';
+}
+
+/**
  * Wie ein Abend ausging: titel, weiter oder aus.
  */
 function dct_abende_art( $abend ) {
@@ -166,8 +182,9 @@ function dct_abende_spiel( $s, $partie, $i ) {
 		++$stand[ $t[1] ? 0 : 1 ];
 		$tore .= '<li' . ( $t[1] ? ' class="ist-wir"' : '' ) . '><b>' . $stand[0] . ':' . $stand[1] . '</b> <span>' . esc_html( $t[2] ) . ( empty( $t[3] ) ? '' : ' <small>' . esc_html( $t[3] ) . '</small>' ) . '</span> <i>' . esc_html( $t[0] ) . '.</i></li>';
 	}
+	$url = dct_zettel_am( strtotime( $s['datum'] . ' 12:00 UTC' ), true );
 	return '<div><h4><b>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b> <span>' . esc_html( $s['wo'] ) . '</span></h4><p>' . esc_html( implode( ', ', $dazu ) ) . '</p>'
-		. ( $tore ? '<ol aria-label="Tore">' . $tore . '</ol>' : '' ) . '</div>';
+		. ( $tore ? '<ol aria-label="Tore">' . $tore . '</ol>' : '' ) . ( $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a></p>' : '' ) . '</div>';
 }
 
 /**

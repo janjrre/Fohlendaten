@@ -305,11 +305,11 @@ function dct_tb_zettel( $z ) {
 			'name'   => 'spiel-' . $z['jahr'] . '-' . $z['kurz'],
 		);
 	}
-	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? dct_schuetze( $t[3] ) : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
+	$tore = array_map( fn( $t ) => $t[5] . ' ' . ( $t[3] ? dct_zettel_schuetze( $z, $t ) : 'Tor' ) . ' (' . dct_zettel_minute( $t, $z['dauer'] ) . ')', $z['lauf'] ?? array() );
 	$liste = implode( ', ', count( $tore ) < 8 ? array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), $tore ) : array() );
 	return array(
 		'titel'  => dct_zettel_titel( $z ),
-		'rubrik' => dct_zettel_runde( $z ) . ', ' . wp_date( 'j. F Y', $z['zeit'] ),
+		'rubrik' => dct_zettel_runde( $z ) . ', ' . dct_zettel_tag( $z, 'j. F Y' ),
 		'jahr'   => '',
 		'fuss'   => $liste . ( 'n. E.' === $z['zusatz'] ? ( $liste ? '. Danach' : 'Nach' ) . ' Elfmeterschießen' : '' ),
 		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, $teams, $z['tore'], $z['heim'] ),
