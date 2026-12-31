@@ -21,8 +21,11 @@ const alle = [ /^iPhone \d+ Pro Max$/, /^iPhone \d+$/, /^iPhone (SE|\d+e)/, /^iP
 // NAME wählt ein selbst angelegtes Gerät, zum Beispiel ein iPhone mit älterem iOS.
 const wahl = process.env.NAME ? geraete.filter( g => g.name === process.env.NAME ) : process.env.GERAET ? [ alle[ +process.env.GERAET ] ].filter( Boolean ) : alle;
 console.log( 'Geräte:', wahl.map( g => g.name ).join( ', ' ) );
+const [ teil, teile ] = ( process.env.TEIL || '1/1' ).split( '/' ).map( Number );
 // Alle Seiten der Website. Dazu das offene Menü und Seiten mit aufgeklappten Listen, denn dort verstecken sich Fehler gern.
-const seiten = [ ...( process.env.SEITEN || '/' ).split( ' ' ).filter( Boolean ).map( s => [ s ] ), [ '/', 'menue', '.menue' ], ...[ '/duelle/bayern/', '/pokal/', '/deine-elf/', '/prognose/', '/spielzeiten/1974-75/', '/zweikaempfe/' ].map( s => [ s, 'auf', 'main details' ] ) ];
+const seiten = [ ...( process.env.SEITEN || '/' ).split( ' ' ).filter( Boolean ).map( s => [ s ] ), [ '/', 'menue', '.menue' ], ...[ '/duelle/bayern/', '/pokal/', '/deine-elf/', '/prognose/', '/spielzeiten/1974-75/', '/zweikaempfe/' ].map( s => [ s, 'auf', 'main details' ] ) ]
+	// TEIL=1/2 nimmt nur jede zweite Seite.
+	.filter( ( s, i ) => i % teile === teil - 1 );
 const HOCH = +process.env.HOCH || 13;
 let fehler = 0, still = 0, bilder = 0, breit = 603;
 
