@@ -949,11 +949,20 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 // Für die Sitemap: Neue Zahlen kommen über das Feld fd_spieler, das Datum der Seite bleibt dabei stehen.
 add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'spieler', 'vergleich' ), true ) ? max( (int) $zeit, min( time(), (int) dct_spieler_zeit( dct_spieler_daten()['stand'] ) ) ) : $zeit, 10, 2 );
 
+/** Sein Kürzel unter den Gladbachern, wo er anders geschrieben sein kann. */
+function dct_spieler_gladbacher( $id ) {
+	$wer = array_search( $id, dct_gladbacher_kader(), true );
+	return (string) ( false === $wer ? $id : $wer );
+}
+
 /**
- * Zeigt die Seite genug, dass eine Suchmaschine sie anbieten sollte? Wer kaum gespielt hat, steht hier nur für die Leser.
- * Nach einem Abgang zählen auch die Jahre davor, sonst fiele die Seite mit der neuen Saison heraus.
+ * Zeigt die Seite genug, dass eine Suchmaschine sie anbieten sollte? Mit seiner Geschichte immer. Wer sonst kaum gespielt hat, steht hier nur für
+ * die Leser. Nach einem Abgang zählen auch die Jahre davor, sonst fiele die Seite mit der neuen Saison heraus.
  */
 function dct_spieler_zaehlt( $s ) {
+	if ( dct_gladbacher_geschichte( dct_spieler_gladbacher( $s['id'] ) ) ) {
+		return true;
+	}
 	$davor = dct_spieler_weg( $s ) && in_array( 'Gladbach', array_column( $s['jahre'], 1 ), true );
 	return ( $s['min'] >= 90 || $davor ) && '' !== ( dct_spieler_texte()[ $s['id'] ] ?? '' );
 }

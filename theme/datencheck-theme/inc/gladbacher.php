@@ -153,6 +153,9 @@ function dct_gladbacher_zeit( $e ) {
 	return dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? ( $z[0] === $z[1] ? (string) $z[0] : $z[0] . ' bis ' . $z[1] ) : ( isset( dct_gladbacher_texte()[ $e['id'] ] ) ? 'seit ' : 'ab ' ) . $z[0], $e['z'] ) );
 }
 
+/** Der Teil des Feldes als Wort für den Mann. */
+const DCT_GLADBACHER_KURZ = array( 'Tor' => 'Torwart', 'Abwehr' => 'Abwehrspieler', 'Mittelfeld' => 'Mittelfeldspieler', 'Sturm' => 'Stürmer' );
+
 /** Was er war, so genau wie bekannt: „Linksverteidiger“, „Defensiver Mittelfeldspieler“. Mitten im Satz klein, wo es sich so gehört. */
 function dct_gladbacher_position( $e, $im_satz = false ) {
 	$wort = trim( explode( ',', $e['pg'] )[0] );
@@ -168,8 +171,8 @@ function dct_gladbacher_position( $e, $im_satz = false ) {
 		'Linke Außenbahn'                            => 'Linker Außenbahnspieler',
 		'Rechte Seite'                               => 'Rechter Außenbahnspieler',
 	)[ $wort ] ?? preg_replace( '/^(\S+)es Mittelfeld$/u', '$1er Mittelfeldspieler', $wort );
-	$wort = $im_satz && preg_match( '/^\S+(?:er|e) \S+$/u', $wort ) ? mb_strtolower( mb_substr( $wort, 0, 1 ) ) . mb_substr( $wort, 1 ) : $wort;
-	return $wort ? $wort : ( array( 'Tor' => 'Torwart', 'Abwehr' => 'Abwehrspieler', 'Mittelfeld' => 'Mittelfeldspieler', 'Sturm' => 'Stürmer' )[ $e['p'] ] ?? '' );
+	$wort = $im_satz && preg_match( '/^\S+(?:er|e) \p{Lu}/u', $wort ) ? mb_strtolower( mb_substr( $wort, 0, 1 ) ) . mb_substr( $wort, 1 ) : $wort;
+	return $wort ? $wort : ( DCT_GLADBACHER_KURZ[ $e['p'] ] ?? '' );
 }
 
 /** Wie viele mehr Ligaspiele haben: der Platz unter allen Gladbachern. */
@@ -399,9 +402,54 @@ function dct_gladbacher_im_index( $e ) {
 function dct_gladbacher_wer( $e ) {
 	return ( dct_gladbacher_position( $e ) ? dct_gladbacher_position( $e ) : 'Spieler' ) . ' in Gladbach' . ( $e['z'] ? ', ' . dct_gladbacher_zeit( $e ) : '' );
 }
+/** „zwischen 1968 und 1982“ für alle, die mehr als einmal da waren, sonst leer. */
+function dct_gladbacher_zwischen( $e ) {
+	$ende = $e['z'] ? end( $e['z'] )[1] : null;
+	return count( $e['z'] ) > 1 && $ende ? 'zwischen ' . $e['z'][0][0] . ' und ' . $ende : '';
+}
+
+/** Der Suchtitel in höchstens 62 Zeichen, mehr zeigt Google kaum. Wird es zu lang, fallen erst Einzelheiten weg und zuletzt die Jahre. */
+function dct_gladbacher_titel( $e ) {
+	$wort  = dct_gladbacher_position( $e );
+	$wort  = $wort ? $wort : 'Spieler';
+	$kurz  = DCT_GLADBACHER_KURZ[ $e['p'] ] ?? $wort;
+	$zeit  = $e['z'] ? ', ' . dct_gladbacher_zeit( $e ) : '';
+	$rund  = dct_gladbacher_zwischen( $e ) ? ' ' . dct_gladbacher_zwischen( $e ) : $zeit;
+	$titel = '';
+	foreach ( array( array( $wort, $zeit ), array( $wort, $rund ), array( $kurz, $zeit ), array( $kurz, $rund ), array( $wort, '' ), array( $kurz, '' ) ) as list( $was, $wann ) ) {
+		$titel = $e['n'] . ': ' . $was . ' in Gladbach' . $wann;
+		if ( mb_strlen( $titel ) < 63 ) {
+			break;
+		}
+	}
+	return $titel;
+}
+
+/** Die Beschreibung: wer er war und der Satz zu ihm, der nie mitten im Wort endet. Dafür wird der Anfang so weit gekürzt wie nötig. */
+function dct_gladbacher_beschreibung( $e ) {
+	$s    = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
+	$satz = dct_gladbacher_texte()[ $e['id'] ]['satz'] ?? 'Laufbahn, Mitspieler und Zahlen auf einen Blick.';
+	$zeit = preg_replace( '/(\d{4}) bis/', 'von $1 bis', dct_gladbacher_zeit( $e ) );
+	$da   = str_contains( $zeit, 'seit' );
+	$wort = dct_gladbacher_position( $e, true );
+	$wort = $wort ? $wort : 'Spieler';
+	$wer  = $e['n'] . ( $da ? ' ist ' : ' war ' ) . ( $zeit ? $zeit . ' ' : '' ) . $wort;
+	$tat  = $e['n'] . ( $da ? ' spielt ' : ' spielte ' );
+	$rund = dct_gladbacher_zwischen( $e ) ? dct_gladbacher_zwischen( $e ) : $zeit;
+	$text = '';
+	foreach ( array( $wer . ' bei Borussia Mönchengladbach. ', $wer . ' in Gladbach. ', $tat . ( $zeit ? $zeit . ' ' : '' ) . 'in Gladbach. ', $tat . ( $rund ? $rund . ' ' : '' ) . 'in Gladbach. ', $e['n'] . ', ' . $wort . ' in Gladbach: ', $e['n'] . ': ' ) as $anfang ) {
+		$text = trim( $anfang . $satz );
+		if ( mb_strlen( $text ) < 161 ) {
+			break;
+		}
+	}
+	$zahl   = array_filter( array( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) : '', $s && $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) : '' ) );
+	$bilanz = $zahl && ! str_contains( $text, (string) $e['sp'] ) ? ' Bilanz: ' . dct_aufzaehlung( $zahl ) . '.' : '';
+	return $text . ( mb_strlen( $text . $bilanz ) < 161 ? $bilanz : '' );
+}
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$e = $post && 'gladbacher' === $post->post_name ? dct_gladbacher_kopf() : array();
-	return $e ? $e['n'] . ': ' . dct_gladbacher_wer( $e ) : $titel;
+	return $e ? dct_gladbacher_titel( $e ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$e = 'gladbacher' === $post->post_name ? dct_gladbacher_kopf() : array();
@@ -418,18 +466,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	$offen = true;
 	$e     = dct_gladbacher_kopf();
-	$text  = '';
-	if ( $e && 'dcw_beschreibung' === $feld ) {
-		$s    = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
-		$t    = dct_gladbacher_texte()[ $e['id'] ]['satz'] ?? '';
-		$zahl = array_filter( array( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) : '', $s && $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) : '' ) );
-		$zeit = preg_replace( '/(\d{4}) bis/', 'von $1 bis', dct_gladbacher_zeit( $e ) );
-		$text = $e['n'] . ( str_contains( $zeit, 'seit' ) ? ' ist ' : ' war ' ) . ( $zeit ? $zeit . ' ' : '' ) . ( dct_gladbacher_position( $e ) ? dct_gladbacher_position( $e, true ) : 'Spieler' ) . ' bei Borussia Mönchengladbach. ' . $t;
-		foreach ( $t ? array() : array_slice( dct_gladbacher_besonderes( $e, $s ), 0, 1 ) as $x ) {
-			$text .= $x['wort'] . '. ' . html_entity_decode( wp_strip_all_tags( $x['text'] ), ENT_QUOTES, 'UTF-8' );
-		}
-		$text = trim( $text ) . ( $zahl && mb_strlen( $text ) < 125 && ! str_contains( $text, (string) $e['sp'] ) ? ' Bilanz: ' . dct_aufzaehlung( $zahl ) . '.' : '' );
-	}
+	$text  = $e && 'dcw_beschreibung' === $feld ? dct_gladbacher_beschreibung( $e ) : '';
 	$offen = false;
 	return $e ? ( $einzeln ? $text : array( $text ) ) : $wert;
 }, 10, 4 );
@@ -439,6 +476,7 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 	$e = dct_gladbacher_kopf();
 	foreach ( $e ? $graph : array() as $i => $teil ) {
 		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
+			$verein               = $teil['about'] ?? array();
 			$graph[ $i ]['about'] = array_values( array_filter( array(
 				array_filter( array(
 					'@type'       => 'Person',
@@ -450,10 +488,20 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 					'birthPlace'  => $e['o'] ? array( '@type' => 'Place', 'name' => $e['o'] ) : null,
 					'deathDate'   => substr( $e['x'], 0, 4 ),
 					'height'      => $e['h'] ? array( '@type' => 'QuantitativeValue', 'value' => $e['h'], 'unitCode' => 'CMT' ) : null,
+					// Jede Zeit in Gladbach einzeln, damit klar ist, von wann bis wann er dabei war.
+					'memberOf'    => $verein ? array_map( fn( $z ) => array_filter( array(
+						'@type'     => 'OrganizationRole',
+						'roleName'  => dct_gladbacher_position( $e ) ? dct_gladbacher_position( $e ) : 'Spieler',
+						'startDate' => (string) $z[0],
+						'endDate'   => (string) $z[1],
+						'memberOf'  => $verein,
+					) ), $e['z'] ) : null,
 					'sameAs'      => array_values( array_filter( array( $e['wd'] ? 'https://www.wikidata.org/wiki/' . $e['wd'] : '', $e['w'] ? 'https://de.wikipedia.org/wiki/' . $e['w'] : '' ) ) ),
 				) ),
-				$teil['about'] ?? array(),
+				$verein,
 			) ) );
+		} elseif ( 'BreadcrumbList' === ( $teil['@type'] ?? '' ) && ! empty( $teil['itemListElement'] ) ) {
+			$graph[ $i ]['itemListElement'][ count( $teil['itemListElement'] ) - 1 ]['name'] = $e['n'];
 		}
 	}
 	return $graph;

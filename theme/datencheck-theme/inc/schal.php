@@ -270,9 +270,6 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	$text = 'Borussia Mönchengladbach ' . dct_zeit_name( $jahr ) . ' als gestrickter Schal: ' . dct_schal_bilanz( dct_schal_werte( dct_schal_saisons()[ $jahr ] ) ) . '. Ein Streifen für jedes Ligaspiel, zum Teilen und Nachstricken.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
-add_action( 'init', function () {
-	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
-		require_once __DIR__ . '/klasse-sitemap.php';
-		wp_register_sitemap_provider( 'schals', new DCT_Sitemap( 'schals', fn() => dct_seite_url( 'saisonschal' ) ? array_map( 'dct_schal_url', array_keys( dct_schal_saisons() ) ) : array() ) );
-	}
-} );
+// Die einzelnen Schals unterscheiden sich nur in den Streifen, der übrige Text ist überall gleich. Zu Google gehört deshalb nur die Übersicht,
+// die Saisons selbst stehen dort mit ihren eigenen Seiten. Teilen lässt sich jeder Schal weiter.
+add_filter( 'wp_robots', fn( $r ) => dct_schal_kopf() ? array( 'noindex' => true, 'follow' => true ) + array_diff_key( $r, array( 'index' => 1, 'nofollow' => 1 ) ) : $r, 20 );
