@@ -3,6 +3,7 @@
  * Alle Trainer seit dem Aufstieg 1965: Amtszeiten, jedes Ligaspiel als Kästchen, was ein Wechsel gebracht hat.
  *
  * Amtszeiten laut DFB-Datencenter, dort steht auch, wer beim ersten und letzten Spiel auf der Bank saß.
+ * Weisweiler unterschrieb im April 1964 (borussia.de und Wikipedia) und betreute schon die letzten beiden Spiele der Regionalliga-Saison.
  * Siege, Remis und Niederlagen je Trainer sind mit der Liste in der Wikipedia verglichen.
  */
 defined( 'ABSPATH' ) || exit;
@@ -12,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function dct_trainer_liste() {
 	return array(
-		array( 'Hennes Weisweiler', 'Weisweiler', 19640701, 19750630 ),
+		array( 'Hennes Weisweiler', 'Weisweiler', 19640427, 19750630 ),
 		array( 'Udo Lattek', 'Lattek', 19750701, 19790630 ),
 		array( 'Jupp Heynckes', 'Heynckes', 19790701, 19870630 ),
 		array( 'Wolf Werner', 'Werner', 19870701, 19891121 ),

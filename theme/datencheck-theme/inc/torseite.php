@@ -314,6 +314,39 @@ function dct_saisontore_titel( $leute, $tore ) {
 }
 
 /**
+ * „Je ein Ligator schossen Bobadilla, Jantschke und Nordtveit. Stranzl und Wendt trafen je einmal im DFB-Pokal.“
+ * Bei zwei Toren steht hinter dem Namen, was nicht in der Liga fiel. $pokal: Gab es in dieser Saison überhaupt Tore außerhalb der Liga?
+ */
+function dct_saisontore_satz( $leute, $zahl, $pokal ) {
+	$orte  = array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' );
+	$liga  = array();
+	$sonst = array();
+	foreach ( $leute as $s ) {
+		$name   = dct_torseite_nach( $s );
+		$wo     = array_count_values( $s['wo'] );
+		$fremd  = array_intersect_key( $orte, $wo );
+		$zusatz = $fremd && 'Zwei' === $zahl ? ' (' . ( 1 === count( $wo ) ? 'beide ' . reset( $fremd ) : implode( ', ', array_map( fn( $ort ) => 'eins ' . $ort, $fremd ) ) ) . ')' : '';
+		if ( $fremd && 'Ein' === $zahl ) {
+			$sonst[ reset( $fremd ) ][] = $name;
+		} else {
+			$liga[] = $name . $zusatz;
+		}
+	}
+	$reihe = function ( $namen ) {
+		sort( $namen, SORT_STRING | SORT_FLAG_CASE );
+		return dct_aufzaehlung( $namen );
+	};
+	$tor   = $pokal && 'Ein' === $zahl ? 'Ligator' : 'Tor';
+	$satz  = $liga ? array( 1 === count( $liga ) ? $zahl . ' ' . $tor . ( 'Zwei' === $zahl ? 'e' : '' ) . ' schoss ' . $reihe( $liga ) . '.' : 'Je ' . lcfirst( $zahl ) . ' ' . $tor . ( 'Zwei' === $zahl ? 'e' : '' ) . ' schossen ' . $reihe( $liga ) . '.' ) : array();
+	foreach ( $orte as $ort ) {
+		if ( ! empty( $sonst[ $ort ] ) ) {
+			$satz[] = ucfirst( $reihe( $sonst[ $ort ] ) ) . ( 1 === count( $sonst[ $ort ] ) ? ' traf einmal ' : ' trafen je einmal ' ) . $ort . '.';
+		}
+	}
+	return implode( ' ', $satz );
+}
+
+/**
  * Wer die Tore einer Spielzeit schoss: je Spieler eine Reihe Kästchen, voll für die Liga, leer für Pokal und Europapokal. $z aus dct_spielzeit().
  */
 function dct_saisontore_html( $z ) {
@@ -329,7 +362,8 @@ function dct_saisontore_html( $z ) {
 			$eigen += (int) $liga;
 			continue;
 		}
-		$leute[ $t['wer'] ] ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'l' => 0, 'p' => 0 );
+		$leute[ $t['wer'] ] ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'l' => 0, 'p' => 0, 'wo' => array() );
+		$leute[ $t['wer'] ]['wo'][] = $liga ? 'liga' : $t['wo'];
 		++$leute[ $t['wer'] ][ $liga ? 'l' : 'p' ];
 		$wo += $liga ? array() : array( $t['wo'] => array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' )[ $t['wo'] ] );
 	}
@@ -337,16 +371,11 @@ function dct_saisontore_html( $z ) {
 		return '';
 	}
 	usort( $leute, fn( $a, $b ) => array( $b['l'], $b['p'], $a['wer'] ) <=> array( $a['l'], $a['p'], $b['wer'] ) );
-	$mit    = function ( $n ) use ( $leute ) {
-		$namen = array_map( 'dct_torseite_nach', array_filter( $leute, fn( $s ) => $n === $s['l'] + $s['p'] ) );
-		sort( $namen, SORT_STRING | SORT_FLAG_CASE );
-		return $namen;
-	};
 	$mehr   = array_filter( $leute, fn( $s ) => $s['l'] + $s['p'] > 1 );
 	// Bei vielen Schützen steht auch, wer zweimal traf, nur im Satz darunter.
-	$zwei = count( $mehr ) > 10 ? $mit( 2 ) : array();
+	$zwei = count( $mehr ) > 10 ? array_filter( $leute, fn( $s ) => 2 === count( $s['wo'] ) ) : array();
 	$mehr = $zwei ? array_filter( $mehr, fn( $s ) => $s['l'] + $s['p'] > 2 ) : $mehr;
-	$eins = $mit( 1 );
+	$eins = array_filter( $leute, fn( $s ) => 1 === count( $s['wo'] ) );
 	$orte   = dct_aufzaehlung( array_values( array_intersect_key( array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' ), $wo ) ) );
 	$html   = '';
 	foreach ( $mehr as $s ) {
@@ -355,8 +384,8 @@ function dct_saisontore_html( $z ) {
 	$koenig = DCT_TORKOENIGE[ $z['jahr'] ] ?? null;
 	$satz   = array_filter( array(
 		$koenig ? $koenig[0] . ' wurde ' . ( $koenig[1] ? 'mit ' . $koenig[1] . ' ' : '' ) . 'Torschützenkönig der Bundesliga.' : '',
-		$zwei ? ( 1 === count( $zwei ) ? 'Zwei Tore schoss ' : 'Je zwei Tore schossen ' ) . dct_aufzaehlung( $zwei ) . '.' : '',
-		$eins ? ( 1 === count( $eins ) ? 'Ein Tor schoss ' : 'Je ein Tor schossen ' ) . dct_aufzaehlung( $eins ) . '.' : '',
+		dct_saisontore_satz( $zwei, 'Zwei', (bool) $wo ),
+		dct_saisontore_satz( $eins, 'Ein', (bool) $wo ),
 		$eigen ? ( 1 === $eigen ? 'Ein Ligator war ein Eigentor' : ucfirst( dct_zahlwort( $eigen ) ) . ' Ligatore waren Eigentore' ) . ' der Gegner.' : '',
 		1970 === $z['jahr'] ? 'Köppels Tor im Spiel mit dem Pfostenbruch zählt beim DFB, in der Tabelle nicht.' : '',
 	) );

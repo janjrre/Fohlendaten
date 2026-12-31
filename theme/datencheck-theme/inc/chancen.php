@@ -71,10 +71,15 @@ function dct_chancen() {
 	return $aus;
 }
 
+/** Das 0:2 gegen Bremen 1971 kam vom Sportgericht, nicht vom Platz. Im Archiv steht dann der Grund statt der Torschützen. */
+function dct_chancen_gewertet( $s ) {
+	return ! empty( $s['schuetzen'] ) && ! preg_match( '/\d/', $s['schuetzen'] );
+}
+
 /** Die unwahrscheinlichsten Siege („s“) oder Niederlagen („n“). Bei gleicher Chance das jüngere Spiel zuerst. */
 function dct_chancen_liste( $aus, $anzahl ) {
 	$feld  = 's' === $aus ? 'sieg' : 'nieder';
-	$liste = array_filter( dct_chancen(), fn( $s ) => $s['aus'] === $aus );
+	$liste = array_filter( dct_chancen(), fn( $s ) => $s['aus'] === $aus && ! dct_chancen_gewertet( $s ) );
 	usort( $liste, fn( $a, $b ) => array( $a[ $feld ], $b['datum'] ) <=> array( $b[ $feld ], $a['datum'] ) );
 	return array_slice( $liste, 0, $anzahl );
 }
