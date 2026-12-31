@@ -1252,6 +1252,12 @@ for ( const s of liste( 'SPIELER' ) ) {
 		const z = await lies(), mit = z.map( ( d ) => +d[ feld ] ).filter( Boolean );
 		melde( z.length === vorher.length && await koepfe() === 0 && mit.every( ( w, i ) => ! i || ab * ( w - mit[ i - 1 ] ) >= 0 ) && z.slice( mit.length ).every( ( d ) => ! +d[ feld ] ), `${ s }: sortiert nach ${ art } (${ z[ 0 ].zahl } bis ${ z[ mit.length - 1 ].zahl })` );
 	}
+	for ( const w of [ 390, 820, 1366 ] ) {
+		await p.setViewportSize( { width: w, height: 844 } );
+		const weg = await p.evaluate( () => { const r = ( q ) => [ ...document.querySelectorAll( q ) ].find( ( e ) => e.checkVisibility() ).getBoundingClientRect(), a = r( '.profis__spiele' ), b = r( '.profis__liste li i' ); return Math.round( Math.max( Math.abs( a.left - b.left ), Math.abs( a.right - b.right ) ) ); } );
+		melde( weg < 2, `${ s } ${ w }: Sortiert stehen S, U und N über den Säulen${ weg < 2 ? '' : `, ${ weg } px daneben` }` );
+	}
+	await p.setViewportSize( { width: 390, height: 844 } );
 	await p.reload( { waitUntil: 'load' } );
 	melde( await p.getAttribute( '[data-sort="vertrag"]', 'aria-pressed' ) === 'true' && await koepfe() === 0, `${ s }: Die Reihenfolge ist nach dem Neuladen noch da` );
 	await p.click( '[data-sort="teil"]' );
@@ -1395,6 +1401,15 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 	await p.waitForFunction( () => ! document.querySelector( '.gross' ).open );
 	const g = await lage();
 	melde( ! e.auf && e.fokus === 2 && ! g.auf && g.fokus === 0 && ! new URL( p.url() ).hash, `${ s } ${ width }: Schließen und die Zurück-Taste führen zum Foto zurück` + ( e.fokus === 2 ? '' : JSON.stringify( [ e, g ] ) ) );
+	// Vom ersten Foto rückwärts zum letzten, ganz unten auf der Seite: Nach dem Schließen ist es zu sehen.
+	await p.evaluate( () => scrollTo( 0, 0 ) );
+	await p.locator( '.album__fotos figure > a' ).first().click();
+	await p.keyboard.press( 'ArrowLeft' );
+	await p.keyboard.press( 'Escape' );
+	await p.waitForFunction( () => ! location.hash );
+	const da = await p.waitForFunction( () => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.matches( '.album__fotos li a' ) && a === [ ...document.querySelectorAll( '.album__fotos figure > a' ) ].pop() && r.bottom > 80 && r.top < innerHeight - 80; }, null, { timeout: 3000 } ).then( () => true, () => false );
+	await p.waitForTimeout( 300 );
+	melde( da && await p.evaluate( () => { const r = document.activeElement.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 80 && history.scrollRestoration === 'auto'; } ), `${ s } ${ width }: Nach dem Blättern rollt die Seite zum gezeigten Foto` );
 	const ziel = await p.locator( '.album__fotos li' ).nth( 2 ).getAttribute( 'id' );
 	await p.goto( 'about:blank' );
 	await p.goto( BASIS + s + '#' + ziel, { waitUntil: 'load' } );

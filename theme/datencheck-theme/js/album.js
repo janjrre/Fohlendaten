@@ -12,6 +12,7 @@
 	const ansage = fenster.querySelector( '[role="status"]' );
 	let nr = 0;
 	let still = 0;
+	let zurueck = false;
 	const anker = ( i ) => '#' + alle[ i ].closest( 'li' ).id;
 	const zeigen = ( i ) => {
 		nr = ( i + alle.length ) % alle.length;
@@ -30,6 +31,11 @@
 		stelle.textContent = ( nr + 1 ) + ' von ' + alle.length;
 		fenster.scrollTop = was.parentElement.scrollTop = 0;
 	};
+	// Zum zuletzt gezeigten Foto, sonst liegt der Fokus unsichtbar weiter unten.
+	const hin = () => {
+		alle[ nr ].focus( { preventScroll: true } );
+		alle[ nr ].closest( 'li' ).scrollIntoView( { block: 'nearest', inline: 'nearest' } );
+	};
 	const oeffnen = ( i ) => {
 		zeigen( i );
 		fenster.showModal();
@@ -42,6 +48,7 @@
 		}
 		e.preventDefault();
 		oeffnen( i );
+		history.scrollRestoration = 'manual'; // Beim Schließen rollt sonst der Browser an die alte Stelle zurück.
 		history.pushState( { gross: true }, '', anker( i ) ); // Die Zurück-Taste am Handy schließt das Foto.
 	} ) );
 	const weiter = ( d ) => {
@@ -81,17 +88,21 @@
 	fenster.addEventListener( 'close', () => {
 		document.documentElement.classList.remove( 'hat-gross' );
 		if ( history.state?.gross ) {
+			zurueck = true;
 			history.back();
 		} else if ( location.hash.startsWith( '#foto-' ) ) {
 			history.replaceState( null, '', location.pathname + location.search );
 		}
-		alle[ nr ].focus( { preventScroll: true } );
-		alle[ nr ].closest( 'li' ).scrollIntoView( { block: 'nearest', inline: 'nearest' } );
+		hin();
 	} );
 	window.addEventListener( 'popstate', () => {
 		if ( fenster.open ) {
 			fenster.close();
+		} else if ( zurueck ) {
+			hin();
 		}
+		zurueck = false;
+		setTimeout( () => { history.scrollRestoration = 'auto'; }, 100 ); // Safari rollt erst nach diesem Ereignis und fragt dann noch einmal nach.
 	} );
 	// Ein geteilter Link wie /fotos/#foto-123 öffnet das Foto gleich.
 	const gleich = alle.findIndex( ( a, i ) => anker( i ) === location.hash );

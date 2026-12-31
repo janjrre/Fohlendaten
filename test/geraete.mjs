@@ -95,6 +95,17 @@ const pruefe = async () => {
 				y = r.top + r.height / 2;
 				da = document.elementFromPoint( x, y );
 			}
+			// Safari 15 nennt nach dem Rollen noch die alte Stelle des Links, trifft aber die neue. Ohne Rollen stimmt beides, und verdeckt sein darf er auch dann nicht.
+			if ( da && da !== e && da.contains( e ) ) {
+				da.scrollLeft = 0;
+				da.style.overflow = 'visible';
+				await new Promise( ( gut ) => setTimeout( gut, 120 ) );
+				r = e.getClientRects()[ 0 ];
+				x = r.left + r.width / 2;
+				y = r.top + r.height / 2;
+				if ( x > W ) continue;
+				da = document.elementFromPoint( x, y );
+			}
 		}
 		// Was am Rand klebt, deckt beim Scrollen immer etwas zu. Das zählt nicht.
 		let klebt = false;

@@ -99,7 +99,7 @@ function dct_chancen_saeulen() {
 		return array();
 	}
 	$voll = array();
-	for ( $p = 5 * intdiv( min( array_keys( $aus ) ), 5 ), $bis = 5 * (int) ceil( max( array_keys( $aus ) ) / 5 ); $p <= $bis; $p++ ) {
+	for ( $p = min( array_keys( $aus ) ), $bis = max( array_keys( $aus ) ); $p <= $bis; $p++ ) {
 		$voll[ $p ] = $aus[ $p ] ?? array();
 	}
 	return $voll;

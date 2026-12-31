@@ -4,6 +4,10 @@
 	if ( leiste ) {
 		const zeilen = [ ...kasten.querySelectorAll( 'li' ) ], hinweis = kasten.querySelector( '[data-hinweis]' ), teile = [ ...kasten.querySelectorAll( '.profis__teil, ol' ) ], heim = zeilen.map( ( z ) => z.parentNode );
 		const eine = document.createElement( 'ol' ), wie = kasten.querySelector( '.profis__spiele' )?.cloneNode( true );
+		// Dieselbe Hülle wie über den Positionen, damit S, U und N in der Spalte der Säulen stehen.
+		const reihe = document.createElement( 'div' );
+		reihe.className = 'profis__teil profis__teil--eine';
+		if ( wie ) reihe.append( wie );
 		const minuten = zeilen.map( ( z ) => z.querySelector( 'em' ).innerHTML );
 		// Je Reihenfolge: Richtung, was rechts steht, was darüber zu lesen ist. Ohne Wert steht ein Spieler am Ende.
 		const arten = {
@@ -19,7 +23,7 @@
 			hinweis.textContent = art?.[ 2 ] || '';
 			teile.forEach( ( t ) => { t.hidden = !! art; } );
 			eine.hidden = ! art;
-			if ( wie ) wie.hidden = ! art;
+			reihe.hidden = ! art;
 			zeilen.forEach( ( z, i ) => {
 				const em = z.querySelector( 'em' ), wert = +z.dataset[ nach ];
 				em.innerHTML = minuten[ i ];
@@ -32,11 +36,8 @@
 			} );
 			if ( art ) eine.append( ...[ ...zeilen ].sort( ( a, b ) => ! +a.dataset[ nach ] - ! +b.dataset[ nach ] || art[ 0 ] * ( a.dataset[ nach ] - b.dataset[ nach ] ) || a.dataset.nr - b.dataset.nr ) );
 		};
-		if ( wie ) {
-			wie.hidden = true;
-			kasten.append( wie );
-		}
-		kasten.append( eine );
+		reihe.hidden = true;
+		kasten.append( reihe, eine );
 		eine.hidden = true;
 		leiste.hidden = false;
 		leiste.addEventListener( 'click', ( e ) => {

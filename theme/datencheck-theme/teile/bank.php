@@ -93,7 +93,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 		<?php if ( $dct_d['hoch_auch'] ) : ?><p><?php echo esc_html( 'Genauso hoch: ' . implode( '; ', array_map( 'dct_bank_spiel', $dct_d['hoch_auch'] ) ) ); ?></p><?php endif; ?>
 		<?php if ( $dct_tore ) : ?>
 			<ol style="--dauer:<?php echo (int) $dct_z['dauer']; ?>" aria-hidden="true"><?php foreach ( $dct_tore as $dct_t ) : ?><li style="--m:<?php echo (int) min( $dct_t[0], $dct_z['dauer'] ); ?>"></li><?php endforeach; ?></ol>
-			<p class="bank__tore"><?php echo esc_html( implode( ', ', array_map( fn( $t ) => str_replace( ' ', "\u{a0}", dct_zettel_minute( $t, $dct_z['dauer'] ) . ' ' . ( 'Eigentor' === $t[4] ? 'Eigentor ' : '' ) . $t[3] ), $dct_tore ) ) ); ?></p>
+			<p class="bank__tore"><?php echo esc_html( implode( ', ', array_map( fn( $t ) => str_replace( ' ', "\u{a0}", dct_zettel_minute( $t, $dct_z['dauer'] ) . ' ' . ( 'Eigentor' === $t[4] ? 'Eigentor ' : '' ) . dct_zettel_schuetze( $dct_z, $t ) ), $dct_tore ) ) ); ?></p>
 		<?php endif; ?>
 		<?php $dct_url = dct_zettel_am( $dct_hoch['datum'], ! empty( $dct_hoch['wett'] ) ); if ( $dct_url ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_url ); ?>">Zum Spielzettel</a></p><?php endif; ?>
 	</section>

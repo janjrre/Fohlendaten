@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.69.0
+Version: 4.70.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3619,7 +3619,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Je Ligaspiel eine Säule. Der graue Grund und die Lücken kommen aus dem Hintergrund, gezeichnet wird nur, wer gespielt hat. */
 .profis__liste i svg { display: block; width: 100%; height: 100%; } .profis__liste i path { fill: var(--gruen); }
 .profis__liste u { position: absolute; bottom: .3rem; left: calc((var(--x) + .45) * 100% / var(--n)); width: .5rem; height: .5rem; margin-left: -.25rem; border: 1.5px solid var(--schwarz); border-radius: 50%; background: #fff; }
-.profis__teil { margin-top: 2rem; } .profis__liste .profis__teil h2 { margin: 0; }
+.profis__teil { margin-top: 2rem; } .profis__liste .profis__teil--eine { margin-top: .75rem; } .profis__liste .profis__teil h2 { margin: 0; }
 .profis__spiele { container-type: inline-size; display: flex; margin: .75rem 0 0 3.75rem; font: 700 var(--t1)/1.4rem var(--text); text-align: center; } .profis__spiele[hidden] { display: none; }
 .profis__spiele span { flex: 1; min-width: 0; padding-right: calc(10% / var(--n)); background: var(--gruen) content-box; color: #fff; } .profis__spiele .ist-u { background-color: var(--remis); color: #000; } .profis__spiele .ist-n { background-color: var(--schwarz); }
 .profis__spiele span { font-size: min(var(--t1), 80cqw / var(--n)); }
