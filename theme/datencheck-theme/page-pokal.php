@@ -63,7 +63,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		<h2 class="ueberschrift" id="p-ende"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele' ); ?></h2>
 		<ol>
 			<?php foreach ( $dct_ende as $dct_e ) : $dct_url = $dct_e[6] ? dct_pokal_zettel_url( $dct_e[6] ) : ''; ?>
-			<li class="<?php echo $dct_e[2] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_e[0]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_e[1] ) . '</a>' : esc_html( $dct_e[1] ); ?></strong> <span><?php echo esc_html( $dct_e[3] ); ?></span></p></li>
+			<li class="<?php echo $dct_e[2] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_e[0]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_e[1] ) . '</a>' : esc_html( $dct_e[1] ); ?></strong> <span><?php echo esc_html( ( $dct_e[2] ? 'Gewonnen, ' : 'Verloren, ' ) . $dct_e[3] ); ?></span></p></li>
 			<?php endforeach; ?>
 		</ol>
 	</section>
