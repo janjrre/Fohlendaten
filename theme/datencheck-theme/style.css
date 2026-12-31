@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.79.2
+Version: 4.79.3
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4622,7 +4622,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 60rem) {
 	.wand__zeit { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; } .wand__zeit h2 { font-size: var(--g5); } .wand__zeit ul { margin-top: 0; }
 	.mann__kopf { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 4rem; } .mann__kopf > .blaettern { grid-column: 1 / -1; } .mann__kopf.hat-foto { grid-template-columns: minmax(0, 1fr) minmax(0, min(34rem, 45%)); align-items: end; } .mann__kopf.hat-foto.hat-hochbild { grid-template-columns: minmax(0, 1fr) minmax(0, min(24rem, 45%)); }
-	.mann__kopf:not(.hat-foto) .mann__name { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; align-items: end; } .mann__kopf:not(.hat-foto) .mann__name > * { grid-column: 1; } .mann__kopf:not(.hat-foto) .mann__zahlen { grid-area: 1 / 2 / 4 / 3; margin-top: 0; gap: 1.25rem 3rem; } .mann__zahlen b { font-size: 9.5rem; } .mann__kopf.hat-foto .mann__zahlen b { font-size: 7.5rem; } .mann__kopf.hat-foto h1 { font-size: min(var(--g8), calc(((min(100vw - 2 * var(--rand), var(--breit)) - 4rem) - min(34rem, .45 * min(100vw - 2 * var(--rand), var(--breit)))) * 2.2 / var(--n))); }
+	.mann__kopf:not(.hat-foto) .mann__name { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; align-items: end; } .mann__kopf:not(.hat-foto) .mann__name > * { grid-column: 1; } .mann__kopf:not(.hat-foto) h1 { font-size: min(var(--g8), 118vw / var(--n)); } .mann__kopf:not(.hat-foto) .mann__zahlen { grid-area: 1 / 2 / 4 / 3; margin-top: 0; gap: 1.25rem 3rem; } .mann__zahlen b { font-size: 9.5rem; } .mann__kopf.hat-foto .mann__zahlen b { font-size: 7.5rem; } .mann__kopf.hat-foto h1 { font-size: min(var(--g8), calc(((min(100vw - 2 * var(--rand), var(--breit)) - 4rem) - min(34rem, .45 * min(100vw - 2 * var(--rand), var(--breit)))) * 2.2 / var(--n))); }
 	.mann__eigen { padding-top: 3rem; } .mann__eigen ol { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 4rem; } .mann__eigen li { grid-column: 2; } .mann__eigen li:last-child { border-bottom: 0; } .mann__eigen li:first-child { grid-area: 1 / 1 / span 4 / 2; border-bottom: 0; } .mann__eigen li:first-child b { font-size: min(var(--g8), calc((min(100vw - 2 * var(--rand), var(--breit)) - 4rem) * .555 / var(--z) * 2.35)); } .mann__eigen li:first-child p { margin-top: 1rem; }
 	.mann__mitte { grid-template: 'geschichte pass' auto 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-ohne-text { grid-template: 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); }
 	.mann__mitte { row-gap: 0; } .mann__geschichte { grid-area: geschichte; } .mann__pass { grid-area: pass; } .mann__jahre { grid-area: jahre; } .mann__mit { grid-area: mit; } .mann__mitte:not(.ist-ohne-text) .mann__jahre, .mann__mit { margin-top: 2.75rem; } .mann__mit ol { columns: 1; } .mann__pass dl div { grid-template-columns: 9rem minmax(0, 1fr); }
