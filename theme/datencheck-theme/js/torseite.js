@@ -22,7 +22,7 @@
 		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus. */
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( ! d.tore[ i + +k.dataset.schritt ] ) ) );
 		clearTimeout( gleich );
-		if ( sagen ) gleich = setTimeout( () => { ansage.textContent = `Tor ${ i + 1 }, ${ wann } zum ${ stand }. Endstand ${ text }`; }, 400 );
+		if ( sagen ) gleich = setTimeout( () => { ansage.textContent = `Tor ${ i + 1 }, ${ wann } zum ${ stand }. ${ text }`; }, 400 );
 	};
 	const suche = ( e ) => {
 		const r = feld.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;

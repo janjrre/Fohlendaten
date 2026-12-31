@@ -183,9 +183,9 @@ function dct_torseite_minute( $t ) {
 	return $t['min'] . ' Minute' . ( $t['elfer'] ? ' per Elfmeter' : '' ) . ' zum ' . $t['zum'];
 }
 
-/** „12:0 gegen Dortmund, 29. April 1978“ */
+/** „Endstand 12:0 gegen Dortmund, 29. April 1978“ */
 function dct_torseite_spiel( $t, $jahr = true ) {
-	return $t['tore'] . ':' . $t['gegen'] . ' ' . dct_gegen( $t ) . ', ' . wp_date( $jahr ? 'j. F Y' : 'j. F', $t['zeit'] );
+	return 'Endstand ' . $t['tore'] . ':' . $t['gegen'] . ' ' . dct_gegen( $t ) . ', ' . wp_date( $jahr ? 'j. F Y' : 'j. F', $t['zeit'] );
 }
 
 /** Was in der Liste der Fakten steht: array( Überschrift, Text ). */
