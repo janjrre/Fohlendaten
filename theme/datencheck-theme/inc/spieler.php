@@ -212,12 +212,19 @@ function dct_spieler_pos( $s ) {
 }
 
 /**
+ * Wer schon einmal hier gespielt hat, ist „wieder“ da. Der Verein steht dann auch unter den früheren.
+ */
+function dct_spieler_seit( $s ) {
+	return $s['seit'] ? ( in_array( 'Borussia Mönchengladbach', $s['vereine'], true ) ? 'seit ' . $s['seit'] . ' wieder' : 'seit ' . $s['seit'] ) : '';
+}
+
+/**
  * „Rechtsverteidiger, 24 Jahre alt, seit 2021 bei Borussia Mönchengladbach. Der Vertrag läuft bis 2027.“
  */
 function dct_spieler_wer( $s ) {
 	$alter = dct_spieler_alter( $s );
 	$ende  = substr( (string) $s['vertrag'], 0, 4 );
-	$satz  = $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ( $s['seit'] ? ', seit ' . $s['seit'] . ' bei Borussia Mönchengladbach' : '' ) . '.';
+	$satz  = $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ( $s['seit'] ? ', ' . dct_spieler_seit( $s ) . ' bei Borussia Mönchengladbach' : '' ) . '.';
 	if ( $s['leihe'] ) {
 		return $satz . ' Ausgeliehen von ' . $s['leihe'] . ( $ende ? ' bis Sommer ' . $ende : '' ) . '.';
 	}
@@ -650,7 +657,8 @@ function dct_spieler_kopf() {
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$s = $post && 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
-	return $s ? $s['name'] . ' bei Gladbach: Zahlen und Stärken' : $titel;
+	// Wie in der Beschreibung: Stärken zeigt die Seite erst ab genug Spielzeit.
+	return $s ? $s['name'] . ' bei Gladbach: ' . ( $s['min'] >= DCT_SPIELER_AB ? 'Zahlen und Stärken' : ( $s['min'] ? 'Zahlen und Stationen' : 'Steckbrief' ) ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$s = 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
@@ -669,9 +677,34 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	// Was die Seite wirklich zeigt: ohne genug Spielzeit keine Stärken, ohne Mitteilung des Vereins kein Vertrag.
 	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB ? array( 'Stärken', 'Schwächen' ) : array(), array( 'Stationen' ), $s['vertrag'] ? array( 'Vertrag' ) : array() );
-	$text  = $s['name'] . ' spielt seit ' . $s['seit'] . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
+	$text  = $s['name'] . ' spielt ' . dct_spieler_seit( $s ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
+
+// Strukturierte Daten: Um wen geht es auf der Seite? Der Verein bleibt als zweites Thema stehen.
+add_filter( 'dcw_seo_graph', function ( $graph ) {
+	$s = dct_spieler_kopf();
+	foreach ( $s ? $graph : array() as $i => $teil ) {
+		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
+			$verein               = $teil['about'] ?? array();
+			$graph[ $i ]['about'] = array_values( array_filter( array(
+				array_filter( array(
+					'@type'     => 'Person',
+					'@id'       => dct_spieler_url( $s['id'] ) . '#person',
+					'name'      => $s['name'],
+					'birthDate' => dct_spieler_zeit( $s['geboren'] ) ? $s['geboren'] : '',
+					'jobTitle'  => 'Fußballspieler',
+					'memberOf'  => $verein,
+				) ),
+				$verein,
+			) ) );
+		}
+	}
+	return $graph;
+} );
+
+// Für die Sitemap: Neue Zahlen kommen über das Feld fd_spieler, das Datum der Seite bleibt dabei stehen.
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'spieler', 'vergleich' ), true ) ? max( (int) $zeit, min( time(), (int) dct_spieler_zeit( dct_spieler_daten()['stand'] ) ) ) : $zeit, 10, 2 );
 
 /**
  * Zeigt die Seite genug, dass eine Suchmaschine sie anbieten sollte? Wer kaum gespielt hat, steht hier nur für die Leser.
