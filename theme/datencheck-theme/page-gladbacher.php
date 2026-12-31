@@ -28,6 +28,7 @@ while ( have_posts() ) :
 		<h1><?php the_title(); ?></h1>
 		<p class="titelkopf__satz"><?php echo esc_html( count( $dct_alle ) . ' Spieler von früher bis heute. Je mehr Ligaspiele, desto größer steht der Name. Tipp auf einen, dann erzählt er dir seine Geschichte.' ); ?></p>
 	</header>
+	<p class="wand__zufall"><a class="pfeil" href="<?php echo esc_url( trailingslashit( get_permalink() ) . 'zufall/' ); ?>" rel="nofollow">Überrasch mich mit irgendeinem</a></p>
 	<form class="wand__wahl mit-js" role="search" aria-label="Gladbacher finden">
 		<label for="w-name">Name</label>
 		<input id="w-name" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -40,7 +41,6 @@ while ( have_posts() ) :
 		<ul><?php foreach ( $dct_liste as $dct_e ) : ?><li class="ist-<?php echo (int) $dct_gross( $dct_e ); ?>" data-pos="<?php echo esc_attr( $dct_e['p'] ); ?>"><?php echo dct_gladbacher_link( $dct_e, '', dct_lager_gesicht( $dct_e['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li> <?php endforeach; ?></ul>
 	</section>
 	<?php endforeach; ?>
-	<p class="wand__zufall"><a class="pfeil" href="<?php echo esc_url( trailingslashit( get_permalink() ) . 'zufall/' ); ?>" rel="nofollow">Überrasch mich mit irgendeinem</a></p>
 	<p class="klein wand__quelle"><?php echo dct_gladbacher_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 </main>
 	<?php

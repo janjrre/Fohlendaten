@@ -499,6 +499,8 @@ function dct_suche_meintest( $frage ) {
 		}
 	};
 	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( array_filter( dct_torjaeger(), fn( $s ) => $s['liga'] > 9 ) ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_alle() ) ), true );
+	// „rote karte“ meint nicht Roter Stern Belgrad.
+	$worte['Roter'] = false;
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {
 		$dazu( html_entity_decode( wp_strip_all_tags( $p->post_title . ' ' . $p->post_excerpt . ' ' . $p->post_content ), ENT_QUOTES, 'UTF-8' ), false );
 	}

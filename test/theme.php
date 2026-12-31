@@ -294,7 +294,8 @@ $pruefe( 'Album: Fotos vom Gegner bleiben draußen', array_map( fn( $t ) => (boo
 $a_soll = $a_ist = array();
 foreach ( dct_album() as $f ) {
 	$zeit = $f['tag'] % 100 ? strtotime( $f['tag'] . ' 12:00' ) : 0;
-	if ( $zeit && $zeit < time() && ( dct_zettel_am( $zeit ) || dct_zettel_am( $zeit, true ) ) ) {
+	// Ein Stadion, das zufällig an einem Tag fotografiert wurde, an dem Gladbach anderswo spielte, gehört nicht zum Spiel.
+	if ( $zeit && $zeit < time() && ( dct_lager()[ $f['id'] ]['wir'] ?? true ) && ( dct_zettel_am( $zeit ) || dct_zettel_am( $zeit, true ) ) ) {
 		$a_soll[ $f['tag'] ][] = $f['id'];
 	}
 }
@@ -325,6 +326,33 @@ $sortiert = function ( $l ) {
 	}, $l );
 };
 $pruefe( 'Spielseiten: Fotos vom Spieltag stehen beim richtigen Spiel (' . count( $a_soll ) . ')', $sortiert( $a_ist ), $sortiert( $a_soll ) );
+// Das Archivbild einer Spielseite: das richtige Stadion auch im Jahr des Umzugs, und nur Spieler, die damals hier waren.
+$l_ort = $l_wer = $l_zwei = array();
+if ( dct_lager() ) {
+	$l_tage = array( '20040207' => 'boekelberg', '20040417' => 'boekelberg', '20041023' => 'borussia-park', '19780114' => 'gruenwalder', '20020818' => 'elsterweg', '20050409' => 'olympia-muenchen', '20090516' => 'duesseldorf', '19840531' => 'wald-alt', '19780429' => 'rheinstadion', '19891007' => 'seppl-herberger' );
+	for ( $j = 1965; $j <= dct_spielzeit_von( (int) wp_date( 'Ymd' ) ); $j++ ) {
+		foreach ( dct_zettel( $j ) as $z ) {
+			$tag = (int) wp_date( 'Ymd', $z['zeit'] );
+			$bei = dct_lager_stadien()[ $z['heim'] ? 'Gladbach' : dct_archiv_verein( $z['gegner'] ) ] ?? array();
+			$da  = array_filter( $bei, fn( $o ) => ( $o[1] > 9999 ? $tag : intdiv( $tag, 10000 ) ) >= $o[1] && ( $o[2] > 9999 ? $tag : intdiv( $tag, 10000 ) ) <= $o[2] );
+			if ( count( $da ) > 1 && ! isset( dct_lager_stadien()['neutral'][ $tag ] ) ) {
+				$l_zwei[] = "$tag " . $z['gegner'];
+			}
+			$w = dct_lager_zum_spiel( $z );
+			$f = $w ? dct_lager()[ $w[0] ] : null;
+			if ( $f && isset( $l_tage[ $tag ] ) && $f['wo'] && 'stadion' === $f['art'] && $f['wo'] !== $l_tage[ $tag ] ) {
+				$l_ort[] = "$tag " . $w[0];
+			}
+			if ( $f && str_starts_with( $w[1], 'So sah' ) ) {
+				$fremd = array_filter( $f['wer'], fn( $id ) => ! in_array( $z['jahr'], dct_gladbacher()[ $id ]['j'], true ) );
+				if ( 'spiel' !== $f['art'] && count( $f['wer'] ) < 4 || 4 * count( $fremd ) > count( $f['wer'] ) ) {
+					$l_wer[] = "$tag " . $w[0] . ' ' . implode( ' ', $fremd );
+				}
+			}
+		}
+	}
+}
+$pruefe( 'Archivbilder: richtiges Stadion am Tag des Spiels, nie zwei zugleich, keine Spieler aus anderen Jahren', array( $l_ort, $l_zwei, $l_wer ), array( array(), array(), array() ) );
 $reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
 $pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );
 $pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );
@@ -1118,7 +1146,7 @@ $antworten = function ( $frei ) {
 $pruefe( 'Kommentare: „Antworten“ steht nur unter freigegebenen', array( $antworten( '1' ), $antworten( '0' ) ), array( array( true, false ), array( false, true ) ) );
 $pruefe( 'Fotos: Die letzte Kachel einer ungeraden Reihe geht über die ganze Breite', array( dct_kachel_form( 1, 7 ), dct_kachel_form( 5, 6 ), dct_kachel_form( 6, 7 ), dct_kachel_form( 3, 4 ), dct_kachel_form( 2, 4 ) ), array( 'mittel', 'mittel-breit', 'mittel', 'halb-breit', 'halb' ) );
 $pruefe( 'Fotos: Handys mit dreifacher Dichte bekommen Dateien für die doppelte', array( str_starts_with( dct_foto_sizes( 'text' ), '(max-width:639px) and (min-resolution:2.1dppx) 63vw, ' ), dct_foto_sizes( 'klein' ), dct_foto_sizes( 'voll' ) ), array( true, '(min-width:900px) 22rem, 10rem', '100vw' ) );
-$pruefe( 'Fotos: Ein Panorama wird im Rahmen vergrößert und bekommt eine größere Datei', array( dct_foto_sizes( 'mittel-breit', 2 ), dct_foto_sizes( 'klein', 1 ), dct_foto_sizes( 'klein', .5 ) ), array( '(max-width:639px) and (min-resolution:2.1dppx) 126vw, (min-width:900px) 48rem, (min-width:640px) 100vw, 200vw', '(min-width:900px) 22rem, 10rem', '(min-width:900px) 22rem, 10rem' ) );
+$pruefe( 'Fotos: Ein Panorama wird im Rahmen vergrößert und bekommt eine größere Datei', array( dct_foto_sizes( 'mittel-breit', 2 ), dct_foto_sizes( 'klein', 1 ), dct_foto_sizes( 'klein', .5 ) ), array( '(max-width:639px) and (min-resolution:2.1dppx) 126vw, (max-width:639px) and (max-resolution:1.9dppx) 44rem, (min-width:900px) 48rem, (min-width:640px) 100vw, 200vw', '(min-width:900px) 22rem, 10rem', '(min-width:900px) 22rem, 10rem' ) );
 // Stadionheft: acht Seiten für jedes Spiel, das kommen kann, auch gegen Vereine, gegen die Gladbach noch nie gespielt hat.
 $heft = function ( $dazu ) {
 	$s = $dazu + array( 'id' => 1, 'zeit' => time() + DAY_IN_SECONDS, 'pokal' => 0, 'nummer' => 15, 'runde' => '15. Spieltag', 'heim' => 1, 'gegner' => 'Bayern', 'gegner_id' => 40, 'tore' => null, 'offen' => false, 'zusatz' => '' );
@@ -1179,6 +1207,8 @@ $pruefe( 'Gladbacher: Suchtitel höchstens 62 Zeichen, Beschreibung höchstens 1
 	$b = dct_gladbacher_beschreibung( $e );
 	return mb_strlen( $t ) > 62 || mb_strlen( $b ) > 160 || ! str_starts_with( $t, $e['n'] . ': ' ) || ! str_starts_with( $b, $e['n'] ) || ! str_contains( $b, 'ladbach' ) || ! str_contains( $b, dct_gladbacher_texte()[ $e['id'] ]['satz'] ?? '' );
 } ) ), array() );
+$g_vorn = fn( $id ) => array( dct_gladbacher_nach( $g_alle[ $id ] ), wp_strip_all_tags( implode( ' ', array_map( fn( $x ) => $x['wort'] . ': ' . $x['text'], dct_gladbacher_besonderes( $g_alle[ $id ], $t_wer[ $g_alle[ $id ]['wer'] ] ?? null ) ) ) ) );
+$pruefe( 'Gladbacher: Nachnamen auch bei anderer Schreibweise der Tore, zwölf Trainer bei Kamps, keine Siege nach dem Abschied, kein „einziger Pass“', array( $g_vorn( 'ze-antonio' )[0], $g_vorn( 'jordan-siebatcheu' )[0], $g_vorn( 'igor-de-camargo' )[0], str_contains( $g_vorn( 'uwe-kamps' )[1], '12 Trainer' ), preg_match( '/Mai 1997/', $g_vorn( 'max-huiberts' )[1] . $g_vorn( 'michael-sternkopf' )[1] ), array_filter( array_keys( $g_alle ), fn( $id ) => preg_match( '/einzige Gladbacher mit einem Pass|stammen? auch|stammt auch/', $g_vorn( $id )[1] ) ) ), array( 'Zé António', 'Siebatcheu', 'De Camargo', true, 0, array() ) );
 $pruefe( 'Gladbacher: Suchtitel lässt weg, was nicht passt', array_map( fn( $id ) => dct_gladbacher_titel( $g_alle[ $id ] ), array( 'uwe-kamps', 'wolfgang-kleff', 'granit-xhaka', 'stefan-effenberg', 'patrick-herrmann' ) ), array( 'Uwe Kamps: Torwart in Gladbach, 1982 bis 2004', 'Wolfgang Kleff: Torwart in Gladbach zwischen 1968 und 1982', 'Granit Xhaka: Mittelfeldspieler in Gladbach, 2012 bis 2016', 'Stefan Effenberg: Mittelfeldspieler in Gladbach', 'Patrick Herrmann: Außenbahnspieler in Gladbach, 2010 bis 2024' ) );
 $pruefe( 'Gladbacher: Jede Besonderheit hat ein Wort und einen Satz mit Punkt, keine steht zweimal da', array_keys( array_filter( $g_alle, function ( $e ) use ( $t_wer ) {
 	$x = dct_gladbacher_besonderes( $e, $t_wer[ $e['wer'] ] ?? null );

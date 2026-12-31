@@ -160,8 +160,15 @@ $dct_pass     = array_filter( array(
 		<?php dct_fotozeile( $dct_dazu ); ?>
 	</section>
 	<?php endif; ?>
-	<?php $dct_erz = dct_gladbacher_geschichte( dct_spieler_gladbacher( $dct_s['id'] ) ); ?>
-	<?php if ( $dct_erz ) : ?><section class="mann__geschichte profi__geschichte" aria-labelledby="m-geschichte"><?php echo $dct_erz; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section><?php endif; ?>
+	<?php
+	$dct_gid  = dct_spieler_gladbacher( $dct_s['id'] );
+	$dct_erz  = dct_gladbacher_geschichte( $dct_gid );
+	$dct_foto = isset( dct_gladbacher()[ $dct_gid ] ) ? dct_gladbacher_foto( dct_gladbacher()[ $dct_gid ], null ) : 0;
+	?>
+	<?php if ( $dct_erz || $dct_foto ) : ?><section class="mann__geschichte profi__geschichte" aria-label<?php echo $dct_erz ? 'ledby="m-geschichte"' : '="Foto"'; ?>>
+		<?php if ( $dct_foto ) : ?><figure class="profi__foto<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>"><?php echo dct_foto_html( $dct_foto, 'mittel-breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
+		<?php echo $dct_erz; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	</section><?php endif; ?>
 	<?php $dct_t = dct_spieler_schuetze( $dct_s ); if ( $dct_t ) { get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_t ) ); } ?>
 	<section class="profi__pass" aria-labelledby="p-pass">
 		<div>

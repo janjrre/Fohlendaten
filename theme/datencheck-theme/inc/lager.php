@@ -5,7 +5,7 @@
  *
  * Ein Eintrag in fotos.json: t (Bildunterschrift ohne Punkt), a (Bildbeschreibung), u (Urheber), l (Lizenz), q (Seite mit dem Original), b und h (Maße der
  * großen Datei), wer (Kürzel aus gladbacher.json), tr (Trainer mit vollem Namen), tag („2022-05-08“, „2022-05“ oder „2022“), art (spieler, spiel, stadion, fans),
- * wo (Kürzel des Stadions), wir (zeigt Gladbach), x (Ausschnitt des Originals), g (dazu gibt es ein kleines quadratisches Porträt, Endung „-160.webp“).
+ * wo (Kürzel des Stadions), wir (zeigt Gladbach), x (Ausschnitt des Originals), g (dazu gibt es ein kleines quadratisches Porträt, Endung „-160.webp“), v (Merkmal der Dateien für den Zwischenspeicher).
  *
  * Überall, wo sonst die Nummer aus der Mediathek steht, darf auch das Kürzel aus dem Lager stehen.
  */
@@ -30,6 +30,12 @@ const DCT_LAGER_LIZENZEN = array(
 	'dl-de/by-2-0'    => 'https://www.govdata.de/dl-de/by-2-0',
 );
 
+/** Die Adresse einer Bilddatei, Größe „1280“, „640“ oder „160“. Mit dem Merkmal v der Datei darf der Browser sie ein Jahr behalten. */
+function dct_lager_url( $f, $groesse = '' ) {
+	$groesse = $groesse ? $groesse : ( $f['b'] > 640 ? '1280' : '640' );
+	return $f['url'] . '-' . $groesse . '.webp' . ( $f['v'] ? '?v=' . $f['v'] : '' );
+}
+
 /** Alle Fotos im Lager: Kürzel => Eintrag mit url (Adresse ohne „-640.webp“) und jahr. */
 function dct_lager() {
 	static $aus = null;
@@ -38,7 +44,7 @@ function dct_lager() {
 		foreach ( apply_filters( 'dct_fotolager', array() ) as $ordner => $url ) {
 			$datei = $ordner . 'fotos.json';
 			foreach ( is_readable( $datei ) ? (array) wp_json_file_decode( $datei, array( 'associative' => true ) ) : array() as $id => $f ) {
-				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'x' => false, 'g' => false );
+				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'x' => false, 'g' => false, 'v' => '' );
 				$f['jahr']  = (int) $f['tag'];
 				$f['url']   = $url . 'bilder/' . $id;
 				$aus[ $id ] = $f;
@@ -55,9 +61,11 @@ function dct_lager_foto( $id ) {
 
 function dct_lager_html( $f, $form = 'text', $ausschnitt = '', $eilig = false ) {
 	$klein = min( 640, $f['b'] );
-	$satz  = $f['url'] . "-640.webp {$klein}w" . ( $f['b'] > 640 ? ', ' . $f['url'] . '-1280.webp ' . $f['b'] . 'w' : '' );
-	return '<img src="' . esc_url( $f['url'] . ( $f['b'] > 640 ? '-1280' : '-640' ) . '.webp' ) . '"' . ( $f['b'] > 640 ? ' srcset="' . esc_attr( $satz ) . '" sizes="' . esc_attr( str_contains( $form, '(' ) ? $form : dct_foto_sizes( $form, 'text' === $form ? 1 : $f['b'] / max( 1, $f['h'] ) / 1.6 ) ) . '"' : '' )
-		. ' width="' . (int) $f['b'] . '" height="' . (int) $f['h'] . '" alt="' . esc_attr( $f['a'] ) . '"' . ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ? ' style="--ausschnitt:' . esc_attr( $ausschnitt ) . '"' : '' )
+	// Ein kleines Foto wird höchstens anderthalbmal so breit wie seine Pixel, sonst ist es auf dem Tablet unscharf.
+	$stil  = ( $f['b'] < 700 ? 'max-width:' . (int) ( 1.5 * $f['b'] ) . 'px;' : '' ) . ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ? '--ausschnitt:' . $ausschnitt : '' );
+	$satz  = dct_lager_url( $f, '640' ) . " {$klein}w" . ( $f['b'] > 640 ? ', ' . dct_lager_url( $f ) . ' ' . $f['b'] . 'w' : '' );
+	return '<img src="' . esc_url( dct_lager_url( $f ) ) . '"' . ( $f['b'] > 640 ? ' srcset="' . esc_attr( $satz ) . '" sizes="' . esc_attr( str_contains( $form, '(' ) ? $form : dct_foto_sizes( $form, 'text' === $form ? 1 : $f['b'] / max( 1, $f['h'] ) / 1.6 ) ) . '"' : '' )
+		. ' width="' . (int) $f['b'] . '" height="' . (int) $f['h'] . '" alt="' . esc_attr( $f['a'] ) . '"' . ( $stil ? ' style="' . esc_attr( $stil ) . '"' : '' )
 		. ( $eilig ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"' ) . ' decoding="async">';
 }
 
@@ -106,8 +114,9 @@ function dct_lager_von( $id ) {
 function dct_lager_gesicht( $id, $klasse = 'gesicht' ) {
 	foreach ( dct_lager_von( $id ) as $k ) {
 		$f = dct_lager()[ $k ];
-		if ( $f['g'] ) {
-			return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( $f['url'] . '-160.webp' ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
+		// Bei mehreren im Bild steht in g, wen das Porträt zeigt.
+		if ( true === $f['g'] || $f['g'] === (string) $id ) {
+			return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $f, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
 		}
 	}
 	return '';
@@ -124,6 +133,17 @@ function dct_lager_trainer( $name, $von, $bis ) {
 	$da = array_filter( dct_lager(), fn( $f ) => $name === $f['tr'] );
 	uasort( $da, fn( $a, $b ) => dct_lager_fern( $a['jahr'], $von, $bis ) + 6 * count( $a['wer'] ) <=> dct_lager_fern( $b['jahr'], $von, $bis ) + 6 * count( $b['wer'] ) );
 	return array_key_first( $da ) ?? 0;
+}
+
+/** Das kleine Porträt eines Trainers, erst eins als Trainer, sonst eins aus seiner Zeit als Spieler. Ohne Porträt leer. */
+function dct_lager_gesicht_trainer( $name, $jahr, $klasse = 'gesicht' ) {
+	$da = array_filter( dct_lager(), fn( $f ) => $name === $f['tr'] && true === $f['g'] );
+	uasort( $da, fn( $a, $b ) => abs( $a['jahr'] - $jahr ) <=> abs( $b['jahr'] - $jahr ) );
+	if ( $da ) {
+		return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( reset( $da ), '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
+	}
+	$id = array_search( $name, array_column( dct_gladbacher(), 'n', 'id' ), true );
+	return $id ? dct_lager_gesicht( $id, $klasse ) : '';
 }
 
 /** Fotos fürs Album „Gladbach in Bildern“: die mit „al“, wenn sie dort nicht schon aus der Mediathek stehen. */
@@ -194,17 +214,25 @@ function dct_lager_zum_spiel( $z ) {
 	$dort   = fn( $wer ) => array_filter( dct_lager_stadien()[ $wer ] ?? array(), fn( $o ) => ( $o[1] > 9999 ? $tag : $jahr ) >= $o[1] && ( $o[2] > 9999 ? $tag : $jahr ) <= $o[2] );
 	$daheim = array_column( dct_lager_stadien()['Gladbach'] ?? array(), 0 );
 	$orte   = array_map( fn( $o ) => array( $o[0], 84, $z['heim'] ? dct_lager_zuhause( $o[0] ) : 'Hier ' . ( 'Stuttgarter Kickers' === $gegner ? 'spielten' : ( 2100 === $o[2] ? 'spielt' : 'spielte' ) ) . ' ' . preg_replace( '/^den /', 'der ', dct_gegner_den( $gegner ) ) . ( 2100 === $o[2] ? '' : ' damals' ) . ' zu Hause.' ), ! empty( $z['neutral'] ) ? array() : $dort( $z['heim'] ? 'Gladbach' : $gegner ) );
-	// Aus vielen Orten gibt es kein freies Foto. Dann zeigt die Seite Gladbachs Stadion in dieser Zeit.
+	// Ein einzelnes Spiel woanders als sonst: Finale, Platzsperre, Umbau. Dann zählt nur dieser Ort.
 	$dahin  = dct_lager_stadien()['neutral'][ $tag ] ?? '';
 	if ( $dahin ) {
-		$orte[] = array( $dahin, 108, false !== strpos( (string) $z['runde'], 'inale' ) && false === strpos( (string) $z['runde'], 'lfinale' ) ? 'In diesem Stadion wurde das Finale gespielt.' : 'In diesem Stadion wurde gespielt.' );
+		$orte = array( array( $dahin, empty( $z['neutral'] ) ? 84 : 108, preg_match( '/(?<!l)finale/i', (string) $z['runde'] ) ? 'In diesem Stadion wurde das Finale gespielt.' : 'In diesem Stadion wurde gespielt.' ) );
 	}
-	$orte   = array_merge( $orte, $z['heim'] ? array() : array_map( fn( $o ) => array( $o[0], 50, dct_lager_zuhause( $o[0] ) ), $dort( 'Gladbach' ) ) );
+	// Aus vielen Orten gibt es kein freies Foto. Dann zeigt die Seite einen Spieler aus dem Kader dieser Saison, zuletzt Gladbachs Stadion.
+	$orte = array_merge( $orte, $z['heim'] ? array() : array_map( fn( $o ) => array( $o[0], 40, dct_lager_zuhause( $o[0] ) ), $dort( 'Gladbach' ) ) );
+	$kader = array_filter( dct_gladbacher(), fn( $e ) => in_array( $z['jahr'], $e['j'], true ) );
 	foreach ( dct_lager() as $k => $f ) {
-		$fern = $f['jahr'] ? abs( $f['jahr'] - $jahr ) : 40;
-		if ( $f['wir'] && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 3 ) && $fern < 3 ) {
+		$fern   = $f['jahr'] ? abs( $f['jahr'] - $jahr ) : 40;
+		$dabei  = count( array_intersect( $f['wer'], array_keys( $kader ) ) );
+		$fremde = count( $f['wer'] ) - $dabei;
+		// Auf einem Mannschaftsfoto dürfen ein paar andere stehen, bei wenigen mit Namen müssen alle damals hier gespielt haben.
+		if ( $f['wir'] && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 3 ) && $fern < 3 && ( count( $f['wer'] ) > 8 ? $fremde * 4 <= count( $f['wer'] ) : ! $fremde ) ) {
 			// Der leere Bökelberg passt nicht zum Spiel in Rostock, da ist das Stadion dort besser.
 			$dazu( $k, 96 - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), 'So sah Gladbach in diesen Jahren aus.' );
+		}
+		if ( 1 === $dabei && ! $fremde && 'spieler' === $f['art'] && $fern < 16 ) {
+			$dazu( $k, 66 - 2 * $fern - ( $f['wir'] ? 0 : 6 ), dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) . ' gehörte in dieser Saison zum Kader.' );
 		}
 		if ( $trainer && $trainer === $f['tr'] && $fern < 12 ) {
 			$dazu( $k, 78 - 3 * $fern, $trainer . ( $z['zeit'] > time() ? ' ist' : ' war an diesem Tag' ) . ' Gladbachs Trainer.' );
@@ -215,7 +243,7 @@ function dct_lager_zum_spiel( $z ) {
 			}
 		}
 	}
-	return dct_lager_wahl( $wahl, dct_zettel_kurz( $z ) . $z['jahr'] );
+	return dct_lager_wahl( dct_lager_scharf( $wahl ), dct_zettel_kurz( $z ) . $z['jahr'] );
 }
 
 /** Was der Satz zu einem Foto von Gladbachs Stadion sagt. */
@@ -245,13 +273,29 @@ function dct_lager_zur_zeit( $e ) {
 	$wahl = array();
 	foreach ( dct_lager() as $k => $f ) {
 		$fern = dct_lager_fern( $f['jahr'], $von, $bis );
+		// Erst alles aus seiner Zeit, danach das Nächste davor oder danach.
 		if ( $f['wir'] && $fern < 6 && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 2 ) ) {
-			$wahl[ $k ] = array( 100 - 9 * $fern, '' );
+			$wahl[ $k ] = array( $fern ? 80 - 6 * $fern : 100, '' );
 		} elseif ( in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) && ( 'boekelberg' === $f['wo'] ? $von < 2005 : $bis > 2003 ) ) {
-			$wahl[ $k ] = array( 82 - min( 40, $fern ), dct_lager_zuhause( $f['wo'] ) );
+			$wahl[ $k ] = array( $fern ? 70 - min( 40, $fern ) : 96, dct_lager_zuhause( $f['wo'] ) );
 		}
 	}
-	return dct_lager_wahl( $wahl, $e['id'] );
+	return dct_lager_wahl( dct_lager_scharf( $wahl ), $e['id'] );
+}
+
+/** Ein kleines Foto kommt nur dran, wenn es kein ähnlich gutes in groß gibt. */
+function dct_lager_scharf( $wahl ) {
+	foreach ( $wahl as $k => $w ) {
+		$wahl[ $k ][0] -= dct_lager()[ $k ]['b'] < 600 ? 15 : 0;
+	}
+	return $wahl;
+}
+
+/** Was vor diesem Foto steht: Liegt es nicht in seinen Jahren hier, sagt es das auch. */
+function dct_lager_zur_zeit_wort( $e, $k ) {
+	$von = $e['z'][0][0] ?? 0;
+	$bis = $e['z'] ? end( $e['z'] )[1] ?? ( $e['j'] ? max( $e['j'] ) + 1 : $von ) : 0;
+	return dct_lager_fern( dct_lager()[ $k ]['jahr'], $von, $bis ) ? 'Archivbild, nicht aus seiner Zeit in Gladbach.' : 'Archivbild aus seinen Jahren.';
 }
 
 /** Das Archivbild mit seiner Zeile darunter. Vorn steht, was es nicht ist, damit es niemand für ein Foto von diesem Tag hält. */

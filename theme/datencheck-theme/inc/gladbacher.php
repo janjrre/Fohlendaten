@@ -144,8 +144,13 @@ add_filter( 'redirect_canonical', fn( $ziel ) => is_404() && get_query_var( 'gla
 
 /** Der Nachname: „Heynckes“, „ter Stegen“, „De Jong“, bei „Raffael“ der ganze Name. */
 function dct_gladbacher_nach( $e ) {
-	if ( $e['wer'] ) {
-		return explode( ',', $e['wer'] )[0];
+	$wer = explode( ',', $e['wer'] )[0];
+	// Das Archiv der Tore schreibt manche anders: „Bögelund“ für Bøgelund, „Zé Antonio“ für Zé António.
+	if ( '' !== $wer && str_ends_with( mb_strtolower( $e['n'] ), mb_strtolower( $wer ) ) ) {
+		return $wer;
+	}
+	if ( '' !== $wer && remove_accents( $wer ) === remove_accents( $e['n'] ) ) {
+		return $e['n'];
 	}
 	return preg_match( '/\s((?:(?:van|von|vom|de|den|der|ter|ten|la|le|el|al|du|dos|da|di)\s)*\S+)$/iu', $e['n'], $m ) ? $m[1] : $e['n'];
 }

@@ -247,7 +247,8 @@ function dct_foto_sizes( $form, $mal = 1 ) {
 		'text'         => array( '63vw', '(min-width:900px) 58rem, 100vw' ),
 		'motiv'        => array( '63vw', '100vw' ),
 	)[ $form ] ?? array( '', '100vw' );
-	$sizes  = ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . $breite[1];
+	// Einfachen Handys zwischen ein und zwei Bildpunkten je Pixel reicht über die ganze Breite die kleine Datei mit 640 Punkten.
+	$sizes  = ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . ( '63vw' === $breite[0] ? '(max-width:639px) and (max-resolution:1.9dppx) 22rem, ' : '' ) . $breite[1];
 	return $mal > 1 ? preg_replace_callback( '/([\d.]+)(vw|rem)/', fn( $m ) => round( $m[1] * $mal ) . $m[2], $sizes ) : $sizes;
 }
 
@@ -323,7 +324,7 @@ function dct_foto_groesse( $id ) {
 /** Adresse eines Fotos aus der Mediathek oder dem Fotolager. */
 function dct_foto_url( $id, $groesse = '2048x2048' ) {
 	$lager = dct_lager_foto( $id );
-	return $lager ? $lager['url'] . ( $lager['b'] > 640 ? '-1280' : '-640' ) . '.webp' : (string) wp_get_attachment_image_url( $id, $groesse );
+	return $lager ? dct_lager_url( $lager ) : (string) wp_get_attachment_image_url( $id, $groesse );
 }
 
 /** Klassen für Seiten mit einem Foto neben dem Text. Ein hochkantes ist so hoch, dass daneben beide Abschnitte Platz haben. */
@@ -542,7 +543,6 @@ function dct_wege_dazu() {
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'deine-spiele'   => "Deine Spiele: Wo\u{a0}warst du dabei?",
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
-		'deine-elf'      => 'Stell deine Elf auf',
 		'tippspiel'      => 'Tippspiel: Wie geht es aus?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
 		'stadionheft'    => 'Stadionheft zum Drucken und Falten',

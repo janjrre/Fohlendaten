@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.80.0
+Version: 4.81.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4563,7 +4563,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .wand .titelkopf { padding-bottom: 1.5rem; } .wand .titelkopf__satz { color: var(--d-text); }
 .wand__wahl { display: grid; gap: .5rem 1rem; padding: 0 var(--seite) 1.75rem; }
 .wand__wahl label { font-weight: 700; }
-.wand__wahl input { width: 100%; min-height: 3rem; padding: 0 .9rem; border: 2px solid #fff; border-radius: 0; background: var(--schwarz); color: #fff; font: 700 var(--t4)/1 var(--text); -webkit-appearance: none; appearance: none; }
+.wand__wahl input { width: 100%; min-height: 3rem; padding: 0 .9rem; border: 2px solid #fff; border-radius: 0; background: var(--schwarz); color: #fff; font: 700 var(--t4)/1 var(--text); -webkit-appearance: none; appearance: none; color-scheme: dark; }
 .wand__wahl [role="group"] { display: flex; flex-wrap: wrap; gap: 2px; margin-top: .5rem; }
 .wand__wahl button { min-height: 2.75rem; padding: 0 .9rem; border: 0; background: #1c2a23; color: #fff; font-weight: 700; }
 .wand__wahl [aria-pressed="true"] { background: #fff; color: var(--schwarz); }
@@ -4577,7 +4577,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (hover: hover) { .wand__zeit a:hover { color: var(--gruen-hell); } }
 .wand .gesicht { display: inline-block; width: max(1.9rem, .86em); height: max(1.9rem, .86em); margin-right: .2em; object-fit: cover; vertical-align: -.12em; }
 .wand.ist-gefiltert .wand__zeit li { --w: 2.1rem; } .wand.ist-gefiltert .wand__zeit a { color: #fff; }
-.wand__zufall { padding: 1.5rem var(--seite) 0; border-top: 1px solid var(--d-linie); } .wand__zufall .pfeil { color: #fff; }
+.wand__zufall { padding: 0 var(--seite) 1.25rem; } .wand__zufall .pfeil { color: #fff; }
 .wand .wand__quelle { max-width: 46em; margin: 1rem var(--seite) 0; padding-bottom: 2rem; color: var(--d-text); } .wand__quelle a { color: #fff; }
 
 .mann__kopf { padding: .5rem var(--seite) 2rem; background: var(--schwarz); color: #fff; overflow: hidden; }
@@ -4658,6 +4658,19 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__archiv figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; }
 .mann__archiv small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
 @media print { .mann__archiv { max-width: 10cm; break-inside: avoid; } .mann__archiv * { color: #000; } }
+
+/* Porträts in der Trainerliste, Foto über der Geschichte im Profil */
+.trainer__wer.hat-gesicht { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; } .trainer__wer .gesicht { width: 4rem; height: 4rem; object-fit: cover; }
+.profi__foto { margin-bottom: 2rem; } .profi__foto img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: cover; object-position: 50% 20%; }
+.profi__foto figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; } .profi__foto small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
+@media (min-width: 40rem) { .profi__foto { max-width: 24rem; } .profi__foto.hat-hochbild { max-width: 20rem; } }
+@media (min-width: 60rem) {
+	.profi__geschichte:has(.profi__foto) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); grid-template-rows: repeat(29, auto) 1fr; column-gap: 4rem; align-items: start; } .profi__geschichte:has(.profi__foto) > * { grid-column: 1; }
+	.profi__geschichte:has(.profi__foto) > .profi__foto { grid-area: 1 / 2 / span 30 / 3; justify-self: end; width: 100%; margin-bottom: 0; }
+}
+@media (max-width: 22.4rem) { .trainer__wer .gesicht { width: 2.75rem; height: 2.75rem; } .trainer__wer.hat-gesicht { column-gap: .5rem; } }
+@media (max-width: 18em) { .trainer__wer.trainer__wer .gesicht { display: none; } .trainer__wer.trainer__wer.hat-gesicht { grid-template-columns: minmax(0, 1fr); } }
+@media print { .profi__foto { max-width: 8cm; break-inside: avoid; } .profi__foto * { color: #000; } .trainer__wer.hat-gesicht { grid-template-columns: minmax(0, 1fr) auto; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

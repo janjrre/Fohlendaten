@@ -168,15 +168,20 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	/* Herkunft. */
 	$land = dct_gladbacher_laender( $e )[0] ?? '';
 	if ( $land ) {
-		$wer = $l['land'][ $land ];
-		$von = dct_gladbacher_aus( $land );
+		$wer  = $l['land'][ $land ];
+		$von  = dct_gladbacher_aus( $land );
+		$fuer = 'ür ' . ( str_starts_with( $von, 'aus de' ) ? 'die ' : '' ) . $land;
+		$elf  = array_filter( $wer, fn( $x ) => in_array( $land, array_column( dct_gladbacher()[ $x ]['e'], 0 ), true ) );
+		// Wo jemand geboren ist, sagt das Land hier nicht: Grifo spielte für Italien und kommt aus Pforzheim.
 		if ( 1 === count( $wer ) ) {
-			$fuer = 'für ' . ( str_starts_with( $von, 'aus de' ) ? 'die ' : '' ) . $land;
-			$rein( 80, 'land', $land, in_array( $land, array_column( $e['e'], 0 ), true ) ? $satz( 'land', 'Außer ihm spielte noch kein Gladbacher ' . $fuer . '.', 'Weder vor noch nach ihm hatte Gladbach einen Nationalspieler ' . $von . '.' ) : 'Der einzige Gladbacher mit einem Pass ' . $von . '.' );
+			// Einen zweiten Pass kennt die Liste nicht, deshalb steht hier nur, was sicher ist.
+			if ( $elf ) {
+				$rein( 80, 'land', $land, $satz( 'land', 'Außer ihm spielte noch kein Gladbacher f' . $fuer . '.', 'Weder vor noch nach ihm hatte Gladbach einen Nationalspieler ' . $von . '.' ) );
+			}
 		} elseif ( count( $wer ) < 6 ) {
-			$rein( 62 - count( $wer ), 'land', $land, ucfirst( $von ) . ( 2 === count( $wer ) ? ' stammt' : ' stammen' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' );
+			$rein( 62 - count( $wer ), 'land', $land, count( $elf ) === count( $wer ) ? 'F' . $fuer . ( 2 === count( $wer ) ? ' spielte' : ' spielten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' : 'Einen Pass ' . $von . ( 2 === count( $wer ) ? ' hatte' : ' hatten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' );
 		} else {
-			$rein( 32, 'land', $land, 'Einer von ' . dct_zahlwort( count( $wer ) ) . ' Gladbachern ' . $von . ', wie ' . dct_gladbacher_namen( array_slice( array_diff( $wer, array( $id ) ), crc32( $id ) % ( count( $wer ) - 3 ), 3 ), $id ) . '.' );
+			$rein( 32, 'land', $land, 'Einer von ' . dct_zahlwort( count( $wer ) ) . ' Gladbachern mit einem Pass ' . $von . ', wie ' . dct_gladbacher_namen( array_slice( array_diff( $wer, array( $id ) ), crc32( $id ) % ( count( $wer ) - 3 ), 3 ), $id ) . '.' );
 		}
 	}
 	$ort = $e['o'] ? $l['ort'][ $e['o'] ] : array();
@@ -326,7 +331,9 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 			$rein( 63 - max( $platz ), 'jahr', 'Nie schlechter als Platz ' . max( $platz ), 'In ' . dct_zahlwort( count( $platz ) ) . ' Bundesligajahren mit ihm landete Gladbach immer oben.' );
 		}
 	}
-	$bank = array_unique( array_column( array_filter( dct_trainer_spiele(), fn( $x ) => in_array( $x['saison'], $e['j'], true ) ), 'trainer' ) );
+	// Wer im Winter ging, war im Frühjahr derselben Saison nicht mehr da. Und wer zweimal Trainer war, zählt einmal.
+	$mit_ihm = fn( $x ) => in_array( $x['saison'], $e['j'], true ) && ( ! $e['z'] || array_filter( $e['z'], fn( $z ) => (int) wp_date( 'Y', $x['datum'] ) >= $z[0] && ( ! $z[1] || (int) wp_date( 'Y', $x['datum'] ) <= $z[1] ) ) );
+	$bank    = array_unique( array_map( fn( $x ) => dct_trainer_liste()[ $x['trainer'] ][0], array_filter( dct_trainer_spiele(), $mit_ihm ) ) );
 	if ( count( $bank ) > 5 ) {
 		$rein( 42 + 2 * count( $bank ), 'bank', dct_menge( count( $bank ), 'Trainer', 'Trainer' ), 'So viele saßen in Gladbach auf der Bank, als er im Kader stand.' );
 	}
@@ -343,7 +350,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		$rein( 22 + min( 8, count( $name ) ), 'name', explode( ' ', $e['n'] )[0], 'So hießen ' . dct_zahlwort( count( $name ) ) . ' Gladbacher, zum Beispiel auch ' . dct_gladbacher_namen( array_slice( array_diff( $name, array( $id ) ), crc32( $id ) % max( 1, count( $name ) - 2 ), 2 ), $id ) . '.' );
 	}
 	if ( $e['j'] && count( $e['j'] ) < 4 ) {
-		$hoch = array_filter( dct_trainer_spiele(), fn( $x ) => in_array( $x['saison'], $e['j'], true ) && $x['tore'] - $x['gegen'] > 3 );
+		$hoch = array_filter( dct_trainer_spiele(), fn( $x ) => $mit_ihm( $x ) && $x['tore'] - $x['gegen'] > 3 );
 		usort( $hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
 		if ( $hoch ) {
 			$rein( 30 + min( 12, $hoch[0]['tore'] - $hoch[0]['gegen'] ), 'hoch', $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Der höchste Ligasieg, als er im Kader stand: ' . esc_html( dct_gegen( $hoch[0] ) ) . ' ' . dct_gladbacher_spieltag( (int) wp_date( 'Ymd', $hoch[0]['datum'] ) ) . '.' );

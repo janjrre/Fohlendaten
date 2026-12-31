@@ -138,7 +138,7 @@ function dct_chronik_bahn( $kapitel, $i ) {
 	}
 	// Zweimal dieselbe Linie: Die graue zeigt, wo es hingeht, die grüne wächst beim Lesen darüber.
 	$linie = fn( $art ) => '<svg class="' . $art . '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . ( $fest ? '<path d="' . $fest . '"/>' : '' ) . ( $offen ? '<path class="ist-offen" d="' . $offen . '"/>' : '' ) . '</svg>';
-	return '<div class="kapitel__bahn">' . ( $fest || $offen ? $linie( 'bahn__grund' ) . $linie( 'bahn__gruen' ) : '' ) . dct_chronik_gabel( end( $punkte ), $j / $n ) . '<ol aria-label="' . ( 1 === $n ? 'Spielzeit' : 'Spielzeiten' ) . ' im Kapitel ' . (int) $kapitel[ $i ]['jahr'] . '">' . $marken . '</ol></div>';
+	return '<div class="kapitel__bahn">' . ( $fest || $offen ? $linie( 'bahn__grund' ) . $linie( 'bahn__gruen' ) : '' ) . dct_chronik_gabel( end( $punkte ), ( $n - 1 ) / $n ) . '<ol aria-label="' . ( 1 === $n ? 'Spielzeit' : 'Spielzeiten' ) . ' im Kapitel ' . (int) $kapitel[ $i ]['jahr'] . '">' . $marken . '</ol></div>';
 }
 
 function dct_chronik_marke( $z, $x, $y ) {
