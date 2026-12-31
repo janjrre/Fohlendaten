@@ -181,17 +181,19 @@ elif not KURZ:
     seiten = ['/saison/', '/spieltag/', '/tippspiel/', '/transfers/', '/spieler/', '/gladbacher/', '/pokal/', '/spielarchiv/', '/stoebern/', '/impressum/', '/datenschutz/', '/bildnachweise/', '/kontakt/'] + [l.replace(WEB, '') for _, l in beitraege[:8] if l.startswith(WEB)]
     kaputt = []
     for weg in seiten:
-        s, t, _, _ = hol(WEB + weg)
+        # Sind mehrere Seiten kaputt, liegt es nicht an einem Aussetzer. Dann reicht je ein Versuch.
+        s, t, _, _ = hol(WEB + weg, versuche=3 if len(kaputt) < 2 else 1)
         text = lesbar(t)
         if s != 200:
             if weg != '/kontakt/' or s != 404:  # Eine Kontaktseite gibt es vielleicht nicht.
                 kaputt.append(f'{weg} antwortet mit {s}')
-        elif re.search(r'(Fatal error|Parse error|Warning|Deprecated|Notice): .{0,200} on line \d+', text):
+        elif re.search(r'(Fatal error|Parse error|Warning|Deprecated|Notice)\s*:\s.{0,400}?\bon line\s+\d+', text):
             kaputt.append(f'{weg} zeigt eine PHP-Meldung')
         elif 'critical error on this website' in text or 'kritischen Fehler' in text:
             kaputt.append(f'{weg} zeigt nur die Fehlerseite von WordPress')
         elif re.search(r'\[[A-ZÄÖÜ][^\[\]]{4,200}\]', text):
-            kaputt.append(f'{weg} zeigt einen Platzhalter in eckigen Klammern')
+            # Kann auch eine Ergänzung in einem Zitat sein, deshalb nur ein Hinweis.
+            hinweise.append(f'{weg} enthält Text in eckigen Klammern. Ist ein Platzhalter stehen geblieben?')
         time.sleep(0 if TEST else .5)
     pruefe(f'{len(seiten)} wichtige Seiten', not kaputt, '; '.join(kaputt))
     zahlen()
