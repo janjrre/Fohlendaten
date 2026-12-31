@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Datencheck-Werkzeuge
- * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Sicherheit und Sicherung.
- * Version:           1.5.0
+ * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Gastzugänge, Sicherheit und Sicherung.
+ * Version:           1.6.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Fohlendaten
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCW_VERSION', '1.5.0' );
+define( 'DCW_VERSION', '1.6.0' );
 define( 'DCW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DCW_URL', plugin_dir_url( __FILE__ ) );
 
@@ -33,6 +33,10 @@ require_once DCW_DIR . 'inc/sicherung.php';
 require_once DCW_DIR . 'inc/aufraeumen.php';
 require_once DCW_DIR . 'inc/zeitplaner.php';
 require_once DCW_DIR . 'inc/start.php';
+require_once DCW_DIR . 'inc/gaeste.php';
+if ( is_admin() ) {
+	require_once DCW_DIR . 'inc/gaeste-seite.php';
+}
 
 /**
  * Formate als Kategorien anlegen, wenn das Plugin aktiviert wird.
