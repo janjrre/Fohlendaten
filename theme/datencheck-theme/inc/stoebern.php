@@ -330,15 +330,18 @@ function dct_werkzeug_fund( $w ) {
 }
 
 /**
- * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste.
+ * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird eine eigene Gruppe mit Überschrift.
  */
 function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) {
-	$da    = array_column( dct_werkzeuge(), null, 'slug' );
-	$liste = array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $welche ) ) );
-	if ( ! $liste ) {
+	$da      = array_column( dct_werkzeuge(), null, 'slug' );
+	$nimm    = fn( $slugs ) => array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $slugs ) ) );
+	$gruppen = array_filter( array_map( $nimm, array_filter( $welche, 'is_array' ) ) );
+	$liste   = $nimm( array_filter( $welche, 'is_string' ) );
+	if ( ! $liste && ! $gruppen ) {
 		return '';
 	}
 	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
+	$zeile = fn( $w ) => '<li>' . $text( $w ) . '</li>';
 	$html = '';
 	foreach ( array_splice( $liste, 0, $gross ) as $oben ) {
 		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
@@ -353,7 +356,8 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
 	}
 	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . $html . '</div>'
-		. ( $liste ? '<ul>' . implode( '', array_map( fn( $w ) => '<li>' . $text( $w ) . '</li>', $liste ) ) . $dazu_li . '</ul>' : '' ) . '</section>';
+		. '<div>' . ( $liste || ! $gruppen && $dazu_li ? '<ul class="regal__liste">' . implode( '', array_map( $zeile, $liste ) ) . $dazu_li . '</ul>' : '' )
+		. implode( '', array_map( fn( $name, $drin ) => '<p class="regal__gruppe" id="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . esc_html( $name ) . '</p><ul class="regal__liste" aria-labelledby="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . implode( '', array_map( $zeile, $drin ) ) . '</ul>', array_keys( $gruppen ), $gruppen ) ) . '</div></section>';
 }
 
 /**

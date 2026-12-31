@@ -58,7 +58,7 @@
 		const wo = d.ausweich[ s.tag ];
 		text.replaceChildren( el( 'b', '', `gegen ${ wer( s ) }` ), el( 'span', '', `${ s.offen ? ( s.tag ? datum( s.tag ) : 'noch ohne Termin' ) : datum( s.tag ) }${ wo ? `, ${ wo }` : '' }` ), el( 'small', '', `Reihe ${ zeit( s.jahr ) }, Platz ${ s.k + 1 }${ s.liga === 2 ? ', 2.' + NB + 'Liga' : '' }` ) );
 		const url = adresse( s );
-		if ( url ) { const a = el( 'a', 'pfeil', 'Zum Spiel' ); a.href = url; a.setAttribute( 'aria-label', `Zum Spiel gegen ${ wer( s ) }, ${ s.tag ? datum( s.tag ) : 'noch ohne Termin' }` ); wege.append( a ); }
+		if ( url ) { const a = el( 'a', 'pfeil', 'Zum Spielzettel' ); a.href = url; a.setAttribute( 'aria-label', `Zum Spielzettel gegen ${ wer( s ) }, ${ s.tag ? datum( s.tag ) : 'noch ohne Termin' }` ); wege.append( a ); }
 		if ( ! s.offen && gegner.value !== '' && d.duelle ) { const a = el( 'a', 'pfeil', 'Alle Duelle' ); a.href = `${ d.duelle }${ d.gegner[ s.g ][ 1 ] }/`; wege.append( a ); }
 	}
 	const siebe = () => {

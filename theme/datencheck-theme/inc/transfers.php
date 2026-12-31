@@ -255,11 +255,11 @@ function dct_transfers_hinweis() {
 	$html = '';
 	foreach ( $t['vorn'] as $e ) {
 		$fest  = 'bestätigt' === $e['art'];
-		$html .= '<li class="geruecht--' . esc_attr( $e['richtung'] ) . '"><a href="' . esc_url( $t['url'] . '#' . $e['id'] ) . '">' . esc_html( $e['kurz'] ) . '</a><span>' . esc_html( $e['richtung'] . ', ' . ( $fest ? 'bestätigt' : DCT_STUFEN[ $e['stufe'] ][0] ) ) . '</span>'
+		$html .= '<li class="geruecht--' . esc_attr( $e['richtung'] ) . '"><a href="' . esc_url( $t['url'] . '#' . $e['id'] ) . '">' . esc_html( $e['kurz'] ) . '</a><span>' . esc_html( ( 'kommt' === $e['richtung'] ? 'Zugang: ' : 'Abgang: ' ) . ( $fest ? 'bestätigt' : DCT_STUFEN[ $e['stufe'] ][0] ) ) . '</span>'
 			. dct_transfers_balken( (int) $e['stufe'], $fest ) . '</li>';
 	}
 	return '<section class="markt" aria-labelledby="markt-titel"><div class="markt__innen"><div><p class="rubrik">Transfers</p><h2 class="ueberschrift" id="markt-titel"><a href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['fazit'] ? rtrim( $t['fazit'], '.' ) : 'Wer kommt, wer geht?' ) . '</a></h2>'
-		. '<p><a class="pfeil" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['geruechte'] > 1 ? 'Alle ' . $t['geruechte'] . ' Gerüchte mit Quellen' : 'Alle Namen mit Quellen' ) . '</a></p></div><ul>' . $html . '</ul></div></section>';
+		. '<p><a class="pfeil" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['geruechte'] > 1 ? 'Alle ' . $t['geruechte'] . ' Gerüchte mit Quellen' : 'Alle Namen mit Quellen' ) . '</a></p></div><div><ul>' . $html . '</ul><p class="klein">Je voller der Balken, desto wahrscheinlicher der Wechsel. So schätzen wir es ein.</p></div></div></section>';
 }
 
 /**

@@ -320,7 +320,7 @@ function dct_zettel_pokalfakten( $z ) {
 			$liste[] = array( "$wir:$die", ( $wir > $die ? 'Höchster Sieg' : 'Höchste Niederlage' ) . " im $wo bis zu diesem Tag", 'Davor war es ein ' . $bisher[0]['tore'] . ':' . $bisher[0]['gegen'] . ' gegen ' . dct_gegner_den( $bisher[0]['gegner'] ) . ' ' . $am( $bisher[0] ) . '.' );
 		} elseif ( $gleich ) {
 			$s       = end( $gleich );
-			$liste[] = array( ( count( $gleich ) + 1 ) . '.', "Mal $wir:$die aus Gladbacher Sicht", "Im $wo seit 1965. Davor zuletzt " . $am( $s ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) . '.' );
+			$liste[] = array( (string) ( count( $gleich ) + 1 ), dct_zettel_so_oft( $wir, $die ), "Im $wo seit 1965, dieses Spiel mitgezählt. Davor zuletzt " . $am( $s ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) . '.' );
 		}
 	}
 	$gegen = fn( $s ) => dct_gegner_heute( $s['gegner'] ) === dct_gegner_heute( $z['gegner'] );

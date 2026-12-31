@@ -51,7 +51,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 		<h2 class="ueberschrift" id="z-lauf"><?php echo esc_html( dct_spielzeit_kurventitel( $dct_z ) ); ?></h2>
 		<div class="lauf__innen">
 			<div class="lauf__bild">
-				<p class="unterzeile">Tabellenplatz nach jedem Spieltag<?php echo $dct_ab ? ', unten hell die ' . ( ( $dct_z['jahr'] > 1980 && $dct_z['jahr'] < 1991 ) || $dct_z['jahr'] > 2007 ? 'Plätze für Relegation und Abstieg' : 'Abstiegsplätze' ) : ''; ?></p>
+				<p class="unterzeile">Tabellenplatz nach jedem Spieltag<?php echo $dct_ab ? ', unten hell die ' . ( ( $dct_z['jahr'] > 1980 && $dct_z['jahr'] < 1991 ) || $dct_z['jahr'] > 2007 ? 'Plätze für Relegation und Abstieg' : 'Abstiegsplätze' ) : ''; ?>. <span class="mit-js">Tipp auf die Linie, dann siehst du das Spiel.</span></p>
 				<div class="lauf__feld">
 					<div class="lauf__plaetze">
 						<?php foreach ( array_unique( array( 1, (int) round( $dct_z['vereine'] / 2 ), $dct_z['vereine'] ) ) as $dct_p ) : ?><span aria-hidden="true" style="top:<?php echo esc_attr( round( ( $dct_p - .5 ) / $dct_z['vereine'] * 100, 2 ) ); ?>%"><?php echo (int) $dct_p; ?></span><?php endforeach; ?>

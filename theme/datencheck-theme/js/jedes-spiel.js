@@ -152,7 +152,7 @@
 		fahne.hidden = true;
 		offen = false;
 		zeile.replaceChildren( el( 'b', '', `${ s.tore }:${ s.gegen }` ), ' ' + satz( s ) + '. ' );
-		if ( weg ) { const a = el( 'a', '', story ? 'Die Geschichte dazu' : 'Zum Spiel' ); a.href = weg; zeile.append( a ); }
+		if ( weg ) { const a = el( 'a', '', story ? 'Die Geschichte dazu' : 'Zum Spielzettel' ); a.href = weg; zeile.append( a ); }
 		if ( s.wer ) zeile.append( ' ', el( 'small', '', wer( s.wer ) ) );
 		bild.setAttribute( 'aria-valuenow', i + 1 );
 		bild.setAttribute( 'aria-valuetext', `${ s.tore }:${ s.gegen } ${ satz( s ) }` );

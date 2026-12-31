@@ -32,7 +32,7 @@ while ( have_posts() ) :
 		<div class="daheim__oben">
 			<header class="daheim__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_alle ) ) . ' Heimspiele auf zwei Tribünen. Jeder Platz ist ein Spiel, jede Reihe eine Saison. Unten am Tor sitzt die älteste.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_alle ) ) . ' Heimspiele auf zwei Tribünen. Jeder Platz ist ein Spiel, jede Reihe eine Saison. Unten am Tor sitzt die älteste.' ); ?> <span class="mit-js">Tipp auf einen Platz, dann siehst du das Spiel.</span></p>
 			</header>
 			<div class="daheim__wahl mit-js">
 				<p><label for="h-gegner">Gegner</label><select id="h-gegner" autocomplete="off"><option value="">alle Gegner</option><?php foreach ( $dct_gegner as $dct_name => $dct_l ) : ?><option><?php echo esc_html( $dct_name ); ?></option><?php endforeach; ?></select></p>
@@ -126,7 +126,7 @@ while ( have_posts() ) :
 		<section class="daheim__leute" aria-labelledby="h-leute">
 			<div class="daheim__text">
 				<h2 class="ueberschrift" id="h-leute">Fünfmal Meister, und trotzdem war Platz</h2>
-				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, 34.500 passten hinein. Am leersten war es ' . dct_zeit_name( (int) array_search( min( $dct_leute ), $dct_leute, true ) ) . ' mit ' . $dct_zahl( min( $dct_leute ) ) . '. Voll wurde es erst in den Neunzigern.' ); ?></p>
+				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, rund 35.000 passten hinein. Am leersten war es ' . dct_zeit_name( (int) array_search( min( $dct_leute ), $dct_leute, true ) ) . ' mit ' . $dct_zahl( min( $dct_leute ) ) . '. Mehr als 30.000 im Schnitt kamen erst in den Neunzigern.' ); ?></p>
 			</div>
 			<figure>
 				<p class="unterzeile">Zuschauer je Heimspiel in der Liga, im Schnitt der Saison</p>

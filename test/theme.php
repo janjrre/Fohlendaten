@@ -84,6 +84,11 @@ $pruefe( 'Fünfmal Meister', array_keys( array_filter( $rang, fn( $r ) => str_co
 $pruefe( 'Abstiege und Aufstiege', array( array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Abstieg' ) ) ), array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Aufstieg' ) ) ) ), array( array( 1998, 2006 ), array( 2000, 2007 ) ) );
 $pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array( 'Deutscher Meister und UEFA-Cup-Sieger', "Platz\u{a0}18 und Abstieg", 'Zweitligameister und Aufstieg' ) );
 $pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
+$pruefe(
+	'Überschriften über der Kurve: so genau wie möglich',
+	array_map( fn( $j ) => dct_spielzeit_kurventitel( dct_spielzeit( $j ) ), array( 1966, 1971, 1995, 2010, 2015, 2024 ) ),
+	array( 'Am letzten Spieltag von Platz 11 auf Platz 8', 'Seit dem 12. Spiel immer Dritter', 'Seit dem 9. Spiel immer unter den ersten vier', 'Nach 30 Spielen Letzter, am Ende gerettet', 'Nach 5 Spielen Letzter, am Ende Vierter', 'Nach 27 Spielen Fünfter, am Ende Zehnter' )
+);
 $pruefe( 'Der 30. Juni gehört zur alten Spielzeit, der 1. Juli zur neuen', array( dct_spielzeit_von( 19950630 ), dct_spielzeit_von( 19950701 ) ), array( 1994, 1995 ) );
 
 // Jedes Spiel: Was der Text behauptet, muss im Archiv stehen.
@@ -289,6 +294,9 @@ $sortiert = function ( $l ) {
 	}, $l );
 };
 $pruefe( 'Spielseiten: Fotos vom Spieltag stehen beim richtigen Spiel (' . count( $a_soll ) . ')', $sortiert( $a_ist ), $sortiert( $a_soll ) );
+$reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
+$pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );
+$pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );
 $pruefe( 'Album: Titel und Abstiege je Jahrzehnt', array( dct_album_taten( 1970 ), dct_album_taten( 1980 ), dct_album_taten( 1990 ), dct_album_taten( 2000 ) ), array( array( 'Meister 1970, 1971, 1975, 1976 und 1977', 'Pokalsieger 1973', 'UEFA-Cup-Sieger 1975 und 1979' ), array(), array( 'Pokalsieger 1995', 'Abgestiegen 1999' ), array( 'Aufgestiegen 2001 und 2008', 'Abgestiegen 2007' ) ) );
 $b_namen = array( 'xg', 'xga', 'xgot', 'grosschance', 'groschance', 'erwartete-punkte', 'zweikampfquote', 'klaerende-aktionen', 'klarende-aktionen', 'pressing', 'dreierkette', 'standards', 'passquote', 'linienbrechende-paesse', 'linienbrechende-passe', 'pro-90-minuten', 'perzentil', 'kleine-stichprobe', 'simulation' );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
@@ -419,7 +427,8 @@ if ( $p ) {
 	$pruefe( 'Prognose: Einer wird Erster', round( array_sum( array_column( $p['vereine'], 'erster' ) ), 2 ), 1.0 );
 	$pruefe( 'Prognose: Verlauf ohne Lücken', array_keys( $p['verlauf'] ), range( 0, $p['fertig'] ) );
 	$v = dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ), 14 => array( .6573, .16 ) ) ) );
-	$pruefe( 'Prognose: Vergleich nimmt nur Spieltage, die es gibt', array( array_keys( $v['werte'] ), $v['tag'], round( $v['ab'], 4 ), $v['abstand'] ), array( array( 13, 14 ), 14, .6928, 5 ) );
+	$pruefe( 'Prognose: Vergleich mit einem Wert', array( array_keys( $v ), $v['tag'], round( $v['ab'], 4 ), $v['wir'] ), array( array( 'tag', 'ab', 'relegation', 'wir', 'link' ), 14, .6928, .6573 ) );
+	$pruefe( 'Prognose: Kein Vergleich, wenn der Spieltag fehlt', dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ) ) ) ), null );
 	$pruefe( 'Prognose: Kein Vergleich in anderen Jahren', dct_prognose_vergleich( array( 'jahr' => 2031, 'verlauf' => array( 1 => array( .1, .1 ) ) ) ), null );
 	$prog = dct_prognose_programm( $p, $l );
 	if ( $prog ) {
@@ -922,11 +931,27 @@ foreach ( array(
 	'<p>Vorher. [NACH DEM SPIEL: nie zugemacht</p><p>Nachher.</p>' => '<p>Vorher. </p><p>Nachher.</p>',
 	'<p>Unser Anbieter ist [E-MAIL-ANBIETER].</p>' => '<p>Unser Anbieter ist.</p>',
 	'[ÜBERSICHT ERGÄNZEN] Der Rest' => 'Der Rest',
+	'<p>Verein: [Mitteilung zur Verpflichtung, Link am Tag der Bestätigung einsetzen]. Größe: Spielerseite.</p>' => '<p>Größe: Spielerseite.</p>',
 	'<p>[SID] Erst das, dann das. [1]</p>' => null,
+	'<p>„Wir [die Mannschaft] müssen das prüfen“, sagte er.</p>' => null,
 	'<p>Im Rückspiel [UEFA-Cup-Finale] sagte er: „Wir […] waren gut [sic].“ [Anm. d. Red.]</p>' => null,
 	'<p>[DFB-Pokal: Die Gegner nach dem Finale]</p>' => null,
 ) as $vor => $soll ) {
 	$pruefe( 'Merkzettel: ' . wp_strip_all_tags( $vor ), dct_ohne_offene( $vor ), $soll ?? $vor );
+}
+// Farben der Diagramme: Was Gladbach schadet, ist nie grün
+if ( WP_Block_Type_Registry::get_instance()->is_registered( 'dcw/diagramm' ) ) {
+	foreach ( array(
+		array( true, 'Verlorene Punkte nach der 75. Minute', '', "Gladbach; 13\nAugsburg; 8", 'Gladbach', '' ),
+		array( true, 'Nur zwei Starts waren schlechter', 'Gladbachs meiste Gegentore nach 14 Spielen', "2010/11; 40\n2026/27; 36\n1993/94; 20", '2026/27', '' ),
+		array( true, 'Beide verspielen spät Punkte', '', "Augsburg; 29; 21\nGladbach; 19; 6", '', 'Nach 75 Minuten; Am Ende' ),
+		array( false, 'Gewonnene und verlorene Punkte nach der 75. Minute', 'Punkte am Ende minus Punkte nach 75 Minuten', "Mainz; 7\nGladbach; -13", 'Gladbach', '' ),
+		array( false, 'Gegentore pro Spiel', '', "Spieltag 1 bis 4; 4,0\nSpieltag 5 bis 14; 2,0", 'Spieltag 5 bis 14', '' ),
+		array( false, 'Gladbach liegt vor Dortmund', 'Punkte pro Spiel', "Gladbach; 1,13\nDortmund; 0,94", 'Gladbach', '' ),
+	) as list( $soll, $titel, $unter, $daten, $hervor, $reihen ) ) {
+		$probe = render_block( array( 'blockName' => 'dcw/diagramm', 'attrs' => array( 'titel' => $titel, 'unterzeile' => $unter, 'daten' => $daten, 'hervorheben' => $hervor, 'reihen' => $reihen ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+		$pruefe( 'Diagrammfarbe: ' . $titel, str_contains( $probe, 'ist-gegen' ), $soll );
+	}
 }
 // Titel über einer Tabelle, aus der eine Grafik wird
 $titel_probe = apply_filters( 'the_content', '<p class="tabellentitel"><strong>Eins</strong></p><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table></figure><p>Text</p><p class="tabellentitel"><strong>Zwei</strong></p>' . "\n" . '<div class="einschub einschub--tabelle"><ul></ul></div>' );
@@ -1159,6 +1184,8 @@ $pruefe( 'Saisonschal: Auf den Spielseiten zeigt er auf das richtige Spiel, im P
 	array_values( array_unique( array_map( fn( $x ) => preg_replace( '/\d+ von/', 'x von', $x[1] ), array_filter( $sch, fn( $x ) => $x[0] ) ) ) ),
 ) === array( true, array( 'Vor dem ersten Ligaspiel', 'Nach Ligaspiel x von 34' ) ), true );
 $pruefe( 'Saisonschal: Teilen-Bild für die Seite und jede Saison, keins für eine falsche', array( (bool) dct_tb_schal(), (bool) dct_tb_schal( '1970-71' ), dct_tb_schal( '1970-72' ), dct_tb_schal( '1950-51' ) ), array( true, true, null, null ) );
+$t_st = (string) file_get_contents( get_theme_file_path( 'page-stoebern.php' ) );
+$pruefe( 'Stöbern: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array_filter( array_map( fn( $w ) => $w['slug'] . ' ' . substr_count( $t_st, "'" . $w['slug'] . "'" ), dct_werkzeuge() ), fn( $x ) => ! str_ends_with( $x, ' 1' ) ), array() );
 $t_h = dct_heim_spiele();
 $pruefe( 'Zu Hause: jedes Heimspiel in der Liga hat einen Platz, 628 Bundesligaspiele am Bökelberg, drei woanders', array( count( $t_h ) === count( array_filter( dct_alle_spiele(), fn( $s ) => $s['heim'] ) ), count( array_filter( dct_heim_spiele( 'berg' ), fn( $s ) => 1 === $s['liga'] ) ), array_map( fn( $s ) => $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'], dct_heim_spiele( 'fern' ) ) ), array( true, 628, array( 'Düsseldorf 3:2', 'Schalke 2:1', 'Dortmund 12:0' ) ) );
 $t_r = dct_heim_reihen( false ) + dct_heim_reihen( true );
@@ -1201,5 +1228,18 @@ ob_start();
 do_action( 'wp_head' );
 preg_match_all( '#rel="preload" href="[^"]*/(fonts/[^"]+)"#', ob_get_clean(), $vorab );
 $pruefe( 'Schriften: Jede Datei ist da, vorgeladen wird genau die Adresse aus style.css', array( count( $schrift[1] ), array_filter( $schrift[1], fn( $d ) => ! is_readable( get_template_directory() . "/$d" ) ), count( $vorab[1] ), array_filter( $vorab[1], fn( $a ) => ! str_contains( $css, "url($a)" ) ) ), array( 8, array(), 2, array() ) );
+// Klappt ein Kommentar nicht, steht der Grund auf einer eigenen Seite und der Text noch im Formular. Das Häkchen fürs Merken setzt nur der Leser.
+$t_offen = get_posts( array( 'numberposts' => 1, 'post_status' => 'publish', 'comment_status' => 'open' ) );
+if ( $t_offen ) {
+	$t_fehler = function ( $stand, $dazu = array() ) use ( $t_offen ) {
+		$_POST = wp_slash( array( 'comment_post_ID' => (string) $t_offen[0]->ID, 'comment' => 'Eins </textarea><b>zwei</b> & „drei“', 'author' => 'Käthe "K" Test', 'email' => 'falsch' ) + $dazu );
+		ob_start();
+		dct_kommentar_fehler( '<p><strong>Fehler:</strong> Bitte gib eine gültige E-Mail-Adresse ein.</p>', '', array( 'response' => $stand, 'exit' => false ) );
+		return ob_get_clean();
+	};
+	$t_seite = $t_fehler( 200 );
+	$pruefe( 'Kommentarfehler: Grund ohne „Fehler:“, Text und Name wieder im Formular, kein Häkchen', array( str_contains( $t_seite, '<p class="auftakt__vor">Bitte gib eine' ), str_contains( $t_seite, 'Eins &lt;/textarea&gt;&lt;b&gt;zwei&lt;/b&gt; &amp; „drei“</textarea>' ), str_contains( $t_seite, 'value="Käthe &quot;K&quot; Test"' ), (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_seite ) ), array( true, true, true, false ) );
+	$pruefe( 'Kommentarfehler: Mit eigenem Häkchen bleibt es gesetzt, beim doppelten Kommentar gibt es kein Formular', array( (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_fehler( 200, array( 'wp-comment-cookies-consent' => 'yes' ) ) ), str_contains( $t_fehler( 409 ), '<textarea' ) ), array( true, false ) );
+}
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

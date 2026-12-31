@@ -64,13 +64,13 @@ function dct_raetsel_hinweise( $z ) {
 }
 
 /**
- * „Platz 9. Nach dem Start immer zwischen Platz 7 und 12.“ Steht der Endplatz schon im zweiten Satz, reicht der.
+ * „Platz 4. Seit dem 9. Spiel immer unter den ersten vier.“ Steht der Endplatz schon im zweiten Satz, reicht der.
  */
 function dct_raetsel_satz( $z ) {
 	$rang  = dct_spielzeit_rang( $z );
 	$kurve = dct_spielzeit_kurventitel( $z );
 	$platz = 'Platz ' . $z['platz'];
-	return ( str_replace( "\u{a0}", ' ', $rang ) === $platz && str_ends_with( $kurve, ' ' . $platz ) ? '' : $rang . '. ' ) . $kurve . '.';
+	return ( str_replace( "\u{a0}", ' ', $rang ) === $platz && ( str_ends_with( $kurve, ' ' . $platz ) || str_contains( $kurve, ', am Ende ' ) ) ? '' : $rang . '. ' ) . $kurve . '.';
 }
 
 /**

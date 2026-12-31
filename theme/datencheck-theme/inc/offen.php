@@ -4,11 +4,12 @@
  * markiert, Besucher, Suchmaschinen und Feeds bekommen ihn nie zu sehen, auch wenn ein Beitrag damit online geht.
  *
  * Als Merkzettel gilt nur eine eckige Klammer, die in Großbuchstaben beginnt und dort eins der Wörter aus DCT_OFFEN
- * enthält. „[…]“, „[1]“, „[SID]“ und „[UEFA-Cup-Finale]“ bleiben stehen.
+ * enthält, oder eine, die mit einem Auftrag endet: „[Link am Tag der Bestätigung einsetzen]“.
+ * „[…]“, „[1]“, „[SID]“ und „[UEFA-Cup-Finale]“ bleiben stehen.
  */
 defined( 'ABSPATH' ) || exit;
 
-const DCT_OFFEN = '\[(?:\s|<[^>]*>)*+(?=(?:<[^>]*>|[^\p{Ll}\[\]<>])*?(?<![\p{L}])(?:ERGÄNZEN|EINTRAGEN|EINFÜGEN|EINSETZEN|PRÜFEN|AKTUALISIEREN|KLÄREN|AUFSTELLUNG|KADER|NEWS|TIPP|TODO|PLATZHALTER|STAND|OFFEN|ANBIETER|VOR DE[MNR]|NACH DE[MNR])(?!\p{L}))';
+const DCT_OFFEN = '\[(?:\s|<[^>]*>)*+(?:(?=[^\[\]]{0,400}(?<!\p{L})(?:ergänzen|eintragen|einfügen|einsetzen|nachtragen|aktualisieren|prüfen|klären)[.!?\s]*\])|(?=(?:<[^>]*>|[^\p{Ll}\[\]<>])*?(?<![\p{L}])(?:ERGÄNZEN|EINTRAGEN|EINFÜGEN|EINSETZEN|PRÜFEN|AKTUALISIEREN|KLÄREN|AUFSTELLUNG|KADER|NEWS|TIPP|TODO|PLATZHALTER|STAND|OFFEN|ANBIETER|VOR DE[MNR]|NACH DE[MNR])(?!\p{L})))';
 
 /**
  * Sucht die Merkzettel in einem Text und ruft für jeden $was( Merkzettel, ist es ein ganzer Absatz ) auf.
@@ -32,7 +33,7 @@ function dct_ohne_offene( $text ) {
 		return $text;
 	}
 	$neu = str_contains( $neu, '<' ) && ! str_contains( $neu, '<!-- wp:' ) ? force_balance_tags( $neu ) : $neu;
-	return trim( preg_replace( array( '#<(strong|em|b|i)>\s*</\1>#', '#<p[^>]*>\s*</p>#', '/ {2,}/', '/ (?=[.,;:!?])/' ), array( '', '', ' ', '' ), $neu ) );
+	return trim( preg_replace( array( '#<(strong|em|b|i)>\s*</\1>#', '#<p[^>]*>\s*</p>#', '/ {2,}/', '/ (?=[.,;:!?])/', '/(?<=^|>|\. )\p{Lu}[^.:<>]{0,40}:\.\s*/u' ), array( '', '', ' ', '', '' ), $neu ) );
 }
 
 /**

@@ -387,7 +387,7 @@ function dct_spieler_fazit( $s ) {
 		}
 	}
 	if ( array() === $da( 'min' ) ) {
-		$aus[] = dct_spieler_zahl( $s['min'], 0 ) . ' Minuten in der Liga, so viele hat sonst niemand.';
+		$aus[] = dct_spieler_zahl( $s['min'], 0 ) . ' Minuten in der Liga, mehr als jeder andere Gladbacher.';
 	}
 	if ( null !== $da( 'note', DCT_SPIELER_AB ) ) {
 		$aus[] = 'Note ' . dct_spieler_zahl( $s['note'], 2 ) . ( $weg ? ', die beste bei Gladbach.' : ', die beste im Kader.' );
@@ -711,9 +711,10 @@ function dct_spieler_zwei() {
 		$aus[] = $alle[ $wert ] ?? null;
 	}
 	if ( ! array_filter( $aus ) ) {
-		// Zum Einstieg das Paar, das sich die Minuten am gleichmäßigsten geteilt hat.
-		$paare = dct_spieler_paare();
-		usort( $paare, fn( $a, $b ) => $a[0]['min'] - $a[1]['min'] <=> $b[0]['min'] - $b[1]['min'] );
+		// Zum Einstieg das Paar mit den meisten Toren und Vorlagen, ohne Torhüter: Da gibt es am meisten zu vergleichen.
+		$paare = array_values( array_filter( dct_spieler_paare(), fn( $p ) => 'tw' !== $p[0]['gruppe'] ) );
+		$zahl  = fn( $p ) => $p[0]['t'] + $p[0]['v'] + $p[1]['t'] + $p[1]['v'];
+		usort( $paare, fn( $a, $b ) => array( $zahl( $b ), $a[0]['min'] - $a[1]['min'] ) <=> array( $zahl( $a ), $b[0]['min'] - $b[1]['min'] ) );
 		return $paare[0] ?? array_slice( array_values( $alle ), 0, 2 );
 	}
 	if ( ! $aus[0] || ! $aus[1] || $aus[0]['id'] === $aus[1]['id'] ) {
@@ -726,7 +727,7 @@ function dct_spieler_zwei() {
 
 /**
  * Die Zeilen des Vergleichs: Gruppe => Liste aus array( Name, links, rechts, Text links, Text rechts, wer besser ist ).
- * Wer besser ist: -1 links, 1 rechts, 0 gleich oder ohne Wertung. Gewertet wird nur, was aus Spieldaten kommt.
+ * Wer besser ist: -1 links, 1 rechts, 0 gleich oder ohne Wertung. Mehr Minuten und mehr Spiele sind nicht besser, die bleiben ohne Wertung.
  */
 function dct_spieler_zeilen( $a, $b ) {
 	// Gleich ist, was auf der Seite gleich aussieht. Ein Hundertstel hinter dem Komma macht keinen besser.
@@ -736,11 +737,13 @@ function dct_spieler_zeilen( $a, $b ) {
 		array( 'Von Beginn an', $a['st'], $b['st'], (string) $a['st'], (string) $b['st'], 0 ),
 	);
 	if ( 'tw' !== $a['gruppe'] || 'tw' !== $b['gruppe'] ) {
-		$saison[] = array( 'Tore', $a['t'], $b['t'], (string) $a['t'], (string) $b['t'], 0 );
-		$saison[] = array( 'Vorlagen', $a['v'], $b['v'], (string) $a['v'], (string) $b['v'], 0 );
+		$saison[] = array( 'Tore', $a['t'], $b['t'], (string) $a['t'], (string) $b['t'], $b['t'] <=> $a['t'] );
+		$saison[] = array( 'Vorlagen', $a['v'], $b['v'], (string) $a['v'], (string) $b['v'], $b['v'] <=> $a['v'] );
 	} elseif ( null !== $a['zunull'] && null !== $b['zunull'] && $a['auf'] && $b['auf'] ) {
-		$saison[] = array( 'Gegentore', $a['auf'][1], $b['auf'][1], (string) $a['auf'][1], (string) $b['auf'][1], 0 );
-		$saison[] = array( 'Spiele ohne Gegentor', $a['zunull'], $b['zunull'], (string) $a['zunull'], (string) $b['zunull'], 0 );
+		// Weniger Gegentore in weniger Minuten sagen nichts. Besser ist nur, wer auch auf 90 Minuten gerechnet weniger bekam.
+		$weniger  = $a['auf'][1] <=> $b['auf'][1];
+		$saison[] = array( 'Gegentore', $a['auf'][1], $b['auf'][1], (string) $a['auf'][1], (string) $b['auf'][1], $weniger === ( $a['auf'][1] * $b['min'] <=> $b['auf'][1] * $a['min'] ) ? $weniger : 0, true );
+		$saison[] = array( 'Spiele ohne Gegentor', $a['zunull'], $b['zunull'], (string) $a['zunull'], (string) $b['zunull'], $b['zunull'] <=> $a['zunull'] );
 	}
 	if ( $a['note'] && $b['note'] ) {
 		$note     = array( dct_spieler_zahl( $a['note'], 2 ), dct_spieler_zahl( $b['note'], 2 ) );
@@ -754,13 +757,14 @@ function dct_spieler_zeilen( $a, $b ) {
 			$x = $mit[0][ $i ] / $mit[0][0] * 90;
 			$y = $mit[1][ $i ] / $mit[1][0] * 90;
 
-			$aus['Mit ihnen auf dem Platz'][] = array( $name, $x, $y, dct_spieler_zahl( $x, 1 ), dct_spieler_zahl( $y, 1 ), 0 );
+			$text = array( dct_spieler_zahl( $x, 1 ), dct_spieler_zahl( $y, 1 ) );
+			$aus['Mit ihnen auf dem Platz'][] = array( $name, $x, $y, $text[0], $text[1], $wer( $x, $y, $text[0], $text[1], 2 === $i ), 2 === $i );
 		}
 	}
 	if ( 2 === count( $a['buli'] ) && 2 === count( $b['buli'] ) ) {
 		$aus['Alle Jahre in der Bundesliga'] = array( array( 'Spiele', $a['buli'][0] + $a['sp'], $b['buli'][0] + $b['sp'], (string) ( $a['buli'][0] + $a['sp'] ), (string) ( $b['buli'][0] + $b['sp'] ), 0 ) );
 		if ( 'tw' !== $a['gruppe'] || 'tw' !== $b['gruppe'] ) {
-			$aus['Alle Jahre in der Bundesliga'][] = array( 'Tore', $a['buli'][1] + $a['t'], $b['buli'][1] + $b['t'], (string) ( $a['buli'][1] + $a['t'] ), (string) ( $b['buli'][1] + $b['t'] ), 0 );
+			$aus['Alle Jahre in der Bundesliga'][] = array( 'Tore', $a['buli'][1] + $a['t'], $b['buli'][1] + $b['t'], (string) ( $a['buli'][1] + $a['t'] ), (string) ( $b['buli'][1] + $b['t'] ), $b['buli'][1] + $b['t'] <=> $a['buli'][1] + $a['t'] );
 		}
 	}
 	// Torhüter und Feldspieler haben verschiedene Aufgaben. Gemeinsame Quoten beim Passen würden in die Irre führen.
