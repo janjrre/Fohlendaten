@@ -60,7 +60,7 @@ function dct_gladbacher_texte() {
 
 /** Eine große Seite: lang erzählt, mit Zwischenüberschriften. Dann stehen Steckbrief und Jahre alle neben dem Text. */
 function dct_gladbacher_gross( $id ) {
-	return mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $id ]['text'] ?? array() ) ) ) > 2400;
+	return mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $id ]['text'] ?? array() ) ) ) > 1900;
 }
 
 /**
@@ -107,12 +107,12 @@ function dct_gladbacher_zweites( $id, $oben, $klasse = '' ) {
 		return $k !== $oben && str_contains( $f['t'], $name ) && ( ! $tag || 0 === $tag % 100 || dct_album_tag( $f['t'] ) !== $tag );
 	} ) : array();
 	$k    = current( $wahl );
-	return $k ? '<figure class="mann__dazu' . esc_attr( ( $klasse ? ' ' . $klasse : '' ) . dct_foto_klassen( $k ) ) . '">' . dct_foto_html( $k, 'halb-breit' ) . '<figcaption>' . dct_unterschrift( $k ) . '</figcaption></figure>' : '';
+	return $k ? '<figure class="mann__dazu' . esc_attr( ( $klasse ? ' ' . $klasse : '' ) . dct_foto_klassen( $k ) . ( dct_lager()[ $k ]['b'] < 600 ? ' ist-klein' : '' ) ) . '">' . dct_foto_html( $k, 'halb-breit' ) . '<figcaption>' . dct_unterschrift( $k ) . '</figcaption></figure>' : '';
 }
 
-/** Ist die Geschichte deutlich länger als Steckbrief, Jahre und Mitspieler daneben? Dann passt das zweite Foto am Rechner darunter. Ein Zeichen ist im Schnitt einen halben Pixel hoch. */
+/** Ist die Geschichte deutlich länger als Steckbrief, Jahre und Mitspieler daneben? Dann passt das zweite Foto am Rechner darunter. Gemessen: Der Text ist je Zeichen 0,64 Pixel hoch, die Listen 1.220 und je Spielzeit 62, das Foto gut 500. */
 function dct_gladbacher_rand( $e ) {
-	return .5 * mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $e['id'] ]['text'] ?? array() ) ) ) > 1500 + 62 * count( $e['j'] );
+	return .64 * mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $e['id'] ]['text'] ?? array() ) ) ) > 1700 + 62 * count( $e['j'] );
 }
 
 /** Ein ruhiger Kasten unter der Geschichte, zum Beispiel mit Hilfsangeboten. Telefonnummern lassen sich antippen, Adressen auch. */
