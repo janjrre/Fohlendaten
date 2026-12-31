@@ -28,10 +28,14 @@ while ( have_posts() ) :
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
-				<?php if ( dct_lager() ) : $dct_leute = array_count_values( array_column( dct_lager(), 'u' ) ); arsort( $dct_leute ); ?>
+				<?php if ( dct_lager() ) : $dct_leute = array_count_values( preg_replace( '/^(Stadtarchiv Mönchengladbach), .*$/u', '$1', array_column( dct_lager(), 'u' ) ) ); arsort( $dct_leute ); ?>
 					<h2 id="lager">Fotos bei Spielern und Spielen</h2>
-					<p><?php echo esc_html( 'Auf den Seiten der Gladbacher und der einzelnen Spiele stehen ' . count( dct_lager() ) . ' weitere Fotos. Fotograf, Lizenz und Quelle nennt die Zeile unter jedem Bild. „Ausschnitt“ heißt, dass wir das Bild beschnitten haben. Mehr ist an keinem verändert. Die kleinen Porträts neben Namen sind Ausschnitte aus diesen Fotos. Wer sie aufgenommen hat, steht auf der Seite, zu der der Name führt.' ); ?></p>
+					<p><?php echo esc_html( 'Auf den Seiten der Gladbacher und der einzelnen Spiele stehen ' . count( dct_lager() ) . ' weitere Fotos. Fotograf, Lizenz und Quelle nennt die Zeile unter jedem Bild. „Ausschnitt“ heißt, dass wir das Bild beschnitten haben. An drei Luftbildern aus dem Stadtarchiv Mönchengladbach haben wir auch Helligkeit und Kontrast angepasst. Mehr ist an keinem verändert.' ); ?></p>
 					<p><?php echo esc_html( 'Die Fotos stammen von ' . dct_aufzaehlung( array_map( fn( $n, $z ) => $n . ( $z > 1 ? " ($z)" : '' ), array_keys( $dct_leute ), $dct_leute ) ) . '. Danke dafür.' ); ?></p>
+					<h3 id="portraets">Kleine Porträts</h3>
+					<?php $dct_koepfe = dct_lager_portraets(); ?>
+					<p><?php echo esc_html( 'In „Alle Gladbacher“ und in der Trainerliste stehen kleine Porträts neben den Namen. Es sind Ausschnitte aus diesen Fotos, hier alle ' . count( $dct_koepfe ) . ' mit Fotograf, Lizenz und Quelle.' ); ?></p>
+					<ul class="koepfe"><?php foreach ( $dct_koepfe as $dct_k ) : ?><li><b><?php echo esc_html( $dct_k[1] ); ?></b> <?php echo dct_lager_nachweis( array( 'x' => false ) + $dct_k[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li><?php endforeach; ?></ul>
 				<?php endif; ?>
 				<h2 id="zahlen">Woher die Zahlen kommen</h2>
 				<?php foreach ( array( dct_archiv_quelle_lang(), dct_zeiten_quelle(), dct_pokal_quelle(), dct_zettel_quelle_lang() ) as $dct_q ) : ?>

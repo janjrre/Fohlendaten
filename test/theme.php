@@ -327,7 +327,7 @@ $sortiert = function ( $l ) {
 };
 $pruefe( 'Spielseiten: Fotos vom Spieltag stehen beim richtigen Spiel (' . count( $a_soll ) . ')', $sortiert( $a_ist ), $sortiert( $a_soll ) );
 // Das Archivbild einer Spielseite: das richtige Stadion auch im Jahr des Umzugs, und nur Spieler, die damals hier waren.
-$l_ort = $l_wer = $l_zwei = array();
+$l_ort = $l_wer = $l_zwei = $l_finale = array();
 if ( dct_lager() ) {
 	$l_tage = array( '20040207' => 'boekelberg', '20040417' => 'boekelberg', '20041023' => 'borussia-park', '19780114' => 'gruenwalder', '20020818' => 'elsterweg', '20050409' => 'olympia-muenchen', '20090516' => 'duesseldorf', '19840531' => 'wald-alt', '19780429' => 'rheinstadion', '19891007' => 'seppl-herberger' );
 	for ( $j = 1965; $j <= dct_spielzeit_von( (int) wp_date( 'Ymd' ) ); $j++ ) {
@@ -343,6 +343,9 @@ if ( dct_lager() ) {
 			if ( $f && isset( $l_tage[ $tag ] ) && $f['wo'] && 'stadion' === $f['art'] && $f['wo'] !== $l_tage[ $tag ] ) {
 				$l_ort[] = "$tag " . $w[0];
 			}
+			if ( $w && str_contains( $w[1], 'das Finale' ) && ! preg_match( '/^(?:.*[,: ])?Finale/u', (string) $z['runde'] ) ) {
+				$l_finale[] = "$tag " . $z['runde'];
+			}
 			if ( $f && str_starts_with( $w[1], 'So sah' ) ) {
 				$fremd = array_filter( $f['wer'], fn( $id ) => ! in_array( $z['jahr'], dct_gladbacher()[ $id ]['j'], true ) );
 				if ( 'spiel' !== $f['art'] && count( $f['wer'] ) < 4 || 4 * count( $fremd ) > count( $f['wer'] ) ) {
@@ -353,6 +356,14 @@ if ( dct_lager() ) {
 	}
 }
 $pruefe( 'Archivbilder: richtiges Stadion am Tag des Spiels, nie zwei zugleich, keine Spieler aus anderen Jahren', array( $l_ort, $l_zwei, $l_wer ), array( array(), array(), array() ) );
+$pruefe( 'Archivbilder: Nur ein Finale heißt Finale', $l_finale, array() );
+// Jedes kleine Porträt, das irgendwo neben einem Namen steht, braucht einen Nachweis mit Namen, Lizenz und Quelle.
+$l_koepfe = array_map( fn( $k ) => $k[2]['url'], dct_lager_portraets() );
+$l_neben  = array();
+foreach ( array_merge( array_map( 'dct_lager_gesicht', array_keys( dct_gladbacher() ) ), array_map( fn( $t ) => dct_lager_gesicht_trainer( $t[0], intdiv( $t[2], 10000 ) ), dct_trainer_liste() ) ) as $bild ) {
+	$l_neben[] = preg_match( '/src="([^"]+)-160\.webp/', $bild, $m ) && ! in_array( $m[1], $l_koepfe, true ) ? $m[1] : '';
+}
+$pruefe( 'Kleine Porträts: jedes mit Fotograf, Lizenz und Quelle', array( array_values( array_filter( $l_neben ) ), count( array_filter( dct_lager_portraets(), fn( $k ) => '' === trim( $k[1], ', 0..9' ) || '' === $k[2]['u'] || '' === $k[2]['l'] || '' === $k[2]['q'] ) ) ), array( array(), 0 ) );
 $reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
 $pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );
 $pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.81.0
+Version: 4.82.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4660,7 +4660,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media print { .mann__archiv { max-width: 10cm; break-inside: avoid; } .mann__archiv * { color: #000; } }
 
 /* Porträts in der Trainerliste, Foto über der Geschichte im Profil */
-.trainer__wer.hat-gesicht { grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; } .trainer__wer .gesicht { width: 4rem; height: 4rem; object-fit: cover; }
+.trainer__wer.hat-gesicht { grid-template-columns: auto minmax(0, 1fr) auto; } .trainer__wer .gesicht { width: 4rem; height: 4rem; object-fit: cover; align-self: start; }
 .profi__foto { margin-bottom: 2rem; } .profi__foto img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: cover; object-position: 50% 20%; }
 .profi__foto figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; } .profi__foto small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
 @media (min-width: 40rem) { .profi__foto { max-width: 24rem; } .profi__foto.hat-hochbild { max-width: 20rem; } }
@@ -4671,6 +4671,13 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 22.4rem) { .trainer__wer .gesicht { width: 2.75rem; height: 2.75rem; } .trainer__wer.hat-gesicht { column-gap: .5rem; } }
 @media (max-width: 18em) { .trainer__wer.trainer__wer .gesicht { display: none; } .trainer__wer.trainer__wer.hat-gesicht { grid-template-columns: minmax(0, 1fr); } }
 @media print { .profi__foto { max-width: 8cm; break-inside: avoid; } .profi__foto * { color: #000; } .trainer__wer.hat-gesicht { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* ---------- Nachweise zu den kleinen Porträts: eng gesetzt, in Spalten, jeder Eintrag bleibt zusammen ---------- */
+.nachweisseite h3 { scroll-margin-top: 5rem; margin-top: 2rem; }
+.entry-content .koepfe { list-style: none; padding: 0; margin-top: 1.25rem; columns: 17rem 3; column-gap: 2.5rem; font-size: var(--t2); line-height: 1.45; }
+.entry-content .koepfe li { margin: 0; padding: .6rem 0; border-top: 1px solid var(--linie); break-inside: avoid; } .entry-content .koepfe li::marker { content: none; }
+.koepfe b { display: block; font-weight: 600; } .koepfe a { display: inline-block; padding: .2rem 0; }
+@media (min-width: 60rem) { .nachweisseite .entry-content > .koepfe { max-width: none; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

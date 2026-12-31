@@ -171,6 +171,8 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		$wer  = $l['land'][ $land ];
 		$von  = dct_gladbacher_aus( $land );
 		$fuer = 'ür ' . ( str_starts_with( $von, 'aus de' ) ? 'die ' : '' ) . $land;
+		// Einen Pass aus England gibt es nicht, nur einen britischen.
+		$pass = in_array( $land, array( 'England', 'Schottland', 'Wales', 'Nordirland' ), true ) ? array( 'Einen britischen Pass', 'einem britischen Pass' ) : array( 'Einen Pass ' . $von, 'einem Pass ' . $von );
 		$elf  = array_filter( $wer, fn( $x ) => in_array( $land, array_column( dct_gladbacher()[ $x ]['e'], 0 ), true ) );
 		// Wo jemand geboren ist, sagt das Land hier nicht: Grifo spielte für Italien und kommt aus Pforzheim.
 		if ( 1 === count( $wer ) ) {
@@ -179,9 +181,9 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 				$rein( 80, 'land', $land, $satz( 'land', 'Außer ihm spielte noch kein Gladbacher f' . $fuer . '.', 'Weder vor noch nach ihm hatte Gladbach einen Nationalspieler ' . $von . '.' ) );
 			}
 		} elseif ( count( $wer ) < 6 ) {
-			$rein( 62 - count( $wer ), 'land', $land, count( $elf ) === count( $wer ) ? 'F' . $fuer . ( 2 === count( $wer ) ? ' spielte' : ' spielten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' : 'Einen Pass ' . $von . ( 2 === count( $wer ) ? ' hatte' : ' hatten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' );
+			$rein( 62 - count( $wer ), 'land', $land, count( $elf ) === count( $wer ) ? 'F' . $fuer . ( 2 === count( $wer ) ? ' spielte' : ' spielten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' : $pass[0] . ( 2 === count( $wer ) ? ' hatte' : ' hatten' ) . ' auch ' . dct_gladbacher_namen( $wer, $id ) . '.' );
 		} else {
-			$rein( 32, 'land', $land, 'Einer von ' . dct_zahlwort( count( $wer ) ) . ' Gladbachern mit einem Pass ' . $von . ', wie ' . dct_gladbacher_namen( array_slice( array_diff( $wer, array( $id ) ), crc32( $id ) % ( count( $wer ) - 3 ), 3 ), $id ) . '.' );
+			$rein( 32, 'land', $land, 'Einer von ' . dct_zahlwort( count( $wer ) ) . ' Gladbachern mit ' . $pass[1] . ', wie ' . dct_gladbacher_namen( array_slice( array_diff( $wer, array( $id ) ), crc32( $id ) % ( count( $wer ) - 3 ), 3 ), $id ) . '.' );
 		}
 	}
 	$ort = $e['o'] ? $l['ort'][ $e['o'] ] : array();

@@ -67,7 +67,7 @@
    30,
    0
   ],
-  "wiki": "Albert_Jansen_(Fußballspieler)"
+  "wiki": "Albert_Jansen"
  },
  "alejo-sarco": {
   "position": "Sturm",
@@ -206,7 +206,8 @@
     null
    ]
   ],
-  "wiki": "Álvaro_Domínguez_(Fußballspieler,_1989)"
+  "wiki": "Álvaro_Domínguez_(Fußballspieler,_1989)",
+  "geboren": "1989-05-16"
  },
  "amin-younes": {
   "position": "Mittelfeld",
@@ -275,8 +276,8 @@
   "wiki": "Andr%C3%A9_Winkhold"
  },
  "andreas-bluhm": {
-  "position": "Mittelfeld",
-  "titel": "Pokalsieger 1995",
+  "position": "",
+  "titel": "",
   "geboren": "1973-12-21",
   "ort": "Freiburg im Breisgau",
   "name": "Andreas Bluhm",
@@ -801,21 +802,7 @@
   "nein": "nur zweite Mannschaft"
  },
  "bluhm": {
-  "position": "Abwehr",
-  "geboren": "1973-12-21",
-  "ort": "Freiburg im Breisgau",
-  "name": "Andreas Bluhm",
-  "zeit": [
-   [
-    1993,
-    1995
-   ]
-  ],
-  "bundesliga": [
-   6,
-   0
-  ],
-  "wiki": "Andreas_Bluhm_(Fußballspieler)"
+  "nein": "doppelt, gemeint ist andreas-bluhm in Teil 4"
  },
  "bo-svensson": {
   "position": "Abwehr",
@@ -1533,10 +1520,13 @@
   "name": "Dieter Bedürftig",
   "zeit": [
    [
-    1960,
+    1959,
     1961
    ]
-  ]
+  ],
+  "wiki": "Dieter_Bedürftig",
+  "geboren": "1938-02-20",
+  "gestorben": "2013"
  },
  "dieter-hecking": {
   "position": "Mittelfeld",
@@ -1567,7 +1557,8 @@
    2,
    0
   ],
-  "wiki": "Dieter_Schollbach"
+  "wiki": "Dieter_Schollbach",
+  "geboren": "1947-09-19"
  },
  "dietmar-danner": {
   "position": "Mittelfeld",
@@ -2236,7 +2227,7 @@
    ]
   ],
   "wiki": "Franti%C5%A1ek_Straka",
-  "geboren": "1958"
+  "geboren": "1958-05-28"
  },
  "franz-brungs": {
   "position": "Sturm",
@@ -2306,11 +2297,18 @@
   "name": "Friedel Schicks",
   "zeit": [
    [
-    1956,
-    1964
+    1949,
+    1956
    ]
   ],
-  "nein": "Quellen widersprechen sich, vielleicht zwei Spieler"
+  "wiki": "Friedel_Schicks",
+  "vor1965": [
+   138,
+   15
+  ],
+  "geboren": "1928-09-16",
+  "gestorben": "2022",
+  "ort": "Mönchengladbach"
  },
  "friedhelm-frenken": {
   "position": "Abwehr",
@@ -2613,9 +2611,18 @@
   "zeit": [
    [
     1957,
-    1960
+    1962
    ]
-  ]
+  ],
+  "wiki": "Günter_Jansen_(Fußballspieler)",
+  "vor1965": [
+   71,
+   0
+  ],
+  "titel": "Pokalsieger 1960",
+  "geboren": "1932-01-20",
+  "gestorben": "2019",
+  "ort": "Duisburg"
  },
  "guenter-netzer": {
   "position": "Mittelfeld",
@@ -3078,7 +3085,11 @@
     1952,
     1956
    ]
-  ]
+  ],
+  "wiki": "Heinz_Janssen_(Fußballspieler)",
+  "geboren": "1923-04-12",
+  "gestorben": "2002",
+  "ort": "Krefeld"
  },
  "heinz-koch": {
   "nein": "1968 bis 1970 im Kader, aber ohne Pflichtspiel"
@@ -3206,7 +3217,8 @@
    63,
    20
   ],
-  "wiki": "Helmut_Fendel"
+  "wiki": "Helmut_Fendel",
+  "geboren": "1937-07-27"
  },
  "helmut-kremers": {
   "position": "Abwehr",
@@ -3506,7 +3518,7 @@
    10,
    2
   ],
-  "wiki": "Johann_Meulenberg"
+  "wiki": ""
  },
  "hugo-bolin": {
   "position": "Mittelfeld",
@@ -4517,7 +4529,8 @@
    1,
    0
   ],
-  "wiki": "Julio_Villalba"
+  "wiki": "Julio_Villalba",
+  "geboren": "1998-09-17"
  },
  "jupp-heynckes": {
   "position": "Sturm",
@@ -4664,7 +4677,8 @@
    161,
    47
   ],
-  "wiki": "Karl-Heinz_M%C3%BClhausen"
+  "wiki": "Karl-Heinz_M%C3%BClhausen",
+  "geboren": "1937-06-18"
  },
  "karlheinz-pflipsen": {
   "position": "Mittelfeld",
@@ -6763,7 +6777,7 @@
   "nationalelf": [
    [
     "Jugoslawien",
-    1,
+    7,
     0,
     null,
     null
@@ -8170,21 +8184,7 @@
   "wiki": "Sascha_Rösler"
  },
  "schollbach": {
-  "position": "Sturm",
-  "genau": "Außenstürmer",
-  "geboren": "1947-09-19",
-  "name": "Dieter Schollbach",
-  "zeit": [
-   [
-    1966,
-    1967
-   ]
-  ],
-  "bundesliga": [
-   2,
-   0
-  ],
-  "wiki": "Dieter_Schollbach"
+  "nein": "doppelt, gemeint ist dieter-schollbach in Teil 1"
  },
  "sead-ramovic": {
   "nein": "Ersatztorwart 2004/05 ohne belegtes Pflichtspiel"
@@ -8392,7 +8392,8 @@
     1963
    ]
   ],
-  "wiki": "Siegfried_Burkhardt"
+  "wiki": "Siegfried_Burkhardt",
+  "geboren": "1930-02-26"
  },
  "siegfried-grams": {
   "nein": "1963/64 im Kader, aber kein Pflichtspiel für die erste Mannschaft (Wikipedia: 0 Spiele)"
@@ -9305,7 +9306,13 @@
     null
    ]
   ],
-  "wiki": "Uli_Borowka"
+  "wiki": "Uli_Borowka",
+  "stationen": {
+   "Werder Bremen": [
+    1987,
+    1995
+   ]
+  }
  },
  "uli-stielike": {
   "position": "Mittelfeld",
@@ -9787,18 +9794,23 @@
   ]
  },
  "willi-wicken": {
-  "position": "Abwehr",
+  "position": "Sturm",
   "name": "Willi Wicken",
   "zeit": [
    [
-    1947,
+    1946,
     1961
    ]
   ],
   "vor1965": [
    178,
    45
-  ]
+  ],
+  "wiki": "Willy_Wicken",
+  "genau": "Außenstürmer",
+  "geboren": "1928-10-09",
+  "gestorben": "1985",
+  "ort": "Mönchengladbach"
  },
  "willibert-kremer": {
   "position": "Mittelfeld",

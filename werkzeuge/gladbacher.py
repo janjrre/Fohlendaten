@@ -285,6 +285,8 @@ def bauen(ordner, schuetzen):
             elif w[1]:
                 vereine.append(w[:6])
         e['v'] = stationen(vereine)
+        for v in e['v']:
+            v[1:3] = f.get('stationen', {}).get(v[0], v[1:3])
         e['gg'] = gegen_uns(e, spiele_je, blaetter)
         if f.get('nationalelf'):
             e['e'] = f['nationalelf']

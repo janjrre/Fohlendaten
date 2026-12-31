@@ -41,7 +41,7 @@ while ( have_posts() ) :
 		<ul><?php foreach ( $dct_liste as $dct_e ) : ?><li class="ist-<?php echo (int) $dct_gross( $dct_e ); ?>" data-pos="<?php echo esc_attr( $dct_e['p'] ); ?>"><?php echo dct_gladbacher_link( $dct_e, '', dct_lager_gesicht( $dct_e['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li> <?php endforeach; ?></ul>
 	</section>
 	<?php endforeach; ?>
-	<p class="klein wand__quelle"><?php echo dct_gladbacher_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+	<p class="klein wand__quelle"><?php echo dct_gladbacher_quelle() . dct_lager_portraet_satz(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 </main>
 	<?php
 endwhile;

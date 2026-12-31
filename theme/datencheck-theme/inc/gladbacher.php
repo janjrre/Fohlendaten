@@ -71,7 +71,7 @@ function dct_gladbacher_geschichte( $id ) {
 		$html .= '<p>' . esc_html( $a ) . '</p>' . ( $zitat && $i + 1 === (int) $stelle ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' );
 	}
 	if ( ! empty( $t['quellen'] ) ) {
-		$html .= '<p class="klein">' . ( count( $t['quellen'] ) > 1 ? 'Quellen: ' : 'Quelle: ' ) . implode( ', ', array_map( fn( $q ) => '<a href="' . esc_url( $q[1] ) . '" rel="noopener">' . esc_html( $q[0] ) . '</a>', $t['quellen'] ) ) . '</p>';
+		$html .= '<p class="klein">' . ( count( $t['quellen'] ) > 1 ? 'Quellen: ' : 'Quelle: ' ) . implode( ', ', array_map( fn( $q ) => $q[1] ? '<a href="' . esc_url( $q[1] ) . '" rel="noopener">' . esc_html( $q[0] ) . '</a>' : esc_html( $q[0] ), $t['quellen'] ) ) . '</p>';
 	}
 	return $html;
 }
