@@ -347,7 +347,8 @@ function dct_saisontore_satz( $leute, $zahl, $pokal ) {
 }
 
 /**
- * Wer die Tore einer Spielzeit schoss: je Spieler eine Reihe Kästchen, voll für die Liga, leer für Pokal und Europapokal. $z aus dct_spielzeit().
+ * Wer die Tore einer Spielzeit schoss: je Spieler eine Reihe Kästchen, voll für die Liga, leer für Pokal und Europapokal. $z aus dct_spielzeit(),
+ * auf der Saisonseite aus dct_profil_zeiten(). Fehlt in der laufenden Saison ein Schütze, weil ihn noch niemand eingetragen hat, steht das im Satz.
  */
 function dct_saisontore_html( $z ) {
 	$leute = array();
@@ -356,7 +357,10 @@ function dct_saisontore_html( $z ) {
 	foreach ( dct_tore_saison( $z ) as $t ) {
 		$liga = in_array( $t['wo'], array( 'liga', 'zweite' ), true );
 		if ( '' === $t['wer'] ) {
-			return '';
+			if ( empty( $z['neu'] ) ) {
+				return '';
+			}
+			continue;
 		}
 		if ( 'Eigentor' === $t['wer'] ) {
 			$eigen += (int) $liga;
@@ -370,16 +374,21 @@ function dct_saisontore_html( $z ) {
 	if ( ! $leute ) {
 		return '';
 	}
+	$offen = empty( $z['neu'] ) ? 0 : max( 0, $z['tore'] - $eigen - array_sum( array_column( $leute, 'l' ) ) );
 	usort( $leute, fn( $a, $b ) => array( $b['l'], $b['p'], $a['wer'] ) <=> array( $a['l'], $a['p'], $b['wer'] ) );
 	$mehr   = array_filter( $leute, fn( $s ) => $s['l'] + $s['p'] > 1 );
 	// Bei vielen Schützen steht auch, wer zweimal traf, nur im Satz darunter.
 	$zwei = count( $mehr ) > 10 ? array_filter( $leute, fn( $s ) => 2 === count( $s['wo'] ) ) : array();
 	$mehr = $zwei ? array_filter( $mehr, fn( $s ) => $s['l'] + $s['p'] > 2 ) : $mehr;
 	$eins = array_filter( $leute, fn( $s ) => 1 === count( $s['wo'] ) );
+	// Am Anfang einer Saison traf noch niemand zweimal.
+	$eins = $mehr ? $eins : array();
+	$mehr = $mehr ? $mehr : $leute;
 	$orte   = dct_aufzaehlung( array_values( array_intersect_key( array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' ), $wo ) ) );
 	$html   = '';
+	$kader  = empty( $z['neu'] ) ? array() : dct_torjaeger_kader(); // In der laufenden Saison geht es zum Profil.
 	foreach ( $mehr as $s ) {
-		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> <span>' . dct_torseite_link( $s ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
+		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> <span>' . ( isset( $kader[ $s['wer'] ] ) ? '<a href="' . esc_url( $kader[ $s['wer'] ] ) . '">' . esc_html( $s['name'] ) . '</a>' : dct_torseite_link( $s ) ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
 	}
 	$koenig = DCT_TORKOENIGE[ $z['jahr'] ] ?? null;
 	$satz   = array_filter( array(
@@ -387,6 +396,7 @@ function dct_saisontore_html( $z ) {
 		dct_saisontore_satz( $zwei, 'Zwei', (bool) $wo ),
 		dct_saisontore_satz( $eins, 'Ein', (bool) $wo ),
 		$eigen ? ( 1 === $eigen ? 'Ein Ligator war ein Eigentor' : ucfirst( dct_zahlwort( $eigen ) ) . ' Ligatore waren Eigentore' ) . ' der Gegner.' : '',
+		$offen ? 'Bei ' . ( 1 === $offen ? 'einem Ligator' : dct_zahlwort( $offen ) . ' Ligatoren' ) . ' ist der Schütze noch nicht eingetragen.' : '',
 		1970 === $z['jahr'] ? 'Köppels Tor im Spiel mit dem Pfostenbruch zählt beim DFB, in der Tabelle nicht.' : '',
 	) );
 	return '<section class="saisontore" aria-labelledby="z-tore"><h2 class="ueberschrift" id="z-tore">' . esc_html( dct_saisontore_titel( $leute, $z['tore'] ) ) . '</h2>'

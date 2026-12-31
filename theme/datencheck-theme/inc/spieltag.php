@@ -310,7 +310,8 @@ function dct_spieltag_html( $d ) {
 		$gruppen[ $s['zeit'] ][] = $s;
 	}
 	foreach ( $gruppen as $zeit => $spiele ) {
-		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . "\u{a0}Uhr" ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
+		$sender = $spiele[0]['verlegt'] || $zeit < time() - 2 * HOUR_IN_SECONDS ? '' : dct_fernsehen_gruppe( $zeit, $d['spiele'] );
+		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . "\u{a0}Uhr" ) . ( $sender ? ' <small>' . esc_html( $sender ) . '</small>' : '' ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
 	}
 	if ( ! $d['tabelle'] ) {
 		return $html . '</section></div>';

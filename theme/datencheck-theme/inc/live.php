@@ -256,7 +256,7 @@ function dct_live_bald() {
 }
 
 add_action( 'wp_enqueue_scripts', function () {
-	if ( ( is_front_page() || is_page( 'saison' ) ) && ( dct_live_spiel() || dct_live_bald() ) ) {
+	if ( ( dct_live_spiel() || dct_live_bald() ) && ( is_front_page() || is_page( 'saison' ) || ( is_singular( 'post' ) && dct_beitrag_spiel( get_queried_object() ) ) ) ) {
 		wp_enqueue_script( 'dct-live', get_template_directory_uri() . '/js/live.js', array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 		wp_add_inline_script( 'dct-live', 'window.dctLive=' . wp_json_encode( home_url( '/?dct_live=1' ) ) . ';', 'before' );
 	}

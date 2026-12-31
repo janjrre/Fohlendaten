@@ -23,7 +23,7 @@ while ( have_posts() ) :
 		<div class="spieltag__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein" data-uhr<?php echo $dct_a['uhr'] ? '' : ' hidden'; ?>><?php echo esc_html( $dct_a['uhr'] ); ?></p>
-			<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Rechnung: Fohlendaten.</p>
+			<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. <?php echo $dct_d && ! $dct_d['fertig'] && dct_fernsehen_gruppe( end( $dct_d['spiele'] )['zeit'], $dct_d['spiele'] ) ? dct_fernsehen_quelle() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>Rechnung: Fohlendaten.</p>
 			<?php echo dct_wege( $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php else : ?>

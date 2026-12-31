@@ -395,6 +395,12 @@ if ( $p ) {
 	$pruefe( 'Prognose: Satz zum Programm', array( $drei( 5.96, 6.7, 7.3 ), $drei( 6.71, 6.7, 6.69 )[0] ), array( array( 'Der HSV hat jetzt das schwerste Programm', 'Ein durchschnittlicher Bundesligist würde aus Gladbachs nächsten fünf Spielen 6,7 Punkte holen. Beim HSV wären es 6,0, bei Union 7,3.' ), 'Alle haben es jetzt gleich schwer' ) );
 	$pruefe( 'Prognose: Restprogramm hat alle Spiele', count( dct_prognose_rest( $p, $l ) ), 34 - count( dct_abpfiff_spiele( $l, 91 ) ) );
 }
+// Sender: Sie hängen am Wochentag und an der Anstoßzeit, Nachholspiele unter der Woche bleiben leer.
+$t_tv = fn( $wann, $liga = 1, $woche = false ) => implode( '|', array_map( 'strval', dct_sender( ( new DateTimeImmutable( $wann, wp_timezone() ) )->getTimestamp(), $liga, $woche ) ) );
+$pruefe( 'Sender je Anstoßzeit', array( $t_tv( '2027-01-08 20:30' ), $t_tv( '2027-01-09 15:30' ), $t_tv( '2027-01-09 18:30' ), $t_tv( '2027-01-10 19:30' ), $t_tv( '2027-01-12 20:30', 1, true ), $t_tv( '2027-01-14 20:30', 1, true ), $t_tv( '2027-01-12 20:30' ), $t_tv( '2027-01-09 20:30', 2 ), $t_tv( '2027-01-11 20:30', 1, true ) ), array( 'Sky und WOW|', 'Sky und WOW|1', 'Sky und WOW|', 'DAZN|', 'Sky und WOW|1', 'Sky und WOW|', '|', 'Sky und WOW, frei bei RTL|', '|' ) );
+$t_tage = fn( ...$tage ) => array_map( fn( $t ) => ( new DateTimeImmutable( $t . ' 18:30', wp_timezone() ) )->getTimestamp(), $tage );
+$pruefe( 'Englische Woche nur, wenn der ganze Spieltag unter der Woche liegt', array( dct_englische_woche( $t_tage( '2027-01-12', '2027-01-12', '2027-01-12', '2027-01-12', '2027-01-13', '2027-01-13', '2027-01-13', '2027-01-13', '2027-01-14' ) ), dct_englische_woche( $t_tage( '2027-01-08', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-10', '2027-01-10', '2027-01-26' ) ) ), array( true, false ) );
+
 // Spieltag live
 $t0  = 1800000000;
 $tag = DAY_IN_SECONDS;
@@ -604,6 +610,9 @@ if ( $bald ) {
 	if ( $vor ) {
 		$am = get_post_timestamp( $vor );
 		$pruefe( 'Vorbericht: gehört zum Spiel, wenn der Gegner im Titel steht und das Spiel bald folgt', array( dct_vorbericht( 'Bayern', $am + DAY_IN_SECONDS ), dct_vorbericht( 'Bayern', $am + 20 * DAY_IN_SECONDS ), dct_vorbericht( 'Meppen', $am + DAY_IN_SECONDS ) ), array( array( get_permalink( $vor ), 'Zum Vorbericht' ), array( '', '' ), array( '', '' ) ) );
+		$sp = dct_beitrag_spiel( $vor );
+		$dc = get_posts( array( 'category_name' => 'datencheck', 'numberposts' => 1 ) )[0] ?? null;
+		$pruefe( 'Vorbericht: Kasten zum richtigen Spiel, in anderen Rubriken keiner', array( $sp['gegner'] ?? '', $sp && $sp['zeit'] > $am && $sp['zeit'] < $am + 14 * DAY_IN_SECONDS, substr_count( dct_spielkasten( $vor ), 'class="spielkasten"' ), $dc ? dct_spielkasten( $dc ) : '' ), array( 'Bayern', true, 1, '' ) );
 	}
 	$pruefe( 'Vorschau: das nächste Spiel ist dabei, kein gespieltes', array( current( $bald )['zeit'], array_filter( $bald, fn( $s ) => $s['tore'] ) ), array( dct_naechstes_spiel()['zeit'], array() ) );
 	$p = dct_prognose();
@@ -1014,6 +1023,17 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( get_tem
 }
 $pruefe( 'Abkürzungen: Zum Vorlesen steht überall das ganze Wort daneben', $t_kurz, array() );
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
+// Die laufende Saison: Am Anfang traf noch niemand zweimal, und ein fehlender Schütze lässt die Liste nicht verschwinden.
+$t_lauf = array( array( 12, true, true, 'H. Bolin', '', '1:0' ), array( 30, true, true, '', '', '2:0' ), array( 50, true, false, 'M. Muster', '', '2:1' ), array( 70, true, true, 'J. Scally', '', '3:1' ) );
+$t_neu  = function ( $lauf ) {
+	$da = fn() => array( 'gladbach-test' => array( 'id' => 1, 'zeit' => 1914500000, 'pokal' => false, 'nummer' => 1, 'runde' => '1. Spieltag', 'heim' => true, 'gegner' => 'Test', 'tore' => array( 3, 1 ), 'zusatz' => '', 'halb' => array( 2, 0 ), 'dauer' => 90, 'lauf' => $lauf ) );
+	add_filter( 'pre_option_dct_zettel_2030', $da );
+	$html = str_replace( "\u{a0}", ' ', dct_saisontore_html( array( 'jahr' => 2030, 'liga' => 1, 'tore' => 3, 'neu' => true ) ) );
+	remove_filter( 'pre_option_dct_zettel_2030', $da );
+	return array( substr_count( $html, '<li' ), str_contains( $html, 'Wer die Tore schoss' ), str_contains( $html, 'Bei einem Ligator ist der Schütze noch nicht eingetragen.' ), str_contains( $html, 'Je ein' ) );
+};
+$t_alle = array_replace( $t_lauf, array( 1 => array( 30, true, true, 'H. Bolin', '', '2:0' ) ) );
+$pruefe( 'Laufende Saison: Schützen am ersten Spieltag', array( $t_neu( $t_lauf ), $t_neu( $t_alle ) ), array( array( 2, true, true, false ), array( 1, false, false, false ) ) );
 // Jeder Trainer mit mehr als einem Ligaspiel hat eine eigene Seite. Die Treppe endet bei Siegen minus Niederlagen, und kein Tor fehlt.
 // Überraschungen: zu jedem Bundesligaspiel eine Chance, und über alle Spiele hinweg stimmt sie ungefähr.
 $t_ch  = dct_chancen();

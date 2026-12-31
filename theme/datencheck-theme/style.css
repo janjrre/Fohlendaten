@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.65.0
+Version: 4.66.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4246,6 +4246,19 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.kapitel__bild--hoch:not(.kapitel__bild--ganz) { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
 }
 @media screen and (min-width: 60rem) and (max-width: 67.99rem) { .heft__form h3 small { display: none; } .heft__kader { column-gap: calc(1.2 * var(--e)); font-stretch: 75%; } .heft__kader li { gap: .3em; } }
+
+/* ---------- Der Kasten zum Spiel im Vorbericht ---------- */
+.spielkasten { background: var(--hell); } .spielkasten__innen { display: grid; gap: 1rem 3rem; padding: 1.25rem var(--seite) 1.4rem; font-size: var(--t3); line-height: 1.45; }
+.spielkasten .rubrik { margin-bottom: .2rem; } .spielkasten .chancen__wort { margin-top: 0 !important; } .spielkasten .chancen { margin-top: .25rem; } .spielkasten .chancen li { padding-block: .5rem; } .spielkasten .chancen b { font-size: var(--g3); }
+.spielkasten__stand { font: 900 var(--g6)/1 var(--titel); } .spielkasten__stand small { font: 400 var(--t3)/1.4 var(--text); }
+@media (min-width: 40rem) { .spielkasten__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+@media (min-width: 60rem) { .spielkasten__innen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } }
+@media print { .spielkasten { background: none; border-block: 1px solid #bbb; } .spielkasten__innen { padding-inline: 0; } .spielkasten__weg { display: none; } }
+
+/* ---------- Wo ein Spiel live läuft ---------- */
+.zettel__sender { margin: .15rem 0 .6rem; font-size: var(--t3); color: var(--d-text); }
+.spieltag__spiele h3 small { display: block; font-size: var(--t2); font-weight: 400; color: var(--grau); }
+@media (min-width: 30rem) { .spieltag__spiele h3 { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; justify-content: space-between; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

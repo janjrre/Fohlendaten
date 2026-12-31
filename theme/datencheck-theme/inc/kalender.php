@@ -46,6 +46,8 @@ function dct_kalender() {
 			$info[] = 'Ergebnis: ' . $s['tore'][0] . ':' . $s['tore'][1] . ( empty( $s['zusatz'] ) ? '' : ' ' . $s['zusatz'] ) . '.';
 		} elseif ( ! $fest ) {
 			$info[] = 'Der genaue Termin steht noch nicht fest. Im Abo ändert er sich von selbst.';
+		} elseif ( dct_fernsehen( $s ) ) {
+			$info[] = dct_fernsehen( $s ) . '.';
 		}
 		$info[] = $url ? "Alle Duelle: $url" : '';
 		$info[] = 'Daten: OpenLigaDB (ODbL).';

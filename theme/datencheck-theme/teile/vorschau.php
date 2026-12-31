@@ -36,6 +36,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ( $dct_z['offen'] ? ', angesetzt für ' : ', ' ) . wp_date( 'l, j. F, G:i', $dct_z['zeit'] ) . "\u{a0}Uhr, " . dct_spielort( $dct_z ) ); ?></p>
+			<?php if ( dct_fernsehen( $dct_z ) && ( $dct_vor || $dct_lauf ) ) : ?><p class="zettel__sender"><?php echo esc_html( dct_fernsehen( $dct_z ) ); ?></p><?php endif; ?>
 			<h1<?php echo $dct_erst ? ' data-live-titel' : ''; ?>><?php echo esc_html( $dct_h1 ); ?></h1>
 			<?php if ( $dct_vor && $dct_satz ) : ?><p class="zettel__satz"><?php echo esc_html( $dct_satz ); ?></p><?php endif; ?>
 			<?php if ( ! $dct_vor && ! $dct_lauf ) : ?><p class="zettel__satz"><?php echo $dct_z['offen'] ? 'Bis heute ohne Ergebnis, also verlegt oder in der Quelle noch nicht eingetragen.' : 'Das Ergebnis kommt, sobald es in der Quelle steht.'; ?></p><?php endif; ?>
@@ -94,7 +95,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 	<?php endif; ?>
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
-		<p class="klein"><?php echo $dct_c ? 'Die Chancen kommen aus den Ergebnissen dieser und der vorigen Saison. Verletzte und Neuzugänge kennt die Rechnung nicht. ' . esc_html( dct_vorschau_probe( $dct_c['genau'] ) . ' ' ) : ''; ?>Nach dem Abpfiff stehen hier die Tore und wer wann vorn lag. Ergebnisse: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_c ? ' Rechnung: Fohlendaten.' : ''; ?></p>
+		<p class="klein"><?php echo $dct_c ? 'Die Chancen kommen aus den Ergebnissen dieser und der vorigen Saison. Verletzte und Neuzugänge kennt die Rechnung nicht. ' . esc_html( dct_vorschau_probe( $dct_c['genau'] ) . ' ' ) : ''; ?>Nach dem Abpfiff stehen hier die Tore und wer wann vorn lag. <?php echo dct_fernsehen( $dct_z ) && ! $dct_z['pokal'] ? dct_fernsehen_quelle() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>Ergebnisse: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_c ? ' Rechnung: Fohlendaten.' : ''; ?></p>
 	</div>
 	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>
