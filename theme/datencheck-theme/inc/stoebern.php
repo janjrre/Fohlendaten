@@ -326,9 +326,10 @@ function dct_stoebern_zufall() {
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Fehlt eine Seite, bleiben es vier in einer Reihe.
-	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', 'spieler', 'deine-spiele', 'geburtstag' );
-	$alle  = ! array_diff( $sechs, array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' ) );
+	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Gibt es noch zu wenige Seiten, bleiben es vier in einer Reihe.
+	$da    = array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' );
+	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', in_array( 'spieler', $da, true ) ? 'spieler' : 'deine-elf', 'deine-spiele', 'geburtstag' );
+	$alle  = ! array_diff( $sechs, $da );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
 	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
