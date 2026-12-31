@@ -17,7 +17,7 @@ function dct_werkzeuge() {
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen. Dazu jeder Spieltag der Saison.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
-		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi mit Zahlen, Stärken und Schwächen', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer vertrag vertraege staerken schwaechen', 'dunkel' ),
+		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi, jeder Einsatz, jedes Tor', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer vertrag vertraege staerken schwaechen', 'dunkel' ),
 		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
 		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
