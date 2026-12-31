@@ -14,7 +14,7 @@ while ( have_posts() ) :
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<header class="titelkopf">
 				<h1><?php the_title(); ?></h1>
-				<nav class="begriffe__liste" aria-label="Auf dieser Seite"><ul><?php if ( $dct_fotos ) : ?><li><a href="#fotos"><?php echo count( $dct_fotos ) + 2; ?> Fotos</a></li><?php endif; ?><li><a href="#zahlen">Woher die Zahlen kommen</a></li><?php echo in_array( 'fotos', array_column( dct_werkzeuge(), 'slug' ), true ) ? '<li><a href="' . esc_url( home_url( '/fotos/' ) ) . '">Gladbach in Bildern</a></li>' : ''; ?></ul></nav>
+				<nav class="begriffe__liste" aria-label="Auf dieser Seite"><ul><?php if ( $dct_fotos ) : ?><li><a href="#fotos"><?php echo count( $dct_fotos ) + 2; ?> Fotos</a></li><?php endif; ?><?php if ( dct_lager() ) : ?><li><a href="#lager">Fotos bei Spielern und Spielen</a></li><?php endif; ?><li><a href="#zahlen">Woher die Zahlen kommen</a></li><?php echo in_array( 'fotos', array_column( dct_werkzeuge(), 'slug' ), true ) ? '<li><a href="' . esc_url( home_url( '/fotos/' ) ) . '">Gladbach in Bildern</a></li>' : ''; ?></ul></nav>
 			</header>
 			<div class="entry-content">
 				<?php the_content(); ?>
@@ -27,6 +27,11 @@ while ( have_posts() ) :
 							<li><?php echo wp_get_attachment_image( $dct_id, 'medium', false, array( 'sizes' => '9rem', 'loading' => 'lazy' ) ); ?><p><b><?php echo esc_html( get_the_title( $dct_id ) ); ?></b><br><?php echo dct_nachweis( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion bereinigt ?><br>In: <?php echo implode( ', ', array_map( fn( $p ) => '<a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a>', $dct_wo ) ); // phpcs:ignore ?></p></li>
 						<?php endforeach; ?>
 					</ul>
+				<?php endif; ?>
+				<?php if ( dct_lager() ) : $dct_leute = array_count_values( array_column( dct_lager(), 'u' ) ); arsort( $dct_leute ); ?>
+					<h2 id="lager">Fotos bei Spielern und Spielen</h2>
+					<p><?php echo esc_html( 'Auf den Seiten der Gladbacher und der einzelnen Spiele stehen ' . count( dct_lager() ) . ' weitere Fotos. Fotograf, Lizenz und Quelle nennt die Zeile unter jedem Bild. „Ausschnitt“ heißt, dass wir das Bild beschnitten haben. Mehr ist an keinem verändert. Die kleinen Porträts neben Namen sind Ausschnitte aus diesen Fotos. Wer sie aufgenommen hat, steht auf der Seite, zu der der Name führt.' ); ?></p>
+					<p><?php echo esc_html( 'Die Fotos stammen von ' . dct_aufzaehlung( array_map( fn( $n, $z ) => $n . ( $z > 1 ? " ($z)" : '' ), array_keys( $dct_leute ), $dct_leute ) ) . '. Danke dafür.' ); ?></p>
 				<?php endif; ?>
 				<h2 id="zahlen">Woher die Zahlen kommen</h2>
 				<?php foreach ( array( dct_archiv_quelle_lang(), dct_zeiten_quelle(), dct_pokal_quelle(), dct_zettel_quelle_lang() ) as $dct_q ) : ?>

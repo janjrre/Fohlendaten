@@ -298,6 +298,13 @@ foreach ( dct_album() as $f ) {
 		$a_soll[ $f['tag'] ][] = $f['id'];
 	}
 }
+foreach ( dct_lager() as $k => $f ) {
+	$tag  = (int) str_replace( '-', '', $f['tag'] );
+	$zeit = $f['wir'] && $tag > 19000000 ? strtotime( $f['tag'] . ' 12:00' ) : 0;
+	if ( $zeit && ( dct_zettel_am( $zeit ) || dct_zettel_am( $zeit, true ) ) && ! in_array( $k, $a_soll[ $tag ] ?? array(), true ) && ! str_contains( rawurldecode( implode( ' ', array_map( 'dct_nachweis', array_filter( $a_soll[ $tag ] ?? array(), 'is_int' ) ) ) ), rawurldecode( $f['q'] ) ) ) {
+		$a_soll[ $tag ][] = $k;
+	}
+}
 foreach ( array_unique( array_map( 'dct_spielzeit_von', array_keys( $a_soll ) ) ) as $j ) {
 	foreach ( dct_zettel( $j ) as $z ) {
 		$ids = dct_zettel_fotos( $z );
@@ -305,6 +312,10 @@ foreach ( array_unique( array_map( 'dct_spielzeit_von', array_keys( $a_soll ) ) 
 			$a_ist[ (int) wp_date( 'Ymd', $z['zeit'] ) ] = $ids;
 		}
 	}
+}
+// Aus dem Lager zeigt eine Seite höchstens zwölf.
+foreach ( $a_ist as $tag => $ids ) {
+	$a_soll[ $tag ] = count( $a_soll[ $tag ] ?? array() ) > 12 && count( $ids ) > 10 && ! array_diff( $ids, $a_soll[ $tag ] ) ? $ids : ( $a_soll[ $tag ] ?? array() );
 }
 $sortiert = function ( $l ) {
 	ksort( $l );

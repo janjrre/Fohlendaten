@@ -54,7 +54,7 @@ function dct_album_passt( $text, $orte ) {
 }
 
 /**
- * Die Fotos in der Reihenfolge ihrer Aufnahme: id, tag, text, ort (der Beitrag oder die Seite dazu).
+ * Die Fotos in der Reihenfolge ihrer Aufnahme: id, tag, text, url und titel (der Beitrag oder die Seite dazu). Aus dem Fotolager kommen die, die dort fürs Album stehen.
  */
 function dct_album() {
 	static $aus = null;
@@ -72,10 +72,10 @@ function dct_album() {
 		}
 		// Dasselbe Bild liegt für den Vergleich zum Schieben noch einmal gedreht in der Mediathek.
 		usort( $orte, fn( $a, $b ) => ( 'page' === $a->post_type ) <=> ( 'page' === $b->post_type ) );
-		$aus[ $text ] ??= array( 'id' => $id, 'tag' => $tag, 'text' => $text, 'ort' => $orte[0] );
+		$aus[ $text ] ??= array( 'id' => $id, 'tag' => $tag, 'text' => $text, 'ort' => $orte[0], 'url' => get_permalink( $orte[0] ), 'titel' => wp_strip_all_tags( get_the_title( $orte[0] ) ) );
 	}
-	$aus = array_values( $aus );
-	usort( $aus, fn( $a, $b ) => array( $a['tag'], $a['id'] ) <=> array( $b['tag'], $b['id'] ) );
+	$aus = array_merge( array_values( $aus ), dct_lager_album( $aus ) );
+	usort( $aus, fn( $a, $b ) => array( $a['tag'], (string) $a['id'] ) <=> array( $b['tag'], (string) $b['id'] ) );
 	return $aus;
 }
 

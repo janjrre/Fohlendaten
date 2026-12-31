@@ -444,22 +444,29 @@ function dct_zettel_geschichte( $z ) {
  * Fotos von genau diesem Spiel aus dem Album: Nummern in der Mediathek. Vorn steht ein querformatiges, am liebsten mit einem Torschützen dieses Spiels.
  */
 function dct_zettel_fotos( $z ) {
-	$tag = (int) wp_date( 'Ymd', $z['zeit'] );
+	$tag   = (int) wp_date( 'Ymd', $z['zeit'] );
+	$lager = $z['sicher'] ?? true ? array_keys( array_filter( dct_lager(), fn( $f ) => $f['wir'] && wp_date( 'Y-m-d', $z['zeit'] ) === $f['tag'] ) ) : array();
+	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
+	$form  = fn( $k ) => array( dct_foto_mass( $k, 0 ) < 1, 'spiel' !== dct_lager()[ $k ]['art'], ! array_filter( dct_lager()[ $k ]['wer'], fn( $w ) => in_array( dct_gladbacher()[ $w ]['wer'] ?? '-', $tore, true ) ), $k );
+	usort( $lager, fn( $a, $b ) => $form( $a ) <=> $form( $b ) );
+	$lager = array_slice( $lager, 0, 12 );
 	// Nur wenn die Mediathek ein Bild von diesem Tag hat, lohnt sich der Blick ins ganze Album.
 	$vom = $z['sicher'] ?? true ? get_posts( array( 'post_type' => 'attachment', 'numberposts' => 200, 's' => wp_date( 'Y', $z['zeit'] ), 'search_columns' => array( 'post_title' ) ) ) : array();
 	if ( ! array_filter( $vom, fn( $p ) => dct_album_tag( $p->post_title ) === $tag ) ) {
-		return array();
+		return $lager;
 	}
 	$wer  = array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), array_filter( $z['lauf'] ?? array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] ) );
 	$rang = fn( $f ) => array( dct_foto_mass( $f['id'], 0 ) < 1, ! array_filter( $wer, fn( $w ) => str_contains( $f['text'], $w ) ) );
-	$da   = array_values( array_filter( dct_album(), fn( $f ) => $f['tag'] === $tag ) );
+	$da   = array_values( array_filter( dct_album(), fn( $f ) => $f['tag'] === $tag && is_int( $f['id'] ) ) );
 	usort( $da, fn( $a, $b ) => $rang( $a ) <=> $rang( $b ) );
-	return array_column( $da, 'id' );
+	// Dasselbe Foto kann in der Mediathek und im Lager liegen.
+	$schon = implode( ' ', array_map( 'dct_nachweis', array_column( $da, 'id' ) ) );
+	return array_merge( array_column( $da, 'id' ), array_values( array_filter( $lager, fn( $k ) => ! str_contains( rawurldecode( $schon ), rawurldecode( dct_lager()[ $k ]['q'] ) ) ) ) );
 }
 
 /** Seitenverhältnis für den Rahmen eines Fotos. Hochformate zeigt er als Quadrat. */
 function dct_foto_mass( $id, $min = 1 ) {
-	$m = wp_get_attachment_metadata( $id );
+	$m = dct_foto_groesse( $id );
 	return round( min( 2.2, max( $min, empty( $m['height'] ) ? 1.5 : $m['width'] / $m['height'] ) ), 3 );
 }
 

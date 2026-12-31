@@ -434,7 +434,10 @@ function dct_bank_wege( $b ) {
 
 /** Ein Foto, auf dem er zu sehen ist, am liebsten aus seiner Amtszeit. Die Regeln sind dieselben wie bei den Torjägern. */
 function dct_bank_foto( $b ) {
-	return dct_torseite_foto( array( 'name' => $b['name'], 'erst' => array( 'zeit' => $b['zeiten'][0]['spiele'][0]['datum'] ), 'letzt' => array( 'zeit' => end( end( $b['zeiten'] )['spiele'] )['datum'] ) ) );
+	$von  = $b['zeiten'][0]['spiele'][0]['datum'];
+	$bis  = end( end( $b['zeiten'] )['spiele'] )['datum'];
+	$eins = dct_torseite_foto( array( 'name' => $b['name'], 'erst' => array( 'zeit' => $von ), 'letzt' => array( 'zeit' => $bis ) ) );
+	return $eins ? $eins : dct_lager_trainer( $b['name'], (int) wp_date( 'Y', $von ), (int) wp_date( 'Y', $bis ) );
 }
 
 /* ---------- Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links ---------- */

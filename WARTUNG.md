@@ -34,6 +34,14 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 - **Spiele für Suchmaschinen:** Jede Spielseite der laufenden Saison meldet ein `SportsEvent` mit Anstoß, Ort und Sender (`dct_zettel_ereignis`).
 - **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt. Große Schrift mit engem Zeilenabstand deckt dort die Zeile darüber zu, auch das meldet der Test. Dagegen hilft `forced-color-adjust: none` an der großen Schrift.
 
+## Fotos
+
+Freie Fotos liegen in zwei kleinen Plugins, „Fohlendaten Fotos“ und „Fohlendaten Stadien“. Beide entstehen aus `plugin/fohlendaten-fotos`: `fotos.json` enthält je Foto Bildzeile, Bildbeschreibung, Urheber, Lizenz, Quelle, Tag und wer oder was zu sehen ist (die Felder erklärt `inc/lager.php`). Die Bilder dazu heißen `Kürzel-640.webp`, `Kürzel-1280.webp` und, wenn es ein Porträt gibt, `Kürzel-160.webp`.
+
+Neues Foto: Bilder und Eintrag ergänzen, Fassung in `fohlendaten-fotos.php` erhöhen, `python3 werkzeuge/fotos_packen.py ZIEL` baut die beiden ZIPs. Wo ein Foto erscheint, entscheidet das Theme selbst: am Spieltag zuerst ein Foto von genau diesem Tag, dann der Torschütze, die Mannschaft dieser Jahre, das Stadion oder der Trainer. Alles, was nicht vom Spiel selbst ist, heißt dort „Archivbild, nicht von diesem Spiel“.
+
+Zieht ein Verein um, kommt das neue Stadion in `daten/stadien.json`.
+
 ## Felder
 
 Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`, `spieler` liest `fd_spieler` (Nummer der Datei in der Mediathek). `vergleich` nimmt dieselben Zahlen. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.

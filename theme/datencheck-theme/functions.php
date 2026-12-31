@@ -10,12 +10,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.79.3' );
+define( 'DCT_VERSION', '4.80.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
 require get_template_directory() . '/inc/grafik.php';
 require get_template_directory() . '/inc/bausteine.php';
+require get_template_directory() . '/inc/lager.php';
 require get_template_directory() . '/inc/geschichte.php';
 require get_template_directory() . '/inc/saison.php';
 require get_template_directory() . '/inc/abpfiff.php';

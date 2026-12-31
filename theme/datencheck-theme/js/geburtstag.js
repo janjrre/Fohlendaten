@@ -126,6 +126,21 @@
 			if ( ! fehlt && ! neu && ! vorbei ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
 			( extra.storys[ zv?.[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
 		}
+		/* Wer am selben Tag Geburtstag hat. Kommt keine Liste an, fehlt die Zeile. */
+		const tm = `${ tag % 100 }. ${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`, leute = extra.leute[ String( tag % 10000 ).padStart( 4, '0' ) ] || [];
+		if ( Object.keys( extra.leute ).length ) {
+			const d = el( 'div' ), dd = el( 'dd' );
+			leute.forEach( ( [ name, url, geboren, zeiten ] ) => {
+				const p = el( 'p' ), a = el( 'a', name );
+				a.href = url;
+				p.append( a, el( 'span', geboren === tag ? `genau am selben Tag geboren, in Gladbach ${ zeiten }` : `Jahrgang ${ Math.floor( geboren / 10000 ) }, in Gladbach ${ zeiten }` ) );
+				dd.append( p );
+			} );
+			if ( ! leute.length ) dd.append( el( 'b', 'Noch keiner' ), el( 'span', `Wir kennen den Geburtstag von ${ zahl( Object.values( extra.leute ).flat().length ) } Gladbachern, der ${ tm } ist nicht dabei. Die Stelle ist frei.` ) );
+			d.className = 'geburt__leute';
+			d.append( el( 'dt', leute.length > 1 ? 'Mit dir haben Geburtstag' : 'Mit dir hat Geburtstag' ), dd );
+			dl.append( d );
+		}
 		/* Was seitdem war */
 		const danach = sp.filter( ( s ) => Math.abs( s[ 0 ] ) > tag ), siege = danach.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, titel = extra.titel.filter( ( t ) => t[ 0 ] >= tag );
 		if ( danach.length > 30 ) {
@@ -134,7 +149,7 @@
 			seit.append( el( 'p', `Seitdem hat Gladbach bis zum Sommer ${ Math.floor( Math.abs( letztes[ 0 ] ) / 10000 ) } genau ${ zahl( danach.length ) } Ligaspiele gemacht und ${ zahl( siege ) } davon gewonnen. ${ text ? `Titel in deiner Zeit: ${ text }.` : 'Ein großer Titel war seitdem nicht dabei. Du bist trotzdem hier.' }` ) );
 		}
 		/* Derselbe Kalendertag in allen Jahren */
-		const gleich = alle.filter( ( s ) => s[ 0 ] > 0 && s[ 0 ] % 10000 === tag % 10000 ).reverse(), tm = `${ tag % 100 }. ${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`;
+		const gleich = alle.filter( ( s ) => s[ 0 ] > 0 && s[ 0 ] % 10000 === tag % 10000 ).reverse();
 		if ( gleich.length ) {
 			const b = [ gleich.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] === s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] < s[ 4 ] ).length ];
 			const d = el( 'details' ), ul = el( 'ul' );

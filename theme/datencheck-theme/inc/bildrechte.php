@@ -9,8 +9,9 @@ defined( 'ABSPATH' ) || exit;
  * Ein Foto als ImageObject. Null ohne „Foto:“ in der Beschriftung, dann ist es kein fremdes Bild.
  */
 function dct_bildrechte( $id ) {
-	$roh = trim( (string) wp_get_attachment_caption( $id ) );
-	$url = wp_get_attachment_image_url( $id, '2048x2048' );
+	$lager = dct_lager_foto( $id );
+	$roh   = $lager ? dct_lager_nachweis( $lager ) : trim( (string) wp_get_attachment_caption( $id ) );
+	$url   = dct_foto_url( $id, '2048x2048' );
 	if ( ! $url || ! preg_match( '/^Foto:\s*(?:©\s*)?(.+)$/us', $roh, $t ) ) {
 		return null;
 	}
@@ -25,7 +26,7 @@ function dct_bildrechte( $id ) {
 	return array_filter( array(
 		'@type'              => 'ImageObject',
 		'contentUrl'         => $url,
-		'caption'            => trim( wp_strip_all_tags( html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) ) ),
+		'caption'            => $lager ? $lager['t'] : trim( wp_strip_all_tags( html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) ) ),
 		'creditText'         => $wer,
 		'creator'            => array( '@type' => preg_match( '/NRW|^Anefo$|Stadium Guide|Diario/u', $name ) ? 'Organization' : 'Person', 'name' => $name ),
 		'license'            => $links( '/<a\b[^>]*href="([^"]+)"[^>]*rel="[^"]*\blicense\b/u' ),
@@ -34,15 +35,19 @@ function dct_bildrechte( $id ) {
 }
 
 /**
- * Das große Foto der Seite, die gerade zu sehen ist, 0 ohne. Unterseiten zeigen nicht das Foto ihrer Seite, sondern eins vom Gladbacher oder Trainer.
+ * Das große Foto der Seite, die gerade zu sehen ist, 0 ohne. Unterseiten zeigen nicht das Foto ihrer Seite, sondern eins vom Gladbacher, vom Trainer oder vom Spiel.
  */
 function dct_seitenfoto( $post ) {
 	if ( '' === dct_tb_unterseite() ) {
-		return (int) ( dct_foto( $post )[0] ?? 0 );
+		return dct_foto( $post )[0] ?? 0;
+	}
+	$z = dct_zettel_gewaehlt();
+	if ( $z ) {
+		return dct_zettel_fotos( $z )[0] ?? 0;
 	}
 	$e       = dct_gladbacher_kopf();
 	$trainer = dct_bank_kopf();
-	return (int) ( $e ? dct_gladbacher_foto( $e, $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null ) : ( $trainer ? dct_bank_foto( $trainer ) : 0 ) );
+	return $e ? dct_gladbacher_foto( $e, $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null ) : ( $trainer ? dct_bank_foto( $trainer ) : 0 );
 }
 
 /**
@@ -63,7 +68,7 @@ add_filter( 'dcw_seo_graph', function ( $graph, $post = null ) {
 			$graph[ $i ]['@type'] = 'ImageGallery';
 		}
 		if ( $foto ) {
-			$graph[ $i ]['primaryImageOfPage'] = array( '@type' => 'ImageObject', 'url' => wp_get_attachment_image_url( $foto, 'dct-teilen-16x9' ) );
+			$graph[ $i ]['primaryImageOfPage'] = array( '@type' => 'ImageObject', 'url' => dct_foto_url( $foto, 'dct-teilen-16x9' ) );
 		} elseif ( $unter ) {
 			unset( $graph[ $i ]['primaryImageOfPage'] );
 		}

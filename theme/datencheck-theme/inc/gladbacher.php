@@ -192,6 +192,38 @@ function dct_gladbacher_alter( $geboren, $am ) {
 	return 10 === strlen( $geboren ) && 10 === strlen( $am ) ? (int) date_diff( date_create( $geboren ), date_create( $am ) )->y : null;
 }
 
+/**
+ * Alle mit genauem Geburtstag: Monat und Tag wie „0914“ => Einträge, die mit den meisten Ligaspielen zuerst.
+ */
+function dct_gladbacher_geburtstage() {
+	static $aus = null;
+	if ( null === $aus ) {
+		$aus = array();
+		foreach ( dct_gladbacher() as $e ) {
+			if ( 10 === strlen( $e['g'] ) ) {
+				$aus[ substr( $e['g'], 5, 2 ) . substr( $e['g'], 8, 2 ) ][] = $e;
+			}
+		}
+		array_walk( $aus, fn( &$l ) => usort( $l, fn( $x, $y ) => $y['sp'] <=> $x['sp'] ) );
+	}
+	return $aus;
+}
+
+/** „Am 14. September geboren: Günter Netzer (1944) und …“ für das Kalenderblatt. Das Geburtsjahr stimmt auch bei denen, die nicht mehr leben. */
+function dct_gladbacher_geboren( $zeit ) {
+	$wer = dct_seite_url( 'gladbacher' ) ? dct_gladbacher_geburtstage()[ gmdate( 'md', $zeit ) ] ?? array() : array();
+	return $wer ? '<p class="blatt__geboren"><b>' . esc_html( 'Am ' . wp_date( 'j. F', $zeit, new DateTimeZone( 'UTC' ) ) . ' geboren:' ) . '</b> ' . dct_aufzaehlung( array_map( fn( $e ) => dct_gladbacher_link( $e ) . ' (' . (int) $e['g'] . ')', $wer ) ) . '</p>' : '';
+}
+
+/** Für die Seite „Geburtstag“: Monat und Tag => Listen aus Name, Kürzel in der Adresse, Geburtstag als Zahl, Jahre in Gladbach. */
+function dct_gladbacher_geburtsliste() {
+	if ( ! dct_seite_url( 'gladbacher' ) ) {
+		return array();
+	}
+	$start = home_url( '/' );
+	return array_map( fn( $l ) => array_map( fn( $e ) => array( $e['n'], str_replace( $start, '/', dct_gladbacher_url( $e['id'] ) ), (int) str_replace( '-', '', $e['g'] ), dct_gladbacher_zeit( $e ) ), $l ), dct_gladbacher_geburtstage() );
+}
+
 /* ---------- Saison für Saison ---------- */
 
 /**
@@ -248,9 +280,9 @@ function dct_gladbacher_neue( $e ) {
 }
 
 /** Der Name mit Link. */
-function dct_gladbacher_link( $e, $name = '' ) {
+function dct_gladbacher_link( $e, $name = '', $vorn = '' ) {
 	$url = dct_gladbacher_url( $e['id'] );
-	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ? $name : $e['n'] ) . '</a>' : esc_html( $name ? $name : $e['n'] );
+	return $url ? '<a href="' . esc_url( $url ) . '">' . $vorn . esc_html( $name ? $name : $e['n'] ) . '</a>' : $vorn . esc_html( $name ? $name : $e['n'] );
 }
 
 /* ---------- Laufbahn ---------- */
@@ -344,10 +376,11 @@ function dct_gladbacher_land( $land ) {
 	return ( in_array( $land, array( 'Schweiz', 'Niederlande', 'USA', 'Türkei', 'Ukraine', 'Slowakei', 'Tschechoslowakei', 'Sowjetunion', 'DDR', 'Elfenbeinküste', 'Republik Kongo', 'DR Kongo', 'Bundesrepublik Jugoslawien' ), true ) ? 'die ' : '' ) . $land;
 }
 
-/** Ein Foto von ihm aus der eigenen Mediathek. Wer nie traf, dessen Jahre stehen in den Eckdaten. */
+/** Ein Foto von ihm aus der eigenen Mediathek oder aus dem Fotolager. Wer nie traf, dessen Jahre stehen in den Eckdaten. */
 function dct_gladbacher_foto( $e, $s ) {
 	$jahr = fn( $j ) => array( 'zeit' => gmmktime( 0, 0, 0, 7, 1, $j ) );
-	return dct_torseite_foto( $s && $s['erst'] ? $s : array( 'name' => $e['n'], 'erst' => $jahr( $e['z'][0][0] ?? 1965 ), 'letzt' => $jahr( end( $e['z'] )[1] ?? 2026 ) ) );
+	$eins = dct_torseite_foto( $s && $s['erst'] ? $s : array( 'name' => $e['n'], 'erst' => $jahr( $e['z'][0][0] ?? 1965 ), 'letzt' => $jahr( end( $e['z'] )[1] ?? 2026 ) ) );
+	return $eins ? $eins : ( dct_lager_von( $e['id'] )[0] ?? 0 );
 }
 
 /** Alle als Streifen, nach ihrem ersten Jahr: array( Kürzel, erstes Jahr, letztes Jahr, Ligaspiele ). */

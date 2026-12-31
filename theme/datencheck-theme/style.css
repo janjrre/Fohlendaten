@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.79.3
+Version: 4.80.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2645,7 +2645,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__schal > span + span { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; font-size: var(--t2); } .zettel__schal small { font-size: inherit; color: var(--leise); } .zettel__schal .pfeil { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .zettel__foto--weg { position: relative; } .zettel__foto--weg img { object-position: var(--ausschnitt, 50% 30%); } .zettel__foto--weg figcaption > a { display: block; margin-bottom: .5rem; color: #fff; text-decoration: none; } .zettel__foto--weg i { display: block; font-size: var(--t2); font-style: normal; font-weight: 600; color: var(--gruen-hell); }
 .zettel__foto--weg b { font: 900 var(--g4)/1.05 var(--titel); } .zettel__foto--weg figcaption > a::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: var(--v); } @media (hover: hover) { .zettel__foto--weg:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
-.zettel__bilder { padding: 0 var(--seite) 3rem; } .zettel__bilder ul { display: flex; flex-wrap: wrap; gap: 1.5rem .75rem; margin: 1rem 0 1.25rem; list-style: none; } .zettel__bilder li { flex: var(--v) 1 calc(var(--v) * 11rem); min-width: 0; }
+.zettel__bilder { padding: 0 var(--seite) 3rem; } .zettel__bilder ul { display: flex; flex-wrap: wrap; gap: 1.5rem .75rem; margin: 1rem 0 1.25rem; list-style: none; } .zettel__bilder li { flex: var(--v) 1 calc(var(--v) * 10rem); min-width: 0; max-width: min(100%, var(--v) * 30rem, var(--b)); }
 .zettel__raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 3rem; }
 .zettel__verlauf .fuehrung__legende { margin-top: 1rem; }
 .zettel__fakten ul { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }
@@ -3765,8 +3765,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) {
 	.album__zeit { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; padding: 2rem var(--seite) 3rem; }
 	.album__wann { position: sticky; top: 5.5rem; align-self: start; padding: 0; } .album__zeit--leer { padding-bottom: 2rem; } .album__zeit--leer p { align-self: center; padding: 0; }
-	.album__fotos { margin: 0; padding: 0; } .album__fotos li { --a: var(--ba); --l: var(--bl); }
+	.album__fotos { margin: 0; padding: 0; }
 }
+@media (min-width: 75rem) { .album__fotos li { --a: var(--ba); --l: var(--bl); } }
 .gross { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
 .gross[open] { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
 .gross::backdrop { background: #000; }
@@ -4412,7 +4413,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .daheim { background: var(--schwarz); color: #fff; }
 .daheim :focus-visible { outline-color: #fff; }
 .daheim .ist-s { --f: var(--gruen-hell); } .daheim .ist-u { --f: var(--d-remis); } .daheim .ist-n { --f: var(--d-nieder); }
-.daheim__oben { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 2.5rem; }
+.daheim__oben { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 2rem var(--seite) 2.5rem; }
 .daheim h1 { font-size: var(--g7); }
 .daheim .titelkopf__satz { max-width: 26em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
 .daheim__wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; }
@@ -4431,7 +4432,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .daheim__blaettern { grid-area: 1 / 3 / span 2; display: grid; gap: 2px; }
 .daheim__blaettern button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: var(--gruen); color: #fff; cursor: pointer; } @media (hover: hover) { .daheim__blaettern button:not([aria-disabled="true"]):hover { background: #006a31; } }
 .daheim__blaettern [aria-disabled="true"] { background: var(--d-linie); color: var(--d-leise); cursor: default; }
-.daheim__stadion h2 { font-size: var(--g4); } .daheim__stadion h2 span { margin-left: .35rem; font: 500 var(--t3)/1.2 var(--text); color: var(--d-text); white-space: nowrap; }
+.daheim__stadion h2 { font-size: var(--g4); } .daheim__stadion h2 span { margin-left: .35rem; font: 500 var(--t3)/1.2 var(--text); color: var(--d-text); display: inline-block; }
 .daheim__raenge { margin: .75rem calc(min(var(--seite), 1rem) * -1) 0; }
 .tribuene { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tribuene :is(.ist-s, .ist-u, .ist-n) { fill: var(--f); }
@@ -4546,6 +4547,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .werwars__loesung h3 { margin: .125rem 0 .75rem; font: 900 var(--g5)/.95 var(--titel); } .werwars__loesung h3:focus { outline: none; }
 .werwars__loesung div > p + p { margin-top: .75rem; }
 @media (min-width: 40rem) and (max-width: 59.99rem) { .werwars__wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 39.99rem) { .werwars__wahl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.2em), 1fr)); } }
 @media (min-width: 60rem) {
 	.werwars { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.75rem 4rem; padding-block: 3rem 3.5rem; }
 	.werwars__spiel { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
@@ -4573,6 +4575,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .wand__zeit .ist-1 { --w: 1.05rem; } .wand__zeit .ist-2 { --w: 1.25rem; } .wand__zeit .ist-3 { --w: 1.6rem; } .wand__zeit .ist-4 { --w: 2.1rem; } .wand__zeit .ist-5 { --w: 2.75rem; } .wand__zeit .ist-6 { --w: 3.5rem; }
 .wand__zeit a { display: inline-block; padding: .2rem 0; color: inherit; text-decoration: none; -webkit-hyphens: none; hyphens: none; } .wand__zeit :is(.ist-1, .ist-2) a { padding: .3rem 0; color: var(--d-text); }
 @media (hover: hover) { .wand__zeit a:hover { color: var(--gruen-hell); } }
+.wand .gesicht { display: inline-block; width: max(1.9rem, .86em); height: max(1.9rem, .86em); margin-right: .2em; object-fit: cover; vertical-align: -.12em; }
 .wand.ist-gefiltert .wand__zeit li { --w: 2.1rem; } .wand.ist-gefiltert .wand__zeit a { color: #fff; }
 .wand__zufall { padding: 1.5rem var(--seite) 0; border-top: 1px solid var(--d-linie); } .wand__zufall .pfeil { color: #fff; }
 .wand .wand__quelle { max-width: 46em; margin: 1rem var(--seite) 0; padding-bottom: 2rem; color: var(--d-text); } .wand__quelle a { color: #fff; }
@@ -4635,6 +4638,26 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .mann__bahn i { background: #e4e8e5; } .mann__bahn .ist-wir i::before { background: var(--gruen); } .mann__kopf figure img { width: auto; max-width: 100%; max-height: 8cm; } .mann__kopf figure { break-inside: avoid; }
 }
 @media (forced-colors: active) { .mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { forced-color-adjust: none; } .mann :is(h1, .mann__zahlen b) { color: CanvasText; } .mann :is(h1, .mann__zahlen b, .mann__eins b, .mann__eigen b, .mann__zitat) { forced-color-adjust: none; color: CanvasText !important; } .wand__wahl button { border: 1px solid ButtonText; } .wand__wahl [aria-pressed="true"] { background: Highlight; color: HighlightText; } }
+
+/* Geburtstage der Gladbacher: im Kalenderblatt und auf der Seite „Geburtstag“ */
+.blatt__geboren { padding-top: .5rem; border-top: 1px solid var(--d-linie); line-height: 1.7; }
+.blatt__geboren b { color: #fff; }
+.blatt__geboren a { padding-block: .55rem; color: #fff; }
+.geburt__leute dd { display: grid; gap: .125rem; }
+.geburt__leute p { display: grid; justify-items: start; }
+.geburt__leute dd a { padding-block: .5rem .125rem; color: #fff; font-size: var(--g1); font-weight: 700; line-height: 1.2; }
+
+/* Fotos aus dem Lager: Archivbild auf einem Spielzettel und auf der Seite eines Gladbachers ohne eigenes Foto */
+.zettel__foto--archiv b { color: #fff; }
+@media (min-width: 22.41rem) and (max-width: 59.99rem), (min-width: 75rem) { .uhr li > span { min-width: 6.5rem; } }
+.uhr .gesicht { flex: none; width: 2.25rem; height: 2.25rem; object-fit: cover; }
+@media (max-width: 22.4rem) { .uhr .gesicht { display: none; } }
+@media print { .gesicht { display: none; } }
+.mann__archiv { max-width: 38rem; margin-top: 2rem; }
+.mann__archiv img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 25%; }
+.mann__archiv figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; }
+.mann__archiv small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
+@media print { .mann__archiv { max-width: 10cm; break-inside: avoid; } .mann__archiv * { color: #000; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

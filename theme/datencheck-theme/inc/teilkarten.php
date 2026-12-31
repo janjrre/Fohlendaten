@@ -291,9 +291,10 @@ function dct_tb_fotos() {
 		return null;
 	}
 	$eigen = dct_foto( dct_album_seite() );
-	$bild  = $eigen ? (int) $eigen[0] : $a[ intdiv( count( $a ), 2 ) ]['id'];
+	$da    = array_values( array_filter( $a, fn( $f ) => isset( $f['ort'] ) ) );
+	$bild  = $eigen ? (int) $eigen[0] : $da[ intdiv( count( $da ), 2 ) ]['id'] ?? 0;
 	// Den Ausschnitt gibt der Beitrag vor, in dem das Foto groß steht.
-	$ort   = array_column( $a, 'ort', 'id' )[ $bild ] ?? null;
+	$ort   = array_column( $da, 'ort', 'id' )[ $bild ] ?? null;
 	$foto  = $ort ? dct_foto( $ort ) : null;
 	$wo    = $foto && (int) $foto[0] === $bild ? $foto[1] : '50% 50%';
 	return array(

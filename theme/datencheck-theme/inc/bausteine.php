@@ -301,6 +301,10 @@ function dct_foto( $post, $feld = 'foto' ) {
  * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
  */
 function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
+	$lager = dct_lager_foto( $id );
+	if ( $lager ) {
+		return dct_lager_html( $lager, $form, $ausschnitt, $eilig );
+	}
 	$mass = wp_get_attachment_metadata( $id );
 	$attr = array( 'sizes' => dct_foto_sizes( $form, 'text' === $form || empty( $mass['height'] ) ? 1 : $mass['width'] / $mass['height'] / 1.6 ) );
 	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
@@ -310,9 +314,21 @@ function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) 
 	return wp_get_attachment_image( $id, '2048x2048', false, $attr );
 }
 
+/** Breite und Höhe eines Fotos aus der Mediathek oder dem Fotolager. */
+function dct_foto_groesse( $id ) {
+	$lager = dct_lager_foto( $id );
+	return $lager ? array( 'width' => $lager['b'], 'height' => $lager['h'] ) : ( $id ? (array) wp_get_attachment_metadata( $id ) : array() );
+}
+
+/** Adresse eines Fotos aus der Mediathek oder dem Fotolager. */
+function dct_foto_url( $id, $groesse = '2048x2048' ) {
+	$lager = dct_lager_foto( $id );
+	return $lager ? $lager['url'] . ( $lager['b'] > 640 ? '-1280' : '-640' ) . '.webp' : (string) wp_get_attachment_image_url( $id, $groesse );
+}
+
 /** Klassen für Seiten mit einem Foto neben dem Text. Ein hochkantes ist so hoch, dass daneben beide Abschnitte Platz haben. */
 function dct_foto_klassen( $id ) {
-	$mass = $id ? wp_get_attachment_metadata( $id ) : array();
+	$mass = dct_foto_groesse( $id );
 	return $id ? ' hat-foto' . ( ( $mass['height'] ?? 0 ) > 1.2 * ( $mass['width'] ?? 0 ) ? ' hat-hochbild' : '' ) : '';
 }
 
@@ -320,8 +336,9 @@ function dct_foto_klassen( $id ) {
  * Unter dem Bild: erst was zu sehen ist (Titel in der Mediathek), dann Urheber und Lizenz.
  */
 function dct_unterschrift( $id, $text = null, $post = null ) {
-	$text = trim( $text ?? get_the_title( $id ) );
-	$text = $text !== '' && $post && dct_ist_alt( $text, $post ) ? 'Archivbild. ' . $text : $text;
+	$lager = dct_lager_foto( $id );
+	$text  = trim( $text ?? ( $lager ? rtrim( $lager['t'], '.' ) . '.' : get_the_title( $id ) ) );
+	$text  = $text !== '' && $post && dct_ist_alt( $text, $post ) ? 'Archivbild. ' . $text : $text;
 	return ( $text !== '' ? '<span>' . esc_html( $text ) . '</span> ' : '' ) . '<small>' . dct_nachweis( $id ) . '</small>';
 }
 
@@ -356,7 +373,8 @@ function dct_fotos( $post ) {
  * Urheber und Lizenz stehen als Beschriftung am Bild in der Mediathek.
  */
 function dct_nachweis( $id, $mit_links = true ) {
-	$text = trim( (string) wp_get_attachment_caption( $id ) );
+	$lager = dct_lager_foto( $id );
+	$text  = $lager ? dct_lager_nachweis( $lager ) : trim( (string) wp_get_attachment_caption( $id ) );
 	// Die Lizenz „dl-de“ erlaubt ihre Kurzform, wenn sie zum Lizenztext führt. Ausgeschrieben steht sie auf der Seite „Bildnachweise“.
 	$text = is_page( 'bildnachweise' ) ? $text : preg_replace( array( '/Datenlizenz Deutschland\s*[–-]\s*Namensnennung\s*[–-]\s*Version 2\.0/u', '/Datenlizenz Deutschland\s*[–-]\s*Zero\s*[–-]\s*Version 2\.0/u' ), array( 'dl-de/by-2-0', 'dl-de/zero-2-0' ), $text );
 	$text = $mit_links ? $text : preg_replace( '/(,\s*<a[^>]*>(Datensatz|Quelle)<\/a>)+\s*$/u', '', $text );
