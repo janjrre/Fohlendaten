@@ -303,6 +303,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
 		$p    = $p ? dct_prognose_jetzt( $p ) : null;
 		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
+			'spieler'     => 'Jede Zeile ist ein Spieler, jedes Feld ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1965.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',

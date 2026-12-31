@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.47.0
+Version: 4.47.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2480,7 +2480,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber a:focus-visible { outline: 0; } .stoeber:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: -6px; } .stoeber:is(.stoeber--dunkel, .stoeber--gruen):has(a:focus-visible) { outline-color: #fff; }
 .stoeber p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; }
 .stoeber .ist-s { fill: var(--s); } .stoeber .ist-u { fill: var(--u); } .stoeber .ist-n { fill: var(--n); }
-.stoeber .ist-leer { fill: #1b2822; } .stoeber--gruen .ist-leer { fill: #006b32; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
+.stoeber .ist-leer { fill: #1b2822; } .stoeber--hell .ist-leer { fill: #d0d8d2; } .stoeber--gruen .ist-leer { fill: #006b32; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
 .stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
 .stoeber circle:is(.ist-s, .ist-weiss) { stroke: var(--schwarz); stroke-width: .7; } .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
@@ -2795,7 +2795,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 @media (min-width: 40rem) {
 	.mosaik { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } .mosaik > .zeile.zeile { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: 0; border: 0; } .mosaik .zeile__bild { order: -1; }
-	.mosaik > .zeile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+	@media (max-width: 59.99rem) { .mosaik > .zeile:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; } .mosaik > .zeile:last-child:nth-child(odd) .zeile__bild { order: 0; } }
 	.mosaik--1.mosaik--1 { grid-template-columns: minmax(0, 1fr); } .mosaik--1 > .zeile.zeile.zeile { grid-column: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; } .mosaik--1.mosaik--1 .zeile__bild { order: 0; }
 	.gegnerband ol { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.5rem; } .gegnerband:has(li:nth-child(4)) ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.zeile { grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; }
