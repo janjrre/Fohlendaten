@@ -67,7 +67,6 @@ jobs:
 
   ablegen:
     needs: rechnen
-    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -76,6 +75,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ERGEBNIS: ${{ needs.rechnen.outputs.ergebnis }}
+      # Auf jedem anderen Branch wird alles geprobt, aber nichts hochgeladen und nichts gemeldet.
+      PROBE: ${{ github.ref_name != github.event.repository.default_branch && 'ja' || '' }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v6
@@ -88,7 +89,7 @@ jobs:
           text=$(sed -n 's/^\(Gladbach nach .*\)\. Alles gegengeprüft.*/\1/p' meldung.md)
           werkzeuge/ablegen.sh neu zahlen "${text:-Auszählungen seit 1965}"
       - name: Melden oder Entwarnung geben
-        if: env.ERGEBNIS != 'nichts'
+        if: env.ERGEBNIS != 'nichts' && !env.PROBE
         run: werkzeuge/melden.sh 'Die Zahlen zum Spieltag widersprechen sich' meldung.md "$ERGEBNIS"
       - name: Ergebnis
         run: '[ "$ERGEBNIS" != schlecht ]'
