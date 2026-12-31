@@ -17,6 +17,8 @@ cp -R "$HIER/theme/datencheck-theme" wp-content/themes/
 python3 "$HIER/werkzeuge/stil.py" "$HIER/theme/datencheck-theme/style.css" wp-content/themes/datencheck-theme/stil.css
 for p in "$HIER"/plugin/*/; do n="$(basename "$p")"; rm -rf "wp-content/plugins/$n"; cp -R "${p%/}" wp-content/plugins/; done
 cp "$HIER"/test/mu/*.php wp-content/mu-plugins/
+# Die Bilder zu den Fotos liegen in einem eigenen Zweig. fotos.json kommt mit, damit beides zusammenpasst.
+[ -n "$(ls wp-content/plugins/fohlendaten-fotos/bilder 2>/dev/null)" ] || curl -fsSL --retry 3 "https://codeload.github.com/${GITHUB_REPOSITORY:-janjrre/Fohlendaten}/tar.gz/refs/heads/fotos" | tar xz --strip-components=1 -C wp-content/plugins/fohlendaten-fotos --exclude='*/README.md'
 cat > wp-config.php <<PHP
 <?php
 foreach ( array( 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST' ) as \$k ) { define( \$k, 'x' ); }
