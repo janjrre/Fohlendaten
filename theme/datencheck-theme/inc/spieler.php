@@ -463,7 +463,8 @@ function dct_spieler_leiste( $s, $wahl ) {
 	}
 	$html = '';
 	foreach ( array( 'Hinrunde' => 17, 'Rückrunde' => 17, 'DFB-Pokal' => 0 ) as $name => $platz ) {
-		if ( empty( $reihen[ $name ] ) ) {
+		// Wer im Pokal nie im Kader stand, bekommt dafür keine leere Reihe.
+		if ( empty( $reihen[ $name ] ) || ( ! $platz && ! array_filter( array_intersect_key( $s['spiele'], array_flip( $reihen[ $name ] ) ), 'is_array' ) ) ) {
 			continue;
 		}
 		$felder = '';

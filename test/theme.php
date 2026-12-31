@@ -737,6 +737,11 @@ $pruefe( 'Transfers: falsche Tage zählen nicht', array_map( 'dct_transfers_zeit
 $pruefe( 'Transfers: Tags fallen beim Speichern weg, Adressen bleiben ganz', sanitize_meta( 'fd_transfers', "a: <b>x</b>\r\nb: https://e.org/%C3%BC\u{7}", 'post', 'page' ), "a: x\nb: https://e.org/%C3%BC" );
 $pruefe( 'Hinweisseite: liest den Start aus dem Text, Unsinn zählt nicht', array_map( fn( $t ) => dct_hinweis_zeit( $t )?->format( 'c' ), array( 'Anpfiff am 6. Januar 2027 um 18 Uhr.', 'Los geht es am 1. März 2027 um 9:30 Uhr', 'Am 31. Juni 2027 um 18 Uhr', 'Am 6. Januar 2027 um 25 Uhr', 'Bald geht es los.' ) ), array( '2027-01-06T18:00:00+01:00', '2027-03-01T09:30:00+01:00', null, null, null ) );
 $pruefe( 'Hinweisseite: Tage, Stunden und angefangene Minuten', array_map( 'dct_hinweis_rest', array( 2 * 86400 + 3 * 3600 + 61, 60, 1, 0, -500 ) ), array( array( 2, 3, 2 ), array( 0, 0, 1 ), array( 0, 0, 1 ), array( 0, 0, 0 ), array( 0, 0, 0 ) ) );
+// Drei schmale oder zwei breite Karten füllen eine Reihe, eine einzelne nimmt sie ganz ein.
+$pruefe( 'Rubriken: Von zwei bis 20 Beiträgen bleibt keine Reihe unvollständig', array_filter( range( 2, 20 ), fn( $n ) => dct_mosaik_halbe( $n ) > $n || dct_mosaik_halbe( $n ) % 2 || ( $n - dct_mosaik_halbe( $n ) ) % 3 ), array() );
+$band = dct_gegner_band();
+preg_match_all( '#/duelle/([^/"]+)/#', $band, $m );
+$pruefe( 'Rubriken: Die nächsten Gegner stehen einmal da, höchstens vier', array( array_unique( $m[1] ) === $m[1], '' === $band || ( count( $m[1] ) > 1 && count( $m[1] ) < 5 ), substr_count( $band, '<li>' ) === count( $m[1] ) ), array( true, true, true ) );
 // Auf wartende Kommentare lässt WordPress keine Antwort zu, der Link führte auf eine Fehlerseite.
 $antworten = function ( $frei ) {
 	$post = get_posts( array( 'numberposts' => 1 ) )[0];
