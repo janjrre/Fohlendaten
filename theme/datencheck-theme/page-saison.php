@@ -14,7 +14,8 @@ if ( $dct_zettel ) {
 $dct_d        = dct_saison();
 $dct_spiele   = $dct_d['spiele'] ?? array();
 $dct_gespielt = array_reverse( array_filter( $dct_spiele, fn( $s ) => $s['tore'] ) );
-$dct_bald     = array_slice( array_filter( $dct_spiele, 'dct_offen' ), 0, 6 );
+$dct_bald     = array_values( array_filter( $dct_spiele, 'dct_offen' ) );
+$dct_spaeter  = count( $dct_bald ) > 7 ? array_splice( $dct_bald, 6 ) : array(); // Für ein einziges Spiel lohnt kein Aufklappen.
 $dct_n        = dct_naechstes_spiel();
 $dct_platz    = dct_tabelle_da( $dct_d ) ? dct_platz( $dct_d ) : 0;
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
@@ -33,7 +34,7 @@ $dct_reihe = function ( $s, $offen ) {
 		esc_attr( wp_date( 'c', $s['zeit'] ) ),
 		esc_html( wp_date( 'j.n.', $s['zeit'] ) ),
 		$url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $paarung ) . '</a>' : esc_html( $paarung ), // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped
-		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( $s['fest'] ?? true ? wp_date( ', l, G:i', $s['zeit'] ) . "\u{a0}Uhr" : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
+		esc_html( $zettel ? ( $s['pokal'] ? 'Pokal' . ( $s['zusatz'] ? ', ' . $s['zusatz'] : '' ) . ': ' : '' ) . dct_zettel_titel( $zettel ) : ( $s['pokal'] ? 'DFB-Pokal, ' : '' ) . $s['runde'] . ( $offen ? ( dct_termin_fest( $s ) ? wp_date( ', l, G:i', $s['zeit'] ) . "\u{a0}Uhr" : ', genauer Termin noch offen' ) : ( empty( $s['zusatz'] ) ? '' : ', ' . $s['zusatz'] ) ) ),
 		$a ? '<b role="img" aria-label="' . esc_attr( $a[1] ) . '" title="' . esc_attr( $a[1] ) . '">' . esc_html( $a[0] ) . '</b> ' . esc_html( $s['tore'][0] . ':' . $s['tore'][1] ) : ''
 	);
 };
@@ -85,6 +86,10 @@ while ( have_posts() ) :
 					<section class="saison__bald" aria-labelledby="s-bald">
 						<h2 class="ueberschrift" id="s-bald">Die nächsten Spiele</h2>
 						<ol class="spiele"><?php foreach ( $dct_bald as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol>
+						<?php if ( $dct_spaeter ) : ?>
+							<details><summary><?php echo esc_html( 'Die restlichen ' . count( $dct_spaeter ) . ' Spiele' ); ?></summary>
+							<ol class="spiele" start="7"><?php foreach ( $dct_spaeter as $dct_s ) { $dct_reihe( $dct_s, true ); } ?></ol></details>
+						<?php endif; ?>
 					</section>
 				<?php endif; ?>
 				<?php echo $dct_abo[0]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -107,7 +112,7 @@ while ( have_posts() ) :
 			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo dct_prognose_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			?>
-			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Spätere Termine stehen hier, sobald sie näher rücken.</p>
+			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Offene Termine stehen hier, sobald die DFL sie festlegt.</p>
 		<?php else : ?>
 			<p class="vor saison__stand">Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.</p>
 		<?php endif; ?>

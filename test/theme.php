@@ -401,6 +401,16 @@ $pruefe( 'Sender je Anstoßzeit', array( $t_tv( '2027-01-08 20:30' ), $t_tv( '20
 $t_tage = fn( ...$tage ) => array_map( fn( $t ) => ( new DateTimeImmutable( $t . ' 18:30', wp_timezone() ) )->getTimestamp(), $tage );
 $pruefe( 'Englische Woche nur, wenn der ganze Spieltag unter der Woche liegt', array( dct_englische_woche( $t_tage( '2027-01-12', '2027-01-12', '2027-01-12', '2027-01-12', '2027-01-13', '2027-01-13', '2027-01-13', '2027-01-13', '2027-01-14' ) ), dct_englische_woche( $t_tage( '2027-01-08', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-09', '2027-01-10', '2027-01-10', '2027-01-26' ) ) ), array( true, false ) );
 
+// Das Spiel für Suchmaschinen: nur mit festem Termin und nur, wo Uhrzeit und Stadion sicher sind.
+$verein = array( '@type' => 'SportsTeam', 'name' => 'Borussia Mönchengladbach' );
+$naechstes = current( array_filter( dct_zettel_kommende(), fn( $s ) => ! $s['offen'] ) );
+if ( $naechstes ) {
+	$ereignis = dct_zettel_ereignis( $naechstes + array( 'jahr' => dct_saison()['jahr'] ), $verein );
+	$pruefe( 'Ereignis: Anstoß, Vereine und Ort passen zum Spiel', array( strtotime( $ereignis['startDate'] ), $ereignis[ $naechstes['heim'] ? 'homeTeam' : 'awayTeam' ], '' !== $ereignis['location']['address']['addressLocality'] ), array( $naechstes['zeit'], $verein, true ) );
+	$pruefe( 'Ereignis: Ohne festen Termin und im Archiv gibt es keins', array( dct_zettel_ereignis( array( 'offen' => true, 'jahr' => dct_saison()['jahr'] ) + $naechstes, $verein ), dct_zettel_ereignis( array( 'jahr' => 1977 ) + $naechstes, $verein ) ), array( null, null ) );
+	$pruefe( 'Termin: Pokalspiele hängen nicht am Spieltag', array( dct_termin_fest( array( 'pokal' => true, 'nummer' => 0 ) ), dct_termin_fest( array( 'pokal' => false, 'nummer' => 99, 'fest' => false ) ) ), array( true, false ) );
+}
+
 // Spieltag live
 $t0  = 1800000000;
 $tag = DAY_IN_SECONDS;

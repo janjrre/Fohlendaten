@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.66.0
+Version: 4.67.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4259,6 +4259,10 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .zettel__sender { margin: .15rem 0 .6rem; font-size: var(--t3); color: var(--d-text); }
 .spieltag__spiele h3 small { display: block; font-size: var(--t2); font-weight: 400; color: var(--grau); }
 @media (min-width: 30rem) { .spieltag__spiele h3 { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; justify-content: space-between; } }
+
+/* ---------- Saison: die Spiele nach den nächsten sechs ---------- */
+.saison__bald summary { min-height: 2.75rem; padding: .75rem 0 .75rem 1.375rem; text-indent: -1.375rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.saison__bald details .spiele { border-top: 1px solid var(--linie); }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

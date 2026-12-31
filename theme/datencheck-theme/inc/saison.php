@@ -200,6 +200,11 @@ function dct_ausgang( $s ) {
 	return $wir > $die ? array( 'S', 'Sieg' ) : ( $wir === $die ? array( 'U', 'Unentschieden' ) : array( 'N', 'Niederlage' ) );
 }
 
+/** Steht der Termin eines Spiels fest? OpenLigaDB führt spätere Spieltage bis zur Ansetzung geschlossen am Samstag um 15:30 Uhr. */
+function dct_termin_fest( $s ) {
+	return ( $s['fest'] ?? true ) && ( $s['pokal'] || ! in_array( $s['nummer'], dct_liga( true )['offen'] ?? array(), true ) );
+}
+
 /**
  * Ist das Spiel noch offen? Bis das Ergebnis da ist, bleibt es stehen, höchstens zwei Tage lang.
  */

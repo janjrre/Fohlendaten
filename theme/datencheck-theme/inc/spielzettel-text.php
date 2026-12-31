@@ -232,6 +232,38 @@ function dct_zettel_beschreibung( $z ) {
 }
 
 /**
+ * Das Spiel selbst für Suchmaschinen: Anstoß, Ort und beide Vereine. Nur für Spiele von OpenLigaDB mit festem Termin, im Archiv fehlen Uhrzeit und Stadion.
+ *
+ * @param array $z        Spiel als Spielzettel.
+ * @param array $gladbach Der Verein, wie er im Graphen schon steht.
+ */
+function dct_zettel_ereignis( $z, $gladbach ) {
+	if ( dct_zettel_alt( $z ) || ! empty( $z['offen'] ) ) {
+		return null;
+	}
+	$gegner = array( '@type' => 'SportsTeam', 'name' => $z['gegner'], 'sport' => 'Fußball' );
+	$stadt  = $z['heim'] ? 'Mönchengladbach' : ( dct_karte()['vereine'][ $z['gegner'] ] ?? $z['gegner'] );
+	$adr    = array( '@type' => 'PostalAddress', 'addressLocality' => $stadt, 'addressCountry' => 'DE' );
+	$url    = dct_zettel_url( $z, $z['jahr'] );
+	$sender = dct_fernsehen( $z );
+	return array(
+		'@type'               => 'SportsEvent',
+		'@id'                 => $url . '#spiel',
+		'name'                => str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ),
+		'description'         => ( $z['pokal'] ? 'DFB-Pokal' : ( 2 === ( $z['liga'] ?? 1 ) ? '2. Bundesliga' : 'Bundesliga' ) ) . ' ' . dct_zeit_name( $z['jahr'] ) . ', ' . ( $z['pokal'] ? $z['runde'] : $z['nummer'] . '. Spieltag' ) . '.' . ( $z['tore'] ? ' Ergebnis: ' . dct_zettel_stand( $z ) . '.' : ( $sender ? " $sender." : '' ) ),
+		'sport'               => 'Fußball',
+		'startDate'           => wp_date( 'c', $z['zeit'] ),
+		'endDate'             => wp_date( 'c', $z['zeit'] + 110 * MINUTE_IN_SECONDS ),
+		'eventStatus'         => 'https://schema.org/EventScheduled',
+		'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+		'location'            => array( '@type' => 'Place', 'name' => $z['heim'] ? 'Borussia-Park' : $stadt, 'address' => $adr ),
+		'homeTeam'            => $z['heim'] ? $gladbach : $gegner,
+		'awayTeam'            => $z['heim'] ? $gegner : $gladbach,
+		'url'                 => $url,
+	);
+}
+
+/**
  * Strukturierte Daten: Es geht um beide Vereine, und bei früheren Spielen führt der Pfad über die Spielzeit, nicht über die laufende Saison.
  */
 add_filter( 'dcw_seo_graph', function ( $graph ) {
@@ -242,6 +274,11 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 	foreach ( $graph as $i => $teil ) {
 		if ( 'WebPage' === ( $teil['@type'] ?? '' ) && ! empty( $teil['about']['@type'] ) ) {
 			$graph[ $i ]['about'] = array( $teil['about'], array( '@type' => 'SportsTeam', 'name' => $z['gegner'], 'sport' => 'Fußball' ) );
+			$spiel                = dct_zettel_ereignis( $z, $teil['about'] );
+			if ( $spiel ) {
+				$graph[]                   = $spiel;
+				$graph[ $i ]['mainEntity'] = array( '@id' => $spiel['@id'] );
+			}
 		}
 		$zeiten = get_page_by_path( 'spielzeiten' );
 		$url    = dct_zettel_alt( $z ) ? dct_spielzeit_url( $z['jahr'] ) : '';

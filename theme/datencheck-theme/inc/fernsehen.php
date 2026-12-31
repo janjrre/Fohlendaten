@@ -51,7 +51,7 @@ function dct_fernsehen( $s ) {
 		return $d['jahr'] > 2025 ? 'Live bei Sky' : '';
 	}
 	$l = dct_liga( true );
-	if ( ! ( $s['fest'] ?? true ) || in_array( $s['nummer'], $l['offen'] ?? array(), true ) ) {
+	if ( ! dct_termin_fest( $s ) ) {
 		return '';
 	}
 	$tag = $l ? ( dct_spieltage( $l )[ $s['nummer'] ]['spiele'] ?? array() ) : array();
