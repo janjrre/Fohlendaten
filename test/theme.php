@@ -460,7 +460,8 @@ $pruefe( 'Spielzettel seit 1965: jeder hat eine Überschrift', array_map( $nenne
 $plan = array( wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf', 'post_category' => array( get_category_by_slug( 'kull' )->term_id ) ) ) );
 update_post_meta( $plan[0], 'fd_tag', '1985-11-27' );
 $real = array_values( array_filter( $alte, fn( $z ) => '19851127' === wp_date( 'Ymd', $z['zeit'] ) ) )[0];
-$pruefe( 'Große Spiele: Eine geplante Geschichte hält das Spiel aus dem Index, noch ohne Link', array( dct_zettel_im_index( $real ), dct_zettel_geschichte( $real ), in_array( dct_zettel_url( $real, 1985 ), dct_zettel_grosse(), true ) ), array( false, null, false ) );
+$da   = get_posts( array( 'post_status' => 'publish', 'meta_key' => 'fd_tag', 'meta_value' => '1985-11-27' ) )[0]->ID ?? null; // phpcs:ignore WordPress.DB.SlowDBQuery
+$pruefe( 'Große Spiele: Eine geplante Geschichte hält das Spiel aus dem Index, noch ohne Link', array( dct_zettel_im_index( $real ), dct_zettel_geschichte( $real )->ID ?? null, in_array( dct_zettel_url( $real, 1985 ), dct_zettel_grosse(), true ) ), array( false, $da, false ) );
 wp_delete_post( $plan[0], true );
 $im   = array_values( array_map( fn( $z ) => dct_zettel_url( $z, $z['jahr'] ), array_filter( $alte, 'dct_zettel_im_index' ) ) );
 $groß = dct_zettel_grosse();

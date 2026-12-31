@@ -57,7 +57,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		</section>
 		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : ?>
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
-			<h2 class="ueberschrift" id="z-verlauf"><?php echo empty( $dct_z['hinweis'] ) ? 'Nur das Ergebnis ist überliefert' : 'Am grünen Tisch entschieden'; ?></h2>
+			<h2 class="ueberschrift" id="z-verlauf"><?php echo empty( $dct_z['hinweis'] ) ? 'Die Torschützen fehlen uns' : 'Am grünen Tisch entschieden'; ?></h2>
 			<p class="zettel__mehr"><?php echo esc_html( empty( $dct_z['hinweis'] ) ? 'Wer wann traf, steht in keiner der Quellen, aus denen dieses Archiv besteht.' : 'Beim Stand von 1:1 brach in der 88. Minute ein Torpfosten. Das Spiel wurde abgebrochen und später gegen Gladbach gewertet.' ); ?></p>
 		</section>
 		<?php endif; ?>
