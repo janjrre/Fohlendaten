@@ -43,6 +43,8 @@ jobs:
         run: php test/plugin/website.php "$RUNNER_TEMP/website"
       - if: always()
         run: php test/plugin/suche.php "$RUNNER_TEMP/website"
+      - if: always()
+        run: php test/plugin/gaeste.php "$RUNNER_TEMP/website"
       - if: matrix.php == '8.3'
         uses: actions/setup-node@v4
         with: { node-version: 22 }

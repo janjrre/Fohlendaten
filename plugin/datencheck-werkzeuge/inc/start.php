@@ -6,7 +6,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Solange die Hinweisseite an ist, sehen nicht angemeldete Besucher nur einen kurzen Text.
  * Erreichbar bleiben: Impressum und Datenschutz (sobald veröffentlicht), die Anmeldung,
- * die Schnittstellen (REST, MCP), Vorschaulinks und alle, die den geheimen Link benutzt haben.
+ * die Schnittstellen (REST, MCP), Vorschaulinks, alle, die den geheimen Link benutzt haben,
+ * und Gäste mit einem Zugang (inc/gaeste.php), soweit er reicht.
  * Einstellungen → Hinweisseite. Beim Start dort ausschalten.
  */
 
@@ -30,6 +31,9 @@ function dcw_st_durchlassen( $d ) {
 		return true;
 	}
 	if ( $d['schluessel'] !== '' && isset( $_COOKIE['dcw_start'] ) && is_string( $_COOKIE['dcw_start'] ) && hash_equals( dcw_st_cookie_wert( $d['schluessel'] ), wp_unslash( $_COOKIE['dcw_start'] ) ) ) {
+		return true;
+	}
+	if ( dcw_ga_durchlassen() ) {
 		return true;
 	}
 	if ( get_query_var( 'sitemap' ) || get_query_var( 'sitemap-stylesheet' ) || is_feed() || is_embed() ) {
@@ -173,11 +177,27 @@ function dcw_st_seite() {
 			<?php submit_button( 'Speichern' ); ?>
 		</form>
 		<?php if ( $d['schluessel'] !== '' ) : ?>
-			<p>Link für Leute, die schon vorher schauen dürfen: <code><?php echo esc_html( add_query_arg( 'fd_vorschau', $d['schluessel'], home_url( '/' ) ) ); ?></code></p>
+			<h2>Dauerhafter Vorschaulink</h2>
+			<p><code><?php echo esc_html( add_query_arg( 'fd_vorschau', $d['schluessel'], home_url( '/' ) ) ); ?></code></p>
+			<p>Er zeigt die ganze Website mit allen Entwürfen und läuft nicht ab, solange die Hinweisseite an ist. Zum Weitergeben ist ein <a href="<?php echo esc_url( admin_url( 'admin.php?page=dcw-gaeste' ) ); ?>">Gastzugang</a> besser: Er endet von selbst und gilt auf Wunsch nur für einzelne Beiträge.</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'dcw_st_neu' ); ?>
+				<input type="hidden" name="action" value="dcw_st_neu">
+				<p><button class="button">Neuen Vorschaulink erzeugen</button> Der bisherige Link funktioniert dann nicht mehr, auch nicht für Leute, die ihn schon geöffnet haben.</p>
+			</form>
 		<?php endif; ?>
 	</div>
 	<?php
 }
+add_action( 'admin_post_dcw_st_neu', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Keine Berechtigung.', '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'dcw_st_neu' );
+	update_option( 'dcw_start', array( 'schluessel' => wp_generate_password( 24, false, false ) ) + dcw_st_einstellungen() );
+	wp_safe_redirect( admin_url( 'options-general.php?page=dcw-start&settings-updated=true' ) );
+	exit;
+} );
 add_action( 'admin_notices', function () {
 	if ( current_user_can( 'manage_options' ) && ! empty( dcw_st_einstellungen()['an'] ) ) {
 		echo '<div class="notice notice-info"><p><strong>Die Website ist für Besucher noch verborgen.</strong> <a href="' . esc_url( admin_url( 'options-general.php?page=dcw-start' ) ) . '">Hinweisseite ausschalten</a></p></div>';
