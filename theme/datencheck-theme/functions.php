@@ -328,6 +328,9 @@ add_action( 'dct_bildgroessen', function () {
 // Die Fotos füllen ihren Rahmen (object-fit: cover), der Browser würde mit "auto" zu kleine Dateien wählen.
 add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
 
+// „31. Dezember“ bricht nie zwischen Tag und Monat um.
+add_filter( 'wp_date', fn( $datum, $form ) => str_contains( $form, 'j. F' ) ? preg_replace( '/(\d\.) (?=\p{L})/u', "$1\u{a0}", $datum ) : $datum, 10, 2 );
+
 // Die Startseite hat keine zweite Seite.
 add_action( 'template_redirect', function () {
 	if ( is_front_page() && is_paged() ) {

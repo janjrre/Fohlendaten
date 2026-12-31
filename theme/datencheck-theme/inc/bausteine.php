@@ -783,7 +783,7 @@ function dct_kommentar( $kommentar, $args, $tiefe ) {
 		$vom ? ' <span class="kommentar__blog">Blog</span>' : '',
 		esc_url( get_comment_link( $kommentar ) ),
 		esc_attr( get_comment_date( 'c', $kommentar ) ),
-		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . ' Uhr' )
+		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . "\u{a0}Uhr" )
 	);
 	echo $wartet ? '<p class="kommentar__wartet">Dein Kommentar ist da. Er erscheint für alle, sobald wir ihn gelesen haben.</p>' : '';
 	comment_text( $kommentar );

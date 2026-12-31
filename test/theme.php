@@ -417,7 +417,7 @@ if ( $bald ) {
 		$pruefe( "Vorschau $kurz: Chancen ergeben 100 und passen zur Abstiegsrechnung", array( array_sum( $c['chancen'] ), abs( $probe - $c['jetzt'] ) < .015 ), array( 100, true ) );
 		$z = dct_zettel_finden( $d['jahr'] . '-' . sprintf( '%02d', ( $d['jahr'] + 1 ) % 100 ) . '/' . $kurz );
 		$titel = dct_zettel_suchtitel( $z );
-		$pruefe( "Vorschau $kurz: Suchtitel kurz genug, mit Termin ($titel)", array( mb_strlen( $titel ) < 66, (bool) preg_match( '/ (am \d+\. \p{L}+ 20\d\d|am \d+\. Spieltag \d{4}\/\d\d|im DFB-Pokal): (Chancen und Form|Form und Duelle)$/u', $titel ) ), array( true, true ) );
+		$pruefe( "Vorschau $kurz: Suchtitel kurz genug, mit Termin ($titel)", array( mb_strlen( $titel ) < 66, (bool) preg_match( '/ (am \d+\. \p{L}+ 20\d\d|am \d+\. Spieltag \d{4}\/\d\d|im DFB-Pokal): (Chancen und Form|Form und Duelle)$/u', str_replace( "\u{a0}", ' ', $titel ) ) ), array( true, true ) );
 		$pruefe( "Vorschau $kurz: Adresse und Titel", array( $z['zeit'], str_contains( dct_zettel_url( $s ), $kurz ) ), array( $s['zeit'], true ) );
 		$v = dct_vorschau_vergleich( $s, dct_liga() );
 		$t = array_column( $d['tabelle'], null, 'id' );
@@ -515,7 +515,7 @@ foreach ( dct_elf_leute() as $name => $rollen ) {
 $pruefe( 'Kull-Elf: Bei zwei Spielen aus einem Jahr steht der Monat dabei', array_values( array_filter( $auch, fn( $a ) => array_filter( $doppelt, fn( $s ) => preg_match( '/(?<!zweimal|\.|April|März|Mai|Juni|Juli)[ \x{a0}]' . $s['jahr'] . '/u', $a ) ) ) ), array() );
 $pruefe( 'Kull-Elf: ein Beispiel dafür gibt es', ! $doppelt || array_filter( $auch, fn( $a ) => preg_match( '/zweimal|Okt\.|April/', $a ) ), true );
 if ( dct_prognose() ) {
-	$pruefe( 'Prognose: der Satz zum Zitieren nennt Datum, Spieltag und Verein', (bool) preg_match( '/^Stand \d+\. \p{L}+ 20\d\d, (nach \d+ Spieltag(en)?|vor dem ersten Spieltag): Borussia Mönchengladbach steigt in (keinem|\d+|.+) von 100 Fällen direkt ab und kommt im Schnitt auf \d+ Punkte\.$/u', dct_prognose_stand( dct_prognose() ) ), true );
+	$pruefe( 'Prognose: der Satz zum Zitieren nennt Datum, Spieltag und Verein', (bool) preg_match( '/^Stand \d+\. \p{L}+ 20\d\d, (nach \d+ Spieltag(en)?|vor dem ersten Spieltag): Borussia Mönchengladbach steigt in (keinem|\d+|.+) von 100 Fällen direkt ab und kommt im Schnitt auf \d+ Punkte\.$/u', str_replace( "\u{a0}", ' ', dct_prognose_stand( dct_prognose() ) ) ), true );
 	$pruefe( 'Sitemap: die Prognose ist so jung wie die letzte Rechnung', apply_filters( 'dcw_seo_stand', 1, get_page_by_path( 'prognose' ) ) >= dct_prognose()['stand'], (bool) get_page_by_path( 'prognose' ) );
 }
 $pruefe( 'Abschnitte: Überschriften im Kasten zählen nicht', preg_split( DCT_ABSCHNITTE, '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div><h2>d</h2><p>e</p><div class="y"><h2 class="z">f</h2></div>' ), array( '<p>a</p><div class="wp-block-group is-style-kasten"><div class="x"><h2>b</h2></div><p>c</p></div>', '<h2>d</h2><p>e</p><div class="y">', '<h2 class="z">f</h2></div>' ) );
@@ -601,7 +601,7 @@ if ( 'Paul Pappel' === ( dct_transfers_kurz()['oben']['name'] ?? '' ) ) { // Nur
 	$pruefe( 'Transfers: Namen nach Stufe, ohne den ohne Quelle und den ohne Stufe', array_column( $t['liste'], 'kurz' ), array( 'Buchenholz-E.', 'Moos', 'Immergrün', 'Nelke', 'Olive', 'Klee', 'Linde', 'Pappel', 'Quitte' ) );
 	$pruefe( 'Transfers: gestiegen und gefallen', array_column( $t['liste'], 'tendenz' ), array( 1, -1, 0, 0, 0, 0, 0, 0, 0 ) );
 	$pruefe( 'Transfers: Quellen, die neueste zuerst, Adresse unverändert', array( $t['liste'][0]['quelle'][0]['medium'], $t['liste'][0]['quelle'][1]['url'] ), array( 'Rundfunk Nordstadt', 'https://example.org/m%C3%BCnchen?a=1&b=2' ) );
-	$pruefe( 'Transfers: Stand in deutscher Zeit', wp_date( 'j. F Y, G:i', dct_transfers_zeit( $t['stand'] ) ), '2. Januar 2027, 17:30' );
+	$pruefe( 'Transfers: Stand in deutscher Zeit', wp_date( 'j. F Y, G:i', dct_transfers_zeit( $t['stand'] ) ), "2.\u{a0}Januar 2027, 17:30" );
 	$pruefe( 'Transfers: Alter aus dem Geburtstag', $t['liste'][0]['wer'], 'Innenverteidiger, ' . date_diff( date_create( '2000-02-29' ), date_create( current_time( 'Y-m-d' ) ) )->y . ', FC Nordstadt' );
 	$pruefe( 'Transfers: Hinweis für andere Seiten', array( dct_transfers_kurz()['geruechte'], dct_transfers_kurz()['oben']['name'] ), array( 7, 'Paul Pappel' ) );
 }
