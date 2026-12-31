@@ -20,7 +20,7 @@ $dct_dann  = dct_spieler_vergleich_url( '' );
 	</header>
 	<section class="profis__liste" aria-label="Alle Spieler">
 		<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="teil" aria-pressed="true">Position</button><button type="button" data-sort="min" aria-pressed="false">Minuten</button><button type="button" data-sort="note" aria-pressed="false">Note</button><button type="button" data-sort="alter" aria-pressed="false">Alter</button><button type="button" data-sort="vertrag" aria-pressed="false">Vertrag</button></p>
-		<?php if ( $dct_wie ) : ?><p class="klein">Jede Säule ist ein Ligaspiel. Voll heißt 90 Minuten, ein Punkt heißt Tor. Darüber steht, wie das Spiel ausging.</p><?php endif; ?>
+		<?php if ( $dct_wie ) : ?><p class="klein">Jede Säule ist ein Ligaspiel. Voll heißt 90 Minuten, ein Punkt heißt Tor. Darüber steht, wie das Spiel ausging<?php echo count( dct_spieler_liga() ) > 20 ? ', auf schmalen Bildschirmen als Balken: hoch für Sieg, halb für Remis, flach für Niederlage' : ''; ?>.</p><?php endif; ?>
 		<p class="klein" data-hinweis hidden></p>
 		<?php foreach ( dct_spieler_teile() as $dct_teil => $dct_liste ) : ?>
 		<div class="profis__teil"><h2><?php echo esc_html( 'Torwart' === $dct_teil ? 'Tor' : $dct_teil ); ?></h2><?php echo $dct_wie; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></div>
