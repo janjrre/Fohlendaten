@@ -1323,6 +1323,14 @@ $t_st = array();
 $t_rg = dct_regale();
 array_walk_recursive( $t_rg, function ( $slug ) use ( &$t_st ) { $t_st[] = $slug; } );
 $pruefe( 'Archiv: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array( array_diff( array_column( dct_werkzeuge(), 'slug' ), $t_st ), array_diff_assoc( $t_st, array_unique( $t_st ) ) ), array( array(), array() ) );
+// Der Kader jeder Spielzeit: genug Leute, Tor und Abwehr besetzt, der Jüngste ist wirklich jünger als der Älteste.
+$t_ms = dct_mannschaft_schnitte();
+$t_ml = array_filter( array_keys( $t_ms ), fn( $j ) => count( dct_mannschaft( $j ) ) < 14 || ! array_filter( dct_mannschaft( $j ), fn( $x ) => 'Tor' === $x[0]['p'] ) || array_filter( dct_mannschaft( $j ), fn( $x ) => null !== $x[1] && ( $x[1] < 15 || $x[1] > 42 ) ) );
+$pruefe( 'Kader je Spielzeit: 61 Spielzeiten, überall Torhüter, niemand unter 15 oder über 42', array( count( $t_ms ), array_values( $t_ml ) ), array( 61, array() ) );
+$pruefe( 'Kader 1974/75: Vogts, Heynckes und Bonhof dabei, Netzer nicht mehr', array_map( fn( $id ) => in_array( $id, array_map( fn( $x ) => $x[0]['id'], dct_mannschaft( 1974 ) ), true ), array( 'berti-vogts', 'jupp-heynckes', 'rainer-bonhof', 'guenter-netzer' ) ), array( true, true, true, false ) );
+$t_sf = dct_saisonfotos();
+$t_sv = dct_saisonfoto_vorrat();
+$pruefe( 'Saisonfotos: keins doppelt, keins zeigt den leeren Bökelberg vor dem Abriss in einer Spielzeit davor', array( array_diff_assoc( $t_sf, array_unique( $t_sf ) ), array_filter( $t_sf, fn( $k, $j ) => $j < 2003 && 'boekelberg' === $t_sv[ $k ]['wo'] && $t_sv[ $k ]['tag'] > 20040522, ARRAY_FILTER_USE_BOTH ) ), array( array(), array() ) );
 $t_hw = dct_hauptwege();
 $pruefe( 'Menü: Aktuelles und Archiv getrennt, jede Adresse nur einmal, das Archiv steht in beiden Menüs', array( array_intersect( array_column( $t_hw['aktuell'], 0 ), array_column( $t_hw['archiv'], 0 ) ), ! dct_stoebern_seite() || str_contains( dct_menue_breit(), esc_url( get_permalink( dct_stoebern_seite() ) ) ), ! dct_stoebern_seite() || str_contains( dct_menue_schmal(), esc_url( get_permalink( dct_stoebern_seite() ) ) ), substr_count( dct_menue_breit(), 'ist-neben' ) < 2 ), array( array(), true, true, true ) );
 $t_ha = dct_archiv_auftakt();

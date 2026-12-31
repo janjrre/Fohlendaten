@@ -38,14 +38,16 @@ $dct_blatt = function ( $ort ) use ( $dct_z ) {
 	}
 	return '<nav class="blaettern" aria-label="' . esc_attr( 'Spielzeiten' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
 };
-$dct_s = $dct_z['spiele'][ $dct_wahl ];
+$dct_s    = $dct_z['spiele'][ $dct_wahl ];
+$dct_foto = dct_saisonfoto_html( $dct_z );
 ?>
 <main id="main" class="zeit<?php echo esc_attr( $dct_art ); ?>">
-	<div class="zeit__kopf">
+	<div class="zeit__kopf<?php echo $dct_foto ? ' hat-bild' : ''; ?>">
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<h1><span>Gladbach in der Saison</span> <?php echo str_replace( '/', '/<wbr>', esc_html( dct_zeit_name( $dct_z['jahr'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped, nur eine Umbruchstelle dazu ?></h1>
 		<p class="zeit__rang<?php echo str_contains( dct_spielzeit_rang( $dct_z ), 'Abstieg' ) ? ' ist-ab' : ''; ?>"><?php echo esc_html( dct_spielzeit_rang( $dct_z ) ); ?></p>
 		<p class="zeit__satz"><?php echo esc_html( dct_spielzeit_satz( $dct_z ) ) . ' ' . dct_trainer_satz( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+		<?php echo $dct_foto; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</div>
 	<section class="lauf" aria-labelledby="z-lauf" style="--n:<?php echo (int) $dct_n; ?>;--oben:<?php echo (int) $dct_oben; ?>;--unten:<?php echo (int) $dct_unten; ?>;--i:<?php echo (int) $dct_wahl; ?>">
 		<h2 class="ueberschrift" id="z-lauf"><?php echo esc_html( dct_spielzeit_kurventitel( $dct_z ) ); ?></h2>
@@ -79,6 +81,7 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 	<?php endif; ?>
 	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_spielzeit_auffaellig( $dct_z ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php echo dct_saisontore_html( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php echo dct_mannschaft_html( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<?php echo dct_pokal_abschnitt( $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<div class="zeit__rest">
 		<section class="archiv__liste zeit__spiele" aria-labelledby="z-spiele">

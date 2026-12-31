@@ -355,7 +355,7 @@ function dct_spielzeit_kopf() {
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$z = $post && 'spielzeiten' === $post->post_name ? dct_spielzeit_kopf() : null;
-	return $z ? 'Gladbach ' . dct_zeit_name( $z['jahr'] ) . ': ' . dct_spielzeit_rang( $z ) : $titel;
+	return $z ? 'Gladbach ' . dct_zeit_name( $z['jahr'] ) . ': ' . ( isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? 'Kader, Spiele, ' : '' ) . dct_spielzeit_rang( $z ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$z = 'spielzeiten' === $post->post_name ? dct_spielzeit_kopf() : null;
@@ -369,7 +369,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	$offen = true;
 	$z     = dct_spielzeit_kopf();
 	$offen = false;
-	$text  = $z ? 'Alle ' . count( $z['spiele'] ) . ' Spiele von Borussia Mönchengladbach ' . dct_zeit_name( $z['jahr'] ) . ', die Abschlusstabelle und der Weg durch die Saison: ' . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' : '';
+	$text  = $z ? 'Alle ' . count( $z['spiele'] ) . ' Spiele von Borussia Mönchengladbach ' . dct_zeit_name( $z['jahr'] ) . ( isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? ', der ganze Kader mit Trainer und die Abschlusstabelle: ' : ', die Abschlusstabelle und der Weg durch die Saison: ' ) . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' : '';
 	return $z ? ( $einzeln ? $text : array( $text ) ) : $wert;
 }, 10, 4 );
 

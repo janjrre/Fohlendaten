@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.86.1
+Version: 4.87.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4747,6 +4747,39 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 60rem) and (max-width: 65.99rem) { .kopf__breit .ist-weit, .hat-live .kopf__breit .ist-eng { display: none; } }
 /* Läuft ein Spiel, steht „Live“ mit in der Zeile. Dafür weicht auf schmalen Laptops ein Punkt, unten auf der Seite stehen alle. */
 @media (min-width: 66rem) and (max-width: 81.99rem) { .hat-live .kopf__breit .ist-weit { display: none; } }
+
+/* ---------- Spielzeit: Foto und Kader ---------- */
+.zeit__foto { max-width: var(--w); margin: 1.75rem 0 0; }
+.zeit__foto img { display: block; width: 100%; height: auto; max-height: 34rem; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 5%; }
+.zeit__foto figcaption { padding-top: .5rem; font-size: var(--t2); line-height: 1.4; } .zeit__foto figcaption :is(span, b, a) { color: inherit; }
+.zeit__foto small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--leise); }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .zeit__foto { max-width: min(var(--w), 34rem * var(--v), 100%); } }
+@media (min-width: 60rem) {
+	.zeit__kopf.hat-bild { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto auto 1fr; column-gap: 4rem; padding-bottom: 3rem; }
+	.hat-bild > :is(h1, .zeit__rang, .zeit__satz) { grid-column: 1; grid-row: auto; align-self: start; }
+	.zeit__kopf.hat-bild h1 { font-size: min(14.4vw, 12.4rem); }
+	.hat-bild .zeit__foto { grid-area: 2 / 2 / span 3; align-self: start; margin-top: 1.5rem; }
+}
+.saisonkader { padding: 2.75rem var(--seite) 2.5rem; background: var(--hell); }
+.saisonkader__kopf { display: grid; gap: 1.5rem; } .saisonkader__kopf h2 + p { max-width: 38em; margin-top: .6rem; }
+.saisonkader__teile { display: grid; gap: 2rem; margin: 2rem 0 1.5rem; }
+.altersband { font-size: var(--t1); color: var(--grau); } .altersband p { display: flex; justify-content: space-between; }
+.altersband div { position: relative; height: 5.5rem; margin: .4rem 2rem .3rem 0; border-block: 1px solid var(--linie); }
+.altersband i { --p: .5rem; position: absolute; left: calc(var(--x) * (100% - var(--p))); bottom: calc(var(--y) * (100% - var(--p))); width: var(--p); height: var(--p); border-radius: 50%; background: #8d9a92; }
+.altersband .ist-hier { --p: 1rem; z-index: 1; background: var(--gruen); box-shadow: 0 0 0 3px var(--hell); }
+.altersband b { position: absolute; top: -.7em; right: -2rem; width: 1.6rem; font-weight: 400; line-height: 1.4; } .altersband b + b { top: auto; bottom: -.7em; } .altersband p:last-child { margin-right: 2rem; }
+.saisonkader h3 { padding-bottom: .5rem; border-bottom: 3px solid var(--schwarz); font: 900 var(--g2)/1.1 var(--titel); } .saisonkader ul + h3 { margin-top: 2rem; }
+.saisonkader ul { display: grid; gap: 0 1.25rem; list-style: none; }
+.saisonkader li { display: grid; align-items: center; column-gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--linie); }
+.saisonkader .hat-gesicht { grid-template-columns: 3.25rem minmax(0, 1fr); } .saisonkader .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
+.saisonkader li p { font-weight: 600; line-height: 1.25; -webkit-hyphens: auto; hyphens: auto; } .saisonkader li small { display: block; margin-top: .1rem; font-size: var(--t2); font-weight: 400; color: var(--grau); }
+.saisonkader .klein { max-width: 60em; } .saisonkader .pfeil { margin-top: .75rem; }
+@media (min-width: 22.5rem) and (max-width: 59.99rem) { .saisonkader ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .saisonkader ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .saisonkader { padding-block: 3rem; } .saisonkader__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: end; } .saisonkader__teile { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; align-items: start; } }
+@media (max-width: 18em) { .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .saisonkader .gesicht { display: none; } }
+@media (forced-colors: active) { .altersband i { forced-color-adjust: none; background: GrayText; } .altersband .ist-hier { background: CanvasText; } }
+@media print { .altersband { display: none; } .saisonkader { padding: 1rem 0; background: none; } .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .zeit__foto { max-width: 9cm; break-inside: avoid; } .zeit__foto * { color: #000 !important; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

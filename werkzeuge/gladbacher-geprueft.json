@@ -2421,7 +2421,6 @@
  "gerd-schommen": {
   "position": "Mittelfeld",
   "genau": "Außenläufer, später Mittelläufer",
-  "titel": "Pokalsieger 1960",
   "gestorben": "2021",
   "name": "Gerd Schommen",
   "zeit": [
@@ -3059,7 +3058,7 @@
   "zeit": [
    [
     1932,
-    1938
+    1936
    ],
    [
     1945,
@@ -5435,7 +5434,7 @@
   "zeit": [
    [
     2016,
-    2023
+    2024
    ]
   ],
   "bundesliga": [
@@ -5551,8 +5550,7 @@
     null,
     null
    ]
-  ],
-  "wiki": "Manu_Koné"
+  ]
  },
  "marc-andre-ter-stegen": {
   "position": "Tor",
