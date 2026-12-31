@@ -19,7 +19,7 @@
 	let wer = -1, gleich = 0;
 
 	const saison = () => {
-		const i = +regler.value, jahr = d.jahre[ i ], liste = leute.filter( ( l ) => l.saisons[ jahr ] ).sort( ( a, b ) => b.saisons[ jahr ] - a.saisons[ jahr ] ), koenig = d.koenige[ jahr ], titel = `${ zeit( jahr ) }: ${ tore( i ) } ${ tore( i ) === 1 ? 'Tor' : 'Tore' }`;
+		const i = +regler.value, jahr = d.jahre[ i ], liste = leute.filter( ( l ) => l.saisons[ jahr ] ).sort( ( a, b ) => b.saisons[ jahr ] - a.saisons[ jahr ] ), koenig = d.koenige[ jahr ], titel = `${ zeit( jahr ) }: ${ tore( i ) } ${ tore( i ) === 1 ? 'Tor' : 'Tore' }${ saeulen[ i ].classList.contains( 'ist-zweite' ) ? ' in der 2. Liga' : '' }`;
 		/* Der Gewählte steht immer dabei, auch wenn andere öfter trafen. */
 		const vorn = liste.slice( 0, ZEIGEN ), ich = leute[ wer ];
 		if ( ich?.saisons[ jahr ] && ! vorn.includes( ich ) ) vorn.push( ich );
@@ -30,7 +30,8 @@
 		vorn.forEach( ( l, k ) => {
 			const rest = liste.length - vorn.length, b = el( l === ich ? 'b' : 'button', l.nach ), s = el( 'span' );
 			if ( k ) schuetzen.append( k === vorn.length - 1 && ! rest ? ' und ' : ' ' );
-			if ( l !== ich ) { b.type = 'button'; b.addEventListener( 'click', () => waehle( nr.get( l.kurz ), true, false ) ); }
+			/* Der geklickte Knopf wird zum fetten Namen. Der Fokus bleibt dort, sonst finge die Tabtaste wieder ganz oben an. */
+			if ( l !== ich ) { b.type = 'button'; b.addEventListener( 'click', () => { waehle( nr.get( l.kurz ), true, false ); schuetzen.querySelector( 'b' )?.focus( { preventScroll: true } ); } ); } else b.tabIndex = -1;
 			s.append( b, `\u00a0${ l.saisons[ jahr ] }${ k < vorn.length - ( rest ? 1 : 2 ) ? ',' : '' }` );
 			schuetzen.append( s );
 			if ( k === vorn.length - 1 && rest ) schuetzen.append( ` und ${ rest === 1 ? 'ein anderer' : `${ WORT[ rest ] || rest } andere` }` );
@@ -55,7 +56,7 @@
 		$( '[data-legende]' ).textContent = `Tore von ${ l.nach }`;
 		auswahl.value = l.kurz;
 		saeulen.forEach( ( s, k ) => { const n = l.saisons[ d.jahre[ k ] ] || 0; s.style.setProperty( '--tw', n ); s.style.setProperty( '--twl', Math.ceil( n / 2 ) ); s.style.setProperty( '--twr', Math.floor( n / 2 ) ); } );
-		main.querySelectorAll( '.torjaeger__liste li' ).forEach( ( li ) => li.classList.toggle( 'ist-wahl', li.querySelector( '[data-wer]' ).dataset.wer === l.kurz ) );
+		main.querySelectorAll( '.torjaeger__liste li' ).forEach( ( li ) => { const da = li.querySelector( '[data-wer]' ).dataset.wer === l.kurz; li.classList.toggle( 'ist-wahl', da ); li.querySelector( '[data-wer] button' )?.setAttribute( 'aria-current', da ); } );
 		/* Am Rand nicht disabled: Ein gesperrter Knopf verliert den Fokus. */
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? i < 1 : i > leute.length - 2 ) ) );
 		if ( springen && beste ) regler.value = d.jahre.indexOf( beste );
@@ -63,7 +64,7 @@
 		if ( ! merken ) return;
 		history.replaceState( history.state, '', `#${ l.kurz }` );
 		clearTimeout( gleich );
-		gleich = setTimeout( () => { ansage.textContent = `${ l.name }, ${ l.liga } Tore. ${ l.zeile }. ${ l.satz }`; }, 400 );
+		gleich = setTimeout( () => { ansage.textContent = `${ l.name }${ l.liga ? `, ${ l.liga } ${ l.liga === 1 ? 'Tor' : 'Tore' }` : '' }. ${ l.zeile }. ${ l.satz }`.trim(); }, 400 );
 	};
 	const ausAdresse = () => { const i = nr.get( decodeURIComponent( location.hash.slice( 1 ) ) ); if ( i !== undefined ) waehle( i, false ); };
 

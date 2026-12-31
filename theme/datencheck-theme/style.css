@@ -3764,8 +3764,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .heft__seite h3 { font: 700 var(--text-m)/1.2 var(--text); }
 .heft__klein { font-size: var(--text-k); line-height: 1.35; color: var(--grau); } .heft__satz { margin-top: calc(3 * var(--e)); }
 .heft__blaettern { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem var(--seite) 0; }
-.heft__blaettern button { min-width: 7rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--d-remis); background: none; color: #fff; font: 600 var(--t3)/1.2 var(--text); cursor: pointer; } .heft__blaettern button:disabled { border-color: #4c5952; color: var(--d-remis); cursor: default; }
-@media (hover: hover) { .heft__blaettern button:not(:disabled):hover { background: #fff; color: #000; } }
+.heft__blaettern button { min-width: 7rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--d-remis); background: none; color: #fff; font: 600 var(--t3)/1.2 var(--text); cursor: pointer; } .heft__blaettern [aria-disabled="true"] { border-color: #4c5952; color: var(--d-remis); cursor: default; }
+@media (hover: hover) { .heft__blaettern button:not([aria-disabled="true"]):hover { background: #fff; color: #000; } }
 .heft__blaettern button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* 1: Titel */
 .heft__seite--titel { background: var(--gruen); color: #fff; }
@@ -3824,7 +3824,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.heft__platz { margin-right: 2.5rem; } .heft__platz:is(.ist-2, .ist-4, .ist-6) { margin-right: 0; } .heft__platz:is(.ist-3, .ist-5, .ist-7) { scroll-snap-align: none; } .heft__platz:is(.ist-2, .ist-4, .ist-6) .heft__seite { box-shadow: inset -1px 0 #c5cec8; }
 	.heft__falten ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } .heft__falten li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; } .heft__falten svg { grid-row: auto; margin-bottom: 1rem; }
 }
-@media (forced-colors: active) { .heft__sparen input { -webkit-appearance: auto; appearance: auto; } .heft__sparen input::before { content: none; } .heft__seite { border: 1px solid CanvasText; } .heft :is(.heft__duelle i, .heft__form b, .heft__tabelle .ist-wir > *), .heft__bilanz li::before { forced-color-adjust: none; } .heft__duelle i, .heft__bilanz li::before { outline: 1px solid CanvasText; } .heft :is(.heft__linie path, .heft__falten svg *) { stroke: CanvasText; } .heft__falten svg { border: 1px solid CanvasText; background: none; } .heft__falten svg .papier { fill: Canvas; } }
+@media (forced-colors: active) { .heft__sparen input { -webkit-appearance: auto; appearance: auto; } .heft__sparen input::before { content: none; } .heft__seite { border: 1px solid CanvasText; } .heft :is(.heft__duelle i, .heft__form b, .heft__tabelle .ist-wir > *), .heft__bilanz li::before { forced-color-adjust: none; } .heft__duelle i, .heft__bilanz li::before { outline: 1px solid CanvasText; } .heft :is(.heft__linie path, .heft__falten svg *) { stroke: CanvasText; } .heft__falten svg { border: 1px solid CanvasText; background: none; } .heft__falten svg .papier { fill: Canvas; }
+	/* Der Browser legt hinter jede Zeile eine Fläche. Bei großer Schrift deckte sie die Zeile darüber halb zu. */
+	:is(.heft__seite--titel h2, .heft__seite--titel h2 *, .heft__nummer, .heft__stand, .torjaeger__zahl, .minuten, .minuten small) { forced-color-adjust: none; color: CanvasText !important; }
+}
 /* Sehr große Schrift: Was auf Papier nebeneinander steht, darf umbrechen. */
 @media screen and (max-width: 18rem) {
 	.heft__tabelle :is(th, td):nth-child(3), .heft__form h3 small { display: none; } .heft__form ol { grid-template-columns: minmax(0, 1fr); } .heft__form li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .5rem; align-items: center; } .heft__form b { height: auto; padding: .3rem 0; font-size: 1.1rem; } .heft__form small { margin: 0; font-size: var(--text-k); }
@@ -3914,7 +3917,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .torjaeger__fuss { padding: 0 var(--seite) 3rem; }
 .torjaeger__fuss .klein { max-width: 46em; margin-top: 1rem; }
 .torjaeger__klein { fill: var(--d-nieder); } .torjaeger__klein .ist-da { fill: var(--gruen-hell); }
-@media (max-width: 18em) { .torjaeger__liste li { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; } .torjaeger__liste :is(p, .torjaeger__streifen) { grid-column: 1 / -1; } .torjaeger__liste strong { grid-area: 1 / 2; } .torjaeger__liste .ist-wahl { padding-left: .7rem; } .torjaeger__liste .ist-wahl b { padding-left: 0; } .torjaeger__achse span:nth-child(even) { display: none; } .torjaeger__viele li { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 18em) { .torjaeger__auswahl { flex-wrap: wrap; } .torjaeger__auswahl label { flex-basis: 100%; order: -1; } .torjaeger__auswahl button { flex: 1; } .torjaeger__liste li { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; } .torjaeger__liste :is(p, .torjaeger__streifen) { grid-column: 1 / -1; } .torjaeger__liste strong { grid-area: 1 / 2; } .torjaeger__liste .ist-wahl { padding-left: .7rem; } .torjaeger__liste .ist-wahl b { padding-left: 0; } .torjaeger__achse span:nth-child(even) { display: none; } .torjaeger__viele li { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 40rem) {
 	.torjaeger__kopf { --k: 4px; } .torjaeger__zahl { font-size: var(--g9); } .torjaeger__wahl div, .torjaeger__saison { min-height: 0; } .torjaeger__wahl div p { font-size: var(--t3); }
 	.torjaeger__auswahl { max-width: 26rem; }
@@ -3933,7 +3936,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) and (min-height: 53rem) { .torjaeger__kopf { --k: 7px; } }
 @property --tw { syntax: "<number>"; inherits: true; initial-value: 0; } @property --twl { syntax: "<number>"; inherits: true; initial-value: 0; } @property --twr { syntax: "<number>"; inherits: true; initial-value: 0; }
 @media (prefers-reduced-motion: no-preference) { .torjaeger__saeulen i { transition: --tw .4s cubic-bezier(.2, .7, .3, 1), --twl .4s cubic-bezier(.2, .7, .3, 1), --twr .4s cubic-bezier(.2, .7, .3, 1); } }
-@media (forced-colors: active) { .torjaeger :is(.torjaeger__saeulen i, .torjaeger__streifen, .torjaeger__pokale i, .torjaeger__tore i, .torjaeger__zeiger) { forced-color-adjust: none; } .torjaeger__legende li::before { forced-color-adjust: none; outline: 1px solid CanvasText; } .torjaeger__auswahl select { -webkit-appearance: auto; appearance: auto; background-image: none; } .torjaeger__pokale i, .torjaeger__zeiger, .torjaeger__zeiger::after { background: CanvasText; } }
+@media (forced-colors: active) { .torjaeger :is(.torjaeger__saeulen i, .torjaeger__streifen, .torjaeger__pokale i, .torjaeger__tore i, .torjaeger__zeiger) { forced-color-adjust: none; } .torjaeger__legende li::before { forced-color-adjust: none; outline: 1px solid CanvasText; } .torjaeger__auswahl select { -webkit-appearance: auto; appearance: auto; background-image: none; } .torjaeger__pokale i, .torjaeger__zeiger, .torjaeger__zeiger::after { background: CanvasText; } .torjaeger__liste .ist-wahl { outline: 2px solid Highlight; } :is(.torjaeger__auswahl, .heft__blaettern) [aria-disabled="true"] { border-color: GrayText; color: GrayText; } }
 @media print {
 	.torjaeger :is(.torjaeger__kopf, .torjaeger__pokale) { --k: 3px; padding-inline: 0; background: none; color: #000; } .torjaeger :is(.titelkopf__satz, .torjaeger__wahl p, .torjaeger__saison p, .torjaeger__saison button, .torjaeger__achse) { color: #000; } .torjaeger .torjaeger__wahl .torjaeger__zahl { color: var(--gruen); }
 	.torjaeger__saeulen i { --rest: #b7c1ba; --wahl: var(--gruen); --schwarz: #fff; } .torjaeger__saeulen .ist-zweite { --rest: #dfe5e1; } .torjaeger__saeulen .ist-da { --rest: #7d8a82; } .torjaeger__zeiger { display: none; }

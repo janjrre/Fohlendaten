@@ -464,9 +464,12 @@ for ( const s of liste( 'TORE' ) ) {
 		await p.keyboard.press( 'Home' );
 		const erste = await lies();
 		melde( erste.da === 0 && erste.saison === '1965/66: 57 Tore' && erste.name === 'Peter Nielsen' && ( await p.getAttribute( '.torjaeger__bild input', 'aria-valuetext' ) ).startsWith( '1965/66: 57 Tore, Rupp 16, Netzer 13' ), `${ s } ${ w }: Der Regler wählt die Saison und lässt den Spieler stehen` );
-		await p.locator( '[data-schuetzen] button' ).first().click();
+		await p.locator( '[data-schuetzen] button' ).first().focus();
+		await p.keyboard.press( 'Enter' );
 		const rupp = await lies();
-		melde( eins( rupp, 'Bernd Rupp' ) && rupp.da === 0, `${ s } ${ w }: Name in der Saisonzeile wählt den Spieler, die Saison bleibt` );
+		melde( eins( rupp, 'Bernd Rupp' ) && rupp.da === 0 && await p.evaluate( () => document.activeElement.matches( '[data-schuetzen] b' ) && document.activeElement.textContent === 'Rupp' ), `${ s } ${ w }: Name in der Saisonzeile wählt den Spieler, Saison und Fokus bleiben` );
+		await p.selectOption( '[data-spieler]', 'ketelaer' );
+		await p.waitForFunction( () => document.querySelector( '.torjaeger [role="status"]' ).textContent.startsWith( 'Marcel Ketelaer, 1 Tor. Platz' ), null, { timeout: 3000 } ).then( () => true, () => false ).then( async ( gesagt ) => melde( gesagt && ( await lies() ).saison === '1999/00: 60 Tore in der 2. Liga', `${ s } ${ w }: Ansage zählt richtig, die 2. Liga steht auch als Wort da` ) );
 		await p.locator( '.torjaeger__liste summary' ).click();
 		await p.locator( '.torjaeger__liste details [data-wer] button' ).last().click();
 		const letzter = await lies();
@@ -1271,6 +1274,7 @@ for ( const s of liste( 'HEFT' ) ) for ( const [ width, height ] of [ [ 390, 844
 		n++;
 	}
 	const ende = await p.evaluate( () => { const r = document.querySelector( '.heft__platz.ist-8' ).getBoundingClientRect(); return r.right <= innerWidth && r.left >= 0; } );
+	melde( await p.evaluate( () => document.activeElement.dataset.weg === '1' ), `${ s } ${ width }: Auf der letzten Seite bleibt der Fokus auf „Weiter“` );
 	melde( anfang[ 0 ] && ! anfang[ 1 ] && ende && ! await zurueck.isDisabled() && n <= ( width < 640 ? 7 : 4 ), `${ s } ${ width }: Mit „Weiter“ kommt man bis zur letzten Seite (${ n }-mal)` );
 	const farbe = () => p.evaluate( () => getComputedStyle( document.querySelector( '.heft__seite--titel' ) ).backgroundColor );
 	const bunt = await farbe();

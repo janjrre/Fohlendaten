@@ -19,7 +19,7 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 - **Alte Browser:** `cqw`, `:has()` und Raster in Überschriften brauchen Ersatz, die Blöcke stehen am Ende von `style.css`. Listen von Selektoren mit `:has()` fallen in Firefox bis 120 ganz aus.
 - **Stadionheft:** `/stadionheft/` füllt sich vor jedem Spiel selbst. Jedes Maß hängt an `--e`, gedruckt ist das ein Millimeter. Das Blatt liegt hochkant, weil Safari das Querformat aus dem CSS nicht kennt. Was dazukommt, muss auf 74 mal 105 Millimeter passen, `test/verhalten.mjs` (`HEFT`) misst das nach.
 - **Torjäger:** `/torjaeger/` zählt aus den Spielzetteln, nach dem Abpfiff von selbst. Trifft ein Neuer, steht er zuerst nur mit Nachnamen da: Vorname in `DCT_VORNAMEN` (`inc/torjaeger.php`) ergänzen. Kommt ein zweiter Spieler mit einem Nachnamen, den es schon gibt, gehört er in `DCT_NAMENSVETTERN`.
-- **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt.
+- **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt. Große Schrift mit engem Zeilenabstand deckt dort die Zeile darüber zu, auch das meldet der Test. Dagegen hilft `forced-color-adjust: none` an der großen Schrift.
 
 ## Felder
 

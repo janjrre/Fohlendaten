@@ -105,5 +105,5 @@ add_shortcode( 'elfmeterschiessen', function ( $a ) {
 			: '<p>' . $kopf . '</p>' ) . '</li>';
 	}
 	return '<figure class="elferliste">' . ( $a['titel'] ? '<p class="elferliste__titel">' . esc_html( $a['titel'] ) . '</p>' : '' ) . ( $a['unterzeile'] ? '<p class="unterzeile">' . esc_html( $a['unterzeile'] ) . '</p>' : '' )
-		. '<ul class="legende elferliste__legende" aria-hidden="true"><li><i class="ist-wir"></i>Gladbach trifft</li><li><i></i>Gegner trifft</li><li><i class="ist-daneben"></i>nicht drin</li></ul><ol>' . $html . '</ol>' . ( $a['quelle'] ? '<figcaption>' . esc_html( 'Quelle: ' . $a['quelle'] ) . '</figcaption>' : '' ) . '</figure>';
+		. '<ul class="legende elferliste__legende" aria-hidden="true"><li><i class="ist-wir"></i>oben Gladbach</li><li><i></i>unten der Gegner</li><li><i class="ist-daneben"></i>nicht drin</li></ul><ol>' . $html . '</ol>' . ( $a['quelle'] ? '<figcaption>' . esc_html( 'Quelle: ' . $a['quelle'] ) . '</figcaption>' : '' ) . '</figure>';
 } );
