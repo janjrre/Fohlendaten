@@ -44,7 +44,7 @@ def schlicht(s):
 KLEIN = {'van', 'von', 'de', 'di', 'le', 'la', 'el', 'da', 'dos', 'del', 'della', 'ter', 'den', 'der', 'zu'}
 # So heißen die Spieler im Spielarchiv oder so sind sie bekannt.
 NAME = {
-    'le fevre': 'le Fevre', 'ulrik le fevre': 'le Fevre', 'fevre': 'le Fevre', 'del haye': 'Del’Haye', "del'haye": 'Del’Haye', "karl del'haye": 'Del’Haye', 'j.zimmermann': 'Zimmermann',
+    'le fevre': 'le Fevre', 'ulrik le fevre': 'le Fevre', 'fevre': 'le Fevre', 'del haye': 'Del’Haye', 'del': 'Del’Haye', "del'haye": 'Del’Haye', "karl del'haye": 'Del’Haye', 'j.zimmermann': 'Zimmermann',
     'ove flindt bjerg': 'Flindt', 'ove flindt': 'Flindt', 'thuram-ulien': 'Thuram', 'marcus lilian thuram-ulien': 'Thuram', 'edwin olde riekerink': 'Olde Riekerink', 'javier galdós aliñeta': 'Galdós',
     'marcelo pletsch': 'Pletsch', 'mario cléber soares “marcelinho”': 'Marcelinho', 'lars dahl elstrup': 'Elstrup', 'nando rafael': 'Rafael', 'joris van hout': 'van Hout', 'van hout': 'van Hout', 'van houdt': 'van Houdt',
     'carlo simionato mansueto “chico”': 'Chico', 'marcelo jose bordon': 'Bordon', 'marcelo josé bordon': 'Bordon', 'zé antônio': 'Zé Antonio', 'kahê': 'Kahê', 'kahe': 'Kahê', 'ilkay gündogan': 'Gündoğan',
