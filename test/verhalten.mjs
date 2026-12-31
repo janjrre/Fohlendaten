@@ -1434,6 +1434,13 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 	melde( a.auf && a.nr === 1 && c.nr === 2 && d.nr === 1 && [ a, c, d ].every( ( x ) => x.bild && x.text && x.passt ), `${ s } ${ width }: Foto wird groß, weiter und zurück mit Taste und Knopf` + ( a.nr === 1 && c.nr === 2 && d.nr === 1 ? '' : JSON.stringify( [ a, c, d ] ) ) );
 	const sagt = await p.evaluate( () => { const f = document.querySelector( '.gross' ), t = f.getAttribute( 'aria-describedby' ).split( ' ' ).map( ( x ) => document.getElementById( x ) ); return [ f.querySelector( '[role="status"]' ).textContent, t.every( Boolean ) ? t[ 0 ].textContent + '. ' + t[ 1 ].alt + ' ' + t[ 2 ].textContent : '' ]; } );
 	melde( sagt[ 0 ].startsWith( '2 von ' ) && sagt[ 0 ] === sagt[ 1 ], `${ s } ${ width }: Beim Blättern werden Stelle, Bild und Text angesagt` + ( sagt[ 0 ] === sagt[ 1 ] ? '' : JSON.stringify( sagt ) ) );
+	// Von einem Foto, das an einem Spieltag entstand, führt ein Link zum Spiel, und dort steht das Foto wieder.
+	const spiele = await p.evaluate( async () => { const f = document.querySelector( '.gross' ), aus = []; for ( const a of document.querySelectorAll( '.album__fotos figure > a' ) ) { f.close(); await new Promise( ( r ) => setTimeout( r, 60 ) ); a.click(); const l = f.querySelector( '.gross__spiel' ), da = l.checkVisibility(); if ( da !== !! a.dataset.spiel || da && l.firstElementChild.href !== a.dataset.spiel ) { aus.push( a.href ); } } return aus; } );
+	const eins = await p.evaluate( async () => { const a = document.querySelector( '[data-spiel]' ); return a ? ( await ( await fetch( a.dataset.spiel ) ).text() ).includes( a.querySelector( 'img' ).src.split( '/' ).pop().replace( /(-\d+x\d+)?\.\w+$/, '' ) ) : true; } );
+	melde( ! spiele.length && eins, `${ s } ${ width }: Vom Foto geht es zum Spiel an diesem Tag` + spiele.join( ', ' ) );
+	await p.keyboard.press( 'Escape' );
+	await p.waitForFunction( () => ! location.hash );
+	await p.locator( '.album__fotos figure > a' ).nth( 1 ).click();
 	if ( width < 400 ) {
 		// So groß ist das Fenster am Computer bei vierfacher Vergrößerung.
 		await p.keyboard.press( 'Escape' );

@@ -440,6 +440,29 @@ function dct_zettel_geschichte( $z ) {
 	return $z['sicher'] ?? true ? ( dct_pokal_geschichten()[ wp_date( 'Ymd', $z['zeit'] ) ] ?? null ) : null;
 }
 
+/**
+ * Fotos von genau diesem Spiel aus dem Album: Nummern in der Mediathek. Vorn steht ein querformatiges, am liebsten mit einem Torschützen dieses Spiels.
+ */
+function dct_zettel_fotos( $z ) {
+	$tag = (int) wp_date( 'Ymd', $z['zeit'] );
+	// Nur wenn die Mediathek ein Bild von diesem Tag hat, lohnt sich der Blick ins ganze Album.
+	$vom = $z['sicher'] ?? true ? get_posts( array( 'post_type' => 'attachment', 'numberposts' => 200, 's' => wp_date( 'Y', $z['zeit'] ), 'search_columns' => array( 'post_title' ) ) ) : array();
+	if ( ! array_filter( $vom, fn( $p ) => dct_album_tag( $p->post_title ) === $tag ) ) {
+		return array();
+	}
+	$wer  = array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), array_filter( $z['lauf'] ?? array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] ) );
+	$rang = fn( $f ) => array( dct_foto_mass( $f['id'], 0 ) < 1, ! array_filter( $wer, fn( $w ) => str_contains( $f['text'], $w ) ) );
+	$da   = array_values( array_filter( dct_album(), fn( $f ) => $f['tag'] === $tag ) );
+	usort( $da, fn( $a, $b ) => $rang( $a ) <=> $rang( $b ) );
+	return array_column( $da, 'id' );
+}
+
+/** Seitenverhältnis für den Rahmen eines Fotos. Hochformate zeigt er als Quadrat. */
+function dct_foto_mass( $id, $min = 1 ) {
+	$m = wp_get_attachment_metadata( $id );
+	return round( min( 2.2, max( $min, empty( $m['height'] ) ? 1.5 : $m['width'] / $m['height'] ) ), 3 );
+}
+
 /** Alle großen Spiele von früher, die in den Index dürfen: Adressen für die Sitemap. */
 function dct_zettel_grosse() {
 	$aus = array();

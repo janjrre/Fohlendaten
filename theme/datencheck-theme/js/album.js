@@ -8,6 +8,7 @@
 	const bild = fenster.querySelector( 'img' );
 	const was = fenster.querySelector( '.gross__was' );
 	const ort = fenster.querySelector( '.gross__ort a' );
+	const spiel = fenster.querySelector( '.gross__spiel' );
 	const stelle = fenster.querySelector( '.gross__oben span' );
 	const ansage = fenster.querySelector( '[role="status"]' );
 	let nr = 0;
@@ -28,6 +29,8 @@
 		was.querySelector( 'span' )?.setAttribute( 'id', 'gross-text' );
 		ort.href = alle[ nr ].dataset.ort;
 		ort.textContent = alle[ nr ].dataset.titel;
+		spiel.hidden = ! alle[ nr ].dataset.spiel;
+		spiel.firstElementChild.href = alle[ nr ].dataset.spiel || '#';
 		stelle.textContent = ( nr + 1 ) + ' von ' + alle.length;
 		fenster.scrollTop = was.parentElement.scrollTop = 0;
 	};

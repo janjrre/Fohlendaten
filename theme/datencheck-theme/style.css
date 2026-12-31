@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.71.1
+Version: 4.72.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2624,7 +2624,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__pokal { font-size: var(--t4); }
 .zettel > .blaettern > :nth-child(2), .zettel__kopf .blaettern > :nth-child(2) { white-space: nowrap; }
 .zettel .spieltag__werte { grid-template-columns: minmax(4.6rem, auto) minmax(3.6rem, auto) minmax(0, 1fr); gap: 1rem; } .zettel .spieltag__werte li:not(:last-child) span { display: block; max-width: 5.4rem; }
-.zettel__bericht { padding: 0 var(--seite) 3rem; } .zettel__bericht p { max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: wrap; } .zettel__kopf + .zettel__bericht { padding-top: 2rem; }
+.zettel__neben { display: grid; gap: 3rem; } .zettel__bericht p { max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: wrap; }
+.zettel__foto img, .zettel__bilder img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 15%; }
+.zettel :is(.zettel__foto, .zettel__bilder) figcaption { padding-top: .5rem; font-size: var(--t2); line-height: 1.4; } .zettel__foto figcaption { color: var(--d-text); } .zettel__foto figcaption span { color: inherit; }
+.zettel :is(.zettel__foto, .zettel__bilder) small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--grau); } .zettel .zettel__foto small { color: var(--d-leise); } :is(.zettel__foto, .zettel__bilder) small a { color: inherit; white-space: nowrap; }
+.zettel__foto--weg { position: relative; } .zettel__foto--weg img { object-position: var(--ausschnitt, 50% 30%); } .zettel__foto--weg figcaption > a { display: block; margin-bottom: .5rem; color: #fff; text-decoration: none; } .zettel__foto--weg i { display: block; font-size: var(--t2); font-style: normal; font-weight: 600; color: var(--gruen-hell); }
+.zettel__foto--weg b { font: 900 var(--g4)/1.05 var(--titel); } .zettel__foto--weg figcaption > a::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: var(--v); } @media (hover: hover) { .zettel__foto--weg:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
+.zettel__bilder { padding: 0 var(--seite) 3rem; } .zettel__bilder ul { display: flex; flex-wrap: wrap; gap: 1.5rem .75rem; margin: 1rem 0 1.25rem; list-style: none; } .zettel__bilder li { flex: var(--v) 1 calc(var(--v) * 11rem); min-width: 0; }
 .zettel__raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 3rem; }
 .zettel__verlauf .fuehrung__legende { margin-top: 1rem; }
 .zettel__fakten ul { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }
@@ -2715,8 +2721,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) {
 	.zettel__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; padding-bottom: 3rem; }
 	.zettel__kopf .blaettern { grid-column: 1 / -1; } .zettel .spieltag__werte { gap: 2rem; }
+	/* Mit Foto stehen Platz und Punkte links unter dem Ergebnis, sonst bliebe dort eine leere Fläche. */
+	.zettel__kopf.hat-bild { grid-template-rows: auto auto 1fr; } .hat-bild :is(.zettel__spiel, .spieltag__werte, .zettel__pokal) { grid-column: 1; align-self: start; } .hat-bild .zettel__foto { grid-area: 2 / 2 / span 2; align-self: start; }
+	.zettel__bilder li { flex-basis: calc(var(--v) * 15rem); }
 	.zettel__raster { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; padding-block: 3rem 3rem; align-items: start; }
-	.zettel__raster > :only-child { grid-column: 1 / -1; }
+	.zettel__raster > :only-child { grid-column: 1 / -1; } .zettel__neben:only-child { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; }
 	.vor__folge { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; padding-block: 3rem; }
 	.fuehrung { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: start; padding-top: 4rem; }
 	.fuehrung__liste { margin-top: 0; }
@@ -3252,6 +3261,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zeit :is(.zeit__kopf, .lauf) { background: none !important; } .zeit :is(.zeit__kopf, .lauf, .zeit__rang, .lauf *) { color: #000 !important; }
 	.lauf .hilfe { stroke: #bbb !important; } .lauf__zeiger { background: rgb(0 0 0 / .12) !important; }
 	.chancen li { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .chancen .ist-n { background: #fff !important; border: 2px solid #000; } .chancen .ist-u { background: #d5dbd7 !important; } .chancen :is(b, span) { color: #000 !important; } .vor__folge { background: none !important; } .vor__folge dl > div { border: 1px solid #000; } .vor__form ol, .vor__folge, .vor__vergleich tr { break-inside: avoid; }
+	.zettel__foto { max-width: 9cm; break-inside: avoid; } .zettel__foto * { color: #000 !important; } .zettel__foto--weg, .zettel__bilder { display: none !important; }
 	.zettel__kopf { background: none !important; } .zettel__kopf :is(.rubrik, h1, p, .spieltag__werte *) { color: #000 !important; } .uhr li b, .fuehrung__legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .zettel__raster, .fuehrung { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem !important; } .uhr, .zettel__fakten li, .fuehrung__liste li { break-inside: avoid; }
 	.spieltag__titel, .spieltag__kopf { background: none !important; color: #000 !important; } .spieltag__titel p, .spieltag__fuss .pfeil { display: none !important; } .spieltag__kopf :is(.rubrik, .klein, span, .live__tore b) { color: #000 !important; } .spieltag__tafel span { border: 2px solid #000; } .spieltag__tafel .ist-wir, .spieltag__tafel .ist-wir b, .spieltag__spiele .ist-wir { background: none !important; color: #000 !important; border-color: #000; } .spieltag__spiele li > b { background: none !important; color: #000 !important; } .spieltag__spiele li { break-inside: avoid; min-height: 0; } .ist-live::before { display: none; }
 	.prognose__knopf, .halten__stand, .nur-js, .hinweis__wege { display: none !important; } .prognose__kopf, .weg100, .prognose__weg { background: none !important; } .prognose__kopf { grid-template-columns: minmax(0, 1fr) 15rem !important; } .hanteln li, .halten li, .probe li { break-inside: avoid; } .hanteln > div { position: static !important; }
@@ -3774,7 +3784,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elfertafel .ist-wir { text-align: right; } .elfertafel .ist-wir i { float: right; margin: .1rem 0 0 .6rem; } .elfertafel .ist-die i { float: left; margin: .1rem .6rem 0 0; } .elfertafel .ist-daneben span { font-weight: 400; }
 .elfertafel__satz { max-width: 30rem; margin: .75rem 0 0; font-size: var(--t2); line-height: 1.4; color: var(--grau); }
 .zettel__elfer > div { margin-top: 1rem; }
-@media (min-width: 60rem) { .hat-elfer { grid-template-rows: auto 1fr; } .hat-elfer :is(.zettel__elfer, .zettel__fakten) { grid-column: 2; } .hat-elfer .zettel__verlauf { grid-row: 1 / span 2; } .zettel__elfer .elfertafel { max-width: none; } }
+@media (min-width: 60rem) { .hat-elfer { grid-template-rows: auto 1fr; } .hat-elfer :is(.zettel__elfer, .zettel__neben) { grid-column: 2; } .hat-elfer .zettel__verlauf { grid-row: 1 / span 2; } .zettel__elfer .elfertafel { max-width: none; } }
 @media (max-width: 39.99rem) { .elfertafel { --ball: 1rem; } .elfertafel thead th:nth-child(2) { width: 3.2rem; } .elfertafel td span { max-width: calc(100% - 1.4rem); font-size: var(--t2); font-stretch: 95%; } .elfertafel .ist-wir i { margin-left: .4rem; } .elfertafel .ist-die i { margin-right: .4rem; } }
 @media (max-width: 22.49rem) { .elfertafel { --ball: .9rem; } .elfertafel thead th:nth-child(2) { width: 2.7rem; } .elfertafel td span { font-stretch: 88%; } .elferliste .baelle { --ball: .45rem; } .elferliste .baelle > span { gap: .1rem; } .elferliste__wer strong { font-size: var(--t3); } }
 .elfmeter .baelle { margin: .6rem 0 0; } .elfmeter .baelle > span { gap: .15rem; } .elfmeter .baelle i.ist-daneben.ist-daneben, .elfmeter .baelle i { flex: 0 1 .6rem; min-width: 0; height: auto; aspect-ratio: 1; border-width: .1rem; border-color: #fff; background: #fff; } .elfmeter .baelle i.ist-daneben.ist-daneben { background: none; opacity: .65; }
