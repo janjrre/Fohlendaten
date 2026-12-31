@@ -258,6 +258,7 @@ $pruefe( 'Spieler: Minuten, Tore und Einsätze ergeben sich aus den Ligaspielen,
 	$da = array_filter( array_intersect_key( $s['spiele'], array_flip( $liga ) ), 'is_array' );
 	return array( count( $da ), array_sum( array_column( $da, 0 ) ), array_sum( array_column( $da, 2 ) ) ) !== array( $s['sp'], $s['min'], $s['t'] );
 } ) ), array() );
+$pruefe( 'Spieler: Wer zurückgekommen ist, ist „wieder“ da', array_map( 'dct_spieler_seit', array( array( 'seit' => '2024', 'vereine' => array( '1. FC Mönchengladbach' ) ), array( 'seit' => '2026', 'vereine' => array( 'Borussia Mönchengladbach', 'Ajax Amsterdam' ) ), array( 'seit' => '', 'vereine' => array() ) ) ), array( 'seit 2024', 'seit 2026 wieder', '' ) );
 $pruefe( 'Spieler: Adressen', array( dct_spieler_url( 'dirk-dorn' ), dct_spieler_url( 'gibt-es-nicht' ), dct_spieler_vergleich_url( 'dirk-dorn', 'finn-farn' ) ), array( home_url( '/spieler/dirk-dorn/' ), '', home_url( '/vergleich/?a=dirk-dorn&b=finn-farn' ) ) );
 $muster = array( 'id' => 'muster', 'gruppe' => 'iv', 'min' => 900, 'sp' => 10, 'st' => 10, 't' => 0, 'v' => 0, 'note' => 6.5, 'tempo' => 20, 'spiele' => array() );
 $stark  = fn( $werte, $gruppe = 'iv', $min = 900 ) => array_map( fn( $l ) => array_column( $l, 1, 0 ), dct_spieler_stark( array( 'werte' => array_map( fn( $r ) => array( 1, 1.0, $r ), $werte ), 'gruppe' => $gruppe, 'min' => $min ) + $muster ) );
