@@ -5,7 +5,7 @@ Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhäng
 | Ordner | Inhalt |
 |---|---|
 | `theme/datencheck-theme` | Das WordPress-Theme |
-| `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite |
+| `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite, Gastzugänge |
 | `plugin/fohlendaten-postfach` | E-Mails in WordPress lesen und schreiben |
 | `werkzeuge` | Bauen und prüfen Spieldaten, Schriften und Stildateien, siehe [WARTUNG](WARTUNG.md) |
 | `test` | Baut eine Testwebsite mit erfundenen Texten und prüft sie auf vielen Geräten |
@@ -31,6 +31,7 @@ php test/plugin/bloecke.php /tmp/website
 php test/plugin/newsletter.php /tmp/website
 php test/plugin/website.php /tmp/website
 php test/plugin/suche.php /tmp/website
+php test/plugin/gaeste.php /tmp/website
 ```
 
 Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
