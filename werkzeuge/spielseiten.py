@@ -4,7 +4,8 @@ Aufruf: python3 werkzeuge/spielseiten.py quellordner theme/datencheck-theme/date
 
 Schreibt je Spielzeit eine Datei, zum Beispiel daten/spiele/1971.json. Die Ligaspiele ab 2009 stehen in zettel.json.
 Quellordner: rsssf/ (Saisonseiten duit66.html bis duit09.html, duit2-00-det.html, duitec-borussiam*.html, ec19*det.html),
-wiki/ (Artikel der englischen Wikipedia als Text) und gladbach-pokal-europa-seit-2012.csv.
+wiki/ (Artikel der englischen Wikipedia als Text), wiki_it/ (die Saisonartikel der italienischen, 1965.txt bis 2025.txt) und
+gladbach-pokal-europa-seit-2012.csv.
 
 Tore bekommt ein Spiel nur, wenn ihre Zahl auf beiden Seiten zum Ergebnis im Spielarchiv passt. Danach vergleicht das Programm jede
 Torfolge mit allen anderen Quellen, die sie auch haben. Was abweicht, steht im Bericht.
@@ -47,7 +48,7 @@ NAME = {
     'le fevre': 'le Fevre', 'ulrik le fevre': 'le Fevre', 'fevre': 'le Fevre', 'del haye': 'Del’Haye', 'del': 'Del’Haye', "del'haye": 'Del’Haye', "karl del'haye": 'Del’Haye', 'j.zimmermann': 'Zimmermann',
     'ove flindt bjerg': 'Flindt', 'ove flindt': 'Flindt', 'thuram-ulien': 'Thuram', 'marcus lilian thuram-ulien': 'Thuram', 'edwin olde riekerink': 'Olde Riekerink', 'javier galdós aliñeta': 'Galdós',
     'marcelo pletsch': 'Pletsch', 'mario cléber soares “marcelinho”': 'Marcelinho', 'lars dahl elstrup': 'Elstrup', 'nando rafael': 'Rafael', 'joris van hout': 'van Hout', 'van hout': 'van Hout', 'van houdt': 'van Houdt',
-    'carlo simionato mansueto “chico”': 'Chico', 'marcelo jose bordon': 'Bordon', 'marcelo josé bordon': 'Bordon', 'zé antônio': 'Zé Antonio', 'kahê': 'Kahê', 'kahe': 'Kahê', 'ilkay gündogan': 'Gündoğan',
+    'carlo simionato mansueto “chico”': 'Chico', 'marcelo jose bordon': 'Bordon', 'marcelo josé bordon': 'Bordon', 'zé antônio': 'Zé Antonio', 'zé antónio': 'Zé Antonio', 'alex alves': 'Alex Alves', 'kahê': 'Kahê', 'kahe': 'Kahê', 'ilkay gündogan': 'Gündoğan',
     'luis fernando muriel': 'Muriel', 'morten “duncan” rasmussen': 'Rasmussen', 'vladimir ivic': 'Ivić', 'ivic': 'Ivić', 't. maric': 'Marić', 'maric': 'Marić', 'marko pantelic': 'Pantelić', 'marko babic': 'Babić', 'ciric': 'Ćirić',
     'jair da costa': 'Jair', 'arda': 'Arda Turan', 'sasa ciric': 'Ćirić', 'predrag pasic': 'Pašić', 'pasic': 'Pašić', 'hans-hubert vogts': 'Vogts', 'sane': 'Sané', 'elber': 'Élber', 'edin dzeko': 'Džeko',
 }
@@ -96,7 +97,10 @@ def person(roh):
 
 # Die Quellen schreiben manche Namen mal so, mal so. Es gilt die Schreibweise der neueren Spielzettel und des Spielarchivs.
 GLEICH = {'Ašanin': 'Asanin', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
-    'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer'}
+    'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer',
+    # Schreibfehler bei RSSSF, aufgefallen im Vergleich mit Wikipedia
+    'Nielke': 'Mielke', 'Struhl': 'Strehl', 'Bregmann': 'Bregman', 'Wohlfahrt': 'Wohlfarth', 'Tobolik': 'Tobollik', 'Holmquist': 'Holmqvist', 'Hagmayer': 'Hagmayr', 'Gloede': 'Glöde', 'Piblica': 'Piplica',
+    'Raegis': 'Régis', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanov', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
 PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich Karasyov': 'Sergei Karasev', 'Pavel Nikolayevich Kazakov': 'Pavel Kazakov', 'Vladislav Yuryevich Bezborodov': 'Vladislav Bezborodov',
@@ -108,6 +112,8 @@ PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich K
 
 # Zum letzten Spiel am Bökelberg gibt es einen Beitrag mit den Minuten vom DFB. Beide Seiten sollen dasselbe sagen.
 MINUTE = {(20040522, 22): 21, (20040522, 35): 34}
+# Hier hat eine Quelle die Null vergessen: Zur Pause stand es laut football-data.co.uk 0:0.
+NULL_FEHLT = {(20030322, 6): 60}
 # Wie in spiele_ausgabe.py: Beim 12:0 schreibt RSSSF das 5:0 Nielsen zu, der DFB Heynckes.
 SCHUETZE = {(19780429, 32): 'Heynckes'}
 
@@ -206,7 +212,7 @@ def klammer(t, h, g, tag):
                     return None
                 aus, x, y = aus + neu, a, b
         else:
-            m = re.search(r'\((.*?)\)', re.sub(r'\[[^\]]*\]', '', re.sub(r'\(\s*sent off.*$', '', t))) if art == 'rund' else re.search(r'\[([^\]]*)\]', t)
+            m = re.search(r'\((.*?)(?:\)|,?\s*$)', re.sub(r'\[[^\]]*\]', '', re.sub(r'\(\s*sent off.*$', '', t))) if art == 'rund' else re.search(r'\[([^\]]*)\]', t)
             if m:
                 teile = (re.split(r'\s+-\s*|(?<=[\dpo])\s*-\s*(?=[A-ZÄÖÜa-z])', m[1]) if art == 'rund' else m[1].split(';')) if h and g else ([m[1], ''] if h else ['', m[1]])
                 seiten = [liste(x, i == 0) for i, x in enumerate(teile)] if len(teile) == 2 else [None]
@@ -434,6 +440,60 @@ def wikipedia():
     return aus
 
 
+MONAT_IT = {m: i for i, m in enumerate('gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(), 1)}
+
+
+def name_it(z):
+    """„[[Peter Van Houdt|Houdt]]“ ist Van Houdt, „[[Carlos Eduardo de Souza|Kahê]]“ bleibt Kahê."""
+    m = re.search(r'\[\[([^\]|]*)(?:\|([^\]]*))?\]\]', z)
+    if not m:
+        return re.sub(r"\{\{.*?\}\}|<[^>]*>|'{2,}", '', z).strip(' ,')
+    ziel, zeigt = re.sub(r'\s*\(.*?\)', '', m[1]).strip(), (m[2] or m[1]).strip()
+    return ziel if schlicht(ziel).endswith(schlicht(zeigt)) else zeigt
+
+
+def italienisch():
+    """Die italienische Wikipedia hat zu jeder Saison seit 1965/66 einen Artikel mit einem Kasten je Spiel: {Saison: [Spiel, …]}."""
+    aus = {}
+    for f in sorted((Q / 'wiki_it').glob('*.txt')):
+        t = re.sub(r'<!--.*?-->|<ref[^>/]*/>|<ref.*?</ref>', '', f.read_text(), flags=re.S)
+        liste_ = aus[int(f.stem)] = []
+        for m in re.finditer(r'\{\{\s*Incontro di club', t):
+            tief, k = 0, m.start()
+            while k < len(t):
+                if t[k:k + 2] in ('{{', '}}'):
+                    tief += 1 if t[k] == '{' else -1
+                    k += 2
+                    if not tief:
+                        break
+                else:
+                    k += 1
+            d = {a.strip(): b.strip() for a, _, b in (x.partition('=') for x in re.split(r'\n\s*\|', t[m.start():k - 2]))}
+            h, g = d.get('Squadra 1', ''), d.get('Squadra 2', '')
+            e = [re.match(r'\d+', d.get(f'Punteggio {i}', '')) for i in (1, 2)]
+            tag = re.match(r'(\d+)\S*\s+([a-z]+)', d.get('Giornomese', '').lower())
+            if ('gladbach' in h.lower()) == ('gladbach' in g.lower()) or None in e:
+                continue
+            tore = []
+            for seite in (1, 2):
+                for z in re.split(r'<br\s*/?>|\n', d.get(f'Marcatori {seite}', '')):
+                    for q in re.finditer(r'\{\{\s*[Gg]oal\s*\|(.*?)\}\}', z):
+                        w = [x.strip() for x in q[1].split('|')]
+                        for i, x in enumerate(w):
+                            y = re.fullmatch(r"(\d{1,3})(?:\s*\+\s*(\d*))?['’]?", x)
+                            if y:
+                                a = w[i + 1].lower() if i + 1 < len(w) else ''
+                                tore.append((int(y[1]) + int(y[2] or 0), int(y[1]) <= 45, seite == 1, 'o' if a.startswith('aut') else 'p' if a.startswith('rig') else '', name_it(z)))
+            z = re.sub(r'\D', '', d.get('Spettatori', ''))
+            jahr = int(re.sub(r'\D', '', d.get('Anno', '')) or 0)
+            liste_.append(dict(quelle='Wikipedia (it)', f='it', tag=jahr * 10000 + MONAT_IT.get(tag[2], 0) * 100 + int(tag[1]) if tag else 0, turno=d.get('Turno', ''),
+                heim='gladbach' in h.lower(), gegner=g if 'gladbach' in h.lower() else h, e=(int(e[0][0]), int(e[1][0])), t=tore, z=int(z) if z and 99 < int(z) < 120000 else 0, pfiff=name_it(d.get('Arbitro', ''))))
+    return aus
+
+
+# Bei diesen Spielen steht im italienischen Kasten ein falscher Tag oder Monat.
+IT_TAG = {19740215: 19740209, 19741029: 19750129, 19771001: 19770901, 19931026: 19930926}
+
 # Aus Tabellen der Wikipedia-Artikel „2002–03 1. FC Nürnberg season“ und „2002–03 FC Bayern Munich season“
 VON_HAND = {
     20021102: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=False, e=(2, 1), t=[(8, True, True, '', 'Nikl'), (22, True, True, 'p', 'Ćirić'), (75, False, False, '', 'Strasser')]),
@@ -461,11 +521,13 @@ def tabelle_csv():
 
 
 def abende():
+    # Folgt noch eine Verlängerung, bleibt 90+5 die 90. Minute. Sonst stünde das Tor in der Verlängerung.
+    minute = lambda m, dauer: 90 if m.startswith('90+') and dauer > 90 else sum(map(int, m.split('+')))
     aus = {}
     for a in ABENDE['abende']:
         for p in a['partien']:
             for s in p['spiele']:
-                tore = [(int(str(x[0]).split('+')[0]) + (int(str(x[0]).split('+')[1]) if '+' in str(x[0]) else 0), int(str(x[0]).split('+')[0]) <= 45, bool(x[1]), {'Eigentor': 'o', 'Elfmeter': 'p'}.get(x[3] if len(x) > 3 else '', ''), x[2]) for x in s['tore']]
+                tore = [(minute(str(x[0]), s.get('dauer') or 90), int(str(x[0]).split('+')[0]) <= 45, bool(x[1]), {'Eigentor': 'o', 'Elfmeter': 'p'}.get(x[3] if len(x) > 3 else '', ''), x[2]) for x in s['tore']]
                 aus[int(s['datum'].replace('-', ''))] = dict(quelle='Große Abende', heim=True, wir=True, e=tuple(s['stand']), t=tore, z=s['leute'] or 0)
     return aus
 
@@ -543,8 +605,9 @@ def spieltage(aus, je_jahr):
 
 def main():
     alle, wiki = spiele(), wikipedia()
-    eigen, ecc, tab, gross_ = europa_eigen(), landesmeister(), tabelle_csv(), abende()
+    eigen, ecc, tab, gross_, ital = europa_eigen(), landesmeister(), tabelle_csv(), abende(), italienisch()
     je_jahr = {j: ligaspiele(j, [s for s in alle if s['liga'] and s['jahr'] == j]) for j in range(1965, BIS + 1)}
+    paare = collections.Counter()
     zahl, aus, verglichen = collections.Counter(), collections.defaultdict(dict), collections.Counter()
     for s in alle:
         e = (s['wir'], s['die']); q = []; mehr = {}; tag = s['tag']
@@ -552,6 +615,7 @@ def main():
             """Eine Quelle, auf Gladbacher Sicht gedreht. Tore zählen nur, wenn sie zum Ergebnis passen."""
             t = d['t'] if d['t'] is not None else []
             tore = [(x[0], x[1], x[2] == d['heim'], x[3], x[4]) for x in t]
+            tore = [(NULL_FEHLT[tag, x[0]], False, *x[2:]) if (tag, x[0]) in NULL_FEHLT else x for x in tore]
             passt = (sum(x[2] for x in tore), sum(not x[2] for x in tore)) == e and (d['e'] if d['heim'] else d['e'][::-1]) == e
             q.insert(0 if vorn else len(q), dict(d, t=sorted(tore, key=lambda x: (not x[1], x[0])) if passt else None))
         if s['liga']:
@@ -581,10 +645,20 @@ def main():
         for quelle in (VON_HAND, tab, gross_):
             if tag in quelle:
                 dazu(quelle[tag])
+        # Die italienischen Kästen zuletzt: Sie füllen Lücken und prüfen den Rest. Gesucht wird nach Tag, Ort und Ergebnis.
+        soll = IT_TAG.get(tag, tag)
+        nah = [x for x in ital.get(s['jahr'], []) if (x['heim'] == s['heim'] or s['ort'] == 2) and (x['e'] if x['heim'] else x['e'][::-1]) == e and (tage(x['tag'], soll) < 4 if tag else str(x['tag'])[:6] == s['roh'])]
+        nah = [x for x in nah if x['tag'] == soll] or nah
+        if len(nah) == 1:
+            dazu(nah[0]); paare[s['gegner'], nah[0]['gegner']] += 1
+            if nah[0]['tag'] != tag:
+                melden['Anderer Tag in der italienischen Wikipedia'].append((tag or s['roh'], s['gegner'], nah[0]['tag']))
+        else:
+            nah = []; melden['Kein italienischer Kasten'].append((tag or s['roh'], s['gegner'], e))
         gut = [x for x in q if x['t'] is not None]
         # Beim Pfostenbruch stand es 1:1, gewertet wurde ein 0:2. Dazu passt keine Torfolge.
         gut = [] if tag == 19710403 else gut
-        if not sum(e) and not gut:
+        if not sum(e) and not [x for x in gut if x.get('f') != 'it']:
             gut = [dict(quelle='', heim=s['heim'] and s['ort'] != 2, e=(0, 0), t=[])]
         art = 'Liga' if s['liga'] else 'Relegation' if s['wett'] < 0 else POKAL['wettbewerbe'][s['wett']] if not s['wett'] else 'Europapokal'
         zahl[art, 'Spiele'] += 1; zahl[art, 'mit Torfolge'] += bool(gut)
@@ -630,16 +704,22 @@ def main():
                 h = re.match(r'(\d+):(\d+)', wahl['halb']); erste = [x for x in d['t'] if x[1] & 1]
                 if h and wahl['quelle'] == 'RSSSF' and (int(h[1]), int(h[2])) != ((sum(bool(x[1] & 2) for x in erste), sum(not x[1] & 2 for x in erste)) if heim == wahl['heim'] else None):
                     melden['Pausenstand passt nicht'].append((tag, s['gegner'], wahl['halb'], d['t']))
-            d['q'] = '' if not wahl['quelle'] else 'R' if wahl['quelle'] == 'RSSSF' else 'W' if wahl['quelle'] == 'Wikipedia' else 'T' if wahl['quelle'].startswith('transfer') else 'A'
+            d['q'] = '' if not wahl['quelle'] else 'I' if wahl.get('f') == 'it' else 'R' if wahl['quelle'] == 'RSSSF' else 'W' if wahl['quelle'] == 'Wikipedia' else 'T' if wahl['quelle'].startswith('transfer') else 'A'
             if d['q'] == 'W':
                 d['w'] = wahl['f'][3:].replace('_', ' ')
-        z = [x['z'] for x in q if x.get('z')]
+        z = [x['z'] for x in q if x.get('z') and x.get('f') != 'it']
+        if nah and nah[0]['z'] and z:
+            verglichen['Zuschauer'] += 1; verglichen['Zuschauer gleich'] += max(z[0], nah[0]['z']) <= min(z[0], nah[0]['z']) * 1.1
         if z:
             # Zuschauer nur, wenn sich die Quellen einig sind: höchstens ein Zehntel auseinander.
             if max(z) <= min(z) * 1.1:
                 d['z'] = z[0]
             else:
                 melden['Zuschauerzahlen widersprechen sich'].append((tag or s['roh'], s['gegner'], z))
+        # Zuschauer und Schiedsrichter aus dem italienischen Kasten nur, wenn sie sonst niemand nennt.
+        for k, v in (('z', nah and nah[0]['z']), ('s', nah and nah[0]['pfiff'])):
+            if v and k not in d and not any(x.get(k) for x in q if x.get('f') != 'it'):
+                d[k] = v; d['i'] = d.get('i', '') + k
         for x in q:
             for k in ('s', 'a'):
                 if k in x and k not in d:
@@ -649,6 +729,8 @@ def main():
             d['n'], d['g'] = s['nr'], 'Duisburg' if s['gegner'] == 'Meiderich' else s['gegner']
         # Steht der Tag nicht fest, unterscheidet der Ort das Hin- und das Rückspiel: „197504a“, „197504h“.
         aus[s['jahr']][str(tag) if tag else s['roh'] + 'ah'[s['ort']]] = d
+    if '--paare' in sys.argv:
+        print(sorted(paare.items()), verglichen['Zuschauer'], verglichen['Zuschauer gleich'])
     spieltage(aus, je_jahr)
     (DATEN / 'spiele').mkdir(exist_ok=True)
     for j, d in aus.items():

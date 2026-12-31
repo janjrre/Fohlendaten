@@ -165,7 +165,7 @@ function dct_zettel_frueher( $jahr, $ganz = true ) {
 			$z['lauf']   = dct_zettel_lauf_lesen( $d['t'] ?? null );
 			$z['nummer'] = $d['n'] ?? 0;
 			$z['runde']  = $z['nummer'] ? $z['nummer'] . '. Spieltag' : $z['runde'];
-			return $z + array( 'quelle' => $d['q'] ?? '', 'artikel' => $d['w'] ?? '', 'leute' => $d['z'] ?? 0, 'pfiff' => $d['s'] ?? '', 'elf' => $d['a'] ?? null, 'verschossen' => $d['e'] ?? array(), 'rot' => $d['r'] ?? array() );
+			return $z + array( 'quelle' => $d['q'] ?? '', 'artikel' => $d['w'] ?? '', 'leute' => $d['z'] ?? 0, 'pfiff' => $d['s'] ?? '', 'auch' => $d['i'] ?? '', 'elf' => $d['a'] ?? null, 'verschossen' => $d['e'] ?? array(), 'rot' => $d['r'] ?? array() );
 		}, $kurz[ $jahr ] );
 	}
 	return $fertig[ $jahr ];
@@ -366,14 +366,24 @@ function dct_zettel_beiwerk( $z ) {
 function dct_zettel_quelle( $z ) {
 	$rsssf = '<a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>';
 	$autor = ' (Matthias Arnhold, Marcel Haisma, Antonio Zea)';
-	$wiki  = '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $z['artikel'] ?? '' ) ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
-	$von   = array( 'R' => $rsssf . ( $z['pokal'] ? $autor : '' ), 'W' => $wiki, 'T' => '<a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>', 'A' => 'Fohlendaten, Seite „Große Abende“' )[ $z['quelle'] ?? '' ] ?? '';
-	return ( $von ? "Torfolge: $von. " : '' ) . ( ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? "Aufstellung: $rsssf$autor. " : '' ) . ( $z['pokal'] ? dct_pokal_quelle( ! empty( $z['elfer'] ) && dct_elfer( $z['zeit'] ) ) : dct_archiv_quelle() );
+	$cc    = ', Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
+	$wiki  = '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $z['artikel'] ?? '' ) ) . '" rel="noopener">Wikipedia</a>' . $cc;
+	// Die italienische Wikipedia hat zu jeder Saison einen eigenen Artikel, die Adresse ergibt sich aus der Spielzeit.
+	$ital  = '<a href="https://it.wikipedia.org/wiki/' . rawurlencode( 'Borussia_Verein_für_Leibesübungen_1900_Mönchengladbach_' . $z['jahr'] . '-' . ( $z['jahr'] + 1 ) ) . '" rel="noopener">italienische Wikipedia</a>' . $cc;
+	$von   = array( 'R' => $rsssf . ( $z['pokal'] ? $autor : '' ), 'W' => $wiki, 'I' => $ital, 'T' => '<a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>', 'A' => 'Fohlendaten, Seite „Große Abende“' )[ $z['quelle'] ?? '' ] ?? '';
+	$auch  = implode( ' und ', array_filter( array( str_contains( $z['auch'] ?? '', 'z' ) ? 'Zuschauer' : '', str_contains( $z['auch'] ?? '', 's' ) ? 'Schiedsrichter' : '' ) ) );
+	$teile = array( 'Torfolge' => $von, 'Aufstellung' => ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? $rsssf . $autor : '', $auch => $auch ? $ital : '' );
+	// Kommt beides aus demselben Artikel, steht er nur einmal da.
+	if ( $auch && $von === $ital ) {
+		$teile = array( 'Torfolge, ' . $auch => $ital ) + array_diff_key( $teile, array( 'Torfolge' => 1, $auch => 1 ) );
+	}
+	$teile = array_filter( $teile );
+	return implode( '', array_map( fn( $was, $wo ) => "$was: $wo. ", array_keys( $teile ), $teile ) ) . ( $z['pokal'] ? dct_pokal_quelle( ! empty( $z['elfer'] ) && dct_elfer( $z['zeit'] ) ) : dct_archiv_quelle() );
 }
 
 /** Für die Seite „Bildnachweise“: woher die Spielzettel vor dem Start des Blogs ihre Tore haben. */
 function dct_zettel_quelle_lang() {
-	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
+	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://en.wikipedia.org/" rel="noopener">englische</a> und <a href="https://it.wikipedia.org/" rel="noopener">italienische Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
 }
 
 /* ---------- Suchmaschinen ---------- */

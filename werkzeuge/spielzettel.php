@@ -15,7 +15,8 @@
  * Wo die Torliste der Quelle fehlt, nicht aufgeht oder nachweislich falsch ist, gilt torfolgen.json: Tag => Tore mit Minute, Heimtor, Name,
  * E für Elfmeter oder O für Eigentor und einer 1, wenn das Tor in der Nachspielzeit der ersten Hälfte fiel.
  * Zusammengetragen aus Spielberichten der Bundesliga, der Vereine und der englischen Wikipedia. Alle Tore von 2012 bis 2026 sind außerdem mit
- * der freien Sammlung github.com/dcaribou/transfermarkt-datasets (CC0) verglichen. Auch im Spielarchiv stehen danach die Schützen.
+ * der freien Sammlung github.com/dcaribou/transfermarkt-datasets (CC0) verglichen. Alle Tore seit 2009 sind mit der italienischen Wikipedia
+ * verglichen, bei Widersprüchen entschied eine dritte Quelle. Auch im Spielarchiv stehen danach die Schützen.
  */
 define( 'ABSPATH', __DIR__ );
 const DAY_IN_SECONDS    = 86400;

@@ -146,7 +146,7 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
-	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer', 'Torschütze Meyer trifft, 2:4 bei Mannheim', 'Torschütze Meyer trifft, 5:2 bei Köln', 'Torschütze Meyer trifft, 1:1 gegen Frankfurt' ), array( 'Trainer Norbert Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:1 gegen Uerdingen' ), array( 'Trainer Hennes Weisweiler' ) ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer', 'Torschütze Meyer trifft, 2:4 bei Mannheim', 'Torschütze Meyer trifft, 6:1 gegen Delmenhorst', 'Torschütze Meyer trifft, 5:2 bei Köln' ), array( 'Trainer Norbert Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
 	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
 }
 
@@ -455,7 +455,22 @@ $pruefe( 'Spielzettel seit 1965: einer je Pflichtspiel, jede Adresse nur einmal'
 $pruefe( 'Spielzettel seit 1965: Adressen nur aus Kleinbuchstaben, Ziffern und Strichen', array_filter( $wege, fn( $w ) => ! preg_match( '~^\d{4}/(pokal-|europa-|relegation-)?(gladbach-[a-z0-9-]+|[a-z0-9-]+-gladbach)(-wiederholung)?$~', $w ) ), array() );
 $pruefe( 'Spielzettel seit 1965: Torfolge endet beim Ergebnis und läuft vorwärts', array_map( $nenne, array_filter( $alte, fn( $z ) => $z['lauf'] && ( end( $z['lauf'] )[5] !== implode( ':', $z['tore'] ) || array_filter( array_keys( $z['lauf'] ), fn( $i ) => $i && array( ! $z['lauf'][ $i - 1 ][1], $z['lauf'][ $i - 1 ][0] ) > array( ! $z['lauf'][ $i ][1], $z['lauf'][ $i ][0] ) ) ) ) ), array() );
 $pruefe( 'Spielzettel seit 1965: Minuten ergeben immer das ganze Spiel', array_map( $nenne, array_filter( $alte, fn( $z ) => null !== $z['lauf'] && array_sum( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $z ), $z['dauer'] ) ) ) !== $z['dauer'] ) ), array() );
-$pruefe( 'Spielzettel seit 1965: So viele haben eine Torfolge', array( count( array_filter( $alte, fn( $z ) => ! $z['pokal'] && null !== $z['lauf'] ) ), count( array_filter( $alte, fn( $z ) => $z['pokal'] && null !== $z['lauf'] ) ) ), array( 1980, 308 ) );
+$pruefe( 'Spielzettel seit 1965: So viele haben eine Torfolge', array( count( array_filter( $alte, fn( $z ) => ! $z['pokal'] && null !== $z['lauf'] ) ), count( array_filter( $alte, fn( $z ) => $z['pokal'] && null !== $z['lauf'] ) ) ), array( 2077, 374 ) );
+$eng = array();
+foreach ( array_filter( $alte, fn( $z ) => $z['lauf'] && count( $z['lauf'] ) > 6 ) as $z ) {
+	preg_match_all( '/--l:([\d.]+)".*?<\/div>/s', dct_zettel_uhr( $z ), $m, PREG_SET_ORDER );
+	foreach ( $m as $teil ) {
+		preg_match_all( '/top:([\d.-]+)%/', $teil[0], $n );
+		$orte = array_map( fn( $x ) => $x * $teil[1] / 100, $n[1] );
+		foreach ( $orte as $k => $y ) {
+			if ( $y < 3.1 || $y > $teil[1] - 3.1 || ( $k && $y - $orte[ $k - 1 ] < 7.5 ) ) {
+				$eng[] = $z['gegner'] . ' ' . wp_date( 'j.n.Y', $z['zeit'] );
+			}
+		}
+	}
+}
+$pruefe( 'Spielzettel: Ging es in die Verlängerung, stand es nach 90 Minuten unentschieden', array_values( array_map( fn( $z ) => $z['gegner'] . ' ' . wp_date( 'j.n.Y', $z['zeit'] ), array_filter( $alte, fn( $z ) => $z['dauer'] > 90 && $z['lauf'] && array_sum( array_map( fn( $t ) => $t[0] > 90 ? 0 : ( $t[2] ? 1 : -1 ), $z['lauf'] ) ) ) ) ), array() );
+$pruefe( 'Spielzettel: Auch bei sieben und mehr Toren in einer Hälfte steht kein Tor auf dem anderen oder auf der Pause', $eng, array() );
 $pruefe( 'Spielzettel seit 1965: Namen der Torschützen sehen aus wie Namen', array_values( array_unique( array_filter( array_merge( ...array_map( fn( $z ) => array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), $z['lauf'] ?? array() ), $alte ) ), fn( $n ) => ! preg_match( '/^(\p{Lu}\. ?)?[\p{L}’\' .-]*\p{L}$/u', $n ) ) ) ), array() );
 $wer = fn( $l ) => array_count_values( $l );
 $anders = array();

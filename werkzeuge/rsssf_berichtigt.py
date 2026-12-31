@@ -17,10 +17,13 @@ KLAMMER = {
     19950408: ('Thom 28, Herrlich 85, Sergio 90 - Stadler 62 o', 'Thom 28, Stadler 62 o, Sergio 90 - Herrlich 85'),
     19950901: ('Dahlin 19, Reuter 53 p - Ricken 81', 'Reuter 53 p, Ricken 81 - Dahlin 19'),
     20000422: ('Tiffert 14, Asanin 27, 58, Ciric 66 - van Lent 67, 77', 'Asanin 27, 58, van Lent 67, 77 - Tiffert 14, Ciric 66'),
+    # Falscher Schütze: Mit diesem Tor kommt Polster auf seine 11 Ligatore in 1998/99, so auch bei Wikipedia
+    19981122: ('Wynhoff 48', 'Polster 48'),
     # Eigentor ohne Vermerk: Scherz spielte für Köln
     20030803: ('Scherz 62.', 'Scherz 62og.'),
     # Tippfehler und fehlende Trennzeichen
     19660521: ('Laumann', 'Laumen'),
+    19670902: ('Ackermann 65, Meyer 83', 'Ackermann 65, Netzer 90 p'),  # Meyer 83 steht zweimal da, das vierte Tor nach Wikipedia
     19671125: ('65. 67', '65, 67'),
     19710821: ('67, Kasperski', '67 - Kasperski'),
     19710918: ('L.Müller 15, 53, Wloka 27, Wunder 59, Heynckes 70,', 'Wunder 59 - L.Müller 15, 53, Wloka 27, Heynckes 70, Le Fevre 84)'),  # letztes Tor nach Wikipedia

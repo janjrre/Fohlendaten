@@ -55,7 +55,7 @@ Die Dateien in `daten/spiele/` gehören nicht dazu und bleiben, wie sie sind. In
 python3 werkzeuge/spielseiten.py quellordner theme/datencheck-theme/daten bericht.txt
 ```
 
-Der Quellordner dafür liegt als `quellen-spielseiten.zip` bei den Projektdateien. Im Bericht stehen alle Spiele, bei denen sich zwei Quellen widersprechen oder etwas fehlt. Hat RSSSF einen Torschützen dem falschen Team zugeschrieben, kommt die richtige Zeile in `werkzeuge/rsssf_berichtigt.py`. Welche alten Spiele bei Google stehen dürfen, legt `DCT_ZETTEL_GROSS` in `inc/spielzettel-archiv.php` fest.
+Der Quellordner dafür liegt als `quellen-spielseiten.zip` bei den Projektdateien. In `wiki_it/` stehen die Saisonartikel der italienischen Wikipedia, je Spielzeit eine Datei. Sie sind die zweite Quelle für fast jedes Spiel und füllen Lücken, wo RSSSF und die englische Wikipedia nichts haben. Im Bericht stehen alle Spiele, bei denen sich zwei Quellen widersprechen oder etwas fehlt. Hat RSSSF einen Torschützen dem falschen Team zugeschrieben, kommt die richtige Zeile in `werkzeuge/rsssf_berichtigt.py`. Welche alten Spiele bei Google stehen dürfen, legt `DCT_ZETTEL_GROSS` in `inc/spielzettel-archiv.php` fest.
 
 Danach von Hand:
 

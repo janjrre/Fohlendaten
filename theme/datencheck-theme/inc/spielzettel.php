@@ -679,11 +679,14 @@ function dct_zettel_uhr( $z ) {
 		$laenge = $bis - $von + max( 2, $tore ? end( $tore )[0][0] - $bis + 2 : 0 );
 		$lagen  = array();
 		// Eine Minute ist ein Drittel rem hoch. Zwei Zeilen Text brauchen siebeneinhalb davon, mit etwas Luft fast neun. Fallen viele Tore, rücken sie zusammen.
-		$luft = max( 7.6, min( 8.8, ( $laenge - 6.4 ) / max( 1, count( $tore ) - 1 ) ) );
+		// Ab dem siebten Tor reicht auch das nicht, dann wird die ganze Hälfte höher gezeichnet.
+		$dehnung = max( 1, ( 6.4 + 7.6 * ( count( $tore ) - 1 ) ) / $laenge );
+		$rand    = 3.2 / $dehnung;
+		$luft    = max( 7.6 / $dehnung, min( 8.8, ( $laenge - 6.4 ) / max( 1, count( $tore ) - 1 ) ) );
 		foreach ( $tore as $i => $t ) {
-			$lagen[ $i ] = max( 3.2, $t[0][0] - $von, $i ? $lagen[ $i - 1 ] + $luft : 0 );
+			$lagen[ $i ] = max( $rand, $t[0][0] - $von, $i ? $lagen[ $i - 1 ] + $luft : 0 );
 		}
-		$grenze = $laenge - 3.2;
+		$grenze = $laenge - $rand;
 		foreach ( array_reverse( $lagen, true ) as $i => $w ) {
 			$lagen[ $i ] = min( $w, $grenze );
 			$grenze      = $lagen[ $i ] - $luft;
@@ -714,7 +717,7 @@ function dct_zettel_uhr( $z ) {
 		foreach ( $flaeche as $k => $d ) {
 			$wege .= '<path class="ist-' . $k . '" d="' . implode( '', $d ) . '"/>';
 		}
-		$html .= '<div class="uhr__teil" style="--l:' . $laenge . '"><svg viewBox="0 0 120 ' . $laenge . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . ( $striche ? '<path class="strich" d="' . $striche . '"/>' : '' ) . $wege . '</svg>' . ( $liste ? '<ol>' . $liste . '</ol>' : '' ) . '</div>'
+		$html .= '<div class="uhr__teil" style="--l:' . round( $laenge * $dehnung, 1 ) . '"><svg viewBox="0 0 120 ' . $laenge . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . ( $striche ? '<path class="strich" d="' . $striche . '"/>' : '' ) . $wege . '</svg>' . ( $liste ? '<ol>' . $liste . '</ol>' : '' ) . '</div>'
 			. '<p class="uhr__rand">' . $ende . ' <b>' . esc_html( $stand ) . '</b></p>';
 	}
 	return '<div class="uhr"><p class="uhr__seiten" aria-hidden="true"><span>vorn</span><span>hinten</span></p><p class="uhr__rand">Anpfiff</p>' . $html . '</div>';
