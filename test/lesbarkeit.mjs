@@ -70,6 +70,25 @@ const formen = () => {
 	}
 	return { gemalt, gleich: [ ...gleich ] };
 };
+// Im Kontrastmodus legt der Browser hinter jede Zeile eine Fläche, so hoch wie die Schrift. Bei großer Schrift mit engem Zeilenabstand deckt sie die Zeile darüber zu. Ab einem Viertel der Zeile zählt es, dann hilft „forced-color-adjust: none“ an der großen Schrift.
+const zugedeckt = () => {
+	const lauf = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT ), stelle = document.createRange(), zeilen = [], raus = new Set();
+	const versteckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath !== 'none' || getComputedStyle( e ).clip !== 'auto' || e.clientWidth === 1 ) return true; };
+	const ebene = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) { const k = getComputedStyle( e ); if ( k.position !== 'static' ) return ( +k.zIndex || 0 ) + .5; } return 0; };
+	while ( lauf.nextNode() ) {
+		const text = lauf.currentNode.data.trim(), e = lauf.currentNode.parentElement;
+		if ( ! text || e.closest( 'script, style, noscript, svg, select, .screen-reader-text' ) || ! e.checkVisibility( { visibilityProperty: true, opacityProperty: true } ) || versteckt( e ) ) continue;
+		const k = getComputedStyle( e );
+		stelle.selectNodeContents( lauf.currentNode );
+		for ( const r of stelle.getClientRects() ) if ( r.width > 2 ) zeilen.push( { e, r, text: text.slice( 0, 24 ), gross: parseFloat( k.fontSize ), ebene: ebene( e ), flaeche: k.forcedColorAdjust !== 'none' } );
+	}
+	zeilen.forEach( ( g, i ) => g.gross >= 26 && g.flaeche && zeilen.forEach( ( k, j ) => {
+		if ( k.gross > g.gross * .8 || k.e.contains( g.e ) || g.e.contains( k.e ) || ! ( g.ebene > k.ebene || g.ebene === k.ebene && i > j ) ) return;
+		const oben = k.r.top + k.r.height * .22, unten = k.r.bottom - k.r.height * .22;
+		if ( Math.min( unten, g.r.bottom ) - Math.max( oben, g.r.top ) > ( unten - oben ) / 4 && Math.min( k.r.right, g.r.right ) - Math.max( k.r.left, g.r.left ) > 3 ) raus.add( `„${ g.text }“ deckt „${ k.text }“ zu` );
+	} ) );
+	return [ ...raus ];
+};
 if ( art === 'chromium' ) {
 	const p = await auf( b, { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' } );
 	for ( const s of seiten ) {
@@ -80,6 +99,11 @@ if ( art === 'chromium' ) {
 		const nachher = await p.evaluate( formen );
 		new Set( Object.entries( vorher.gemalt ).filter( ( [ ort, [ , da ] ] ) => da && nachher.gemalt[ ort ]?.[ 1 ] === false ).map( ( [ , [ name ] ] ) => name ) ).forEach( ( x ) => melde( 'Kontrastmodus', s, `verschwindet: ${ x }` ) );
 		nachher.gleich.filter( ( x ) => ! vorher.gleich.includes( x ) ).forEach( ( x ) => melde( 'Kontrastmodus', s, `gewählt sieht aus wie nicht gewählt: ${ x }` ) );
+		for ( const width of [ 1280, 390 ] ) {
+			await p.setViewportSize( { width, height: 900 } );
+			( await p.evaluate( zugedeckt ) ).forEach( ( x ) => melde( 'Kontrastmodus', s, width, x ) );
+		}
+		await p.setViewportSize( { width: 1280, height: 900 } );
 	}
 }
 // Der Fokusrahmen muss auf seinem Grund zu sehen sein. Er sitzt am Element selbst, an einem Kasten darum oder am Text daneben.
