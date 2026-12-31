@@ -37,29 +37,32 @@ const DCT_TORKOENIGE = array( 1973 => array( 'Heynckes', 'Gerd Müller' ), 1974 
  */
 function dct_tor_liste() {
 	static $aus = null;
-	if ( null !== $aus ) {
-		return $aus;
+	if ( null === $aus ) {
+		$aus = array_merge( ...array_map( 'dct_tore_saison', dct_profil_zeiten() ) );
+		usort( $aus, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 	}
+	return $aus;
+}
+
+/** Dasselbe für eine Spielzeit aus dct_profil_zeiten(). */
+function dct_tore_saison( $p ) {
 	$aus = array();
-	foreach ( dct_profil_zeiten() as $p ) {
-		foreach ( dct_zettel( $p['jahr'] ) as $z ) {
-			if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) ) {
+	foreach ( dct_zettel( $p['jahr'] ) as $z ) {
+		if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) ) {
+			continue;
+		}
+		$wett    = $z['pokal'] ? dct_zettel_wett( $z ) : '';
+		$wo      = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
+		$wir     = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+		$pfosten = ! $z['pokal'] && '19710403' === wp_date( 'Ymd', $z['zeit'] );
+		foreach ( $pfosten ? array( array( 7, true, true, 'Köppel', '', '1:0' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
+			if ( $t[2] !== $z['heim'] ) {
 				continue;
 			}
-			$wett    = $z['pokal'] ? dct_zettel_wett( $z ) : '';
-			$wo      = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
-			$wir     = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
-			$pfosten = ! $z['pokal'] && '19710403' === wp_date( 'Ymd', $z['zeit'] );
-			foreach ( $pfosten ? array( array( 7, true, true, 'Köppel', '', '1:0' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
-				if ( $t[2] !== $z['heim'] ) {
-					continue;
-				}
-				$zum   = explode( ':', $t[5] ?? '' );
-				$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'wett' => $wett, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'neutral' => ! empty( $z['neutral'] ), 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'bei' => min( $t[1] ? 45 : $z['dauer'], $t[0] ), 'min' => dct_zettel_minute( $t, $z['dauer'] ), 'zum' => implode( ':', $z['heim'] ? $zum : array_reverse( $zum ) ), 'dauer' => $z['dauer'], 'url' => dct_zettel_url( $z, $p['jahr'] ) );
-			}
+			$zum   = explode( ':', $t[5] ?? '' );
+			$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'wett' => $wett, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'neutral' => ! empty( $z['neutral'] ), 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'bei' => min( $t[1] ? 45 : $z['dauer'], $t[0] ), 'min' => dct_zettel_minute( $t, $z['dauer'] ), 'zum' => implode( ':', $z['heim'] ? $zum : array_reverse( $zum ) ), 'dauer' => $z['dauer'], 'url' => dct_zettel_url( $z, $p['jahr'] ) );
 		}
 	}
-	usort( $aus, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 	return $aus;
 }
 

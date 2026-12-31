@@ -460,6 +460,7 @@ function dct_zettel_blaettern( $z, $unten = false ) {
 add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'spielzettel' ) ) );
 add_action( 'init', function () {
 	add_rewrite_rule( '^saison/(\d{4}-\d{2}/[a-z0-9-]+)/?$', 'index.php?pagename=saison&spielzettel=$matches[1]', 'top' );
+	add_rewrite_rule( '^saison/(\d{4}-\d{2})/?$', 'index.php?pagename=saison&spielzettel=$matches[1]', 'top' );
 } );
 
 /**
@@ -483,6 +484,16 @@ function dct_zettel_gewaehlt() {
 
 add_action( 'wp', function () {
 	if ( is_page( 'saison' ) && ! in_array( get_query_var( 'spielzettel' ), array( '', 'zufall' ), true ) && ! dct_zettel_gewaehlt() ) {
+		// Wer bei „/saison/1973-74/ein-spiel/“ das Spiel weglässt, will die Spielzeit sehen.
+		$jahr = preg_match( '/^(\d{4})-(\d{2})$/', get_query_var( 'spielzettel' ), $m ) && ( (int) $m[1] + 1 ) % 100 === (int) $m[2] ? (int) $m[1] : 0;
+		$ziel = $jahr && (int) ( dct_saison()['jahr'] ?? 0 ) === $jahr ? get_permalink() : dct_spielzeit_url( $jahr );
+		if ( $ziel ) {
+			add_action( 'template_redirect', function () use ( $ziel ) {
+				wp_safe_redirect( $ziel, 302 );
+				exit;
+			}, 20 );
+			return;
+		}
 		global $wp_query;
 		$wp_query->set_404();
 		status_header( 404 );
@@ -710,7 +721,7 @@ function dct_zettel_uhr( $z ) {
 			$striche .= "M50 {$y}H102L120 " . round( $lagen[ $i ], 1 );
 			$wer      = '' !== $t[3] ? dct_zettel_schuetze( $z, $t ) : 'Torschütze fehlt';
 			$minute   = dct_zettel_minute( $t, $z['dauer'] );
-			$liste   .= '<li style="top:' . round( $lagen[ $i ] / $laenge * 100, 1 ) . '%"' . ( $t[2] === $z['heim'] ? ' class="ist-wir"' : '' ) . '><b class="ist-' . $art( $neu ) . '">' . esc_html( $t[5] ) . '</b> <span>' . esc_html( $wer ) . ' <small>' . esc_html( $t[4] ? "$minute, $t[4]" : "$minute\u{a0}Minute" ) . ( $t[2] === $z['heim'] ? '' : '<i class="screen-reader-text">, ' . esc_html( $z['gegner'] ) . '</i>' ) . '</small></span></li>';
+			$liste   .= '<li style="top:' . round( $lagen[ $i ] / $laenge * 100, 1 ) . '%"' . ( $t[2] === $z['heim'] ? ' class="ist-wir"' : '' ) . '><b class="ist-' . $art( $neu ) . '">' . esc_html( $t[5] ) . '</b> <span>' . ( $t[2] === $z['heim'] && 'Eigentor' !== $t[4] ? dct_torseite_name( $wer, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ) : esc_html( $wer ) ) . ' <small>' . esc_html( $t[4] ? "$minute, $t[4]" : "$minute\u{a0}Minute" ) . ( $t[2] === $z['heim'] ? '' : '<i class="screen-reader-text">, ' . esc_html( $z['gegner'] ) . '</i>' ) . '</small></span></li>';
 		}
 		$feld( $laenge );
 		$wege = '';

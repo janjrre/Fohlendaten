@@ -916,6 +916,14 @@ $pruefe( 'Torseiten: Jedes Tor hat Minute und Spielstand, kein Punkt liegt auße
 } ) ), $t_summen ) ), 0 );
 $t_h = dct_torseite( $t_seiten['jupp-heynckes'] );
 $pruefe( 'Torseiten: Heynckes 263 Tore, fünf beim 12:0. Das Eigentor von 1972 zählt nicht für Nickel', array( count( array_filter( $t_h['tore'], fn( $t ) => $t['saison'] < $t_jetzt ) ), count( $t_h['gross'][0]['tore'] ), $t_h['gross'][0]['tor']['tore'], array_key_first( dct_torseite( $t_seiten['harald-nickel'] )['saisons'] ) ), array( 263, 5, 12, 1979 ) );
+// Saisonseite: Kästchen und Eigentore ergeben die Tore der Tabelle.
+$pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Ligatore', array_filter( array_column( dct_archiv()['zeiten'], 0 ), function ( $jahr ) {
+	$z    = dct_spielzeit( $jahr );
+	$liga = array_filter( dct_tore_saison( $z ), fn( $t ) => in_array( $t['wo'], array( 'liga', 'zweite' ), true ) );
+	return ! str_contains( dct_saisontore_html( $z ), '<ol' ) || count( $liga ) !== $z['tore'] + (int) ( 1970 === $jahr );
+} ), array() );
+$t_kopf = fn( $jahr ) => preg_match( '#<h2[^>]*>([^<]+)</h2>#', str_replace( "\u{a0}", ' ', dct_saisontore_html( dct_spielzeit( $jahr ) ) ), $m ) ? $m[1] : '';
+$pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );
