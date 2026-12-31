@@ -3484,7 +3484,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profi__liste ol { margin: .5rem 0 1.5rem; } .profi__liste .klein { margin-top: 1rem; font-weight: 400; }
 
 .profis__liste { padding: 2rem var(--seite) 1rem; }
-.profis__liste .trainer__sort button { flex: 0 1 auto; padding: 0 clamp(.35rem, 12vw - 2.35rem, 1rem); } .profis__liste h2 { margin-top: 2rem; font-size: var(--g4); } .profis__liste .trainer__sort + .klein + h2 { margin-top: 1.5rem; }
+.profis__liste .trainer__sort button { flex: 0 1 auto; padding: 0 clamp(.35rem, 12vw - 2.35rem, 1rem); } .profis__liste h2 { font-size: var(--g4); } .profis__liste > .klein { margin-top: 1rem; }
 .profis__liste [data-hinweis] { margin-top: 1rem; }
 .profis__liste ol { margin-top: .75rem; border-bottom: 1px solid var(--linie); list-style: none; }
 .profis__liste li { border-top: 1px solid var(--linie); }
@@ -3493,10 +3493,16 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profis__liste strong { font: 900 var(--g2)/1 var(--titel); }
 @media (hover: hover) { .profis__liste a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; } }
 .profis__liste a > small { grid-column: 2; margin-top: .15rem; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
-.profis__liste i { grid-column: 2 / -1; width: var(--w); height: .4rem; margin-top: .45rem; background: var(--balken); }
+.profis__liste i { position: relative; grid-column: 2 / -1; height: 1.25rem; margin-top: .5rem; background: repeating-linear-gradient(90deg, var(--hell) 0 calc(90% / var(--n)), transparent 0 calc(100% / var(--n))); }
 .profis__liste em { grid-row: 1 / span 2; grid-column: 3; font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .profis__liste em small { display: block; margin-top: .2rem; font: 400 var(--t2)/1 var(--text); color: var(--grau); }
-.profis__liste .ist-ohne-balken i { visibility: hidden; height: 0; margin: 0; }
+/* Je Ligaspiel eine Säule. Der graue Grund und die Lücken kommen aus dem Hintergrund, gezeichnet wird nur, wer gespielt hat. */
+.profis__liste i svg { display: block; width: 100%; height: 100%; } .profis__liste i path { fill: var(--gruen); }
+.profis__liste u { position: absolute; bottom: .3rem; left: calc((var(--x) + .45) * 100% / var(--n)); width: .5rem; height: .5rem; margin-left: -.25rem; border: 1.5px solid var(--schwarz); border-radius: 50%; background: #fff; }
+.profis__teil { margin-top: 2rem; } .profis__liste .profis__teil h2 { margin: 0; }
+.profis__spiele { display: flex; margin: .75rem 0 0 3.75rem; font: 700 var(--t1)/1.4rem var(--text); text-align: center; } .profis__spiele[hidden] { display: none; }
+.profis__spiele span { flex: 1; min-width: 0; padding-right: calc(10% / var(--n)); background: var(--gruen) content-box; color: #fff; } .profis__spiele .ist-u { background-color: var(--remis); color: #000; } .profis__spiele .ist-n { background-color: var(--schwarz); }
+.profis__spiele.ist-eng { font-size: 0; } .profis__spiele.ist-eng span { height: .5rem; }
 :is(.profis, .zweikampf) .zeiten__fuss :is(p, .klein) { color: var(--grau); }
 
 .zweikampf__kopf form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; max-width: 44rem; margin-top: 1.25rem; }
@@ -3537,8 +3543,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 40rem) {
 	.profi__zahlen { justify-content: start; gap: 1rem 2.25rem; } .profi__zahlen b { font-size: var(--g5); }
 	.profi__saison .nur-breit { display: inline; } .einsatz b { display: block; } .einsatz li { height: 9rem; } .einsatz ol { gap: 4px; }
-	.profis__liste a { grid-template-columns: 3.5rem minmax(0, 1.1fr) minmax(0, 1fr) 7.5rem; gap: 0 1.5rem; }
-	.profis__liste em small { display: inline; } .profis__liste i { grid-row: 1 / span 2; grid-column: 3; height: 1rem; margin: 0; } .profis__liste em { grid-column: 4; }
+	.profis__liste a, .profis__teil { grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.7fr) 7.5rem; gap: 0 1.5rem; }
+	.profis > .titelkopf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: 1fr auto; gap: 0 clamp(2.5rem, 6vw, 6rem); } .profis > .titelkopf > :is(h1, .titelkopf__fazit) { grid-column: 1; } .profis > .titelkopf > h1 { grid-row: 1; } .profis .titelkopf__fazit { grid-row: 2; } .profis .titelkopf__satz { grid-area: 1 / 2; align-self: end; margin: 0; } .profis > .titelkopf > p:last-child { grid-area: 2 / 2; }
+	.profis__teil { display: grid; align-items: end; margin-top: 2.5rem; } .profis__teil h2 { grid-column: 1 / 3; } .profis__teil .profis__spiele { grid-column: 3; margin: 0 0 .15rem; }
+	.profis__liste em small { display: inline; } .profis__liste i { grid-row: 1 / span 2; grid-column: 3; height: 1.9rem; margin: 0; } .profis__liste em { grid-column: 4; }
 	.gegenueber thead th:nth-child(2) { width: 15rem; }
 	/* Hier ist Platz genug: „Gewonnene Zweikämpfe“ bricht zwischen den Wörtern um, nicht darin. */
 	:is(.profi__stark strong, .gegenueber tbody th, .messwerte tbody th) { -webkit-hyphens: none; hyphens: none; }

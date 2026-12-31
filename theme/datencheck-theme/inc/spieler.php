@@ -255,6 +255,41 @@ function dct_spieler_reihen() {
 	return $liga ? array_map( fn( $s ) => array_map( fn( $i ) => round( min( 90, (int) ( $s['spiele'][ $i ][0] ?? 0 ) ) / 90, 2 ), $liga ), $wer ) : array();
 }
 
+/** Die Ligaspiele der Reihe nach, der Schlüssel zählt mit dem Pokal zusammen. */
+function dct_spieler_liga() {
+	return array_filter( dct_spieler_daten()['spiele'], fn( $g ) => ! $g[5] );
+}
+
+/**
+ * Eine Säule je Ligaspiel, so hoch wie die Zeit auf dem Platz. Ein Punkt steht für ein Tor.
+ */
+function dct_spieler_streifen( $s ) {
+	$weg   = '';
+	$punkt = '';
+	$n     = 0;
+	foreach ( array_keys( dct_spieler_liga() ) as $i ) {
+		$zeit = min( 90, (int) ( $s['spiele'][ $i ][0] ?? 0 ) );
+		if ( $zeit ) {
+			$weg .= 'M' . $n * 10 . ' 90V' . ( 90 - max( 9, $zeit ) ) . 'h9V90z';
+		}
+		if ( $s['spiele'][ $i ][2] ?? 0 ) {
+			$punkt .= '<u style="--x:' . $n . '"></u>';
+		}
+		++$n;
+	}
+	return $n ? '<i aria-hidden="true"><svg viewBox="0 0 ' . $n * 10 . ' 90" preserveAspectRatio="none"><path d="' . $weg . '"/></svg>' . $punkt . '</i>' : '';
+}
+
+/** Über den Säulen: wie die Spiele ausgingen. */
+function dct_spieler_ausgaenge() {
+	$html = '';
+	foreach ( dct_spieler_liga() as $g ) {
+		$art   = $g[3] <=> $g[4];
+		$html .= '<span class="ist-' . array( 'n', 'u', 's' )[ $art + 1 ] . '">' . array( 'N', 'U', 'S' )[ $art + 1 ] . '</span>';
+	}
+	return $html ? '<p class="profis__spiele' . ( count( dct_spieler_liga() ) > 20 ? ' ist-eng' : '' ) . '" aria-hidden="true">' . $html . '</p>' : '';
+}
+
 /** Dasselbe als Bild für die Kachel, Feld 160 mal 90. */
 function dct_spieler_feld() {
 	$reihen = array_slice( dct_spieler_reihen(), 0, 18 );
@@ -263,7 +298,7 @@ function dct_spieler_feld() {
 	foreach ( $reihen as $i => $r ) {
 		$b = 160 / count( $r );
 		foreach ( $r as $j => $m ) {
-			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( ( $b - 1 ) * $m, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' : '' );
+			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h + ( $h - 1 ) * ( 1 - $m ), 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( ( $h - 1 ) * $m, 1 ) . '"/>' : '' );
 		}
 	}
 	return $svg;
