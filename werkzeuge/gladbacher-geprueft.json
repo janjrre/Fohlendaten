@@ -69,6 +69,25 @@
   ],
   "wiki": "Albert_Jansen_(Fußballspieler)"
  },
+ "alejo-sarco": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "geboren": "2006-01-06",
+  "ort": "Alberti (Argentinien)",
+  "name": "Alejo Sarco",
+  "groesse": 179,
+  "zeit": [
+   [
+    2026,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Alejo_Sarco"
+ },
  "alexander-baumjohann": {
   "position": "Mittelfeld",
   "genau": "Offensives Mittelfeld",
@@ -319,7 +338,21 @@
   "wiki": "Andreas_Christensen"
  },
  "andreas-poulsen": {
-  "wikidata": "Q28835078"
+  "wikidata": "Q28835078",
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Andreas Poulsen",
+  "groesse": 188,
+  "zeit": [
+   [
+    2018,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ]
  },
  "andreas-spann": {
   "position": "Sturm",
@@ -433,6 +466,25 @@
    0
   ],
   "wiki": "Arno_Ernst"
+ },
+ "ba-muaka-simakala": {
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "geboren": "1997-01-28",
+  "ort": "Eschweiler",
+  "name": "Ba-Muaka Simakala",
+  "groesse": 180,
+  "zeit": [
+   [
+    2015,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Ba-Muaka_Simakala"
  },
  "bachirou-salou": {
   "position": "Sturm",
@@ -697,6 +749,9 @@
   ],
   "wiki": "Bernd_Thijs"
  },
+ "bernhard-janeczek": {
+  "nein": "nur Jugend und zweite Mannschaft"
+ },
  "berthil-ter-avest": {
   "position": "Mittelfeld",
   "name": "Berthil ter Avest",
@@ -914,8 +969,40 @@
   ],
   "wiki": "Carsten_Nielsen"
  },
+ "charalambos-makridis": {
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "name": "Charalambos Makridis",
+  "groesse": 180,
+  "zeit": [
+   [
+    2017,
+    2020
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ],
+  "wiki": "Charalambos_Makridis"
+ },
  "charles-herrmann": {
-  "wikidata": "Q114825382"
+  "wikidata": "Q114825382",
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "name": "Charles Herrmann",
+  "groesse": 180,
+  "zeit": [
+   [
+    2024,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Charles_Herrmann"
  },
  "chiquinho": {
   "position": "Mittelfeld",
@@ -1036,6 +1123,9 @@
   ],
   "wiki": "Christian_Kulik"
  },
+ "christian-theoharous": {
+  "nein": "nur zweite Mannschaft"
+ },
  "christian-ziege": {
   "position": "Mittelfeld",
   "genau": "Linke Außenbahn",
@@ -1142,7 +1232,22 @@
   "wiki": "Claus_Reitmaier"
  },
  "conor-noss": {
-  "wikidata": "Q96678310"
+  "wikidata": "Q96678310",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "Conor Noß",
+  "groesse": 181,
+  "zeit": [
+   [
+    2021,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Conor_Noß"
  },
  "craig-moore": {
   "position": "Abwehr",
@@ -1420,6 +1525,9 @@
   ],
   "wiki": "Denis_Zakaria"
  },
+ "dennis-dowidat": {
+  "nein": "nur Jugend und zweite Mannschaft"
+ },
  "dieter-beduerftig": {
   "position": "Sturm",
   "name": "Dieter Bedürftig",
@@ -1637,6 +1745,9 @@
   ],
   "wiki": "Egon_Milder",
   "ort": ""
+ },
+ "ekrem-engin": {
+  "nein": "nur Jugend und zweite Mannschaft"
  },
  "elias-kachunga": {
   "position": "Sturm",
@@ -1892,7 +2003,8 @@
   "wiki": "Fabian_Johnson"
  },
  "fabian-rueth": {
-  "wikidata": "Q130323200"
+  "wikidata": "Q130323200",
+  "nein": "hat nach seiner Wikipedia-Seite nie für Borussia gespielt, auch nicht in der zweiten Mannschaft"
  },
  "fabio-chiarodia": {
   "wikidata": "Q110043588",
@@ -1924,7 +2036,8 @@
   "wiki": "Fabio_Chiarodia"
  },
  "famana-quizera": {
-  "wikidata": "Q96678329"
+  "wikidata": "Q96678329",
+  "nein": "gehörte zum Profikader, kam aber nur in der zweiten Mannschaft zum Einsatz"
  },
  "federico-insua": {
   "position": "Mittelfeld",
@@ -1980,6 +2093,23 @@
    ]
   ],
   "wiki": "Filip_Daems"
+ },
+ "florian-mayer": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Florian Mayer",
+  "groesse": 190,
+  "zeit": [
+   [
+    2017,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Florian_Mayer_(Fußballspieler)"
  },
  "florian-neuhaus": {
   "position": "Mittelfeld",
@@ -2347,6 +2477,9 @@
  "gert-engels": {
   "nein": "1975 bis 1978 im Kader, aber ohne Einsatz"
  },
+ "gianluca-rizzo": {
+  "nein": "nur zweite Mannschaft"
+ },
  "giovane-elber": {
   "position": "Sturm",
   "name": "Giovane Élber",
@@ -2543,6 +2676,9 @@
    0
   ],
   "wiki": "Guido_Hoffmann_(Fu%C3%9Fballspieler)"
+ },
+ "gwendal-degorce": {
+  "nein": "nur Jugend"
  },
  "hannes-wolf": {
   "wikidata": "Q22961855",
@@ -3678,6 +3814,28 @@
   ],
   "wiki": "Jan_Schlaudraff"
  },
+ "jan-urbich": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "geboren": "2004-06-23",
+  "ort": "Wiesbaden",
+  "name": "Jan Urbich",
+  "groesse": 188,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Jan_Urbich"
+ },
+ "janis-blaswich": {
+  "nein": "Torwart im Profikader bis 2018, aber nie in einem Pflichtspiel der ersten Mannschaft eingesetzt (nur zweite Mannschaft und Leihen)"
+ },
  "jannik-vestergaard": {
   "position": "Abwehr",
   "genau": "Innenverteidiger",
@@ -4344,6 +4502,23 @@
   ],
   "wiki": "Julian_Weigl"
  },
+ "julio-villalba": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Julio Villalba",
+  "groesse": 174,
+  "zeit": [
+   [
+    2017,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Julio_Villalba"
+ },
  "jupp-heynckes": {
   "position": "Sturm",
   "genau": "Mittelstürmer, Linksaußen",
@@ -4379,7 +4554,8 @@
   "wiki": "Jupp_Heynckes"
  },
  "kaan-kurt": {
-  "wikidata": "Q96678362"
+  "wikidata": "Q96678362",
+  "nein": "nur zweite Mannschaft, bei den Profis ohne Einsatz im Kader"
  },
  "kahe": {
   "position": "Sturm",
@@ -4569,6 +4745,23 @@
   ],
   "wiki": "Kasper_Bøgelund"
  },
+ "keanan-bennetts": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "name": "Keanan Bennetts",
+  "groesse": 183,
+  "zeit": [
+   [
+    2018,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Keanan_Bennetts"
+ },
  "kevin-diks": {
   "wikidata": "Q17602824",
   "position": "Abwehr",
@@ -4590,13 +4783,16 @@
   "nationalelf": [
    [
     "Indonesien",
-    11,
-    2,
+    16,
+    3,
     null,
     null
    ]
   ],
   "wiki": "Kevin_Diks"
+ },
+ "kevin-holzweiler": {
+  "nein": "nur Jugend und zweite Mannschaft"
  },
  "kevin-stoeger": {
   "wikidata": "Q86523",
@@ -4794,6 +4990,32 @@
    0
   ],
   "wiki": "Guido_Kopp_(Fußballspieler)"
+ },
+ "kota-takai": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Kota Takai",
+  "groesse": 192,
+  "zeit": [
+   [
+    2026,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    4,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kōta_Takai"
  },
  "krisztian-lisztes": {
   "position": "Mittelfeld",
@@ -5192,7 +5414,39 @@
   "wiki": "Mahmoud_Dahoud"
  },
  "mamadou-doucoure": {
-  "wikidata": "Q20089296"
+  "wikidata": "Q20089296",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Mamadou Doucouré",
+  "groesse": 184,
+  "zeit": [
+   [
+    2016,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Mamadou_Doucouré"
+ },
+ "mandela-egbo": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Mandela Egbo",
+  "groesse": 180,
+  "zeit": [
+   [
+    2015,
+    2019
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Mandela_Egbo"
  },
  "manfred-bergfeld": {
   "position": "Abwehr",
@@ -5324,6 +5578,23 @@
    0
   ],
   "wiki": "Marc_Beckers"
+ },
+ "marcel-benger": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld, Innenverteidiger",
+  "name": "Marcel Benger",
+  "groesse": 188,
+  "zeit": [
+   [
+    2017,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Marcel_Benger"
  },
  "marcel-ketelaer": {
   "position": "Mittelfeld",
@@ -5737,6 +6008,9 @@
   ],
   "wiki": "Markus_Reiter_(Fu%C3%9Fballspieler)"
  },
+ "marlon-ritter": {
+  "nein": "gehörte 2014 bis 2016 zum Profikader, spielte aber nur für die zweite Mannschaft"
+ },
  "martin-dahlin": {
   "position": "Sturm",
   "genau": "Mittelstürmer",
@@ -5859,6 +6133,9 @@
    ]
   ],
   "wiki": "Martin_Stranzl"
+ },
+ "marvin-ajani": {
+  "nein": "nur Jugend"
  },
  "marvin-compper": {
   "position": "Abwehr",
@@ -6587,6 +6864,9 @@
   ],
   "wiki": "Moses_Lamidi"
  },
+ "muhittin-bastuerk": {
+  "nein": "nur Jugend und zweite Mannschaft"
+ },
  "nando-rafael": {
   "position": "Sturm",
   "titel": "Zweitligameister 2008",
@@ -6770,11 +7050,30 @@
   ],
   "wiki": "Niels_Oude_Kamphuis"
  },
+ "niklas-bolten": {
+  "nein": "nur Jugend und zweite Mannschaft, in der Europa League 2012/13 zweimal als Torwart mitgereist, aber nie gespielt"
+ },
  "niklas-swider": {
-  "wikidata": "Q131717066"
+  "wikidata": "Q131717066",
+  "nein": "nur zweite Mannschaft, bei den Profis ohne Einsatz im Kader"
  },
  "noah-pesch": {
-  "wikidata": "Q133800700"
+  "wikidata": "Q133800700",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld, Außenstürmer",
+  "name": "Noah Pesch",
+  "groesse": 181,
+  "zeit": [
+   [
+    2024,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Noah_Pesch"
  },
  "norbert-meier": {
   "position": "Mittelfeld",
@@ -7497,6 +7796,25 @@
   ],
   "wiki": "Raúl_Bobadilla"
  },
+ "reece-oxford": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "geboren": "1998-12-16",
+  "ort": "Enfield (London)",
+  "name": "Reece Oxford",
+  "groesse": 193,
+  "zeit": [
+   [
+    2017,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Reece_Oxford"
+ },
  "rene-klingbeil": {
   "nein": "spielte nur für die Amateure, die 52 Ligaspiele bei Wikidata gehören zur zweiten Mannschaft"
  },
@@ -7944,7 +8262,22 @@
   "wiki": "Sebastian_Svärd"
  },
  "semir-telalovic": {
-  "wikidata": "Q116445064"
+  "wikidata": "Q116445064",
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Semir Telalović",
+  "groesse": 187,
+  "zeit": [
+   [
+    2022,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Semir_Telalović"
  },
  "sharbel-touma": {
   "position": "Mittelfeld",
@@ -8614,7 +8947,29 @@
   "wiki": "Thorsten_Albustin"
  },
  "tiago-pereira-cardoso": {
-  "wikidata": "Q119268913"
+  "wikidata": "Q119268913",
+  "position": "Tor",
+  "name": "Tiago Pereira Cardoso",
+  "groesse": 190,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Luxemburg",
+    9,
+    0,
+    null,
+    null
+   ]
+  ]
  },
  "tim-heubach": {
   "nein": "im November 2008 einmal im Bundesligakader, aber nie eingesetzt"
@@ -8664,7 +9019,22 @@
   "wiki": "Tim_Rubink"
  },
  "timothee-kolodziejczak": {
-  "wikidata": "Q177595"
+  "wikidata": "Q177595",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, Linksverteidiger",
+  "name": "Timothée Kolodziejczak",
+  "groesse": 185,
+  "zeit": [
+   [
+    2017,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Timothée_Kolodziejczak"
  },
  "tobias-levels": {
   "position": "Abwehr",
@@ -8682,6 +9052,9 @@
    1
   ],
   "wiki": "Tobias_Levels"
+ },
+ "tobias-raschl": {
+  "nein": "nur Jugend"
  },
  "tobias-sippel": {
   "position": "Tor",
@@ -8892,6 +9265,23 @@
    5
   ],
   "wiki": "Tony_Jantschke"
+ },
+ "torben-muesel": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "Torben Müsel",
+  "groesse": 185,
+  "zeit": [
+   [
+    2018,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Torben_Müsel"
  },
  "uli-borowka": {
   "position": "Abwehr",
@@ -9448,7 +9838,8 @@
   "wiki": "Winfried_Schäfer"
  },
  "winsley-boteli": {
-  "wikidata": "Q118465434"
+  "wikidata": "Q118465434",
+  "nein": "nur Jugend und zweite Mannschaft"
  },
  "wladimir-iwanow": {
   "nein": "1998/99 im Kader, aber ohne Pflichtspiel"
@@ -9600,7 +9991,31 @@
   "wiki": "Yūki_Ōtsu"
  },
  "yvandro-borges-sanches": {
-  "wikidata": "Q108416238"
+  "wikidata": "Q108416238",
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "name": "Yvandro Borges Sanches",
+  "groesse": 177,
+  "zeit": [
+   [
+    2022,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Luxemburg",
+    29,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Yvandro_Borges_Sanches"
  },
  "ze-antonio": {
   "position": "Abwehr",

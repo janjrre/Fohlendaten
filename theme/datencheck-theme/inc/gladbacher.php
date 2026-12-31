@@ -156,7 +156,18 @@ function dct_gladbacher_zeit( $e ) {
 /** Was er war, so genau wie bekannt: „Linksverteidiger“, „Defensiver Mittelfeldspieler“. Mitten im Satz klein, wo es sich so gehört. */
 function dct_gladbacher_position( $e, $im_satz = false ) {
 	$wort = trim( explode( ',', $e['pg'] )[0] );
-	$wort = array( 'Mittelfeld und Abwehr' => 'Mittelfeldspieler und Verteidiger', 'Mittelfeld und Angriff' => 'Mittelfeldspieler und Stürmer' )[ $wort ] ?? preg_replace( '/^(\S+)es Mittelfeld$/u', '$1er Mittelfeldspieler', $wort );
+	$wort = array(
+		'Mittelfeld und Abwehr'                      => 'Mittelfeldspieler und Verteidiger',
+		'Mittelfeld und Angriff'                     => 'Mittelfeldspieler und Stürmer',
+		'Offensives Mittelfeld und Sturm'            => 'Offensiver Mittelfeldspieler und Stürmer',
+		'Angriff und offensives Mittelfeld'          => 'Stürmer und offensiver Mittelfeldspieler',
+		'Innenverteidiger und defensives Mittelfeld' => 'Innenverteidiger',
+		'Linksaußen und linkes Mittelfeld'           => 'Linksaußen',
+		'Außenbahn'                                  => 'Außenbahnspieler',
+		'Rechte Außenbahn'                           => 'Rechter Außenbahnspieler',
+		'Linke Außenbahn'                            => 'Linker Außenbahnspieler',
+		'Rechte Seite'                               => 'Rechter Außenbahnspieler',
+	)[ $wort ] ?? preg_replace( '/^(\S+)es Mittelfeld$/u', '$1er Mittelfeldspieler', $wort );
 	$wort = $im_satz && preg_match( '/^\S+(?:er|e) \S+$/u', $wort ) ? mb_strtolower( mb_substr( $wort, 0, 1 ) ) . mb_substr( $wort, 1 ) : $wort;
 	return $wort ? $wort : ( array( 'Tor' => 'Torwart', 'Abwehr' => 'Abwehrspieler', 'Mittelfeld' => 'Mittelfeldspieler', 'Sturm' => 'Stürmer' )[ $e['p'] ] ?? '' );
 }
