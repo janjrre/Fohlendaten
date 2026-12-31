@@ -8,8 +8,8 @@
 		]},
 		{"jahr": 1960, "name": "Rangers", "partien": [
 			{"wett": "Europapokal der Pokalsieger", "runde": "Viertelfinale", "gegen": "die Glasgow Rangers", "ausgang": "Ausgeschieden", "art": "aus", "spiele": [
-				{"datum": "1960-11-15", "wo": "in Düsseldorf", "leute": 45000, "dauer": 90, "stand": [0, 3], "tore": [["23", 0, "Millar"], ["25", 0, "Scott"], ["58", 0, "McMillan"]]},
-				{"datum": "1960-11-30", "wo": "in Glasgow", "leute": 38000, "dauer": 90, "stand": [0, 8], "tore": [["2", 0, "Baxter"], ["17", 0, "Brand"], ["36", 0, "Pfeiffer", "Eigentor"], ["44", 0, "Brand"], ["45", 0, "Millar"], ["51", 0, "Brand"], ["53", 0, "Millar"], ["65", 0, "Davis"]]}
+				{"datum": "1960-11-15", "wo": "in Düsseldorf", "leute": null, "dauer": 90, "stand": [0, 3], "tore": [["23", 0, "Millar"], ["25", 0, "Scott"], ["58", 0, "McMillan"]]},
+				{"datum": "1960-11-30", "wo": "in Glasgow", "leute": 38174, "dauer": 90, "stand": [0, 8], "tore": [["2", 0, "Baxter"], ["17", 0, "Brand"], ["36", 0, "Pfeiffer", "Eigentor"], ["44", 0, "Brand"], ["45", 0, "Millar"], ["51", 0, "Brand"], ["53", 0, "Millar"], ["65", 0, "Davis"]]}
 			]}
 		]},
 		{"jahr": 1970, "name": "Everton", "partien": [
@@ -30,7 +30,7 @@
 		{"jahr": 1973, "name": "Liverpool", "partien": [
 			{"wett": "UEFA-Cup", "runde": "Finale", "gegen": "Liverpool", "ausgang": "Finale verloren", "art": "aus", "spiele": [
 				{"datum": "1973-05-10", "wo": "in Liverpool", "leute": 41169, "dauer": 90, "stand": [0, 3], "tore": [["21", 0, "Keegan"], ["32", 0, "Keegan"], ["61", 0, "Lloyd"]]},
-				{"datum": "1973-05-23", "wo": "am Bökelberg", "leute": 35000, "dauer": 90, "stand": [2, 0], "tore": [["30", 1, "Heynckes"], ["40", 1, "Heynckes"]]}
+				{"datum": "1973-05-23", "wo": "am Bökelberg", "leute": 34905, "dauer": 90, "stand": [2, 0], "tore": [["30", 1, "Heynckes"], ["40", 1, "Heynckes"]]}
 			]}
 		]},
 		{"jahr": 1973, "name": "Köln", "partien": [
@@ -52,8 +52,8 @@
 		]},
 		{"jahr": 1977, "name": "Rom", "partien": [
 			{"wett": "Europapokal der Landesmeister", "runde": "Halbfinale", "gegen": "Dynamo Kiew", "ausgang": "Im Finale", "art": "weiter", "spiele": [
-				{"datum": "1977-04-06", "wo": "in Kiew", "leute": 95000, "dauer": 90, "stand": [0, 1], "tore": [["72", 0, "Onischt­schenko"]]},
-				{"datum": "1977-04-20", "wo": "in Düsseldorf", "leute": 70000, "dauer": 90, "stand": [2, 0], "tore": [["21", 1, "Bonhof", "Elfmeter"], ["82", 1, "Wittkamp"]]}
+				{"datum": "1977-04-06", "wo": "in Kiew", "leute": null, "dauer": 90, "stand": [0, 1], "tore": [["72", 0, "Onischt­schenko"]]},
+				{"datum": "1977-04-20", "wo": "in Düsseldorf", "leute": null, "dauer": 90, "stand": [2, 0], "tore": [["21", 1, "Bonhof", "Elfmeter"], ["82", 1, "Wittkamp"]]}
 			]},
 			{"wett": "Europapokal der Landesmeister", "runde": "Finale", "gegen": "Liverpool", "ausgang": "Finale verloren", "art": "aus", "spiele": [
 				{"datum": "1977-05-25", "wo": "in Rom", "leute": null, "dauer": 90, "stand": [1, 3], "tore": [["28", 0, "McDermott"], ["51", 1, "Simonsen"], ["65", 0, "Smith"], ["83", 0, "Neal", "Elfmeter"]]}
@@ -87,7 +87,7 @@
 		]},
 		{"jahr": 1987, "name": "Dundee", "partien": [
 			{"wett": "UEFA-Cup", "runde": "Halbfinale", "gegen": "Dundee United", "ausgang": "Ausgeschieden", "art": "aus", "spiele": [
-				{"datum": "1987-04-08", "wo": "in Dundee", "leute": 17000, "dauer": 90, "stand": [0, 0], "tore": []},
+				{"datum": "1987-04-08", "wo": "in Dundee", "leute": null, "dauer": 90, "stand": [0, 0], "tore": []},
 				{"datum": "1987-04-22", "wo": "am Bökelberg", "leute": 33500, "dauer": 90, "stand": [0, 2], "tore": [["43", 0, "Ferguson"], ["90", 0, "Redford"]]}
 			]}
 		]},
@@ -108,22 +108,22 @@
 			]}
 		]},
 		{"jahr": 2013, "name": "Lazio", "partien": [
-			{"wett": "Europa League", "runde": "Zwischenrunde", "gegen": "Lazio Rom", "ausgang": "Ausgeschieden", "art": "aus", "spiele": [
+			{"wett": "Europa League", "runde": "Sechzehntelfinale", "gegen": "Lazio Rom", "ausgang": "Ausgeschieden", "art": "aus", "spiele": [
 				{"datum": "2013-02-14", "wo": "im Borussia-Park", "leute": 46279, "dauer": 90, "stand": [3, 3], "tore": [["17", 1, "Stranzl", "Elfmeter"], ["57", 0, "Floccari"], ["64", 0, "Kozák"], ["84", 1, "Marx", "Elfmeter"], ["88", 1, "Arango"], ["90+4", 0, "Kozák"]]},
 				{"datum": "2013-02-21", "wo": "in Rom", "leute": null, "dauer": 90, "stand": [0, 2], "tore": [["10", 0, "Candreva"], ["33", 0, "González"]]}
 			]}
 		]},
 		{"jahr": 2017, "name": "Florenz", "partien": [
-			{"wett": "Europa League", "runde": "Zwischenrunde", "gegen": "den AC Florenz", "ausgang": "Eine Runde weiter", "art": "weiter", "spiele": [
+			{"wett": "Europa League", "runde": "Sechzehntelfinale", "gegen": "den AC Florenz", "ausgang": "Eine Runde weiter", "art": "weiter", "spiele": [
 				{"datum": "2017-02-16", "wo": "im Borussia-Park", "leute": 41863, "dauer": 90, "stand": [0, 1], "tore": [["44", 0, "Bernardeschi"]]},
 				{"datum": "2017-02-23", "wo": "in Florenz", "leute": 24712, "dauer": 90, "stand": [4, 2], "tore": [["15", 0, "Kalinić"], ["29", 0, "Borja Valero"], ["44", 1, "Stindl", "Elfmeter"], ["47", 1, "Stindl"], ["55", 1, "Stindl"], ["60", 1, "Christensen"]]}
 			]}
 		]},
 		{"jahr": 2020, "name": "Donezk", "partien": [
-			{"wett": "Champions League", "runde": "Gruppe", "gegen": "Real Madrid", "ausgang": "", "art": "", "spiele": [
+			{"wett": "Champions League", "runde": "Gruppenphase", "gegen": "Real Madrid", "ausgang": "", "art": "", "spiele": [
 				{"datum": "2020-10-27", "wo": "im Borussia-Park", "leute": null, "dauer": 90, "stand": [2, 2], "tore": [["33", 1, "Thuram"], ["58", 1, "Thuram"], ["87", 0, "Benzema"], ["90+3", 0, "Casemiro"]]}
 			]},
-			{"wett": "Champions League", "runde": "Gruppe", "gegen": "Schachtar Donezk", "ausgang": "Am Ende im Achtelfinale", "art": "weiter", "spiele": [
+			{"wett": "Champions League", "runde": "Gruppenphase", "gegen": "Schachtar Donezk", "ausgang": "Am Ende im Achtelfinale", "art": "weiter", "spiele": [
 				{"datum": "2020-11-03", "wo": "in Kiew", "leute": null, "dauer": 90, "stand": [6, 0], "tore": [["8", 1, "Pléa"], ["17", 1, "Bondar", "Eigentor"], ["26", 1, "Pléa"], ["44", 1, "Bensebaini"], ["65", 1, "Stindl"], ["78", 1, "Pléa"]]}
 			]}
 		]},

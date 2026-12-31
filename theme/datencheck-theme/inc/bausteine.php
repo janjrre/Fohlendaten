@@ -224,8 +224,11 @@ function dct_bild_url( $name ) {
  *
  * Handys mit drei Bildpunkten je Pixel würden sonst fünfmal so viele Punkte laden, wie das Auge dort unterscheidet.
  * Der Wert vor dem ersten Komma rechnet deshalb für sie mit zwei: 63vw mal 3 sind so viele Punkte wie 95vw mal 2.
+ *
+ * Die Werte passen für Fotos bis zum Format 16:10. Breitere werden bis auf die Höhe des Rahmens vergrößert und an den Seiten
+ * beschnitten. $mal sagt, um wie viel, damit auch ein Panorama scharf bleibt.
  */
-function dct_foto_sizes( $form ) {
+function dct_foto_sizes( $form, $mal = 1 ) {
 	$breite = array(
 		'spitze'       => array( '', '(min-width:960px) 42rem, (min-width:640px) 14rem, 8rem' ),
 		'klein'        => array( '', '(min-width:900px) 22rem, 10rem' ),
@@ -238,7 +241,8 @@ function dct_foto_sizes( $form ) {
 		'text'         => array( '63vw', '(min-width:900px) 58rem, 100vw' ),
 		'motiv'        => array( '63vw', '100vw' ),
 	)[ $form ] ?? array( '', '100vw' );
-	return ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . $breite[1];
+	$sizes  = ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . $breite[1];
+	return $mal > 1 ? preg_replace_callback( '/([\d.]+)(vw|rem)/', fn( $m ) => round( $m[1] * $mal ) . $m[2], $sizes ) : $sizes;
 }
 
 /** Zwei Kacheln stehen nebeneinander. Bleibt am Ende eine übrig, geht sie über die ganze Breite. */
@@ -291,7 +295,8 @@ function dct_foto( $post, $feld = 'foto' ) {
  * Fotos bleiben unverändert, nur der sichtbare Ausschnitt richtet sich nach dem Platz.
  */
 function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) {
-	$attr = array( 'sizes' => dct_foto_sizes( $form ) );
+	$mass = wp_get_attachment_metadata( $id );
+	$attr = array( 'sizes' => dct_foto_sizes( $form, 'text' === $form || empty( $mass['height'] ) ? 1 : $mass['width'] / $mass['height'] / 1.6 ) );
 	if ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ) {
 		$attr['style'] = '--ausschnitt:' . $ausschnitt;
 	}
