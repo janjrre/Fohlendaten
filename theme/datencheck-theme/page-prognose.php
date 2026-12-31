@@ -121,7 +121,7 @@ while ( have_posts() ) :
 			<div class="programm__kopf">
 				<h2 class="ueberschrift" id="p-programm"><?php echo esc_html( $dct_titel ); ?></h2>
 				<p><?php echo esc_html( $dct_satz ); ?></p>
-				<ul class="programm__legende"><li class="ist-schwer">schwer</li><li class="ist-mittel">mittel</li><li class="ist-leichter">leichter</li></ul>
+				<ul class="programm__legende" aria-hidden="true"><li class="ist-schwer">schwer</li><li class="ist-mittel">mittel</li><li class="ist-leichter">leichter</li></ul>
 			</div>
 			<ol class="programm__liste">
 				<?php foreach ( $dct_programm as $dct_z ) : ?>
