@@ -6,6 +6,12 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 the_post();
 $dct_kader = dct_kader( get_post() );
+$dct_leute = dct_spieler_daten()['spieler'];
+if ( count( $dct_leute ) > 17 ) {
+	$dct_kader           = dct_elf_abgleich( $dct_kader, $dct_leute );
+	$dct_kader['quelle'] = implode( ' und ', array_unique( array_filter( array( $dct_kader['quelle'], 'borussia.de' ) ) ) );
+	$dct_kader['stand']  = wp_date( 'j. F Y', strtotime( dct_spieler_daten()['stand'] . ' 12:00' ) );
+}
 $dct_n     = dct_elf_spiel();
 $dct_gegen = dct_elf_gegen();
 $dct_daten = array( 'formationen' => dct_formationen(), 'plaetze' => dct_elf_plaetze(), 'gegen' => $dct_gegen, 'gegner' => $dct_n ? $dct_n['gegner'] : '', 'alle' => array_values( array_unique( array_column( dct_saison()['spiele'] ?? array(), 'gegner' ) ) ) );
@@ -14,7 +20,7 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 <main id="main" class="elf">
 	<div class="elf__innen" data-elf="<?php echo esc_attr( wp_json_encode( $dct_daten ) ); ?>">
 		<header class="titelkopf elf__kopf">
-			<?php if ( $dct_n ) : ?><p class="rubrik"><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr, ' . $dct_n['ort'] ); ?></p><?php endif; ?>
+			<?php if ( $dct_n ) : ?><p class="rubrik"><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr, " . $dct_n['ort'] ); ?></p><?php endif; ?>
 			<h1><?php echo esc_html( trim( get_the_title() . ' ' . $dct_gegen ) ); ?></h1>
 		</header>
 		<div class="elf__tafel" hidden>

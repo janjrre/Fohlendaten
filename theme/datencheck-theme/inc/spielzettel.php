@@ -585,7 +585,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 		return $wert;
 	}
 	if ( ! $z['tore'] ) {
-		$text = ( $z['zeit'] > time() && dct_vorschau_chancen( $z ) ? dct_vorschau_titel( $z ) . '. ' : '' ) . str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . ' Uhr: ' . dct_vorschau_inhalt( $z ) . '.';
+		$text = ( $z['zeit'] > time() && dct_vorschau_chancen( $z ) ? dct_vorschau_titel( $z ) . '. ' : '' ) . str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' am ' . wp_date( 'j. F Y, G:i', $z['zeit'] ) . "\u{a0}Uhr: " . dct_vorschau_inhalt( $z ) . '.';
 		return $einzeln ? $text : array( $text );
 	}
 	$text = dct_zettel_beschreibung( $z );

@@ -15,13 +15,21 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 - **Farben:** Grün heißt Gladbach oder gut für Gladbach, Schwarz heißt Gegner oder Gegentor, Grau heißt Remis oder Vergleich. Auf dunklem Grund gelten `--gruen-hell`, `--d-remis` und `--d-nieder`. Farbe steht nie allein, daneben steht immer ein Wort oder eine Zahl.
 - **Schrift:** nur die Stufen `--t1` bis `--t4` und `--g1` bis `--g9`. Die Titelschrift gibt es in 900 und 500, mehr liegt nicht im Theme.
 - **Fotos:** nur mit freier Lizenz, unverändert bis auf den Ausschnitt, immer mit Jahr und Anlass in der Unterschrift und vollem Nachweis in der Beschriftung. Die Größe kommt aus `dct_foto_sizes( $form )`.
-- **Speicher im Browser:** nur „Deine Spiele“ (`fd-spiele`) und das Rätsel (`fd-raetsel`). Wer etwas Neues speichert, ändert zuerst die Datenschutzerklärung.
+- **Speicher im Browser:** nur „Deine Spiele“ (`fd-spiele`), das Rätsel (`fd-raetsel`) und das Tippspiel (`fd-tipps`). Wer etwas Neues speichert, ändert zuerst die Datenschutzerklärung.
 - **Alte Browser:** `cqw`, `:has()` und Raster in Überschriften brauchen Ersatz, die Blöcke stehen am Ende von `style.css`. Listen von Selektoren mit `:has()` fallen in Firefox bis 120 ganz aus.
 - **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt.
 
 ## Felder
 
-Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`, `spieler` liest `fd_spieler` (Nummer der Datei in der Mediathek). `vergleich` nimmt dieselben Zahlen. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+
+## Nach jedem Spieltag
+
+```bash
+python3 -I werkzeuge/spieler.py kader.json arbeitsordner spieler.txt
+```
+
+Der Befehl holt die Zahlen für `/spieler/` und `/vergleich/`. `kader.json` liegt nicht hier. Danach kommt `spieler.txt` in die Mediathek und ihre Nummer in das Feld `fd_spieler`. Meldet er einen Unterschied zwischen DFL und FotMob, gehört das Tor in `kader.json` unter `korrekturen`. Die Texte über die Spieler stehen auf der Seite `spieler`, je Name eine Überschrift.
 
 ## Nach einem Pokalspiel
 
@@ -37,7 +45,7 @@ Ein neuer Gegner fehlt auf der Karte „Auswärts“, bis `werkzeuge/landkarte.p
 werkzeuge/saisonende.sh quellordner
 ```
 
-Der Befehl lädt die beendete Spielzeit von OpenLigaDB und football-data.co.uk und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben der Prognose neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
+Der Befehl lädt die beendete Spielzeit von OpenLigaDB und football-data.co.uk und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben von Prognose und Tippspiel neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
 
 Die Dateien in `daten/spiele/` gehören nicht dazu und bleiben, wie sie sind. In ihnen stehen Torfolge, Aufstellung, Zuschauer und Schiedsrichter zu den Ligaspielen bis 2008/09 und zu allen Spielen im DFB-Pokal und Europapokal. Neu gebaut werden sie nur, wenn eine Quelle dazukommt oder ein Fehler auffällt:
 

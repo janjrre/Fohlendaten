@@ -17,6 +17,8 @@ function dct_werkzeuge() {
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
+		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi mit Zahlen, Stärken und Schwächen', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer vertrag vertraege staerken schwaechen', 'dunkel' ),
+		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
 		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde torschuetze', 'dunkel' ),
@@ -34,6 +36,7 @@ function dct_werkzeuge() {
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
+		'tippspiel'       => array( 'Tippspiel', 'Jedes Spiel von Gladbach tippen, gegen unsere Rechnung', 'tipp tipps tippen tippspiel tipprunde kicktipp ergebnis vorhersage naechstes punkte', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'dunkel' ),
 	);
@@ -100,8 +103,17 @@ function dct_werkzeug_bild( $slug ) {
 		case 'deine-spiele':
 			$svg = dct_dein_kachel();
 			break;
+		case 'tippspiel':
+			$svg = dct_tipp_kachel();
+			break;
 		case 'transfers':
 			$svg = dct_transfers_silhouette();
+			break;
+		case 'spieler':
+			$svg = dct_spieler_feld();
+			break;
+		case 'vergleich':
+			$svg = dct_spieler_waage();
 			break;
 		case 'spielzeiten':
 			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
@@ -188,12 +200,14 @@ function dct_werkzeug_bild( $slug ) {
  * Die Kacheln, alle oder nur die genannten in dieser Reihenfolge.
  */
 function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) {
-	$da   = array_column( dct_werkzeuge(), null, 'slug' );
-	$html = '';
+	$da    = array_column( dct_werkzeuge(), null, 'slug' );
+	$html  = '';
+	$sechs = str_contains( $klasse, '--sechs' );
 	foreach ( $welche ? $welche : array_keys( $da ) as $slug ) {
 		if ( isset( $da[ $slug ] ) && ! is_page( $da[ $slug ]['id'] ) ) {
 			$w     = $da[ $slug ];
-			$html .= '<li class="stoeber stoeber--' . esc_attr( $w['art'] ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
+			$art   = $sechs ? ( substr_count( $html, '<li' ) % 2 ? 'gruen' : 'dunkel' ) : $w['art'];
+			$html .= '<li class="stoeber stoeber--' . esc_attr( $art ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
 		}
 	}
 	return $html ? '<ul class="stoebern__wand' . $klasse . '">' . $html . '</ul>' : '';
@@ -211,6 +225,11 @@ function dct_werkzeug_fund( $w ) {
 		case 'transfers':
 			$t = dct_transfers_kurz();
 			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
+		case 'spieler':
+			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ihren Stärken und Schwächen.';
+		case 'vergleich':
+			$z = dct_spieler_paare();
+			return ( $z ? $z[0][0]['name'] . ' oder ' . $z[0][1]['name'] . '? ' : '' ) . $w['text'] . '.';
 		case 'abpfiff':
 			$l = dct_liga();
 			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . '. Stell die Uhr selbst.' : $w['text'];
@@ -257,6 +276,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'geburtstag':
 			$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['sicher'] && wp_date( 'md', $s['datum'] ) === wp_date( 'md' ) ) );
 			return 'An einem ' . wp_date( 'j. F' ) . ' hat Gladbach ' . ( $n ? 'schon ' . $mal( $n ) : 'noch nie' ) . ' in der Liga gespielt. Und an deinem Geburtstag?';
+		case 'tippspiel':
+			$n = dct_naechstes_spiel();
+			return $n ? 'Wie geht das Spiel ' . dct_gegen( $n ) . ' aus? Tipp mit und schau, ob du besser liegst als unsere Rechnung.' : $w['text'];
 		case 'raetsel':
 			return 'Eine Kurve, ein Jahr. Erkennst du die Saison?';
 		case 'begriffe':
@@ -304,7 +326,11 @@ function dct_stoebern_zufall() {
  * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	$html  = dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
+	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Gibt es noch zu wenige Seiten, bleiben es vier in einer Reihe.
+	$da    = array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' );
+	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', in_array( 'spieler', $da, true ) ? 'spieler' : 'deine-elf', 'deine-spiele', 'geburtstag' );
+	$alle  = ! array_diff( $sechs, $da );
+	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
 	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
 }

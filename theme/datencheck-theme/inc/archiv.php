@@ -191,7 +191,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 	$rest = $g ? array_filter( $f['spiele'], fn( $r ) => (int) gmdate( 'Y', $r['datum'] ) !== $jahr ) : array_slice( $f['spiele'], 1 );
 	if ( $rest ) {
 		usort( $rest, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
-		$html .= '<details><summary>' . esc_html( 1 === count( $rest ) ? 'Noch ein Spiel an diesem Tag' : dct_zahlwort( count( $rest ), true ) . ' weitere Spiele an diesem Tag' ) . '</summary><ul>';
+		$html .= '<details><summary>' . esc_html( ( 1 === count( $rest ) ? 'Noch ein Spiel am ' : dct_zahlwort( count( $rest ), true ) . ' weitere am ' ) . $datum ) . '</summary><ul>';
 		foreach ( $rest as $r ) {
 			$html .= '<li><b>' . esc_html( gmdate( 'Y', $r['datum'] ) ) . '</b> ' . esc_html( dct_archiv_satz( $r ) ) . '</li>';
 		}
