@@ -79,7 +79,7 @@ while ( have_posts() ) :
 		</section>
 		<?php endif; ?>
 		<div class="rechner__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
 			<?php echo dct_wege( array( array( dct_zufall_url(), 'Irgendein Spiel seit 1965', 'nofollow' ), array( dct_spielzeiten_seite() ? get_permalink( dct_spielzeiten_seite() ) : '', 'Alle Spielzeiten seit 1965' ), array( dct_geburtstag_link(), 'Gladbach an deinem Geburtstag' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>

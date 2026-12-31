@@ -92,7 +92,7 @@ while ( have_posts() ) :
 			</ol>
 		</section>
 		<section class="torjaeger__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<details>
 				<summary>Jede Saison als Tabelle</summary>
 				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Tore</th><th scope="col">Die meisten</th></tr></thead><tbody>

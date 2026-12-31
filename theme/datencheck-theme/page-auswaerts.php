@@ -97,7 +97,7 @@ while ( have_posts() ) :
 			</ol>
 		</section>
 		<section class="reise__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<h2>So rechnen wir</h2>
 			<p><?php echo esc_html( 'Dabei sind ' . $dct_zahl( $dct_je[1] ) . ' Auswärtsspiele in der Liga, ' . $dct_je[2] . ' im DFB-Pokal und ' . $dct_je[3] . ' im Europapokal, Endspiele auf neutralem Platz mitgezählt. Die Relegation 2011 fehlt.' ); ?> Die Strecke geht immer in die Stadt des Gegners, außer wir wissen, dass woanders gespielt wurde. Bei kleinen Vereinen im Pokal kann das im Einzelfall ein anderer Platz gewesen sein. Ein Elfmeterschießen zählt als Remis.</p>
 			<p class="klein"><?php echo dct_archiv_quelle() . ' ' . dct_pokal_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?> Orte: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license noopener">CC BY 4.0</a>. Umrisse: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>, gemeinfrei.</p>

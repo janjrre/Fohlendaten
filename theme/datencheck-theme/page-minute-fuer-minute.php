@@ -84,7 +84,7 @@ while ( have_posts() ) :
 			</ol>
 		</section>
 		<section class="torzeit__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<details>
 				<summary>Alle 90 Minuten als Tabelle</summary>
 				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Minute</th><th scope="col">Tore</th><th scope="col">Zuletzt</th></tr></thead><tbody>

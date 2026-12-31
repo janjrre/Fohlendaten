@@ -56,7 +56,7 @@ while ( have_posts() ) :
 			</div>
 		</div>
 		<section class="jedes__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<h2>Woher die Zahlen kommen</h2>
 			<p>Dabei sind alle Spiele in der Bundesliga und in der zweiten Liga seit dem Aufstieg 1965, in der Reihenfolge, in der sie gespielt wurden. Pokal, Europapokal und die Relegation 2011 fehlen. Eine Zeile ist länger als die anderen: 1991/92 spielten nach der Wiedervereinigung 20 Vereine in der Bundesliga, also gab es 38 Spieltage.</p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>

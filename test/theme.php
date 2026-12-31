@@ -600,6 +600,11 @@ $gleich = dct_spiel_chancen( 1.4, 1.4 );
 $pruefe( 'Chancen: ergeben zusammen eins, gleich starke Teams gleich viel', array( $summe, abs( $gleich[0] - $gleich[2] ) < .000001 ), array( array( 1.0, 1.0 ), true ) );
 $bald = dct_zettel_kommende();
 if ( $bald ) {
+	$vor = array_values( array_filter( get_posts( array( 'category_name' => 'vorbericht', 'numberposts' => 20 ) ), fn( $p ) => str_contains( get_the_title( $p ), 'Bayern' ) ) )[0] ?? null;
+	if ( $vor ) {
+		$am = get_post_timestamp( $vor );
+		$pruefe( 'Vorbericht: gehört zum Spiel, wenn der Gegner im Titel steht und das Spiel bald folgt', array( dct_vorbericht( 'Bayern', $am + DAY_IN_SECONDS ), dct_vorbericht( 'Bayern', $am + 20 * DAY_IN_SECONDS ), dct_vorbericht( 'Meppen', $am + DAY_IN_SECONDS ) ), array( array( get_permalink( $vor ), 'Zum Vorbericht' ), array( '', '' ), array( '', '' ) ) );
+	}
 	$pruefe( 'Vorschau: das nächste Spiel ist dabei, kein gespieltes', array( current( $bald )['zeit'], array_filter( $bald, fn( $s ) => $s['tore'] ) ), array( dct_naechstes_spiel()['zeit'], array() ) );
 	$p = dct_prognose();
 	foreach ( $bald as $kurz => $s ) {

@@ -72,7 +72,7 @@ while ( have_posts() ) :
 		<p class="tipp__verwalten" data-verwalten hidden><button type="button" class="knopf" data-bild>Bilanz als Bild teilen</button> <button type="button" class="tipp__leise" data-mit>Link für ein anderes Gerät</button> <button type="button" class="tipp__leise" data-leer>Alles löschen</button> <span role="status" data-meldung></span></p>
 		<p class="tipp__verwalten" data-zurueck hidden><span id="t-weg">Alle Tipps gelöscht.</span> <button type="button" class="tipp__leise" aria-describedby="t-weg">Rückgängig machen</button></p>
 		<section class="tipp__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<div>
 				<h2>So wird gezählt</h2>
 				<p>Für einen Tipp gibt es einmal Punkte, und zwar die höchste Zahl, die passt. Beim Remis bringt die Tordifferenz nichts extra, denn die stimmt dann immer: Wer 1:1 tippt und ein 2:2 sieht, bekommt zwei Punkte.</p>

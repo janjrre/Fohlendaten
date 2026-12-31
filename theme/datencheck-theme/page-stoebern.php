@@ -18,7 +18,7 @@ the_post();
 	echo dct_stoebern_regal( 'Zum Mitraten und Nachlesen', 'gruen', array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ), dct_stoebern_zufall() );
 	// phpcs:enable
 	?>
-	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 	<?php get_search_form(); ?>
 </main>
 <?php

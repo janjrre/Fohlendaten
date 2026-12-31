@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.64.0
+Version: 4.65.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4187,7 +4187,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .chance__probe ol { list-style: none; } .chance__probe li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) 2.25rem; gap: .75rem; align-items: center; min-height: 2rem; font-size: var(--t3); font-variant-numeric: tabular-nums; } .chance__probe li b { font: 900 var(--g2)/1 var(--titel); text-align: right; }
 .chance__probe i { position: relative; height: 1rem; background: linear-gradient(to right, #fff calc(var(--ist) * 1%), rgba(255, 255, 255, .2) 0); } .chance__probe i::after { content: ""; position: absolute; top: -.25rem; bottom: -.25rem; left: calc(var(--soll) * 1%); width: 3px; margin-left: -1.5px; background: var(--schwarz); }
 .chance__zeichen { display: flex; gap: .25rem 1.25rem; font-size: var(--t2); } .chance__zeichen span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: #fff; } .chance__zeichen .ist-soll::before { width: 3px; background: var(--schwarz); }
-.chance__fuss { padding: 2.5rem var(--seite) 2.75rem; } .chance__fuss .entry-content { max-width: 42em; margin: .75rem 0 0; padding: 0; } .chance__fuss .klein { margin-top: 1.25rem; }
+/* Ein kurzer Text auf einer Werkzeugseite steht in einem Abschnitt, der seinen Rand schon hat. */
+.seitentext.seitentext { display: block; max-width: 41rem; margin: 0 0 2rem; padding: 0; }
+main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(--seite) 0; } main > .seitentext > * { max-width: 41rem; }
+.chance__fuss { padding: 2.5rem var(--seite) 2.75rem; } .chance__fuss .entry-content { display: block; max-width: 41rem; margin: .75rem 0 0; padding: 0; } .chance__fuss .klein { margin-top: 1.25rem; }
 @media (max-width: 24rem), (min-width: 60rem) and (max-width: 68rem) { .chance__wer { min-height: 13.5rem; } }
 @media (min-width: 60rem) {
 	.chance__feld { --k: 7px; padding-block: 3rem; }

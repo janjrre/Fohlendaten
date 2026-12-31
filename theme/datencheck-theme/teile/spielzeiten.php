@@ -21,7 +21,7 @@ foreach ( $dct_fertig as $dct_i => $dct_z ) {
 		<?php foreach ( $dct_zeiten as $dct_z ) { echo dct_zeit_kachel( $dct_z ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</ol>
 	<div class="zeiten__fuss">
-		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 		<h2 class="ueberschrift">Woher die Zahlen kommen</h2>
 		<p>Den Platz nach jedem Spieltag rechnen wir aus allen Ergebnissen der Liga aus. Es zählt der Stand am Abend vor Gladbachs nächstem Spiel. Die Abschlusstabellen haben wir Zeile für Zeile mit einer zweiten Quelle verglichen.</p>
 		<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>

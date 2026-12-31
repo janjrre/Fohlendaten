@@ -68,7 +68,7 @@ while ( have_posts() ) :
 			<?php if ( $dct_alt ) : ?>
 			<p><b>Gestern</b> war es <?php echo $dct_url ? '<a href="' . esc_url( dct_spielzeit_url( $dct_alt['zeit']['jahr'] ) ) . '">' . esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ) . '</a>' : esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ); ?>. <?php echo esc_html( dct_spielzeit_rang( $dct_alt['zeit'] ) ); ?>.</p>
 			<?php endif; ?>
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein">Gesucht wird eine Saison in der Bundesliga, seit <?php echo (int) $dct_daten['von']; ?>. Um Mitternacht kommt die nächste. Dein Stand bleibt auf deinem Gerät, wir bekommen ihn nicht. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</div>
 		<?php else : ?>

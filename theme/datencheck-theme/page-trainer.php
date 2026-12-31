@@ -82,7 +82,7 @@ while ( have_posts() ) :
 		</section>
 		<?php endif; ?>
 		<section class="trainer__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<h2 class="ueberschrift">So rechnen wir</h2>
 			<p>Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Schnitt gilt nur für die Bundesliga und steht erst ab zehn Spielen da. Relegation, Pokal und Europapokal sind nicht dabei.</p>
 			<p>Für den Vergleich ohne Wechsel zählen alle Abschnitte von zehn Bundesligaspielen einer Saison unter demselben Trainer. Verglichen wird nur, was in den ersten fünf Spielen gleich viele Punkte brachte.<?php echo esc_html( $dct_wechsel ? ' Zählt man auch die Phasen mit, nach denen der Trainer erst etwas später gehen musste, sind es ' . $dct_punkte( $dct_wechsel['mit_spaeter'] ) . ' statt ' . $dct_punkte( $dct_wechsel['ohne'] ) . ' Punkte.' : '' ); ?></p>

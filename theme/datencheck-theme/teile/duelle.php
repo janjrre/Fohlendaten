@@ -29,7 +29,7 @@ $dct_bilanz = dct_gegner_bilanzen();
 		</ol>
 	</section>
 	<div class="zeiten__fuss">
-		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 		<p class="klein">Alle Ligaspiele, auch die aus der zweiten Liga. Pokal, Europapokal und Relegation sind nicht dabei. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
 </main>

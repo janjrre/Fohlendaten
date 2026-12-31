@@ -21,7 +21,7 @@ while ( have_posts() ) :
 		<div data-spieltag="<?php echo esc_url( home_url( '/?dct_spieltag=1' ) ); ?>" data-stand="<?php echo esc_attr( wp_json_encode( array_diff_key( $dct_a, array( 'html' => 1 ) ) ) ); ?>"><?php echo $dct_a['html']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<p class="screen-reader-text" aria-live="polite" data-ansage></p>
 		<div class="spieltag__fuss">
-			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein" data-uhr<?php echo $dct_a['uhr'] ? '' : ' hidden'; ?>><?php echo esc_html( $dct_a['uhr'] ); ?></p>
 			<p class="klein"><?php echo dct_saison_stand( dct_saison() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Rechnung: Fohlendaten.</p>
 			<?php echo dct_wege( $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

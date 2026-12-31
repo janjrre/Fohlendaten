@@ -88,7 +88,7 @@ while ( have_posts() ) :
 				</section>
 			<?php endif; ?>
 			<div class="rechner__fuss">
-				<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+				<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 				<h2 class="ueberschrift">So rechnen wir</h2>
 				<p>„Drin“ heißt: mehr Punkte als der damalige 15. Den 16. zu überholen reicht nicht, denn wer von unten kommt, schiebt ihn nur einen Platz weiter und steht dann selbst dort. „Platz&nbsp;16“ heißt: mehr Punkte als der damalige 16., aber nicht mehr als der 15. Dafür gibt es seit 2008/09 die Relegation, davor stieg man auch als 16. ab.</p>
 				<p>Bei gleich vielen Punkten zählen wir Gladbach dahinter. Dann entscheidet die Tordifferenz, und die steht bei <?php echo esc_html( ( $dct_wir['tore'] < $dct_wir['gegen'] ? '−' : '+' ) . abs( $dct_wir['tore'] - $dct_wir['gegen'] ) ); ?>. Der Rechner speichert nichts, dein Tipp steht nur in der Adresse dieser Seite.</p>

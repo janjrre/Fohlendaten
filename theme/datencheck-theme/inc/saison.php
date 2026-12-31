@@ -259,7 +259,24 @@ function dct_nachname( $name ) {
 }
 
 /**
- * Das nächste Spiel. Den Vorbericht verlinkt die Angabe unter Einstellungen → Spieltag.
+ * Der Vorbericht zu einem Spiel, sobald er erschienen ist, sonst die Gegner-Analyse. Der Gegner muss im Titel stehen.
+ *
+ * @return array Adresse und Aufschrift des Links, beide leer ohne Beitrag.
+ */
+function dct_vorbericht( $gegner, $zeit ) {
+	$dazu = dct_duell_beitraege( dct_gegner_heute( dct_archiv_verein( $gegner ) ?: $gegner ), 20 );
+	foreach ( array( 'vorbericht' => 'Zum Vorbericht', 'gegner' => 'Zur Gegner-Analyse' ) as $rubrik => $wort ) {
+		foreach ( $dazu as $p ) {
+			if ( has_category( $rubrik, $p ) && get_post_timestamp( $p ) > $zeit - 14 * DAY_IN_SECONDS && get_post_timestamp( $p ) < $zeit ) {
+				return array( get_permalink( $p ), $wort );
+			}
+		}
+	}
+	return array( '', '' );
+}
+
+/**
+ * Das nächste Spiel. Den Vorbericht findet das Theme selbst, eine Angabe unter Einstellungen → Spieltag geht vor.
  */
 function dct_naechstes_spiel() {
 	$hand = dct_spiel();
@@ -268,6 +285,7 @@ function dct_naechstes_spiel() {
 		if ( ! dct_offen( $s ) ) {
 			continue;
 		}
+		$link = $hand && $hand['link'] && wp_date( 'Y-m-d', $s['zeit'] ) === $hand['tag'] ? array( $hand['link'], 'Zum Vorbericht' ) : dct_vorbericht( $s['gegner'], $s['zeit'] );
 		return array(
 			'heim'   => $s['heim'] ? 'Gladbach' : $s['gegner'],
 			'gast'   => $s['heim'] ? $s['gegner'] : 'Gladbach',
@@ -276,7 +294,8 @@ function dct_naechstes_spiel() {
 			'zeit'   => $s['zeit'],
 			'runde'  => $s['pokal'] ? 'DFB-Pokal, ' . $s['runde'] : $s['runde'],
 			'ort'    => dct_spielort( $s ),
-			'link'   => $hand && wp_date( 'Y-m-d', $s['zeit'] ) === $hand['tag'] ? $hand['link'] : '',
+			'link'   => $link[0],
+			'wort'   => $link[1],
 		);
 	}
 	return $hand ? array(
@@ -287,6 +306,7 @@ function dct_naechstes_spiel() {
 		'runde'  => $hand['runde'],
 		'ort'    => $hand['heim'] ? 'im Borussia-Park' : 'auswärts',
 		'link'   => $hand['link'],
+		'wort'   => 'Zum Vorbericht',
 	) : null;
 }
 
@@ -479,7 +499,7 @@ function dct_spielbereich() {
 					<p class="spiel__paarung"><?php echo esc_html( $n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $n['gast'] ); ?></p>
 					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( ucfirst( dct_spieltag_zeit( $n['zeit'] ) ) ); ?></time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
 					<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
-					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
+					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>"><?php echo esc_html( $n['wort'] ); ?></a></p><?php endif; ?>
 					<?php echo ( dct_vorschau_link( $n ) ?: dct_duell_link( $n['gegner'] ) ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ) . dct_tipp_link( $n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 				</div>
 			<?php else : echo dct_saison_fazit( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

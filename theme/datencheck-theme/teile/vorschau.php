@@ -21,7 +21,7 @@ $dct_erst  = $dct_lauf || ( $dct_erst && $dct_vor && $dct_erst['zeit'] === $dct_
 $dct_wort  = dct_zettel_wort( $dct_z );
 $dct_satz  = $dct_wort[1] ? $dct_wort[1] : ( $dct_z['pokal'] ? '' : dct_vorschau_satz( $dct_z ) );
 $dct_beitrag = $dct_vor ? dct_naechstes_spiel() : null;
-$dct_beitrag = $dct_beitrag && $dct_beitrag['zeit'] === $dct_z['zeit'] ? $dct_beitrag['link'] : '';
+$dct_beitrag = $dct_beitrag && $dct_beitrag['zeit'] === $dct_z['zeit'] ? array( $dct_beitrag['link'], $dct_beitrag['wort'] ) : ( $dct_vor ? dct_vorbericht( $dct_z['gegner'], $dct_z['zeit'] ) : array( '', '' ) );
 $dct_h1    = $dct_vor ? ( $dct_wort[0] ? $dct_wort[0] : dct_vorschau_titel( $dct_z ) ) : ( $dct_lauf ? dct_live_titel( $dct_z, dct_live( $dct_z ) ) : dct_zettel_paarung( $dct_z ) );
 ob_start();
 ?>
@@ -46,7 +46,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<h2 class="rubrik"><?php echo $dct_vor ? 'Chancen in Prozent' : 'So standen die Chancen vor dem Anpfiff'; ?></h2>
 			<?php echo dct_chancen_html( $dct_c['chancen'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Wörter ?>
 			<?php $dct_tipp = dct_tipp_link( $dct_z['zeit'] ) . dct_heft_link( $dct_z['zeit'] ); ?>
-			<?php if ( $dct_vor && ( $dct_beitrag || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag ? '<p><a class="pfeil" href="' . esc_url( $dct_beitrag ) . '">Zum Vorbericht</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
+			<?php if ( $dct_vor && ( $dct_beitrag[0] || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag[0] ? '<p><a class="pfeil" href="' . esc_url( $dct_beitrag[0] ) . '">' . esc_html( $dct_beitrag[1] ) . '</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
 		</div>
 		<?php endif; ?>
 	</header>

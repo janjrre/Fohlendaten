@@ -49,7 +49,7 @@ while ( have_posts() ) :
 			</ol>
 		</section>
 		<?php endif; ?>
-		<?php if ( trim( get_the_content() ) ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
+		<?php if ( trim( get_the_content() ) ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 	</main>
 	<?php
 endwhile;

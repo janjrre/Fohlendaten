@@ -87,11 +87,14 @@ const pruefe = async () => {
 			// Safari 15 rückt danach noch auf das nächste Foto ein. Ohne Einrasten stimmt die gemessene Stelle.
 			da.style.scrollSnapType = 'none';
 			e.scrollIntoView( { block: 'center', inline: 'center' } );
-			await new Promise( ( gut ) => setTimeout( gut, 120 ) );
-			r = e.getClientRects()[ 0 ];
-			x = r.left + r.width / 2;
-			y = r.top + r.height / 2;
-			da = document.elementFromPoint( x, y );
+			// Auf einem langsamen Rechner rollt die Reihe noch, deshalb bis zu fünfmal nachsehen.
+			for ( let k = 0; k < 5 && ( ! k || ( da && da !== e && ! e.contains( da ) ) ); k++ ) {
+				await new Promise( ( gut ) => setTimeout( gut, 120 * ( k + 1 ) ) );
+				r = e.getClientRects()[ 0 ];
+				x = r.left + r.width / 2;
+				y = r.top + r.height / 2;
+				da = document.elementFromPoint( x, y );
+			}
 		}
 		// Was am Rand klebt, deckt beim Scrollen immer etwas zu. Das zählt nicht.
 		let klebt = false;
