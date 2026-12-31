@@ -306,6 +306,28 @@ function dct_tb_fotos() {
 	);
 }
 
+/** „Transfers und Gerüchte“: rechts die fünf Stufen. Namen stehen keine da, denn ein geteiltes Bild bleibt stehen, auch wenn das Gerücht vom Tisch ist. */
+function dct_tb_transfers() {
+	return array(
+		'titel'  => 'Transfers und Gerüchte',
+		'rubrik' => 'Wer kommt, wer geht und wie wahrscheinlich das ist',
+		'jahr'   => '',
+		'fuss'   => "Jedes Gerücht bekommt eine von fünf Stufen, und\u{a0}jede\u{a0}Quelle\u{a0}steht\u{a0}dabei",
+		'rechts' => function ( $bild ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$y = 45;
+			foreach ( DCT_STUFEN as $nr => $s ) {
+				dct_tb_text( $bild, $s[0], 'titel', 34, 630, $y + 32, '#0a1210' );
+				for ( $i = 0; $i < 10; $i++ ) {
+					dct_tb_flaeche( $bild, 630 + $i * 54.4, $y + 48, 50.4, 34, $i < 2 * $nr - 1 ? '#00803c' : '#dbe2dd' );
+				}
+				$y += 114;
+			}
+		},
+		'spur'   => array_column( DCT_STUFEN, 0 ),
+	);
+}
+
 /** „Zu Hause“: rechts die Tribüne am Bökelberg, jeder Platz ein Heimspiel. */
 function dct_tb_zu_hause() {
 	$reihen = array_values( dct_heim_reihen( false ) );

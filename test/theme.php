@@ -1,6 +1,7 @@
 <?php
 // Prüft, was das Theme ausrechnet: Grenzen, frühere Spielzeiten, Spielstand. Aufruf: php test/theme.php <ordner der Testwebsite>
 $_SERVER['HTTP_HOST'] = '127.0.0.1:8099';
+$_SERVER['SERVER_NAME'] = '127.0.0.1';
 $_SERVER['REQUEST_URI'] = '/';
 require rtrim( $argv[1], '/' ) . '/wp-load.php';
 $fehler = 0;

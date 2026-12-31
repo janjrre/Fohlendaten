@@ -51,19 +51,22 @@
 	const liste = ( c, b, y, spalten, zeilen, zh ) => {
 		const breit = ( b - ( spalten - 1 ) * 28 ) / spalten, hoch = zh - 12, kb = Math.round( hoch * 1.5 ), luft = Math.round( hoch * .28 );
 		const wer = ( t ) => t[ 3 ] || 'Torschütze fehlt', art = ( t ) => t[ 5 ] ? 600 : 400;
-		// Alle Namen gleich groß: So groß, dass auch der längste passt.
+		// Alle Namen gleich groß. Nur wenn wenige nicht passen, werden die allein kleiner.
 		let g = Math.round( Math.min( 40, hoch * .62 ) ) + 1;
-		const breite = ( t ) => { c.font = `${ art( t ) } ${ g }px Instrument`; const w = c.measureText( wer( t ) + ' ' ).width; c.font = `400 ${ g }px Instrument`; return w + c.measureText( t[ 4 ] ).width; };
-		do { g--; } while ( g > 17 && d.tore.some( ( t ) => breite( t ) > breit - kb - luft ) );
+		const breite = ( t, g ) => { c.font = `${ art( t ) } ${ g }px Instrument`; const w = c.measureText( wer( t ) + ' ' ).width; c.font = `400 ${ g }px Instrument`; return w + c.measureText( t[ 4 ] ).width; };
+		do { g--; } while ( g > 17 && d.tore.filter( ( t ) => breite( t, g ) > breit - kb - luft ).length > d.tore.length / 5 );
 		d.tore.forEach( ( t, i ) => {
-			const x = Math.floor( i / zeilen ) * ( breit + 28 ), oben = y + i % zeilen * zh, grund = oben + hoch / 2 + g * .34;
+			const x = Math.floor( i / zeilen ) * ( breit + 28 ), oben = y + i % zeilen * zh;
+			let k = g;
+			while ( k > 17 && breite( t, k ) > breit - kb - luft ) k--;
+			const grund = oben + hoch / 2 + k * .34;
 			c.fillStyle = farbe( t[ 1 ] ); c.fillRect( x, oben, kb, hoch );
 			c.fillStyle = t[ 1 ] ? '#fff' : SCHWARZ; c.textAlign = 'center';
 			const s = passend( c, 900, 'Sofia', Math.round( hoch * .66 ), 18, t[ 2 ], kb - 12 );
 			c.fillText( t[ 2 ], x + kb / 2, oben + hoch / 2 + s * .36 ); c.textAlign = 'left';
-			c.font = `${ art( t ) } ${ g }px Instrument`; c.fillStyle = SCHWARZ; c.fillText( wer( t ), x + kb + luft, grund );
+			c.font = `${ art( t ) } ${ k }px Instrument`; c.fillStyle = SCHWARZ; c.fillText( wer( t ), x + kb + luft, grund );
 			const w = c.measureText( wer( t ) + ' ' ).width;
-			c.font = `400 ${ g }px Instrument`; c.fillStyle = LEISE; c.fillText( t[ 4 ], x + kb + luft + w, grund );
+			c.font = `400 ${ k }px Instrument`; c.fillStyle = LEISE; c.fillText( t[ 4 ], x + kb + luft + w, grund );
 		} );
 	};
 
