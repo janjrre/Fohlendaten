@@ -27,7 +27,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . dct_zettel_tag( $dct_z ) ); ?></p>
-			<h1><?php echo esc_html( dct_zettel_titel( $dct_z ) ); ?></h1>
+			<h1><span class="screen-reader-text"><?php echo esc_html( dct_zettel_paarung( $dct_z ) . ' ' . dct_zettel_stand( $dct_z ) . ': ' ); ?></span><?php echo esc_html( dct_zettel_titel( $dct_z ) ); ?></h1>
 			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo esc_html( dct_zettel_wort( $dct_z )[1] ); ?></p><?php endif; ?>
 			<p class="spieltag__tafel"><?php foreach ( $dct_z['heim'] ? array( 'Gladbach', $dct_z['gegner'] ) : array( $dct_z['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?> <b><?php echo (int) $dct_z['tore'][ $dct_i ]; ?></b></span> <?php endforeach; ?></p>
 			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo ! empty( $dct_z['elfer'] ) ? esc_html( str_replace( ' i. E.', ' im Elfmeterschießen', dct_zettel_stand( $dct_z ) ) ) : ( 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung' ); ?></p><?php endif; ?>
@@ -47,6 +47,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<p class="zettel__pokal"><?php echo esc_html( dct_zettel_pokalsatz( $dct_z ) ); ?></p>
 		<?php endif; ?>
 	</header>
+	<p class="zettel__bericht"><?php echo dct_zettel_bericht( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	<?php if ( $dct_z['lauf'] || $dct_fakt || ! empty( $dct_z['elf'] ) ) : ?>
 	<div class="zettel__raster">
 		<?php if ( $dct_z['lauf'] ) : ?>

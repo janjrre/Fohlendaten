@@ -31,6 +31,7 @@ require get_template_directory() . '/inc/duelle.php';
 require get_template_directory() . '/inc/pokal.php';
 require get_template_directory() . '/inc/spielzettel.php';
 require get_template_directory() . '/inc/spielzettel-archiv.php';
+require get_template_directory() . '/inc/spielzettel-text.php';
 require get_template_directory() . '/inc/vorschau-spiel.php';
 require get_template_directory() . '/inc/elf.php';
 require get_template_directory() . '/inc/kull-elf.php';
