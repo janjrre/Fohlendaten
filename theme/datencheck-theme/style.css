@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.57.0
+Version: 4.57.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4004,7 +4004,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .torseite__liste ol { padding-bottom: 1rem; list-style: none; }
 .torseite__liste li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 .5rem; padding: .55rem 0; border-top: 1px solid var(--linie); line-height: 1.35; }
 .torseite__liste li > b { grid-row: span 2; font: 900 var(--g2)/1.1 var(--titel); font-variant-numeric: tabular-nums; } .torseite__liste .ist-s > b { color: var(--gruen); } .torseite__liste .ist-u > b { color: var(--grau); }
-.torseite__liste small { font-size: var(--t2); color: var(--grau); } .torseite__liste a { font-weight: 600; } .torseite__liste p + p { font-size: var(--t2); }
+.torseite__liste small { display: inline-block; font-size: var(--t2); color: var(--grau); } .torseite__liste a { font-weight: 600; } .torseite__liste p + p { font-size: var(--t2); }
 .torseite__dazu { padding: .5rem var(--seite) 1.5rem; } .torseite__dazu .ueberschrift { margin-bottom: 1rem; }
 .torseite .torseite__quelle { max-width: 46em; margin: 1rem var(--seite) 1.5rem; }
 .torseite > .blaettern { padding: .5rem var(--seite); border-top: 1px solid var(--linie); }

@@ -950,6 +950,8 @@ $pruefe( 'Überraschungen: 1983/84 am weitesten über, 1998/99 am weitesten unte
 $t_z  = dct_zettel_finden( '2021-22/bayern-gladbach' );
 $t_f  = $t_z ? dct_zettel_fakten( $t_z )[0] ?? null : null;
 $pruefe( 'Überraschungen: der Spielzettel nennt dieselbe Chance und führt zur Liste', $t_f ? array( str_replace( "\u{a0}", ' ', $t_f[0] ), $t_f[1], str_contains( $t_f[2], 'Kein Gladbacher Bundesligasieg' ), $t_f[3] ) : null, array( '9 %', 'Siegchance vor dem Anpfiff', true, dct_seite_url( 'ueberraschungen' ) ) );
+$t_bk = dct_bank_alle()['lucien-favre'];
+$pruefe( 'Überraschungen: Saisonseite und Trainerseite nennen dieselben Punkte', array( array_column( dct_chancen_spielzeit( 1983 ), 0 ), str_starts_with( dct_chancen_spielzeit( 1998 )[0][2], '21 statt 39' ), array_filter( dct_chancen_saisons(), fn( $z, $j ) => isset( dct_chancen_datei()['spiele'][ $j ] ) && $z[2] !== array_sum( array_column( array_filter( dct_trainer_spiele(), fn( $s ) => $s['saison'] === $j ), 'punkte' ) ), ARRAY_FILTER_USE_BOTH ), str_starts_with( dct_chancen_trainer( array_column( $t_bk['zeiten'], 'nr' ) ), '248 Punkte aus 153 Bundesligaspielen, 19 mehr als' ) ), array( array( "19\u{a0}%", '+17' ), true, array(), true ) );
 $pruefe( 'Überraschungen: im Pokal steht keine Chance', array_filter( dct_zettel_fakten( current( array_filter( dct_zettel( 2016 ), fn( $z ) => $z['pokal'] ) ) ), fn( $f ) => str_contains( $f[1], 'Siegchance' ) ), array() );
 $pruefe( 'Überraschungen: Teilen-Bild da', (bool) dct_tb_ueberraschungen(), true );
 $t_bank = dct_bank_alle();

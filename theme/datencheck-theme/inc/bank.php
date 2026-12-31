@@ -270,6 +270,7 @@ function dct_bank_fakten( $b, $d ) {
 	$je     = fn( $p ) => number_format( array_sum( $p ) / max( 1, count( $p ) ), 2, ',', '' );
 	$gut    = dct_bank_serie( $d['spiele'], fn( $s ) => 'n' !== $s['art'] );
 	$mies   = dct_bank_serie( $d['spiele'], fn( $s ) => 's' !== $s['art'] );
+	$chance = dct_chancen_trainer( array_column( $b['zeiten'], 'nr' ) );
 	$pokal  = array_sum( $d['pokal'] );
 	$zweite = count( array_filter( $d['spiele'], fn( $s ) => 2 === $s['liga'] ) );
 	foreach ( $b['aushilfe'] as $a ) {
@@ -280,6 +281,7 @@ function dct_bank_fakten( $b, $d ) {
 		array( $amt ? 'Zuletzt' : 'Das letzte Spiel', dct_bank_spiel( $letzt ) ),
 	), $aus, array(
 		array( 'Daheim und auswärts', $je( $punkte( true ) ) . ' Punkte je Heimspiel, ' . $je( $punkte( false ) ) . ' auswärts' ),
+		$chance ? array( 'Geholt und erwartet', $chance ) : null,
 		$gut[0] > 3 ? array( 'Am längsten ungeschlagen', $gut[0] . ' Ligaspiele, ' . dct_zeitspanne( $gut[1], $gut[2] ) ) : null,
 		$mies[0] > 3 ? array( 'Am längsten ohne Sieg', $mies[0] . ' Ligaspiele, ' . dct_zeitspanne( $mies[1], $mies[2] ) ) : null,
 		$d['tief'] ? array( 'Die höchste Niederlage', dct_bank_spiel( $d['tief'] ) ) : null,

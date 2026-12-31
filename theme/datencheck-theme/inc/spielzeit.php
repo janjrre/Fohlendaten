@@ -297,7 +297,7 @@ function dct_spielzeit_auffaellig( $z ) {
 			$aus[] = array( count( $serie ), $name, $folge( $serie ) );
 		}
 	}
-	return $aus;
+	return array_merge( $aus, dct_chancen_spielzeit( $z['jahr'] ) );
 }
 
 /**
