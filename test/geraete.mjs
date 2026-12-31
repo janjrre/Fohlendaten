@@ -22,7 +22,8 @@ const pruefe = () => {
 	const W = document.documentElement.clientWidth, o = [];
 	if ( document.documentElement.scrollWidth > W + 1 ) o.push( 'Seite ist breiter als der Bildschirm: ' + document.documentElement.scrollWidth + ' statt ' + W );
 	// Der Fotostreifen im Album rollt am Handy mit Absicht seitwärts, das Stadionheft überall. Der Text darf trotzdem nicht überlaufen.
-	const darf = '.wp-block-table,.strahl,.screen-reader-text,.dcw-unsichtbar,.dcw-hp,.kopf__breit,.vergleich,[aria-hidden=true],svg';
+	// Die Vereinsnamen über dem Vergleich im Heft ragen mit Absicht in die leere Zelle in der Mitte.
+	const darf = '.wp-block-table,.strahl,.heft__vergleich thead,.screen-reader-text,.dcw-unsichtbar,.dcw-hp,.kopf__breit,.vergleich,[aria-hidden=true],svg';
 	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
 		const r = e.getBoundingClientRect();
 		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
