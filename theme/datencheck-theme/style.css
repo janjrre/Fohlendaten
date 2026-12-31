@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.73.0
+Version: 4.74.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1494,14 +1494,14 @@ mark.offen { padding: 0 .25rem; }
 .prognose__knopf { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 .prognose__knopf button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.35 var(--text); text-decoration: underline; text-underline-offset: .2em; }
 .prognose__feld { display: grid; grid-template-columns: minmax(0, 1fr) 6.6rem; gap: 1rem; }
-.prognose__feld ul { display: flex; flex-direction: column; gap: 1.25rem; list-style: none; }
+.prognose__feld ul { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; list-style: none; }
 .prognose__feld { --drin: var(--gruen); --mitte: var(--gegen); --ab: var(--schwarz); } :is(.titelkopf, .hinweis:not(.hinweis--hell)) .prognose__feld { --drin: var(--gruen-hell); --mitte: var(--d-remis); --ab: var(--d-nieder); }
 .prognose__feld li { position: relative; font-size: var(--t2); line-height: 1.2; }
 .prognose__feld li::before { content: ""; position: absolute; top: 0; left: 0; width: .9rem; height: .9rem; background: var(--drin); }
 .prognose__feld li.ist-relegation::before { background: var(--mitte); } .prognose__feld li.ist-ab::before { background: var(--ab); }
 .hinweis .prognose__feld b { font-size: var(--g5); } .hinweis__wege { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
 .prognose__feld b { display: block; margin-bottom: .3rem; padding-left: 1.3rem; font: 900 var(--g5)/.8 var(--titel); font-variant-numeric: tabular-nums; }
-.hundert { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.hundert { display: grid; align-content: start; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .hundert i { aspect-ratio: 1; background: var(--drin, var(--gruen)); } .hundert .ist-relegation { background: var(--mitte, var(--gegen)); } .hundert .ist-ab { background: var(--ab, var(--schwarz)); }
 .halten { padding: 2rem var(--seite) 3rem; }
 .halten__kopf > p { max-width: 34em; margin-top: .75rem; }
@@ -1556,7 +1556,7 @@ mark.offen { padding: 0 .25rem; }
 @media (max-width: 22.99rem) { .prognose__feld { grid-template-columns: minmax(0, 1fr) 5.8rem; } .hanteln li { grid-template-columns: 7.1rem minmax(0, 1fr); } .hanteln small span { display: none; } }
 @media (min-width: 40rem) {
 	/* Die linke Spalte ist nie schmaler als das längste Wort. */
-	.prognose__kopf { grid-template-columns: minmax(min-content, 1fr) minmax(0, 24rem); gap: 2rem; align-items: center; }
+	.prognose__kopf { grid-template-columns: minmax(min-content, 1fr) minmax(0, clamp(15rem, 62vw - 10rem, 24rem)); gap: 1.75rem; align-items: center; }
 	.halten ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; } .halten .ist-wir { grid-column: 1 / -1; }
 }
 @media (min-width: 60rem) {

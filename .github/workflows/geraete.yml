@@ -72,13 +72,15 @@ jobs:
         with: { name: 'bilder-${{ matrix.art }}-${{ strategy.job-index }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
   iphone:
-    name: iPhone und iPad ${{ matrix.geraet }} (Simulator)
+    name: iPhone und iPad ${{ matrix.geraet }}, Teil ${{ matrix.teil }} (Simulator)
     runs-on: macos-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        # Jedes Gerät in zwei Hälften, damit kein Lauf an die Zeitgrenze kommt.
         geraet: [0, 1, 2, 3, 4]
+        teil: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - run: php -v || brew install php
@@ -86,10 +88,10 @@ jobs:
       - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
       - run: xcrun simctl list devices available
       - name: Echtes Safari im Simulator
-        run: GERAET=${{ matrix.geraet }} WEBSITE="$RUNNER_TEMP/website" BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
+        run: GERAET=${{ matrix.geraet }} TEIL=${{ matrix.teil }}/2 WEBSITE="$RUNNER_TEMP/website" BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'bilder-iphone-${{ matrix.geraet }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
+        with: { name: 'bilder-iphone-${{ matrix.geraet }}-${{ matrix.teil }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
   android:
     name: Android (Emulator)
