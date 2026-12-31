@@ -625,7 +625,7 @@ $pruefe( 'Spielberichte im Wortlaut', array_map( $satz, array( 20151205, 1986041
 $tisch = array_combine( array( 19710403, 19930911 ), array_map( fn( $tag ) => array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0], array( 19710403, 19930911 ) ) );
 $seite = array_map( function ( $z ) {
 	ob_start();
-	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $z ) );
+	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $z + array( 'kurz' => dct_zettel_kurz( $z ) ) ) );
 	return preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( preg_replace( '/<[^>]+>/', ' ', ob_get_clean() ) ), ENT_QUOTES, 'UTF-8' ) );
 }, $tisch );
 $pruefe( 'Am grünen Tisch: Der Pfostenbruch endet mit dem Abbruch beim 1:1, die Kastanie steht nur bei Karlsruhe', array(
