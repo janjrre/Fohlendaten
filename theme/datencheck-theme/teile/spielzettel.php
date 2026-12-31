@@ -102,7 +102,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php endif; ?>
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
-		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 1965</a></p><?php endif; ?>
+		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 1965</a></p><?php else : ?><?php echo dct_spieltag_weg( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><?php endif; ?>
 		<?php if ( $dct_fertig ) : ?>
 		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php else : ?>

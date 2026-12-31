@@ -31,6 +31,11 @@ function dct_suche_saison( $q ) {
 	$url = get_permalink( $seite );
 	$hat = fn( ...$worte ) => (bool) array_filter( $worte, fn( $w ) => str_starts_with( $q, $w ) || ( strlen( $q ) > 4 && str_starts_with( $w, $q ) ) || str_contains( $q, "-$w" ) );
 	$aus = array();
+	$nr  = preg_match( '/(?<!\d)(\d{1,2})-?spieltag|spieltag-(\d{1,2})(?!\d)/', $q, $m ) ? (int) end( $m ) : 0;
+	if ( $nr && isset( dct_spieltage( dct_liga( true ) ?? array( 'spiele' => array() ) )[ $nr ] ) ) {
+		$t     = dct_spieltage( dct_liga( true ) )[ $nr ];
+		$aus[] = array( 'Spieltag', $nr . '. Spieltag', array_filter( $t['spiele'], fn( $s ) => isset( $s['tore'] ) ) ? 'Alle Ergebnisse und die Tabelle danach' : 'Alle Spiele und ihre Chancen', dct_spieltag_url( $nr ) );
+	}
 	if ( $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
 		$platz = dct_tabelle_da( $d ) ? dct_platz( $d ) - 1 : false;
 		$aus[] = array( 'Saison', 'Tabelle', false === $platz ? 'Bundesliga, dazu nur Heim, nur auswärts und die Pausentabelle' : 'Gladbach ist ' . ( $platz + 1 ) . '. mit ' . dct_menge( $d['tabelle'][ $platz ]['punkte'], 'Punkt', 'Punkten' ), $url . '#s-tabelle' );

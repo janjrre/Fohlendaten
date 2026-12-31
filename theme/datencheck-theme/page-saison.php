@@ -80,6 +80,7 @@ while ( have_posts() ) :
 					<section class="saison__tabelle" aria-labelledby="s-tabelle">
 						<h2 class="ueberschrift" id="s-tabelle">Tabelle</h2>
 						<?php echo dct_tabellen( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+						<?php if ( dct_seite_url( 'spieltag' ) && dct_liga( true ) ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_seite_url( 'spieltag' ) . '#spieltage' ); ?>">Alle <?php echo count( dct_spieltage( dct_liga( true ) ) ); ?> Spieltage</a></p><?php endif; ?>
 					</section>
 				<?php endif; ?>
 				<?php if ( count( $dct_bald ) > 1 ) : ?>

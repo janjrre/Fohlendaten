@@ -364,7 +364,7 @@ function dct_tb_seiten() {
  * Welche Unterseite gerade gemeint ist: Spielzettel, Gegner, Spielzeit, Spieler, Torjäger, Trainer oder zwei Spieler im Vergleich. Leer auf der Seite selbst.
  */
 function dct_tb_unterseite() {
-	foreach ( array( 'spielzettel', 'duell', 'spielzeit', 'profi', 'torjaeger', 'bank' ) as $name ) {
+	foreach ( array( 'spielzettel', 'duell', 'spielzeit', 'profi', 'torjaeger', 'bank', 'spieltag' ) as $name ) {
 		$wert = (string) get_query_var( $name );
 		if ( '' !== $wert ) {
 			return $wert;
@@ -397,6 +397,8 @@ function dct_tb_angaben( $post, $unter = '' ) {
 		$k = dct_tb_profi( $unter );
 	} elseif ( '' !== $unter && 'torjaeger' === $post->post_name ) {
 		$k = dct_tb_torseite( $unter );
+	} elseif ( '' !== $unter && 'spieltag' === $post->post_name ) {
+		$k = dct_tb_spieltag_nummer( $unter );
 	} elseif ( '' !== $unter && 'trainer' === $post->post_name ) {
 		$k = dct_tb_bank( $unter );
 	} elseif ( '' !== $unter && 'vergleich' === $post->post_name ) {

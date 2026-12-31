@@ -105,13 +105,24 @@ function dct_live_lage( $zeit, $l, $pokal = false ) {
 	return dct_live_still( $l ) ? 'Zuletzt gemeldet' : ( dct_live_pause( $zeit, $l ) ? 'Halbzeit' : 'Läuft gerade' );
 }
 
+/** Minuten seit dem Anstoß, höchstens bis kurz nach dem letzten Stand. */
+function dct_live_um( $l ) {
+	return ( ( empty( $l['geholt'] ) ? time() : min( time(), $l['geholt'] + 90 ) ) - ( $l['zeit'] ?? 0 ) ) / MINUTE_IN_SECONDS;
+}
+
+/** Die Minute, in der ein laufendes Spiel ungefähr ist, nie vor dem letzten Tor. */
+function dct_live_minute( $l, $tore ) {
+	$um = dct_live_um( $l );
+	return max( array_merge( array( 1, $um < 62 ? min( 45, $um ) : min( 90, $um - 17 ) ), array_map( 'abs', $tore ) ) );
+}
+
 /**
  * Der Verlauf bis zu diesem Moment, gezeichnet wie auf dem Spielzettel. Der Strich steht ungefähr da, wo das Spiel gerade ist.
  * Kommt nichts Neues, endet das Bild beim letzten Stand, den wir kennen.
  * Als Zahl steht die Minute nirgends, denn Nachspielzeit und Pause sind nie gleich lang.
  */
 function dct_live_lauf( $s, $l ) {
-	$um = ( ( empty( $l['geholt'] ) ? time() : min( time(), $l['geholt'] + 90 ) ) - ( $s['zeit'] ?? 0 ) ) / MINUTE_IN_SECONDS;
+	$um = dct_live_um( $l + $s );
 	// In der Verlängerung passt das Bild nicht mehr.
 	if ( empty( $l['stand'] ) || ( ! empty( $s['pokal'] ) && $um > 110 ) ) {
 		return '';
@@ -124,8 +135,7 @@ function dct_live_lauf( $s, $l ) {
 	if ( in_array( 0, $tore, true ) || count( $tore ) !== array_sum( $l['stand'] ) ) {
 		return '';
 	}
-	$jetzt = $um < 62 ? min( 45, $um ) : min( 90, $um - 17 );
-	$jetzt = empty( $l['fertig'] ) ? max( array_merge( array( 1, $jetzt ), array_map( 'abs', $tore ) ) ) : 93;
+	$jetzt = empty( $l['fertig'] ) ? dct_live_minute( $l + $s, $tore ) : 93;
 	return '<div class="live__lauf' . ( empty( $l['fertig'] ) ? '' : ' ist-aus' ) . '" aria-hidden="true" style="--x:' . round( $jetzt / 93, 3 ) . '"><span class="ausschlag">' . dct_ausschlag( $tore ) . '</span>'
 		. '<p class="abend__achse"><span>Anpfiff</span><span style="left:' . round( 45 / 93 * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p></div>';
 }

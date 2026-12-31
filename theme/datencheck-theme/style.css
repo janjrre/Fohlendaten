@@ -2580,14 +2580,18 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .spieltag__rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2rem var(--seite) 1.5rem; }
 .spieltag__spiele h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.35 var(--text); letter-spacing: 0; }
 .spieltag__spiele ol { margin-top: .5rem; border-top: 3px solid var(--schwarz); list-style: none; }
-.spieltag__spiele li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.4rem; padding: .5rem; border-bottom: 1px solid var(--linie); line-height: 1.35; }
-.spieltag__spiele li > div > p:first-child { font-weight: 600; font-size: var(--t3); }
-.spieltag__spiele li > b { flex: none; min-width: 3.4rem; padding: .25rem .5rem; background: var(--hell); color: var(--schwarz); font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+/* Am Handy: Namen und Ergebnis, darunter das Bild, darunter die Tore. Ab der breiten Liste steht das Bild in der Mitte. */
+.spieltag__spiele ol > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; min-height: 3.4rem; padding: .6rem .5rem; border-bottom: 1px solid var(--linie); line-height: 1.35; }
+.spieltag__spiele ol > li > p { font-weight: 600; font-size: var(--t3); } .spieltag__spiele ol > li > .ausschlag, .spieltag__spiele ol > li > .spieltag__chance, .spieltag__spiele ol > li > div { grid-column: 1 / -1; }
+.spieltag__spiele .ausschlag { height: 1.5rem; } .spieltag__spiele .ausschlag :is(.ist-vorn, .ist-hinten) { --f: var(--schwarz); } .spieltag__spiele .ausschlag[style] svg { clip-path: inset(0 calc(100% - var(--x) * 100%) 0 0); }
+.spieltag__chance { display: flex; gap: 2px; list-style: none; font: 700 var(--t2)/1 var(--text); font-variant-numeric: tabular-nums; } .spieltag__chance li { flex-basis: 0; min-width: max-content; padding: .3rem .35rem; }
+.spieltag__chance .ist-heim { background: var(--schwarz); color: #fff; } .spieltag__chance .ist-remis { background: var(--remis); color: #000; } .spieltag__chance .ist-gast { background: #fff; box-shadow: inset 0 0 0 1px var(--schwarz); color: var(--schwarz); }
+.spieltag__spiele li > b { min-width: 3.4rem; padding: .25rem .5rem; background: var(--hell); color: var(--schwarz); font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
 .spieltag__spiele .klein span { display: inline-block; }
 .spieltag__spiele li > .ist-live::before { width: .5rem; height: .5rem; margin-right: .35rem; vertical-align: .32em; }
 .spieltag__spiele .ist-wir { background: var(--gruen); color: #fff; border-color: var(--gruen); }
-.spieltag__spiele .klein { margin-top: .125rem; } .spieltag__spiele .ist-wir .klein { color: inherit; }
-.spieltag__spiele .spieltag__wirkung { display: flex; align-items: center; gap: .5rem; margin-top: .125rem; font-size: var(--t2); } .spieltag__wirkung::before { content: ""; flex: none; width: .72rem; height: .72rem; border: 2px solid var(--gruen); } .spieltag__wirkung.ist-gut::before { background: var(--gruen); } .spieltag__wirkung.ist-schlecht::before { border-color: var(--schwarz); background: var(--schwarz); }
+.spieltag__spiele .ist-wir :is(.klein, a) { color: inherit; } .spieltag__spiele .ist-wir a:focus-visible { outline-color: #fff; } .spieltag__spiele li > div { margin-top: -.2rem; }
+.spieltag__spiele .spieltag__wirkung { display: flex; align-items: center; gap: .5rem; font-size: var(--t2); } .spieltag__wirkung::before { content: ""; flex: none; width: .72rem; height: .72rem; border: 2px solid var(--gruen); } .spieltag__wirkung.ist-gut::before { background: var(--gruen); } .spieltag__wirkung.ist-schlecht::before { border-color: var(--schwarz); background: var(--schwarz); }
 .spieltag__tabelle .tabelle { margin-top: 1rem; border-top: 3px solid var(--schwarz); }
 .spieltag__tabelle th i { display: inline-flex; align-items: center; gap: .25rem; margin-left: .5rem; color: var(--grau); font-size: var(--t2); font-style: normal; font-weight: 400; } .spieltag__tabelle th i::before { content: ""; width: .6rem; height: .5rem; background: var(--schwarz); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .spieltag__tabelle .ist-tief::before { background: var(--gegen); rotate: 180deg; } .spieltag__tabelle .ist-wir th i { color: #fff; } .spieltag__tabelle .ist-wir th i::before { background: #fff; }
 .spieltag__tabelle .klein { margin-top: .5rem; }
@@ -3107,7 +3111,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Stark vergrößerte Schrift: Die Breite zählt hier in Buchstaben, normale Handys mit 320 px haben 20em. */
 @media (max-width: 19.9em) {
 	:is(.blaettern, .gegen > .blaettern, .gegen__kopf .blaettern) { display: flex; flex-wrap: wrap; justify-content: space-between; min-width: 0; }
-	.legende--punkte, .spiel__letzte ol, .spieltag__spiele li { flex-wrap: wrap; }
+	.legende--punkte, .spiel__letzte ol { flex-wrap: wrap; }
 	:is(.hinweis__innen, .regal, .stoeber, .wechsel, .damals__innen, .trainer__kopf.trainer__kopf) { grid-template-columns: minmax(0, 1fr); }
 	.reise__lauf { grid-template-columns: minmax(0, 1fr); }
 	.abende__kopf ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .partie__spiele li span { overflow-wrap: anywhere; }
@@ -4263,6 +4267,23 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 /* ---------- Saison: die Spiele nach den nächsten sechs ---------- */
 .saison__bald summary { min-height: 2.75rem; padding: .75rem 0 .75rem 1.375rem; text-indent: -1.375rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .saison__bald details .spiele { border-top: 1px solid var(--linie); }
+
+/* ---------- Jeder Spieltag hat eine Seite ---------- */
+.spieltag__titel > .blaettern { gap: 0 .25rem; margin-bottom: 1rem; color: #fff; } .spieltag__titel .blaettern a { color: inherit; }
+.spieltag__kopf .chancen { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); } .spieltag__kopf .chancen .ist-s { color: var(--schwarz); } .spieltag__kopf .chancen__namen { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); } .spieltag__wette > p:last-child { margin-top: 1rem; font-size: var(--t3); line-height: 1.5; color: var(--d-text); }
+.spieltage { padding: 1rem var(--seite) 2.5rem; } .spieltage .klein { margin-top: .5rem; }
+.spieltage ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; margin-top: 1rem; list-style: none; }
+.spieltage li a { display: grid; place-items: center; min-height: 2.75rem; border: 1px solid var(--linie); color: inherit; font: 700 var(--t3)/1 var(--text); font-variant-numeric: tabular-nums; text-decoration: none; }
+.spieltage .ist-s a { background: var(--gruen); border-color: var(--gruen); color: #fff; } .spieltage .ist-u a { background: var(--remis); border-color: var(--remis); color: #000; } .spieltage .ist-n a { background: var(--schwarz); border-color: var(--schwarz); color: #fff; }
+.spieltage a[aria-current] { outline: 3px solid var(--schwarz); outline-offset: 2px; } @media (hover: hover) { .spieltage a:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; } }
+@media (min-width: 40rem) {
+	.spieltag__spiele ol > li { grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) 3.6rem; } .spieltag__spiele ol > li > p { grid-column: 1; } .spieltag__spiele ol > li > b { grid-column: 3; grid-row: 1 / span 2; }
+	.spieltag__spiele ol > li > .ausschlag { grid-column: 2; grid-row: 1; } .spieltag__spiele ol > li > div:last-child { grid-column: 1 / 3; } .spieltag__spiele ol > .ist-offen > .spieltag__chance { grid-column: 2 / -1; grid-row: 1; }
+	.spieltag__spiele ol > li:not(:has(> div)) > * { grid-row: 1; } .spieltag__spiele ol > .ist-wir > :is(p, div) { grid-column: 1 / 3; }
+}
+@media (forced-colors: active) { .spieltage li a, .spieltag__chance li { forced-color-adjust: none; } .spieltage li:not([class]) a { border-color: CanvasText; background: Canvas; color: LinkText; } .spieltage a[aria-current] { outline-color: Highlight; } }
+@media print { .spieltage, .spieltag__titel > .blaettern { display: none; } .spieltag__chance li { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@media (min-width: 60rem) { .spieltage { padding-block: 0 3rem; } .spieltage ol { grid-template-columns: repeat(17, minmax(0, 1fr)); } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

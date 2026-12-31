@@ -432,6 +432,31 @@ if ( $s ) {
 	$pruefe( 'Spieltag: Was einer steigt, fallen die anderen', array_sum( array_column( $s['tabelle'], 'mehr' ) ), 0 );
 	$pruefe( 'Spieltag: Gladbach ist dabei', array( null !== $s['wir'], $s['platz']['id'] ), array( true, DCT_VEREIN ) );
 }
+// Jeder Spieltag hat eine Seite
+$eins = fn( $heim, $gast, $stand, $lauf, $wir = false ) => array( 'heim' => $heim, 'gast' => $gast, 'wir' => $wir, 'daheim' => 'Gladbach' === $heim, 'stand' => $stand, 'fertig' => (bool) $stand, 'lauf' => $lauf, 'chancen' => null, 'verlegt' => false );
+$tag_ = fn( $spiele, $platz = null ) => array( 'nr' => 9, 'spiele' => $spiele, 'wir' => array_values( array_filter( $spiele, fn( $x ) => $x['wir'] ) )[0] ?? null, 'platz' => $platz, 'tabelle' => array_fill( 0, 18, array() ), 'fertig' => true, 'angefangen' => true, 'alt' => true, 'offen' => false );
+$pruefe( 'Spieltag: Der Satz zu Gladbach', array_map( fn( $x ) => str_replace( "\u{a0}", ' ', dct_spieltag_satz( $tag_( array( $x[0] ), $x[1] ) ) ), array(
+	array( $eins( 'Schalke', 'Gladbach', array( 2, 1 ), array(), true ), array( 'platz' => 18, 'mehr' => -1 ) ),
+	array( $eins( 'Gladbach', 'HSV', array( 2, 1 ), array(), true ), array( 'platz' => 12, 'mehr' => 3 ) ),
+	array( $eins( 'HSV', 'Gladbach', array( 1, 1 ), array(), true ), array( 'platz' => 18, 'mehr' => 0 ) ),
+	array( $eins( 'Gladbach', 'Köln', null, null, true ), null ),
+) ), array( 'Gladbach verlor 1:2 auf Schalke und fiel von Platz 17 auf den letzten Platz.', 'Gladbach gewann 2:1 gegen den HSV und kletterte von Platz 15 auf Platz 12.', 'Gladbach spielte 1:1 beim HSV und blieb auf dem letzten Platz.', '' ) );
+$pruefe( 'Spieltag: Gedreht, spät entschieden, hoch gewonnen', array_map( fn( $x ) => dct_spieltag_auffaellig( $tag_( $x ) ), array(
+	array( $eins( 'Köln', 'HSV', array( 1, 2 ), array( 10, -50, -90 ) ), $eins( 'Mainz', 'Bremen', array( 2, 2 ), array( -1, -2, 88, 89 ) ) ),
+	array( $eins( 'Bayern', 'Union', array( 5, 0 ), array( 1, 2, 3, 4, 90 ) ), $eins( 'Köln', 'Mainz', array( 2, 1 ), array( 30, -89, 90 ) ) ),
+	array( $eins( 'Köln', 'Mainz', array( 1, 0 ), array( 30 ) ), $eins( 'Köln', 'Ulm', array( 3, 1 ), null ) ),
+) ), array( 'Der HSV drehte einen Rückstand. In den letzten Minuten traf der HSV zum Sieg.', 'In den letzten Minuten traf Köln zum Sieg. Den höchsten Sieg schaffte Bayern mit 5:0 gegen Union.', '' ) );
+$pruefe( 'Spieltag: Minuten nur, wenn jedes Tor eine hat', array( dct_spieltag_minuten( array( 'tore' => array( 12, -91 ) ), null ), dct_spieltag_minuten( array( 'tore' => array( 45 ), 'luecke' => true ), null ), dct_spieltag_minuten( array(), array( 'stand' => array( 1, 1 ), 'tore' => array( array( 'minute' => '45.+2', 'wir' => true ), array( 'minute' => '60.', 'wir' => false ) ) ) ), dct_spieltag_minuten( array(), array( 'stand' => array( 2, 0 ), 'tore' => array( array( 'minute' => '45.', 'wir' => true ) ) ) ), dct_spieltag_minuten( array(), array( 'stand' => null, 'tore' => array() ) ) ), array( array( 12, -90 ), null, array( 45, -60 ), null, null ) );
+if ( $l && dct_seite_url( 'spieltag' ) ) {
+	$alle_ = array_map( 'dct_spieltag_nummer', array_keys( dct_spieltage( $l ) ) );
+	$pruefe( 'Spieltage: Jedes Spiel steht auf genau einer Seite, Gladbach auf jeder', array( array_sum( array_map( fn( $d ) => count( $d['spiele'] ), $alle_ ) ), count( array_filter( $alle_, fn( $d ) => ! $d['wir'] ) ) ), array( count( $l['spiele'] ) + count( $l['rest'] ?? array() ), 0 ) );
+	$pruefe( 'Spieltage: Chancen ergeben zusammen 100', array_filter( dct_spieltag_chancen(), fn( $c ) => 100 !== array_sum( $c ) || min( $c ) < 0 ), array() );
+	$pruefe( 'Spieltage: Plätze gleichen sich aus', array_filter( $alle_, fn( $d ) => 0 !== array_sum( array_column( $d['tabelle'], 'mehr' ) ) ), array() );
+	$fertig_ = array_filter( $alle_, fn( $d ) => $d['fertig'] );
+	$letzter_ = $fertig_ ? end( $fertig_ ) : null;
+	$pruefe( 'Spieltage: Die Tabelle nach dem letzten gespielten ist die heutige', $letzter_ && ! array_filter( $l['spiele'], fn( $x ) => $x['zeit'] > $letzter_['bis'] ) ? array_column( $letzter_['tabelle'], 'punkte', 'name' ) : 0, $letzter_ && ! array_filter( $l['spiele'], fn( $x ) => $x['zeit'] > $letzter_['bis'] ) ? array_column( dct_liga_tabelle( $l ), 'punkte', 'name' ) : 0 );
+	$pruefe( 'Spieltage: Der laufende steht auf der Hauptseite, jeder andere hat eine Adresse', array( dct_spieltag_url( dct_spieltag_jetzt( $l )['nr'] ), count( array_unique( array_map( 'dct_spieltag_url', array_keys( dct_spieltage( $l ) ) ) ) ) ), array( dct_seite_url( 'spieltag' ), count( $alle_ ) ) );
+}
 $ics = dct_kalender();
 $pruefe( 'Kalender: ein Eintrag je Spiel, jede Nummer einmal', array( substr_count( $ics, 'BEGIN:VEVENT' ), substr_count( $ics, 'END:VEVENT' ), count( array_unique( preg_match_all( '/^UID:.*$/m', $ics, $u ) ? $u[0] : array() ) ) ), array_fill( 0, 3, count( dct_saison()['spiele'] ) ) );
 $pruefe( 'Kalender: keine Zeile über 75 Bytes, sauber in UTF-8', array( array_filter( explode( "\r\n", $ics ), fn( $z ) => strlen( $z ) > 75 || ! mb_check_encoding( $z, 'UTF-8' ) ), substr_count( str_replace( "\r\n", '', $ics ), "\n" ) ), array( array(), 0 ) );

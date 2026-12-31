@@ -56,13 +56,14 @@ function dct_liga_holen() {
 	$alt  = get_option( 'dct_liga' );
 	$alt  = is_array( $alt ) && ( $alt['jahr'] ?? 0 ) === $d['jahr'] ? $alt : null;
 	$soll = intdiv( array_sum( array_column( $d['tabelle'], 'spiele' ) ), 2 );
-	if ( $alt && isset( $alt['rest'] ) && count( $alt['spiele'] ) === $soll && ! $alt['luecken'] && $alt['stand'] > time() - DAY_IN_SECONDS ) {
+	if ( $alt && isset( $alt['rest'], $alt['namen'] ) && count( $alt['spiele'] ) === $soll && ! $alt['luecken'] && $alt['stand'] > time() - DAY_IN_SECONDS ) {
 		return $alt;
 	}
 	$offen  = array();
 	$roh    = dct_liga_lesen( 'getmatchdata/' . ( $d['liga'] ?? 'bl1' ) . '/' . $d['jahr'], 25 );
 	$spiele = array();
 	$rest   = array();
+	$namen  = array();
 	$neue   = 0;
 	$fehlt  = 0;
 	foreach ( array_filter( $roh ?? array(), 'is_array' ) as $s ) {
@@ -80,6 +81,8 @@ function dct_liga_holen() {
 			continue;
 		}
 		$spiele[] = $paar + array( 'tore' => $tore[0] ) + ( $tore[1] ? array( 'luecke' => true ) : array() );
+		// Minute und Schütze zu jedem Tor, für die Seiten der Spieltage. Fehlt etwas in der Liste, steht dort nur das Ergebnis.
+		$namen[ $paar['heim'] . '-' . $paar['gast'] ] = $tore[1] ? array() : array_map( fn( $t ) => array( $t['minute'], $t['name'] ), dct_live_lesen( $s, array( 'heim' => true, 'pokal' => false ) )['tore'] );
 		$fehlt   += (int) $tore[1];
 		$neue    += (int) ( $tore[1] && $zeit > time() - 2 * DAY_IN_SECONDS );
 	}
@@ -89,7 +92,7 @@ function dct_liga_holen() {
 	}
 	usort( $spiele, fn( $a, $b ) => $a['zeit'] <=> $b['zeit'] );
 	usort( $rest, fn( $a, $b ) => array( $a['zeit'], $a['tag'] ) <=> array( $b['zeit'], $b['tag'] ) );
-	$neu = array( 'jahr' => $d['jahr'], 'stand' => time(), 'luecken' => $fehlt, 'offen' => array_keys( array_filter( array_diff_key( $offen, array( 0 => 1, 34 => 1 ) ), fn( $z ) => 1 === count( $z ) && key( $z ) > time() ) ), 'vereine' => array_column( $d['tabelle'], 'name', 'id' ), 'spiele' => $spiele, 'rest' => $rest );
+	$neu = array( 'jahr' => $d['jahr'], 'stand' => time(), 'luecken' => $fehlt, 'offen' => array_keys( array_filter( array_diff_key( $offen, array( 0 => 1, 34 => 1 ) ), fn( $z ) => 1 === count( $z ) && key( $z ) > time() ) ), 'vereine' => array_column( $d['tabelle'], 'name', 'id' ), 'spiele' => $spiele, 'rest' => $rest, 'namen' => $namen );
 	// Gladbachs Platz und Punkte für jede Minute. Das ändert sich nur mit neuen Spielen.
 	$neu['reihe'] = array();
 	for ( $m = 1; $m <= DCT_ABPFIFF; $m++ ) {

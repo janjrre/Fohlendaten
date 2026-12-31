@@ -21,6 +21,7 @@ require get_template_directory() . '/inc/saison.php';
 require get_template_directory() . '/inc/abpfiff.php';
 require get_template_directory() . '/inc/prognose.php';
 require get_template_directory() . '/inc/spieltag.php';
+require get_template_directory() . '/inc/spieltag-seite.php';
 require get_template_directory() . '/inc/kalender.php';
 require get_template_directory() . '/inc/live.php';
 require get_template_directory() . '/inc/zeiten.php';

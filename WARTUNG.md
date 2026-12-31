@@ -25,6 +25,9 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 - **Sender:** „Live bei …“ vor jedem Spiel, auf „Spieltag live“ und im Kalender kommt aus dem Wochentag und der Anstoßzeit (`inc/fernsehen.php`). Die Rechte der Liga gelten bis 2028/29, danach verschwindet die Zeile von selbst, bis jemand die neuen Regeln einträgt und `DCT_RECHTE_BIS` erhöht. Was zusätzlich frei zu sehen ist, steht nur als allgemeiner Hinweis in der Fußzeile.
 - **Link zum Vorbericht:** Neben dem nächsten Spiel steht von selbst der neueste Beitrag der Rubriken Vorbericht oder Gegner aus den 14 Tagen davor, in dessen Titel der Gegner vorkommt (`dct_vorbericht()`). Ein Link in den Einstellungen geht vor.
 - **Torschützen der laufenden Saison:** `/saison/` zählt sie aus den Spielzetteln. Fehlt einer in der Quelle, steht das im Satz darunter.
+- **Seiten der Spieltage:** `/spieltag/13/` rechnet sich aus den Daten der laufenden Saison (`inc/spieltag-seite.php`), gespielte mit Verläufen und Tabelle danach, kommende mit Chancen und Sendern. Der laufende Spieltag steht auf `/spieltag/`, seine Nummer leitet dorthin. Zur neuen Saison gelten dieselben Adressen von selbst für sie.
+- **Spiele ohne festen Termin:** Ob eine Anstoßzeit feststeht, sagt nur `dct_termin_fest()` (`inc/saison.php`). OpenLigaDB trägt für alle späteren Spieltage Samstag, 15:30 Uhr als Platzhalter ein.
+- **Spiele für Suchmaschinen:** Jede Spielseite der laufenden Saison meldet ein `SportsEvent` mit Anstoß, Ort und Sender (`dct_zettel_ereignis`).
 - **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt. Große Schrift mit engem Zeilenabstand deckt dort die Zeile darüber zu, auch das meldet der Test. Dagegen hilft `forced-color-adjust: none` an der großen Schrift.
 
 ## Felder
