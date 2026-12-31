@@ -1,8 +1,9 @@
 <?php
 /**
- * Eine Seite für jeden mit zehn und mehr Bundesligatoren: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten.
+ * Alles über die Tore eines Schützen: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten (teile/tore.php).
  *
- * Adressen: /torjaeger/ und /torjaeger/jupp-heynckes/. Gerechnet wird mit dct_tor_liste(), im Browser wird nichts gespeichert.
+ * Gezeigt wird es auf der Seite des Gladbachers. /torjaeger/jupp-heynckes/ war früher die Adresse und leitet dorthin weiter (inc/gladbacher.php).
+ * Gerechnet wird mit dct_tor_liste(), im Browser wird nichts gespeichert.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -11,7 +12,7 @@ add_action( 'init', function () {
 	add_rewrite_rule( '^torjaeger/([a-z0-9-]+)/?$', 'index.php?pagename=torjaeger&torjaeger=$matches[1]', 'top' );
 } );
 
-/** Alle mit eigener Seite, die meisten Tore zuerst: „jupp-heynckes“ => Schütze aus dct_torjaeger(). */
+/** Alle mit zehn und mehr Bundesligatoren, die meisten zuerst: „jupp-heynckes“ => Schütze aus dct_torjaeger(). */
 function dct_torseiten() {
 	static $aus = null;
 	if ( null === $aus ) {
@@ -31,31 +32,10 @@ function dct_torseite_gewaehlt() {
 	return '' === $wert ? array() : ( dct_torseiten()[ $wert ] ?? null );
 }
 
-/**
- * Wer eine eigene Seite hat: Schlüssel => Adresse. Einen Tag lang gemerkt, sonst läse jeder Spielzettel für seine Links alle Spielzeiten durch.
- */
-function dct_torseiten_karte() {
-	static $aus = null;
-	if ( null !== $aus ) {
-		return $aus;
-	}
-	$da = get_transient( 'dct_torseiten' );
-	if ( ! is_array( $da ) || DCT_VERSION !== ( $da['v'] ?? '' ) ) {
-		$da = array( 'v' => DCT_VERSION, 'karte' => array_flip( array_map( fn( $s ) => $s['wer'], dct_torseiten() ) ) );
-		set_transient( 'dct_torseiten', $da, DAY_IN_SECONDS );
-	}
-	$aus = $da['karte'];
-	return $aus;
-}
-
-/** Adresse eines Schützen (Schlüssel aus dct_torjaeger()), leer ohne eigene Seite. */
+/** Adresse eines Schützen (Schlüssel aus dct_torjaeger()): seine Seite unter den Gladbachern, für Leute aus dem Kader das Profil. Leer, wenn es keine gibt. */
 function dct_torseite_url( $wer ) {
-	$seite = dct_seite_url( 'torjaeger' );
-	$kurz  = $seite ? dct_torseiten_karte()[ $wer ] ?? '' : '';
-	if ( '' === $kurz ) {
-		return '';
-	}
-	return get_option( 'permalink_structure' ) ? home_url( user_trailingslashit( 'torjaeger/' . $kurz ) ) : add_query_arg( 'torjaeger', $kurz, $seite );
+	$id = dct_gladbacher_schuetzen()[ $wer ] ?? '';
+	return ( $id ? dct_gladbacher_url( $id ) : '' ) ?: ( dct_seite_url( 'gladbacher' ) ? dct_torjaeger_kader()[ $wer ] ?? '' : '' );
 }
 
 /** Der Name mit Link auf die eigene Seite, wo es eine gibt. */
@@ -70,14 +50,6 @@ function dct_torseite_name( $nach, $jahr ) {
 	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $nach ) . '</a>' : esc_html( $nach );
 }
 
-add_action( 'wp', function () {
-	if ( is_page( 'torjaeger' ) && null === dct_torseite_gewaehlt() ) {
-		global $wp_query;
-		$wp_query->set_404();
-		status_header( 404 );
-		nocache_headers();
-	}
-} );
 add_filter( 'redirect_canonical', fn( $ziel ) => is_404() && get_query_var( 'torjaeger' ) ? false : $ziel );
 
 /** Der Nachname, bei „Raffael“ der ganze Name. */
@@ -253,52 +225,6 @@ function dct_torseite_daten( $d ) {
 	}
 	return array( 'tore' => $tore, 'spiele' => $spiele );
 }
-
-/* ---------- Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links ---------- */
-
-function dct_torseite_kopf() {
-	return is_page( 'torjaeger' ) && ! is_404() ? dct_torseite_gewaehlt() : array();
-}
-add_filter( 'single_post_title', function ( $titel, $post = null ) {
-	$s = $post && 'torjaeger' === $post->post_name ? dct_torseite_kopf() : array();
-	return $s ? $s['name'] . ': alle ' . $s['liga'] . ' Bundesligatore für Gladbach' : $titel;
-}, 10, 2 );
-add_filter( 'get_canonical_url', function ( $url, $post ) {
-	$s = 'torjaeger' === $post->post_name ? dct_torseite_kopf() : array();
-	return $s ? dct_torseite_url( $s['wer'] ) : $url;
-}, 10, 2 );
-add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
-	static $offen = false;
-	if ( 'dcw_beschreibung' !== $feld || $offen || ! did_action( 'wp' ) || is_admin() || (int) $id !== get_queried_object_id() ) {
-		return $wert;
-	}
-	$offen = true;
-	$s     = dct_torseite_kopf();
-	$offen = false;
-	if ( ! $s ) {
-		return $wert;
-	}
-	$n    = $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'];
-	$text = 'Jedes Tor von ' . $s['name'] . ' für Borussia Mönchengladbach mit Gegner, Datum und Minute: ' . ( $n > $s['liga'] ? $s['liga'] . ' in der Bundesliga, ' . $n . ' in allen Pflichtspielen.' : $s['liga'] . ' in der Bundesliga. Mit Zwischenstand und Endstand.' );
-	return $einzeln ? $text : array( $text );
-}, 10, 4 );
-
-// Strukturierte Daten: Um wen geht es? Der Verein bleibt als zweites Thema stehen.
-add_filter( 'dcw_seo_graph', function ( $graph ) {
-	$s = dct_torseite_kopf();
-	foreach ( $s ? $graph : array() as $i => $teil ) {
-		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
-			$graph[ $i ]['about'] = array_values( array_filter( array( array( '@type' => 'Person', '@id' => dct_torseite_url( $s['wer'] ) . '#person', 'name' => $s['name'], 'jobTitle' => 'Fußballspieler' ), $teil['about'] ?? array() ) ) );
-		}
-	}
-	return $graph;
-} );
-add_action( 'init', function () {
-	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
-		require_once __DIR__ . '/klasse-sitemap.php';
-		wp_register_sitemap_provider( 'torjaeger', new DCT_Sitemap( 'torjaeger', fn() => dct_seite_url( 'torjaeger' ) ? array_map( fn( $s ) => dct_torseite_url( $s['wer'] ), array_values( dct_torseiten() ) ) : array() ) );
-	}
-} );
 
 /* ---------- Auf der Seite einer Spielzeit ---------- */
 

@@ -337,7 +337,7 @@ function dct_pokal_auffaellig() {
 		$spiele = array_values( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && ( 'DFB-Pokal' === $s['wett'] ) === $dfb ) );
 		foreach ( array( 'Höchster Sieg ' => 1, 'Höchste Niederlage ' => -1 ) as $was => $v ) {
 			usort( $spiele, fn( $a, $b ) => array( $v * ( $b['tore'] - $b['gegen'] ), $v > 0 ? $b['tore'] : $b['gegen'], $b['datum'] ) <=> array( $v * ( $a['tore'] - $a['gegen'] ), $v > 0 ? $a['tore'] : $a['gegen'], $a['datum'] ) );
-			$aus[] = array( $spiele[0]['tore'] . ':' . $spiele[0]['gegen'], $was . $name, $ort( $spiele[0] ), dct_pokal_zettel_url( $spiele[0] ) );
+			$aus[] = array( $spiele[0]['tore'] . ':' . $spiele[0]['gegen'], $was . $name, dct_gleich_hoch( $spiele, $ort ), dct_pokal_zettel_url( $spiele[0] ) );
 		}
 	}
 	$oft   = array_count_values( array_map( fn( $s ) => $s['gegner'], dct_pokal() ) );

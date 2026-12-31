@@ -144,6 +144,21 @@ function dct_duell_feld( $spiele, $wahl ) {
 }
 
 /**
+ * Dasselbe Ergebnis gab es mehr als einmal: beide Spiele nennen, ab dreien „dreimal, zuletzt …“. $spiele ist schon sortiert, vorn steht das gemeinte.
+ */
+function dct_gleich_hoch( $spiele, $satz ) {
+	$gleich = array_values( array_filter( $spiele, fn( $s ) => $s['tore'] === $spiele[0]['tore'] && $s['gegen'] === $spiele[0]['gegen'] ) );
+	usort( $gleich, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
+	$n = count( $gleich );
+	if ( $n > 2 ) {
+		return dct_mal( $n ) . ', zuletzt ' . $satz( $gleich[0] );
+	}
+	// „zu Hause, 12. Mai 1984 und 30. Mai 1981“: Was gleich anfängt, steht nur einmal da.
+	$teile = array_map( fn( $s ) => explode( ', ', $satz( $s ), 2 ), $gleich );
+	return 2 === $n && $teile[0][0] === $teile[1][0] ? $teile[0][0] . ', ' . $teile[0][1] . ' und ' . $teile[1][1] : implode( ', und ', array_map( $satz, $gleich ) );
+}
+
+/**
  * Was auffällt: array( Zahl, Überschrift, Text ).
  */
 function dct_duell_auffaellig( $spiele ) {
@@ -152,14 +167,14 @@ function dct_duell_auffaellig( $spiele ) {
 	$satz  = fn( $s ) => ( $s['heim'] ? 'zu Hause, ' : 'auswärts, ' ) . $tag( $s );
 	$sortiert = $spiele;
 	usort( $sortiert, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'], $b['datum'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'], $a['datum'] ) );
-	$hoch = $sortiert[0];
+	$hoch = $sortiert;
 	usort( $sortiert, fn( $a, $b ) => array( $b['gegen'] - $b['tore'], $b['gegen'], $b['datum'] ) <=> array( $a['gegen'] - $a['tore'], $a['gegen'], $a['datum'] ) );
-	$tief = $sortiert[0];
-	if ( $hoch['tore'] > $hoch['gegen'] ) {
-		$aus[] = array( $hoch['tore'] . ':' . $hoch['gegen'], 'Höchster Sieg', $satz( $hoch ) );
+	$tief = $sortiert;
+	if ( $hoch[0]['tore'] > $hoch[0]['gegen'] ) {
+		$aus[] = array( $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Höchster Sieg', dct_gleich_hoch( $hoch, $satz ) );
 	}
-	if ( $tief['tore'] < $tief['gegen'] ) {
-		$aus[] = array( $tief['tore'] . ':' . $tief['gegen'], 'Höchste Niederlage', $satz( $tief ) );
+	if ( $tief[0]['tore'] < $tief[0]['gegen'] ) {
+		$aus[] = array( $tief[0]['tore'] . ':' . $tief[0]['gegen'], 'Höchste Niederlage', dct_gleich_hoch( $tief, $satz ) );
 	}
 	// Der letzte Sieg, getrennt nach zu Hause und auswärts.
 	foreach ( array( 'zu Hause', 'auswärts' ) as $i => $ort ) {

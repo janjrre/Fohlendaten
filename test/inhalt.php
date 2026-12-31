@@ -133,6 +133,8 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'auswaerts', 'post_title' => 'Auswärts seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'minute-fuer-minute', 'post_title' => 'Minute für Minute' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'torjaeger', 'post_title' => 'Gladbachs Torjäger' ) );
+$seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'gladbacher', 'post_title' => 'Alle Gladbacher' ) );
+update_post_meta( $seite, 'fd_gladbacher', wp_slash( wp_json_encode( array( 'jupp-heynckes' => array( 'satz' => 'Ein erfundener Satz über einen Stürmer, der hier nur die Zeilen füllt.', 'text' => array( $absatz[0], $absatz[1], $absatz[2] ), 'quellen' => array( array( 'Eine erfundene Quelle', 'https://example.org/' ), array( 'Noch eine Quelle mit etwas längerem Namen', 'https://example.org/zwei/' ) ) ), 'uwe-kamps' => array( 'satz' => 'Noch ein erfundener Satz.', 'text' => array( $absatz[3] ), 'quellen' => array( array( 'Eine erfundene Quelle', 'https://example.org/' ) ) ) ), JSON_UNESCAPED_UNICODE ) ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'zu-hause', 'post_title' => 'Zu Hause' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'saisonschal', 'post_title' => 'Der Saisonschal' ) );
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ueberraschungen', 'post_title' => 'Gladbachs größte Überraschungen' ) );

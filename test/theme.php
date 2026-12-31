@@ -152,7 +152,7 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
-	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Torjäger Norbert Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
 	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 5:0', 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
 }
 
@@ -1138,10 +1138,10 @@ foreach ( dct_profil_zeiten() as $p ) {
 	$t_frisch[ $p['jahr'] ] = dct_tore_saison( $p );
 }
 $pruefe( 'Torjäger: Der Zwischenspeicher hält dieselben Tore wie die Spielzettel, die laufende Saison fehlt darin', array( dct_tore_alt() === array_intersect_key( $t_frisch, dct_tore_alt() ), count( dct_tore_alt() ) > 59, isset( dct_tore_alt()[ $t_jetzt ] ) && dct_saison() ), array( true, true, false ) );
-// Jeder mit mindestens zehn Bundesligatoren hat eine eigene Seite.
+// Wer mindestens zehnmal in der Bundesliga traf, bei dem steht jedes Tor im Bild.
 $t_seiten = dct_torseiten();
 $t_summen = array_map( 'dct_torseite', $t_seiten );
-$pruefe( 'Torseiten: Jeder mit mindestens zehn Ligatoren, jede Adresse einmal und ohne Umlaut', array( count( $t_seiten ), array_filter( array_keys( $t_seiten ), fn( $k ) => ! preg_match( '/^[a-z0-9-]+$/', $k ) ), isset( $t_seiten['jupp-heynckes'], $t_seiten['guenter-netzer'], $t_seiten['raffael'], $t_seiten['arie-van-lent'] ) ), array( count( array_filter( $t_wer, fn( $s ) => $s['liga'] > 9 ) ), array(), true ) );
+$pruefe( 'Torbilder: Jeder mit mindestens zehn Ligatoren, jede Adresse einmal und ohne Umlaut', array( count( $t_seiten ), array_filter( array_keys( $t_seiten ), fn( $k ) => ! preg_match( '/^[a-z0-9-]+$/', $k ) ), isset( $t_seiten['jupp-heynckes'], $t_seiten['guenter-netzer'], $t_seiten['raffael'], $t_seiten['arie-van-lent'] ) ), array( count( array_filter( $t_wer, fn( $s ) => $s['liga'] > 9 ) ), array(), true ) );
 $pruefe( 'Torseiten: Saisons, Viertelstunden, Orte und Gegner ergeben dieselbe Summe, die Bilanz so viele Spiele', array_keys( array_filter( $t_summen, function ( $d ) {
 	$n = count( $d['tore'] );
 	return array_sum( $d['saisons'] ) !== $n || array_sum( $d['viertel'] ) !== $n || array_sum( $d['wo'] ) !== $n || array_sum( $d['gegner'] ) !== $n || array_sum( $d['bilanz'] ) !== count( $d['spiele'] );
@@ -1152,6 +1152,20 @@ $pruefe( 'Torseiten: Jedes Tor hat Minute und Spielstand, kein Punkt liegt auße
 } ) ), $t_summen ) ), 0 );
 $t_h = dct_torseite( $t_seiten['jupp-heynckes'] );
 $pruefe( 'Torseiten: Heynckes 263 Tore, fünf beim 12:0. Das Eigentor von 1972 zählt nicht für Nickel', array( count( array_filter( $t_h['tore'], fn( $t ) => $t['saison'] < $t_jetzt ) ), count( $t_h['gross'][0]['tore'] ), $t_h['gross'][0]['tor']['tore'], array_key_first( dct_torseite( $t_seiten['harald-nickel'] )['saisons'] ) ), array( 263, 5, 12, 1979 ) );
+// Alle Gladbacher: Jeder Torschütze hat seine Seite, die Zahlen passen zum Archiv und jede Besonderheit ist ein ganzer Satz.
+$g_alle = dct_gladbacher();
+$g_jahr = dct_saison_beginn();
+$pruefe( 'Gladbacher: Jeder Torschütze ist dabei, jede Adresse einmal und ohne Umlaut', array( array_values( array_diff( array_keys( $t_wer ), array_keys( dct_gladbacher_schuetzen() ), array_map( fn( $w ) => $t_wer[ $w ]['erst'] && $t_wer[ $w ]['erst']['saison'] >= $g_jahr ? $w : '', array_keys( $t_wer ) ) ) ), array_filter( array_keys( $g_alle ), fn( $k ) => ! preg_match( '/^[a-z0-9]+(-[a-z0-9]+)*$/', $k ) ), count( $g_alle ) > 400 ), array( array(), array(), true ) );
+$pruefe( 'Gladbacher: Zeiten laufen vorwärts, jede Spielzeit liegt in der Zeit, ein Alter steht nur bis neunzig da', array_keys( array_filter( $g_alle, function ( $e ) use ( $g_jahr ) {
+	$zu = array_filter( $e['z'], fn( $z ) => $z[0] < 1900 || $z[0] > $g_jahr + 1 || ( $z[1] && $z[1] < $z[0] ) );
+	$ab = $e['z'] ? array_filter( $e['j'], fn( $j ) => $j < $e['z'][0][0] - 1 || $j > ( end( $e['z'] )[1] ?? $g_jahr ) ) : array();
+	return ! $e['n'] || ( ! $e['z'] && ! $e['wer'] ) || $zu || $ab || ( $e['g'] && ! $e['x'] && (int) substr( $e['g'], 0, 4 ) < $g_jahr - 90 && str_contains( dct_gladbacher_pass( $e )['Geboren'], ' Jahre' ) );
+} ) ), array() );
+$pruefe( 'Gladbacher: Bundesligatore weichen bei höchstens fünf vom Archiv ab, und dann nur um ein Tor', array( count( $g_ab = array_filter( $g_alle, fn( $e ) => $e['bu'] && $e['wer'] && isset( $t_wer[ $e['wer'] ] ) && ! dct_spieler_url( $e['id'] ) && ( ! $e['z'] || end( $e['z'] )[1] ) && $e['bu'][1] !== $t_wer[ $e['wer'] ]['liga'] ) ) < 6, array_filter( $g_ab, fn( $e ) => abs( $e['bu'][1] - $t_wer[ $e['wer'] ]['liga'] ) > 1 ) ), array( true, array() ) );
+$pruefe( 'Gladbacher: Jede Besonderheit hat ein Wort und einen Satz mit Punkt, keine steht zweimal da', array_keys( array_filter( $g_alle, function ( $e ) use ( $t_wer ) {
+	$x = dct_gladbacher_besonderes( $e, $t_wer[ $e['wer'] ] ?? null );
+	return count( array_unique( array_column( $x, 'wort' ) ) ) !== count( $x ) || array_filter( $x, fn( $y ) => '' === trim( $y['wort'] ) || ! preg_match( '/[^.]\.$/', wp_strip_all_tags( $y['text'] ) ) || str_contains( $y['text'], '  ' ) );
+} ) ), array() );
 // Saisonseite: Kästchen und Eigentore ergeben die Tore der Tabelle.
 $pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Ligatore', array_filter( array_column( dct_archiv()['zeiten'], 0 ), function ( $jahr ) {
 	$z    = dct_spielzeit( $jahr );
@@ -1218,7 +1232,7 @@ $pruefe( 'Saisonschal: Auf den Spielseiten zeigt er auf das richtige Spiel, im P
 ) === array( true, array( 'Vor dem ersten Ligaspiel', 'Nach Ligaspiel x von 34' ) ), true );
 $pruefe( 'Saisonschal: Teilen-Bild für die Seite und jede Saison, keins für eine falsche', array( (bool) dct_tb_schal(), (bool) dct_tb_schal( '1970-71' ), dct_tb_schal( '1970-72' ), dct_tb_schal( '1950-51' ) ), array( true, true, null, null ) );
 $t_st = (string) file_get_contents( get_theme_file_path( 'page-stoebern.php' ) );
-$pruefe( 'Stöbern: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array_filter( array_map( fn( $w ) => $w['slug'] . ' ' . substr_count( $t_st, "'" . $w['slug'] . "'" ), dct_werkzeuge() ), fn( $x ) => ! str_ends_with( $x, ' 1' ) ), array() );
+$pruefe( 'Stöbern: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array_filter( array_map( fn( $w ) => $w['slug'] . ' ' . substr_count( $t_st, "'" . $w['slug'] . "'" ) - substr_count( $t_st, "dct_seite_url( '" . $w['slug'] . "' )" ), dct_werkzeuge() ), fn( $x ) => ! str_ends_with( $x, ' 1' ) ), array() );
 $t_h = dct_heim_spiele();
 $pruefe( 'Zu Hause: jedes Heimspiel in der Liga hat einen Platz, 628 Bundesligaspiele am Bökelberg, drei woanders', array( count( $t_h ) === count( array_filter( dct_alle_spiele(), fn( $s ) => $s['heim'] ) ), count( array_filter( dct_heim_spiele( 'berg' ), fn( $s ) => 1 === $s['liga'] ) ), array_map( fn( $s ) => $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'], dct_heim_spiele( 'fern' ) ) ), array( true, 628, array( 'Düsseldorf 3:2', 'Schalke 2:1', 'Dortmund 12:0' ) ) );
 $t_r = dct_heim_reihen( false ) + dct_heim_reihen( true );

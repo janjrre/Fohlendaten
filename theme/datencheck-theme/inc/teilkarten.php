@@ -356,30 +356,94 @@ function dct_tb_zu_hause() {
 	);
 }
 
-/** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
-function dct_tb_torseite( $kurz ) {
-	$s = dct_torseiten()[ $kurz ] ?? null;
-	if ( ! $s ) {
+/** „Alle Gladbacher“: jeder Streifen ein Spieler, von seinem ersten bis zu seinem letzten Jahr, grün der mit den meisten Ligaspielen. */
+function dct_tb_gladbacher_alle() {
+	$band = dct_gladbacher_band();
+	if ( count( $band ) < 50 ) {
 		return null;
 	}
-	$d     = dct_torseite( $s );
-	$jahre = array_keys( $d['saisons'] );
-	$orte  = array_map( fn( $t ) => dct_torseite_ort( $t, $jahre, $d['laenge'] ), $d['tore'] );
+	$von   = min( array_column( $band, 1 ) );
+	$jahre = max( array_column( $band, 2 ) ) + 1 - $von;
+	$meist = max( array_column( $band, 3 ) );
+	$wer   = array_values( array_filter( $band, fn( $x ) => $x[3] === $meist ) )[0][0];
 	return array(
-		'titel'  => $s['name'],
-		'rubrik' => $s['liga'] . ' Bundesligatore für Gladbach',
+		'titel'  => 'Alle Gladbacher',
+		'rubrik' => count( dct_gladbacher() ) . ' Spieler, jeder mit eigener Seite',
 		'jahr'   => '',
-		'fuss'   => 'Jeder Punkt ein Tor in Liga und Pokal: links die ersten, rechts die letzten, oben Anpfiff, unten Abpfiff',
-		'rechts' => function ( $bild ) use ( $orte ) {
-			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
-			$f = imagesx( $bild ) / 1200;
-			$r = (int) round( ( count( $orte ) > 120 ? 15 : ( count( $orte ) > 40 ? 20 : 26 ) ) * $f );
-			foreach ( $orte as $o ) {
-				imagefilledellipse( $bild, (int) round( ( 630 + $o[0] * 540 ) * $f ), (int) round( ( 34 + $o[1] * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, '#ffffff' ) );
+		'fuss'   => 'Jeder Streifen ein Spieler, vom ersten bis zum letzten Jahr, grün ist ' . str_replace( ' ', "\u{a0}", dct_gladbacher()[ $wer ]['n'] ),
+		'rechts' => function ( $bild ) use ( $band, $von, $jahre, $wer ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 570 / count( $band );
+			foreach ( $band as $i => $x ) {
+				$ist = $x[0] === $wer;
+				dct_tb_flaeche( $bild, 630 + ( $x[1] - $von ) / $jahre * 540, 30 + $i * $h - ( $ist ? 2 : 0 ), max( 4, ( $x[2] + 1 - $x[1] ) / $jahre * 540 - 1 ), $ist ? $h + 4 : max( 1, $h - .5 ), $ist ? '#00803c' : '#93a098' );
 			}
 		},
-		'spur'   => count( $orte ),
-		'name'   => 'torjaeger-' . $kurz,
+		'spur'   => array( count( $band ), $wer ),
+	);
+}
+
+/** Ein Gladbacher: ab zehn Bundesligatoren jedes als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. Sonst groß, was ihn ausmacht. */
+function dct_tb_gladbacher( $id ) {
+	$e = dct_gladbacher()[ $id ] ?? null;
+	if ( ! $e ) {
+		return null;
+	}
+	$s    = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
+	$k    = array( 'titel' => $e['n'], 'rubrik' => dct_gladbacher_wer( $e ), 'jahr' => '', 'name' => 'gladbacher-' . $id );
+	$gruen = fn( $bild ) => dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+	if ( $s && $s['liga'] > 9 ) {
+		$d     = dct_torseite( $s );
+		$jahre = array_keys( $d['saisons'] );
+		$orte  = array_map( fn( $t ) => dct_torseite_ort( $t, $jahre, $d['laenge'] ), $d['tore'] );
+		return $k + array(
+			'fuss'   => 'Jeder Punkt eins seiner ' . count( $orte ) . ' Tore: links die ersten, rechts die letzten, oben Anpfiff, unten Abpfiff',
+			'rechts' => function ( $bild ) use ( $orte, $gruen ) {
+				$gruen( $bild );
+				$f = imagesx( $bild ) / 1200;
+				$r = (int) round( ( count( $orte ) > 120 ? 15 : ( count( $orte ) > 40 ? 20 : 26 ) ) * $f );
+				foreach ( $orte as $o ) {
+					imagefilledellipse( $bild, (int) round( ( 630 + $o[0] * 540 ) * $f ), (int) round( ( 34 + $o[1] * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, '#ffffff' ) );
+				}
+			},
+			'spur'   => count( $orte ),
+		);
+	}
+	$satz = fn( $html ) => trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) );
+	$x    = dct_gladbacher_besonderes( $e, $s )[0] ?? null;
+	$wort = $x ? $satz( $x['wort'] ) : ( $e['sp'] ? (string) $e['sp'] : (string) ( $e['z'][0][0] ?? '' ) );
+	$fuss = $x ? $satz( $x['text'] ) : ( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) . ' für Gladbach' : 'Seit diesem Jahr ein Gladbacher' );
+	if ( '' === $wort ) {
+		return null;
+	}
+	return $k + array(
+		'fuss'   => $fuss,
+		'rechts' => function ( $bild ) use ( $wort, $gruen ) {
+			$gruen( $bild );
+			$zeilen = array( $wort );
+			$px     = 330;
+			$passt  = fn( $z, $px ) => max( array_map( fn( $t ) => dct_tb_breite( $t, 'titel', $px ), $z ) ) <= 520;
+			// Lange Wörter in zwei Zeilen, wenn sie dadurch größer werden.
+			if ( substr_count( $wort, ' ' ) && mb_strlen( $wort ) > 6 ) {
+				$teile = explode( ' ', $wort );
+				$beste = null;
+				for ( $i = 1; $i < count( $teile ); $i++ ) {
+					$z     = array( implode( ' ', array_slice( $teile, 0, $i ) ), implode( ' ', array_slice( $teile, $i ) ) );
+					$breit = max( array_map( fn( $t ) => dct_tb_breite( $t, 'titel', 100 ), $z ) );
+					$beste = ! $beste || $breit < $beste[0] ? array( $breit, $z ) : $beste;
+				}
+				$zeilen = $beste[1];
+			}
+			$px = min( $px, 440 / count( $zeilen ) );
+			while ( ! $passt( $zeilen, $px ) && $px > 40 ) {
+				$px -= 4;
+			}
+			$hoch = $px * ( count( $zeilen ) - 1 );
+			foreach ( $zeilen as $i => $t ) {
+				dct_tb_text( $bild, $t, 'titel', $px, 900, 315 + $px * .35 - $hoch / 2 + $i * $px, '#ffffff', 'mitte' );
+			}
+		},
+		'spur'   => $wort,
 	);
 }
 

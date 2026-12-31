@@ -160,6 +160,9 @@ $dct_pass     = array_filter( array(
 		<?php dct_fotozeile( $dct_dazu ); ?>
 	</section>
 	<?php endif; ?>
+	<?php $dct_erz = dct_gladbacher_geschichte( (string) ( array_search( $dct_s['id'], dct_gladbacher_kader(), true ) ?: $dct_s['id'] ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary ?>
+	<?php if ( $dct_erz ) : ?><section class="mann__geschichte profi__geschichte" aria-labelledby="m-geschichte"><?php echo $dct_erz; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section><?php endif; ?>
+	<?php $dct_t = dct_spieler_schuetze( $dct_s ); if ( $dct_t ) { get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_t ) ); } ?>
 	<section class="profi__pass" aria-labelledby="p-pass">
 		<div>
 			<h2 class="ueberschrift" id="p-pass">Steckbrief</h2>

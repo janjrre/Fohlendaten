@@ -1,0 +1,455 @@
+<?php
+/**
+ * Jeder Gladbacher mit einer eigenen Seite: Laufbahn, Saison für Saison, Tore, Weggefährten und seine Geschichte.
+ *
+ * Adressen: /gladbacher/, /gladbacher/rainer-bonhof/ und /gladbacher/zufall/. Wer gerade im Kader steht, hat seine Seite unter /spieler/, dorthin
+ * wird weitergeleitet. Die Eckdaten stehen in daten/gladbacher.json (gebaut von werkzeuge/gladbacher.py, Quelle Wikidata), Tore und
+ * Spielzeiten kommen aus dem Archiv. Die Geschichten stehen im Feld fd_gladbacher der Seite „gladbacher“: die Nummer einer JSON-Datei in der
+ * Mediathek oder der Inhalt selbst, je Kürzel satz, text (Absätze) und quellen (Name, Adresse).
+ */
+defined( 'ABSPATH' ) || exit;
+
+add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'gladbacher' ) ) );
+add_action( 'init', function () {
+	add_rewrite_rule( '^gladbacher/([a-z0-9-]+)/?$', 'index.php?pagename=gladbacher&gladbacher=$matches[1]', 'top' );
+	register_post_meta( 'page', 'fd_gladbacher', array(
+		'type'              => 'string',
+		'single'            => true,
+		'default'           => '',
+		'show_in_rest'      => true,
+		'sanitize_callback' => fn( $wert ) => trim( wp_check_invalid_utf8( (string) $wert ) ),
+		'auth_callback'     => fn( $erlaubt, $schluessel, $post_id ) => current_user_can( 'edit_post', $post_id ),
+	) );
+} );
+
+/** Was die Datei weglässt, wenn es leer ist. */
+const DCT_GLADBACHER_LEER = array( 'n' => '', 'w' => '', 'wd' => '', 'g' => '', 'o' => '', 'x' => '', 'l' => array(), 'h' => 0, 'p' => '', 'pg' => '', 'z' => array(), 'j' => array(), 's' => null, 'bu' => null, 'zw' => null, 'vo' => null, 'v' => array(), 'e' => array(), 't' => array(), 'titel' => '', 'f' => array(), 'gg' => array(), 'wer' => '' );
+
+/** Alle, nach dem Jahr ihrer Ankunft: „rainer-bonhof“ => Eckdaten, dazu id, sp (Ligaspiele oder null) und to (Ligatore). */
+function dct_gladbacher() {
+	static $aus = null;
+	if ( null === $aus ) {
+		$aus = array();
+		foreach ( wp_json_file_decode( get_template_directory() . '/daten/gladbacher.json', array( 'associative' => true ) )['leute'] ?? array() as $id => $e ) {
+			$e       = array_merge( DCT_GLADBACHER_LEER, $e, array( 'id' => $id ) );
+			$teile   = array_filter( $e['s'] ? array( $e['s'] ) : array( $e['bu'], $e['zw'], $e['vo'] ) );
+			$e['sp'] = $teile ? array_sum( array_column( $teile, 0 ) ) : null;
+			$e['to'] = $teile ? array_sum( array_column( $teile, 1 ) ) : null;
+			$aus[ $id ] = $e;
+		}
+	}
+	return $aus;
+}
+
+/** Die Geschichten: Kürzel => array( satz, text, quellen ). */
+function dct_gladbacher_texte() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
+	$seite = get_page_by_path( 'gladbacher' );
+	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_gladbacher', true ) ) : '';
+	if ( ctype_digit( $roh ) ) {
+		$pfad = get_attached_file( (int) $roh );
+		$roh  = $pfad && is_readable( $pfad ) ? (string) file_get_contents( $pfad ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Datei aus der eigenen Mediathek
+	}
+	$d   = json_decode( (string) strstr( $roh, '{' ), true );
+	$aus = is_array( $d ) ? $d : array();
+	return $aus;
+}
+
+/** Seine Geschichte mit Überschrift und Quellen, leer ohne. Auch für die Profile unter /spieler/. */
+function dct_gladbacher_geschichte( $id ) {
+	$t = dct_gladbacher_texte()[ $id ] ?? array();
+	if ( empty( $t['text'] ) ) {
+		return '';
+	}
+	$html = '<h2 class="ueberschrift" id="m-geschichte">' . esc_html( empty( $t['titel'] ) ? 'Seine Geschichte' : $t['titel'] ) . '</h2>';
+	foreach ( (array) $t['text'] as $a ) {
+		$html .= '<p>' . esc_html( $a ) . '</p>';
+	}
+	if ( ! empty( $t['quellen'] ) ) {
+		$html .= '<p class="klein">' . ( count( $t['quellen'] ) > 1 ? 'Quellen: ' : 'Quelle: ' ) . implode( ', ', array_map( fn( $q ) => '<a href="' . esc_url( $q[1] ) . '" rel="noopener">' . esc_html( $q[0] ) . '</a>', $t['quellen'] ) ) . '</p>';
+	}
+	return $html;
+}
+
+/** Schlüssel aus dct_torjaeger() => Kürzel. */
+function dct_gladbacher_schuetzen() {
+	static $aus = null;
+	$aus      ??= array_flip( array_filter( array_column( dct_gladbacher(), 'wer', 'id' ) ) );
+	return $aus;
+}
+
+/** Adresse eines Gladbachers, leer ohne Seite. Wer im Kader steht, hat sie unter /spieler/. */
+function dct_gladbacher_url( $id ) {
+	$seite = isset( dct_gladbacher()[ $id ] ) ? dct_seite_url( 'gladbacher' ) : '';
+	$kader = $seite ? dct_spieler_url( dct_gladbacher_kader()[ $id ] ?? $id ) : '';
+	if ( '' === $seite || $kader ) {
+		return $kader;
+	}
+	return get_option( 'permalink_structure' ) ? home_url( user_trailingslashit( 'gladbacher/' . $id ) ) : add_query_arg( 'gladbacher', $id, $seite );
+}
+
+/** Wer im Kader anders geschrieben wird als bei uns im Archiv: gleicher Geburtstag und gleicher Vorname. */
+function dct_gladbacher_kader() {
+	static $aus = null;
+	if ( null === $aus ) {
+		$aus = array();
+		$tag = array();
+		foreach ( dct_gladbacher() as $id => $e ) {
+			$tag[ $e['g'] ][] = $id;
+		}
+		foreach ( dct_spieler_alle() as $id => $s ) {
+			foreach ( $s['geboren'] && ! isset( dct_gladbacher()[ $id ] ) ? $tag[ $s['geboren'] ] ?? array() : array() as $wer ) {
+				$aus[ $wer ] = $id;
+			}
+		}
+	}
+	return $aus;
+}
+
+/** Wer gerade aufgerufen ist, leer auf der Übersicht, null bei einer Adresse, die es nicht gibt. */
+function dct_gladbacher_gewaehlt() {
+	$wert = (string) get_query_var( 'gladbacher' );
+	return '' === $wert ? array() : ( dct_gladbacher()[ $wert ] ?? null );
+}
+
+add_action( 'template_redirect', function () {
+	$alt = is_page( 'torjaeger' ) ? (string) get_query_var( 'torjaeger' ) : '';
+	$neu = is_page( 'gladbacher' ) ? (string) get_query_var( 'gladbacher' ) : '';
+	if ( 'zufall' === $neu ) {
+		$wahl = array_keys( array_filter( dct_gladbacher(), fn( $e ) => $e['sp'] > 20 || $e['wer'] ) );
+		nocache_headers();
+		wp_safe_redirect( dct_gladbacher_url( $wahl[ wp_rand( 0, count( $wahl ) - 1 ) ] ), 302, 'Fohlendaten' );
+		exit;
+	}
+	$url = $alt || $neu ? dct_gladbacher_url( $alt . $neu ) : '';
+	if ( $url && ( $alt || ! preg_match( '~/gladbacher/|[?&]gladbacher=~', $url ) ) ) {
+		wp_safe_redirect( $url, 301, 'Fohlendaten' );
+		exit;
+	}
+	if ( ( $alt || $neu ) && ! $url ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}, 5 );
+add_filter( 'redirect_canonical', fn( $ziel ) => is_404() && get_query_var( 'gladbacher' ) ? false : $ziel );
+
+/* ---------- Name und Zeit ---------- */
+
+/** Der Nachname: „Heynckes“, „ter Stegen“, „De Jong“, bei „Raffael“ der ganze Name. */
+function dct_gladbacher_nach( $e ) {
+	if ( $e['wer'] ) {
+		return explode( ',', $e['wer'] )[0];
+	}
+	return preg_match( '/\s((?:(?:van|von|vom|de|den|der|ter|ten|la|le|el|al|du|dos|da|di)\s)*\S+)$/iu', $e['n'], $m ) ? $m[1] : $e['n'];
+}
+
+/** „1963 bis 1967 und 1970 bis 1978“, ein einzelnes Jahr als „2016“, offen als „seit 2017“. Ist das Ende nicht geprüft, steht dort nur „ab 2017“. */
+function dct_gladbacher_zeit( $e ) {
+	return dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? ( $z[0] === $z[1] ? (string) $z[0] : $z[0] . ' bis ' . $z[1] ) : ( isset( dct_gladbacher_texte()[ $e['id'] ] ) ? 'seit ' : 'ab ' ) . $z[0], $e['z'] ) );
+}
+
+/** Was er war, so genau wie bekannt: „Linksverteidiger“, „Defensiver Mittelfeldspieler“. Mitten im Satz klein, wo es sich so gehört. */
+function dct_gladbacher_position( $e, $im_satz = false ) {
+	$wort = trim( explode( ',', $e['pg'] )[0] );
+	$wort = array( 'Mittelfeld und Abwehr' => 'Mittelfeldspieler und Verteidiger', 'Mittelfeld und Angriff' => 'Mittelfeldspieler und Stürmer' )[ $wort ] ?? preg_replace( '/^(\S+)es Mittelfeld$/u', '$1er Mittelfeldspieler', $wort );
+	$wort = $im_satz && preg_match( '/^\S+(?:er|e) \S+$/u', $wort ) ? mb_strtolower( mb_substr( $wort, 0, 1 ) ) . mb_substr( $wort, 1 ) : $wort;
+	return $wort ? $wort : ( array( 'Tor' => 'Torwart', 'Abwehr' => 'Abwehrspieler', 'Mittelfeld' => 'Mittelfeldspieler', 'Sturm' => 'Stürmer' )[ $e['p'] ] ?? '' );
+}
+
+/** Wie viele mehr Ligaspiele haben: der Platz unter allen Gladbachern. */
+function dct_gladbacher_rang( $e ) {
+	return $e['sp'] ? 1 + count( array_filter( dct_gladbacher(), fn( $x ) => $x['sp'] > $e['sp'] ) ) : 0;
+}
+
+/** „9. Mai 1945“ oder nur „1945“. */
+function dct_gladbacher_tag( $wert ) {
+	return 10 === strlen( $wert ) ? wp_date( 'j. F Y', (int) strtotime( $wert . ' 12:00 UTC' ) ) : $wert;
+}
+
+/** Ganze Jahre zwischen zwei Tagen, null ohne genauen Geburtstag. */
+function dct_gladbacher_alter( $geboren, $am ) {
+	return 10 === strlen( $geboren ) && 10 === strlen( $am ) ? (int) date_diff( date_create( $geboren ), date_create( $am ) )->y : null;
+}
+
+/* ---------- Saison für Saison ---------- */
+
+/**
+ * Seine Spielzeiten, zusammengefasst nach dem Trainer am ersten Spieltag: array( Trainer, Spielzeiten ), je Spielzeit jahr, platz, liga, was (Titel,
+ * Aufstieg, Abstieg), art (gut, schlecht oder leer), tore und dann (wer im Lauf der Saison übernahm). Vor 1965 kennt das Archiv nichts, diese Jahre fehlen.
+ */
+function dct_gladbacher_jahre( $e, $tore = array() ) {
+	$profil  = array_column( dct_profil_zeiten(), null, 'jahr' );
+	$trainer = array();
+	foreach ( dct_trainer_spiele() as $s ) {
+		$trainer[ $s['saison'] ][ $s['trainer'] ] = dct_trainer_liste()[ $s['trainer'] ][0];
+	}
+	$aus = array();
+	foreach ( $e['j'] as $jahr ) {
+		$z = $profil[ $jahr ] ?? null;
+		if ( ! $z || $z['neu'] ) {
+			continue;
+		}
+		$was = $z['titel'];
+		$art = $was ? 'gut' : '';
+		if ( isset( $profil[ $jahr + 1 ] ) && $profil[ $jahr + 1 ]['liga'] !== $z['liga'] ) {
+			$was[] = 1 === $z['liga'] ? 'Abstieg' : 'Aufstieg';
+			$art   = 1 === $z['liga'] ? 'schlecht' : 'gut';
+		}
+		$wer = array_values( array_unique( $trainer[ $jahr ] ?? array() ) );
+		$erster = array_shift( $wer ) ?? '';
+		if ( ! $aus || end( $aus )[0] !== $erster ) {
+			$aus[] = array( $erster, array() );
+		}
+		$aus[ count( $aus ) - 1 ][1][] = array( 'jahr' => $jahr, 'platz' => $z['platz'], 'liga' => $z['liga'], 'laeuft' => $z['laeuft'], 'was' => $was, 'art' => $art, 'tore' => $tore[ $jahr ] ?? 0, 'dann' => $wer );
+	}
+	return $aus;
+}
+
+/* ---------- Weggefährten ---------- */
+
+/** Mit wem er am längsten im selben Kader stand: array( Eckdaten, gemeinsame Spielzeiten ), bei Gleichstand der mit mehr Spielen. */
+function dct_gladbacher_mit( $e, $anzahl = 8 ) {
+	$aus = array();
+	foreach ( $e['j'] ? dct_gladbacher() : array() as $id => $x ) {
+		$n = $id === $e['id'] ? 0 : count( array_intersect( $e['j'], $x['j'] ) );
+		if ( $n && $x['sp'] ) {
+			$aus[] = array( $x, $n );
+		}
+	}
+	usort( $aus, fn( $a, $b ) => array( $b[1], $b[0]['sp'] ) <=> array( $a[1], $a[0]['sp'] ) );
+	return array_slice( $aus, 0, $anzahl );
+}
+
+/** Wer in derselben Saison dazukam. */
+function dct_gladbacher_neue( $e ) {
+	$jahr = $e['j'][0] ?? 0;
+	return $jahr > 1964 ? array_filter( dct_gladbacher(), fn( $x ) => $x['id'] !== $e['id'] && ( $x['j'][0] ?? 0 ) === $jahr && ( $x['sp'] || $x['wer'] ) ) : array();
+}
+
+/** Der Name mit Link. */
+function dct_gladbacher_link( $e, $name = '' ) {
+	$url = dct_gladbacher_url( $e['id'] );
+	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ? $name : $e['n'] ) . '</a>' : esc_html( $name ? $name : $e['n'] );
+}
+
+/* ---------- Laufbahn ---------- */
+
+/** Alle Stationen mit Jahr, Gladbach dazwischen: verein, von, bis, sp, t, leihe, wir. */
+function dct_gladbacher_laufbahn( $e ) {
+	$aus = array_map( fn( $v ) => array( 'verein' => $v[0], 'von' => $v[1], 'bis' => $v[2], 'sp' => $v[3], 't' => $v[4], 'leihe' => (bool) $v[5], 'wir' => false ), $e['v'] );
+	foreach ( $e['z'] as $i => $z ) {
+		// Die Zahlen gelten für alle Gladbacher Jahre zusammen und stehen deshalb nur bei einer einzigen Zeit in der Zeile.
+		$aus[] = array( 'verein' => 'Gladbach', 'von' => $z[0], 'bis' => $z[1], 'sp' => count( $e['z'] ) > 1 ? null : $e['sp'], 't' => count( $e['z'] ) > 1 ? null : $e['to'], 'leihe' => false, 'wir' => true );
+	}
+	usort( $aus, fn( $a, $b ) => array( $a['von'], $a['bis'] ?? 9999 ) <=> array( $b['von'], $b['bis'] ?? 9999 ) );
+	return $aus;
+}
+
+/* ---------- Was auffällt ---------- */
+
+/** Platzverweise und verschossene Elfmeter aus den Spielzetteln: array( Saison, Tag, Minute ). Die Quellen nennen nicht jeden. */
+function dct_gladbacher_zettel( $e, $was ) {
+	$aus  = array();
+	$nach = dct_gladbacher_nach( $e );
+	foreach ( $e['j'] as $jahr ) {
+		foreach ( dct_archiv_blatt( $jahr ) as $tag => $z ) {
+			foreach ( $z[ $was ] ?? array() as $x ) {
+				if ( $x[1] && $x[2] === $nach ) {
+					$aus[] = array( $jahr, (string) $tag, $x[0] );
+				}
+			}
+		}
+	}
+	// Zwei mit demselben Nachnamen in einer Mannschaft: Dann bleibt offen, wer es war.
+	$gleich = array_filter( dct_gladbacher(), fn( $x ) => $x['id'] !== $e['id'] && dct_gladbacher_nach( $x ) === $nach && array_intersect( $x['j'], $e['j'] ) );
+	return $gleich ? array() : $aus;
+}
+
+/** Eine Spielzeit aus daten/spiele, einmal gelesen. */
+function dct_archiv_blatt( $jahr ) {
+	static $aus = array();
+	$pfad           = get_template_directory() . "/daten/spiele/$jahr.json";
+	$aus[ $jahr ] ??= is_readable( $pfad ) ? (array) wp_json_file_decode( $pfad, array( 'associative' => true ) ) : array();
+	return $aus[ $jahr ];
+}
+
+/** Die Fakten unter „Was auffällt“: array( Überschrift, Text ). */
+function dct_gladbacher_fakten( $e, $s ) {
+	$rang  = dct_gladbacher_rang( $e );
+	$rot   = dct_gladbacher_zettel( $e, 'r' );
+	$vorbei = dct_gladbacher_zettel( $e, 'e' );
+	$zahl  = array_filter( array( $e['bu'] ? $e['bu'][0] . ' in der Bundesliga' : '', $e['zw'] ? $e['zw'][0] . ' in der 2. Liga' : '', $e['vo'] ? $e['vo'][0] . ' vor 1965' : '' ) );
+	$tor   = dct_gladbacher_lage()['tor'][ $e['id'] ] ?? 0;
+	$erst  = $tor ? dct_gladbacher_alter( $e['g'], wp_date( 'Y-m-d', $tor ) ) : null;
+	$kader = $e['j'] ? count( array_filter( dct_gladbacher(), fn( $x ) => $x['id'] !== $e['id'] && array_intersect( $x['j'], $e['j'] ) ) ) : 0;
+	return array_values( array_filter( array(
+		$rang ? array( 'Ligaspiele', $e['sp'] . ( $rang < 101 ? ', Platz ' . $rang . ' unter allen Gladbachern' : '' ) . ( count( $zahl ) > 1 ? '. Davon ' . dct_aufzaehlung( $zahl ) : '' ) ) : null,
+		$s && $s['liga'] ? array( 'Bundesligatore', $s['liga'] . ', Platz ' . $s['platz'] . ' unter Gladbachs Torschützen' ) : null,
+		null !== $erst ? array( 'Alter beim ersten Tor', $erst . ' Jahre' ) : null,
+		$rot ? array( count( $rot ) > 1 ? 'Platzverweise' : 'Platzverweis', dct_aufzaehlung( array_map( 'dct_gladbacher_am', $rot ) ) ) : null,
+		$vorbei ? array( count( $vorbei ) > 1 ? 'Verschossene Elfmeter' : 'Verschossener Elfmeter', count( $vorbei ) > 4 ? dct_zahlwort( count( $vorbei ), true ) . ', zuletzt ' . dct_gladbacher_am( end( $vorbei ) ) : dct_aufzaehlung( array_map( 'dct_gladbacher_am', $vorbei ) ) ) : null,
+		$kader > 9 ? array( 'Mitspieler', $kader . ' andere Gladbacher standen in seinen Jahren im Kader' ) : null,
+	) ) );
+}
+
+/** „9. Oktober 1974“, steht der Tag nicht fest, nur die Saison. */
+function dct_gladbacher_am( $x ) {
+	return preg_match( '/^\d{8}$/', $x[1] ) ? wp_date( 'j. F Y', gmmktime( 12, 0, 0, (int) substr( $x[1], 4, 2 ), (int) substr( $x[1], 6 ), (int) substr( $x[1], 0, 4 ) ) ) : dct_torjaeger_zeit( $x[0] );
+}
+
+/** Der Steckbrief: Überschrift => Text. Ab neunzig steht kein Alter da: Fehlt ein Todesjahr, heißt das nicht, dass der Mann noch lebt. */
+function dct_gladbacher_pass( $e ) {
+	$heute = current_datetime()->format( 'Y-m-d' );
+	$alter = dct_gladbacher_alter( $e['g'], $e['x'] ? $e['x'] : $heute );
+	$elf   = array();
+	foreach ( $e['e'] as $l ) {
+		if ( null !== $l[1] ) {
+			$elf[ $l[0] ] = max( $elf[ $l[0] ] ?? array( 0, 0 ), array( (int) $l[1], (int) $l[2] ) );
+		}
+	}
+	return array_filter( array(
+		'Geboren'    => trim( dct_gladbacher_tag( $e['g'] ) . ( $e['o'] ? ' in ' . $e['o'] : '' ) . ( null !== $alter && $alter < 90 && ! $e['x'] ? ', ' . $alter . ' Jahre' : '' ) ),
+		'Gestorben'  => $e['x'] ? substr( $e['x'], 0, 4 ) : '',
+		'Position'   => $e['pg'] ? $e['pg'] : dct_gladbacher_position( $e ),
+		'Größe'      => $e['h'] ? dct_spieler_zahl( $e['h'] / 100, 2 ) . ' Meter' : '',
+		'Länderspiele' => implode( ', ', array_map( fn( $land, $z ) => $z[0] . ' für ' . dct_gladbacher_land( $land ) . ( $z[1] ? ' (' . dct_menge( $z[1], 'Tor', 'Tore' ) . ')' : '' ), array_keys( $elf ), $elf ) ),
+		'Turniere'   => implode( ', ', $e['t'] ),
+		'Titel mit Gladbach' => $e['titel'],
+	) );
+}
+
+/** „für die Schweiz“, „für die USA“ */
+function dct_gladbacher_land( $land ) {
+	return ( in_array( $land, array( 'Schweiz', 'Niederlande', 'USA', 'Türkei', 'Ukraine', 'Slowakei', 'Tschechoslowakei', 'Sowjetunion', 'DDR', 'Elfenbeinküste', 'Republik Kongo', 'DR Kongo', 'Bundesrepublik Jugoslawien' ), true ) ? 'die ' : '' ) . $land;
+}
+
+/** Ein Foto von ihm aus der eigenen Mediathek. Wer nie traf, dessen Jahre stehen in den Eckdaten. */
+function dct_gladbacher_foto( $e, $s ) {
+	$jahr = fn( $j ) => array( 'zeit' => gmmktime( 0, 0, 0, 7, 1, $j ) );
+	return dct_torseite_foto( $s && $s['erst'] ? $s : array( 'name' => $e['n'], 'erst' => $jahr( $e['z'][0][0] ?? 1965 ), 'letzt' => $jahr( end( $e['z'] )[1] ?? 2026 ) ) );
+}
+
+/** Alle als Streifen, nach ihrem ersten Jahr: array( Kürzel, erstes Jahr, letztes Jahr, Ligaspiele ). */
+function dct_gladbacher_band() {
+	$jetzt = (int) current_datetime()->format( 'Y' );
+	$aus   = array();
+	foreach ( dct_gladbacher() as $id => $e ) {
+		if ( $e['z'] ) {
+			$aus[] = array( $id, $e['z'][0][0], end( $e['z'] )[1] ?? ( $e['j'] ? min( $jetzt, max( $e['j'] ) + 1 ) : $e['z'][0][0] ), (int) $e['sp'] );
+		}
+	}
+	usort( $aus, fn( $a, $b ) => array( $a[1], $a[2], $a[0] ) <=> array( $b[1], $b[2], $b[0] ) );
+	return $aus;
+}
+
+/** Das Bild für Kacheln: das Band aller Spieler, hell darin der mit den meisten Ligaspielen. */
+function dct_gladbacher_silhouette() {
+	$band  = array_values( array_filter( dct_gladbacher_band(), fn( $x ) => $x[3] > 29 ) );
+	$von   = $band ? min( array_column( $band, 1 ) ) : 0;
+	$jahre = $band ? max( array_column( $band, 2 ) ) + 1 - $von : 1;
+	$meist = $band ? max( array_column( $band, 3 ) ) : 0;
+	$pfad  = array( '', '' );
+	$h     = 90 / max( 1, count( $band ) );
+	foreach ( $band as $i => $x ) {
+		$ist = $x[3] === $meist;
+		$y   = round( $i * $h - ( $ist ? 1 : 0 ), 2 );
+		$pfad[ (int) $ist ] .= 'M' . round( ( $x[1] - $von ) / $jahre * 160, 2 ) . ' ' . $y . 'h' . round( ( $x[2] + 1 - $x[1] ) / $jahre * 160, 2 ) . 'v' . round( $ist ? $h + 1.6 : $h * .7, 2 ) . 'h-' . round( ( $x[2] + 1 - $x[1] ) / $jahre * 160, 2 ) . 'z';
+	}
+	return '<svg class="silhouette torjaeger__klein" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' . $pfad[0] . '"/><path class="ist-da" d="' . $pfad[1] . '"/></svg>';
+}
+
+/** Woher die Angaben kommen. */
+function dct_gladbacher_quelle( $e = null, $tore = true ) {
+	$text = 'Lebensdaten, Stationen und Spiele: ' . ( $e && $e['wd'] ? '<a href="' . esc_url( 'https://www.wikidata.org/wiki/' . $e['wd'] ) . '" rel="noopener">Wikidata</a> (CC0)' : 'Wikidata (CC0)' )
+		. ( $e && $e['w'] ? ' und <a href="' . esc_url( 'https://de.wikipedia.org/wiki/' . $e['w'] ) . '" rel="noopener">Wikipedia</a>' : ' und Wikipedia' ) . '. Gezählt sind Ligaspiele, vor 1965 auch die in der Oberliga und der Regionalliga. ';
+	return $text . ( $tore ? 'Tore: RSSSF, Wikipedia und OpenLigaDB. ' : '' ) . dct_archiv_quelle();
+}
+
+/* ---------- Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links ---------- */
+
+function dct_gladbacher_kopf() {
+	return is_page( 'gladbacher' ) && ! is_404() ? dct_gladbacher_gewaehlt() : array();
+}
+
+/**
+ * Gehört die Seite zu Google? Ja, sobald sie etwas erzählt: mit Geschichte, mit zehn Ligatoren (jedes einzeln im Bild), mit hundert Ligaspielen oder als
+ * Nationalspieler mit fünfzig. Wer nur aus Eckdaten besteht, wartet, bis seine Geschichte da ist.
+ */
+function dct_gladbacher_im_index( $e ) {
+	return ! empty( dct_gladbacher_texte()[ $e['id'] ]['text'] ) || $e['to'] > 9 || $e['sp'] > 99 || ( $e['sp'] > 49 && $e['e'] );
+}
+
+/** „Torwart in Gladbach, 1982 bis 2004“ */
+function dct_gladbacher_wer( $e ) {
+	return ( dct_gladbacher_position( $e ) ? dct_gladbacher_position( $e ) : 'Spieler' ) . ' in Gladbach' . ( $e['z'] ? ', ' . dct_gladbacher_zeit( $e ) : '' );
+}
+add_filter( 'single_post_title', function ( $titel, $post = null ) {
+	$e = $post && 'gladbacher' === $post->post_name ? dct_gladbacher_kopf() : array();
+	return $e ? $e['n'] . ': ' . dct_gladbacher_wer( $e ) : $titel;
+}, 10, 2 );
+add_filter( 'get_canonical_url', function ( $url, $post ) {
+	$e = 'gladbacher' === $post->post_name ? dct_gladbacher_kopf() : array();
+	return $e ? dct_gladbacher_url( $e['id'] ) : $url;
+}, 10, 2 );
+add_filter( 'wp_robots', function ( $r ) {
+	$e = dct_gladbacher_kopf();
+	return $e && ! dct_gladbacher_im_index( $e ) ? array( 'noindex' => true, 'follow' => true ) + array_diff_key( $r, array( 'index' => 1, 'nofollow' => 1 ) ) : $r;
+}, 20 );
+add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
+	static $offen = false;
+	if ( ! in_array( $feld, array( 'dcw_beschreibung', 'dcw_titel' ), true ) || $offen || ! did_action( 'wp' ) || is_admin() || (int) $id !== get_queried_object_id() ) {
+		return $wert;
+	}
+	$offen = true;
+	$e     = dct_gladbacher_kopf();
+	$text  = '';
+	if ( $e && 'dcw_beschreibung' === $feld ) {
+		$s    = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
+		$t    = dct_gladbacher_texte()[ $e['id'] ]['satz'] ?? '';
+		$zahl = array_filter( array( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) : '', $s && $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) : '' ) );
+		$zeit = preg_replace( '/(\d{4}) bis/', 'von $1 bis', dct_gladbacher_zeit( $e ) );
+		$text = $e['n'] . ( str_contains( $zeit, 'seit' ) ? ' ist ' : ' war ' ) . ( $zeit ? $zeit . ' ' : '' ) . ( dct_gladbacher_position( $e ) ? dct_gladbacher_position( $e, true ) : 'Spieler' ) . ' bei Borussia Mönchengladbach. ' . $t;
+		foreach ( $t ? array() : array_slice( dct_gladbacher_besonderes( $e, $s ), 0, 1 ) as $x ) {
+			$text .= $x['wort'] . '. ' . html_entity_decode( wp_strip_all_tags( $x['text'] ), ENT_QUOTES, 'UTF-8' );
+		}
+		$text = trim( $text ) . ( $zahl && mb_strlen( $text ) < 125 && ! str_contains( $text, (string) $e['sp'] ) ? ' Bilanz: ' . dct_aufzaehlung( $zahl ) . '.' : '' );
+	}
+	$offen = false;
+	return $e ? ( $einzeln ? $text : array( $text ) ) : $wert;
+}, 10, 4 );
+
+// Strukturierte Daten: Um wen geht es? Wikidata und Wikipedia sagen Suchmaschinen und Sprachmodellen, dass es derselbe Mensch ist.
+add_filter( 'dcw_seo_graph', function ( $graph ) {
+	$e = dct_gladbacher_kopf();
+	foreach ( $e ? $graph : array() as $i => $teil ) {
+		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
+			$graph[ $i ]['about'] = array_values( array_filter( array(
+				array_filter( array(
+					'@type'       => 'Person',
+					'@id'         => dct_gladbacher_url( $e['id'] ) . '#person',
+					'name'        => $e['n'],
+					'jobTitle'    => 'Fußballspieler',
+					'description' => dct_gladbacher_wer( $e ),
+					'birthDate'   => $e['g'],
+					'birthPlace'  => $e['o'] ? array( '@type' => 'Place', 'name' => $e['o'] ) : null,
+					'deathDate'   => substr( $e['x'], 0, 4 ),
+					'height'      => $e['h'] ? array( '@type' => 'QuantitativeValue', 'value' => $e['h'], 'unitCode' => 'CMT' ) : null,
+					'sameAs'      => array_values( array_filter( array( $e['wd'] ? 'https://www.wikidata.org/wiki/' . $e['wd'] : '', $e['w'] ? 'https://de.wikipedia.org/wiki/' . $e['w'] : '' ) ) ),
+				) ),
+				$teil['about'] ?? array(),
+			) ) );
+		}
+	}
+	return $graph;
+} );
+add_action( 'init', function () {
+	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
+		require_once __DIR__ . '/klasse-sitemap.php';
+		wp_register_sitemap_provider( 'gladbacher', new DCT_Sitemap( 'gladbacher', fn() => dct_seite_url( 'gladbacher' ) ? array_map( fn( $e ) => dct_gladbacher_url( $e['id'] ), array_values( array_filter( dct_gladbacher(), fn( $e ) => dct_gladbacher_im_index( $e ) && str_contains( dct_gladbacher_url( $e['id'] ), 'gladbacher' ) ) ) ) : array() ) );
+	}
+} );

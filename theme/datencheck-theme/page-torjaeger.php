@@ -4,12 +4,6 @@
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
-if ( dct_torseite_gewaehlt() ) {
-	the_post();
-	get_template_part( 'teile/torseite', null, array( 'schuetze' => dct_torseite_gewaehlt() ) );
-	get_footer();
-	return;
-}
 $dct_alle    = dct_torjaeger();
 $dct_saisons = dct_torjaeger_saisons();
 $dct_jahre   = array_keys( $dct_saisons );

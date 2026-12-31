@@ -152,11 +152,17 @@ function dct_torjaeger() {
 	return $aus;
 }
 
+/** Der Schütze zu einem Spieler aus dem Kader, wenn er in Gladbach mindestens zehnmal in der Bundesliga traf: Dann zeigt auch sein Profil jedes Tor. */
+function dct_spieler_schuetze( $s ) {
+	$t = dct_torjaeger()[ dct_torjaeger_wer( dct_schuetze( $s['name'] ), PHP_INT_MAX ) ] ?? null;
+	return $t && $t['liga'] > 9 ? $t : null;
+}
+
 /** Auf der Spielerseite: „17 Bundesligatore für Gladbach, Platz 52 seit 1965“ */
 function dct_torjaeger_weg( $s ) {
 	$url = dct_seite_url( 'torjaeger' );
 	$t   = $url ? dct_torjaeger()[ dct_torjaeger_wer( dct_schuetze( $s['name'] ), PHP_INT_MAX ) ] ?? null : null;
-	return $t && $t['liga'] ? '<p class="stationen__weg"><a class="pfeil" href="' . esc_url( dct_torseite_url( $t['wer'] ) ?: $url . '#' . $t['kurz'] ) . '">' . esc_html( dct_menge( $t['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $t['platz'] . ' seit 1965' ) . '</a></p>' : '';
+	return $t && $t['liga'] ? '<p class="stationen__weg"><a class="pfeil" href="' . esc_url( $url . '#' . $t['kurz'] ) . '">' . esc_html( dct_menge( $t['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $t['platz'] . ' seit 1965' ) . '</a></p>' : '';
 }
 
 /** Wer heute noch im Kader steht: Schlüssel => Adresse der Spielerseite. */
@@ -265,11 +271,10 @@ function dct_torjaeger_viele() {
 
 /** Was js/torjaeger.js braucht. */
 function dct_torjaeger_daten() {
-	$kader = dct_torjaeger_kader();
 	return array(
 		'jahre'   => array_keys( dct_torjaeger_saisons() ),
 		'koenige' => array_map( fn( $k ) => array( dct_torjaeger()[ $k[0] ]['kurz'] ?? '', $k[1] ), DCT_TORKOENIGE ),
-		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), wp_make_link_relative( dct_torseite_url( $s['wer'] ) ?: ( $kader[ $s['wer'] ] ?? '' ) ), $s['liga'] > 9 ? $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'] : 0 ), dct_torjaeger() ) ),
+		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), wp_make_link_relative( dct_torseite_url( $s['wer'] ) ), $s['liga'] > 9 ? $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'] : 0 ), dct_torjaeger() ) ),
 	);
 }
 

@@ -302,15 +302,16 @@ function dct_spielzeit_auffaellig( $z ) {
 	$folge = function ( $serie ) use ( $tag ) {
 		return dct_zeitspanne( $serie[0]['datum'], end( $serie )['datum'] );
 	};
+	$satz = fn( $s ) => dct_gegen( $s ) . ', ' . $tag( $s );
 	$hoch = $sp;
 	usort( $hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
 	$tief = $sp;
 	usort( $tief, fn( $a, $b ) => array( $b['gegen'] - $b['tore'], $b['gegen'] ) <=> array( $a['gegen'] - $a['tore'], $a['gegen'] ) );
 	if ( $hoch && $hoch[0]['tore'] > $hoch[0]['gegen'] ) {
-		$aus[] = array( $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Höchster Sieg', dct_gegen( $hoch[0] ) . ', ' . $tag( $hoch[0] ) );
+		$aus[] = array( $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Höchster Sieg', dct_gleich_hoch( $hoch, $satz ) );
 	}
 	if ( $tief && $tief[0]['tore'] < $tief[0]['gegen'] ) {
-		$aus[] = array( $tief[0]['tore'] . ':' . $tief[0]['gegen'], 'Höchste Niederlage', dct_gegen( $tief[0] ) . ', ' . $tag( $tief[0] ) );
+		$aus[] = array( $tief[0]['tore'] . ':' . $tief[0]['gegen'], 'Höchste Niederlage', dct_gleich_hoch( $tief, $satz ) );
 	}
 	foreach ( array( 'Spiele ohne Niederlage' => fn( $s ) => $s['tore'] >= $s['gegen'], 'Spiele ohne Sieg' => fn( $s ) => $s['tore'] <= $s['gegen'] ) as $name => $gilt ) {
 		$serie = dct_serie( $sp, $gilt );

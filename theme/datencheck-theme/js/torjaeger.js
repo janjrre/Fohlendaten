@@ -51,8 +51,8 @@
 		$( '[data-zeile]' ).textContent = l.zeile;
 		$( '[data-satz]' ).textContent = l.satz;
 		const weg = $( '[data-weg]' );
-		weg.hidden = ! l.gesamt;
-		if ( l.gesamt ) { weg.href = l.seite; $( '[data-gesamt]' ).textContent = l.gesamt; $( '[data-von]' ).textContent = ` von ${ l.name }`; }
+		weg.hidden = ! l.seite;
+		if ( l.seite ) { weg.href = l.seite; weg.textContent = l.gesamt ? `Alle ${ l.gesamt } Tore von ${ l.name }` : `Mehr über ${ l.name }`; }
 		$( '[data-legende]' ).textContent = `Tore von ${ l.nach }`;
 		auswahl.value = l.kurz;
 		saeulen.forEach( ( s, k ) => { const n = l.saisons[ d.jahre[ k ] ] || 0; s.style.setProperty( '--tw', n ); s.style.setProperty( '--twl', Math.ceil( n / 2 ) ); s.style.setProperty( '--twr', Math.floor( n / 2 ) ); } );

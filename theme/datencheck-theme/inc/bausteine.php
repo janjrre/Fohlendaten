@@ -492,7 +492,7 @@ function dct_wege( $wege ) {
 }
 
 /**
- * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle, Spielzeiten, Spieler und Torjäger haben dort ihr eigenes Blättern.
+ * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle, Spielzeiten und Spieler haben dort ihr eigenes Blättern.
  */
 function dct_wege_dazu() {
 	$texte = array(
@@ -517,6 +517,7 @@ function dct_wege_dazu() {
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
 		'zu-hause'       => 'Alle Heimspiele auf zwei Tribünen',
 		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
+		'gladbacher'     => 'Alle Gladbacher von früher bis heute',
 		'torjaeger'      => 'Gladbachs Torjäger seit 1965',
 		'ueberraschungen' => 'Gladbachs größte Überraschungen',
 		'saisonschal'    => 'Jede Saison als Schal',
@@ -536,8 +537,9 @@ function dct_wege_dazu() {
 		'deine-spiele'    => array( 'zu-hause', 'auswaerts', 'saisonschal', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'saisonschal', 'deine-spiele', 'spielzeiten' ),
-		'fotos'           => array( 'zu-hause', 'geschichte', 'grosse-abende', 'quiz' ),
-		'geschichte'      => array( 'fotos', 'spielzeiten', 'jedes-spiel', 'quiz' ),
+		'fotos'           => array( 'gladbacher', 'zu-hause', 'geschichte', 'grosse-abende', 'quiz' ),
+		'geschichte'      => array( 'fotos', 'gladbacher', 'spielzeiten', 'jedes-spiel', 'quiz' ),
+		'gladbacher'      => array( 'torjaeger', 'trainer', 'fotos', 'spieler' ),
 		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
 		'jedes-spiel'     => array( 'zu-hause', 'saisonschal', 'deine-spiele', 'minute-fuer-minute' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'abpfiff', 'jedes-spiel' ),
@@ -547,12 +549,12 @@ function dct_wege_dazu() {
 		'rettungsrechner' => array( 'abpfiff', 'ueberraschungen', 'duelle', 'prognose' ),
 		'saison'          => array( 'spieler', 'abpfiff', 'spielzeiten', 'spieltag' ),
 		'saisonschal'     => array( 'spielzeiten', 'jedes-spiel', 'stadionheft' ),
-		'spieler'         => array( 'transfers', 'torjaeger', 'minute-fuer-minute', 'deine-elf' ),
+		'spieler'         => array( 'transfers', 'gladbacher', 'torjaeger', 'minute-fuer-minute', 'deine-elf' ),
 		'spielzeiten'     => array( 'geschichte', 'torjaeger', 'trainer', 'duelle' ),
 		'stadionheft'     => array( 'deine-spiele', 'spieler', 'auswaerts', 'tippspiel' ),
 		'tippspiel'       => array( 'stadionheft', 'deine-spiele', 'ueberraschungen', 'raetsel' ),
-		'torjaeger'       => array( 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
-		'trainer'         => array( 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
+		'torjaeger'       => array( 'gladbacher', 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
+		'trainer'         => array( 'gladbacher', 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
 		'ueberraschungen' => array( 'grosse-abende', 'trainer', 'duelle' ),
 		'vergleich'       => array( 'spieler', 'transfers', 'torjaeger', 'deine-elf' ),
 		'zu-hause'        => array( 'auswaerts', 'jedes-spiel', 'deine-spiele', 'fotos' ),
@@ -563,7 +565,7 @@ function dct_wege_dazu() {
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
 	$z     = 'saison' === $slug ? dct_zettel_gewaehlt() : null;
 	$slug  = $z ? ( $z['tore'] ? 'spiel' : 'vorschau' ) : $slug;
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'torjaeger' === $slug && dct_torseite_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );

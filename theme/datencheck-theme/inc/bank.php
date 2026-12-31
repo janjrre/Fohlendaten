@@ -424,12 +424,12 @@ function dct_bank_zettel( $s ) {
 
 /** Wohin es weitergeht: seine Zeit als Spieler. */
 function dct_bank_wege( $b ) {
-	foreach ( dct_seite_url( 'torjaeger' ) ? dct_torseiten() : array() as $s ) {
-		if ( $s['name'] === $b['name'] ) {
-			return array( array( dct_torseite_url( $s['wer'] ), 'Als Spieler schoss er ' . $s['liga'] . ' Bundesligatore' ) );
-		}
+	$id = dct_duell_kurz( $b['name'] );
+	$e  = dct_gladbacher()[ $id ] ?? null;
+	if ( ! $e || ! dct_gladbacher_url( $id ) ) {
+		return array();
 	}
-	return array();
+	return array( array( dct_gladbacher_url( $id ), 'Als Spieler: ' . ( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) . ' für Gladbach' : 'seine Zeit in Gladbach' ) ) );
 }
 
 /** Ein Foto, auf dem er zu sehen ist, am liebsten aus seiner Amtszeit. Die Regeln sind dieselben wie bei den Torjägern. */

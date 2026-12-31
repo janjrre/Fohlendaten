@@ -1,6 +1,7 @@
 <?php
 /**
- * Ein Torjäger: jedes Tor als Punkt, was daran auffällt, sein größtes Spiel und alle Tore als Liste.
+ * Alle Tore eines Gladbachers mit zehn und mehr Bundesligatoren: jedes als Punkt, was daran auffällt, sein größtes Spiel und die Liste nach Spielzeiten.
+ * Steht in teile/gladbacher.php und, wer noch da ist, in teile/spieler.php.
  */
 defined( 'ABSPATH' ) || exit;
 $dct_s     = $args['schuetze'];
@@ -8,36 +9,14 @@ $dct_d     = dct_torseite( $dct_s );
 $dct_nach  = dct_torseite_nach( $dct_s );
 $dct_n     = count( $dct_d['tore'] );
 $dct_jahre = array_keys( $dct_d['saisons'] );
-$dct_alle  = array_values( dct_torseiten() );
-$dct_hier  = array_search( $dct_s['wer'], array_column( $dct_alle, 'wer' ), true );
-$dct_foto  = dct_torseite_foto( $dct_s );
-$dct_dazu  = dct_spieler_beitraege( $dct_s );
-$dct_wege  = dct_torseite_wege( $dct_s );
 $dct_gross = $dct_d['gross'][0] ?? null;
 $dct_vorn  = array_filter( $dct_d['gegner'], fn( $x ) => $x >= max( 2, array_values( $dct_d['gegner'] )[4] ?? 2 ) );
 $dct_vorn  = count( $dct_vorn ) > 7 ? array_filter( $dct_vorn, fn( $x ) => $x > min( $dct_vorn ) ) : $dct_vorn;
 $dct_erst  = $dct_d['tore'][0];
-$dct_blatt = function ( $ort ) use ( $dct_alle, $dct_hier ) {
-	$html = '';
-	foreach ( array( -1, 1 ) as $d ) {
-		$wer   = $dct_alle[ $dct_hier + $d ] ?? null;
-		$html .= $wer ? dct_blatt_link( $d, dct_torseite_url( $wer['wer'] ), dct_torseite_nach( $wer ) ) : dct_blatt_link( $d );
-		$html .= $d < 0 ? '<a href="' . esc_url( dct_seite_url( 'torjaeger' ) ) . '">Alle Torjäger</a>' : '';
-	}
-	return '<nav class="blaettern" aria-label="' . esc_attr( 'Torjäger' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
-};
 $dct_ort   = dct_torseite_ort( $dct_erst, $dct_jahre, $dct_d['laenge'] );
 $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m ) => $m <= $dct_d['laenge'] );
 ?>
-<main id="main" class="torseite">
-	<header class="torseite__kopf">
-		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-		<div class="torseite__name">
-			<h1 style="--n:<?php echo (int) dct_wort( $dct_nach ); ?>"><?php if ( $dct_s['name'] !== $dct_nach ) : ?><span><?php echo esc_html( trim( substr( $dct_s['name'], 0, -strlen( $dct_nach ) ) ) ); ?></span> <?php endif; ?><?php echo esc_html( $dct_nach ); ?></h1>
-			<p class="torseite__zahl"><b><?php echo (int) $dct_s['liga']; ?></b> <span>Bundesligatore</span></p>
-		</div>
-		<p class="torseite__satz"><?php echo esc_html( dct_torjaeger_unterzeile( $dct_s ) . '. ' . dct_torjaeger_satz( $dct_s, false ) ); ?></p>
-	</header>
+<div class="torseite">
 	<section class="torseite__tore" aria-labelledby="s-tore">
 		<div class="torseite__tafel">
 			<h2 id="s-tore"><?php echo esc_html( 'Alle ' . $dct_n . ' Tore' ); ?></h2>
@@ -64,10 +43,9 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<p class="unterzeile"><?php echo esc_html( 'So gingen die ' . count( $dct_d['spiele'] ) . ' Pflichtspiele aus, in denen mindestens ein Tor von ' . $dct_nach . ' fiel' ); ?></p>
 		<?php echo dct_bilanz_html( ...$dct_d['bilanz'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
-	<div class="torseite__mitte<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>">
-		<?php if ( $dct_foto ) : ?><figure><?php echo dct_foto_html( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
+	<div class="torseite__mitte">
 		<section class="torseite__fakten" aria-labelledby="s-fakten">
-			<h2 class="ueberschrift" id="s-fakten">Was auffällt</h2>
+			<h2 class="ueberschrift" id="s-fakten">Was an den Toren auffällt</h2>
 			<dl><?php foreach ( dct_torseite_fakten( $dct_s, $dct_d ) as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
 		</section>
 		<?php if ( count( $dct_vorn ) > 1 ) : ?>
@@ -97,15 +75,5 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		</details>
 		<?php endforeach; ?>
 	</section>
-	<?php if ( $dct_dazu || $dct_wege ) : ?>
-	<section class="torseite__dazu" aria-labelledby="s-dazu">
-		<h2 class="ueberschrift" id="s-dazu"><?php echo esc_html( 'Wo ' . $dct_nach . ' im Blog vorkommt' ); ?></h2>
-		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
-		<?php dct_fotozeile( $dct_dazu ); ?>
-		<?php echo dct_wege( $dct_wege ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-	</section>
-	<?php endif; ?>
-	<p class="klein torseite__quelle">Torschützen: RSSSF, Wikipedia und OpenLigaDB, bis 2015 abgeglichen mit den <a href="https://rsssf.org/players/dp-borussia-mg.html" rel="noopener">Spielerdaten der RSSSF</a>. Zu einem Spiel gehört alles bis zum Ende der Verlängerung, das Elfmeterschießen nicht. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
-	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<script type="application/json" id="s-daten"><?php echo wp_json_encode( dct_torseite_daten( $dct_d ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
-</main>
+</div>

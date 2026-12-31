@@ -34,15 +34,15 @@ function dct_bildrechte( $id ) {
 }
 
 /**
- * Das große Foto der Seite, die gerade zu sehen ist, 0 ohne. Unterseiten zeigen nicht das Foto ihrer Seite, sondern eins vom Torjäger oder Trainer.
+ * Das große Foto der Seite, die gerade zu sehen ist, 0 ohne. Unterseiten zeigen nicht das Foto ihrer Seite, sondern eins vom Gladbacher oder Trainer.
  */
 function dct_seitenfoto( $post ) {
 	if ( '' === dct_tb_unterseite() ) {
 		return (int) ( dct_foto( $post )[0] ?? 0 );
 	}
-	$torjaeger = dct_torseite_kopf();
-	$trainer   = dct_bank_kopf();
-	return (int) ( $torjaeger ? dct_torseite_foto( $torjaeger ) : ( $trainer ? dct_bank_foto( $trainer ) : 0 ) );
+	$e       = dct_gladbacher_kopf();
+	$trainer = dct_bank_kopf();
+	return (int) ( $e ? dct_gladbacher_foto( $e, $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null ) : ( $trainer ? dct_bank_foto( $trainer ) : 0 ) );
 }
 
 /**

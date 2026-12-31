@@ -22,6 +22,7 @@ function dct_werkzeuge() {
 		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
+		'gladbacher'      => array( 'Alle Gladbacher', 'Jeder, der hier spielte, mit eigener Seite', 'gladbacher spieler ehemalige alle-spieler legende legenden rekordspieler nationalspieler mannschaft namen steckbrief frueher', 'dunkel' ),
 		'torjaeger'       => array( 'Gladbachs Torjäger', 'Wer die Tore seit 1965 schoss, Saison für Saison', 'torjaeger torschuetze torschuetzen torschuetzenliste torschuetzenkoenig rekordtorschuetze meisten-tore meiste-tore rekord knipser stuermer angreifer treffer', 'dunkel' ),
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
@@ -75,6 +76,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_heft_kachel();
 		case 'minute-fuer-minute':
 			return dct_minuten_silhouette();
+		case 'gladbacher':
+			return dct_gladbacher_silhouette();
 		case 'torjaeger':
 			return dct_torjaeger_silhouette();
 		case 'ueberraschungen':
@@ -278,6 +281,10 @@ function dct_werkzeug_fund( $w ) {
 		case 'minute-fuer-minute':
 			$m = dct_minuten_warten( 1 )[0];
 			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
+		case 'gladbacher':
+			$e = dct_gladbacher();
+			usort( $e, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
+			return $e ? count( $e ) . ' Namen, von ' . $e[0]['n'] . ' mit ' . $e[0]['sp'] . ' Ligaspielen bis zu denen, die nur einmal ran durften. Jeder hat seine eigene Seite.' : $w['text'] . '.';
 		case 'torjaeger':
 			$s = current( dct_torjaeger() );
 			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Wer kommt nach ihm, und wer schoss die Tore in deinem Geburtsjahr?' : $w['text'];

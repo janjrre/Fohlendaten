@@ -70,7 +70,7 @@ while ( have_posts() ) :
 			if ( $dct_w ) :
 				$dct_s = $dct_w['schuetze'];
 				$dct_t = array_sum( $dct_s['saisons'] );
-				$dct_d = max( array_keys( $dct_s['saisons'] ) ) - min( array_keys( $dct_s['saisons'] ) ) + 1;
+				$dct_d = count( array_filter( $dct_s['saisons'] ) );
 				$dct_l = dct_torseite_url( $dct_s['wer'] );
 				?>
 		<section class="werwars" id="torjaeger" aria-labelledby="w-titel" data-werwars="<?php echo esc_attr( wp_json_encode( array( 'nr' => $dct_w['nr'], 'loesung' => $dct_w['kurz'] ) ) ); ?>">

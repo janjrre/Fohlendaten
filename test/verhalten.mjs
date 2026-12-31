@@ -482,11 +482,11 @@ for ( const s of liste( 'TORE' ) ) {
 		await p.selectOption( '[data-spieler]', 'criens' );
 		const criens = await lies(), weg = await p.locator( '[data-weg]' ).evaluate( ( e ) => [ e.textContent.trim(), new URL( e.href ).pathname ] );
 		await p.selectOption( '[data-spieler]', { index: await p.locator( '[data-spieler] option' ).count() - 1 } );
-		melde( eins( criens, 'Hans-Jörg Criens' ) && /^Alle \d+ Tore von Hans-Jörg Criens$/.test( weg[ 0 ] ) && weg[ 1 ] === s + 'hans-joerg-criens/' && ! await p.locator( '[data-weg]' ).isVisible(), `${ s } ${ w }: Der Verweis führt zur Seite des Gewählten und fehlt bei Spielern ohne eigene` );
+		melde( eins( criens, 'Hans-Jörg Criens' ) && /^Alle \d+ Tore von Hans-Jörg Criens$/.test( weg[ 0 ] ) && weg[ 1 ] === '/gladbacher/hans-joerg-criens/' && /^Mehr über /.test( ( await p.locator( '[data-weg]' ).textContent() ).trim() ), `${ s } ${ w }: Der Verweis führt zur Seite des Gewählten, auch wenn er nur einmal traf` );
 		await p.locator( '.torjaeger__liste summary' ).click();
 		await p.locator( '.torjaeger__liste details [data-wer] a' ).last().click();
-		await p.waitForURL( /\/torjaeger\/[a-z-]+\/$/ );
-		melde( ( await p.locator( '.torseite__zahl b' ).textContent() ).trim() === '10', `${ s } ${ w }: Der Letzte aus der langen Liste hat eine eigene Seite` );
+		await p.waitForURL( /\/(gladbacher|spieler)\/[a-z-]+\/$/ );
+		melde( await p.locator( 'main h1' ).count() === 1, `${ s } ${ w }: Der Letzte aus der langen Liste hat eine eigene Seite` );
 		await p.goto( 'about:blank' );
 		await p.goto( BASIS + s + '#van-lent', { waitUntil: 'load' } );
 		melde( eins( await lies(), 'Arie van Lent' ) && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Adresse mit Spieler, gespeichert wird nichts` );
@@ -532,12 +532,45 @@ for ( const s of liste( 'TORSEITE' ) ) {
 	const zeit = new URL( w.url() ).pathname, erster = await w.locator( '.saisontore li a' ).first().getAttribute( 'href' );
 	await w.goto( BASIS + '/saison/1977-78/gladbach-dortmund/', { waitUntil: 'load' } );
 	await w.locator( '.uhr li a' ).first().click();
-	await w.waitForURL( /\/torjaeger\// );
-	melde( zeit === '/spielzeiten/1973-74/' && erster.endsWith( '/torjaeger/jupp-heynckes/' ) && w.url().endsWith( '/torjaeger/jupp-heynckes/' ), 'Von der Spielzeit und vom Spielzettel führt der Name zum Torjäger' );
+	await w.waitForURL( /\/gladbacher\// );
+	melde( zeit === '/spielzeiten/1973-74/' && erster.endsWith( '/gladbacher/jupp-heynckes/' ) && w.url().endsWith( '/gladbacher/jupp-heynckes/' ), 'Von der Spielzeit und vom Spielzettel führt der Name zum Schützen' );
+	await w.goto( BASIS + '/torjaeger/jupp-heynckes/', { waitUntil: 'load' } );
+	melde( w.url().endsWith( '/gladbacher/jupp-heynckes/' ) && ( await w.goto( BASIS + '/gladbacher/gibt-es-nicht/' ) ).status() === 404 && ( await w.goto( BASIS + '/torjaeger/gibt-es-nicht/' ) ).status() === 404, 'Die alte Adresse eines Torjägers leitet weiter, erfundene Namen gibt es nicht' );
 	await w.close();
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( ! await ohne.locator( '[data-schritt]' ).first().isVisible() && await ohne.locator( '[data-feld] svg' ).isVisible() && await ohne.locator( '.torseite__liste li' ).count() > 9, `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
+	await ohne.close();
+}
+// Alle Gladbacher: Name und Position filtern die Wand zusammen, Enter öffnet den Ersten, gespeichert wird nichts.
+for ( const s of liste( 'WAND' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const da = () => p.locator( '.wand__zeit li >> visible=true' ).allTextContents(), stand = ( wort ) => p.waitForFunction( ( x ) => document.querySelector( '[data-stand]' ).textContent.startsWith( x ), wort, { timeout: 3000 } ).then( () => true, () => false );
+		const alle = ( await da() ).length;
+		await p.fill( '#w-name', 'möl' );
+		const eins = await da(), umlaut = await stand( `${ eins.length } Gladbacher` );
+		await p.fill( '#w-name', 'heynckes' );
+		await p.click( '.wand [data-pos="Tor"]' );
+		const keiner = await stand( 'Auf dieser Position heißt niemand so, auf den anderen einer.' ), leer = ( await da() ).length;
+		await p.click( '.wand [data-pos="Sturm"]' );
+		const jupp = await da();
+		await p.fill( '#w-name', '' );
+		const sturm = ( await da() ).length;
+		melde( alle > 400 && eins.length > 0 && eins.every( ( n ) => /\b(M[öø]l|Moel)/i.test( n ) ) && umlaut && keiner && ! leer && jupp.length === 1 && jupp[ 0 ].trim() === 'Jupp Heynckes' && sturm > 60 && sturm < alle, `${ s } ${ w }: Name und Position suchen zusammen, die Ansage zählt mit` );
+		await p.click( '.wand [data-pos=""]' );
+		await p.fill( '#w-name', 'xyz' );
+		const fehlt = await stand( 'Niemand' );
+		await p.fill( '#w-name', 'kamps' );
+		await p.press( '#w-name', 'Enter' );
+		await p.waitForURL( /\/gladbacher\/uwe-kamps\/$/ );
+		melde( fehlt && ( await p.locator( 'main h1' ).textContent() ).replace( /\s+/g, ' ' ).trim() === 'Uwe Kamps' && await p.locator( '.mann__jahre li' ).count() > 15 && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Enter öffnet die Seite, gespeichert wird nichts` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.wand__zeit li a' ).count() > 400 && ! await ohne.locator( '#w-name' ).isVisible(), `${ s }: Ohne JavaScript stehen alle Namen da, ohne totes Suchfeld` );
 	await ohne.close();
 }
 // Deine Spiele: Gespeichert wird erst nach dem ersten Tipp, nur im Browser, und „Alles löschen“ löscht wirklich. Eine geteilte Auswahl wird erst nach Rückfrage übernommen.

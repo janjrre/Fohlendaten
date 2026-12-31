@@ -1,0 +1,9668 @@
+{
+ "alassane-plea": {
+  "position": "Sturm",
+  "name": "Alassane Pléa",
+  "groesse": 180,
+  "zeit": [
+   [
+    2018,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   209,
+   58
+  ],
+  "nationalelf": [
+   [
+    "Frankreich",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Alassane_Pléa"
+ },
+ "albert-bruells": {
+  "position": "Sturm",
+  "genau": "Halbstürmer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2004",
+  "name": "Albert Brülls",
+  "zeit": [
+   [
+    1955,
+    1962
+   ]
+  ],
+  "vor1965": [
+   160,
+   38
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    25,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Albert_Brülls"
+ },
+ "albert-jansen": {
+  "position": "Abwehr",
+  "genau": "Rechter Verteidiger, früher auch Außenläufer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2000",
+  "name": "Albert Jansen",
+  "zeit": [
+   [
+    1957,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   30,
+   0
+  ],
+  "wiki": "Albert_Jansen_(Fußballspieler)"
+ },
+ "alexander-baumjohann": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "name": "Alexander Baumjohann",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   31,
+   3
+  ],
+  "zweite": [
+   1,
+   0
+  ],
+  "wiki": "Alexander_Baumjohann"
+ },
+ "alexander-dercho": {
+  "nein": "nur Jugend und zweite Mannschaft, erstes Bundesligaspiel 2008 für Frankfurt"
+ },
+ "alexander-ring": {
+  "position": "Mittelfeld",
+  "name": "Alexander Ring",
+  "zeit": [
+   [
+    2012,
+    2013
+   ]
+  ],
+  "bundesliga": [
+   14,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Finnland",
+    44,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Alexander_Ring"
+ },
+ "alexander-voigt": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Alexander Voigt",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "zweite": [
+   33,
+   0
+  ],
+  "wiki": "Alexander_Voigt_(Fußballspieler)"
+ },
+ "allan-simonsen": {
+  "position": "Sturm",
+  "titel": "Meister 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Allan Simonsen",
+  "zeit": [
+   [
+    1972,
+    1979
+   ]
+  ],
+  "bundesliga": [
+   178,
+   76
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    55,
+    20,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Allan_Simonsen_(Fußballspieler)"
+ },
+ "alvaro-dominguez": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, auch links hinten",
+  "name": "Álvaro Domínguez",
+  "groesse": 189,
+  "zeit": [
+   [
+    2012,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   81,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Spanien",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Álvaro_Domínguez_(Fußballspieler,_1989)"
+ },
+ "amin-younes": {
+  "position": "Mittelfeld",
+  "genau": "Linksaußen",
+  "name": "Amin Younes",
+  "zeit": [
+   [
+    2012,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   26,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    8,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Amin_Younes"
+ },
+ "andre-hahn": {
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "name": "André Hahn",
+  "groesse": 185,
+  "zeit": [
+   [
+    2014,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   68,
+   14
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "André_Hahn_(Fußballspieler)"
+ },
+ "andre-winkhold": {
+  "position": "Abwehr",
+  "name": "André Winkhold",
+  "zeit": [
+   [
+    1985,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   128,
+   3
+  ],
+  "wiki": "Andr%C3%A9_Winkhold"
+ },
+ "andreas-bluhm": {
+  "position": "Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "geboren": "1973-12-21",
+  "ort": "Freiburg im Breisgau",
+  "name": "Andreas Bluhm",
+  "zeit": [
+   [
+    1993,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Andreas_Bluhm_(Fu%C3%9Fballspieler)"
+ },
+ "andreas-brandts": {
+  "position": "Sturm",
+  "name": "Andreas Brandts",
+  "zeit": [
+   [
+    1981,
+    1983
+   ],
+   [
+    1986,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   33,
+   3
+  ],
+  "wiki": "Andreas_Brandts"
+ },
+ "andreas-christensen": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Andreas Christensen",
+  "groesse": 187,
+  "zeit": [
+   [
+    2015,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   62,
+   5
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    82,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Andreas_Christensen"
+ },
+ "andreas-poulsen": {
+  "wikidata": "Q28835078"
+ },
+ "andreas-spann": {
+  "position": "Sturm",
+  "name": "Andreas Spann",
+  "zeit": [
+   [
+    2002,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Andreas_Spann"
+ },
+ "andrij-woronin": {
+  "position": "Sturm",
+  "name": "Andrij Woronin",
+  "zeit": [
+   [
+    1997,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   7,
+   1
+  ],
+  "zweite": [
+   2,
+   0
+  ],
+  "wiki": "Andrij_Woronin"
+ },
+ "andrzej-juskowiak": {
+  "position": "Sturm",
+  "name": "Andrzej Juskowiak",
+  "zeit": [
+   [
+    1996,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   52,
+   12
+  ],
+  "nationalelf": [
+   [
+    "Polen",
+    39,
+    13,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Andrzej_Juskowiak"
+ },
+ "arie-van-lent": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Arie van Lent",
+  "zeit": [
+   [
+    1999,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   77,
+   21
+  ],
+  "zweite": [
+   68,
+   33
+  ],
+  "wiki": "Arie_van_Lent"
+ },
+ "armin-veh": {
+  "position": "Mittelfeld",
+  "name": "Armin Veh",
+  "zeit": [
+   [
+    1979,
+    1983
+   ],
+   [
+    1984,
+    1985
+   ]
+  ],
+  "bundesliga": [
+   65,
+   3
+  ],
+  "wiki": "Armin_Veh"
+ },
+ "arno-ernst": {
+  "position": "Abwehr",
+  "genau": "Verteidiger",
+  "name": "Arno Ernst",
+  "zeit": [
+   [
+    1964,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "wiki": "Arno_Ernst"
+ },
+ "bachirou-salou": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1995",
+  "name": "Bachirou Salou",
+  "zeit": [
+   [
+    1990,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   86,
+   13
+  ],
+  "nationalelf": [
+   [
+    "Togo",
+    39,
+    17,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bachirou_Salou"
+ },
+ "bamba-anderson": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Bamba Anderson",
+  "zeit": [
+   [
+    2010,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   13,
+   0
+  ],
+  "wiki": "Bamba_Anderson"
+ },
+ "bekim-kastrati": {
+  "position": "Sturm",
+  "name": "Bekim Kastrati",
+  "zeit": [
+   [
+    2004,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Albanien",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bekim_Kastrati"
+ },
+ "benjamin-auer": {
+  "position": "Sturm",
+  "name": "Benjamin Auer",
+  "zeit": [
+   [
+    2000,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   8,
+   1
+  ],
+  "zweite": [
+   17,
+   2
+  ],
+  "wiki": "Benjamin_Auer"
+ },
+ "benjamin-baltes": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "benjamin-schuessler": {
+  "nein": "spielte nur für die zweite Mannschaft in der Oberliga"
+ },
+ "berkant-goektan": {
+  "position": "Sturm",
+  "name": "Berkant Göktan",
+  "zeit": [
+   [
+    1999,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Berkant_G%C3%B6ktan",
+  "saisons": [
+   1998
+  ]
+ },
+ "bernd-korzynietz": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Bernd Korzynietz",
+  "zeit": [
+   [
+    1999,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   94,
+   4
+  ],
+  "zweite": [
+   56,
+   4
+  ],
+  "wiki": "Bernd_Korzynietz"
+ },
+ "bernd-krauss": {
+  "position": "Abwehr",
+  "name": "Bernd Krauss",
+  "zeit": [
+   [
+    1983,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   167,
+   8
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    22,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bernd_Krauss"
+ },
+ "bernd-meier": {
+  "position": "Tor",
+  "gestorben": "2012",
+  "name": "Bernd Meier",
+  "zeit": [
+   [
+    1999,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "zweite": [
+   1,
+   0
+  ],
+  "wiki": "Bernd_Meier_(Fu%C3%9Fballspieler)"
+ },
+ "bernd-rupp": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1973",
+  "name": "Bernd Rupp",
+  "zeit": [
+   [
+    1964,
+    1967
+   ],
+   [
+    1972,
+    1974
+   ]
+  ],
+  "bundesliga": [
+   119,
+   50
+  ],
+  "vor1965": [
+   34,
+   24
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bernd_Rupp"
+ },
+ "bernd-schmider": {
+  "position": "Mittelfeld",
+  "name": "Bernd Schmider",
+  "zeit": [
+   [
+    1980,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   45,
+   1
+  ],
+  "wiki": "Bernd_Schmider"
+ },
+ "bernd-schrage": {
+  "position": "Tor",
+  "titel": "Pokalsieger 1973",
+  "name": "Bernd Schrage",
+  "zeit": [
+   [
+    1970,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ],
+  "wiki": "Bernd_Schrage"
+ },
+ "bernd-thijs": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Bernd Thijs",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   44,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    7,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bernd_Thijs"
+ },
+ "berthil-ter-avest": {
+  "position": "Mittelfeld",
+  "name": "Berthil ter Avest",
+  "zeit": [
+   [
+    2000,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "zweite": [
+   20,
+   1
+  ],
+  "wiki": "Berthil_ter_Avest"
+ },
+ "berti-vogts": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "titel": "Meister 1970, 1971, 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Berti Vogts",
+  "zeit": [
+   [
+    1965,
+    1979
+   ]
+  ],
+  "bundesliga": [
+   419,
+   32
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    96,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Berti_Vogts"
+ },
+ "blerim-rrustemi": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "bluhm": {
+  "position": "Abwehr",
+  "geboren": "1973-12-21",
+  "ort": "Freiburg im Breisgau",
+  "name": "Andreas Bluhm",
+  "zeit": [
+   [
+    1993,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Andreas_Bluhm_(Fußballspieler)"
+ },
+ "bo-svensson": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Bo Svensson",
+  "zeit": [
+   [
+    2006,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   32,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Bo_Svensson"
+ },
+ "born": {
+  "position": "Mittelfeld",
+  "geboren": "1958-03-07",
+  "gestorben": "2015",
+  "ort": "Siegen",
+  "name": "Stefan Born",
+  "zeit": [
+   [
+    1981,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Stefan_Born_(Fußballspieler)"
+ },
+ "bradley-carnell": {
+  "position": "Mittelfeld",
+  "name": "Bradley Carnell",
+  "zeit": [
+   [
+    2003,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   24,
+   1
+  ],
+  "wiki": "Bradley_Carnell"
+ },
+ "branimir-hrgota": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Branimir Hrgota",
+  "groesse": 185,
+  "zeit": [
+   [
+    2012,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   69,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Branimir_Hrgota"
+ },
+ "breel-embolo": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Breel Embolo",
+  "zeit": [
+   [
+    2019,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   88,
+   22
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    92,
+    26,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Breel_Embolo"
+ },
+ "carsten-marell": {
+  "position": "Mittelfeld",
+  "name": "Carsten Marell",
+  "zeit": [
+   [
+    1989,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Carsten_Marell"
+ },
+ "carsten-nielsen": {
+  "position": "Mittelfeld",
+  "genau": "Mittelfeld und Angriff",
+  "titel": "Meister 1977; UEFA-Cup-Sieger 1979",
+  "geboren": "1955-08-12",
+  "ort": "Lyngby",
+  "name": "Carsten Nielsen",
+  "zeit": [
+   [
+    1976,
+    1981
+   ]
+  ],
+  "bundesliga": [
+   109,
+   23
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    4,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Carsten_Nielsen"
+ },
+ "charles-herrmann": {
+  "wikidata": "Q114825382"
+ },
+ "chiquinho": {
+  "position": "Mittelfeld",
+  "name": "Chiquinho",
+  "zeit": [
+   [
+    1997,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   24,
+   2
+  ],
+  "zweite": [
+   12,
+   3
+  ],
+  "wiki": "Chiquinho_(Fu%C3%9Fballspieler,_1974)"
+ },
+ "chris-tadrosse": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "chrissovalantis-anagnostou": {
+  "position": "Mittelfeld",
+  "name": "Chrissovalantis Anagnostou",
+  "zeit": [
+   [
+    1997,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   12,
+   0
+  ],
+  "wiki": "Chrissovalantis_Anagnostou"
+ },
+ "christian-dohmen": {
+  "position": "Abwehr",
+  "name": "Christian Dohmen",
+  "zeit": [
+   [
+    1950,
+    1958
+   ]
+  ]
+ },
+ "christian-dorda": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Christian Dorda",
+  "zeit": [
+   [
+    2008,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Christian_Dorda_(Fußballspieler)"
+ },
+ "christian-hochstaetter": {
+  "position": "Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Christian Hochstätter",
+  "zeit": [
+   [
+    1982,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   339,
+   55
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Christian_Hochst%C3%A4tter"
+ },
+ "christian-hock": {
+  "position": "Mittelfeld",
+  "name": "Christian Hock",
+  "zeit": [
+   [
+    1992,
+    1994
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Christian_Hock"
+ },
+ "christian-kulik": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Christian Kulik",
+  "zeit": [
+   [
+    1971,
+    1981
+   ]
+  ],
+  "bundesliga": [
+   220,
+   38
+  ],
+  "wiki": "Christian_Kulik"
+ },
+ "christian-ziege": {
+  "position": "Mittelfeld",
+  "genau": "Linke Außenbahn",
+  "name": "Christian Ziege",
+  "zeit": [
+   [
+    2004,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   13,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    72,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Christian_Ziege"
+ },
+ "christofer-heimeroth": {
+  "position": "Tor",
+  "titel": "Zweitligameister 2008",
+  "name": "Christofer Heimeroth",
+  "zeit": [
+   [
+    2006,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   35,
+   0
+  ],
+  "zweite": [
+   33,
+   0
+  ],
+  "wiki": "Christofer_Heimeroth"
+ },
+ "christoph-budde": {
+  "position": "Sturm",
+  "name": "Christoph Budde",
+  "zeit": [
+   [
+    1985,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   42,
+   4
+  ],
+  "wiki": "Christoph_Budde"
+ },
+ "christoph-kramer": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Christoph Kramer",
+  "groesse": 191,
+  "zeit": [
+   [
+    2013,
+    2015
+   ],
+   [
+    2016,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   243,
+   10
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    12,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Christoph_Kramer"
+ },
+ "claus-reitmaier": {
+  "position": "Tor",
+  "name": "Claus Reitmaier",
+  "zeit": [
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Claus_Reitmaier"
+ },
+ "conor-noss": {
+  "wikidata": "Q96678310"
+ },
+ "craig-moore": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Craig Moore",
+  "zeit": [
+   [
+    2005,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   13,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Australien",
+    52,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Craig_Moore",
+  "saisons": [
+   2004
+  ]
+ },
+ "daiki-hashioka": {
+  "wikidata": "Q39117170",
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger, auch Innenverteidiger",
+  "geboren": "1999-05-17",
+  "ort": "Saitama",
+  "name": "Daiki Hashioka",
+  "groesse": 184,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    12,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Daiki_Hashioka"
+ },
+ "damian-mori": {
+  "position": "Sturm",
+  "name": "Damian Mori",
+  "zeit": [
+   [
+    1997,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Australien",
+    45,
+    29,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Damian_Mori",
+  "saisons": [
+   1996
+  ]
+ },
+ "damir-buric": {
+  "position": "Abwehr",
+  "name": "Damir Burić",
+  "zeit": [
+   [
+    1999,
+    2000
+   ]
+  ],
+  "zweite": [
+   13,
+   0
+  ],
+  "wiki": "Damir_Buri%C4%87"
+ },
+ "daniel-batz": {
+  "position": "Tor",
+  "genau": "Torwart",
+  "geboren": "1991-01-12",
+  "ort": "Erlangen",
+  "name": "Daniel Batz",
+  "groesse": 191,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Daniel_Batz"
+ },
+ "daniel-embers": {
+  "position": "Abwehr",
+  "name": "Daniel Embers",
+  "zeit": [
+   [
+    2002,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   9,
+   0
+  ],
+  "wiki": "Daniel_Embers"
+ },
+ "daniel-felgenhauer": {
+  "position": "Mittelfeld",
+  "name": "Daniel Felgenhauer",
+  "zeit": [
+   [
+    2001,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   21,
+   1
+  ],
+  "wiki": "Daniel_Felgenhauer"
+ },
+ "dante": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Dante",
+  "zeit": [
+   [
+    2009,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   93,
+   8
+  ],
+  "nationalelf": [
+   [
+    "Brasilien",
+    13,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Dante_(Fußballspieler)"
+ },
+ "darius-kampa": {
+  "position": "Tor",
+  "name": "Darius Kampa",
+  "zeit": [
+   [
+    2004,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   17,
+   0
+  ],
+  "wiki": "Darius_Kampa"
+ },
+ "david-degen": {
+  "position": "Mittelfeld",
+  "genau": "Rechtes Mittelfeld",
+  "name": "David Degen",
+  "zeit": [
+   [
+    2006,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   18,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    17,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "David_Degen"
+ },
+ "david-herold": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "geboren": "2003-02-20",
+  "ort": "Mindelheim",
+  "name": "David Herold",
+  "groesse": 185,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "David_Herold_(Fußballspieler)"
+ },
+ "davor-krznaric": {
+  "position": "Mittelfeld",
+  "ort": "Berlin",
+  "name": "Davor Krznarić",
+  "zeit": [
+   [
+    1995,
+    1996
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Davor_Krznari%C4%87",
+  "saisons": [
+   1995
+  ]
+ },
+ "denis-zakaria": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Denis Zakaria",
+  "zeit": [
+   [
+    2017,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   125,
+   11
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    69,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Denis_Zakaria"
+ },
+ "dieter-beduerftig": {
+  "position": "Sturm",
+  "name": "Dieter Bedürftig",
+  "zeit": [
+   [
+    1960,
+    1961
+   ]
+  ]
+ },
+ "dieter-hecking": {
+  "position": "Mittelfeld",
+  "name": "Dieter Hecking",
+  "zeit": [
+   [
+    1983,
+    1985
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Dieter_Hecking"
+ },
+ "dieter-schollbach": {
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "name": "Dieter Schollbach",
+  "zeit": [
+   [
+    1966,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Dieter_Schollbach"
+ },
+ "dietmar-danner": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Dietmar Danner",
+  "zeit": [
+   [
+    1971,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   179,
+   27
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Dietmar_Danner"
+ },
+ "dietmar-hirsch": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "titel": "Pokalsieger 1995",
+  "name": "Dietmar Hirsch",
+  "zeit": [
+   [
+    1993,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   21,
+   0
+  ],
+  "wiki": "Dietmar_Hirsch"
+ },
+ "dimo-wache": {
+  "nein": "Ersatztorwart ohne Pflichtspiel für die Profis"
+ },
+ "dirk-bakalorz": {
+  "position": "Mittelfeld",
+  "name": "Dirk Bakalorz",
+  "zeit": [
+   [
+    1986,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   39,
+   5
+  ],
+  "wiki": "Dirk_Bakalorz"
+ },
+ "dirk-heyne": {
+  "position": "Tor",
+  "name": "Dirk Heyne",
+  "zeit": [
+   [
+    1991,
+    1994
+   ]
+  ],
+  "bundesliga": [
+   24,
+   0
+  ],
+  "nationalelf": [
+   [
+    "DDR",
+    9,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Dirk_Heyne"
+ },
+ "dirk-wolf": {
+  "position": "Mittelfeld",
+  "name": "Dirk Wolf",
+  "zeit": [
+   [
+    1995,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   15,
+   0
+  ],
+  "wiki": "Dirk_Wolf_(Fu%C3%9Fballspieler)"
+ },
+ "djibril-sow": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Djibril Sow",
+  "zeit": [
+   [
+    2015,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    59,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Djibril_Sow"
+ },
+ "edmir-asan": {
+  "nein": "Nachwuchsspieler ohne Einsatz für die erste Mannschaft"
+ },
+ "edmund-pulheim": {
+  "position": "",
+  "name": "Edmund Pulheim",
+  "zeit": [
+   [
+    1928,
+    1929
+   ]
+  ],
+  "wiki": "Edmund_Pulheim"
+ },
+ "egmont-kablitz": {
+  "position": "Mittelfeld",
+  "genau": "Außenläufer und Halbstürmer",
+  "gestorben": "2011",
+  "name": "Egmont Kablitz",
+  "zeit": [
+   [
+    1952,
+    1962
+   ]
+  ],
+  "vor1965": [
+   198,
+   13
+  ],
+  "wiki": "Egmont_Kablitz"
+ },
+ "egon-milder": {
+  "position": "Abwehr",
+  "genau": "Libero, vorher Mittelfeld",
+  "gestorben": "1975",
+  "name": "Egon Milder",
+  "zeit": [
+   [
+    1963,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   123,
+   11
+  ],
+  "vor1965": [
+   60,
+   8
+  ],
+  "wiki": "Egon_Milder",
+  "ort": ""
+ },
+ "elias-kachunga": {
+  "position": "Sturm",
+  "ort": "Köln",
+  "name": "Elias Kachunga",
+  "zeit": [
+   [
+    2010,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "nationalelf": [
+   [
+    "DR Kongo",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Elias_Kachunga"
+ },
+ "enrico-gaede": {
+  "position": "Mittelfeld",
+  "name": "Enrico Gaede",
+  "zeit": [
+   [
+    2002,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   35,
+   0
+  ],
+  "wiki": "Enrico_Gaede"
+ },
+ "enzo-leopold": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "geboren": "2000-07-23",
+  "ort": "Zell am Harmersbach",
+  "name": "Enzo Leopold",
+  "groesse": 174,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ],
+  "wiki": "Enzo_Leopold"
+ },
+ "erik-thorstvedt": {
+  "position": "Tor",
+  "name": "Erik Thorstvedt",
+  "zeit": [
+   [
+    1986,
+    1986
+   ]
+  ],
+  "bundesliga": [
+   12,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    97,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Erik_Thorstvedt",
+  "saisons": [
+   1985,
+   1986
+  ]
+ },
+ "erik-willaarts": {
+  "position": "Sturm",
+  "name": "Erik Willaarts",
+  "zeit": [
+   [
+    1987,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   11,
+   2
+  ],
+  "wiki": "Erik_Willaarts"
+ },
+ "erwin-kremers": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "name": "Erwin Kremers",
+  "zeit": [
+   [
+    1967,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   24,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    15,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Erwin_Kremers"
+ },
+ "erwin-spinnler": {
+  "position": "Abwehr",
+  "genau": "Verteidiger, auch im Angriff eingesetzt",
+  "titel": "Meister 1970",
+  "name": "Erwin Spinnler",
+  "zeit": [
+   [
+    1965,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   45,
+   0
+  ],
+  "wiki": "Erwin_Spinnler"
+ },
+ "eugen-polanski": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "name": "Eugen Polanski",
+  "zeit": [
+   [
+    2004,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   44,
+   1
+  ],
+  "zweite": [
+   9,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Polen",
+    19,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Eugen_Polanski"
+ },
+ "ewald-lienen": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Ewald Lienen",
+  "zeit": [
+   [
+    1977,
+    1981
+   ],
+   [
+    1983,
+    1987
+   ]
+  ],
+  "bundesliga": [
+   244,
+   36
+  ],
+  "wiki": "Ewald_Lienen"
+ },
+ "ewald-nienhaus": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "gestorben": "1998",
+  "name": "Ewald Nienhaus",
+  "zeit": [
+   [
+    1953,
+    1957
+   ]
+  ],
+  "vor1965": [
+   114,
+   46
+  ],
+  "wiki": "Ewald_Nienhaus"
+ },
+ "fabian-baecker": {
+  "position": "Sturm",
+  "name": "Fabian Bäcker",
+  "zeit": [
+   [
+    2009,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   2,
+   1
+  ],
+  "wiki": "Fabian_Bäcker"
+ },
+ "fabian-johnson": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger, oft auch Flügelspieler",
+  "name": "Fabian Johnson",
+  "groesse": 183,
+  "zeit": [
+   [
+    2014,
+    2020
+   ]
+  ],
+  "bundesliga": [
+   105,
+   12
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    58,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Fabian_Johnson"
+ },
+ "fabian-rueth": {
+  "wikidata": "Q130323200"
+ },
+ "fabio-chiarodia": {
+  "wikidata": "Q110043588",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "geboren": "2005-06-05",
+  "ort": "Oldenburg",
+  "name": "Fabio Chiarodia",
+  "groesse": 188,
+  "zeit": [
+   [
+    2023,
+    null
+   ]
+  ],
+  "bundesliga": [
+   48,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Italien",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Fabio_Chiarodia"
+ },
+ "famana-quizera": {
+  "wikidata": "Q96678329"
+ },
+ "federico-insua": {
+  "position": "Mittelfeld",
+  "genau": "Spielmacher",
+  "name": "Federico Insúa",
+  "zeit": [
+   [
+    2006,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   32,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Argentinien",
+    14,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Federico_Insúa"
+ },
+ "filip-daems": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Filip Daems",
+  "zeit": [
+   [
+    2005,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   183,
+   13
+  ],
+  "zweite": [
+   27,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    7,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Filip_Daems"
+ },
+ "florian-neuhaus": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Florian Neuhaus",
+  "groesse": 185,
+  "zeit": [
+   [
+    2018,
+    null
+   ]
+  ],
+  "bundesliga": [
+   217,
+   23
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    10,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Florian_Neuhaus"
+ },
+ "franck-honorat": {
+  "wikidata": "Q15146137",
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "geboren": "1996-08-11",
+  "ort": "Toulon",
+  "name": "Franck Honorat",
+  "groesse": 180,
+  "zeit": [
+   [
+    2023,
+    null
+   ]
+  ],
+  "bundesliga": [
+   89,
+   11
+  ],
+  "wiki": "Franck_Honorat"
+ },
+ "frank-mill": {
+  "position": "Sturm",
+  "name": "Frank Mill",
+  "zeit": [
+   [
+    1981,
+    1986
+   ]
+  ],
+  "bundesliga": [
+   153,
+   71
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    17,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Frank_Mill"
+ },
+ "frank-schaeffer": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "titel": "Meister 1975, 1976, 1977; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Frank Schäffer",
+  "zeit": [
+   [
+    1974,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   229,
+   6
+  ],
+  "wiki": "Frank_Schäffer"
+ },
+ "frank-schulz": {
+  "position": "Mittelfeld",
+  "name": "Frank Schulz",
+  "zeit": [
+   [
+    1990,
+    1993
+   ]
+  ],
+  "bundesliga": [
+   47,
+   4
+  ],
+  "wiki": "Frank_Schulz_(Fu%C3%9Fballspieler)"
+ },
+ "frantisek-straka": {
+  "position": "Abwehr",
+  "name": "František Straka",
+  "zeit": [
+   [
+    1988,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   81,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Tschechoslowakei",
+    35,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Franti%C5%A1ek_Straka",
+  "geboren": "1958"
+ },
+ "franz-brungs": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1960",
+  "name": "Franz Brungs",
+  "zeit": [
+   [
+    1960,
+    1963
+   ]
+  ],
+  "vor1965": [
+   88,
+   36
+  ],
+  "wiki": "Franz_Brungs"
+ },
+ "franz-wichelhaus": {
+  "position": "Abwehr",
+  "genau": "Verteidiger und Außenläufer",
+  "gestorben": "1993",
+  "name": "Franz Wichelhaus",
+  "zeit": [
+   [
+    1953,
+    1957
+   ]
+  ],
+  "vor1965": [
+   95,
+   0
+  ],
+  "wiki": "Franz_Wichelhaus"
+ },
+ "frederic-loehe": {
+  "position": "Tor",
+  "name": "Frederic Löhe",
+  "zeit": [
+   [
+    2007,
+    2010
+   ],
+   [
+    2011,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Frederic_Löhe"
+ },
+ "friedel-dresbach": {
+  "position": "Tor",
+  "name": "Friedel Dresbach",
+  "zeit": [
+   [
+    1960,
+    1963
+   ]
+  ]
+ },
+ "friedel-schicks": {
+  "position": "Mittelfeld",
+  "name": "Friedel Schicks",
+  "zeit": [
+   [
+    1956,
+    1964
+   ]
+  ],
+  "nein": "Quellen widersprechen sich, vielleicht zwei Spieler"
+ },
+ "friedhelm-frenken": {
+  "position": "Abwehr",
+  "name": "Friedhelm Frenken",
+  "zeit": [
+   [
+    1980,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   13,
+   0
+  ],
+  "wiki": "Friedhelm_Frenken"
+ },
+ "friedhelm-frontzeck": {
+  "position": "Mittelfeld",
+  "genau": "Läufer und Mittelläufer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2024",
+  "name": "Friedhelm Frontzeck",
+  "zeit": [
+   [
+    1959,
+    1963
+   ]
+  ],
+  "vor1965": [
+   50,
+   1
+  ],
+  "wiki": "Friedhelm_Frontzeck"
+ },
+ "fritz-fleck": {
+  "position": "Mittelfeld",
+  "geboren": "2007-05-30",
+  "name": "Fritz Fleck",
+  "groesse": 172,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ]
+ },
+ "fritz-pliska": {
+  "position": "Abwehr",
+  "genau": "Spielertrainer",
+  "gestorben": "1995",
+  "name": "Fritz Pliska",
+  "zeit": [
+   [
+    1951,
+    1953
+   ]
+  ],
+  "wiki": "Fritz_Pliska"
+ },
+ "fuhrmann": {
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "geboren": "1954-04-24",
+  "gestorben": "2008",
+  "ort": "Bad Neuenahr",
+  "name": "Adalbert Fuhrmann",
+  "zeit": [
+   [
+    1972,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Adalbert_Fuhrmann"
+ },
+ "gal-alberman": {
+  "position": "Mittelfeld",
+  "name": "Gal Alberman",
+  "zeit": [
+   [
+    2008,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   16,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Israel",
+    36,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Gal_Alberman"
+ },
+ "georges-ndoum": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "gerd-schommen": {
+  "position": "Mittelfeld",
+  "genau": "Außenläufer, später Mittelläufer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2021",
+  "name": "Gerd Schommen",
+  "zeit": [
+   [
+    1955,
+    1965
+   ]
+  ],
+  "vor1965": [
+   176,
+   10
+  ],
+  "wiki": "Gerd_Schommen"
+ },
+ "gerd-zimmermann": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "titel": "Meister 1970",
+  "gestorben": "2022",
+  "name": "Gerd Zimmermann",
+  "zeit": [
+   [
+    1968,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "wiki": "Gerd_Zimmermann_(Fußballspieler)"
+ },
+ "gerhard-elfert": {
+  "wikidata": "Q1511526",
+  "position": "Mittelfeld",
+  "genau": "Linkes Mittelfeld, Linksaußen",
+  "gestorben": "2023",
+  "name": "Gerhard Elfert",
+  "zeit": [
+   [
+    1965,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   42,
+   4
+  ],
+  "wiki": "Gerhard_Elfert"
+ },
+ "gert-engels": {
+  "nein": "1975 bis 1978 im Kader, aber ohne Einsatz"
+ },
+ "giovane-elber": {
+  "position": "Sturm",
+  "name": "Giovane Élber",
+  "zeit": [
+   [
+    2005,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Brasilien",
+    15,
+    7,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Giovane_Élber"
+ },
+ "giovanni-reyna": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "geboren": "2002-11-13",
+  "ort": "Sunderland",
+  "name": "Giovanni Reyna",
+  "groesse": 185,
+  "zeit": [
+   [
+    2025,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   19,
+   1
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    43,
+    10,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Giovanni_Reyna"
+ },
+ "goran-sorloth": {
+  "position": "Sturm",
+  "name": "Gøran Sørloth",
+  "zeit": [
+   [
+    1988,
+    1989
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    55,
+    15,
+    null,
+    null
+   ]
+  ],
+  "wiki": "G%C3%B8ran_S%C3%B8rloth"
+ },
+ "granit-xhaka": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Granit Xhaka",
+  "zeit": [
+   [
+    2012,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   108,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    152,
+    18,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Granit_Xhaka"
+ },
+ "grant-leon-ranos": {
+  "wikidata": "Q117290960",
+  "position": "Sturm",
+  "name": "Grant-Leon Ranos",
+  "groesse": 180,
+  "zeit": [
+   [
+    2023,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   19,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Armenien",
+    23,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Grant-Leon_Ranos"
+ },
+ "guenter-jansen": {
+  "position": "Tor",
+  "name": "Günter Jansen",
+  "zeit": [
+   [
+    1957,
+    1960
+   ]
+  ]
+ },
+ "guenter-netzer": {
+  "position": "Mittelfeld",
+  "genau": "Spielmacher",
+  "titel": "Meister 1970, 1971; Pokalsieger 1973",
+  "name": "Günter Netzer",
+  "zeit": [
+   [
+    1963,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   230,
+   82
+  ],
+  "vor1965": [
+   67,
+   26
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    37,
+    6,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Günter_Netzer"
+ },
+ "guenter-thiele": {
+  "position": "Sturm",
+  "name": "Günter Thiele",
+  "zeit": [
+   [
+    1986,
+    1989
+   ]
+  ],
+  "bundesliga": [
+   63,
+   14
+  ],
+  "wiki": "G%C3%BCnter_Thiele_(Fu%C3%9Fballspieler)"
+ },
+ "guido-hoffmann": {
+  "position": "Mittelfeld",
+  "name": "Guido Hoffmann",
+  "zeit": [
+   [
+    1985,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "wiki": "Guido_Hoffmann_(Fu%C3%9Fballspieler)"
+ },
+ "hannes-wolf": {
+  "wikidata": "Q22961855",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "Hannes Wolf",
+  "zeit": [
+   [
+    2020,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   57,
+   4
+  ],
+  "wiki": "Hannes_Wolf_(Fußballspieler)"
+ },
+ "hans-georg-dressen": {
+  "position": "Abwehr",
+  "name": "Hans-Georg Dreßen",
+  "zeit": [
+   [
+    1982,
+    1989
+   ],
+   [
+    1990,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   130,
+   21
+  ],
+  "wiki": "Hans-Georg_Dre%C3%9Fen"
+ },
+ "hans-goebbels": {
+  "position": "Mittelfeld",
+  "genau": "Mittelläufer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2018",
+  "name": "Hans Göbbels",
+  "zeit": [
+   [
+    1954,
+    1963
+   ]
+  ],
+  "vor1965": [
+   128,
+   3
+  ],
+  "wiki": "Hans_Göbbels"
+ },
+ "hans-guenter-bruns": {
+  "position": "Abwehr",
+  "genau": "Libero, anfangs Mittelfeld",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Hans-Günter Bruns",
+  "zeit": [
+   [
+    1978,
+    1979
+   ],
+   [
+    1980,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   331,
+   61
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    4,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Hans-G%C3%BCnter_Bruns"
+ },
+ "hans-joerg-criens": {
+  "position": "Sturm",
+  "name": "Hans-Jörg Criens",
+  "zeit": [
+   [
+    1981,
+    1993
+   ]
+  ],
+  "bundesliga": [
+   290,
+   92
+  ],
+  "wiki": "Hans-J%C3%B6rg_Criens"
+ },
+ "hans-juergen-offermanns": {
+  "nein": "im Kader, aber ohne Einsatz in einem Pflichtspiel"
+ },
+ "hans-juergen-wittkamp": {
+  "position": "Abwehr",
+  "genau": "Libero",
+  "titel": "Meister 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Hans-Jürgen Wittkamp",
+  "zeit": [
+   [
+    1971,
+    1978
+   ]
+  ],
+  "bundesliga": [
+   179,
+   29
+  ],
+  "wiki": "Hans-Jürgen_Wittkamp"
+ },
+ "hans-juergen-wloka": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1971",
+  "name": "Hans-Jürgen Wloka",
+  "zeit": [
+   [
+    1970,
+    1972
+   ]
+  ],
+  "bundesliga": [
+   29,
+   3
+  ],
+  "wiki": "Hans-Jürgen_Wloka"
+ },
+ "hans-klinkhammer": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "titel": "Meister 1975, 1976, 1977; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Hans Klinkhammer",
+  "zeit": [
+   [
+    1972,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   149,
+   2
+  ],
+  "wiki": "Hans_Klinkhammer"
+ },
+ "harald-nickel": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "gestorben": "2019",
+  "name": "Harald Nickel",
+  "zeit": [
+   [
+    1979,
+    1981
+   ]
+  ],
+  "bundesliga": [
+   65,
+   32
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Harald_Nickel"
+ },
+ "haris-tabakovic": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Haris Tabaković",
+  "zeit": [
+   [
+    2025,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   32,
+   13
+  ],
+  "nationalelf": [
+   [
+    "Bosnien-Herzegowina",
+    16,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Haris_Tabaković"
+ },
+ "hartwig-bleidick": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "titel": "Meister 1970, 1971",
+  "ort": "Körbecke (Möhnesee)",
+  "name": "Hartwig Bleidick",
+  "zeit": [
+   [
+    1968,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   114,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Hartwig_Bleidick"
+ },
+ "hassan-el-fakiri": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Hassan El Fakiri",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   49,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Hassan_El_Fakiri"
+ },
+ "havard-nordtveit": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld, Innenverteidiger",
+  "ort": "Vats",
+  "name": "Håvard Nordtveit",
+  "zeit": [
+   [
+    2011,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   151,
+   10
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    52,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Håvard_Nordtveit"
+ },
+ "heiko-herrlich": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1995",
+  "name": "Heiko Herrlich",
+  "zeit": [
+   [
+    1993,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   55,
+   28
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    5,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Heiko_Herrlich"
+ },
+ "heiko-nickel": {
+  "nein": "kein Pflichtspiel für die erste Mannschaft gefunden"
+ },
+ "heiner-backhaus": {
+  "nein": "spielte nur für die zweite Mannschaft in der Oberliga"
+ },
+ "heinz-aben": {
+  "position": "",
+  "gestorben": "2008",
+  "name": "Heinz Aben",
+  "zeit": [
+   [
+    1947,
+    1951
+   ]
+  ],
+  "wiki": "Heinz_Aben"
+ },
+ "heinz-crawatzo": {
+  "position": "Mittelfeld",
+  "genau": "Halbstürmer",
+  "gestorben": "2017",
+  "name": "Heinz Crawatzo",
+  "zeit": [
+   [
+    1962,
+    1964
+   ]
+  ],
+  "vor1965": [
+   57,
+   6
+  ],
+  "wiki": "Heinz_Crawatzo"
+ },
+ "heinz-de-lange": {
+  "position": "Abwehr",
+  "genau": "Linker Verteidiger",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2016",
+  "name": "Heinz de Lange",
+  "zeit": [
+   [
+    1955,
+    1966
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ],
+  "vor1965": [
+   151,
+   0
+  ],
+  "wiki": "Heinz_de_Lange"
+ },
+ "heinz-ditgens": {
+  "position": "Abwehr",
+  "genau": "Verteidiger",
+  "gestorben": "1998",
+  "name": "Heinz Ditgens",
+  "zeit": [
+   [
+    1932,
+    1938
+   ],
+   [
+    1945,
+    1948
+   ]
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Heinz_Ditgens"
+ },
+ "heinz-janssen": {
+  "position": "Sturm",
+  "name": "Heinz Janssen",
+  "zeit": [
+   [
+    1952,
+    1956
+   ]
+  ]
+ },
+ "heinz-koch": {
+  "nein": "1968 bis 1970 im Kader, aber ohne Pflichtspiel"
+ },
+ "heinz-lowin": {
+  "position": "Abwehr",
+  "genau": "Außenläufer",
+  "gestorben": "1987",
+  "name": "Heinz Lowin",
+  "zeit": [
+   [
+    1962,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   39,
+   0
+  ],
+  "vor1965": [
+   98,
+   2
+  ],
+  "wiki": "Heinz_Lowin"
+ },
+ "heinz-michallik": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "titel": "Pokalsieger 1973",
+  "name": "Heinz Michallik",
+  "zeit": [
+   [
+    1971,
+    1974
+   ]
+  ],
+  "bundesliga": [
+   39,
+   0
+  ],
+  "wiki": "Heinz_Michallik"
+ },
+ "heinz-reh": {
+  "position": "Sturm",
+  "gestorben": "1997",
+  "name": "Heinz Reh",
+  "zeit": [
+   [
+    1953,
+    1958
+   ]
+  ],
+  "vor1965": [
+   88,
+   35
+  ],
+  "wiki": "Heinz_Reh"
+ },
+ "heinz-willi-rassmanns": {
+  "position": "Mittelfeld",
+  "gestorben": "2022",
+  "name": "Heinz-Willi Raßmanns",
+  "zeit": [
+   [
+    1963,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "vor1965": [
+   15,
+   0
+  ],
+  "wiki": "Heinz-Willi_Raßmanns"
+ },
+ "heinz-wittmann": {
+  "position": "Abwehr",
+  "genau": "Verteidiger, anfangs Mittelläufer",
+  "titel": "Meister 1971",
+  "name": "Heinz Wittmann",
+  "zeit": [
+   [
+    1965,
+    1972
+   ]
+  ],
+  "bundesliga": [
+   123,
+   0
+  ],
+  "wiki": "Heinz_Wittmann_(Fußballspieler)"
+ },
+ "helmut-dudek": {
+  "position": "Abwehr",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "gestorben": "1994",
+  "name": "Helmut Dudek",
+  "zeit": [
+   [
+    1978,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Helmut_Dudek"
+ },
+ "helmut-fendel": {
+  "position": "Sturm",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2019",
+  "name": "Helmut Fendel",
+  "zeit": [
+   [
+    1960,
+    1963
+   ]
+  ],
+  "vor1965": [
+   63,
+   20
+  ],
+  "wiki": "Helmut_Fendel"
+ },
+ "helmut-kremers": {
+  "position": "Abwehr",
+  "name": "Helmut Kremers",
+  "zeit": [
+   [
+    1967,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   14,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Helmut_Kremers"
+ },
+ "helmut-lausen": {
+  "position": "Sturm",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Helmut Lausen",
+  "zeit": [
+   [
+    1978,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "wiki": "Helmut_Lausen"
+ },
+ "henning-jensen": {
+  "position": "Sturm",
+  "titel": "Meister 1975, 1976; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Henning Jensen",
+  "zeit": [
+   [
+    1972,
+    1976
+   ]
+  ],
+  "bundesliga": [
+   125,
+   44
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    21,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Henning_Jensen_(Fußballspieler,_1949)"
+ },
+ "herbert-heidenreich": {
+  "position": "Sturm",
+  "titel": "Meister 1977",
+  "name": "Herbert Heidenreich",
+  "zeit": [
+   [
+    1976,
+    1977
+   ]
+  ],
+  "bundesliga": [
+   25,
+   2
+  ],
+  "wiki": "Herbert_Heidenreich"
+ },
+ "herbert-laumen": {
+  "position": "Sturm",
+  "genau": "Hängende Spitze, offensives Mittelfeld",
+  "titel": "Meister 1970, 1971",
+  "name": "Herbert Laumen",
+  "zeit": [
+   [
+    1962,
+    1971
+   ]
+  ],
+  "bundesliga": [
+   186,
+   97
+  ],
+  "vor1965": [
+   62,
+   21
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Herbert_Laumen"
+ },
+ "herbert-wimmer": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld, anfangs Rechtsaußen",
+  "titel": "Meister 1970, 1971, 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Herbert Wimmer",
+  "zeit": [
+   [
+    1966,
+    1978
+   ]
+  ],
+  "bundesliga": [
+   366,
+   51
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    36,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Herbert_Wimmer"
+ },
+ "hesselbach": {
+  "position": "Tor",
+  "geboren": "1951-07-06",
+  "ort": "Nürnberg",
+  "name": "Paul Hesselbach",
+  "zeit": [
+   [
+    1982,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Paul_Hesselbach"
+ },
+ "holger-fach": {
+  "position": "Abwehr",
+  "genau": "Libero",
+  "titel": "Pokalsieger 1995",
+  "name": "Holger Fach",
+  "zeit": [
+   [
+    1991,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   102,
+   15
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    5,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Holger_Fach"
+ },
+ "horst-dieter-hoettges": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "gestorben": "2023",
+  "name": "Horst-Dieter Höttges",
+  "zeit": [
+   [
+    1963,
+    1964
+   ]
+  ],
+  "vor1965": [
+   30,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    66,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Horst-Dieter_Höttges"
+ },
+ "horst-koeppel": {
+  "position": "Sturm",
+  "genau": "Angriff und offensives Mittelfeld",
+  "titel": "Meister 1970, 1971, 1975, 1976, 1977; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Horst Köppel",
+  "zeit": [
+   [
+    1968,
+    1971
+   ],
+   [
+    1973,
+    1979
+   ]
+  ],
+  "bundesliga": [
+   184,
+   39
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    11,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Horst_Köppel"
+ },
+ "horst-steffen": {
+  "position": "Mittelfeld",
+  "ort": "Lank-Latum",
+  "name": "Horst Steffen",
+  "zeit": [
+   [
+    1991,
+    1993
+   ]
+  ],
+  "bundesliga": [
+   20,
+   0
+  ],
+  "wiki": "Horst_Steffen"
+ },
+ "horst-wohlers": {
+  "position": "Mittelfeld",
+  "genau": "Mittelfeld und Abwehr",
+  "titel": "Meister 1976, 1977; UEFA-Cup-Sieger 1979",
+  "name": "Horst Wohlers",
+  "zeit": [
+   [
+    1975,
+    1979
+   ]
+  ],
+  "bundesliga": [
+   95,
+   7
+  ],
+  "wiki": "Horst_Wohlers"
+ },
+ "hubert-fournier": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Hubert Fournier",
+  "zeit": [
+   [
+    1996,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   36,
+   0
+  ],
+  "wiki": "Hubert_Fournier"
+ },
+ "hubert-meulenberg": {
+  "position": "",
+  "name": "Hubert Meulenberg",
+  "zeit": [
+   [
+    1950,
+    1951
+   ]
+  ],
+  "vor1965": [
+   10,
+   2
+  ],
+  "wiki": "Johann_Meulenberg"
+ },
+ "hugo-bolin": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "geboren": "2003-07-24",
+  "ort": "Borås",
+  "name": "Hugo Bolin",
+  "groesse": 179,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   23,
+   3
+  ],
+  "wiki": "Hugo_Bolin"
+ },
+ "huschbeck": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "geboren": "1967-12-17",
+  "ort": "Köln",
+  "name": "Thomas Huschbeck",
+  "zeit": [
+   [
+    1987,
+    1992
+   ]
+  ],
+  "bundesliga": [
+   31,
+   0
+  ],
+  "wiki": "Thomas_Huschbeck"
+ },
+ "iaia-manco-danfa": {
+  "position": "Sturm",
+  "geboren": "2007-04-06",
+  "name": "Iaia Manco Danfa",
+  "groesse": 170,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ]
+ },
+ "ibrahima-traore": {
+  "position": "Sturm",
+  "genau": "Flügelspieler",
+  "name": "Ibrahima Traoré",
+  "groesse": 172,
+  "zeit": [
+   [
+    2014,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   99,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Guinea",
+    48,
+    8,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ibrahima_Traoré_(Fußballspieler,_1988)"
+ },
+ "igor-belanov": {
+  "position": "Sturm",
+  "name": "Igor Belanov",
+  "zeit": [
+   [
+    1989,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   24,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Sowjetunion",
+    33,
+    8,
+    null,
+    null
+   ]
+  ]
+ },
+ "igor-de-camargo": {
+  "position": "Sturm",
+  "name": "Igor de Camargo",
+  "zeit": [
+   [
+    2010,
+    2013
+   ]
+  ],
+  "bundesliga": [
+   58,
+   14
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    9,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Igor_de_Camargo"
+ },
+ "igor-demo": {
+  "position": "Mittelfeld",
+  "name": "Igor Demo",
+  "zeit": [
+   [
+    1999,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   86,
+   15
+  ],
+  "zweite": [
+   56,
+   13
+  ],
+  "wiki": "Igor_Demo"
+ },
+ "ingo-pickenaecker": {
+  "position": "Abwehr",
+  "name": "Ingo Pickenäcker",
+  "zeit": [
+   [
+    1982,
+    1984
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "wiki": "Ingo_Picken%C3%A4cker"
+ },
+ "ioan-lupescu": {
+  "position": "Mittelfeld",
+  "name": "Ioan Lupescu",
+  "zeit": [
+   [
+    1996,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   44,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Rumänien",
+    74,
+    6,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ioan_Lupescu"
+ },
+ "isac-lidberg": {
+  "wikidata": "Q21860037",
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "geboren": "1998-09-08",
+  "ort": "Stockholm",
+  "name": "Isac Lidberg",
+  "groesse": 187,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   11,
+   1
+  ],
+  "wiki": "Isac_Lidberg"
+ },
+ "ivo-ulich": {
+  "position": "Mittelfeld",
+  "name": "Ivo Ulich",
+  "zeit": [
+   [
+    2001,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   120,
+   10
+  ],
+  "nationalelf": [
+   [
+    "Tschechien",
+    8,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ivo_Ulich"
+ },
+ "jan-hammes": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "jan-ingwer-callsen-bracker": {
+  "position": "Abwehr",
+  "name": "Jan-Ingwer Callsen-Bracker",
+  "zeit": [
+   [
+    2008,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   11,
+   0
+  ],
+  "wiki": "Jan-Ingwer_Callsen-Bracker"
+ },
+ "jan-leszczynski": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "geboren": "2007-04-12",
+  "name": "Jan Leszczyński",
+  "groesse": 191,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ]
+ },
+ "jan-olschowsky": {
+  "position": "Tor",
+  "genau": "Torwart",
+  "geboren": "2001-11-18",
+  "ort": "Neuss",
+  "name": "Jan Olschowsky",
+  "groesse": 184,
+  "zeit": [
+   [
+    2020,
+    null
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "wiki": "Jan_Olschowsky"
+ },
+ "jan-schlaudraff": {
+  "position": "Sturm",
+  "name": "Jan Schlaudraff",
+  "zeit": [
+   [
+    2002,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jan_Schlaudraff"
+ },
+ "jannik-vestergaard": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Jannik Vestergaard",
+  "groesse": 199,
+  "zeit": [
+   [
+    2016,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   66,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    59,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jannik_Vestergaard"
+ },
+ "jean-sebastien-jaures": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Jean-Sébastien Jaurès",
+  "zeit": [
+   [
+    2008,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   20,
+   0
+  ],
+  "wiki": "Jean-Sébastien_Jaurès"
+ },
+ "jeff-strasser": {
+  "position": "Abwehr",
+  "name": "Jeff Strasser",
+  "zeit": [
+   [
+    2002,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   113,
+   3
+  ],
+  "wiki": "Jeff_Strasser"
+ },
+ "jens-baeumer": {
+  "position": "Mittelfeld",
+  "name": "Jens Bäumer",
+  "zeit": [
+   [
+    2000,
+    2003
+   ]
+  ],
+  "zweite": [
+   3,
+   0
+  ],
+  "wiki": "Jens_B%C3%A4umer"
+ },
+ "jens-castrop": {
+  "wikidata": "Q98829565",
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld, auch Außenverteidiger",
+  "geboren": "2003-07-29",
+  "ort": "Düsseldorf",
+  "name": "Jens Castrop",
+  "groesse": 179,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   33,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Südkorea",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jens_Castrop"
+ },
+ "jens-truckenbrod": {
+  "nein": "hatte einen Profivertrag, kam aber zu keinem Pflichtspiel für die erste Mannschaft"
+ },
+ "jens-wissing": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Jens Wissing",
+  "zeit": [
+   [
+    2010,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Jens_Wissing"
+ },
+ "joachim-gehrmann": {
+  "nein": "stand von 1984 bis 1987 im Kader, machte aber kein Bundesligaspiel für Gladbach"
+ },
+ "joachim-stadler": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Pokalsieger 1995",
+  "name": "Joachim Stadler",
+  "zeit": [
+   [
+    1991,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   79,
+   1
+  ],
+  "wiki": "Joachim_Stadler"
+ },
+ "joe-scally": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "geboren": "2002-12-31",
+  "ort": "Lake Grove, New York",
+  "name": "Joe Scally",
+  "groesse": 184,
+  "zeit": [
+   [
+    2021,
+    null
+   ]
+  ],
+  "bundesliga": [
+   167,
+   8
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    28,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Joe_Scally"
+ },
+ "joerg-albertz": {
+  "nein": "nur Jugend und zweite Mannschaft, kein Pflichtspiel für die Profis"
+ },
+ "joerg-boehme": {
+  "position": "Mittelfeld",
+  "name": "Jörg Böhme",
+  "zeit": [
+   [
+    2005,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   14,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    10,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jörg_Böhme"
+ },
+ "joerg-jung": {
+  "position": "Abwehr",
+  "name": "Jörg Jung",
+  "zeit": [
+   [
+    1985,
+    1987
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "J%C3%B6rg_Jung_(Fu%C3%9Fballspieler)"
+ },
+ "joerg-kaessmann": {
+  "position": "Tor",
+  "name": "Jörg Kaessmann",
+  "zeit": [
+   [
+    1993,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "J%C3%B6rg_Kaessmann"
+ },
+ "joerg-kretzschmar": {
+  "position": "Mittelfeld",
+  "name": "Jörg Kretzschmar",
+  "zeit": [
+   [
+    1988,
+    1989
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "wiki": "J%C3%B6rg_Kretzschmar"
+ },
+ "joerg-neun": {
+  "position": "Abwehr",
+  "titel": "Pokalsieger 1995",
+  "name": "Jörg Neun",
+  "zeit": [
+   [
+    1987,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   257,
+   12
+  ],
+  "wiki": "J%C3%B6rg_Neun"
+ },
+ "joerg-schmadtke": {
+  "nein": "1998 Ersatztorwart ohne Einsatz, danach Co-Trainer"
+ },
+ "joerg-stiel": {
+  "position": "Tor",
+  "name": "Jörg Stiel",
+  "zeit": [
+   [
+    2001,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   89,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    21,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "J%C3%B6rg_Stiel"
+ },
+ "joergen-pettersson": {
+  "position": "Sturm",
+  "ort": "Lackalänga",
+  "name": "Jörgen Pettersson",
+  "zeit": [
+   [
+    1995,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   114,
+   32
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    27,
+    8,
+    null,
+    null
+   ]
+  ],
+  "wiki": "J%C3%B6rgen_Pettersson_(Fu%C3%9Fballspieler)"
+ },
+ "johann-meulenberg": {
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "gestorben": "2008",
+  "name": "Johann Meulenberg",
+  "zeit": [
+   [
+    1949,
+    1951
+   ]
+  ],
+  "vor1965": [
+   25,
+   6
+  ],
+  "wiki": "Johann_Meulenberg"
+ },
+ "johannes-van-den-bergh": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Johannes van den Bergh",
+  "zeit": [
+   [
+    2006,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   8,
+   1
+  ],
+  "zweite": [
+   8,
+   0
+  ],
+  "wiki": "Johannes_van_den_Bergh"
+ },
+ "johnny-molby": {
+  "position": "Mittelfeld",
+  "name": "Johnny Mølby",
+  "zeit": [
+   [
+    1992,
+    1993
+   ]
+  ],
+  "bundesliga": [
+   16,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    16,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Johnny_M%C3%B8lby"
+ },
+ "jonas-hofmann": {
+  "position": "Mittelfeld",
+  "genau": "Rechtes Mittelfeld",
+  "name": "Jonas Hofmann",
+  "groesse": 176,
+  "zeit": [
+   [
+    2016,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   184,
+   40
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    23,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jonas_Hofmann_(Fußballspieler,_1992)"
+ },
+ "jonas-omlin": {
+  "wikidata": "Q22342690",
+  "position": "Tor",
+  "name": "Jonas Omlin",
+  "zeit": [
+   [
+    2023,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   34,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    4,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jonas_Omlin"
+ },
+ "joonas-kolkka": {
+  "position": "Mittelfeld",
+  "name": "Joonas Kolkka",
+  "zeit": [
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   28,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Finnland",
+    98,
+    11,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Joonas_Kolkka"
+ },
+ "jordan-beyer": {
+  "wikidata": "Q56250360",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, Rechtsverteidiger",
+  "name": "Jordan Beyer",
+  "groesse": 187,
+  "zeit": [
+   [
+    2018,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   33,
+   0
+  ],
+  "wiki": "Jordan_Beyer"
+ },
+ "jordan-pefok": {
+  "wikidata": "Q21055234",
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Jordan Siebatcheu",
+  "zeit": [
+   [
+    2023,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   25,
+   5
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    9,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jordan_Siebatcheu"
+ },
+ "joris-van-hout": {
+  "position": "Sturm",
+  "name": "Joris van Hout",
+  "zeit": [
+   [
+    2002,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   69,
+   11
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Joris_Van_Hout"
+ },
+ "joshua-king": {
+  "position": "Sturm",
+  "name": "Joshua King",
+  "zeit": [
+   [
+    2011,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    62,
+    20,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Joshua_King_(Fußballspieler)"
+ },
+ "josip-drmic": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Josip Drmić",
+  "zeit": [
+   [
+    2015,
+    2019
+   ]
+  ],
+  "bundesliga": [
+   43,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    35,
+    10,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Josip_Drmić"
+ },
+ "joy-lance-mickels": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "juan-arango": {
+  "position": "Mittelfeld",
+  "genau": "Linkes Mittelfeld",
+  "geboren": "1980-05-16",
+  "name": "Juan Arango",
+  "zeit": [
+   [
+    2009,
+    2014
+   ]
+  ],
+  "bundesliga": [
+   155,
+   25
+  ],
+  "nationalelf": [
+   [
+    "Venezuela",
+    129,
+    23,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Juan_Arango"
+ },
+ "juchym-konoplja": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "geboren": "1999-08-26",
+  "ort": "Donezk",
+  "name": "Yukhym Konoplia",
+  "groesse": 180,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ]
+ },
+ "juergen-fleer": {
+  "position": "Abwehr",
+  "name": "Jürgen Fleer",
+  "zeit": [
+   [
+    1979,
+    1984
+   ]
+  ],
+  "bundesliga": [
+   79,
+   0
+  ],
+  "wiki": "J%C3%BCrgen_Fleer"
+ },
+ "julian-korb": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Julian Korb",
+  "zeit": [
+   [
+    2012,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   76,
+   1
+  ],
+  "wiki": "Julian_Korb"
+ },
+ "julian-weigl": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Julian Weigl",
+  "groesse": 186,
+  "zeit": [
+   [
+    2022,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   87,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Julian_Weigl"
+ },
+ "jupp-heynckes": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer, Linksaußen",
+  "titel": "Meister 1971, 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Jupp Heynckes",
+  "zeit": [
+   [
+    1964,
+    1967
+   ],
+   [
+    1970,
+    1978
+   ]
+  ],
+  "bundesliga": [
+   283,
+   195
+  ],
+  "vor1965": [
+   25,
+   23
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    39,
+    14,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Jupp_Heynckes"
+ },
+ "kaan-kurt": {
+  "wikidata": "Q96678362"
+ },
+ "kahe": {
+  "position": "Sturm",
+  "geboren": "1982-08-28",
+  "name": "Kahê",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   53,
+   6
+  ],
+  "wiki": "Kahê"
+ },
+ "kai-erik-herlovsen": {
+  "position": "Abwehr",
+  "name": "Kai Erik Herlovsen",
+  "zeit": [
+   [
+    1982,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   118,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    28,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kai_Erik_Herlovsen"
+ },
+ "karim-matmour": {
+  "position": "Mittelfeld",
+  "genau": "Rechte Seite, auch Stürmer",
+  "name": "Karim Matmour",
+  "zeit": [
+   [
+    2008,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   77,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Algerien",
+    30,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Karim_Matmour"
+ },
+ "karl-del-haye": {
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "titel": "Meister 1975, 1976, 1977; UEFA-Cup-Sieger 1975, 1979",
+  "name": "Karl Del’Haye",
+  "zeit": [
+   [
+    1974,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   87,
+   14
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Karl_Del’Haye"
+ },
+ "karl-heinz-muelhausen": {
+  "position": "Mittelfeld",
+  "genau": "Halbstürmer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2023",
+  "name": "Karl-Heinz Mülhausen",
+  "zeit": [
+   [
+    1956,
+    1964
+   ]
+  ],
+  "vor1965": [
+   161,
+   47
+  ],
+  "wiki": "Karl-Heinz_M%C3%BClhausen"
+ },
+ "karlheinz-pflipsen": {
+  "position": "Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Karlheinz Pflipsen",
+  "zeit": [
+   [
+    1988,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   197,
+   37
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Karlheinz_Pflipsen"
+ },
+ "kasey-keller": {
+  "position": "Tor",
+  "name": "Kasey Keller",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   78,
+   0
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    102,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kasey_Keller"
+ },
+ "kasper-boegelund": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Kasper Bøgelund",
+  "zeit": [
+   [
+    2005,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   37,
+   2
+  ],
+  "zweite": [
+   7,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    17,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kasper_Bøgelund"
+ },
+ "kevin-diks": {
+  "wikidata": "Q17602824",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, auch außen",
+  "geboren": "1996-10-06",
+  "ort": "Apeldoorn",
+  "name": "Kevin Diks",
+  "groesse": 186,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   42,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Indonesien",
+    11,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kevin_Diks"
+ },
+ "kevin-stoeger": {
+  "wikidata": "Q86523",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "geboren": "1993-08-27",
+  "ort": "Steyr",
+  "name": "Kevin Stöger",
+  "groesse": 176,
+  "zeit": [
+   [
+    2024,
+    null
+   ]
+  ],
+  "bundesliga": [
+   63,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    5,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kevin_Stöger"
+ },
+ "kjetil-rekdal": {
+  "position": "Mittelfeld",
+  "name": "Kjetil Rekdal",
+  "zeit": [
+   [
+    1988,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   9,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Norwegen",
+    83,
+    17,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kjetil_Rekdal"
+ },
+ "klaus-ackermann": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "name": "Klaus Ackermann",
+  "zeit": [
+   [
+    1967,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   60,
+   11
+  ],
+  "wiki": "Klaus_Ackermann"
+ },
+ "klaus-amrath": {
+  "position": "Sturm",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Klaus Amrath",
+  "zeit": [
+   [
+    1977,
+    1979
+   ]
+  ],
+  "bundesliga": [
+   8,
+   2
+  ],
+  "wiki": "Klaus_Amrath"
+ },
+ "klaus-dieter-sieloff": {
+  "position": "Abwehr",
+  "genau": "Libero",
+  "titel": "Meister 1970, 1971; Pokalsieger 1973",
+  "gestorben": "2011",
+  "name": "Klaus-Dieter Sieloff",
+  "zeit": [
+   [
+    1969,
+    1974
+   ]
+  ],
+  "bundesliga": [
+   123,
+   15
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    14,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Klaus-Dieter_Sieloff"
+ },
+ "klaus-hopfstock": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "name": "Klaus Hopfstock",
+  "zeit": [
+   [
+    1982,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Klaus_Hopfstock"
+ },
+ "klaus-winkler": {
+  "position": "Mittelfeld",
+  "gestorben": "1985",
+  "name": "Klaus Winkler",
+  "zeit": [
+   [
+    1967,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Klaus_Winkler_(Fußballspieler)"
+ },
+ "ko-itakura": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "geboren": "1997-01-27",
+  "ort": "Yokohama",
+  "name": "Ko Itakura",
+  "groesse": 188,
+  "zeit": [
+   [
+    2022,
+    2025
+   ],
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   83,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    43,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Kō_Itakura"
+ },
+ "konstantinos-mitroglou": {
+  "nein": "nur Jugend und zweite Mannschaft"
+ },
+ "kopp": {
+  "position": "Mittelfeld",
+  "geboren": "1966-02-23",
+  "gestorben": "2019",
+  "ort": "Mönchengladbach",
+  "name": "Guido Kopp",
+  "zeit": [
+   [
+    1988,
+    1989
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Guido_Kopp_(Fußballspieler)"
+ },
+ "krisztian-lisztes": {
+  "position": "Mittelfeld",
+  "name": "Krisztián Lisztes",
+  "zeit": [
+   [
+    2005,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Ungarn",
+    49,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Krisztián_Lisztes_(Fußballspieler,_1976)"
+ },
+ "kurt-pinkall": {
+  "position": "Sturm",
+  "name": "Kurt Pinkall",
+  "zeit": [
+   [
+    1981,
+    1984
+   ],
+   [
+    1985,
+    1986
+   ]
+  ],
+  "bundesliga": [
+   82,
+   21
+  ],
+  "wiki": "Kurt_Pinkall"
+ },
+ "lambert-pfeiffer": {
+  "position": "Abwehr",
+  "genau": "Rechter Verteidiger",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "1996",
+  "name": "Lambert Pfeiffer",
+  "zeit": [
+   [
+    1955,
+    1963
+   ]
+  ],
+  "vor1965": [
+   111,
+   2
+  ],
+  "wiki": "Lambert_Pfeiffer"
+ },
+ "lars-leese": {
+  "nein": "spielte nur für die zweite Mannschaft"
+ },
+ "lars-stindl": {
+  "position": "Mittelfeld",
+  "genau": "Hängende Spitze",
+  "ort": "Speyer",
+  "name": "Lars Stindl",
+  "groesse": 181,
+  "zeit": [
+   [
+    2015,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   222,
+   62
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    11,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Lars_Stindl"
+ },
+ "laszlo-benes": {
+  "wikidata": "Q18921423",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "László Bénes",
+  "zeit": [
+   [
+    2016,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   53,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Slowakei",
+    42,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "László_Bénes"
+ },
+ "lawrence-aidoo": {
+  "position": "Sturm",
+  "name": "Lawrence Aidoo",
+  "zeit": [
+   [
+    1999,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   48,
+   5
+  ],
+  "zweite": [
+   12,
+   2
+  ],
+  "wiki": "Lawrence_Aidoo"
+ },
+ "lion-schweers": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "geboren": "1996-04-01",
+  "ort": "Dortmund",
+  "name": "Lion Schweers",
+  "groesse": 188,
+  "zeit": [
+   [
+    2024,
+    null
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Lion_Schweers"
+ },
+ "logan-bailly": {
+  "position": "Tor",
+  "name": "Logan Bailly",
+  "zeit": [
+   [
+    2009,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   61,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Logan_Bailly"
+ },
+ "lorenz-guenther-koestner": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1975; UEFA-Cup-Sieger 1975",
+  "name": "Lorenz-Günther Köstner",
+  "zeit": [
+   [
+    1973,
+    1975
+   ]
+  ],
+  "bundesliga": [
+   29,
+   3
+  ],
+  "wiki": "Lorenz-Günther_Köstner"
+ },
+ "lorenz-hilkes": {
+  "position": "Sturm",
+  "titel": "Meister 1975; UEFA-Cup-Sieger 1975",
+  "name": "Lorenz Hilkes",
+  "zeit": [
+   [
+    1973,
+    1974
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Lorenz_Hilkes"
+ },
+ "lothar-matthaeus": {
+  "position": "Mittelfeld",
+  "name": "Lothar Matthäus",
+  "zeit": [
+   [
+    1979,
+    1984
+   ]
+  ],
+  "bundesliga": [
+   162,
+   36
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    150,
+    23,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Lothar_Matth%C3%A4us"
+ },
+ "luca-netz": {
+  "wikidata": "Q96678379",
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Luca Netz",
+  "zeit": [
+   [
+    2021,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   113,
+   1
+  ],
+  "wiki": "Luca_Netz"
+ },
+ "ludwig-mueller": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "titel": "Meister 1970, 1971",
+  "gestorben": "2021",
+  "name": "Ludwig Müller",
+  "zeit": [
+   [
+    1969,
+    1972
+   ]
+  ],
+  "bundesliga": [
+   81,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ludwig_Müller_(Fußballspieler)"
+ },
+ "lukas-rupp": {
+  "position": "Mittelfeld",
+  "name": "Lukas Rupp",
+  "zeit": [
+   [
+    2011,
+    2014
+   ]
+  ],
+  "bundesliga": [
+   34,
+   0
+  ],
+  "wiki": "Lukas_Rupp"
+ },
+ "lukas-ullrich": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "geboren": "2004-03-16",
+  "ort": "Berlin",
+  "name": "Lukas Ullrich",
+  "groesse": 178,
+  "zeit": [
+   [
+    2023,
+    null
+   ]
+  ],
+  "bundesliga": [
+   60,
+   1
+  ],
+  "wiki": "Lukas_Ullrich"
+ },
+ "luuk-de-jong": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Luuk de Jong",
+  "groesse": 188,
+  "zeit": [
+   [
+    2012,
+    2014
+   ]
+  ],
+  "bundesliga": [
+   36,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Niederlande",
+    39,
+    8,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Luuk_de_Jong"
+ },
+ "macchambes-younga-mouhani": {
+  "position": "Mittelfeld",
+  "name": "Macchambes Younga-Mouhani",
+  "zeit": [
+   [
+    1995,
+    1996
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Republik Kongo",
+    17,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Macchambes_Younga-Mouhani"
+ },
+ "mahmoud-dahoud": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Mahmoud Dahoud",
+  "groesse": 178,
+  "zeit": [
+   [
+    2014,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   61,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ],
+   [
+    "Syrien",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mahmoud_Dahoud"
+ },
+ "mamadou-doucoure": {
+  "wikidata": "Q20089296"
+ },
+ "manfred-bergfeld": {
+  "position": "Abwehr",
+  "name": "Manfred Bergfeld",
+  "zeit": [
+   [
+    1979,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Manfred_Bergfeld"
+ },
+ "manfred-kempers": {
+  "position": "Abwehr",
+  "genau": "Rechter Verteidiger",
+  "name": "Manfred Kempers",
+  "zeit": [
+   [
+    1966,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "wiki": "Manfred_Kempers"
+ },
+ "manfred-orzessek": {
+  "position": "Tor",
+  "gestorben": "2012",
+  "name": "Manfred Orzessek",
+  "zeit": [
+   [
+    1961,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   29,
+   0
+  ],
+  "vor1965": [
+   105,
+   0
+  ],
+  "wiki": "Manfred_Orzessek"
+ },
+ "manfred-stefes": {
+  "position": "Abwehr",
+  "name": "Manfred Stefes",
+  "zeit": [
+   [
+    1988,
+    1992
+   ]
+  ],
+  "bundesliga": [
+   46,
+   1
+  ],
+  "wiki": "Manfred_Stefes"
+ },
+ "manu-kone": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Manu Koné",
+  "groesse": 185,
+  "zeit": [
+   [
+    2021,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   79,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Frankreich",
+    19,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Manu_Koné"
+ },
+ "marc-andre-ter-stegen": {
+  "position": "Tor",
+  "name": "Marc-André ter Stegen",
+  "zeit": [
+   [
+    2011,
+    2014
+   ]
+  ],
+  "bundesliga": [
+   108,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    47,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marc-Andr%C3%A9_ter_Stegen"
+ },
+ "marc-beckers": {
+  "position": "Abwehr",
+  "name": "Marc Beckers",
+  "zeit": [
+   [
+    1993,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Marc_Beckers"
+ },
+ "marcel-ketelaer": {
+  "position": "Mittelfeld",
+  "genau": "Außenbahn",
+  "name": "Marcel Ketelaer",
+  "zeit": [
+   [
+    1996,
+    2000
+   ],
+   [
+    2002,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   80,
+   1
+  ],
+  "zweite": [
+   30,
+   10
+  ],
+  "wiki": "Marcel_Ketelaer"
+ },
+ "marcel-meeuwis": {
+  "position": "Mittelfeld",
+  "name": "Marcel Meeuwis",
+  "zeit": [
+   [
+    2009,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   20,
+   0
+  ],
+  "wiki": "Marcel_Meeuwis"
+ },
+ "marcel-ndjeng": {
+  "position": "Mittelfeld",
+  "genau": "Rechtes Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "name": "Marcel Ndjeng",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "ligaspiele": [
+   39,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Kamerun",
+    5,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marcel_Ndjeng"
+ },
+ "marcel-podszus": {
+  "position": "Sturm",
+  "name": "Marcel Podszus",
+  "zeit": [
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "wiki": "Marcel_Podszus"
+ },
+ "marcel-witeczek": {
+  "position": "Mittelfeld",
+  "name": "Marcel Witeczek",
+  "zeit": [
+   [
+    1997,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   103,
+   4
+  ],
+  "zweite": [
+   64,
+   9
+  ],
+  "wiki": "Marcel_Witeczek"
+ },
+ "marcell-jansen": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "geboren": "1985-11-04",
+  "name": "Marcell Jansen",
+  "zeit": [
+   [
+    2004,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   73,
+   5
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    45,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marcell_Jansen"
+ },
+ "marcelo-pletsch": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Marcelo Pletsch",
+  "zeit": [
+   [
+    1999,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   88,
+   3
+  ],
+  "zweite": [
+   54,
+   0
+  ],
+  "wiki": "Marcelo_Pletsch"
+ },
+ "marcin-mieciel": {
+  "position": "Sturm",
+  "name": "Marcin Mięciel",
+  "zeit": [
+   [
+    2001,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   18,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Polen",
+    5,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marcin_Mi%C4%99ciel"
+ },
+ "marco-ketelaer": {
+  "nein": "nur Jugend und Amateure, kein Pflichtspiel für die Profis"
+ },
+ "marco-kuentzel": {
+  "position": "Sturm",
+  "name": "Marco Küntzel",
+  "zeit": [
+   [
+    2001,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   16,
+   1
+  ],
+  "wiki": "Marco_K%C3%BCntzel"
+ },
+ "marco-reus": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "Marco Reus",
+  "zeit": [
+   [
+    2009,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   97,
+   36
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    48,
+    15,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marco_Reus"
+ },
+ "marco-villa": {
+  "position": "Sturm",
+  "name": "Marco Villa",
+  "zeit": [
+   [
+    1996,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   24,
+   4
+  ],
+  "wiki": "Marco_Villa_(Fu%C3%9Fballspieler)"
+ },
+ "marcus-thuram": {
+  "position": "Sturm",
+  "name": "Marcus Thuram",
+  "groesse": 192,
+  "zeit": [
+   [
+    2019,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   111,
+   34
+  ],
+  "nationalelf": [
+   [
+    "Frankreich",
+    35,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marcus_Thuram"
+ },
+ "marek-heinz": {
+  "position": "Sturm",
+  "name": "Marek Heinz",
+  "zeit": [
+   [
+    2004,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   20,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Tschechien",
+    30,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marek_Heinz"
+ },
+ "marinko-miletic": {
+  "nein": "zwei Jahre nur in der zweiten Mannschaft"
+ },
+ "mario-baeger": {
+  "nein": "spielte nur in der Jugend für Gladbach und wurde in Uerdingen Profi"
+ },
+ "marko-marin": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "name": "Marko Marin",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   37,
+   4
+  ],
+  "zweite": [
+   31,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    16,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marko_Marin"
+ },
+ "markus-feldhoff": {
+  "position": "Sturm",
+  "name": "Markus Feldhoff",
+  "zeit": [
+   [
+    1998,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   18,
+   1
+  ],
+  "wiki": "Markus_Feldhoff"
+ },
+ "markus-hausweiler": {
+  "position": "Mittelfeld",
+  "name": "Markus Hausweiler",
+  "zeit": [
+   [
+    1995,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   91,
+   5
+  ],
+  "zweite": [
+   50,
+   1
+  ],
+  "wiki": "Markus_Hausweiler"
+ },
+ "markus-mohren": {
+  "position": "Mittelfeld",
+  "name": "Markus Mohren",
+  "zeit": [
+   [
+    1980,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   28,
+   2
+  ],
+  "wiki": "Markus_Mohren"
+ },
+ "markus-muench": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Markus Münch",
+  "zeit": [
+   [
+    2001,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   45,
+   7
+  ],
+  "wiki": "Markus_M%C3%BCnch_(Fu%C3%9Fballspieler)"
+ },
+ "markus-osthoff": {
+  "position": "Mittelfeld",
+  "name": "Markus Osthoff",
+  "zeit": [
+   [
+    2000,
+    2002
+   ]
+  ],
+  "zweite": [
+   30,
+   4
+  ],
+  "wiki": "Markus_Osthoff"
+ },
+ "markus-reiter": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Markus Reiter",
+  "zeit": [
+   [
+    1998,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "zweite": [
+   4,
+   0
+  ],
+  "wiki": "Markus_Reiter_(Fu%C3%9Fballspieler)"
+ },
+ "martin-dahlin": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1995",
+  "name": "Martin Dahlin",
+  "zeit": [
+   [
+    1991,
+    1996
+   ],
+   [
+    1996,
+    1997
+   ]
+  ],
+  "bundesliga": [
+   125,
+   60
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    60,
+    29,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Martin_Dahlin"
+ },
+ "martin-hinteregger": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Martin Hinteregger",
+  "groesse": 186,
+  "zeit": [
+   [
+    2016,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    67,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Martin_Hinteregger"
+ },
+ "martin-max": {
+  "position": "Sturm",
+  "titel": "Pokalsieger 1995",
+  "name": "Martin Max",
+  "zeit": [
+   [
+    1989,
+    1995
+   ]
+  ],
+  "bundesliga": [
+   142,
+   22
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Martin_Max"
+ },
+ "martin-schneider": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Martin Schneider",
+  "zeit": [
+   [
+    1990,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   266,
+   8
+  ],
+  "wiki": "Martin_Schneider_(Fu%C3%9Fballspieler,_1968)"
+ },
+ "martin-stranzl": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Martin Stranzl",
+  "zeit": [
+   [
+    2011,
+    2016
+   ]
+  ],
+  "bundesliga": [
+   118,
+   8
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    56,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Martin_Stranzl"
+ },
+ "marvin-compper": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Marvin Compper",
+  "zeit": [
+   [
+    2003,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   28,
+   0
+  ],
+  "zweite": [
+   3,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Marvin_Compper"
+ },
+ "marvin-friedrich": {
+  "wikidata": "Q18031864",
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Marvin Friedrich",
+  "zeit": [
+   [
+    2022,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   83,
+   1
+  ],
+  "wiki": "Marvin_Friedrich"
+ },
+ "marvin-schulz": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, defensives Mittelfeld",
+  "name": "Marvin Schulz",
+  "groesse": 186,
+  "zeit": [
+   [
+    2015,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "wiki": "Marvin_Schulz_(Fußballspieler,_1995)"
+ },
+ "mathew-leckie": {
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "name": "Mathew Leckie",
+  "zeit": [
+   [
+    2011,
+    2013
+   ]
+  ],
+  "bundesliga": [
+   9,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Australien",
+    82,
+    14,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mathew_Leckie"
+ },
+ "mathieu-beda": {
+  "nein": "laut Wikipedia nie bei Borussia Mönchengladbach, die Angabe in Wikidata ist falsch"
+ },
+ "mathieu-nguefack": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "geboren": "2008-05-14",
+  "ort": "Mönchengladbach",
+  "name": "Mathieu Nguefack",
+  "groesse": 172,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Mathieu_Nguefack"
+ },
+ "matthias-ginter": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Matthias Ginter",
+  "groesse": 191,
+  "zeit": [
+   [
+    2017,
+    2022
+   ]
+  ],
+  "bundesliga": [
+   154,
+   11
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    51,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Matthias_Ginter"
+ },
+ "matthias-hagner": {
+  "position": "Mittelfeld",
+  "name": "Matthias Hagner",
+  "zeit": [
+   [
+    1998,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   18,
+   2
+  ],
+  "zweite": [
+   14,
+   0
+  ],
+  "wiki": "Matthias_Hagner"
+ },
+ "matthias-zimmermann": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Matthias Zimmermann",
+  "zeit": [
+   [
+    2011,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Matthias_Zimmermann_(Fußballspieler,_1992)"
+ },
+ "max-eberl": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Max Eberl",
+  "zeit": [
+   [
+    1999,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   76,
+   0
+  ],
+  "zweite": [
+   61,
+   0
+  ],
+  "wiki": "Max_Eberl"
+ },
+ "max-huiberts": {
+  "position": "Sturm",
+  "genau": "Flügelstürmer",
+  "name": "Max Huiberts",
+  "zeit": [
+   [
+    1995,
+    1996
+   ]
+  ],
+  "bundesliga": [
+   18,
+   0
+  ],
+  "saisons": [
+   1995,
+   1996
+  ]
+ },
+ "max-kruse": {
+  "position": "Sturm",
+  "genau": "Hängende Spitze",
+  "name": "Max Kruse",
+  "groesse": 180,
+  "zeit": [
+   [
+    2013,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   66,
+   23
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    14,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Max_Kruse_(Fußballspieler)"
+ },
+ "maximilian-woeber": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, Linksverteidiger",
+  "name": "Maximilian Wöber",
+  "zeit": [
+   [
+    2023,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   25,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    34,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Maximilian_Wöber"
+ },
+ "mehdi-ben-slimane": {
+  "position": "Sturm",
+  "name": "Mehdi Ben Slimane",
+  "zeit": [
+   [
+    2000,
+    2001
+   ]
+  ],
+  "zweite": [
+   5,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Tunesien",
+    33,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mehdi_Ben_Slimane"
+ },
+ "michael-bradley": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Michael Bradley",
+  "zeit": [
+   [
+    2008,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   76,
+   10
+  ],
+  "nationalelf": [
+   [
+    "USA",
+    151,
+    17,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Michael_Bradley"
+ },
+ "michael-cuisance": {
+  "position": "Mittelfeld",
+  "name": "Michaël Cuisance",
+  "zeit": [
+   [
+    2017,
+    2019
+   ]
+  ],
+  "bundesliga": [
+   35,
+   0
+  ],
+  "wiki": "Michaël_Cuisance"
+ },
+ "michael-delura": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld und Sturm",
+  "name": "Michael Delura",
+  "zeit": [
+   [
+    2006,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   28,
+   3
+  ],
+  "wiki": "Michael_Delura"
+ },
+ "michael-fink": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Michael Fink",
+  "zeit": [
+   [
+    2011,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Michael_Fink_(Fußballspieler)"
+ },
+ "michael-frontzeck": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Michael Frontzeck",
+  "zeit": [
+   [
+    1982,
+    1989
+   ],
+   [
+    1995,
+    1996
+   ],
+   [
+    1999,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   213,
+   18
+  ],
+  "zweite": [
+   25,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    19,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Michael_Frontzeck"
+ },
+ "michael-klinkert": {
+  "position": "Abwehr",
+  "titel": "Pokalsieger 1995",
+  "ort": "Bous",
+  "name": "Michael Klinkert",
+  "zeit": [
+   [
+    1989,
+    2001
+   ]
+  ],
+  "bundesliga": [
+   274,
+   16
+  ],
+  "zweite": [
+   7,
+   1
+  ],
+  "wiki": "Michael_Klinkert"
+ },
+ "michael-lang": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Michael Lang",
+  "zeit": [
+   [
+    2018,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   17,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    31,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Michael_Lang_(Fussballspieler,_1991)"
+ },
+ "michael-melka": {
+  "position": "Tor",
+  "name": "Michael Melka",
+  "zeit": [
+   [
+    2001,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "wiki": "Michael_Melka"
+ },
+ "michael-schuhmacher": {
+  "position": "Abwehr",
+  "name": "Michael Schuhmacher",
+  "zeit": [
+   [
+    1980,
+    1981
+   ]
+  ],
+  "bundesliga": [
+   19,
+   0
+  ],
+  "wiki": "Michael_Schuhmacher"
+ },
+ "michael-spies": {
+  "position": "Mittelfeld",
+  "name": "Michael Spies",
+  "zeit": [
+   [
+    1989,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   38,
+   6
+  ],
+  "wiki": "Michael_Spies"
+ },
+ "michael-sternkopf": {
+  "position": "Mittelfeld",
+  "genau": "Außenbahn",
+  "name": "Michael Sternkopf",
+  "zeit": [
+   [
+    1995,
+    1996
+   ]
+  ],
+  "bundesliga": [
+   34,
+   5
+  ],
+  "wiki": "Michael_Sternkopf",
+  "saisons": [
+   1995,
+   1996
+  ]
+ },
+ "mikael-forssell": {
+  "position": "Sturm",
+  "name": "Mikael Forssell",
+  "zeit": [
+   [
+    2003,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   16,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Finnland",
+    87,
+    29,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mikael_Forssell",
+  "saisons": [
+   2002
+  ]
+ },
+ "mike-hanke": {
+  "position": "Sturm",
+  "name": "Mike Hanke",
+  "zeit": [
+   [
+    2011,
+    2013
+   ]
+  ],
+  "bundesliga": [
+   77,
+   13
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    12,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mike_Hanke"
+ },
+ "mikhail-zaritskiy": {
+  "nein": "spielte nur für die zweite Mannschaft"
+ },
+ "mikkel-thygesen": {
+  "position": "Mittelfeld",
+  "name": "Mikkel Thygesen",
+  "zeit": [
+   [
+    2007,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mikkel_Thygesen",
+  "saisons": [
+   2006
+  ]
+ },
+ "milan-fukal": {
+  "position": "Abwehr",
+  "name": "Milan Fukal",
+  "zeit": [
+   [
+    2004,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   42,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Tschechien",
+    19,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Milan_Fukal"
+ },
+ "milan-obradovic": {
+  "position": "Abwehr",
+  "name": "Milan Obradović",
+  "zeit": [
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Jugoslawien",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Milan_Obradovi%C4%87"
+ },
+ "mohamadou-idrissou": {
+  "position": "Sturm",
+  "name": "Mohamadou Idrissou",
+  "zeit": [
+   [
+    2010,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   33,
+   5
+  ],
+  "nationalelf": [
+   [
+    "Kamerun",
+    39,
+    6,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Mohamadou_Idrissou"
+ },
+ "moritz-nicolas": {
+  "position": "Tor",
+  "genau": "Torwart",
+  "geboren": "1997-10-21",
+  "ort": "Gladbeck",
+  "name": "Moritz Nicolas",
+  "groesse": 193,
+  "zeit": [
+   [
+    2017,
+    null
+   ]
+  ],
+  "bundesliga": [
+   87,
+   0
+  ],
+  "wiki": "Moritz_Nicolas"
+ },
+ "morten-pedersen": {
+  "position": "Abwehr",
+  "name": "Morten Pedersen",
+  "zeit": [
+   [
+    1997,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   5,
+   0
+  ],
+  "wiki": "Morten_Pedersen_(Fu%C3%9Fballspieler)"
+ },
+ "morten-skoubo": {
+  "position": "Sturm",
+  "name": "Morten Skoubo",
+  "zeit": [
+   [
+    2002,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   28,
+   4
+  ],
+  "wiki": "Morten_Skoubo"
+ },
+ "moses-lamidi": {
+  "position": "Sturm",
+  "titel": "Zweitligameister 2008",
+  "name": "Moses Lamidi",
+  "zeit": [
+   [
+    2007,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   12,
+   0
+  ],
+  "zweite": [
+   1,
+   0
+  ],
+  "wiki": "Moses_Lamidi"
+ },
+ "nando-rafael": {
+  "position": "Sturm",
+  "titel": "Zweitligameister 2008",
+  "name": "Nando Rafael",
+  "zeit": [
+   [
+    2006,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   33,
+   6
+  ],
+  "zweite": [
+   12,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Angola",
+    3,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Nando_Rafael"
+ },
+ "nathan-ngoumou": {
+  "wikidata": "Q64746308",
+  "position": "Sturm",
+  "genau": "Rechtsaußen",
+  "name": "Nathan Ngoumou",
+  "zeit": [
+   [
+    2022,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   71,
+   8
+  ],
+  "wiki": "Nathan_Ngoumou"
+ },
+ "nico-elvedi": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Nico Elvedi",
+  "zeit": [
+   [
+    2015,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   318,
+   15
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    77,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Nico_Elvedi"
+ },
+ "nico-frommer": {
+  "position": "Sturm",
+  "name": "Nico Frommer",
+  "zeit": [
+   [
+    1999,
+    2000
+   ]
+  ],
+  "zweite": [
+   18,
+   3
+  ],
+  "wiki": "Nico_Frommer"
+ },
+ "nico-schulz": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Nico Schulz",
+  "zeit": [
+   [
+    2015,
+    2017
+   ]
+  ],
+  "bundesliga": [
+   13,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    12,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Nico_Schulz",
+  "saisons": [
+   2015,
+   2016
+  ]
+ },
+ "nico-van-kerckhoven": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger, früher linke Seite",
+  "name": "Nico Van Kerckhoven",
+  "zeit": [
+   [
+    2004,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   19,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    42,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Nico_Van_Kerckhoven"
+ },
+ "nicolas-kuehn": {
+  "position": "Sturm",
+  "genau": "Flügelspieler",
+  "geboren": "2000-01-01",
+  "ort": "Wunstorf",
+  "name": "Nicolas Kühn",
+  "groesse": 174,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Nicolas_Kühn"
+ },
+ "niels-oude-kamphuis": {
+  "position": "Mittelfeld",
+  "name": "Niels Oude Kamphuis",
+  "zeit": [
+   [
+    2005,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   12,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Niederlande",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Niels_Oude_Kamphuis"
+ },
+ "niklas-swider": {
+  "wikidata": "Q131717066"
+ },
+ "noah-pesch": {
+  "wikidata": "Q133800700"
+ },
+ "norbert-meier": {
+  "position": "Mittelfeld",
+  "name": "Norbert Meier",
+  "zeit": [
+   [
+    1990,
+    1992
+   ]
+  ],
+  "bundesliga": [
+   50,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    16,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Norbert_Meier"
+ },
+ "norbert-ringels": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "titel": "Meister 1976, 1977; UEFA-Cup-Sieger 1979",
+  "name": "Norbert Ringels",
+  "zeit": [
+   [
+    1975,
+    1985
+   ]
+  ],
+  "bundesliga": [
+   163,
+   6
+  ],
+  "wiki": "Norbert_Ringels"
+ },
+ "olaf-bodden": {
+  "position": "Sturm",
+  "name": "Olaf Bodden",
+  "zeit": [
+   [
+    1989,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Olaf_Bodden"
+ },
+ "olcay-sahan": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "oleksandr-hrebenoschko": {
+  "position": "Sturm",
+  "gestorben": "2025",
+  "name": "Oleksandr Hrebenoschko",
+  "zeit": [
+   [
+    1999,
+    2000
+   ]
+  ],
+  "zweite": [
+   4,
+   0
+  ],
+  "land": [
+   "Ukraine"
+  ]
+ },
+ "oliver-bierhoff": {
+  "position": "Sturm",
+  "name": "Oliver Bierhoff",
+  "zeit": [
+   [
+    1989,
+    1990
+   ]
+  ],
+  "bundesliga": [
+   8,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    70,
+    37,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Oliver_Bierhoff"
+ },
+ "oliver-kirch": {
+  "position": "Mittelfeld",
+  "name": "Oliver Kirch",
+  "zeit": [
+   [
+    2003,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   22,
+   0
+  ],
+  "wiki": "Oliver_Kirch"
+ },
+ "oliver-neuville": {
+  "position": "Sturm",
+  "titel": "Zweitligameister 2008",
+  "name": "Oliver Neuville",
+  "zeit": [
+   [
+    2004,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   119,
+   27
+  ],
+  "zweite": [
+   34,
+   15
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    69,
+    10,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Oliver_Neuville"
+ },
+ "oliver-stang": {
+  "nein": "nur zweite Mannschaft"
+ },
+ "oscar-fraulo": {
+  "wikidata": "Q108086824",
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "name": "Oscar Fraulo",
+  "groesse": 180,
+  "zeit": [
+   [
+    2022,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   6,
+   1
+  ],
+  "wiki": "Oscar_Fraulo"
+ },
+ "oscar-wendt": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Oscar Wendt",
+  "groesse": 181,
+  "zeit": [
+   [
+    2011,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   241,
+   16
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    28,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Oscar_Wendt"
+ },
+ "otto-fredrikson": {
+  "nein": "dritter Torwart ohne Pflichtspiel für die erste Mannschaft"
+ },
+ "pascal-ojigwe": {
+  "position": "Mittelfeld",
+  "name": "Pascal Ojigwe",
+  "zeit": [
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Pascal_Ojigwe"
+ },
+ "patrick-herrmann": {
+  "position": "Mittelfeld",
+  "genau": "Außenbahn",
+  "name": "Patrick Herrmann",
+  "zeit": [
+   [
+    2010,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   351,
+   47
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Patrick_Herrmann_(Fußballspieler,_1991)"
+ },
+ "patrick-paauwe": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Patrick Paauwe",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   24,
+   1
+  ],
+  "zweite": [
+   33,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Niederlande",
+    5,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Patrick_Paauwe"
+ },
+ "patrik-andersson": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Pokalsieger 1995",
+  "name": "Patrik Andersson",
+  "zeit": [
+   [
+    1993,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   174,
+   10
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    96,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Patrik_Andersson"
+ },
+ "paul-stalteri": {
+  "position": "Abwehr",
+  "name": "Paul Stalteri",
+  "zeit": [
+   [
+    2009,
+    2011
+   ]
+  ],
+  "bundesliga": [
+   19,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Kanada",
+    84,
+    7,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Paul_Stalteri"
+ },
+ "paul-winkler": {
+  "position": "Sturm",
+  "gestorben": "1994",
+  "name": "Paul Winkler",
+  "zeit": [
+   [
+    1950,
+    1953
+   ]
+  ],
+  "ligaspiele": [
+   35,
+   13
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Paul_Winkler_(Fußballspieler)"
+ },
+ "peer-kluge": {
+  "position": "Mittelfeld",
+  "name": "Peer Kluge",
+  "zeit": [
+   [
+    2001,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   141,
+   9
+  ],
+  "wiki": "Peer_Kluge"
+ },
+ "peniel-mlapa": {
+  "position": "Sturm",
+  "name": "Peniel Mlapa",
+  "zeit": [
+   [
+    2012,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   25,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Togo",
+    15,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Peniel_Mlapa"
+ },
+ "per-pedersen": {
+  "position": "Sturm",
+  "name": "Per Pedersen",
+  "zeit": [
+   [
+    1997,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   14,
+   1
+  ],
+  "wiki": "Per_Pedersen_(Fu%C3%9Fballspieler)"
+ },
+ "peter-dietrich": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "titel": "Meister 1970, 1971",
+  "name": "Peter Dietrich",
+  "zeit": [
+   [
+    1967,
+    1971
+   ]
+  ],
+  "bundesliga": [
+   103,
+   11
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Peter_Dietrich_(Fußballspieler)"
+ },
+ "peter-kracke": {
+  "position": "Sturm",
+  "titel": "Meister 1970",
+  "gestorben": "1993",
+  "name": "Peter Kracke",
+  "zeit": [
+   [
+    1969,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Peter_Kracke"
+ },
+ "peter-loontiens": {
+  "wikidata": "Q2076721",
+  "position": "Sturm",
+  "name": "Peter Loontiens",
+  "zeit": [
+   [
+    1980,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   7,
+   1
+  ],
+  "wiki": "Peter_Loontiens"
+ },
+ "peter-meyer": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Meister 1970",
+  "gestorben": "2026",
+  "name": "Peter Meyer",
+  "zeit": [
+   [
+    1967,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   19,
+   19
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Peter_Meyer_(Fußballspieler,_1940)"
+ },
+ "peter-nielsen": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Peter Nielsen",
+  "zeit": [
+   [
+    1992,
+    1997
+   ],
+   [
+    1999,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   126,
+   4
+  ],
+  "zweite": [
+   63,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    10,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Peter_Nielsen_(Fu%C3%9Fballspieler)"
+ },
+ "peter-van-houdt": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "name": "Peter van Houdt",
+  "zeit": [
+   [
+    2000,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   50,
+   8
+  ],
+  "zweite": [
+   33,
+   12
+  ],
+  "wiki": "Peter_Van_Houdt"
+ },
+ "peter-wloka": {
+  "position": "Mittelfeld",
+  "geboren": "1953-07-16",
+  "ort": "Düsseldorf",
+  "name": "Peter Wloka",
+  "zeit": [
+   [
+    1971,
+    1972
+   ]
+  ],
+  "bundesliga": [
+   0,
+   0
+  ],
+  "wiki": "Peter_Wloka"
+ },
+ "peter-wynhoff": {
+  "position": "Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Peter Wynhoff",
+  "zeit": [
+   [
+    1989,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   240,
+   34
+  ],
+  "wiki": "Peter_Wynhoff"
+ },
+ "philipp-sander": {
+  "wikidata": "Q57579312",
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "geboren": "1998-02-21",
+  "ort": "Rostock",
+  "name": "Philipp Sander",
+  "groesse": 186,
+  "zeit": [
+   [
+    2024,
+    null
+   ]
+  ],
+  "bundesliga": [
+   70,
+   3
+  ],
+  "wiki": "Philipp_Sander_(Fußballspieler)"
+ },
+ "quido-lanzaat": {
+  "position": "Abwehr",
+  "name": "Quido Lanzaat",
+  "zeit": [
+   [
+    2000,
+    2002
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "zweite": [
+   10,
+   0
+  ],
+  "wiki": "Quido_Lanzaat"
+ },
+ "raffael": {
+  "position": "Sturm",
+  "genau": "Hängende Spitze",
+  "name": "Raffael",
+  "groesse": 174,
+  "zeit": [
+   [
+    2013,
+    2020
+   ]
+  ],
+  "bundesliga": [
+   164,
+   57
+  ],
+  "wiki": "Raffael_(Fußballspieler)"
+ },
+ "rainer-bonhof": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1971, 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Rainer Bonhof",
+  "zeit": [
+   [
+    1970,
+    1978
+   ]
+  ],
+  "bundesliga": [
+   231,
+   42
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    53,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Rainer_Bonhof"
+ },
+ "ralf-boedeker": {
+  "position": "Mittelfeld",
+  "genau": "Allrounder, zuletzt rechter Verteidiger",
+  "name": "Ralf Bödeker",
+  "zeit": [
+   [
+    1978,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   32,
+   1
+  ],
+  "wiki": "Ralf_B%C3%B6deker"
+ },
+ "ralf-wilhelms": {
+  "nein": "kein Pflichtspiel für die erste Mannschaft gefunden"
+ },
+ "ramy-bensebaini": {
+  "position": "Abwehr",
+  "genau": "Linksverteidiger",
+  "name": "Ramy Bensebaini",
+  "groesse": 186,
+  "zeit": [
+   [
+    2019,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   95,
+   19
+  ],
+  "nationalelf": [
+   [
+    "Algerien",
+    88,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ramy_Bensebaini"
+ },
+ "raul-bobadilla": {
+  "position": "Sturm",
+  "name": "Raúl Bobadilla",
+  "zeit": [
+   [
+    2009,
+    2012
+   ],
+   [
+    2017,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   72,
+   8
+  ],
+  "nationalelf": [
+   [
+    "Paraguay",
+    11,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Raúl_Bobadilla"
+ },
+ "rene-klingbeil": {
+  "nein": "spielte nur für die Amateure, die 52 Ligaspiele bei Wikidata gehören zur zweiten Mannschaft"
+ },
+ "rene-schnitzler": {
+  "position": "Sturm",
+  "name": "René Schnitzler",
+  "zeit": [
+   [
+    2006,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "René_Schnitzler"
+ },
+ "richard-sieburg": {
+  "position": "Abwehr",
+  "name": "Richard Sieburg",
+  "zeit": [
+   [
+    1984,
+    1987
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Richard_Sieburg"
+ },
+ "rob-friend": {
+  "position": "Sturm",
+  "titel": "Zweitligameister 2008",
+  "name": "Rob Friend",
+  "zeit": [
+   [
+    2007,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   50,
+   10
+  ],
+  "zweite": [
+   33,
+   18
+  ],
+  "nationalelf": [
+   [
+    "Kanada",
+    32,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Rob_Friend"
+ },
+ "robert-enke": {
+  "position": "Tor",
+  "gestorben": "2009",
+  "name": "Robert Enke",
+  "zeit": [
+   [
+    1996,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   32,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Robert_Enke"
+ },
+ "robert-flessers": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger und defensives Mittelfeld",
+  "name": "Robert Fleßers",
+  "zeit": [
+   [
+    2005,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   9,
+   0
+  ],
+  "wiki": "Robert_Fleßers"
+ },
+ "robert-langers": {
+  "position": "Mittelfeld",
+  "name": "Robert Langers",
+  "zeit": [
+   [
+    1980,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Luxemburg",
+    73,
+    8,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Robert_Langers"
+ },
+ "roberto-colautti": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Zweitligameister 2008",
+  "name": "Roberto Colautti",
+  "zeit": [
+   [
+    2007,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   47,
+   6
+  ],
+  "zweite": [
+   10,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Israel",
+    21,
+    6,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Roberto_Colautti"
+ },
+ "robin-hack": {
+  "wikidata": "Q41487752",
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "geboren": "1998-08-27",
+  "ort": "Pforzheim",
+  "name": "Robin Hack",
+  "groesse": 178,
+  "zeit": [
+   [
+    2023,
+    null
+   ]
+  ],
+  "bundesliga": [
+   81,
+   15
+  ],
+  "wiki": "Robin_Hack"
+ },
+ "rocco-reitz": {
+  "position": "Mittelfeld",
+  "genau": "Zentrales Mittelfeld",
+  "geboren": "2002-05-29",
+  "ort": "Duisburg",
+  "name": "Rocco Reitz",
+  "groesse": 176,
+  "zeit": [
+   [
+    2020,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   95,
+   8
+  ],
+  "wiki": "Rocco_Reitz"
+ },
+ "roel-brouwers": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Roel Brouwers",
+  "zeit": [
+   [
+    2007,
+    2016
+   ]
+  ],
+  "ligaspiele": [
+   184,
+   15
+  ],
+  "wiki": "Roel_Brouwers"
+ },
+ "roger-roebben": {
+  "nein": "nur Freundschaftsspiele und kein Pflichtspiel"
+ },
+ "roman-neustaedter": {
+  "wikidata": "Q26233",
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "geboren": "1988-02-18",
+  "ort": "Dnipropetrowsk",
+  "name": "Roman Neustädter",
+  "zeit": [
+   [
+    2009,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   59,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    2,
+    0,
+    null,
+    null
+   ],
+   [
+    "Russland",
+    13,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Roman_Petrowitsch_Neustädter"
+ },
+ "roman-petrowitsch-neustaedter": {
+  "nein": "doppelt, steht unter Roman Neustädter (id roman-neustaedter)"
+ },
+ "ruben-gonzalez-rocha": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "ort": "Santiago de Compostela",
+  "name": "Rubén González Rocha",
+  "zeit": [
+   [
+    2004,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Rubén_González_Rocha",
+  "saisons": [
+   2003
+  ]
+ },
+ "rudolf-gores": {
+  "position": "Sturm",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Rudi Gores",
+  "zeit": [
+   [
+    1976,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   33,
+   3
+  ],
+  "wiki": "Rudi_Gores"
+ },
+ "rudolf-kraetschmer": {
+  "position": "Tor",
+  "gestorben": "2024",
+  "name": "Rudolf Krätschmer",
+  "zeit": [
+   [
+    1964,
+    1966
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "vor1965": [
+   2,
+   0
+  ],
+  "wiki": "Rudolf_Krätschmer"
+ },
+ "rudolf-poeggeler": {
+  "position": "Mittelfeld",
+  "genau": "Allrounder, anfangs Rechtsaußen",
+  "name": "Rudolf Pöggeler",
+  "zeit": [
+   [
+    1963,
+    1969
+   ]
+  ],
+  "bundesliga": [
+   76,
+   3
+  ],
+  "vor1965": [
+   50,
+   15
+  ],
+  "wiki": "Rudolf_Pöggeler"
+ },
+ "ruslan-valeyev": {
+  "nein": "1998 bis 2000 im Nachwuchs, kein Einsatz für die erste Mannschaft"
+ },
+ "sascha-roesler": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld und Sturm",
+  "titel": "Zweitligameister 2008",
+  "name": "Sascha Rösler",
+  "zeit": [
+   [
+    2007,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   4,
+   0
+  ],
+  "zweite": [
+   30,
+   9
+  ],
+  "wiki": "Sascha_Rösler"
+ },
+ "schollbach": {
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "geboren": "1947-09-19",
+  "name": "Dieter Schollbach",
+  "zeit": [
+   [
+    1966,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Dieter_Schollbach"
+ },
+ "sead-ramovic": {
+  "nein": "Ersatztorwart 2004/05 ohne belegtes Pflichtspiel"
+ },
+ "sebastian-deisler": {
+  "position": "Mittelfeld",
+  "name": "Sebastian Deisler",
+  "zeit": [
+   [
+    1998,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   17,
+   1
+  ],
+  "wiki": "Sebastian_Deisler"
+ },
+ "sebastian-plate": {
+  "position": "Abwehr",
+  "name": "Sebastian Plate",
+  "zeit": [
+   [
+    2002,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Sebastian_Plate"
+ },
+ "sebastian-schachten": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Sebastian Schachten",
+  "zeit": [
+   [
+    2007,
+    2009
+   ],
+   [
+    2010,
+    2011
+   ]
+  ],
+  "ligaspiele": [
+   16,
+   0
+  ],
+  "wiki": "Sebastian_Schachten"
+ },
+ "sebastian-svaerd": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "name": "Sebastian Svärd",
+  "zeit": [
+   [
+    2006,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   15,
+   0
+  ],
+  "zweite": [
+   11,
+   0
+  ],
+  "wiki": "Sebastian_Svärd"
+ },
+ "semir-telalovic": {
+  "wikidata": "Q116445064"
+ },
+ "sharbel-touma": {
+  "position": "Mittelfeld",
+  "genau": "Außenbahn, auch Stürmer",
+  "titel": "Zweitligameister 2008",
+  "name": "Sharbel Touma",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "zweite": [
+   16,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Schweden",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Sharbel_Touma"
+ },
+ "shio-fukuda": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Shio Fukuda",
+  "groesse": 178,
+  "zeit": [
+   [
+    2024,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   11,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    1,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Shiō_Fukuda"
+ },
+ "shmuel-rosenthal": {
+  "position": "Abwehr",
+  "genau": "Libero",
+  "name": "Shmuel Rosenthal",
+  "zeit": [
+   [
+    1972,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   13,
+   1
+  ],
+  "wiki": "Schmuel_Rosenthal"
+ },
+ "shuto-machino": {
+  "wikidata": "Q47582288",
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "geboren": "1999-09-30",
+  "ort": "Iga",
+  "name": "Shuto Machino",
+  "groesse": 185,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   43,
+   5
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    15,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Shūto_Machino"
+ },
+ "siegfried-burkhardt": {
+  "position": "Mittelfeld",
+  "genau": "Außenläufer",
+  "gestorben": "2013",
+  "ort": "München",
+  "name": "Siegfried Burkhardt",
+  "zeit": [
+   [
+    1962,
+    1963
+   ]
+  ],
+  "wiki": "Siegfried_Burkhardt"
+ },
+ "siegfried-grams": {
+  "nein": "1963/64 im Kader, aber kein Pflichtspiel für die erste Mannschaft (Wikipedia: 0 Spiele)"
+ },
+ "siegfried-reich": {
+  "position": "Sturm",
+  "name": "Siegfried Reich",
+  "zeit": [
+   [
+    1981,
+    1983
+   ]
+  ],
+  "bundesliga": [
+   17,
+   8
+  ],
+  "wiki": "Siegfried_Reich"
+ },
+ "siegfried-zoppke": {
+  "position": "Mittelfeld",
+  "name": "Siegfried Zoppke",
+  "zeit": [
+   [
+    1971,
+    1973
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Siegfried_Zoppke"
+ },
+ "sladan-asanin": {
+  "position": "Abwehr",
+  "name": "Slađan Ašanin",
+  "zeit": [
+   [
+    1998,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   97,
+   6
+  ],
+  "zweite": [
+   53,
+   8
+  ],
+  "wiki": "Sla%C4%91an_A%C5%A1anin"
+ },
+ "soumaila-coulibaly": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "titel": "Zweitligameister 2008",
+  "geboren": "1978-04-15",
+  "name": "Soumaila Coulibaly",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "ligaspiele": [
+   31,
+   3
+  ],
+  "nationalelf": [
+   [
+    "Mali",
+    71,
+    13,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Soumaila_Coulibaly"
+ },
+ "steen-thychosen": {
+  "position": "Sturm",
+  "titel": "UEFA-Cup-Sieger 1979",
+  "name": "Steen Thychosen",
+  "zeit": [
+   [
+    1978,
+    1981
+   ]
+  ],
+  "bundesliga": [
+   26,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Steen_Thychosen"
+ },
+ "stefan-effenberg": {
+  "position": "Mittelfeld",
+  "titel": "Pokalsieger 1995",
+  "name": "Stefan Effenberg",
+  "zeit": [
+   [
+    1987,
+    1990
+   ],
+   [
+    1994,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   191,
+   33
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    35,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Stefan_Effenberg"
+ },
+ "stefan-ertl": {
+  "position": "Mittelfeld",
+  "name": "Stefan Ertl",
+  "zeit": [
+   [
+    1992,
+    1993
+   ]
+  ],
+  "bundesliga": [
+   9,
+   1
+  ],
+  "wiki": "Stefan_Ertl"
+ },
+ "stefan-lainer": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Stefan Lainer",
+  "groesse": 175,
+  "zeit": [
+   [
+    2019,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   138,
+   5
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    39,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Stefan_Lainer"
+ },
+ "steffen-korell": {
+  "position": "Abwehr",
+  "name": "Steffen Korell",
+  "zeit": [
+   [
+    2000,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   51,
+   0
+  ],
+  "zweite": [
+   29,
+   1
+  ]
+ },
+ "stephan-passlack": {
+  "position": "Abwehr",
+  "genau": "Außenverteidiger",
+  "name": "Stephan Paßlack",
+  "zeit": [
+   [
+    1996,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   67,
+   7
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    4,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Stephan_Pa%C3%9Flack"
+ },
+ "stephan-schulz-winge": {
+  "position": "Mittelfeld",
+  "name": "Stephan Schulz-Winge",
+  "zeit": [
+   [
+    1995,
+    1997
+   ],
+   [
+    2003,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "wiki": "Stephan_Schulz-Winge"
+ },
+ "stephane-stassin": {
+  "position": "Mittelfeld",
+  "name": "Stéphane Stassin",
+  "zeit": [
+   [
+    2000,
+    2003
+   ]
+  ],
+  "bundesliga": [
+   21,
+   0
+  ],
+  "zweite": [
+   16,
+   1
+  ],
+  "wiki": "St%C3%A9phane_Stassin"
+ },
+ "steve-gohouri": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Zweitligameister 2008",
+  "gestorben": "2015",
+  "name": "Steve Gohouri",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "ligaspiele": [
+   46,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Elfenbeinküste",
+    14,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Steve_Gohouri"
+ },
+ "steven-jacobs": {
+  "nein": "nur Jugend und zweite Mannschaft"
+ },
+ "sven-lintjens": {
+  "position": "Mittelfeld",
+  "name": "Sven Lintjens",
+  "zeit": [
+   [
+    1997,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Sven_Lintjens"
+ },
+ "taifour-diane": {
+  "nein": "spielte nur für die zweite Mannschaft"
+ },
+ "thomas-broich": {
+  "position": "Mittelfeld",
+  "name": "Thomas Broich",
+  "zeit": [
+   [
+    2004,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   68,
+   4
+  ],
+  "wiki": "Thomas_Broich"
+ },
+ "thomas-eichin": {
+  "position": "Abwehr",
+  "name": "Thomas Eichin",
+  "zeit": [
+   [
+    1985,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   180,
+   0
+  ],
+  "wiki": "Thomas_Eichin"
+ },
+ "thomas-flath": {
+  "nein": "gehörte 1983/84 nur zur zweiten Mannschaft"
+ },
+ "thomas-helveg": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Thomas Helveg",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   13,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    108,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Thomas_Helveg"
+ },
+ "thomas-herbst": {
+  "position": "Sturm",
+  "name": "Thomas Herbst",
+  "zeit": [
+   [
+    1983,
+    1986
+   ],
+   [
+    1987,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   65,
+   1
+  ],
+  "wiki": "Thomas_Herbst_(Fu%C3%9Fballspieler)"
+ },
+ "thomas-hoersen": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "name": "Thomas Hoersen",
+  "zeit": [
+   [
+    1991,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   58,
+   0
+  ],
+  "wiki": "Thomas_Hoersen"
+ },
+ "thomas-kastenmaier": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "titel": "Pokalsieger 1995",
+  "name": "Thomas Kastenmaier",
+  "zeit": [
+   [
+    1990,
+    1998
+   ]
+  ],
+  "bundesliga": [
+   182,
+   40
+  ],
+  "wiki": "Thomas_Kastenmaier"
+ },
+ "thomas-kleine": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Thomas Kleine",
+  "zeit": [
+   [
+    2008,
+    2010
+   ]
+  ],
+  "bundesliga": [
+   22,
+   1
+  ],
+  "zweite": [
+   8,
+   2
+  ],
+  "wiki": "Thomas_Kleine"
+ },
+ "thomas-krisp": {
+  "position": "Abwehr",
+  "name": "Thomas Krisp",
+  "zeit": [
+   [
+    1984,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   56,
+   0
+  ],
+  "wiki": "Thomas_Krisp"
+ },
+ "thomas-pfannkuch": {
+  "position": "Abwehr",
+  "name": "Thomas Pfannkuch",
+  "zeit": [
+   [
+    1990,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Thomas_Pfannkuch"
+ },
+ "thomas-vogel": {
+  "position": "Abwehr",
+  "name": "Thomas Vogel",
+  "zeit": [
+   [
+    1999,
+    2000
+   ]
+  ],
+  "zweite": [
+   3,
+   0
+  ],
+  "wiki": "Thomas_Vogel_(Fu%C3%9Fballspieler,_1967)"
+ },
+ "thomas-winter": {
+  "wikidata": "Q2428226",
+  "position": "Sturm",
+  "name": "Thomas Winter",
+  "zeit": [
+   [
+    1987,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   29,
+   2
+  ],
+  "wiki": "Thomas_Winter_(Fu%C3%9Fballspieler)"
+ },
+ "thorben-marx": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Thorben Marx",
+  "zeit": [
+   [
+    2009,
+    2015
+   ]
+  ],
+  "bundesliga": [
+   99,
+   3
+  ],
+  "wiki": "Thorben_Marx"
+ },
+ "thorgan-hazard": {
+  "position": "Sturm",
+  "genau": "Außenstürmer",
+  "name": "Thorgan Hazard",
+  "groesse": 175,
+  "zeit": [
+   [
+    2014,
+    2019
+   ]
+  ],
+  "bundesliga": [
+   147,
+   31
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    47,
+    9,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Thorgan_Hazard"
+ },
+ "thorsten-albustin": {
+  "position": "Tor",
+  "name": "Thorsten Albustin",
+  "zeit": [
+   [
+    1997,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Thorsten_Albustin"
+ },
+ "tiago-pereira-cardoso": {
+  "wikidata": "Q119268913"
+ },
+ "tim-heubach": {
+  "nein": "im November 2008 einmal im Bundesligakader, aber nie eingesetzt"
+ },
+ "tim-kleindienst": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "geboren": "1995-08-31",
+  "ort": "Jüterbog",
+  "name": "Tim Kleindienst",
+  "groesse": 195,
+  "zeit": [
+   [
+    2024,
+    null
+   ]
+  ],
+  "bundesliga": [
+   40,
+   17
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Tim_Kleindienst"
+ },
+ "tim-rubink": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Tim Rubink",
+  "zeit": [
+   [
+    2006,
+    2006
+   ]
+  ],
+  "bundesliga": [
+   1,
+   0
+  ],
+  "wiki": "Tim_Rubink"
+ },
+ "timothee-kolodziejczak": {
+  "wikidata": "Q177595"
+ },
+ "tobias-levels": {
+  "position": "Abwehr",
+  "genau": "Rechtsverteidiger",
+  "titel": "Zweitligameister 2008",
+  "name": "Tobias Levels",
+  "zeit": [
+   [
+    2006,
+    2011
+   ]
+  ],
+  "ligaspiele": [
+   110,
+   1
+  ],
+  "wiki": "Tobias_Levels"
+ },
+ "tobias-sippel": {
+  "position": "Tor",
+  "genau": "Torwart",
+  "geboren": "1988-03-22",
+  "ort": "Bad Dürkheim",
+  "name": "Tobias Sippel",
+  "groesse": 183,
+  "zeit": [
+   [
+    2015,
+    null
+   ]
+  ],
+  "bundesliga": [
+   19,
+   0
+  ],
+  "wiki": "Tobias_Sippel"
+ },
+ "tobias-strobl": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Tobias Strobl",
+  "groesse": 188,
+  "zeit": [
+   [
+    2016,
+    2020
+   ]
+  ],
+  "bundesliga": [
+   66,
+   0
+  ],
+  "wiki": "Tobias_Strobl_(Fußballspieler)"
+ },
+ "tolga-cigerci": {
+  "position": "Mittelfeld",
+  "name": "Tolga Ciğerci",
+  "zeit": [
+   [
+    2012,
+    2013
+   ]
+  ],
+  "bundesliga": [
+   14,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Türkei",
+    4,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Tolga_Ciğerci"
+ },
+ "tomas-cvancara": {
+  "wikidata": "Q104650064",
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "name": "Tomáš Čvančara",
+  "zeit": [
+   [
+    2023,
+    2025
+   ]
+  ],
+  "bundesliga": [
+   49,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Tschechien",
+    8,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Tomáš_Čvančara"
+ },
+ "tomas-galasek": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Tomáš Galásek",
+  "zeit": [
+   [
+    2009,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   15,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Tschechien",
+    69,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Tomáš_Galásek",
+  "saisons": [
+   2008
+  ]
+ },
+ "tomislav-maric": {
+  "position": "Sturm",
+  "name": "Tomislav Marić",
+  "zeit": [
+   [
+    2004,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   7,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Kroatien",
+    9,
+    2,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Tomislav_Mari%C4%87",
+  "saisons": [
+   2003
+  ]
+ },
+ "toni-polster": {
+  "position": "Sturm",
+  "name": "Toni Polster",
+  "zeit": [
+   [
+    1998,
+    1999
+   ]
+  ],
+  "bundesliga": [
+   31,
+   11
+  ],
+  "zweite": [
+   7,
+   4
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    95,
+    44,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Toni_Polster"
+ },
+ "toni-turek": {
+  "position": "Tor",
+  "gestorben": "1984",
+  "name": "Toni Turek",
+  "zeit": [
+   [
+    1956,
+    1957
+   ]
+  ],
+  "vor1965": [
+   4,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    20,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Toni_Turek"
+ },
+ "tony-jantschke": {
+  "position": "Abwehr",
+  "genau": "Rechts- und Innenverteidiger",
+  "name": "Tony Jantschke",
+  "zeit": [
+   [
+    2008,
+    2024
+   ]
+  ],
+  "bundesliga": [
+   247,
+   5
+  ],
+  "wiki": "Tony_Jantschke"
+ },
+ "uli-borowka": {
+  "position": "Abwehr",
+  "name": "Uli Borowka",
+  "zeit": [
+   [
+    1980,
+    1987
+   ]
+  ],
+  "bundesliga": [
+   149,
+   11
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Uli_Borowka"
+ },
+ "uli-stielike": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1975, 1976, 1977; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Uli Stielike",
+  "zeit": [
+   [
+    1973,
+    1977
+   ]
+  ],
+  "bundesliga": [
+   109,
+   12
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    42,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Uli_Stielike"
+ },
+ "ulrich-kohn": {
+  "position": "Sturm",
+  "genau": "Mittelstürmer",
+  "titel": "Pokalsieger 1960",
+  "gestorben": "2024",
+  "name": "Uli Kohn",
+  "zeit": [
+   [
+    1959,
+    1964
+   ]
+  ],
+  "vor1965": [
+   132,
+   74
+  ],
+  "wiki": "Ulrich_Kohn"
+ },
+ "ulrich-sude": {
+  "position": "Tor",
+  "name": "Ulrich Sude",
+  "zeit": [
+   [
+    1976,
+    1987
+   ]
+  ],
+  "bundesliga": [
+   126,
+   0
+  ],
+  "wiki": "Ulrich_Sude"
+ },
+ "ulrich-surau": {
+  "position": "Abwehr",
+  "genau": "Vorstopper",
+  "titel": "Meister 1975, 1976; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Ulrich Surau",
+  "zeit": [
+   [
+    1971,
+    1976
+   ]
+  ],
+  "bundesliga": [
+   57,
+   3
+  ],
+  "wiki": "Ulrich_Surau"
+ },
+ "ulrik-le-fevre": {
+  "position": "Sturm",
+  "genau": "Linksaußen",
+  "titel": "Meister 1970, 1971",
+  "gestorben": "2024",
+  "name": "Ulrik le Fevre",
+  "zeit": [
+   [
+    1969,
+    1972
+   ]
+  ],
+  "bundesliga": [
+   90,
+   21
+  ],
+  "nationalelf": [
+   [
+    "Dänemark",
+    37,
+    7,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Ulrik_le_Fevre"
+ },
+ "uwe-brunn": {
+  "position": "Tor",
+  "name": "Uwe Brunn",
+  "zeit": [
+   [
+    1988,
+    1991
+   ]
+  ],
+  "bundesliga": [
+   6,
+   0
+  ],
+  "wiki": "Uwe_Brunn"
+ },
+ "uwe-gospodarek": {
+  "position": "Tor",
+  "titel": "Zweitligameister 2008",
+  "name": "Uwe Gospodarek",
+  "zeit": [
+   [
+    2007,
+    2009
+   ]
+  ],
+  "bundesliga": [
+   7,
+   0
+  ],
+  "zweite": [
+   1,
+   0
+  ],
+  "wiki": "Uwe_Gospodarek"
+ },
+ "uwe-kamps": {
+  "position": "Tor",
+  "titel": "Pokalsieger 1995",
+  "name": "Uwe Kamps",
+  "zeit": [
+   [
+    1982,
+    2004
+   ]
+  ],
+  "bundesliga": [
+   390,
+   0
+  ],
+  "zweite": [
+   67,
+   0
+  ],
+  "wiki": "Uwe_Kamps"
+ },
+ "uwe-rahn": {
+  "position": "Mittelfeld",
+  "name": "Uwe Rahn",
+  "zeit": [
+   [
+    1980,
+    1988
+   ]
+  ],
+  "bundesliga": [
+   227,
+   81
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    14,
+    5,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Uwe_Rahn"
+ },
+ "vaclav-sverkos": {
+  "position": "Sturm",
+  "name": "Václav Svěrkoš",
+  "zeit": [
+   [
+    2003,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   76,
+   17
+  ],
+  "wiki": "V%C3%A1clav_Sv%C4%9Brko%C5%A1"
+ },
+ "valentino-lazaro": {
+  "position": "Mittelfeld",
+  "genau": "Rechte Außenbahn",
+  "name": "Valentino Lazaro",
+  "zeit": [
+   [
+    2020,
+    2021
+   ]
+  ],
+  "bundesliga": [
+   22,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Österreich",
+    36,
+    3,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Valentino_Lazaro"
+ },
+ "vincenzo-grifo": {
+  "position": "Mittelfeld",
+  "genau": "Linksaußen",
+  "name": "Vincenzo Grifo",
+  "groesse": 180,
+  "zeit": [
+   [
+    2017,
+    2018
+   ]
+  ],
+  "bundesliga": [
+   17,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Italien",
+    9,
+    4,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Vincenzo_Grifo"
+ },
+ "vladimir-durkovic": {
+  "position": "Abwehr",
+  "genau": "Rechter Verteidiger",
+  "gestorben": "1972",
+  "name": "Vladimir Durković",
+  "zeit": [
+   [
+    1966,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "wiki": "Vladimir_Durković"
+ },
+ "vladimir-ivic": {
+  "position": "Mittelfeld",
+  "name": "Vladimir Ivić",
+  "zeit": [
+   [
+    2004,
+    2005
+   ]
+  ],
+  "bundesliga": [
+   4,
+   1
+  ],
+  "nationalelf": [
+   [
+    "Bundesrepublik Jugoslawien",
+    6,
+    0,
+    null,
+    null
+   ],
+   [
+    "Serbien und Montenegro",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Vladimir_Ivić"
+ },
+ "volker-danner": {
+  "position": "Tor",
+  "titel": "Meister 1970",
+  "gestorben": "2005",
+  "name": "Volker Danner",
+  "zeit": [
+   [
+    1966,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   93,
+   0
+  ],
+  "wiki": "Volker_Danner"
+ },
+ "wael-mohya": {
+  "wikidata": "Q135879349",
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "geboren": "2008-12-31",
+  "ort": "Mettmann",
+  "name": "Wael Mohya",
+  "groesse": 174,
+  "zeit": [
+   [
+    2025,
+    null
+   ]
+  ],
+  "bundesliga": [
+   29,
+   6
+  ],
+  "wiki": "Wael_Mohya"
+ },
+ "walter-posner": {
+  "position": "Abwehr",
+  "titel": "Meister 1975; UEFA-Cup-Sieger 1975",
+  "name": "Walter Posner",
+  "zeit": [
+   [
+    1973,
+    1975
+   ]
+  ],
+  "bundesliga": [
+   2,
+   0
+  ],
+  "wiki": "Walter_Posner"
+ },
+ "walter-wimmer": {
+  "position": "Abwehr",
+  "genau": "Mittelläufer",
+  "name": "Walter Wimmer",
+  "zeit": [
+   [
+    1962,
+    1967
+   ]
+  ],
+  "bundesliga": [
+   33,
+   0
+  ],
+  "vor1965": [
+   49,
+   1
+  ],
+  "wiki": "Walter_Wimmer_(Fußballspieler)"
+ },
+ "werner-adler": {
+  "nein": "1970/71 im Kader, aber ohne Einsatz"
+ },
+ "werner-kaiser": {
+  "position": "Sturm",
+  "titel": "Meister 1970",
+  "name": "Werner Kaiser",
+  "zeit": [
+   [
+    1969,
+    1970
+   ]
+  ],
+  "bundesliga": [
+   10,
+   4
+  ],
+  "wiki": "Werner_Kaiser_(Fußballspieler,_1949)"
+ },
+ "werner-waddey": {
+  "position": "Sturm",
+  "genau": "Linksaußen und linkes Mittelfeld",
+  "gestorben": "2017",
+  "name": "Werner Waddey",
+  "zeit": [
+   [
+    1964,
+    1968
+   ]
+  ],
+  "bundesliga": [
+   22,
+   0
+  ],
+  "wiki": "Werner_Waddey"
+ },
+ "wesley-sonck": {
+  "position": "Sturm",
+  "name": "Wesley Sonck",
+  "zeit": [
+   [
+    2005,
+    2007
+   ]
+  ],
+  "bundesliga": [
+   28,
+   6
+  ],
+  "nationalelf": [
+   [
+    "Belgien",
+    55,
+    24,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Wesley_Sonck"
+ },
+ "wielandt": {
+  "position": "Sturm",
+  "geboren": "1956-04-22",
+  "name": "Ulrich Wielandt",
+  "zeit": [
+   [
+    1979,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "wiki": "Ulrich_Wielandt"
+ },
+ "wilfried-hannes": {
+  "position": "Abwehr",
+  "titel": "Meister 1976, 1977; UEFA-Cup-Sieger 1979",
+  "name": "Wilfried Hannes",
+  "zeit": [
+   [
+    1975,
+    1986
+   ]
+  ],
+  "bundesliga": [
+   261,
+   58
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    8,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Wilfried_Hannes"
+ },
+ "willi-fischermann": {
+  "position": "Mittelfeld",
+  "name": "Willi Fischermann",
+  "zeit": [
+   [
+    1949,
+    1958
+   ]
+  ]
+ },
+ "willi-wicken": {
+  "position": "Abwehr",
+  "name": "Willi Wicken",
+  "zeit": [
+   [
+    1947,
+    1961
+   ]
+  ],
+  "vor1965": [
+   178,
+   45
+  ]
+ },
+ "willibert-kremer": {
+  "position": "Mittelfeld",
+  "genau": "Linksaußen und linkes Mittelfeld",
+  "gestorben": "2021",
+  "name": "Willibert Kremer",
+  "zeit": [
+   [
+    1961,
+    1962
+   ]
+  ],
+  "vor1965": [
+   14,
+   1
+  ],
+  "wiki": "Willibert_Kremer"
+ },
+ "winfried-schaefer": {
+  "position": "Mittelfeld",
+  "titel": "Meister 1970; UEFA-Cup-Sieger 1979",
+  "name": "Winfried Schäfer",
+  "zeit": [
+   [
+    1968,
+    1970
+   ],
+   [
+    1977,
+    1985
+   ]
+  ],
+  "bundesliga": [
+   210,
+   15
+  ],
+  "wiki": "Winfried_Schäfer"
+ },
+ "winsley-boteli": {
+  "wikidata": "Q118465434"
+ },
+ "wladimir-iwanow": {
+  "nein": "1998/99 im Kader, aber ohne Pflichtspiel"
+ },
+ "wolfgang-kleff": {
+  "position": "Tor",
+  "titel": "Meister 1970, 1971, 1975, 1976; Pokalsieger 1973; UEFA-Cup-Sieger 1975",
+  "name": "Wolfgang Kleff",
+  "zeit": [
+   [
+    1968,
+    1979
+   ],
+   [
+    1980,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   321,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    6,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Wolfgang_Kleff"
+ },
+ "wolfgang-kneib": {
+  "position": "Tor",
+  "titel": "Meister 1977; UEFA-Cup-Sieger 1979",
+  "name": "Wolfgang Kneib",
+  "zeit": [
+   [
+    1976,
+    1980
+   ]
+  ],
+  "bundesliga": [
+   112,
+   0
+  ],
+  "wiki": "Wolfgang_Kneib"
+ },
+ "wolfram-wuttke": {
+  "position": "Mittelfeld",
+  "name": "Wolfram Wuttke",
+  "zeit": [
+   [
+    1980,
+    1982
+   ]
+  ],
+  "bundesliga": [
+   58,
+   9
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    4,
+    1,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Wolfram_Wuttke"
+ },
+ "yann-sommer": {
+  "position": "Tor",
+  "name": "Yann Sommer",
+  "groesse": 183,
+  "zeit": [
+   [
+    2014,
+    2023
+   ]
+  ],
+  "bundesliga": [
+   272,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Schweiz",
+    94,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Yann_Sommer"
+ },
+ "yannik-engelhardt": {
+  "wikidata": "Q66725015",
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "name": "Yannik Engelhardt",
+  "groesse": 184,
+  "zeit": [
+   [
+    2025,
+    2026
+   ]
+  ],
+  "bundesliga": [
+   31,
+   2
+  ],
+  "nationalelf": [
+   [
+    "Deutschland",
+    1,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Yannik_Engelhardt"
+ },
+ "yuki-otsu": {
+  "position": "Mittelfeld",
+  "genau": "Offensives Mittelfeld",
+  "name": "Yūki Ōtsu",
+  "zeit": [
+   [
+    2011,
+    2012
+   ]
+  ],
+  "bundesliga": [
+   3,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Yūki_Ōtsu"
+ },
+ "yvandro-borges-sanches": {
+  "wikidata": "Q108416238"
+ },
+ "ze-antonio": {
+  "position": "Abwehr",
+  "genau": "Innenverteidiger",
+  "name": "Zé António",
+  "zeit": [
+   [
+    2005,
+    2008
+   ]
+  ],
+  "bundesliga": [
+   64,
+   3
+  ],
+  "wiki": "Zé_António"
+ },
+ "zeljko-sopic": {
+  "position": "Mittelfeld",
+  "name": "Željko Sopić",
+  "zeit": [
+   [
+    1998,
+    2000
+   ]
+  ],
+  "bundesliga": [
+   23,
+   2
+  ],
+  "zweite": [
+   29,
+   1
+  ],
+  "wiki": "%C5%BDeljko_Sopi%C4%87"
+ },
+ "zento-uno": {
+  "position": "Mittelfeld",
+  "genau": "Defensives Mittelfeld",
+  "geboren": "2003-11-20",
+  "ort": "Fukushima",
+  "name": "Zento Uno",
+  "groesse": 176,
+  "zeit": [
+   [
+    2026,
+    null
+   ]
+  ],
+  "bundesliga": [
+   10,
+   0
+  ],
+  "nationalelf": [
+   [
+    "Japan",
+    2,
+    0,
+    null,
+    null
+   ]
+  ],
+  "wiki": "Zento_Uno"
+ }
+}

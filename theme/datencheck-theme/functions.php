@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.78.0' );
+define( 'DCT_VERSION', '4.79.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -55,6 +55,8 @@ require get_template_directory() . '/inc/chronik.php';
 require get_template_directory() . '/inc/transfers.php';
 require get_template_directory() . '/inc/abende.php';
 require get_template_directory() . '/inc/spieler.php';
+require get_template_directory() . '/inc/gladbacher.php';
+require get_template_directory() . '/inc/gladbacher-besonderes.php';
 require get_template_directory() . '/inc/raetsel.php';
 require get_template_directory() . '/inc/rubrik.php';
 require get_template_directory() . '/inc/teilbild.php';
@@ -132,14 +134,17 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dct-stil', dct_stil_adresse( ! is_page() || is_front_page() || 'page.php' === basename( get_page_template() ) ), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
-	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger', 'ueberraschungen' => 'chancen', 'saisonschal' => 'schal', 'zu-hause' => 'zu-hause' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
-	$skript = 'torjaeger' === $skript && dct_torseite_gewaehlt() ? 'torseite' : ( 'trainer' === $skript && dct_bank_gewaehlt() ? 'bank' : $skript );
+	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger', 'gladbacher' => 'gladbacher', 'ueberraschungen' => 'chancen', 'saisonschal' => 'schal', 'zu-hause' => 'zu-hause' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
+	$skript = 'gladbacher' === $skript && dct_gladbacher_gewaehlt() ? 'torseite' : ( 'trainer' === $skript && dct_bank_gewaehlt() ? 'bank' : $skript );
 	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-dabei', "$basis/js/dabei.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-tipp', "$basis/js/tipp.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-laeufe', "$basis/js/laeufe.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
 		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array_merge( in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison', 'spielzeit', 'raetsel', 'elf', 'abpfiff', 'prognose', 'minuten', 'deine-spiele', 'tippspiel', 'vergleich', 'torjaeger', 'chancen', 'schal', 'zu-hause' ), true ) ? array( 'dct-bild' ) : array(), in_array( $skript, array( 'prognose', 'rechner', 'spieltag' ), true ) ? array( 'dct-laeufe' ) : array(), 'deine-spiele' === $skript || 'saison' === $skript && dct_zettel_gewaehlt() && dct_dein_seite() ? array( 'dct-dabei' ) : array(), 'tippspiel' === $skript ? array( 'dct-tipp' ) : array() ), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		if ( 'spieler' === $skript && dct_spieler_gewaehlt() && dct_spieler_schuetze( dct_spieler_gewaehlt() ) ) {
+			wp_enqueue_script( 'dct-torseite', "$basis/js/torseite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		}
 		if ( 'raetsel' === $skript ) {
 			wp_enqueue_script( 'dct-werwars', "$basis/js/werwars.js", array( 'dct-bild' ), DCT_VERSION, array( 'strategy' => 'defer' ) );
 		}

@@ -1,0 +1,48 @@
+<?php
+/**
+ * Seite „Alle Gladbacher“: jeder Name an einer Wand, nach Jahrzehnten, je mehr Spiele, desto größer. Darunter hat jeder seine eigene Seite.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+if ( dct_gladbacher_gewaehlt() ) {
+	the_post();
+	get_template_part( 'teile/gladbacher', null, array( 'mann' => dct_gladbacher_gewaehlt() ) );
+	get_footer();
+	return;
+}
+$dct_alle  = dct_gladbacher();
+$dct_zehn  = array();
+foreach ( $dct_alle as $dct_e ) {
+	$dct_zehn[ intdiv( max( 1955, $dct_e['z'][0][0] ?? 1955 ), 10 ) * 10 ][] = $dct_e;
+}
+ksort( $dct_zehn );
+$dct_meiste = $dct_alle;
+uasort( $dct_meiste, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
+$dct_meiste = array_slice( $dct_meiste, 0, 3 );
+$dct_gross   = fn( $e ) => $e['sp'] > 299 ? 6 : ( $e['sp'] > 199 ? 5 : ( $e['sp'] > 99 ? 4 : ( $e['sp'] > 49 ? 3 : ( $e['sp'] > 19 ? 2 : 1 ) ) ) );
+while ( have_posts() ) :
+	the_post();
+	?>
+<main id="main" class="wand">
+	<header class="titelkopf">
+		<h1><?php the_title(); ?></h1>
+		<p class="titelkopf__satz"><?php echo esc_html( count( $dct_alle ) . ' Spieler von früher bis heute. Je mehr Ligaspiele, desto größer steht der Name. Tipp auf einen, dann erzählt er dir seine Geschichte.' ); ?></p>
+	</header>
+	<form class="wand__wahl mit-js" role="search" aria-label="Gladbacher finden">
+		<label for="w-name">Name</label>
+		<input id="w-name" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+		<p role="group" aria-label="Position"><?php foreach ( array( '' => 'Alle', 'Tor' => 'Tor', 'Abwehr' => 'Abwehr', 'Mittelfeld' => 'Mittelfeld', 'Sturm' => 'Sturm' ) as $dct_k => $dct_t ) : ?><button type="button" data-pos="<?php echo esc_attr( $dct_k ); ?>" aria-pressed="<?php echo '' === $dct_k ? 'true' : 'false'; ?>"><?php echo esc_html( $dct_t ); ?></button><?php endforeach; ?></p>
+		<p class="wand__stand" role="status" data-stand></p>
+	</form>
+	<?php foreach ( $dct_zehn as $dct_jahr => $dct_liste ) : ?>
+	<section class="wand__zeit" aria-labelledby="w-<?php echo (int) $dct_jahr; ?>">
+		<h2 id="w-<?php echo (int) $dct_jahr; ?>"><?php echo esc_html( 1950 === $dct_jahr ? 'Vor 1960' : $dct_jahr . 'er' ); ?></h2>
+		<ul><?php foreach ( $dct_liste as $dct_e ) : ?><li class="ist-<?php echo (int) $dct_gross( $dct_e ); ?>" data-pos="<?php echo esc_attr( $dct_e['p'] ); ?>"><?php echo dct_gladbacher_link( $dct_e ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li> <?php endforeach; ?></ul>
+	</section>
+	<?php endforeach; ?>
+	<p class="wand__zufall"><a class="pfeil" href="<?php echo esc_url( trailingslashit( get_permalink() ) . 'zufall/' ); ?>" rel="nofollow">Überrasch mich mit irgendeinem</a></p>
+	<p class="klein wand__quelle"><?php echo dct_gladbacher_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+</main>
+	<?php
+endwhile;
+get_footer();

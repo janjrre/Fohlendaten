@@ -22,7 +22,7 @@ function dct_suche_treffer( $frage ) {
 	$nach    = dct_suche_nachnamen( $q );
 	$nur     = $nach === $q ? $hat : fn( $wort ) => str_contains( "-$nach-", "-$wort-" );
 	$trainer = dct_suche_trainer( $hat );
-	$knipser = dct_suche_torjaeger( $hat, array_diff( explode( '-', $q ), explode( '-', $nach ) ) );
+	$knipser = dct_suche_gladbacher( $hat, array_diff( explode( '-', $q ), explode( '-', $nach ) ) );
 	// Bei „Mainz 2020“ ist der Verein gemeint, nicht der Torschütze Mainz.
 	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
 	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
@@ -43,7 +43,7 @@ function dct_suche_nachnamen( $q ) {
 	}
 	if ( null === $vor ) {
 		$vor = array( 'gerd', 'karl', 'heinz', 'franz', 'robert', 'thomas', 'manuel', 'mario', 'oliver', 'uwe', 'horst' );
-		foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_trainer_liste(), 0 ), array_column( dct_spieler_alle(), 'name' ) ) as $name ) {
+		foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_gladbacher(), 'n' ), array_column( dct_trainer_liste(), 0 ), array_column( dct_spieler_alle(), 'name' ) ) as $name ) {
 			$vor = array_merge( $vor, array_slice( explode( '-', dct_duell_kurz( $name ) ), 0, -1 ) );
 		}
 		$vor = array_unique( array_filter( $vor, fn( $v ) => strlen( $v ) > 2 && ! in_array( $v, array( 'van', 'von', 'den', 'der' ), true ) ) );
@@ -296,16 +296,26 @@ function dct_suche_trainer( $hat ) {
 }
 
 /**
- * Gladbacher Torschützen seit 1965 mit ihrer Zahl, höchstens drei. Steht in der Frage ein Vorname, muss er ungefähr passen: „Gerd Müller“ ist nicht Ludwig Müller.
+ * Alle früheren Gladbacher, die bekanntesten zuerst, höchstens drei. Steht in der Frage ein Vorname, muss er ungefähr passen: „Gerd Müller“ ist nicht
+ * Ludwig Müller. Wer heute im Kader steht, kommt schon aus dct_suche_spieler().
  */
-function dct_suche_torjaeger( $hat, $vornamen = array() ) {
-	$url  = dct_seite_url( 'torjaeger' );
-	$alle = $url ? dct_torjaeger() : array();
+function dct_suche_gladbacher( $hat, $vornamen = array() ) {
+	$alle = dct_seite_url( 'gladbacher' ) ? dct_gladbacher() : array();
 	// „Peter Nielsen“ meint nicht auch Carsten.
-	$wer = array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( $s['name'] ) ) );
-	$vor = fn( $s ) => ! $vornamen || array_filter( $vornamen, fn( $w ) => dct_vertippt( $w, strtok( dct_duell_kurz( $s['name'] ), '-' ) ) < 3 );
-	$wer = $wer ? $wer : array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( explode( ',', $s['wer'] )[0] ) ) && $vor( $s ) );
-	return array_map( fn( $s ) => array( 'Torjäger', $s['name'], $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $s['platz'] : dct_torjaeger_unterzeile( $s ), dct_torseite_url( $s['wer'] ) ?: $url . '#' . $s['kurz'] ), array_slice( array_values( $wer ), 0, 3 ) );
+	$wer = array_filter( $alle, fn( $e ) => $hat( dct_duell_kurz( $e['n'] ) ) );
+	$vor = fn( $e ) => ! $vornamen || array_filter( $vornamen, fn( $w ) => dct_vertippt( $w, strtok( dct_duell_kurz( $e['n'] ), '-' ) ) < 3 );
+	$wer = $wer ? $wer : array_filter( $alle, fn( $e ) => $hat( dct_duell_kurz( dct_gladbacher_nach( $e ) ) ) && $vor( $e ) );
+	uasort( $wer, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
+	$aus = array();
+	foreach ( $wer as $id => $e ) {
+		$url = dct_gladbacher_url( $id );
+		if ( ! dct_spieler_url( dct_gladbacher_kader()[ $id ] ?? $id ) && count( $aus ) < 3 ) {
+			$s     = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
+			$zahl  = array_filter( array( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) : '', $s && $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) : '' ) );
+			$aus[] = array( 'Gladbacher', $e['n'], implode( ', ', array_filter( array( dct_gladbacher_position( $e ), $e['z'] ? dct_gladbacher_zeit( $e ) : '', dct_aufzaehlung( $zahl ) ) ) ), $url );
+		}
+	}
+	return $aus;
 }
 
 /**
@@ -444,7 +454,7 @@ function dct_suche_vorname( $frage ) {
 		return $frage;
 	}
 	$best = array( 3, '' );
-	foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_trainer_liste(), 0 ) ) as $name ) {
+	foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_gladbacher(), 'n' ), array_column( dct_trainer_liste(), 0 ) ) as $name ) {
 		$teile = explode( ' ', $name, 2 );
 		if ( isset( $teile[1] ) && dct_duell_kurz( $teile[1] ) === dct_duell_kurz( $w[2] ) ) {
 			$n    = dct_vertippt( dct_duell_kurz( $w[1] ), dct_duell_kurz( $teile[0] ) );
