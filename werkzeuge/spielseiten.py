@@ -96,7 +96,7 @@ def person(roh):
 
 
 # Die Quellen schreiben manche Namen mal so, mal so. Es gilt die Schreibweise der neueren Spielzettel und des Spielarchivs.
-GLEICH = {'Ašanin': 'Asanin', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
+GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Siebatcheu': 'Pefok', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
     'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer',
     # Schreibfehler bei RSSSF, aufgefallen im Vergleich mit Wikipedia
     'Nielke': 'Mielke', 'Struhl': 'Strehl', 'Bregmann': 'Bregman', 'Wohlfahrt': 'Wohlfarth', 'Tobolik': 'Tobollik', 'Holmquist': 'Holmqvist', 'Hagmayer': 'Hagmayr', 'Gloede': 'Glöde', 'Piblica': 'Piplica',
