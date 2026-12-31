@@ -31,6 +31,7 @@ $dct_dann = dct_spieler_vergleich_url( '' );
 		<?php endforeach; ?>
 	</section>
 	<div class="zeiten__fuss">
+		<?php if ( $dct_daten['dazu'] ) : ?><p class="klein"><?php echo esc_html( $dct_daten['dazu'] ); ?></p><?php endif; ?>
 		<p class="klein"><?php echo dct_spieler_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
 </main>

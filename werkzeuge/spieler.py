@@ -150,6 +150,14 @@ def main():
     folge = sorted(spiele, key=lambda i: spiele[i][0])
     ligaspiele = sum(1 for i in folge if not spiele[i][5])
 
+    # Elf Spieler zu je 90 Minuten, abzüglich der Zeit nach einem Platzverweis. Fehlt etwas, hat jemand gespielt, der nicht in kader.json steht.
+    fremd = {k["spiel"]: k for k in kader.get("ausserhalb", [])}
+    for i in folge:
+        dabei = [m for daten in seiten.values() for m in daten.get("recentMatches") or [] if m["id"] == i and m["minutesPlayed"]]
+        fehlt = 990 - sum(m["minutesPlayed"] + (90 - m["minutesPlayed"] if m.get("redCards") else 0) for m in dabei) - fremd.get(i, {}).get("minuten", 0)
+        if abs(fehlt) > 2:
+            hinweise.append(f"{spiele[i][0]} gegen {spiele[i][1]}: {fehlt} Minuten fehlen (Spiel {i}). Spielte jemand von außerhalb des Kaders? Dann gehört er in kader.json unter „ausserhalb“")
+
     aus, gruppen = [], {}
     for s in kader["spieler"]:
         name, daten = s["name"], seiten[s["id"]]
@@ -224,7 +232,7 @@ def main():
         raise SystemExit("Nichts geschrieben.")
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write("Fohlendaten, Zahlen für die Spielerseiten, geschrieben von werkzeuge/spieler.py\n")
-        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "spiele": [spiele[i] for i in folge], "spieler": aus}, datei, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "dazu": " ".join(k["satz"] for k in kader.get("ausserhalb", []) if k.get("satz")), "spiele": [spiele[i] for i in folge], "spieler": aus}, datei, ensure_ascii=False, separators=(",", ":"))
     print(f"{ziel}: {os.path.getsize(ziel) // 1024} KB")
 
 

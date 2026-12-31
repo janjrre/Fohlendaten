@@ -97,7 +97,7 @@ function dct_spieler_daten() {
 	if ( null !== $daten ) {
 		return $daten;
 	}
-	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'spiele' => array(), 'spieler' => array() );
+	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'spiele' => array(), 'spieler' => array() );
 	$seite = get_page_by_path( 'spieler' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_spieler', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
