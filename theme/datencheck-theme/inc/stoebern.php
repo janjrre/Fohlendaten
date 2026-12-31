@@ -23,6 +23,7 @@ function dct_werkzeuge() {
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
 		'torjaeger'       => array( 'Gladbachs Torjäger', 'Wer die Tore seit 1965 schoss, Saison für Saison', 'torjaeger torschuetze torschuetzen torschuetzenliste torschuetzenkoenig rekordtorschuetze rekord knipser stuermer angreifer treffer', 'dunkel' ),
+		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
@@ -71,6 +72,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_minuten_silhouette();
 		case 'torjaeger':
 			return dct_torjaeger_silhouette();
+		case 'ueberraschungen':
+			return dct_chancen_silhouette();
 		case 'geschichte':
 			return dct_chronik_kurve();
 		case 'auswaerts':
@@ -269,6 +272,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'torjaeger':
 			$s = current( dct_torjaeger() );
 			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Wer kommt nach ihm, und wer schoss die Tore in deinem Geburtsjahr?' : $w['text'];
+		case 'ueberraschungen':
+			$s = dct_chancen_liste( 's', 1 )[0] ?? null;
+			return $s ? 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ' hätte vorher kaum einer getippt: ' . $s['prozent'][0] . ' Prozent. Die zehn Siege und Niederlagen, mit denen keiner rechnete.' : $w['text'];
 		case 'deine-spiele':
 			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
 		case 'geschichte':

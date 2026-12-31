@@ -46,7 +46,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 			<div>
 				<p><b data-wann><?php echo esc_html( $dct_erst['min'] . ' Minute' . ( $dct_erst['elfer'] ? ' per Elfmeter' : '' ) ); ?></b> <span data-nr><?php echo esc_html( 'Tor 1 von ' . $dct_n ); ?></span></p>
 				<p data-spiel><?php echo esc_html( dct_torseite_spiel( $dct_erst ) . ( $dct_erst['wett'] ? ', ' . $dct_erst['wett'] : '' ) ); ?></p>
-				<p><?php if ( $dct_erst['url'] ) : ?><a class="pfeil" data-zettel href="<?php echo esc_url( $dct_erst['url'] ); ?>">Zum Spielzettel</a><?php endif; ?></p>
+				<p><?php $dct_url = dct_tor_url( $dct_erst ); if ( $dct_url ) : ?><a class="pfeil" data-zettel href="<?php echo esc_url( $dct_url ); ?>">Zum Spielzettel</a><?php endif; ?></p>
 			</div>
 		</div>
 		<div class="torseite__bild" style="--jahre:<?php echo count( $dct_jahre ); ?>;--viertel:<?php echo count( $dct_d['viertel'] ); ?>" aria-hidden="true">
@@ -64,7 +64,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<p class="unterzeile"><?php echo esc_html( 'So gingen die ' . count( $dct_d['spiele'] ) . ' Pflichtspiele aus, in denen mindestens ein Tor von ' . $dct_nach . ' fiel' ); ?></p>
 		<?php echo dct_bilanz_html( ...$dct_d['bilanz'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
-	<div class="torseite__mitte<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
+	<div class="torseite__mitte<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>">
 		<?php if ( $dct_foto ) : ?><figure><?php echo dct_foto_html( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 		<section class="torseite__fakten" aria-labelledby="s-fakten">
 			<h2 class="ueberschrift" id="s-fakten">Was auffällt</h2>
@@ -83,7 +83,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<h2 id="s-gross"><?php echo esc_html( dct_zahlwort( count( $dct_gross['tore'] ), true ) . ' Tore an einem Tag' ); ?></h2>
 		<p><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_t ) . ', ' . wp_date( 'j. F Y', $dct_t['zeit'] ) . ( $dct_t['wett'] ? ', ' . $dct_t['wett'] : '' ) ); ?></span></p>
 		<ol style="--dauer:<?php echo (int) $dct_t['dauer']; ?>"><?php $dct_vor = -99; foreach ( $dct_gross['tore'] as $dct_x ) : $dct_tief = $dct_x['bei'] - $dct_vor < 10; $dct_vor = $dct_tief ? -99 : $dct_x['bei']; ?><li<?php echo $dct_tief ? ' class="ist-tief"' : ''; ?> style="--m:<?php echo (int) $dct_x['bei']; ?>"><?php echo esc_html( $dct_x['min'] ); ?><span class="screen-reader-text"><?php echo esc_html( ' Minute zum ' . $dct_x['zum'] ); ?></span></li><?php endforeach; ?></ol>
-		<?php if ( $dct_t['url'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_t['url'] ); ?>">Zum Spielzettel</a></p><?php endif; ?>
+		<?php $dct_url = dct_tor_url( $dct_t ); if ( $dct_url ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_url ); ?>">Zum Spielzettel</a></p><?php endif; ?>
 		<?php if ( count( $dct_d['gross'] ) > 1 ) : ?><p class="torseite__weitere"><?php echo esc_html( ( 2 === count( $dct_d['gross'] ) ? 'In einem weiteren Spiel waren' : 'In ' . dct_zahlwort( count( $dct_d['gross'] ) - 1 ) . ' weiteren Spielen waren' ) . ' es mindestens drei.' ); ?></p><?php endif; ?>
 	</section>
 	<?php endif; ?>
@@ -93,7 +93,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<?php foreach ( array_filter( $dct_d['saisons'] ) as $dct_j => $dct_x ) : ?>
 		<details<?php echo $dct_j === $dct_erst['saison'] ? ' open' : ''; ?>>
 			<summary><b><?php echo esc_html( dct_torjaeger_zeit( $dct_j ) ); ?></b> <span><?php echo esc_html( dct_menge( $dct_x, 'Tor', 'Tore' ) . ( 1 === dct_torjaeger_liga( $dct_j ) ? '' : ', 2. Liga' ) ); ?></span></summary>
-			<ol><?php foreach ( $dct_d['spiele'] as $dct_sp ) : if ( $dct_sp['tor']['saison'] !== $dct_j ) { continue; } $dct_t = $dct_sp['tor']; ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_t['url'] ? '<a href="' . esc_url( $dct_t['url'] ) . '">' . esc_html( dct_gegen( $dct_t ) ) . '</a>' : esc_html( dct_gegen( $dct_t ) ); ?> <small><?php echo esc_html( wp_date( 'j. F Y', $dct_t['zeit'] ) . ( $dct_t['wett'] ? ', ' . $dct_t['wett'] : '' ) ); ?></small></p><p><?php echo esc_html( implode( ', ', array_map( fn( $t ) => $t['min'] . ( $t['elfer'] ? ' per Elfmeter' : '' ) . ' zum ' . $t['zum'], $dct_sp['tore'] ) ) ); ?></p></li><?php endforeach; ?></ol>
+			<ol><?php foreach ( $dct_d['spiele'] as $dct_sp ) : if ( $dct_sp['tor']['saison'] !== $dct_j ) { continue; } $dct_t = $dct_sp['tor']; $dct_url = dct_tor_url( $dct_t ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( dct_gegen( $dct_t ) ) . '</a>' : esc_html( dct_gegen( $dct_t ) ); ?> <small><?php echo esc_html( wp_date( 'j. F Y', $dct_t['zeit'] ) . ( $dct_t['wett'] ? ', ' . $dct_t['wett'] : '' ) ); ?></small></p><p><?php echo esc_html( implode( ', ', array_map( fn( $t ) => $t['min'] . ( $t['elfer'] ? ' per Elfmeter' : '' ) . ' zum ' . $t['zum'], $dct_sp['tore'] ) ) ); ?></p></li><?php endforeach; ?></ol>
 		</details>
 		<?php endforeach; ?>
 	</section>

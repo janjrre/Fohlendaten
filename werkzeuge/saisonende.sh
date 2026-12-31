@@ -21,8 +21,10 @@ schritt 'Spielzettel und Torschützen'    php "$w/spielzettel.php" "$q/liga"
 ZEILEN=0 schritt 'Punkte je Spieltag'    python3 "$w/spielzeiten.py" "$q/oldb" "$jahr"
 ZEILEN=0 schritt 'Punkte vor 2008'       python3 -I "$w/frueher.py" "$q/punkte-je-spiel-1995-2007.csv" "$q/abstiegskampf-saisons.csv"
 schritt 'Probe der Prognose (dauert)'    php "$w/prognose.php" "$q/liga"
+schritt 'Alle Bundesligaspiele'          python3 "$w/chancen.py" "$q" "$aus"
+schritt 'Chancen vor jedem Spiel'        php "$w/chancen.php" "$aus/liga.json"
 schritt 'Probe der Siegchancen'          php "$w/spielprobe.php" "$q/liga"
 ZEILEN=0 schritt 'Probe des Tippspiels'  php "$w/tippprobe.php" "$q/liga"
 cp "$aus/gladbach-ligaspiele.csv" "$q/"
 echo "== Geändert:"; git status --short -- "$daten" || true
-echo 'Danach: php test/theme.php website, die Seiten Spielzeiten, Spielarchiv, Trainer und Jedes Spiel ansehen, Version hochzählen.'
+echo 'Danach: php test/theme.php website, die Seiten Spielzeiten, Spielarchiv, Trainer, Überraschungen und Jedes Spiel ansehen, Version hochzählen.'

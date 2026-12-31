@@ -505,9 +505,13 @@ add_action( 'wp', function () {
  * Adresse zu einem Spiel aus dct_saison(), leer, solange es keinen Zettel gibt.
  */
 function dct_zettel_url( $s, $jahr = null ) {
+	return dct_zettel_adresse( dct_zettel_kurz( $s ), $jahr );
+}
+
+/** Dasselbe mit dem Kurznamen aus dct_zettel_kurz(). */
+function dct_zettel_adresse( $kurz, $jahr = null ) {
 	$seite = get_page_by_path( 'saison' );
 	$jahr  = (int) ( $jahr ?? dct_saison()['jahr'] ?? 0 );
-	$kurz  = dct_zettel_kurz( $s );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! ( dct_zettel_gibt( $jahr, $kurz ) || ( (int) ( dct_saison()['jahr'] ?? 0 ) === $jahr && isset( dct_zettel_kommende()[ $kurz ] ) ) ) ) {
 		return '';
 	}
@@ -747,7 +751,7 @@ function dct_zettel_fakten( $z ) {
 	if ( ! $bisher || $dies['tore'] !== $wir || $dies['gegen'] !== $die || abs( $dies['datum'] - $z['zeit'] ) > DAY_IN_SECONDS ) {
 		return array();
 	}
-	$liste = array();
+	$liste = array_filter( array( dct_chancen_fakt( $z ) ) );
 	$alt   = dct_zettel_alt( $z );
 	$wann  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] );
 	$am    = fn( $s ) => ( $s['sicher'] ? 'am ' : 'im ' ) . $wann( $s );

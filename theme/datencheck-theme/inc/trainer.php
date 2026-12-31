@@ -83,9 +83,13 @@ function dct_trainer_spiele() {
 }
 
 /**
- * Je Amtszeit: name, kurz, zeit, spiele, bilanz, schnitt (nur Bundesliga, null unter zehn Spielen), zweite, erfolge.
+ * Je Amtszeit: name, kurz, zeit, spiele, bilanz, schnitt (nur Bundesliga, null unter zehn Spielen), zweite, erfolge, auf (Saisons mit Aufstieg).
  */
 function dct_trainer_amtszeiten() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
 	$liste  = dct_trainer_liste();
 	$spiele = array_fill( 0, count( $liste ), array() );
 	$letzte = array();
@@ -102,6 +106,7 @@ function dct_trainer_amtszeiten() {
 		$erste   = array_filter( $spiele[ $i ], fn( $s ) => 1 === $s['liga'] );
 		$jahre   = array();
 		$erfolge = array();
+		$auf     = array();
 		foreach ( dct_titel_liste() as $e ) {
 			if ( $e[0] >= $t[2] && ( ! $t[3] || $e[0] <= $t[3] ) ) {
 				$jahre[ $e[1] ][] = intdiv( $e[0], 10000 );
@@ -111,6 +116,7 @@ function dct_trainer_amtszeiten() {
 			$voll = $i === ( $letzte[ $z['jahr'] ] ?? -1 ) && ! $z['neu'] ? dct_spielzeit( $z['jahr'] ) : null;
 			if ( $voll && ( $voll['auf'] || $voll['ab'] ) ) {
 				$jahre[ $voll['auf'] ? 'Aufstieg' : 'Abstieg' ][] = $z['jahr'] + 1;
+				$auf = $voll['auf'] ? array_merge( $auf, array( $z['jahr'] ) ) : $auf;
 			}
 		}
 		foreach ( $jahre as $was => $j ) {
@@ -126,6 +132,7 @@ function dct_trainer_amtszeiten() {
 			'zweite'  => count( $spiele[ $i ] ) - count( $erste ),
 			'schnitt' => count( $erste ) < 10 ? null : array_sum( array_column( $erste, 'punkte' ) ) / count( $erste ),
 			'erfolge' => $erfolge,
+			'auf'     => $auf,
 		);
 	}
 	return $aus;
@@ -229,8 +236,9 @@ function dct_trainer_satz( $jahr ) {
 	}
 	$teile = array();
 	foreach ( $wer as $nr => $tage ) {
-		$name    = esc_html( dct_trainer_liste()[ $nr ][0] );
-		$teile[] = ( $teile ? ( 1 === count( $tage ) && array_key_last( $wer ) !== $nr ? 'für ein Spiel ' : 'ab ' . wp_date( 'F', $tage[0] ) . ' ' ) : '' ) . ( $seite ? '<a href="' . esc_url( get_permalink( $seite ) . '#t-' . $nr ) . '">' . $name . '</a>' : $name );
+		$name    = dct_trainer_liste()[ $nr ][0];
+		$url     = $seite ? ( dct_bank_url( $name ) ?: get_permalink( $seite ) . '#t-' . $nr ) : ''; // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- sonst die Übersicht
+		$teile[] = ( $teile ? ( 1 === count( $tage ) && array_key_last( $wer ) !== $nr ? 'für ein Spiel ' : 'ab ' . wp_date( 'F', $tage[0] ) . ' ' ) : '' ) . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name ) );
 	}
 	return $teile ? ( count( $teile ) > 1 ? 'Trainer waren ' : 'Trainer war ' ) . dct_aufzaehlung( $teile ) . '.' : '';
 }

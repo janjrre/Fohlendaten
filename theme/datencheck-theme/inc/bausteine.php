@@ -310,6 +310,12 @@ function dct_foto_html( $id, $form = 'text', $ausschnitt = '', $eilig = false ) 
 	return wp_get_attachment_image( $id, '2048x2048', false, $attr );
 }
 
+/** Klassen für Seiten mit einem Foto neben dem Text. Ein hochkantes ist so hoch, dass daneben beide Abschnitte Platz haben. */
+function dct_foto_klassen( $id ) {
+	$mass = $id ? wp_get_attachment_metadata( $id ) : array();
+	return $id ? ' hat-foto' . ( ( $mass['height'] ?? 0 ) > 1.2 * ( $mass['width'] ?? 0 ) ? ' hat-hochbild' : '' ) : '';
+}
+
 /**
  * Unter dem Bild: erst was zu sehen ist (Titel in der Mediathek), dann Urheber und Lizenz.
  */
@@ -509,6 +515,7 @@ function dct_wege_dazu() {
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
 		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
 		'torjaeger'      => 'Gladbachs Torjäger seit 1965',
+		'ueberraschungen' => 'Gladbachs größte Überraschungen',
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'deine-spiele'   => "Deine Spiele: Wo\u{a0}warst du dabei?",
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
@@ -528,7 +535,7 @@ function dct_wege_dazu() {
 		'fotos'           => array( 'geschichte', 'grosse-abende', 'quiz' ),
 		'geschichte'      => array( 'fotos', 'spielzeiten', 'jedes-spiel', 'quiz' ),
 		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
-		'jedes-spiel'     => array( 'deine-spiele', 'minute-fuer-minute', 'auswaerts' ),
+		'jedes-spiel'     => array( 'ueberraschungen', 'deine-spiele', 'minute-fuer-minute' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'abpfiff', 'jedes-spiel' ),
 		'pokal'           => array( 'grosse-abende', 'torjaeger', 'geschichte', 'auswaerts' ),
 		'quiz'            => array( 'raetsel', 'geschichte', 'geburtstag' ),
@@ -540,11 +547,12 @@ function dct_wege_dazu() {
 		'stadionheft'     => array( 'deine-elf', 'tippspiel', 'deine-spiele' ),
 		'tippspiel'       => array( 'stadionheft', 'prognose', 'deine-elf', 'raetsel' ),
 		'torjaeger'       => array( 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
-		'trainer'         => array( 'spielzeiten', 'torjaeger', 'duelle', 'pokal' ),
+		'trainer'         => array( 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
+		'ueberraschungen' => array( 'grosse-abende', 'prognose', 'trainer', 'duelle' ),
 		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
 	);
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'torjaeger' === $slug && dct_torseite_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'torjaeger' === $slug && dct_torseite_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );

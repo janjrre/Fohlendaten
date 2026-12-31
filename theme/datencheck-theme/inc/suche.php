@@ -190,7 +190,7 @@ function dct_suche_trainer( $hat ) {
 		return array();
 	}
 	$treffer = array_keys( array_filter( dct_trainer_liste(), fn( $t ) => $hat( dct_duell_kurz( $t[1] ) ) || $hat( dct_duell_kurz( $t[0] ) ) ) );
-	return $treffer ? array_slice( array_map( fn( $a ) => array( 'Trainer', $a['name'], ucfirst( $a['zeit'] ) . ', ' . dct_menge( count( $a['spiele'] ), 'Ligaspiel', 'Ligaspiele' ), get_permalink( $seite ) . '#t-' . $a['nr'] ), array_values( array_filter( dct_trainer_amtszeiten(), fn( $a ) => in_array( $a['nr'], $treffer, true ) ) ) ), 0, 3 ) : array();
+	return $treffer ? array_slice( array_map( fn( $a ) => array( 'Trainer', $a['name'], ucfirst( $a['zeit'] ) . ', ' . dct_menge( count( $a['spiele'] ), 'Ligaspiel', 'Ligaspiele' ), dct_bank_url( $a['name'] ) ?: get_permalink( $seite ) . '#t-' . $a['nr'] ), array_values( array_filter( dct_trainer_amtszeiten(), fn( $a ) => in_array( $a['nr'], $treffer, true ) ) ) ), 0, 3 ) : array();
 }
 
 /**

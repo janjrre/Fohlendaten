@@ -87,7 +87,7 @@ while ( have_posts() ) :
 			<p class="unterzeile">Liga, Pokal und Europapokal, jedes Kästchen ein Tor</p>
 			<ol>
 				<?php foreach ( $dct_viele as list( $dct_wer, $dct_n, $dct_t ) ) : ?>
-				<li><i class="torjaeger__tore" aria-hidden="true"><?php echo wp_kses( str_repeat( '<i></i>', $dct_n ), array( 'i' => array() ) ); ?></i><p><b><?php echo esc_html( $dct_alle[ $dct_wer ]['name'] ); ?><span class="screen-reader-text"><?php echo esc_html( ', ' . $dct_n . ' Tore' ); ?></span></b> <small><?php echo $dct_t['url'] ? '<a href="' . esc_url( $dct_t['url'] ) . '">' : ''; ?><?php echo esc_html( $dct_t['tore'] . ':' . $dct_t['gegen'] . ' ' . dct_gegen( $dct_t ) ); ?><?php echo $dct_t['url'] ? '</a>' : ''; ?><?php echo esc_html( ', ' . wp_date( 'j. F Y', $dct_t['zeit'] ) ); ?></small></p></li>
+				<li><i class="torjaeger__tore" aria-hidden="true"><?php echo wp_kses( str_repeat( '<i></i>', $dct_n ), array( 'i' => array() ) ); ?></i><p><b><?php echo esc_html( $dct_alle[ $dct_wer ]['name'] ); ?><span class="screen-reader-text"><?php echo esc_html( ', ' . $dct_n . ' Tore' ); ?></span></b> <small><?php $dct_url = dct_tor_url( $dct_t ); echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' : ''; ?><?php echo esc_html( $dct_t['tore'] . ':' . $dct_t['gegen'] . ' ' . dct_gegen( $dct_t ) ); ?><?php echo $dct_url ? '</a>' : ''; ?><?php echo esc_html( ', ' . wp_date( 'j. F Y', $dct_t['zeit'] ) ); ?></small></p></li>
 				<?php endforeach; ?>
 			</ol>
 		</section>

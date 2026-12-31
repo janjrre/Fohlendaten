@@ -219,6 +219,36 @@ function dct_tb_torjaeger() {
 	);
 }
 
+/** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
+function dct_tb_ueberraschungen() {
+	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );
+	$erst    = dct_chancen_liste( 's', 1 )[0] ?? null;
+	if ( ! $erst || count( $saeulen ) < 40 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die größten Überraschungen', // „Gladbachs größte“ bricht so um, dass das g in die Punkte vom Ü läuft
+		'rubrik' => $erst['tore'] . ':' . $erst['gegen'] . ' ' . dct_gegen( $erst ) . ' ' . wp_date( 'Y', $erst['datum'] ) . ', Chance vorher: ' . $erst['prozent'][0] . "\u{a0}Prozent",
+		'jahr'   => '',
+		'fuss'   => "Jedes Kästchen ist ein Bundesligaspiel, links die mit kleinen Chancen. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, schwarz\u{a0}verloren",
+		'rechts' => function ( $bild ) use ( $saeulen ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 560 / max( array_map( 'array_sum', $saeulen ) );
+			$b = 540 / count( $saeulen );
+			foreach ( $saeulen as $i => $s ) {
+				$y = 0;
+				foreach ( array( '#00803c', '#b7c1ba', '#0a1210' ) as $k => $farbe ) {
+					for ( $n = 0; $n < $s[ $k ]; $n++ ) {
+						++$y;
+						dct_tb_flaeche( $bild, round( 630 + $i * $b, 1 ), 595 - $y * $h, $b - 1, $h - 1, $farbe );
+					}
+				}
+			}
+		},
+		'spur'   => $saeulen,
+	);
+}
+
 /** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
 function dct_tb_torseite( $kurz ) {
 	$s = dct_torseiten()[ $kurz ] ?? null;
@@ -243,6 +273,47 @@ function dct_tb_torseite( $kurz ) {
 		},
 		'spur'   => count( $orte ),
 		'name'   => 'torjaeger-' . $kurz,
+	);
+}
+
+/** Ein Trainer: jedes Ligaspiel als Stufe. */
+function dct_tb_bank( $kurz ) {
+	$b = dct_bank_alle()[ $kurz ] ?? null;
+	if ( ! $b ) {
+		return null;
+	}
+	$d = dct_bank( $b );
+	return array(
+		'titel'  => $b['name'],
+		'rubrik' => 'Trainer in ' . count( $d['spiele'] ) . ' Ligaspielen von Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Jeder Sieg ist eine Stufe nach oben, jede Niederlage eine nach unten. ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . " Punkte je\u{a0}Bundesligaspiel",
+		'rechts' => function ( $bild ) use ( $d ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$hoehe = $d['oben'] - $d['unten'] + 1;
+			$h     = min( 540 / $hoehe, 60 );
+			$b     = min( 520 / $d['breit'], 60 );
+			$oben  = 315 - $h * $hoehe / 2;
+			$links = 900 - $b * $d['breit'] / 2;
+			$fug   = count( $d['spiele'] ) > 90 ? 0 : 2;
+			$null  = $oben + ( $d['oben'] + .5 ) * $h;
+			foreach ( $d['spiele'] as $s ) {
+				if ( $s['stand'] ) {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, min( $null, $null - $s['stand'] * $h ), $b + 1, abs( $s['stand'] ) * $h, $s['stand'] > 0 ? '#0f3524' : '#202c27' );
+				}
+			}
+			dct_tb_flaeche( $bild, $links, $oben + ( $d['oben'] + .5 ) * $h - 1, $b * $d['breit'], 2, '#ffffff' );
+			foreach ( $d['spiele'] as $s ) {
+				$y = $oben + ( $d['oben'] + .5 - max( $s['stand'], $s['davor'] ) ) * $h;
+				if ( 'u' === $s['art'] ) {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y - 3, max( 2.5, $b - $fug ), 6, '#93a098' );
+				} else {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y, max( 2.5, $b - $fug ), max( 6, $h - $fug ), 's' === $s['art'] ? '#46c983' : '#566a5f' );
+				}
+			}
+		},
+		'spur'   => array_column( $d['spiele'], 'stand' ),
+		'name'   => 'trainer-' . $kurz,
 	);
 }
 

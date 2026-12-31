@@ -79,14 +79,22 @@ const pruefe = () => {
 			e.scrollIntoView( { block: 'center', inline: 'nearest' } );
 			r = e.getClientRects()[ 0 ];
 		}
-		const x = r.left + r.width / 2, y = r.top + r.height / 2;
+		let x = r.left + r.width / 2, y = r.top + r.height / 2;
 		if ( x < 0 || x > W || y < 0 || y > innerHeight ) continue;
-		const da = document.elementFromPoint( x, y );
+		let da = document.elementFromPoint( x, y );
+		// In einer Reihe zum Wischen zählt, ob der Link nach dem Hinwischen zu treffen ist. Safari 15 maß ihn einmal halb am Rand.
+		if ( da && da !== e && da.contains( e ) ) {
+			e.scrollIntoView( { block: 'center', inline: 'center' } );
+			r = e.getClientRects()[ 0 ];
+			x = r.left + r.width / 2;
+			y = r.top + r.height / 2;
+			da = document.elementFromPoint( x, y );
+		}
 		// Was am Rand klebt, deckt beim Scrollen immer etwas zu. Das zählt nicht.
 		let klebt = false;
 		for ( let k = da; k && ! k.contains( e ); k = k.parentElement ) klebt ||= [ 'sticky', 'fixed' ].includes( getComputedStyle( k ).position );
 		if ( klebt ) continue;
-		if ( da && da !== e && ! e.contains( da ) && ! ( da.closest( 'label' )?.contains( e ) ) ) o.push( 'Klick trifft nicht: ' + ( e.textContent.trim().slice( 0, 30 ) || e.className ) + ' liegt unter ' + da.tagName + '.' + ( da.getAttribute( 'class' ) || '' ) );
+		if ( da && da !== e && ! e.contains( da ) && ! ( da.closest( 'label' )?.contains( e ) ) ) o.push( 'Klick trifft nicht: ' + ( e.textContent.trim().slice( 0, 30 ) || e.className ) + ' liegt unter ' + da.tagName + '.' + ( da.getAttribute( 'class' ) || '' ) + ` bei ${ Math.round( x ) }, ${ Math.round( y ) }` );
 	}
 	scrollTo( 0, 0 );
 	// Hinter der Fußzeile kommt nichts mehr, auch nicht mit offenen Listen. In Safari lief eine Seite schon einmal leer weiter.
