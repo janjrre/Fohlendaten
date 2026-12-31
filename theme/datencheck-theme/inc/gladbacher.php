@@ -65,8 +65,10 @@ function dct_gladbacher_geschichte( $id ) {
 		return '';
 	}
 	$html = '<h2 class="ueberschrift" id="m-geschichte">' . esc_html( empty( $t['titel'] ) ? 'Seine Geschichte' : $t['titel'] ) . '</h2>';
-	foreach ( (array) $t['text'] as $a ) {
-		$html .= '<p>' . esc_html( $a ) . '</p>';
+	// Ein Satz aus der Geschichte steht noch einmal groß: array( nach welchem Absatz, der Satz ). Vorgelesen wird er nur an seiner Stelle im Text.
+	list( $stelle, $zitat ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '' );
+	foreach ( (array) $t['text'] as $i => $a ) {
+		$html .= '<p>' . esc_html( $a ) . '</p>' . ( $zitat && $i + 1 === (int) $stelle ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' );
 	}
 	if ( ! empty( $t['quellen'] ) ) {
 		$html .= '<p class="klein">' . ( count( $t['quellen'] ) > 1 ? 'Quellen: ' : 'Quelle: ' ) . implode( ', ', array_map( fn( $q ) => '<a href="' . esc_url( $q[1] ) . '" rel="noopener">' . esc_html( $q[0] ) . '</a>', $t['quellen'] ) ) . '</p>';

@@ -206,7 +206,7 @@ function dct_torseite_wege( $s ) {
 	$bank  = dct_seite_url( 'trainer' );
 	foreach ( $bank ? dct_trainer_amtszeiten() : array() as $a ) {
 		if ( $a['name'] === $s['name'] && count( $a['spiele'] ) > 1 ) {
-			$wege[ $a['name'] ] = array( dct_bank_url( $a['name'] ), 'Als Trainer in Gladbach, ' . ( isset( $wege[ $a['name'] ] ) ? substr( strstr( $wege[ $a['name'] ][1], ', ' ), 2 ) . ' und ' : '' ) . $a['zeit'] );
+			$wege[ $a['name'] ] = array( dct_bank_url( $a['name'] ), 'Als Trainer in Gladbach, ' . ( isset( $wege[ $a['name'] ] ) ? substr( strstr( $wege[ $a['name'] ][1], ', ' ), 2 ) . ' und ' : '' ) . preg_replace( '/\p{L}+\s(\d{4}) bis \p{L}+\s(\d{4})/u', '$1 bis $2', $a['zeit'] ) );
 		}
 	}
 	return array_values( $wege );

@@ -274,7 +274,7 @@ def bauen(ordner, schuetzen):
         for w in liste:
             if not w[0] or w[6] == VEREIN:
                 continue
-            if re.search('nationalmannschaft|olympiamannschaft|national.*team|auswahl', w[0], re.I):
+            if re.search('nationalmannschaf|olympiamannschaft|national.*team|auswahl', w[0], re.I):
                 m = re.fullmatch(r'(?:(\S+?)e?r? )?fu(?:ß|ss)ballnationalmannschaft(?: (der .+))?', re.sub(r' \(.*\)| der männer', '', w[0].lower()))
                 jung = re.search(r'U-? ?\d|A2|olympi|B-|junior|jugend|under|amateur|auswahl|futsal|nachwuchs', w[0], re.I)
                 land = not jung and m and ELF.get(m[2] or m[1] or '', ELF.get((m[1] or '') + 'er'))

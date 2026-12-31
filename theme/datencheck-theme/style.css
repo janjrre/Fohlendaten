@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.79.1
+Version: 4.79.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1316,6 +1316,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 
 .blaettern { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; font-weight: 700; } .blaettern > * { flex: 1 1 0; } .blaettern > :nth-child(2) { flex: 0 1 auto; text-align: center; }
 .blaettern a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-left: .1em; font-variant-numeric: tabular-nums; }
+.blaettern__rest { white-space: pre; }
 .blaettern .weiter { justify-content: flex-end; padding-right: .2em; text-align: right; }
 /* Der Winkel auf den Knöpfen zum Blättern, gezeichnet wie der Pfeil an den Links. */
 .winkel { display: block; width: .65rem; height: .65rem; margin: 0 auto; border: solid currentcolor; border-width: .17rem .17rem 0 0; transform: translateX(-.15rem) rotate(45deg); } .winkel--links { transform: translateX(.15rem) rotate(-135deg); } @media (forced-colors: active) { main button:has(> .winkel) { border: 1px solid ButtonText; } }
@@ -4055,6 +4056,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .torseite__saisons { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(var(--jahre), minmax(0, 1fr)); }
 .torseite__saisons span { display: grid; justify-items: center; line-height: 1.2; } .torseite__saisons b { min-height: 1.2em; font: 900 var(--t3)/1.2 var(--titel); } .torseite__saisons i { grid-row: 1; font-stretch: 75%; font-style: normal; white-space: nowrap; color: var(--d-text); }
 .torseite__saisons.ist-eng span:nth-child(even) i { visibility: hidden; }
+@media (min-width: 18.01em) and (max-width: 39.99rem) { .torseite__saisons.ist-lang span:nth-child(n) i { visibility: hidden; } .torseite__saisons.ist-lang span:nth-child(3n + 1) i { visibility: visible; } } /* Bei mehr als zwölf Jahren steht am Handy nur jedes dritte. */
 .torseite__minuten { grid-area: 2 / 1; position: relative; color: var(--d-text); } .torseite__minuten span { position: absolute; top: var(--y); right: 0; transform: translateY(-50%); }
 .torseite__feld { grid-area: 2 / 2; position: relative; height: var(--hoch); margin-top: .35rem; background: #17231d; cursor: crosshair; touch-action: pan-y; }
 .torseite__feld svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
@@ -4588,7 +4590,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__bahn { padding: 0 var(--seite) 2.25rem; background: var(--schwarz); color: #fff; }
 .mann__bahn h2 { padding-top: 1.5rem; border-top: 1px solid var(--d-linie); font-size: var(--g4); line-height: 1.05; }
 .mann__bahn ol { margin-top: 1rem; list-style: none; }
-.mann__bahn li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .5rem 0 .6rem; line-height: 1.35; } .mann__bahn b { display: inline-block; } .mann__bahn small { font-size: var(--t2); color: var(--d-text); font-variant-numeric: tabular-nums; } .mann__bahn li span { font-size: var(--t2); color: var(--d-text); }
+.mann__bahn li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .5rem 0 .6rem; line-height: 1.35; } .mann__bahn :is(b, span) { display: inline-block; } .mann__bahn small { font-size: var(--t2); color: var(--d-text); font-variant-numeric: tabular-nums; } .mann__bahn li span { font-size: var(--t2); color: var(--d-text); }
 .mann__bahn i { position: relative; grid-column: 1 / -1; grid-row: 2; height: .6rem; background: #17231d; } .mann__bahn i::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--w); background: var(--d-remis); }
 .mann__bahn .ist-wir b { color: var(--gruen-hell); } .mann__bahn .ist-wir i::before { background: var(--gruen-hell); }
 .mann__achse { position: relative; height: 1.5rem; font-size: var(--t2); color: var(--d-text); font-variant-numeric: tabular-nums; } .mann__achse span { position: absolute; left: var(--x); transform: translateX(-50%); } .mann__achse span[style$=":0%"] { transform: none; } .mann__achse span[style$=":100%"] { transform: translateX(-100%); }
@@ -4597,7 +4599,9 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__eigen li:first-child b { font-size: min(var(--g7), calc((100vw - 2 * var(--rand)) / var(--z) * 2.35)); line-height: .92; hyphens: none; -webkit-hyphens: none; text-wrap: balance; } .mann__eigen li:first-child p { font-size: var(--t4); line-height: 1.45; }
 .mann__mitte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem 4rem; padding: 2.5rem var(--seite) 2.75rem; }
 .mann__geschichte > p { max-width: 38em; margin-top: 1rem; font-size: var(--t4); line-height: 1.55; } .mann__geschichte > .klein { font-size: var(--t2); }
+.mann__geschichte > .mann__zitat { max-width: none; margin: 1.75rem 0; padding-top: .9rem; border-top: 6px solid var(--gruen); font: 900 var(--g4)/1.02 var(--titel); letter-spacing: -.003em; text-wrap: balance; }
 .mann__pass dl { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .mann__pass dl div { padding: .7rem 0; border-bottom: 1px solid var(--linie); line-height: 1.4; } .mann__pass dt { font-weight: 700; } .mann__pass dd { margin: 0; }
+.mann__pass dd a { display: inline-block; margin: -.75rem 0; padding: .75rem 0; }
 .mann__jahre h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.3 var(--text); } .mann__jahre h3 a { display: inline; } .mann__jahre ol { margin-top: .4rem; border-top: 1px solid var(--linie); list-style: none; }
 .mann__jahre li { display: grid; grid-template-columns: minmax(4.2rem, max-content) minmax(0, 1fr) 2rem; gap: 0 .75rem; align-items: start; padding: .45rem 0; border-bottom: 1px solid var(--linie); }
 .mann__jahre li > :is(a, b) { padding-block: .1rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -4623,12 +4627,14 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.mann__mitte { grid-template: 'geschichte pass' auto 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-ohne-text { grid-template: 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); }
 	.mann__mitte { row-gap: 0; } .mann__geschichte { grid-area: geschichte; } .mann__pass { grid-area: pass; } .mann__jahre { grid-area: jahre; } .mann__mit { grid-area: mit; } .mann__mitte:not(.ist-ohne-text) .mann__jahre, .mann__mit { margin-top: 2.75rem; } .mann__mit ol { columns: 1; } .mann__pass dl div { grid-template-columns: 9rem minmax(0, 1fr); }
 }
+/* Am Handy reicht „Alle“, dann stehen auch zwei lange Nachbarn in einer Zeile. Vorgelesen wird weiter „Alle Gladbacher“. */
+@media (max-width: 30em) { .mann .blaettern__rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 18em) { .mann__geschichte > p { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .wand__zeit li, .wand.ist-gefiltert .wand__zeit li { --w: 1.25rem; } .wand__zeit :is(.ist-5, .ist-6) { --w: 1.6rem; } .mann__bahn li { grid-template-columns: minmax(0, 1fr); } .mann__bahn i { grid-row: auto; } .mann__achse span:nth-child(even) { display: none; } .mann__jahre li { grid-template-columns: minmax(0, 1fr) auto; } .mann__jahre li p { grid-area: 2 / 1 / 3 / 3; } .mann__jahre li > span { grid-area: 1 / 2; } }
 @media print {
 	.wand, .wand__zeit a, .wand__zeit :is(.ist-1, .ist-2) a, .wand .titelkopf__satz, .wand .wand__quelle, .mann__kopf, .mann__bahn, .mann__bahn :is(small, li span), .mann__kopf figcaption { background: none; color: #000; } .wand__zeit, .mann__jahre li { break-inside: avoid; } .wand__wahl, .wand__zufall { display: none; }
 	.mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .mann__bahn i { background: #e4e8e5; } .mann__bahn .ist-wir i::before { background: var(--gruen); } .mann__kopf figure img { width: auto; max-width: 100%; max-height: 8cm; } .mann__kopf figure { break-inside: avoid; }
 }
-@media (forced-colors: active) { .mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { forced-color-adjust: none; } .mann :is(h1, .mann__zahlen b) { color: CanvasText; } .wand__wahl button { border: 1px solid ButtonText; } .wand__wahl [aria-pressed="true"] { background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { forced-color-adjust: none; } .mann :is(h1, .mann__zahlen b) { color: CanvasText; } .mann :is(h1, .mann__zahlen b, .mann__eins b, .mann__eigen b, .mann__zitat) { forced-color-adjust: none; color: CanvasText !important; } .wand__wahl button { border: 1px solid ButtonText; } .wand__wahl [aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
