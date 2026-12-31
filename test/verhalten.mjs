@@ -516,6 +516,15 @@ for ( const s of liste( 'TORSEITE' ) ) {
 		melde( zu && await p.locator( '.torseite__liste details[open]' ).count() === 2 && await p.locator( '.torseite__liste details[open] li' ).last().isVisible(), `${ s } ${ w }: Die nächste Saison klappt auf` );
 		await p.close();
 	}
+	// Von der Spielzeit und vom Spielzettel geht es zum Schützen. Eine Adresse ohne Spiel führt zur Spielzeit.
+	const w = await seite( { viewport: { width: 390, height: 844 } } );
+	await w.goto( BASIS + '/saison/1973-74/', { waitUntil: 'load' } );
+	const zeit = new URL( w.url() ).pathname, erster = await w.locator( '.saisontore li a' ).first().getAttribute( 'href' );
+	await w.goto( BASIS + '/saison/1977-78/gladbach-dortmund/', { waitUntil: 'load' } );
+	await w.locator( '.uhr li a' ).first().click();
+	await w.waitForURL( /\/torjaeger\// );
+	melde( zeit === '/spielzeiten/1973-74/' && erster.endsWith( '/torjaeger/jupp-heynckes/' ) && w.url().endsWith( '/torjaeger/jupp-heynckes/' ), 'Von der Spielzeit und vom Spielzettel führt der Name zum Torjäger' );
+	await w.close();
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( ! await ohne.locator( '[data-schritt]' ).first().isVisible() && await ohne.locator( '[data-feld] svg' ).isVisible() && await ohne.locator( '.torseite__liste li' ).count() > 9, `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );

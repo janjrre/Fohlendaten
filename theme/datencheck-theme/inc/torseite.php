@@ -31,11 +31,27 @@ function dct_torseite_gewaehlt() {
 	return '' === $wert ? array() : ( dct_torseiten()[ $wert ] ?? null );
 }
 
+/**
+ * Wer eine eigene Seite hat: Schlüssel => Adresse. Einen Tag lang gemerkt, sonst läse jeder Spielzettel für seine Links alle Spielzeiten durch.
+ */
+function dct_torseiten_karte() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
+	$da = get_transient( 'dct_torseiten' );
+	if ( ! is_array( $da ) || DCT_VERSION !== ( $da['v'] ?? '' ) ) {
+		$da = array( 'v' => DCT_VERSION, 'karte' => array_flip( array_map( fn( $s ) => $s['wer'], dct_torseiten() ) ) );
+		set_transient( 'dct_torseiten', $da, DAY_IN_SECONDS );
+	}
+	$aus = $da['karte'];
+	return $aus;
+}
+
 /** Adresse eines Schützen (Schlüssel aus dct_torjaeger()), leer ohne eigene Seite. */
 function dct_torseite_url( $wer ) {
 	$seite = dct_seite_url( 'torjaeger' );
-	$s     = $seite ? dct_torjaeger()[ $wer ] ?? null : null;
-	$kurz  = $s && $s['liga'] > 9 ? dct_duell_kurz( $s['name'] ) : '';
+	$kurz  = $seite ? dct_torseiten_karte()[ $wer ] ?? '' : '';
 	if ( '' === $kurz ) {
 		return '';
 	}
@@ -46,6 +62,12 @@ function dct_torseite_url( $wer ) {
 function dct_torseite_link( $s ) {
 	$url = dct_torseite_url( $s['wer'] );
 	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $s['name'] ) . '</a>' : esc_html( $s['name'] );
+}
+
+/** Ein Nachname vom Spielzettel, mit Link auf die eigene Seite, wo es eine gibt. */
+function dct_torseite_name( $nach, $jahr ) {
+	$url = dct_torseite_url( dct_torjaeger_wer( $nach, $jahr ) );
+	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $nach ) . '</a>' : esc_html( $nach );
 }
 
 add_action( 'wp', function () {
@@ -161,9 +183,9 @@ function dct_torseite_minute( $t ) {
 	return $t['min'] . ' Minute' . ( $t['elfer'] ? ' per Elfmeter' : '' ) . ' zum ' . $t['zum'];
 }
 
-/** „12:0 gegen Dortmund, 29. April 1978“ */
+/** „Endstand 12:0 gegen Dortmund, 29. April 1978“ */
 function dct_torseite_spiel( $t, $jahr = true ) {
-	return $t['tore'] . ':' . $t['gegen'] . ' ' . dct_gegen( $t ) . ', ' . wp_date( $jahr ? 'j. F Y' : 'j. F', $t['zeit'] );
+	return 'Endstand ' . $t['tore'] . ':' . $t['gegen'] . ' ' . dct_gegen( $t ) . ', ' . wp_date( $jahr ? 'j. F Y' : 'j. F', $t['zeit'] );
 }
 
 /** Was in der Liste der Fakten steht: array( Überschrift, Text ). */
@@ -277,3 +299,70 @@ add_action( 'init', function () {
 		wp_register_sitemap_provider( 'torjaeger', new DCT_Sitemap( 'torjaeger', fn() => dct_seite_url( 'torjaeger' ) ? array_map( fn( $s ) => dct_torseite_url( $s['wer'] ), array_values( dct_torseiten() ) ) : array() ) );
 	}
 } );
+
+/* ---------- Auf der Seite einer Spielzeit ---------- */
+
+/** „Heynckes schoss 30 der 93 Tore“ */
+function dct_saisontore_titel( $leute, $tore ) {
+	$hoch = max( array_column( $leute, 'l' ) );
+	$vorn = array_values( array_filter( $leute, fn( $s ) => $s['l'] === $hoch ) );
+	$nach = array_map( 'dct_torseite_nach', $vorn );
+	if ( $hoch < 2 || count( $vorn ) > 3 ) {
+		return 'Wer die Tore schoss';
+	}
+	return ucfirst( dct_aufzaehlung( $nach ) ) . ( 1 === count( $vorn ) ? " schoss $hoch der $tore Tore" : ' schossen je ' . dct_zahlwort( $hoch ) . " der $tore Tore" );
+}
+
+/**
+ * Wer die Tore einer Spielzeit schoss: je Spieler eine Reihe Kästchen, voll für die Liga, leer für Pokal und Europapokal. $z aus dct_spielzeit().
+ */
+function dct_saisontore_html( $z ) {
+	$leute = array();
+	$eigen = 0;
+	$wo    = array();
+	foreach ( dct_tore_saison( $z ) as $t ) {
+		$liga = in_array( $t['wo'], array( 'liga', 'zweite' ), true );
+		if ( '' === $t['wer'] ) {
+			return '';
+		}
+		if ( 'Eigentor' === $t['wer'] ) {
+			$eigen += (int) $liga;
+			continue;
+		}
+		$leute[ $t['wer'] ] ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'l' => 0, 'p' => 0 );
+		++$leute[ $t['wer'] ][ $liga ? 'l' : 'p' ];
+		$wo += $liga ? array() : array( $t['wo'] => array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' )[ $t['wo'] ] );
+	}
+	if ( ! $leute ) {
+		return '';
+	}
+	usort( $leute, fn( $a, $b ) => array( $b['l'], $b['p'], $a['wer'] ) <=> array( $a['l'], $a['p'], $b['wer'] ) );
+	$mit    = function ( $n ) use ( $leute ) {
+		$namen = array_map( 'dct_torseite_nach', array_filter( $leute, fn( $s ) => $n === $s['l'] + $s['p'] ) );
+		sort( $namen, SORT_STRING | SORT_FLAG_CASE );
+		return $namen;
+	};
+	$mehr   = array_filter( $leute, fn( $s ) => $s['l'] + $s['p'] > 1 );
+	// Bei vielen Schützen steht auch, wer zweimal traf, nur im Satz darunter.
+	$zwei = count( $mehr ) > 10 ? $mit( 2 ) : array();
+	$mehr = $zwei ? array_filter( $mehr, fn( $s ) => $s['l'] + $s['p'] > 2 ) : $mehr;
+	$eins = $mit( 1 );
+	$orte   = dct_aufzaehlung( array_values( array_intersect_key( array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' ), $wo ) ) );
+	$html   = '';
+	foreach ( $mehr as $s ) {
+		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> <span>' . dct_torseite_link( $s ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
+	}
+	$koenig = DCT_TORKOENIGE[ $z['jahr'] ] ?? null;
+	$satz   = array_filter( array(
+		$koenig ? $koenig[0] . ' wurde ' . ( $koenig[1] ? 'mit ' . $koenig[1] . ' ' : '' ) . 'Torschützenkönig der Bundesliga.' : '',
+		$zwei ? ( 1 === count( $zwei ) ? 'Zwei Tore schoss ' : 'Je zwei Tore schossen ' ) . dct_aufzaehlung( $zwei ) . '.' : '',
+		$eins ? ( 1 === count( $eins ) ? 'Ein Tor schoss ' : 'Je ein Tor schossen ' ) . dct_aufzaehlung( $eins ) . '.' : '',
+		$eigen ? ( 1 === $eigen ? 'Ein Ligator war ein Eigentor' : ucfirst( dct_zahlwort( $eigen ) ) . ' Ligatore waren Eigentore' ) . ' der Gegner.' : '',
+		1970 === $z['jahr'] ? 'Köppels Tor im Spiel mit dem Pfostenbruch zählt beim DFB, in der Tabelle nicht.' : '',
+	) );
+	return '<section class="saisontore" aria-labelledby="z-tore"><h2 class="ueberschrift" id="z-tore">' . esc_html( dct_saisontore_titel( $leute, $z['tore'] ) ) . '</h2>'
+		. '<p class="unterzeile">' . esc_html( 'Jedes Kästchen ist ein Tor' . ( $orte ? ', voll in der Liga, leer ' . $orte : '' ) ) . '</p>'
+		. '<ol style="--max:' . max( 16, ...array_map( fn( $s ) => $s['l'] + $s['p'], $leute ) ) . ';--reihen:' . (int) ceil( count( $mehr ) / 2 ) . '">' . $html . '</ol>'
+		. ( $satz ? '<p class="saisontore__rest">' . esc_html( implode( ' ', $satz ) ) . '</p>' : '' )
+		. ( dct_seite_url( 'torjaeger' ) ? '<p><a class="pfeil" href="' . esc_url( dct_seite_url( 'torjaeger' ) ) . '">Alle Torjäger seit 1965</a></p>' : '' ) . '</section>';
+}
