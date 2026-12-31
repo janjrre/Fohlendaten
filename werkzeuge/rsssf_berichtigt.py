@@ -4,6 +4,8 @@ Bei elf Spielen stehen Torschützen beim falschen Verein. Aufgefallen sind sie, 
 damals beim Gegner spielten, und umgekehrt. Wo es bei Wikipedia einen Spielkasten gibt, bestätigt er die richtige Seite.
 """
 KLAMMER = {
+    # Falsche Minute: Der DFB nennt die 49. und 1:1 zur Pause
+    19650911: ('Sturm 44', 'Sturm 49'),
     # Schützen auf der falschen Seite
     19660312: ('Rupp 81, 84, Brungs 57 - Flachenecker 19, Elfert 29, Strehl 82', 'Elfert 29, Rupp 81, 84 - Flachenecker 19, Brungs 57, Strehl 82'),
     19720506: ('Geye 10 - Netzer 40 p, Herzog 66', 'Netzer 40 - Geye 10, Herzog 66'),
