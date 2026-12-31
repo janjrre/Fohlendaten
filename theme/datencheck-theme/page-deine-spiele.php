@@ -38,7 +38,7 @@ while ( have_posts() ) :
 				<figcaption data-dazu><?php echo esc_html( $dct_beispiel[1] ); ?></figcaption>
 			</figure>
 		</header>
-		<section class="deine__wahl" data-wahl aria-labelledby="d-wahl" hidden>
+		<section class="deine__wahl mit-js" data-wahl aria-labelledby="d-wahl">
 			<h2 id="d-wahl">Wo warst du dabei?</h2>
 			<form class="deine__filter" autocomplete="off">
 				<fieldset class="deine__nach"><legend>Suchen nach</legend><label><input type="radio" name="d-nach" value="saison" checked><span>Saison</span></label><label><input type="radio" name="d-nach" value="gegner"><span>Gegner</span></label></fieldset>

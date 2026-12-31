@@ -25,7 +25,7 @@ while ( have_posts() ) :
 		<section class="trainer__zeiten" aria-labelledby="t-zeiten">
 			<div class="trainer__leiste">
 				<h2 class="ueberschrift" id="t-zeiten"><?php echo esc_html( count( $dct_alle ) . ' Amtszeiten' ); ?></h2>
-				<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
+				<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
 			</div>
 			<p class="trainer__folge" role="status"></p>
 			<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li><li class="ist-zahl"><b>1,74</b> Punkte je Spiel</li></ul>

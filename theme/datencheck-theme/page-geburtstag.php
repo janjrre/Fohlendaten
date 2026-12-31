@@ -28,7 +28,7 @@ while ( have_posts() ) :
 			<header class="titelkopf">
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__satz">Gib ein Datum ein. Wir suchen den Tabellenplatz von diesem Tag und die Spiele davor und danach.</p>
-				<form class="geburt__form" novalidate>
+				<form class="geburt__form mit-js" novalidate>
 					<p><label for="g-tag">Tag</label><input id="g-tag" type="text" inputmode="numeric" autocomplete="bday-day" maxlength="2" placeholder="TT" required></p>
 					<p><label for="g-monat">Monat</label><input id="g-monat" type="text" inputmode="numeric" autocomplete="bday-month" maxlength="2" placeholder="MM" required></p>
 					<p><label for="g-jahr">Jahr</label><input id="g-jahr" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" placeholder="JJJJ" required></p>
@@ -46,7 +46,7 @@ while ( have_posts() ) :
 			</section>
 			<section class="profil" aria-labelledby="g-profil" style="--n:<?php echo (int) $dct_n; ?>">
 				<h2 id="g-profil"><?php echo esc_html( $dct_oben . ' Spielzeiten Bundesliga als Gebirge' ); ?></h2>
-				<p class="unterzeile">Jede Säule ist eine Spielzeit. Je höher, desto besser der Platz am Ende. <span class="profil__hinweis">Fahr mit dem Finger oder der Maus darüber.</span></p>
+				<p class="unterzeile">Jede Säule ist eine Spielzeit. Je höher, desto besser der Platz am Ende. <span class="profil__hinweis mit-js">Fahr mit dem Finger oder der Maus darüber.</span></p>
 				<div class="profil__bild">
 					<p class="profil__titel" style="--i:<?php echo (int) $dct_stelle( 1969 ); ?>"><span>Fünf Meistertitel, 1970 bis 1977</span></p>
 					<div class="profil__feld">

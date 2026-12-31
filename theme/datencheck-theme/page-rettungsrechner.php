@@ -51,7 +51,7 @@ while ( have_posts() ) :
 					<h2 id="r-spiele">Dein Tipp</h2>
 					<button type="button" class="archiv__leeren" data-leer>Leeren</button>
 					<p class="unterzeile">S ist ein Sieg, U ein Unentschieden, N eine Niederlage. Oder übernimm einen Endspurt:</p>
-					<p class="rechner__vorlagen">
+					<p class="rechner__vorlagen mit-js">
 						<?php foreach ( $dct_vorlagen as $dct_text => $dct_folge ) : ?><button type="button" data-folge="<?php echo esc_attr( $dct_folge ); ?>"><?php echo esc_html( $dct_text ); ?></button><?php endforeach; ?>
 						<button type="button" data-heim>Alle Heimspiele gewinnen</button>
 					</p>
@@ -60,7 +60,7 @@ while ( have_posts() ) :
 							<li data-tag="<?php echo (int) $dct_s['nummer']; ?>"<?php echo $dct_s['heim'] ? ' data-heim' : ''; ?><?php $dct_paar = $dct_s['heim'] ? DCT_VEREIN . '-' . ( $dct_s['gegner_id'] ?? 0 ) : ( $dct_s['gegner_id'] ?? 0 ) . '-' . DCT_VEREIN; echo isset( $dct_paare[ $dct_paar ] ) ? ' data-spiel="' . (int) $dct_paare[ $dct_paar ] . '"' : ''; ?>><div role="group" aria-labelledby="<?php echo esc_attr( $dct_id ); ?>">
 								<p id="<?php echo esc_attr( $dct_id ); ?>"><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo esc_html( $dct_s['nummer'] . '. Spieltag, ' . ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) ); ?></small></p>
 								<?php foreach ( array( 'S' => 'Sieg', 'U' => 'Unentschieden', 'N' => 'Niederlage' ) as $dct_k => $dct_wort ) : ?>
-									<label class="ist-<?php echo esc_attr( strtolower( $dct_k ) ); ?>" title="<?php echo esc_attr( $dct_wort ); ?>"><input type="radio" name="<?php echo esc_attr( $dct_id ); ?>" value="<?php echo esc_attr( $dct_k ); ?>" aria-label="<?php echo esc_attr( $dct_wort ); ?>"><span aria-hidden="true"><?php echo esc_html( $dct_k ); ?></span></label>
+									<label class="mit-js ist-<?php echo esc_attr( strtolower( $dct_k ) ); ?>" title="<?php echo esc_attr( $dct_wort ); ?>"><input type="radio" name="<?php echo esc_attr( $dct_id ); ?>" value="<?php echo esc_attr( $dct_k ); ?>" aria-label="<?php echo esc_attr( $dct_wort ); ?>"><span aria-hidden="true"><?php echo esc_html( $dct_k ); ?></span></label>
 								<?php endforeach; ?>
 							</div></li>
 						<?php endforeach; ?>

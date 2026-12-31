@@ -33,9 +33,9 @@ while ( have_posts() ) :
 				<p class="titelkopf__satz">So stünde Gladbach, wenn jedes Ligaspiel dieser Saison früher abgepfiffen worden wäre. Stell die Uhr.</p>
 			</header>
 			<div class="abpfiff__tafel">
-				<button type="button" data-schritt="-1" aria-label="Eine Minute früher" hidden>−</button>
+				<button type="button" class="mit-js" data-schritt="-1" aria-label="Eine Minute früher">−</button>
 				<p><b data-minute><?php echo (int) $dct_m; ?></b><span>Minuten</span></p>
-				<button type="button" data-schritt="1" aria-label="Eine Minute später" hidden>+</button>
+				<button type="button" class="mit-js" data-schritt="1" aria-label="Eine Minute später">+</button>
 				<p><b data-platz><?php echo (int) $dct_l['reihe'][ $dct_m - 1 ][0]; ?>.</b><span>Platz</span></p>
 				<p><b data-punkte><?php echo (int) $dct_l['reihe'][ $dct_m - 1 ][1]; ?></b><span>Punkte</span></p>
 			</div>
@@ -47,10 +47,10 @@ while ( have_posts() ) :
 					<svg viewBox="0 0 <?php echo (int) DCT_ABPFIFF . ' ' . (int) $dct_n; ?>" preserveAspectRatio="none" role="img" aria-label="<?php echo esc_attr( 'Zur Pause Platz ' . $dct_l['reihe'][44][0] . ', nach ' . (int) $dct_m . ' Minuten Platz ' . $dct_l['reihe'][ $dct_m - 1 ][0] . ', am Ende Platz ' . end( $dct_l['reihe'] )[0] . '.' ); ?>"><path class="hilfe" d="<?php echo esc_attr( 'M0 .5H91M0 ' . ( round( $dct_n / 2 ) - .5 ) . 'H91M0 ' . ( $dct_n - .5 ) . 'H91M45 0V' . $dct_n ); ?>"/><path class="ist-danach" d="<?php echo esc_attr( dct_platzlinie( array_column( $dct_l['reihe'], 0 ) ) ); ?>"/></svg>
 					<svg class="ist-bisher" viewBox="0 0 <?php echo (int) DCT_ABPFIFF . ' ' . (int) $dct_n; ?>" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="<?php echo esc_attr( dct_platzlinie( array_column( $dct_l['reihe'], 0 ) ) ); ?>"/></svg>
 					<i class="lauf__zeiger" aria-hidden="true"></i>
-					<input type="range" min="1" max="<?php echo (int) DCT_ABPFIFF; ?>" value="<?php echo (int) $dct_m; ?>" aria-label="Minute" autocomplete="off" hidden>
+					<input type="range" min="1" max="<?php echo (int) DCT_ABPFIFF; ?>" value="<?php echo (int) $dct_m; ?>" aria-label="Minute" autocomplete="off" class="mit-js">
 				</div>
 				<p class="abpfiff__achse" aria-hidden="true"><?php foreach ( array( 15, 30, 45, 60, 75, 90 ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"><?php echo 45 === $dct_x ? 'Pause' : (int) $dct_x; ?></span><?php endforeach; ?></p>
-				<p class="abpfiff__knopf"><button type="button" data-bild hidden>Als Bild teilen</button></p>
+				<p class="abpfiff__knopf"><button type="button" class="mit-js" data-bild>Als Bild teilen</button></p>
 			</section>
 		</div>
 		<div class="abpfiff__rest">

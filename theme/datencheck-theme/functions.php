@@ -140,6 +140,8 @@ add_action( 'wp_head', function () {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $basis . $datei ) );
 	}
 	echo '<meta name="theme-color" content="#0a1210">' . "\n";
+	// Ohne JavaScript verschwindet, was nur damit geht. Umgekehrt würde die Seite beim Laden springen.
+	echo '<noscript><style>.mit-js{display:none!important}.ohne-js{display:block!important}.elf .elf__innen{display:block!important;padding:0 0 2rem!important}.elf .elf__kopf{padding-inline:var(--seite)!important}.elf .elf__fuss{padding-inline:var(--seite)!important;visibility:visible!important}.abpfiff__tafel{grid-template-columns:repeat(3,minmax(0,1fr))!important}.quiz .frage+.frage{display:block!important;margin-top:3rem}.quiz .frage__dazu{display:block!important}.quiz .frage__dazu summary{display:list-item!important}.zweikampf .ist-flink .knopf{display:inline-flex!important}</style></noscript>' . "\n";
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen.svg' ) );
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/zeichen-180.png' ) );

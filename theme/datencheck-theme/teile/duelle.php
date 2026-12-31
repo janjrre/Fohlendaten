@@ -19,7 +19,7 @@ $dct_bilanz = dct_gegner_bilanzen();
 		<p class="titelkopf__satz">Je länger der Balken, desto öfter ging es gegeneinander. Dahinter steht, wie viel Prozent der Spiele Gladbach gewann. Lieblingsgegner und Angstgegner kommen auf mindestens 20 Spiele.</p>
 	</header>
 	<section class="duelle-alle__liste" aria-label="Alle Gegner">
-		<p class="trainer__sort" role="group" aria-label="Reihenfolge" hidden><button type="button" data-sort="n" aria-pressed="true">Meiste Spiele</button><button type="button" data-sort="q" aria-pressed="false">Beste Bilanz</button><button type="button" data-sort="abc" aria-pressed="false">A bis Z</button></p>
+		<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="n" aria-pressed="true">Meiste Spiele</button><button type="button" data-sort="q" aria-pressed="false">Beste Bilanz</button><button type="button" data-sort="abc" aria-pressed="false">A bis Z</button></p>
 		<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 		<p class="klein" data-hinweis hidden>Siege in Prozent, ab 20 Ligaspielen. Wer seltener da war, steht unter dem Strich.</p>
 		<ol>

@@ -16,7 +16,7 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 	<header class="titelkopf zweikampf__kopf">
 		<h1><?php the_title(); ?></h1>
 		<?php if ( $dct_zwei ) : ?>
-		<form action="<?php echo esc_url( (string) get_permalink() ); ?>" method="get">
+		<form action="<?php echo esc_url( (string) get_permalink() ); ?>" method="get" class="ist-flink">
 			<?php foreach ( array( 'a' => 'Erster Spieler', 'b' => 'Zweiter Spieler' ) as $dct_k => $dct_t ) : $dct_s = $dct_zwei[ 'a' === $dct_k ? 0 : 1 ]; ?>
 			<div>
 				<label for="w-<?php echo esc_attr( $dct_k ); ?>" class="screen-reader-text"><?php echo esc_html( $dct_t ); ?></label>

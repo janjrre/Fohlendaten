@@ -45,13 +45,16 @@ add_shortcode( 'quiz', function ( $a, $inhalt = '' ) {
 	$html = '';
 	foreach ( $fragen as $i => $f ) {
 		$knoepfe = '';
-		foreach ( $f['antworten'] as $k => $text ) {
+		$folge   = array_keys( $f['antworten'] );
+		shuffle( $folge ); // Schon hier gemischt, damit beim Laden nichts mehr springt.
+		foreach ( $folge as $k ) {
+			$text     = $f['antworten'][ $k ];
 			$knoepfe .= '<li><button type="button"' . ( $k === $f['richtig'] ? ' data-richtig' : '' ) . '>' . esc_html( $text ) . '</button></li>';
 		}
 		$html .= '<li class="frage"><p class="rubrik">Frage ' . ( $i + 1 ) . ' von ' . $n . '</p><h2 tabindex="-1">' . esc_html( $f['frage'] ) . '</h2><ul class="frage__antworten">' . $knoepfe . '</ul>'
 			. '<details class="frage__dazu klapp"><summary>Auflösung</summary><p><b>' . esc_html( $f['antworten'][ $f['richtig'] ] ) . '.</b> ' . esc_html( $f['dazu'] ) . ' <a href="' . esc_url( get_permalink( $f['beitrag'] ) ) . '">Die ganze Geschichte</a></p></details></li>';
 	}
-	return '<div class="quiz"><p class="quiz__stand" hidden><span>Du</span> <b class="tore" aria-live="polite">0:0</b> <span>Kull</span></p><ol class="quiz__fragen">' . $html . '</ol>'
+	return '<div class="quiz"><p class="quiz__stand mit-js"><span>Du</span> <b class="tore" aria-live="polite">0:0</b> <span>Kull</span></p><ol class="quiz__fragen">' . $html . '</ol>'
 		. '<div class="quiz__weiter" hidden><button type="button" class="knopf">Nächste Frage</button></div>'
 		. '<div class="quiz__ende" hidden><h2 tabindex="-1"></h2><p></p><p class="quiz__knoepfe"><button type="button" class="knopf" data-teilen>Ergebnis teilen</button> <button type="button" data-nochmal>Noch mal spielen</button> <span role="status"></span></p>'
 		. ( $kull ? '<p><a class="pfeil" href="' . esc_url( get_category_link( $kull ) ) . '">Zu den Geschichten</a></p>' : '' ) . '</div></div>';

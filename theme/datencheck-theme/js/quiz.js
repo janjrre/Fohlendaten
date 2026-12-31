@@ -37,7 +37,7 @@
 		ende.hidden = false;
 		h.focus( { preventScroll: true } );
 	};
-	const neu = () => {
+	const neu = ( mischen ) => {
 		tore = [ 0, 0 ];
 		folge = [];
 		tafel.textContent = '0:0';
@@ -46,6 +46,7 @@
 			f.classList.remove( 'ist-beantwortet' );
 			f.querySelector( 'details' ).open = false;
 			f.querySelectorAll( 'button' ).forEach( ( b ) => { b.disabled = false; b.className = ''; } );
+			if ( ! mischen ) return; // Beim ersten Mal hat der Server gemischt.
 			const ul = f.querySelector( '.frage__antworten' );
 			ul.append( ...[ ...ul.children ].map( ( li ) => [ Math.random(), li ] ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , li ] ) => li ) );
 		} );
@@ -71,7 +72,7 @@
 		if ( weiter.getBoundingClientRect().bottom > innerHeight ) weiter.scrollIntoView( { block: 'end', behavior: ruhig ? 'auto' : 'smooth' } );
 	} );
 	knopf.addEventListener( 'click', () => { if ( nr + 1 < fragen.length ) zeige( nr + 1, true ); else schluss(); } );
-	ende.querySelector( '[data-nochmal]' ).addEventListener( 'click', () => { neu(); merken( 0 ); zeige( 0, true ); } );
+	ende.querySelector( '[data-nochmal]' ).addEventListener( 'click', () => { neu( true ); merken( 0 ); zeige( 0, true ); } );
 	ende.querySelector( '[data-teilen]' ).addEventListener( 'click', async () => {
 		const text = `${ ende.querySelector( 'h2' ).textContent } im Kull-Quiz. Und du?`, url = location.href.split( '#' )[ 0 ];
 		if ( await window.dctBild?.( {

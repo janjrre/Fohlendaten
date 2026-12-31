@@ -40,7 +40,7 @@ while ( have_posts() ) :
 		<?php if ( $dct_n ) : ?>
 		<section class="archiv__suche" aria-label="Spiele suchen">
 			<noscript><p>Zum Antippen und Filtern braucht diese Seite JavaScript. Die Zahlen im Feld stimmen auch so.</p></noscript>
-			<form class="archiv__filter" autocomplete="off">
+			<form class="archiv__filter mit-js" autocomplete="off">
 				<p><label for="a-gegner">Gegner</label><select id="a-gegner"><option value="">Alle Gegner</option><?php foreach ( $dct_gegner as $dct_g => $dct_m ) : ?><option value="<?php echo esc_attr( $dct_g ); ?>"><?php echo esc_html( $dct_g . ' (' . $dct_m . ')' ); ?></option><?php endforeach; ?></select></p>
 				<p><label for="a-zeit">Zeit</label><select id="a-zeit"><option value="">Seit 1965</option><?php foreach ( array( '2020er' => 2020, '2010er' => 2010, '2000er' => 2000, '90er' => 1990, '80er' => 1980, '70er' => 1970, '60er' => 1960 ) as $dct_name => $dct_j ) : ?><option value="<?php echo (int) $dct_j; ?>"><?php echo esc_html( $dct_name ); ?></option><?php endforeach; ?></select></p>
 				<fieldset><legend>Wo</legend><button type="button" class="archiv__leeren archiv__leeren--filter" data-leer hidden>Filter löschen</button><?php foreach ( array( '' => 'Überall', 'h' => 'Zu Hause', 'a' => 'Auswärts' ) as $dct_w => $dct_name ) : ?><label><input type="radio" name="a-ort" value="<?php echo esc_attr( $dct_w ); ?>"<?php checked( $dct_w, '' ); ?>><span><?php echo esc_html( $dct_name ); ?></span></label><?php endforeach; ?></fieldset>

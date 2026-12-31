@@ -31,15 +31,15 @@ while ( have_posts() ) :
 				<ul class="reise__legende"><li class="ist-s">mehr Siege</li><li class="ist-u">gleich viele</li><li class="ist-n">mehr Niederlagen</li><li class="ist-gross">größer: öfter dort</li></ul>
 			</header>
 			<div class="reise__bild">
-				<fieldset class="reise__blick" hidden><legend class="screen-reader-text">Ausschnitt</legend><?php foreach ( array( 'nah' => 'Rhein und Ruhr', 'land' => 'Deutschland', 'europa' => 'Europa' ) as $dct_w => $dct_name ) : ?><label><input type="radio" name="r-blick" value="<?php echo esc_attr( $dct_w ); ?>"<?php checked( $dct_w, 'land' ); ?>><span><?php echo esc_html( $dct_name ); ?></span></label><?php endforeach; ?></fieldset>
+				<fieldset class="reise__blick mit-js"><legend class="screen-reader-text">Ausschnitt</legend><?php foreach ( array( 'nah' => 'Rhein und Ruhr', 'land' => 'Deutschland', 'europa' => 'Europa' ) as $dct_w => $dct_name ) : ?><label><input type="radio" name="r-blick" value="<?php echo esc_attr( $dct_w ); ?>"<?php checked( $dct_w, 'land' ); ?>><span><?php echo esc_html( $dct_name ); ?></span></label><?php endforeach; ?></fieldset>
 				<div class="reise__karte"><?php echo dct_reise_svg(); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><p class="reise__stand" aria-hidden="true" hidden><b></b><span></span></p></div>
-				<div class="reise__lauf" hidden>
+				<div class="reise__lauf mit-js">
 					<button type="button">Ab 1965 abspielen</button>
 					<label class="screen-reader-text" for="r-bis">Reisen bis zur Saison</label>
 					<input id="r-bis" type="range" min="<?php echo (int) $dct_reisen[0]['saison']; ?>" max="<?php echo (int) end( $dct_reisen )['saison']; ?>" value="<?php echo (int) end( $dct_reisen )['saison']; ?>">
 				</div>
 			</div>
-			<div class="reise__tafel" hidden>
+			<div class="reise__tafel mit-js">
 				<p class="reise__wahl"><label for="r-ort">Ort</label><select id="r-ort"><option value="">Auf die Karte tippen oder hier wählen</option></select></p>
 				<div class="reise__ort" role="status"></div>
 			</div>

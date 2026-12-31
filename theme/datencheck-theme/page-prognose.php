@@ -24,7 +24,7 @@ while ( have_posts() ) :
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( dct_prognose_satz( $dct_p ) ); ?></p>
 				<p class="titelkopf__satz"><?php echo esc_html( dct_prognose_stand( $dct_p ) . ' Dafür haben wir ' . ( $dct_p['gespielt'] ? 'die restlichen ' : 'alle ' ) . count( $dct_p['rest'] ) . ' Ligaspiele ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . '-mal durchgespielt.' ); ?></p>
-				<p class="prognose__knopf"><button type="button" data-bild hidden>Als Bild teilen</button><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+				<p class="prognose__knopf"><button type="button" class="mit-js" data-bild>Als Bild teilen</button><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			</header>
 			<?php echo dct_prognose_bild( $dct_teile ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
@@ -33,9 +33,9 @@ while ( have_posts() ) :
 		<section class="halten" aria-labelledby="p-halten">
 			<div class="halten__kopf">
 				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Für wen du am ' . $dct_p['tag'] . '. Spieltag hältst' ); ?></h2>
-				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser, Grün hilft am meisten. <span class="nur-js">Jede Zahl gilt für dieses eine Spiel. Tipp mehrere an, dann rechnet die Leiste sie zusammen.</span></p>
+				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser, Grün hilft am meisten. <span class="nur-js mit-js">Jede Zahl gilt für dieses eine Spiel. Tipp mehrere an, dann rechnet die Leiste sie zusammen.</span></p>
 			</div>
-			<div class="halten__stand" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
+			<div class="halten__stand mit-js" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
 			<ol<?php echo 0 === ( count( $dct_tag['wichtig'] ) - 1 ) % 2 && ( count( $dct_tag['wichtig'] ) - 1 ) % 3 ? ' class="zu-zweit"' : ''; ?>>
 				<?php foreach ( $dct_tag['wichtig'] as $dct_s ) : ?>
 				<li data-spiel="<?php echo (int) $dct_s['nr']; ?>"<?php echo $dct_s['wir'] ? ' class="ist-wir"' : ''; ?>><div role="group" aria-label="<?php echo esc_attr( $dct_s['heim'] . ' gegen ' . $dct_s['gast'] ); ?>">

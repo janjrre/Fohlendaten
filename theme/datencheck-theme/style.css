@@ -48,6 +48,9 @@ Text Domain:  datencheck
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Was erst mit JavaScript geht, steht von Anfang an da, damit beim Laden nichts springt. Ohne JavaScript nimmt functions.php es wieder weg. */
+.ohne-js { display: none; }
+:is(.elf__innen, .deine):not(.ist-bereit) :is(.elf__seite, .elf__fuss, .deine__wahl) { visibility: hidden; } .deine:not(.ist-bereit) .deine__wahl { min-height: 100vh; }
 html { background: var(--schwarz); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html { scroll-padding-top: 5rem; }
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; background: var(--schwarz); color: var(--schwarz); font: 400 var(--t3)/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; overflow-x: clip; }
@@ -741,7 +744,7 @@ mark.offen { padding: 0 .25rem; }
 .quiz__stand .tore { min-width: 0; padding: .02em .12em; font: 900 var(--g8)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .quiz__fragen { list-style: none; max-width: 46rem; }
 .frage + .frage { margin-top: 3rem; }
-.ist-bereit .frage + .frage { margin-top: 0; }
+.quiz:not(.ist-bereit) .frage + .frage { display: none; } .ist-bereit .frage + .frage { margin-top: 0; }
 .frage .rubrik { color: var(--gruen-hell); }
 .frage h2, .quiz__ende h2 { margin-top: .25rem; font-size: var(--g4); outline: 0; }
 .frage__antworten { display: grid; gap: .5rem; margin-top: 1rem; list-style: none; }
@@ -752,7 +755,7 @@ mark.offen { padding: 0 .25rem; }
 .frage__antworten .ist-richtig::after { content: " \2713"; }
 .frage__antworten .ist-falsch:disabled { border-color: #fff; color: #fff; text-decoration: line-through; text-decoration-thickness: 2px; }
 .frage__dazu { margin-top: 1rem; }
-.ist-bereit .frage:not(.ist-beantwortet) .frage__dazu, .ist-bereit .frage__dazu summary { display: none; }
+.frage:not(.ist-beantwortet) .frage__dazu, .frage__dazu summary { display: none; }
 .quiz:not(.ist-bereit) .frage__antworten button { pointer-events: none; }
 .frage__dazu p { line-height: 1.5; }
 .quiz__weiter { margin-top: 1rem; }
@@ -926,7 +929,6 @@ mark.offen { padding: 0 .25rem; }
 .rechner__vorlagen { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.5rem; }
 .rechner__vorlagen button { min-height: 2.75rem; padding: .25rem 1rem; border: 2px solid var(--schwarz); background: #fff; font: 600 var(--t2)/1.2 var(--text); }
 @media (hover: hover) { .rechner__vorlagen button:hover { background: var(--schwarz); color: #fff; } }
-.rechner__innen:not(.ist-bereit) :is(.rechner__vorlagen, .tipps label) { display: none; }
 .tipps { list-style: none; border-top: 3px solid var(--schwarz); }
 .tipps li { border-bottom: 1px solid var(--linie); }
 .tipps li > div { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 2.75rem); align-items: center; gap: .25rem; padding: .5rem 0; }
@@ -1054,7 +1056,6 @@ mark.offen { padding: 0 .25rem; }
 /* Spielarchiv */
 .archiv__suche { display: grid; gap: 1.5rem; padding: 2rem var(--seite); scroll-margin-top: 1rem; }
 .archiv__filter { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.archiv:not(.ist-bereit) .archiv__filter { display: none; }
 .archiv__filter :is(label, legend) { font-size: var(--t2); font-weight: 600; }
 .archiv__filter select, .damals__wahl select { min-height: 2.75rem; padding: .6rem 2rem .6rem .75rem; border: 2px solid var(--schwarz); border-radius: 0; font: 700 var(--t3)/1.2 var(--text); color: inherit; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1.4 1.4 7 7l5.6-5.6' fill='none' stroke='%230a1210' stroke-width='2.4'/%3E%3C/svg%3E") calc(100% - .75rem) 52% / .85rem auto no-repeat #fff; }
 .archiv__filter select { width: 100%; margin-top: .25rem; }
@@ -1186,7 +1187,6 @@ mark.offen { padding: 0 .25rem; }
 .geburt__form input { width: 100%; height: 4.4rem; padding: 0 .1em; border: 0; border-radius: 0; background: #fff; color: var(--schwarz); font: 900 var(--g5)/1 var(--titel); text-align: center; font-variant-numeric: tabular-nums; }
 .geburt__form input::placeholder { color: #6b7771; opacity: 1; }
 .geburt__form .knopf { grid-column: 1 / -1; justify-content: center; min-height: 3.6rem; margin: 0; padding-inline: 1.5rem; }
-.geburt:not(.ist-bereit) .geburt__form { display: none; }
 .geburt__fehler:empty { display: none; }
 .geburt__fehler { margin-top: .75rem; font-weight: 700; }
 .geburt__privat { margin-top: .75rem; font-size: var(--t2); color: var(--d-leise); }
@@ -1209,7 +1209,6 @@ mark.offen { padding: 0 .25rem; }
 .profil { padding: 2rem var(--seite) 2rem; border-top: 1px solid var(--d-linie); }
 .profil h2 { font-size: var(--g5); }
 .profil .unterzeile { color: var(--d-leise); }
-.geburt:not(.ist-bereit) .profil__hinweis { display: none; }
 .profil__bild { --s: calc(100% / var(--n)); position: relative; margin-top: 1.5rem; }
 .profil__bild:has(.profil__du:not([hidden])) { margin-top: 3rem; }
 .profil__titel { padding-left: calc(var(--i) * var(--s)); margin-bottom: .5rem; font-size: var(--t2); font-weight: 600; line-height: 1.2; color: var(--gruen-hell); }
@@ -1391,7 +1390,7 @@ mark.offen { padding: 0 .25rem; }
 .abpfiff__tafel span { font-size: var(--t2); }
 @media (max-width: 22.99rem) { .abpfiff__tafel { grid-template-columns: 2.5rem minmax(0, 1.15fr) 2.5rem minmax(0, 1fr) minmax(0, 1fr); } .abpfiff__tafel p { padding-inline: 0; } .abpfiff__tafel b { font-size: var(--g5); } .abpfiff__tafel span { font-size: var(--t1); } }
 .abpfiff__tafel button { padding: 0; border: 0; background: #fff; color: var(--schwarz); font: 700 var(--g3)/1 var(--text); }
-.abpfiff__tafel [aria-disabled="true"] { background: #73b993; color: #055024; cursor: default; } .abpfiff__tafel:has(button[hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.abpfiff__tafel [aria-disabled="true"] { background: #73b993; color: #055024; cursor: default; }
 @media (hover: hover) { .abpfiff__tafel button:not([aria-disabled="true"]):hover { background: var(--schwarz); color: #fff; } }
 .abpfiff__lauf { --e: calc(100% / var(--n)); margin-top: 1.5rem; }
 .abpfiff__lauf h2 { min-height: 2.1em; font-size: var(--g4); line-height: 1.05; }
@@ -1484,9 +1483,8 @@ mark.offen { padding: 0 .25rem; }
 .hundert { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .hundert i { aspect-ratio: 1; background: var(--drin, var(--gruen)); } .hundert .ist-relegation { background: var(--mitte, var(--gegen)); } .hundert .ist-ab { background: var(--ab, var(--schwarz)); }
 .halten { padding: 2rem var(--seite) 3rem; }
-.halten__kopf > p { max-width: 34em; margin-top: .75rem; } .halten:not(.ist-bereit) .nur-js { display: none; }
+.halten__kopf > p { max-width: 34em; margin-top: .75rem; }
 .halten__stand { position: sticky; z-index: 3; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; margin: 1.1rem calc(-1 * var(--seite)) 0; padding: .5rem var(--seite); background: var(--schwarz); color: #fff; transition: top .2s; } .kopf.ist-da ~ main .halten__stand { top: 3.75rem; }
-.halten:not(.ist-bereit) .halten__stand { display: none; }
 .halten__stand p { display: flex; align-items: center; gap: .75rem; line-height: 1.2; } .halten__stand b { flex: none; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .halten__stand.ist-dran b { opacity: .45; }
 @media (max-width: 22.99rem) { .halten__stand { min-height: 4.5rem; } .halten__stand, .halten__stand p { gap: .6rem; } .halten__stand p, .rechner__urteil { font-size: var(--t2); } }
@@ -1840,7 +1838,6 @@ mark.offen { padding: 0 .25rem; }
 .torzeit__anzeige button { pointer-events: auto; }
 .torzeit__uhr { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 .torzeit__uhr b { min-width: 1.45em; font: 900 var(--g7)/.9 var(--titel); font-variant-numeric: tabular-nums; text-align: center; }
-.torzeit__uhr:has(button[hidden]) b { min-width: 0; }
 .torzeit__uhr span { font: 900 var(--g3)/1 var(--titel); }
 .torzeit__uhr button { flex: 0 0 auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: #fff; color: var(--schwarz); font: 700 var(--g3)/1 var(--text); }
 .torzeit__uhr [aria-disabled="true"] { background: #757a78; cursor: default; }
@@ -2765,9 +2762,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.elf .elf__feld > :is(svg, ol) { position: absolute; inset: auto 0 0; width: min(100%, var(--h) * .94); height: auto; margin-inline: auto; aspect-ratio: 70/74.5; }
 }
 @media (min-width: 60rem), (min-width: 40rem) and (max-height: 30rem) {
-	.elf .ist-bereit { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: clamp(1.4rem, 4vw, 4rem); padding: 0 var(--seite) 2rem 0; }
-	.ist-bereit .elf__tafel { grid-row: 1 / -1; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-	.ist-bereit :is(.elf__kopf, .elf__seite, .elf__fuss) { grid-column: 2; padding-inline: 0; }
+	.elf .elf__innen { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: clamp(1.4rem, 4vw, 4rem); padding: 0 var(--seite) 2rem 0; }
+	.elf__innen .elf__tafel { grid-row: 1 / -1; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+	.elf__innen :is(.elf__kopf, .elf__seite, .elf__fuss) { grid-column: 2; padding-inline: 0; }
 	.elf__feld { --h: clamp(20rem, 100svh - 9rem, 48rem); }
 }
 @media (min-width: 60rem) {
@@ -2996,9 +2993,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.quizseite__bild::after { grid-column: 1 / -1; order: 2; }
 	.quizseite__bild img { order: 1; }
 	.quizseite__bild figcaption { order: 0; max-width: calc(var(--seite) + 24rem); padding: 0 0 1rem var(--seite); }
-	.ist-bereit.quiz { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 46rem); gap: 0 5rem; align-items: start; margin-top: 2rem; }
-	.ist-bereit .quiz__stand { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
-	.ist-bereit > :is(.quiz__fragen, .quiz__weiter, .quiz__ende) { grid-column: 2; }
+	.quizseite .quiz { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 46rem); gap: 0 5rem; align-items: start; margin-top: 2rem; }
+	.quiz .quiz__stand { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+	.quiz > :is(.quiz__fragen, .quiz__weiter, .quiz__ende) { grid-column: 2; }
 	.saison .damals .ueberschrift, .saison .duelle .ueberschrift { font-size: var(--g5); }
 	.damals__innen { grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; align-items: center; }
 	.verlauf--damals .verlauf__feld { height: 25rem; }
