@@ -194,7 +194,7 @@ function dct_tb_prognose() {
 		'titel'  => 'Steigt Gladbach ab?',
 		'rubrik' => rtrim( dct_prognose_satz( $p ), '.' ),
 		'jahr'   => '',
-		'fuss'   => 'Grün gerettet, grau Relegation, schwarz direkt abgestiegen. Stand ' . ( $p['fertig'] ? 'nach ' . dct_menge( $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag' ),
+		'fuss'   => 'Grün gerettet, grau Relegation, schwarz direkt abgestiegen. Stand ' . dct_prognose_wann( $p ),
 		'rechts' => function ( $bild ) use ( $teile ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#f0f3ef' );
 			for ( $i = 0; $i < 100; $i++ ) {

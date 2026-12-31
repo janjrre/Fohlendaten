@@ -42,10 +42,12 @@ function dct_live_lesen( $m, $s ) {
 		$neu     = array( (int) $t['scoreTeam1'], (int) $t['scoreTeam2'] );
 		$heim    = $neu[0] > $stand[0];
 		$minute  = (int) ( $t['matchMinute'] ?? 0 );
+		// Die 47. Minute gibt es zweimal. Steht der Pausenstand fest, entscheidet er, sonst der Hinweis auf die Nachspielzeit.
+		$erste   = $pause ? array_sum( $neu ) <= array_sum( $pause ) : $minute < 61 && ! empty( $t['isOvertime'] );
 		$liste[] = array(
 			'stand'  => $neu[0] . ':' . $neu[1],
 			'wir'    => $heim === (bool) $s['heim'],
-			'minute' => $minute > 90 && ! $s['pokal'] ? '90.+' . ( $minute - 90 ) : ( $minute ? $minute . '.' : '' ),
+			'minute' => $minute > 90 && ! $s['pokal'] ? '90.+' . ( $minute - 90 ) : ( $erste && $minute > 45 ? '45.+' . ( $minute - 45 ) : ( $minute ? $minute . '.' : '' ) ),
 			'name'   => trim( dct_schuetze( sanitize_text_field( (string) ( $t['goalGetterName'] ?? '' ) ) ) . ( ! empty( $t['isPenalty'] ) ? ' (Elfmeter)' : '' ) . ( ! empty( $t['isOwnGoal'] ) ? ' (Eigentor)' : '' ) ),
 		);
 		$stand   = $neu;
@@ -61,6 +63,42 @@ function dct_live_lesen( $m, $s ) {
 		'tore'   => $liste,
 		'fertig' => (bool) $fertig,
 	);
+}
+
+/**
+ * Ein Tor in einer Zeile: „1:2 Kane (63., Elfmeter)“.
+ */
+function dct_live_tor( $t ) {
+	$name = preg_replace( '/ ?\((Elfmeter|Eigentor)\)$/', '', $t['name'], 1, $art );
+	$dazu = array_filter( array( $t['minute'], $art ? trim( substr( $t['name'], strlen( $name ) ), ' ()' ) : '' ) );
+	return implode( ' ', array_filter( array( $t['stand'], $name, $dazu ? '(' . implode( ', ', $dazu ) . ')' : '' ) ) );
+}
+
+/**
+ * Was der Stand für die Tabelle heißt. Die übrigen Spiele zählen mit, soweit ihre Stände bekannt sind.
+ */
+function dct_live_platz( $s, $l, $holen = false ) {
+	$liga = $s['pokal'] || empty( $l['stand'] ) ? null : dct_liga( true );
+	$tag  = $liga ? dct_spieltage( $liga )[ $s['nummer'] ?? 0 ] ?? null : null;
+	if ( ! $tag ) {
+		return '';
+	}
+	$andere = dct_spieltag_live( $liga, $tag )['spiele'];
+	// Laufen andere Spiele nebenher, werden auch ihre Stände geholt, wenn der Browser fragt.
+	if ( $holen && array_filter( $tag['spiele'], fn( $x, $paar ) => ! in_array( DCT_VEREIN, array( $x['heim'], $x['gast'] ), true ) && dct_spieltag_offen( $x, $andere[ $paar ] ?? null ), ARRAY_FILTER_USE_BOTH ) ) {
+		$andere = dct_spieltag_live( $liga, $tag, true )['spiele'];
+	}
+	$dazu   = array();
+	foreach ( $tag['spiele'] as $paar => $x ) {
+		$wir   = in_array( DCT_VEREIN, array( $x['heim'], $x['gast'] ), true );
+		$stand = $wir ? $l['stand'] : ( $andere[ $paar ]['stand'] ?? null );
+		if ( ! isset( $x['tore'] ) && $stand ) {
+			$dazu[] = array( 'heim' => $x['heim'], 'gast' => $x['gast'], 'tore' => array_merge( array_fill( 0, $stand[0], 1 ), array_fill( 0, $stand[1], -1 ) ) );
+		}
+	}
+	$tabelle = dct_liga_tabelle( array( 'spiele' => array_merge( $liga['spiele'], $dazu ) ) + $liga );
+	$platz   = array_search( DCT_VEREIN, array_column( $tabelle, 'id' ), true );
+	return false === $platz ? '' : ( empty( $l['fertig'] ) ? 'Wenn es so bleibt: ' : 'Damit steht Gladbach auf ' ) . 'Platz ' . ( $platz + 1 ) . ' mit ' . dct_menge( $tabelle[ $platz ]['punkte'], 'Punkt', 'Punkten' );
 }
 
 /**
@@ -101,9 +139,14 @@ function dct_live_titel( $s, $l ) {
 /**
  * Stand und Tore als HTML.
  */
-function dct_live_html( $s, $l ) {
+function dct_live_html( $s, $l, $holen = false ) {
 	$heim = $s['heim'] ? 'Gladbach' : $s['gegner'];
 	$gast = $s['heim'] ? $s['gegner'] : 'Gladbach';
+	// Wurde nach dem Anpfiff gefragt und kein Tor gemeldet, steht es 0:0. Nach der Halbzeit gilt das nicht mehr: Dann fiel das Spiel vielleicht aus.
+	$offen = empty( $l['stand'] ) && empty( $l['fertig'] );
+	if ( $offen && ( $l['geholt'] ?? 0 ) >= ( $s['zeit'] ?? INF ) && time() < $s['zeit'] + 75 * MINUTE_IN_SECONDS ) {
+		$l['stand'] = array( 0, 0 );
+	}
 	// Grün heißt Führung, Grau unentschieden, Schwarz Rückstand, wie überall auf der Website.
 	$lage = empty( $l['stand'] ) ? 0 : ( $l['stand'][0] <=> $l['stand'][1] ) * ( $s['heim'] ? 1 : -1 );
 	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? 'Läuft gerade' : 'Abgepfiffen' ) . '</h2>'
@@ -115,8 +158,10 @@ function dct_live_html( $s, $l ) {
 		}
 		$html .= '</ol>';
 	}
-	$alle = $s['pokal'] ? '' : dct_spieltag_link();
-	return $html . ( $alle ? "<p>$alle</p>" : '' ) . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( empty( $l['stand'] ) ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' : 'Der Spielstand wird geladen.' ) . '</p>';
+	$platz = dct_live_platz( $s, $l, $holen );
+	$html .= $platz ? '<p class="live__platz">' . esc_html( $platz ) . '</p>' : '';
+	$alle  = $s['pokal'] ? '' : dct_spieltag_link();
+	return $html . ( $alle ? "<p>$alle</p>" : '' ) . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>';
 }
 
 /**
@@ -158,5 +203,5 @@ add_action( 'template_redirect', function () {
 	$s = dct_live_spiel();
 	$l = $s ? dct_live( $s, true ) : null;
 	nocache_headers();
-	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l ), 'titel' => dct_live_titel( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
+	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l, true ), 'titel' => dct_live_titel( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
 }, 20 );

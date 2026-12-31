@@ -18,7 +18,7 @@ const [ teil, teile ] = ( process.env.TEIL || '1/1' ).split( '/' ).map( Number )
 const jobs = SEITEN.flatMap( s => GROESSEN.map( g => [ s, g ] ) ).filter( ( _, i ) => i % teile === teil - 1 );
 let fehler = 0, geprueft = 0;
 
-const pruefe = () => {
+const pruefe = async () => {
 	const W = document.documentElement.clientWidth, o = [];
 	if ( document.documentElement.scrollWidth > W + 1 ) o.push( 'Seite ist breiter als der Bildschirm: ' + document.documentElement.scrollWidth + ' statt ' + W );
 	// Der Fotostreifen im Album rollt am Handy mit Absicht seitwärts, das Stadionheft überall. Der Text darf trotzdem nicht überlaufen.
@@ -87,6 +87,7 @@ const pruefe = () => {
 			// Safari 15 rückt danach noch auf das nächste Foto ein. Ohne Einrasten stimmt die gemessene Stelle.
 			da.style.scrollSnapType = 'none';
 			e.scrollIntoView( { block: 'center', inline: 'center' } );
+			await new Promise( ( gut ) => setTimeout( gut, 120 ) );
 			r = e.getClientRects()[ 0 ];
 			x = r.left + r.width / 2;
 			y = r.top + r.height / 2;

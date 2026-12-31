@@ -447,7 +447,7 @@ function dct_spielbereich() {
 					<?php ob_start(); ?>
 					<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $n['zeit'] ) ); ?></h2>
 					<p class="spiel__paarung"><?php echo esc_html( $n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $n['gast'] ); ?></p>
-					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) . "\u{a0}Uhr" ); ?></time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
+					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( ucfirst( dct_spieltag_zeit( $n['zeit'] ) ) ); ?></time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
 					<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 					<?php echo ( dct_vorschau_link( $n ) ?: dct_duell_link( $n['gegner'] ) ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ) . dct_tipp_link( $n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
@@ -466,7 +466,7 @@ function dct_spielbereich() {
 			<?php endif; ?>
 			<?php if ( $platz ) : ?>
 				<div class="spiel__tabelle">
-					<h2 class="rubrik">Tabelle</h2>
+					<h2 class="rubrik"><?php echo dct_live_spiel() ? 'Tabelle vor dem Spiel' : 'Tabelle'; ?></h2>
 					<?php echo dct_tabelle_html( $d, $von, $von + 4 ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>
 			<?php endif; ?>

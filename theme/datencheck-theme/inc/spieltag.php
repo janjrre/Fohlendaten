@@ -259,11 +259,14 @@ function dct_spieltag_wirkung( $s ) {
 function dct_spieltag_spiel( $s ) {
 	$w    = dct_spieltag_wirkung( $s );
 	$html = '<li' . ( $s['wir'] ? ' class="ist-wir"' : '' ) . ' data-paar="' . esc_attr( $s['paar'] ) . '" data-stand="' . esc_attr( $s['stand'] ? implode( ':', $s['stand'] ) : '' ) . '"><div><p>' . esc_html( $s['heim'] . ' – ' . $s['gast'] ) . '</p>';
-	if ( $w && 'egal' !== $w[0] ) {
+	$ohne = ! $s['stand'] && ! $s['laeuft'] && $s['zeit'] < time();
+	if ( $ohne ) {
+		$html .= '<p class="klein">Noch kein Ergebnis gemeldet</p>';
+	} elseif ( $w && 'egal' !== $w[0] ) {
 		$html .= '<p class="spieltag__wirkung ist-' . $w[0] . '">' . esc_html( $w[1] ) . '</p>';
 	}
 	if ( $s['tore'] && $s['stand'] && ! $s['wir'] ) {
-		$html .= '<p class="klein">' . implode( ' ', array_map( fn( $t, $i ) => '<span>' . esc_html( trim( $t['stand'] . ' ' . $t['name'] . ( $t['minute'] ? ' (' . $t['minute'] . ')' : '' ) ) . ( $i < count( $s['tore'] ) - 1 ? ',' : '' ) ) . '</span>', $s['tore'], array_keys( $s['tore'] ) ) ) . '</p>';
+		$html .= '<p class="klein">' . implode( ' ', array_map( fn( $t, $i ) => '<span>' . esc_html( dct_live_tor( $t ) . ( $i < count( $s['tore'] ) - 1 ? ',' : '' ) ) . '</span>', $s['tore'], array_keys( $s['tore'] ) ) ) . '</p>';
 	}
 	if ( $s['stand'] ) {
 		$stand = '<b' . ( $s['laeuft'] ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';

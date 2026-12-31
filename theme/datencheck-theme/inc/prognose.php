@@ -297,6 +297,7 @@ function dct_prognose_holen() {
 			'tag'     => $tag,
 			'gespielt' => count( $gespielt ),
 			'fertig'  => $fertig ? max( $fertig ) : 0,
+			'mitten'  => max( array( 0, ...array_column( $gespielt, 4 ) ) ),
 			'ids'     => $ids,
 			'start'   => $e['start'],
 			'vereine' => $e['vereine'],
@@ -382,11 +383,21 @@ function dct_prognose_satz( $p ) {
 }
 
 /**
+ * Von wann die Rechnung ist: „nach 14 Spieltagen“, zwischen den Spielen eines Spieltags „am 15. Spieltag“.
+ */
+function dct_prognose_wann( $p ) {
+	if ( ( $p['mitten'] ?? 0 ) > $p['fertig'] ) {
+		return 'am ' . (int) $p['mitten'] . '. Spieltag';
+	}
+	return $p['fertig'] ? 'nach ' . dct_menge( (int) $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag';
+}
+
+/**
  * Der eine Satz, der auch ohne die Seite stimmt, mit Datum: So lässt er sich zitieren.
  */
 function dct_prognose_stand( $p ) {
 	$wir  = $p['vereine'][ DCT_VEREIN ];
-	$satz = 'Stand ' . wp_date( 'j. F Y', dct_saison()['stand'] ?? time() ) . ', ' . ( $p['fertig'] ? 'nach ' . dct_menge( (int) $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag' ) . ': ';
+	$satz = 'Stand ' . wp_date( 'j. F Y', dct_saison()['stand'] ?? time() ) . ', ' . dct_prognose_wann( $p ) . ': ';
 	return $satz . 'Borussia Mönchengladbach steigt ' . ( $wir['ab'] <= 0 ? 'in keinem von 100 Fällen' : 'in ' . dct_hundert( $wir['ab'] ) . ' von 100 Fällen' ) . ' direkt ab und kommt im Schnitt auf ' . dct_menge( (int) round( $wir['punkte'] ), 'Punkt', 'Punkte' ) . '.';
 }
 
@@ -465,7 +476,7 @@ function dct_prognose_hinweis( $stufe = 'h2', $art = '' ) {
 	}
 	$link   = get_permalink( $seite );
 	$rechne = dct_rechner_link();
-	$spiele = $p['fertig'] ? 'nach ' . dct_menge( $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag';
+	$spiele = dct_prognose_wann( $p );
 	return '<section class="hinweis' . ( $art ? " hinweis--$art" : '' ) . '"><div class="hinweis__innen"><div><' . $stufe . ' class="ueberschrift"><a href="' . esc_url( $link ) . '">Steigt Gladbach ab?</a></' . $stufe . '>'
 		. '<p>' . esc_html( 'In ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . ' von 100 Fällen geht es direkt runter, in ' . $teile[1] . ' in die Relegation. Das ist der Stand ' . $spiele . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
 		. '<p class="hinweis__wege"><a class="knopf" href="' . esc_url( $link ) . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></div><figure>' . ( count( $p['verlauf'] ) > 1 ? dct_weg100( $p['verlauf'] ) . '<figcaption>In 100 Fällen, vor der Saison und nach jedem Spieltag</figcaption>' : dct_prognose_bild( $teile ) ) . '</figure></div></section>';
@@ -488,7 +499,7 @@ function dct_lage() {
 			$zahlen .= '<li class="ist-' . array( 'ab', 'relegation', 'drin' )[ $k ] . '"><b>' . (int) $teile[ $k ] . '</b> ' . $wort . '</li>';
 		}
 		$ab = '<section class="lage__teil" aria-labelledby="lage-ab"><h2 class="ueberschrift" id="lage-ab"><a href="' . $link . '">Steigt Gladbach ab?</a></h2>'
-			. '<p>' . esc_html( dct_prognose_satz( $p ) . ' So ist der Stand ' . ( $p['fertig'] ? 'nach ' . dct_menge( $p['fertig'], 'Spieltag', 'Spieltagen' ) : 'vor dem ersten Spieltag' ) . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
+			. '<p>' . esc_html( dct_prognose_satz( $p ) . ' So ist der Stand ' . dct_prognose_wann( $p ) . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
 			. '<div class="lage__bild">' . dct_hundert_feld( $teile ) . '<ul class="lage__zahlen" aria-hidden="true">' . $zahlen . '</ul></div>'
 			. '<p class="lage__wege"><a class="knopf" href="' . $link . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></section>';
 	}

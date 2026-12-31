@@ -38,7 +38,7 @@ function dct_suche_saison( $q ) {
 	$bald = $hat( 'spielplan', 'termine', 'kalender', 'naechste-', 'naechstes-', 'wann-spielt', 'anstoss', 'anpfiff', 'heute' );
 	$n    = $bald ? dct_naechstes_spiel() : null;
 	if ( $n ) {
-		$aus[] = array( 'Nächstes Spiel', $n['heim'] . ' gegen ' . $n['gast'], wp_date( 'l, j. F, G:i', $n['zeit'] ) . "\u{a0}Uhr", $n['link'] ? $n['link'] : $url );
+		$aus[] = array( 'Nächstes Spiel', $n['heim'] . ' gegen ' . $n['gast'], ucfirst( dct_spieltag_zeit( $n['zeit'] ) ), $n['link'] ? $n['link'] : $url );
 	}
 	if ( $bald ) {
 		$aus[] = array( 'Saison', 'Spielplan', 'Die nächsten Termine und der Kalender fürs Handy', $url . '#s-bald' );

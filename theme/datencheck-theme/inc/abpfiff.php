@@ -243,7 +243,7 @@ function dct_abpfiff_hinweis() {
 		. '<div class="lage__bild lage__linie" style="--n:' . DCT_ABPFIFF . ';--i:' . ( $m - 1 ) . '" role="img" aria-label="' . esc_attr( 'Zur Pause Platz ' . $l['reihe'][44][0] . ", nach $m Minuten Platz " . $l['reihe'][ $m - 1 ][0] . ", am Ende Platz $jetzt." ) . '"><div>' . $html
 		. '<svg viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hilfe" d="M0 .5H91M0 ' . ( $n - .5 ) . 'H91M45 0V' . $n . '"/><path class="ist-danach" d="' . $linie . '"/></svg>'
 		. '<svg class="ist-bisher" viewBox="0 0 ' . DCT_ABPFIFF . ' ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' . $linie . '"/></svg><i></i></div>'
-		. '<p aria-hidden="true">' . ( $m < 24 ? '' : '<span style="--x:0">Anpfiff</span>' ) . ( abs( $m - 45 ) < 14 ? '' : '<span style="--x:45">Pause</span>' ) . '<span style="--x:' . $m . '"><b>' . $m . '.</b></span></p></div>'
+		. '<p aria-hidden="true">' . ( $m < 24 ? '' : '<span style="--x:0">Anpfiff</span>' ) . ( abs( $m - 45 ) < 18 ? '' : '<span style="--x:45">Pause</span>' ) . '<span style="--x:' . $m . '"><b>' . $m . '.</b></span></p></div>'
 		. '<p class="lage__wege"><a class="knopf" href="' . $link . '">Stell die Uhr</a></p></section>';
 }
 

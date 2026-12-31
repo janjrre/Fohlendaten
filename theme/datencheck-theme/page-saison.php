@@ -62,7 +62,7 @@ while ( have_posts() ) :
 						<?php ob_start(); ?>
 						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
-						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr, " . $dct_n['ort'] ); ?></p>
+						<p><?php echo esc_html( ucfirst( dct_spieltag_zeit( $dct_n['zeit'] ) ) . ', ' . $dct_n['ort'] ); ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<?php if ( $dct_n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 						<?php echo dct_vorschau_link( $dct_n ) . dct_heft_link( $dct_n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>

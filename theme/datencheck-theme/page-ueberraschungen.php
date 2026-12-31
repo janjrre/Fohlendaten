@@ -35,7 +35,7 @@ while ( have_posts() ) :
 			?>
 		<header class="titelkopf trainer__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 			<div class="trainer__text">
-				<h1><?php echo esc_html( str_replace( 'Überraschungen', "Über\u{ad}raschungen", get_the_title() ) ); ?></h1>
+				<h1><?php echo str_replace( 'Überraschungen', '<span class="ganz">Über&shy;raschungen</span>', esc_html( get_the_title() ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- vor dem Einsetzen escaped ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( $dct_erst['tore'] . ':' . $dct_erst['gegen'] . ' ' . dct_gegen( $dct_erst ) . ' ' . ( $dct_erst['sicher'] ? 'am ' : 'im ' ) . dct_chancen_tag( $dct_erst ) . ". Vor dem Anpfiff standen die Chancen bei $dct_wahl\u{a0}Prozent." ); ?></p>
 				<p class="titelkopf__satz"><?php echo esc_html( ( $dct_traf ? $dct_traf . ' ' : '' ) . 'Wir haben für alle ' . $dct_zahl( count( dct_chancen() ) ) . ' Bundesligaspiele seit 1965 nachgerechnet, wie es vor dem Anpfiff aussah.' ); ?></p>
 			</div>
