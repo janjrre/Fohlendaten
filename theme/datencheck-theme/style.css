@@ -2468,6 +2468,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.stoebern__wand .stoeber:nth-child(n) { grid-column: span 3; padding: 1.5rem 1.5rem 1.5rem; }
 	.stoebern--reihe .stoeber:is(:nth-child(4n + 1), :nth-child(4n)) { grid-column: span 4; }
 	.stoebern--reihe .stoeber:nth-child(4n + 1) { padding-right: 3rem; padding-left: var(--seite); } .stoebern--reihe .stoeber:nth-child(4n) { padding-right: calc(var(--seite) + 1.5rem); }
+	.stoebern .stoebern__wand--sechs .stoeber:nth-child(n) { grid-column: span 4; padding: 2rem 1.5rem; }
+	.stoebern .stoebern__wand--sechs .stoeber:is(:nth-child(3n + 1), :nth-child(3n)) { grid-column: span 5; }
+	.stoebern .stoebern__wand--sechs .stoeber:nth-child(3n + 1) { padding-right: 3rem; padding-left: var(--seite); } .stoebern .stoebern__wand--sechs .stoeber:nth-child(3n) { padding-right: calc(var(--seite) + 1.5rem); }
 }
 /* Drei Regale: das Erste groß mit Bild, der Rest als Liste mit Fundstücken. */
 .regal { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 1.5rem; background: var(--hell); }

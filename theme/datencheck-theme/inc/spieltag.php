@@ -231,7 +231,7 @@ function dct_spieltag( $holen = false ) {
 function dct_spieltag_zeit( $zeit ) {
 	$tag = wp_date( 'Y-m-d', $zeit );
 	$wie = wp_date( 'Y-m-d' ) === $tag ? 'heute' : ( wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ) === $tag ? 'morgen' : wp_date( 'l, j. F', $zeit ) );
-	return $wie . ', ' . wp_date( 'G:i', $zeit ) . ' Uhr';
+	return $wie . ', ' . wp_date( 'G:i', $zeit ) . "\u{a0}Uhr";
 }
 
 /**
@@ -301,7 +301,7 @@ function dct_spieltag_html( $d ) {
 		$gruppen[ $s['zeit'] ][] = $s;
 	}
 	foreach ( $gruppen as $zeit => $spiele ) {
-		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . ' Uhr' ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
+		$html .= '<h3>' . esc_html( ( $spiele[0]['verlegt'] ? 'Verlegt: ' : '' ) . wp_date( 'l, j. F, G:i', $zeit ) . "\u{a0}Uhr" ) . '</h3><ol>' . implode( '', array_map( 'dct_spieltag_spiel', $spiele ) ) . '</ol>';
 	}
 	if ( ! $d['tabelle'] ) {
 		return $html . '</section></div>';
@@ -329,7 +329,7 @@ function dct_spieltag_uhr( $d ) {
 	if ( $d['geholt'] < $erster ) {
 		return 'Von OpenLigaDB ist zu den laufenden Spielen noch nichts gekommen.';
 	}
-	$wann = wp_date( 'G:i', $d['geholt'] ) . ' Uhr';
+	$wann = wp_date( 'G:i', $d['geholt'] ) . "\u{a0}Uhr";
 	if ( $d['geholt'] < time() - 5 * MINUTE_IN_SECONDS ) {
 		return "Letzter Stand von OpenLigaDB: $wann.";
 	}
