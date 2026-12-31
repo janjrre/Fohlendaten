@@ -57,7 +57,25 @@ add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	$a       = $block['attrs'];
 	$klassen = preg_match( '/\bis-style-[\w-]+/', $a['className'] ?? '', $m ) ? array( $m[0] ) : array();
 	$worum   = ( $a['titel'] ?? '' ) . ' ' . ( $a['unterzeile'] ?? '' );
-	if ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || dct_ist_verlust( $a['titel'] ?? '' ) || ( dct_ist_schlecht( $worum ) && ! dct_diagramm_besser( $a ) ) ) {
+	// Stehen Tore und Gegentore oder Siege und Niederlagen untereinander, entscheidet jede Zeile für sich: Grün ist gut für Gladbach, Grau unentschieden, Schwarz schlecht.
+	$gemischt = str_contains( $html, 'dcw-diagramm--zwei' ) && in_array( 'is-style-zweite-gruen', $klassen, true );
+	if ( $gemischt ) {
+		$zeilen = array( '' => 0, 'ist-remis' => 0, 'ist-gegentor' => 0 );
+		$bunt   = preg_replace_callback(
+			'#<div class="dcw-diagramm__zeile([^"]*)">(<span class="dcw-diagramm__label">([^<]*)</span>)#',
+			function ( $m ) use ( &$zeilen ) {
+				$art = dct_ist_schlecht( $m[3] ) || preg_match( '/^Niederlage/u', $m[3] ) ? 'ist-gegentor' : ( preg_match( '/^(Unentschieden|Remis)/u', $m[3] ) ? 'ist-remis' : '' );
+				++$zeilen[ $art ];
+				return '<div class="dcw-diagramm__zeile' . rtrim( $m[1] . ' ' . $art ) . '">' . $m[2];
+			},
+			$html
+		);
+		$gemischt = $zeilen[''] && $zeilen['ist-gegentor'];
+	}
+	if ( $gemischt ) {
+		$html      = $bunt;
+		$klassen[] = $zeilen['ist-remis'] ? 'ist-gemischt-drei' : 'ist-gemischt';
+	} elseif ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || dct_ist_verlust( $a['titel'] ?? '' ) || ( dct_ist_schlecht( $worum ) && ! dct_diagramm_besser( $a ) ) ) {
 		$klassen[] = 'ist-gegen';
 	}
 	if ( $klassen ) {

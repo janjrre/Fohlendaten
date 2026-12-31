@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.77.1
+Version: 4.77.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -656,6 +656,10 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm.is-style-zweite-gruen .dcw-diagramm__balken--1, .is-style-zweite-gruen .dcw-diagramm__schluessel--1::before { background: var(--balken); }
 .dcw-diagramm.is-style-zweite-gruen .dcw-diagramm__balken--2, .is-style-zweite-gruen .dcw-diagramm__schluessel--2::before { background: var(--gruen); }
 .dcw-diagramm.is-style-zweite-gruen.ist-gegen .dcw-diagramm__balken--2, .is-style-zweite-gruen.ist-gegen .dcw-diagramm__schluessel--2::before { background: var(--schwarz); }
+.dcw-diagramm.is-style-zweite-gruen .ist-gegentor .dcw-diagramm__balken--2 { background: var(--schwarz); }
+.dcw-diagramm.is-style-zweite-gruen .ist-remis .dcw-diagramm__balken--2 { background: var(--gegen); }
+.dcw-diagramm.ist-gemischt .dcw-diagramm__schluessel--2::before { background: linear-gradient(90deg, var(--gruen) 50%, var(--schwarz) 50%); }
+.dcw-diagramm.ist-gemischt-drei .dcw-diagramm__schluessel--2::before { width: 1.5rem; background: linear-gradient(90deg, var(--gruen) 33.3%, var(--gegen) 33.3% 66.6%, var(--schwarz) 66.6%); }
 /* Ab acht Paaren zwei Punkte je Zeile statt zwei Balken: Ring vorher, Punkt nachher, rechts die Werte. */
 .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe { position: relative; display: grid; margin-right: 4.1rem; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::before, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after { content: ""; position: absolute; top: calc(50% - 1px); left: 0; right: 0; height: 2px; background: var(--linie); }

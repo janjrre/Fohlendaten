@@ -965,6 +965,11 @@ if ( WP_Block_Type_Registry::get_instance()->is_registered( 'dcw/diagramm' ) ) {
 		$probe = render_block( array( 'blockName' => 'dcw/diagramm', 'attrs' => array( 'titel' => $titel, 'unterzeile' => $unter, 'daten' => $daten, 'hervorheben' => $hervor, 'reihen' => $reihen ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
 		$pruefe( 'Diagrammfarbe: ' . $titel, str_contains( $probe, 'ist-gegen' ), $soll );
 	}
+	// Tore und Gegentore untereinander: Jede Zeile bekommt ihre eigene Farbe.
+	$probe = render_block( array( 'blockName' => 'dcw/diagramm', 'attrs' => array( 'className' => 'is-style-zweite-gruen', 'titel' => 'Tore und Gegentore im Vergleich', 'daten' => "Eigene Tore; 22; 19\nGegentore; 31; 36", 'reihen' => 'Nach den Chancen; Wirklich gefallen' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	$pruefe( 'Diagrammfarbe: Eigene Tore und Gegentore in einem Diagramm', array( str_contains( $probe, 'ist-gemischt' ), str_contains( $probe, 'ist-gegen ' ) || str_contains( $probe, 'ist-gegen"' ), substr_count( $probe, 'ist-gegentor' ) ), array( true, false, 1 ) );
+	$probe = render_block( array( 'blockName' => 'dcw/diagramm', 'attrs' => array( 'className' => 'is-style-zweite-gruen', 'titel' => 'Gladbach gewann öfter als erwartet', 'daten' => "Siege; 39; 53\nUnentschieden; 26; 19\nNiederlagen; 36; 29", 'reihen' => 'Erwartet; Tatsächlich' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	$pruefe( 'Diagrammfarbe: Siege grün, Unentschieden grau, Niederlagen schwarz', array( str_contains( $probe, 'ist-gemischt-drei' ), substr_count( $probe, 'ist-remis' ), substr_count( $probe, 'ist-gegentor' ) ), array( true, 1, 1 ) );
 }
 // Titel über einer Tabelle, aus der eine Grafik wird
 $titel_probe = apply_filters( 'the_content', '<p class="tabellentitel"><strong>Eins</strong></p><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table></figure><p>Text</p><p class="tabellentitel"><strong>Zwei</strong></p>' . "\n" . '<div class="einschub einschub--tabelle"><ul></ul></div>' );
