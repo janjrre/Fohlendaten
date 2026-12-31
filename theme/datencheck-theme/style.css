@@ -22,12 +22,17 @@ Text Domain:  datencheck
 @font-face{font-family:Instrument;src:url(fonts/instrument-schmal.woff2?v=2) format("woff2");font-weight:400 700;font-stretch:75% 99%;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
 @font-face{font-family:Instrument;src:url(fonts/instrument-schmal-ext.woff2?v=2) format("woff2");font-weight:400 700;font-stretch:75% 99%;font-display:swap;unicode-range:U+100-130, U+132-151, U+154-17E, U+1CD-1CE, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3}
 @font-face{font-family:Instrument;src:url(fonts/instrument-latin-kursiv.woff2?v=2) format("woff2");font-style:italic;font-weight:400 700;font-display:swap;unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212}
+/* Bis die Schriften da sind: Arial, auf deren Breite gebracht, damit danach nichts verrutscht. */
+@font-face{font-family:"Text Ersatz";src:local("Arial"),local("ArialMT"),local("Liberation Sans");font-weight:400 500;size-adjust:102%;ascent-override:95%;descent-override:24.5%;line-gap-override:0%;unicode-range:U+20-7E, U+A0-17F, U+2013-201E}
+@font-face{font-family:"Text Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold");font-weight:600 700;size-adjust:98.4%;ascent-override:98.6%;descent-override:25.4%;line-gap-override:0%;unicode-range:U+20-7E, U+A0-17F, U+2013-201E}
+@font-face{font-family:"Text Ersatz R";src:local("Roboto"),local("Roboto-Regular");font-weight:400 700;size-adjust:103%;ascent-override:94.2%;descent-override:24.3%;line-gap-override:0%;unicode-range:U+20-7E, U+A0-17F, U+2013-201E}
+@font-face{font-family:"Titel Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold"),local("Roboto-Bold");font-weight:500 900;size-adjust:68%;ascent-override:132%;descent-override:44%;line-gap-override:0%;unicode-range:U+20-7E, U+A0-17F, U+2013-201E}
 :root {
 	/* Feste Stufen: Text (t) und Überschriften samt Zahlen (g) */
 	--t1: .8125rem; --t2: .9375rem; --t3: 1.0625rem; --t4: 1.1875rem;
 	--g1: 1.25rem; --g2: 1.5rem; --g3: 1.75rem; --g4: min(8.8vw, 1.9rem + .9vw, 2.6rem); --g5: min(10.8vw, 2.25rem + 1.6vw, 3.5rem); --g6: min(13.2vw, 2.1rem + 4.2vw, 5.2rem); --g7: min(15.6vw, 2.4rem + 5.4vw, 6.8rem); --g8: min(21vw, 3.4rem + 7.4vw, 9.2rem); --g9: min(44vw, 15rem);
 	--gruen: #00803c; --gruen-hell: #46c983; --schwarz: #0a1210; --grau: #4c5952; --linie: #d3dad5; --hell: #f0f3ef; --rot: #c8102e;
-	--titel: Sofia, "Arial Narrow", Impact, sans-serif; --text: Instrument, system-ui, -apple-system, sans-serif;
+	--titel: Sofia, "Titel Ersatz", "Arial Narrow", Impact, sans-serif; --text: Instrument, "Text Ersatz", "Text Ersatz R", system-ui, -apple-system, sans-serif;
 	--rand: clamp(1.15rem, 4.6vw, 3rem); --breit: 76rem;
 	--seite: max(var(--rand), calc((100vw - var(--breit)) / 2));
 	/* Die Streifen vom Trikot der 70er: Weiß, Schwarz, Grün, Schwarz, Weiß */
@@ -996,7 +1001,7 @@ mark.offen { padding: 0 .25rem; }
 @media (max-width: 22.49rem) { .nachweise li { grid-template-columns: 26% minmax(0, 1fr); gap: .75rem; } }
 .entry-content .nachweise li, .entry-content .nachweise p { margin: 0; }
 .entry-content .nachweise li::marker { content: none; }
-.nachweise b { font-weight: 600; }
+.nachweise b { font-weight: 600; } .nachweise img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 20%; } .nachweise, .nachweisseite h2 { scroll-margin-top: 5rem; }
 
 /* Kalenderblatt „An diesem Tag“ */
 .blatt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; margin-top: 2rem; }
@@ -3048,6 +3053,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.entry-content > :is(.wp-block-table:has(th:nth-child(6)), .tabellentitel:has(+ .wp-block-table th:nth-child(6)), .bild, .vergleich) { grid-column: 1 / -1; width: 100%; max-width: 59rem; justify-self: center; }
 	.entry-content:has(> .dcw-toc) > :is(.wp-block-table:has(th:nth-child(6)), .tabellentitel:has(+ .wp-block-table th:nth-child(6)), .bild, .vergleich) { grid-column: 2 / 4; max-width: none; }
 	.entry-content > .bild--hoch.bild--hoch.bild--hoch { grid-column: 2; max-width: none; }
+	.nachweisseite .entry-content { grid-template-columns: minmax(0, 1fr); } .nachweisseite .entry-content > * { grid-column: 1; max-width: 41rem; } .nachweisseite .entry-content > .nachweise { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; max-width: none; } .nachweise li { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.25rem; }
 	.entry-content > h2 { margin-top: 2.75rem; } .entry-content > :not(p, ul, ol) + h2 { margin-top: 1.75rem; }
 	.entry-content > .dcw-toc { width: auto; margin-left: calc(-.75rem - 3px); grid-column: 1; grid-row: 1 / span 400; position: sticky; top: calc(1.6rem + var(--leiste)); align-self: start; max-height: calc(100vh - 3.2rem); overflow-y: auto; border: 0; }
 	.dcw-toc summary::after { display: none; }
@@ -3660,13 +3666,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .album__fotos { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 0 var(--seite) .75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--seite); list-style: none; -webkit-overflow-scrolling: touch; scrollbar-color: var(--d-nieder) transparent; }
 .album__fotos li { flex: none; width: min(calc(var(--v) * 13.5rem), 100vw - 2 * var(--seite) - 1.5rem); scroll-snap-align: start; }
 .album__fotos li:only-child { width: 100%; }
-.album__fotos img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 30%; }
+.album__fotos img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 15%; }
 .album__fotos figure > a { display: block; overflow: hidden; }
 .album__fotos figure > a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .album figcaption, .gross__was { font-size: var(--t2); line-height: 1.4; color: var(--d-text); }
 .album figcaption { padding-top: .5rem; } .album figcaption span, .gross__was span { color: inherit; }
 .album figcaption b, .gross__was b { margin-right: .15em; font: 900 var(--g2)/1 var(--titel); color: #fff; }
-.album small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--d-leise); } .album small a { color: inherit; }
+.album small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--d-leise); } .album small a { color: inherit; white-space: nowrap; }
 .album__text { padding-top: 2rem; border-top: 1px solid var(--d-linie); }
 @media (hover: hover) { .album__fotos img { transition: transform .3s; } .album__fotos figure > a:hover img { transform: scale(1.03); } }
 @media (min-width: 40rem) {

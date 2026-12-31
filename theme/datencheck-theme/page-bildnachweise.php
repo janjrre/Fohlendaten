@@ -10,13 +10,16 @@ $dct_fotos = dct_fotos_alle();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<main id="main" class="beitrag beitrag--seite">
+	<main id="main" class="beitrag beitrag--seite nachweisseite">
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-			<header class="titelkopf"><h1><?php the_title(); ?></h1></header>
+			<header class="titelkopf">
+				<h1><?php the_title(); ?></h1>
+				<nav class="begriffe__liste" aria-label="Auf dieser Seite"><ul><?php if ( $dct_fotos ) : ?><li><a href="#fotos"><?php echo count( $dct_fotos ) + 2; ?> Fotos</a></li><?php endif; ?><li><a href="#zahlen">Woher die Zahlen kommen</a></li><?php echo in_array( 'fotos', array_column( dct_werkzeuge(), 'slug' ), true ) ? '<li><a href="' . esc_url( home_url( '/fotos/' ) ) . '">Gladbach in Bildern</a></li>' : ''; ?></ul></nav>
+			</header>
 			<div class="entry-content">
 				<?php the_content(); ?>
 				<?php if ( $dct_fotos ) : ?>
-					<ul class="nachweise">
+					<ul class="nachweise" id="fotos">
 						<?php foreach ( array( 'abend' => array( home_url( '/' ), 'Startseite' ), 'nordkurve' => array( home_url( '/ueber/' ), 'Über den Blog' ) ) as $dct_m => $dct_wo ) : ?>
 							<li><?php echo dct_motiv( $dct_m, 'klein' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p><?php echo dct_motiv_nachweis( $dct_m ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><br>In: <a href="<?php echo esc_url( $dct_wo[0] ); ?>"><?php echo esc_html( $dct_wo[1] ); ?></a></p></li>
 						<?php endforeach; ?>
