@@ -10,7 +10,7 @@
 
 	const lies = ( [ tag, name, gegner, stand, elfer ] ) => {
 		const t = Math.abs( tag ), [ g, kurz, den ] = d.gegner[ gegner ], heim = tag > 0, saison = jahr( t ) - ( t % 10000 < 701 ? 1 : 0 ), am = `${ t % 100 }.\u00a0${ monat( t ) }\u00a0${ jahr( t ) }`;
-		const zettel = d.zettel && saison >= 2009 ? `${ d.zettel }${ saison }-${ String( ( saison + 1 ) % 100 ).padStart( 2, '0' ) }/${ heim ? `gladbach-${ kurz }` : `${ kurz }-gladbach` }/` : '';
+		const zettel = d.zettel ? `${ d.zettel }${ saison }-${ String( ( saison + 1 ) % 100 ).padStart( 2, '0' ) }/${ heim ? `gladbach-${ kurz }` : `${ kurz }-gladbach` }/` : '';
 		return { t, stand, name: d.namen[ name ] + ( elfer ? ' (Elfmeter)' : '' ), wo: `${ heim ? `gegen ${ den }` : `${ g === 'HSV' ? 'beim' : 'bei' } ${ g }` }, ${ am }`, spiel: `beim ${ stand }${ heim ? '' : ' auswärts' } gegen ${ den }, ${ am }`, url: d.storys[ t ] || zettel };
 	};
 	const her = ( t ) => { const j = Math.floor( ( heute - t ) / 10000 ); return j > 1 ? `vor ${ WORT[ j ] || j } Jahren` : j === 1 ? 'vor einem Jahr' : `im ${ monat( t ) } ${ jahr( t ) }`; };

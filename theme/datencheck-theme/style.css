@@ -1838,7 +1838,7 @@ mark.offen { padding: 0 .25rem; }
 .torzeit__achse span:first-child { left: 0; translate: none; } .torzeit__achse span:last-child { right: 0; left: auto; translate: none; }
 .torzeit__knopf { margin-top: .5rem; }
 .torzeit__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); list-style: none; }
-.torzeit__legende li:not(.ist-luecke)::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
+.torzeit__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
 .torzeit__legende :is(.ist-alt, .ist-wir) { --f: var(--gruen); } .torzeit__legende .ist-die { --f: var(--schwarz); } .torzeit__legende .ist-neu { --f: var(--gruen-hell); }
 .torzeit__klein .ist-alt { --f: var(--gruen); } .torzeit__klein .ist-neu { --f: var(--gruen-hell); } .torzeit__klein .ist-da { --f: #fff; }
 .torzeit__liste { padding: 2.5rem var(--seite) 2rem; }
@@ -2206,7 +2206,7 @@ mark.offen { padding: 0 .25rem; }
 @media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele li span { font-stretch: 88%; } }
 @media (max-width: 22.4rem) { .abende__kopf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 /* Hin- und Rückspiel: Ort, Datum und Tore stehen links und rechts auf einer Höhe, auch wenn eine Zeile umbricht. */
-@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; } } }
+@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; } } }
 @media (min-width: 40rem) { .abende__kopf ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; } .partie__spiele li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; } } @media (min-width: 52rem) { .abende__kopf ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
 	.abende { --tor: 1.5rem; }
@@ -3390,6 +3390,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.transfers__inhalt.transfers__inhalt { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; padding: 3.5rem var(--seite) 0; }
 	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
 }
+/* ---------- Spielzettel von früher: Aufstellung, Weg durch den Pokal ---------- */
+.zettel__mehr { max-width: 34em; margin-top: 1rem; line-height: 1.5; text-wrap: pretty; }
+.zettel__elf p { max-width: 34em; margin-top: 1rem; font-size: var(--t4); line-height: 1.55; text-wrap: pretty; } .zettel__elf .unterzeile { margin-top: .5rem; font-size: var(--t2); }
+.zettel__weg { padding: 0 var(--seite) 3rem; } .zettel__weg .weg { margin-top: 0; }
+.stufe__spiel b a { text-decoration-thickness: 2px; text-underline-offset: .12em; } .stufe__spiel.ist-hier b { box-shadow: 0 .25rem 0 var(--gruen-hell); }
+.stufe.ist-gruppe .stufe__spiel b a { display: grid; place-items: center; width: 100%; height: 100%; }
+
 /* ---------- Tippspiel: oben die Tafel zum Tippen, daneben der Stand gegen die Rechnung ---------- */
 .tipp__kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); color: #fff; }
 .tipp__kopf :focus-visible { outline-color: #fff; } .tipp h1 { font-size: var(--g7); } .tipp__kopf .rubrik { color: var(--d-text); }

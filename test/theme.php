@@ -141,8 +141,8 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
-	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
-	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1' ) ) : array( array(), array(), array() ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer', 'Torschütze Meyer trifft, 2:4 bei Mannheim', 'Torschütze Meyer trifft, 5:2 bei Köln', 'Torschütze Meyer trifft, 1:1 gegen Frankfurt' ), array( 'Trainer Norbert Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:1 gegen Uerdingen' ), array( 'Trainer Hennes Weisweiler' ) ) );
+	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
 }
 
 $pruefe( 'Meintest du', array_map( 'dct_suche_meintest', array( 'Dortmud', 'Weisweiller', 'Schlake', 'Dortmund', 'xyzxyz' ) ), array( 'Dortmund', 'Weisweiler', 'Schalke', '', '' ) );
@@ -412,12 +412,62 @@ $titel = array(
 );
 $pruefe( 'Spielzettel: Überschriften', array_values( array_map( fn( $z ) => str_replace( "\u{a0}", ' ', dct_zettel_titel( $zettel( ...$z ) ) ), $titel ) ), array_keys( $titel ) );
 $pruefe( 'Spielzettel: Schott Mainz ist nicht Mainz 05', array( dct_archiv_verein( 'Schott Mainz' ), dct_archiv_verein( 'FSV Mainz 05' ), dct_archiv_verein( 'Viktoria Köln' ), dct_archiv_verein( '1. FC Köln' ) ), array( '', 'Mainz', '', 'Köln' ) );
-$frueher = array_combine( range( DCT_ZETTEL_AB, 2025 ), array_map( 'dct_zettel_frueher', range( DCT_ZETTEL_AB, 2025 ) ) );
+$frueher = array_combine( range( DCT_ZETTEL_AB, 2025 ), array_map( fn( $j ) => array_filter( dct_zettel_frueher( $j ), fn( $z ) => ! $z['pokal'] ), range( DCT_ZETTEL_AB, 2025 ) ) );
 $pruefe( 'Spielzettel seit 2009: 34 je Saison, der Gegner heißt in jeder Adresse gleich', array( array_unique( array_map( 'count', $frueher ) ), array_filter( array_keys( array_merge( ...array_values( $frueher ) ) ), fn( $k ) => ! preg_match( '/^(gladbach-[a-z-]+|[a-z-]+-gladbach)$/', $k ) ) ), array( array( DCT_ZETTEL_AB => 34 ), array() ) );
 $pruefe( 'Spielzettel seit 2009: Platz nach dem Spieltag wie im Spielarchiv', array_filter( $frueher, fn( $l, $j ) => array_map( fn( $z ) => $z['tabelle']['nachher'][0], array_values( $l ) ) !== dct_spielzeit( $j )['plaetze'], ARRAY_FILTER_USE_BOTH ), array() );
 $pruefe( 'Spielzettel seit 2009: Punkte passen zum Ergebnis', array_filter( array_merge( ...array_map( 'array_values', $frueher ) ), fn( $z ) => $z['tabelle']['nachher'][1] - ( $z['tabelle']['vorher'][1] ?? 0 ) !== array( 'S' => 3, 'U' => 1, 'N' => 0 )[ dct_ausgang( $z )[0] ] ), array() );
 $pruefe( 'Spielzettel seit 2009: Torfolge endet beim Ergebnis', array_filter( array_merge( ...array_map( 'array_values', $frueher ) ), fn( $z ) => $z['lauf'] && end( $z['lauf'] )[5] !== implode( ':', $z['tore'] ) ), array() );
 $pruefe( 'Spielzettel seit 2009: jeder hat eine Überschrift', array_filter( array_merge( ...array_map( 'array_values', $frueher ) ), fn( $z ) => strlen( dct_zettel_titel( $z ) ) < 10 ), array() );
+// Spielzettel zu allen Pflichtspielen seit 1965
+$je    = array_combine( range( 1965, 2025 ), array_map( 'dct_zettel_frueher', range( 1965, 2025 ) ) );
+$alte  = array_merge( ...array_map( 'array_values', array_values( $je ) ) );
+$wege  = array_merge( ...array_map( fn( $j, $l ) => array_map( fn( $k ) => "$j/$k", array_keys( $l ) ), array_keys( $je ), $je ) );
+$nenne = fn( $z ) => $z['jahr'] . ' ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z );
+$fertig = count( array_filter( dct_alle_spiele(), fn( $s ) => empty( $s['laeuft'] ) ) );
+$pruefe( 'Spielzettel seit 1965: einer je Pflichtspiel, jede Adresse nur einmal', array( count( $alte ), count( array_unique( $wege ) ) ), array_fill( 0, 2, $fertig + count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] >= 1965 && $s['saison'] < 2026 ) ) + count( dct_relegation() ) ) );
+$pruefe( 'Spielzettel seit 1965: Adressen nur aus Kleinbuchstaben, Ziffern und Strichen', array_filter( $wege, fn( $w ) => ! preg_match( '~^\d{4}/(pokal-|europa-|relegation-)?(gladbach-[a-z0-9-]+|[a-z0-9-]+-gladbach)(-wiederholung)?$~', $w ) ), array() );
+$pruefe( 'Spielzettel seit 1965: Torfolge endet beim Ergebnis und läuft vorwärts', array_map( $nenne, array_filter( $alte, fn( $z ) => $z['lauf'] && ( end( $z['lauf'] )[5] !== implode( ':', $z['tore'] ) || array_filter( array_keys( $z['lauf'] ), fn( $i ) => $i && array( ! $z['lauf'][ $i - 1 ][1], $z['lauf'][ $i - 1 ][0] ) > array( ! $z['lauf'][ $i ][1], $z['lauf'][ $i ][0] ) ) ) ) ), array() );
+$pruefe( 'Spielzettel seit 1965: Minuten ergeben immer das ganze Spiel', array_map( $nenne, array_filter( $alte, fn( $z ) => null !== $z['lauf'] && array_sum( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $z ), $z['dauer'] ) ) ) !== $z['dauer'] ) ), array() );
+$pruefe( 'Spielzettel seit 1965: So viele haben eine Torfolge', array( count( array_filter( $alte, fn( $z ) => ! $z['pokal'] && null !== $z['lauf'] ) ), count( array_filter( $alte, fn( $z ) => $z['pokal'] && null !== $z['lauf'] ) ) ), array( 1980, 308 ) );
+$pruefe( 'Spielzettel seit 1965: Namen der Torschützen sehen aus wie Namen', array_values( array_unique( array_filter( array_merge( ...array_map( fn( $z ) => array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), $z['lauf'] ?? array() ), $alte ) ), fn( $n ) => ! preg_match( '/^(\p{Lu}\. ?)?[\p{L}’\' .-]*\p{L}$/u', $n ) ) ) ), array() );
+$wer = fn( $l ) => array_count_values( $l );
+$anders = array();
+foreach ( dct_alle_spiele() as $s ) {
+	$z = array_values( array_filter( $je[ dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ) ] ?? array(), fn( $z ) => ! $z['pokal'] && $z['zeit'] === $s['datum'] && ! empty( $z['fertig'] ) && $z['lauf'] ) )[0] ?? null;
+	if ( $z && preg_match_all( '/(\D+?) (\d[^;]*)(?:; |$)/u', $s['schuetzen'], $t, PREG_SET_ORDER ) ) {
+		$da   = array();
+		$hier = array();
+		foreach ( $t as $x ) {
+			$da[ $x[1] ] = count( explode( ', ', $x[2] ) );
+		}
+		foreach ( $z['lauf'] as $x ) {
+			$name = 'Eigentor' === $x[4] ? 'Eigentor' : $x[3];
+			$hier = $x[2] === $z['heim'] ? array_merge( $hier, array( $name => ( $hier[ $name ] ?? 0 ) + 1 ) ) : $hier;
+		}
+		ksort( $da );
+		ksort( $hier );
+		if ( $da !== $hier ) {
+			$anders[] = $nenne( $z ) . ': ' . implode( ', ', array_keys( $da ) ) . ' / ' . implode( ', ', array_keys( $hier ) );
+		}
+	}
+}
+$pruefe( 'Spielzettel seit 1965: Torschützen wie im Spielarchiv', $anders, array() );
+$kopf = array_map( 'dct_zettel_kurztitel', $alte );
+$pruefe( 'Spielzettel seit 1965: Titel höchstens 62 Zeichen und jeder nur einmal', array( array_filter( $kopf, fn( $t ) => mb_strlen( $t ) > 62 ), count( array_unique( $kopf ) ) ), array( array(), count( $alte ) ) );
+$pruefe( 'Spielzettel seit 1965: Im Suchtitel steht Europapokal', array( array_filter( $kopf, fn( $t ) => preg_match( '/Landesmeister|Pokalsieger/', $t ) ), in_array( 'Gladbach gegen Inter Mailand 7:1, Europapokal 1971/72', $kopf, true ) ), array( array(), true ) );
+$pruefe( 'Spielzettel seit 1965: Beschreibungen mit 120 bis 155 Zeichen, Vereinsname und Jahr', array_map( $nenne, array_filter( $alte, fn( $z ) => ( $b = dct_zettel_beschreibung( $z ) ) && ( mb_strlen( $b ) < 120 || mb_strlen( $b ) > 155 || ! str_contains( $b, 'Borussia Mönchengladbach' ) || ! str_contains( $b, wp_date( 'Y', $z['zeit'] ) ) ) ) ), array() );
+$pruefe( 'Spielzettel seit 1965: jeder hat eine Überschrift', array_map( $nenne, array_filter( $alte, fn( $z ) => mb_strlen( dct_zettel_titel( $z ) ) < 3 ) ), array() );
+$plan = array( wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf', 'post_category' => array( get_category_by_slug( 'kull' )->term_id ) ) ) );
+update_post_meta( $plan[0], 'fd_tag', '1985-11-27' );
+$real = array_values( array_filter( $alte, fn( $z ) => '19851127' === wp_date( 'Ymd', $z['zeit'] ) ) )[0];
+$pruefe( 'Große Spiele: Eine geplante Geschichte hält das Spiel aus dem Index, noch ohne Link', array( dct_zettel_im_index( $real ), dct_zettel_geschichte( $real ), in_array( dct_zettel_url( $real, 1985 ), dct_zettel_grosse(), true ) ), array( false, null, false ) );
+wp_delete_post( $plan[0], true );
+$im   = array_values( array_map( fn( $z ) => dct_zettel_url( $z, $z['jahr'] ), array_filter( $alte, 'dct_zettel_im_index' ) ) );
+$groß = dct_zettel_grosse();
+sort( $im );
+sort( $groß );
+$pruefe( 'Große Spiele: Robots und Sitemap meinen dieselben, 50 bis 80, alle mit Torfolge', array( $im, count( $im ) >= 50 && count( $im ) <= 80, count( array_unique( DCT_ZETTEL_GROSS ) ), array_diff( DCT_ZETTEL_GROSS, array_map( fn( $z ) => (int) wp_date( 'Ymd', $z['zeit'] ), array_filter( $alte, fn( $z ) => null !== $z['lauf'] ) ) ) ), array( $groß, true, count( DCT_ZETTEL_GROSS ), array() ) );
+$pruefe( 'Deine Spiele: abweichende Adressen führen zu einem Spielzettel', array_filter( dct_dein_anders(), fn( $w ) => ! dct_zettel_gibt( (int) $w, substr( strstr( $w, '/' ), 1 ) ) ), array() );
 $pruefe( 'Namen: Akzente und Vornamen', array_map( 'dct_schuetze', array( 'H. Tabakovic', 'Perisic, Ivan', 'De Jong', 'Kevin de Bruyne', 'castro' ) ), array( 'Tabaković', 'Perišić', 'de Jong', 'de Bruyne', 'Castro' ) );
 $d  = dct_saison();
 $al = $d ? dct_zettel( $d['jahr'] ) : array();

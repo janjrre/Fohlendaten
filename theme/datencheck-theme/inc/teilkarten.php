@@ -166,7 +166,7 @@ function dct_tb_deine_spiele() {
 	);
 }
 
-/** „Minute für Minute“: neunzig Säulen, jedes Kästchen ein Tor. Unten die Tore bis 1999, darüber die seit 2009. */
+/** „Minute für Minute“: neunzig Säulen, jedes Kästchen ein Tor. Unten die Tore bis 2009, darüber die seitdem. */
 function dct_tb_minuten() {
 	$tore = dct_minuten_tore();
 	if ( count( $tore ) < 90 ) {
@@ -178,7 +178,7 @@ function dct_tb_minuten() {
 		'titel'  => 'Minute für Minute',
 		'rubrik' => number_format( array_sum( $alle ), 0, ',', '.' ) . ' Ligatore seit 1965, sortiert nach der Spielminute',
 		'jahr'   => '',
-		'fuss'   => "Jedes Kästchen ist ein Tor, dunkel\u{a0}bis\u{a0}1999, hell\u{a0}seit\u{a0}2009",
+		'fuss'   => "Jedes Kästchen ist ein Tor, dunkel\u{a0}bis\u{a0}2009, hell\u{a0}seitdem",
 		'rechts' => function ( $bild ) use ( $alt, $alle ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
 			$h = 560 / max( $alle );

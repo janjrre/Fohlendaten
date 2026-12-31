@@ -1,0 +1,451 @@
+<?php
+/**
+ * Spielzettel zu allen Pflichtspielen vor dem Start des Blogs: Bundesliga seit 1965, DFB-Pokal, Europapokal und Relegation.
+ *
+ * Ergebnis und Datum kommen aus daten/alle-spiele.json und daten/pokal.json. Torfolge, Zuschauer, Schiedsrichter und Aufstellung stehen je
+ * Spielzeit in daten/spiele/1971.json und werden erst gelesen, wenn jemand ein Spiel aus dieser Spielzeit öffnet. Gebaut und mit einer
+ * zweiten Quelle verglichen werden diese Dateien von werkzeuge/spielseiten.py. Je Spiel, mit dem Tag als Schlüssel (steht nur der Monat fest,
+ * mit h oder a dahinter): t Tore wie in daten/zettel.json, q Quelle der Tore, w Artikel bei Wikipedia, n Spieltag, z Zuschauer, s Schiedsrichter,
+ * a Aufstellung und Trainer, e verschossene Elfmeter und r Platzverweise (Minute, Gladbacher, Name). Fehlt t, kennt keine Quelle die Tore.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/** Endspiele auf neutralem Platz, bei denen Gladbach als zweites Team angesetzt war. */
+const DCT_ZETTEL_ALS_GAST = array( 19770525, 19840531, 19920523 );
+
+/**
+ * Große Spiele vor 2026, die bei Suchmaschinen erscheinen dürfen. Alle anderen alten Spielzettel sind für Leser da: Tausende ähnliche Seiten
+ * würden die Beiträge verdecken. Fehlt die Torfolge oder gibt es zu dem Tag eine eigene Geschichte, bleibt auch von diesen Spielen die Seite weg.
+ */
+const DCT_ZETTEL_GROSS = array(
+	19650814, 19670107, 19671104,
+	19700430, 19701021, 19701104, 19710605, 19711020, 19711103, 19730411, 19730510, 19730523, 19730623, 19750521, 19750614, 19760303, 19760317, 19760612, 19770406, 19770420, 19770521, 19770525, 19780329, 19780412, 19780429, 19790424, 19790509, 19790523,
+	19800319, 19800422, 19800507, 19800521, 19840501, 19840531, 19841011, 19841107, 19851127, 19851211, 19870422,
+	19920407, 19920523, 19950624, 19951014, 19960910, 19960925, 19981030, 19981107,
+	20110423, 20110514, 20110519, 20110525, 20110807, 20120120, 20120321, 20130214, 20130221, 20150322, 20150523, 20151125, 20151205, 20151208, 20160824, 20161101, 20170216, 20170223, 20170309, 20170316, 20170425, 20191207, 20191212,
+	20200311, 20200627, 20201021, 20201027, 20201103, 20201209, 20210108, 20210224, 20211027, 20230218, 20240312,
+);
+
+/** Die Relegation 2011 zählt weder zur Liga noch zum Pokal. Aufgebaut wie dct_pokal(). */
+function dct_relegation() {
+	$aus = array();
+	foreach ( array( array( 19, 'Hinspiel', 1, 1, 0 ), array( 25, 'Rückspiel', 0, 1, 1 ) ) as $r ) {
+		$aus[] = array( 'saison' => 2010, 'wett' => 'Relegation', 'runde' => $r[1], 'datum' => gmmktime( 12, 0, 0, 5, $r[0], 2011 ), 'sicher' => true, 'heim' => $r[2], 'gegner' => 'Bochum', 'tore' => $r[3], 'gegen' => $r[4], 'lang' => false, 'elfer' => null, 'ort' => '', 'hinweis' => '', 'gruppe' => 0, 'zaehlt' => true );
+	}
+	return $aus;
+}
+
+/** Torfolge aus daten/zettel.json oder daten/spiele: je Tor Minute, Schalter (1 erste Hälfte, 2 Heimtor, 4 Eigentor, 8 Elfmeter) und Name. */
+function dct_zettel_lauf_lesen( $tore ) {
+	if ( null === $tore ) {
+		return null;
+	}
+	$lauf  = array();
+	$stand = array( 0, 0 );
+	foreach ( $tore as list( $minute, $was, $name ) ) {
+		++$stand[ $was & 2 ? 0 : 1 ];
+		$lauf[] = array( $minute, (bool) ( $was & 1 ), (bool) ( $was & 2 ), $name, $was & 4 ? 'Eigentor' : ( $was & 8 ? 'Elfmeter' : '' ), $stand[0] . ':' . $stand[1] );
+	}
+	return $lauf;
+}
+
+/**
+ * Die Ligaspiele einer Spielzeit vor 2009 mit Platz und Punkten davor und danach. Bis 1995 gab es für einen Sieg zwei Punkte.
+ */
+function dct_zettel_liga_frueher( $jahr ) {
+	static $alle = null;
+	if ( null === $alle ) {
+		$alle = array();
+		foreach ( dct_archiv()['spiele'] as $z ) {
+			$alle[ dct_spielzeit_von( abs( $z[0] ) ) ][] = $z;
+		}
+	}
+	$roh = $alle[ $jahr ] ?? array();
+	usort( $roh, fn( $a, $b ) => abs( $a[0] ) <=> abs( $b[0] ) );
+	$plaetze = dct_plaetze( $jahr, array_map( fn( $z ) => abs( $z[0] ), $roh ) );
+	$zeiten  = array_column( dct_archiv()['zeiten'], 1, 0 );
+	$punkte  = 0;
+	$aus     = array();
+	foreach ( $roh as $i => $z ) {
+		$s       = dct_archiv_spiel( $z );
+		$vorher  = $i ? array( $plaetze[ $i - 1 ], $punkte ) : null;
+		$punkte += $s['tore'] > $s['gegen'] ? ( $jahr < 1995 ? 2 : 3 ) : ( $s['tore'] === $s['gegen'] ? 1 : 0 );
+		$aus[]   = array(
+			'id'      => 0,
+			'zeit'    => $s['datum'],
+			'pokal'   => false,
+			'nummer'  => 0,
+			'runde'   => '',
+			'heim'    => $s['heim'],
+			'gegner'  => $s['gegner'],
+			'tore'    => $s['heim'] ? array( $s['tore'], $s['gegen'] ) : array( $s['gegen'], $s['tore'] ),
+			'zusatz'  => '',
+			'halb'    => null,
+			'dauer'   => 90,
+			'lauf'    => null,
+			'tabelle' => array( 'vorher' => $vorher, 'nachher' => array( $plaetze[ $i ], $punkte ), 'ab' => null ),
+			'liga'    => (int) ( $zeiten[ $jahr ] ?? 1 ),
+			'hinweis' => $s['schuetzen'] && ! preg_match( '/\d/', $s['schuetzen'] ) ? $s['schuetzen'] : '',
+			'fertig'  => true,
+		);
+	}
+	return $aus;
+}
+
+/**
+ * Ein Spiel aus dct_pokal() als Spielzettel. Der Stand gilt ohne das Elfmeterschießen, das steht in „elfer“ aus Gladbacher Sicht.
+ */
+function dct_zettel_aus_pokal( $s ) {
+	$heim = 2 === $s['heim'] ? ! in_array( (int) wp_date( 'Ymd', $s['datum'] ), DCT_ZETTEL_ALS_GAST, true ) : (bool) $s['heim'];
+	return array(
+		'id'      => 0,
+		'zeit'    => $s['datum'],
+		'pokal'   => true,
+		'nummer'  => 0,
+		'runde'   => $s['runde'],
+		'heim'    => $heim,
+		'gegner'  => $s['gegner'],
+		'tore'    => $heim ? array( $s['tore'], $s['gegen'] ) : array( $s['gegen'], $s['tore'] ),
+		'zusatz'  => $s['elfer'] ? 'n. E.' : ( $s['lang'] ? 'n. V.' : '' ),
+		'halb'    => null,
+		'dauer'   => $s['lang'] ? 120 : 90,
+		'lauf'    => null,
+		'tabelle' => null,
+		'wett'    => $s['wett'],
+		'elfer'   => $s['elfer'],
+		'sicher'  => $s['sicher'],
+		'ort'     => $s['ort'],
+		'neutral' => 2 === $s['heim'],
+		'hinweis' => $s['zaehlt'] ? '' : 'nicht gewertet',
+		'fertig'  => true,
+	);
+}
+
+/**
+ * Pokal, Europapokal und Relegation einer Spielzeit ohne Torfolge.
+ */
+function dct_zettel_pokal_frueher( $jahr ) {
+	return array_map( 'dct_zettel_aus_pokal', array_values( array_filter( array_merge( dct_pokal(), dct_relegation() ), fn( $s ) => $s['saison'] === $jahr ) ) );
+}
+
+/** Steht der Tag nicht fest, unterscheidet der Ort Hin- und Rückspiel. */
+function dct_zettel_schluessel( $z ) {
+	return $z['sicher'] ?? true ? wp_date( 'Ymd', $z['zeit'] ) : wp_date( 'Ym', $z['zeit'] ) . ( $z['heim'] ? 'h' : 'a' );
+}
+
+/**
+ * Alle Spielzettel einer abgeschlossenen Spielzeit, das erste Spiel zuerst. Mit $ganz kommen Torfolge und Aufstellung dazu, für eine Adresse reicht
+ * es ohne. Wurde ein Spiel wiederholt, hängt am zweiten „-wiederholung“.
+ */
+function dct_zettel_frueher( $jahr, $ganz = true ) {
+	static $kurz   = array();
+	static $fertig = array();
+	if ( ! isset( $kurz[ $jahr ] ) ) {
+		$kurz[ $jahr ] = array();
+		$roh           = in_array( $jahr, array_column( dct_archiv()['zeiten'], 0 ), true ) ? array_merge( $jahr < DCT_ZETTEL_AB ? dct_zettel_liga_frueher( $jahr ) : dct_zettel_liga_datei( $jahr ), dct_zettel_pokal_frueher( $jahr ) ) : array();
+		usort( $roh, fn( $a, $b ) => array( $a['zeit'], $a['heim'] ) <=> array( $b['zeit'], $b['heim'] ) );
+		foreach ( $roh as $z ) {
+			if ( isset( $kurz[ $jahr ][ dct_zettel_kurz( $z ) ] ) ) {
+				$z['nochmal'] = '-wiederholung';
+			}
+			$kurz[ $jahr ][ dct_zettel_kurz( $z ) ] = $z + array( 'jahr' => $jahr );
+		}
+	}
+	if ( ! $ganz ) {
+		return $kurz[ $jahr ];
+	}
+	if ( ! isset( $fertig[ $jahr ] ) ) {
+		$datei           = get_template_directory() . '/daten/spiele/' . $jahr . '.json';
+		$dazu            = $kurz[ $jahr ] && is_file( $datei ) ? (array) wp_json_file_decode( $datei, array( 'associative' => true ) ) : array();
+		$fertig[ $jahr ] = array_map( function ( $z ) use ( $dazu ) {
+			$d = $dazu[ dct_zettel_schluessel( $z ) ] ?? array();
+			if ( ! $d || empty( $z['fertig'] ) ) {
+				return $z;
+			}
+			$z['lauf']   = dct_zettel_lauf_lesen( $d['t'] ?? null );
+			$z['nummer'] = $d['n'] ?? 0;
+			$z['runde']  = $z['nummer'] ? $z['nummer'] . '. Spieltag' : $z['runde'];
+			return $z + array( 'quelle' => $d['q'] ?? '', 'artikel' => $d['w'] ?? '', 'leute' => $d['z'] ?? 0, 'pfiff' => $d['s'] ?? '', 'elf' => $d['a'] ?? null, 'verschossen' => $d['e'] ?? array(), 'rot' => $d['r'] ?? array() );
+		}, $kurz[ $jahr ] );
+	}
+	return $fertig[ $jahr ];
+}
+
+/** Der Spielzettel zu einem Spiel aus dct_pokal() oder dct_relegation(), leer, solange es keinen gibt. */
+function dct_pokal_zettel_url( $s ) {
+	foreach ( dct_zettel_frueher( $s['saison'], false ) as $z ) {
+		if ( $z['pokal'] && $z['zeit'] === $s['datum'] && ( $s['sicher'] || $z['heim'] === (bool) $s['heim'] ) ) {
+			return dct_zettel_url( $z, $s['saison'] );
+		}
+	}
+	return dct_zettel_am( $s['datum'], true );
+}
+
+/* ---------- Worte ---------- */
+
+/** „DFB-Pokal“, „UEFA-Cup“, „Relegation“, leer in der Liga. */
+function dct_zettel_wett( $z ) {
+	return $z['wett'] ?? ( $z['pokal'] ? 'DFB-Pokal' : '' );
+}
+
+/** „Samstag, 16. Oktober 1971“, bei unsicherem Tag „April 1975“. */
+function dct_zettel_tag( $z, $form = 'l, j. F Y' ) {
+	return wp_date( $z['sicher'] ?? true ? $form : 'F Y', $z['zeit'] );
+}
+
+/** Der Name eines Torschützen. In den alten Daten steht er schon so da, wie er heißen soll. */
+function dct_zettel_schuetze( $z, $t ) {
+	return empty( $z['fertig'] ) ? dct_schuetze( $t[3] ) : $t[3];
+}
+
+/**
+ * Gladbachs Torschützen in einem Ligaspiel aus dem Archiv: „Netzer (8.), Heynckes (20., 83. per Elfmeter)“. Zwischen 1999 und 2009 kennt das
+ * Archiv sie nicht, dann kommen sie vom Spielzettel. Leer, wenn sie auch dort fehlen.
+ */
+function dct_archiv_wer( $s ) {
+	if ( $s['schuetzen'] || ! $s['tore'] || ! $s['sicher'] ) {
+		return $s['schuetzen'] ? dct_archiv_tore( $s['schuetzen'] ) : '';
+	}
+	$tag = wp_date( 'Ymd', $s['datum'] );
+	$aus = array();
+	foreach ( dct_zettel( dct_spielzeit_von( (int) $tag ) ) as $z ) {
+		if ( ! $z['pokal'] && wp_date( 'Ymd', $z['zeit'] ) === $tag ) {
+			foreach ( $z['lauf'] ?? array() as $t ) {
+				if ( $t[2] === $z['heim'] ) {
+					$aus[ 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ) ][] = dct_zettel_minute( $t, $z['dauer'] ) . ( 'Elfmeter' === $t[4] ? ' per Elfmeter' : '' );
+				}
+			}
+		}
+	}
+	return implode( ', ', array_map( fn( $n, $m ) => $n . ' (' . implode( ', ', $m ) . ')', array_keys( $aus ), $aus ) );
+}
+
+/** Trafen beide Teams in derselben Minute, weiß die Quelle nicht, wer zuerst. */
+function dct_zettel_offene_folge( $z ) {
+	foreach ( empty( $z['fertig'] ) ? array() : array_slice( $z['lauf'] ?? array(), 1 ) as $i => $t ) {
+		$davor = $z['lauf'][ $i ];
+		if ( $t[0] === $davor[0] && $t[1] === $davor[1] && $t[2] !== $davor[2] ) {
+			return 'In der ' . dct_zettel_minute( $t, $z['dauer'] ) . ' Minute trafen beide Teams. Wer zuerst, steht nicht in der Quelle.';
+		}
+	}
+	return '';
+}
+
+/**
+ * Wo ein Pokalspiel im Weg der Spielzeit steht: weg, schritt, nr (von 0 an) und letztes. Null, wenn es der Weg nicht kennt.
+ */
+function dct_zettel_lage( $z ) {
+	foreach ( $z['pokal'] && 'Relegation' !== dct_zettel_wett( $z ) && isset( $z['jahr'] ) && ! empty( $z['fertig'] ) ? dct_pokal_wege( $z['jahr'] ) : array() as $weg ) {
+		foreach ( $weg['schritte'] as $s ) {
+			foreach ( $s['spiele'] as $i => $x ) {
+				if ( $x['datum'] === $z['zeit'] && ( $x['sicher'] || (bool) $x['heim'] === $z['heim'] ) ) {
+					return array( 'weg' => $weg, 'schritt' => $s, 'nr' => $i, 'letztes' => $i === count( $s['spiele'] ) - 1 );
+				}
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Was das Ergebnis im Pokal hieß: „Zusammen 4:3, damit war Gladbach eine Runde weiter.“
+ */
+function dct_zettel_pokalsatz( $z ) {
+	list( $wir, $die ) = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+	if ( 'Relegation' === dct_zettel_wett( $z ) ) {
+		return 'Hinspiel' === $z['runde'] ? 'Im Rückspiel sechs Tage später reichte ein 1:1, Gladbach blieb in der Bundesliga.' : 'Mit dem 1:0 aus dem Hinspiel reichte das. Gladbach blieb in der Bundesliga.';
+	}
+	$l = dct_zettel_lage( $z );
+	if ( ! $l ) {
+		return $wir === $die ? '' : ( $wir > $die ? ( 'Finale' === $z['runde'] ? 'Gladbach gewinnt den DFB-Pokal.' : 'Gladbach ist eine Runde weiter.' ) : 'Damit war der Pokal für Gladbach vorbei.' );
+	}
+	$s      = $l['schritt'];
+	$spiele = $s['spiele'];
+	$finale = 'Finale' === $s['runde'];
+	$name   = dct_pokal_name( $s['wett'] );
+	if ( $spiele[0]['gruppe'] ) {
+		$folgt = strstr( $s['satz'], 'weiter' );
+		return 'Die Gruppe beendete Gladbach auf Platz ' . $spiele[0]['gruppe'] . ( $folgt ? ', es ging ' . $folgt : ( $s['weiter'] ? ' und kam weiter' : ' und schied aus' ) ) . '.';
+	}
+	$zaehlt = array_values( array_filter( $spiele, fn( $x ) => $x['zaehlt'] ) );
+	$ende   = end( $spiele );
+	$durch  = str_contains( $s['satz'], 'Auswärtstore' ) ? ' durch die Auswärtstore' : '';
+	$dann   = array_column( $l['weg']['schritte'], 'runde' );
+	$dann   = $dann[ (int) array_search( $s['runde'], $dann, true ) + 1 ] ?? '';
+	$folge  = $finale ? ( $s['weiter'] ? "gewann Gladbach$durch den $name" : "war das Finale$durch verloren" ) : ( $s['weiter'] ? ( str_ends_with( $dann, 'finale' ) || 'Finale' === $dann ? "stand Gladbach$durch im $dann" : "war Gladbach$durch eine Runde weiter" ) : "war Gladbach$durch ausgeschieden" );
+	$folge  = str_starts_with( $s['satz'], 'Weiter in der ' ) ? 'ging es' . strstr( $s['satz'], ' in der' ) . ' weiter' : $folge;
+	$stand  = fn( $x ) => $x['tore'] . ':' . $x['gegen'] . ( $x['elfer'] ? ', im Elfmeterschießen ' . $x['elfer'][0] . ':' . $x['elfer'][1] : ( $x['lang'] ? ' nach Verlängerung' : '' ) );
+	if ( ! $spiele[ $l['nr'] ]['zaehlt'] ) {
+		return 'Das Spiel wurde nicht gewertet und am ' . dct_pokal_tag( $ende ) . ( $ende['ort'] ? ' in ' . $ende['ort'] : '' ) . ' wiederholt, ' . $stand( $ende ) . '.';
+	}
+	// 1971/72 und 1972/73 gab es auch im DFB-Pokal Hin- und Rückspiel, sonst nach einem Unentschieden eine Wiederholung.
+	if ( 'DFB-Pokal' === $s['wett'] && ( 1 === count( $spiele ) || ! in_array( $z['jahr'], array( 1971, 1972 ), true ) ) ) {
+		if ( ! $l['letztes'] ) {
+			$x = $spiele[ $l['nr'] + 1 ];
+			return 'Also gab es eine Wiederholung. Sie endete ' . ( $x['heim'] ? 'zu Hause ' : 'auswärts ' ) . $stand( $x ) . ', ' . ( $x['tore'] === $x['gegen'] && ! $x['elfer'] ? 'also' : 'damit' ) . ' ' . $folge . '.';
+		}
+		return $finale ? ( $ende['elfer'] ? 'Nach 120 Minuten hatte es ' . $wir . ':' . $die . ' gestanden.' : ( $s['weiter'] ? 'Gladbach gewann den DFB-Pokal.' : 'Der Pokal ging an den Gegner.' ) ) : ( $s['weiter'] ? 'Damit ' . $folge . '.' : 'Damit war der Pokal für Gladbach vorbei.' );
+	}
+	if ( count( $zaehlt ) < 2 ) {
+		return $finale ? ( $s['weiter'] ? "Gladbach gewann den $name." : 'Damit war das Finale verloren.' ) : 'Damit ' . $folge . '.';
+	}
+	$summe = array_sum( array_column( $zaehlt, 'tore' ) ) . ':' . array_sum( array_column( $zaehlt, 'gegen' ) );
+	if ( ! $l['letztes'] ) {
+		return 'Das Rückspiel ' . ( $ende['ort'] ? 'in ' . $ende['ort'] : ( $ende['heim'] ? 'zu Hause' : 'auswärts' ) ) . ' endete ' . $stand( $ende ) . ', damit ' . $folge . '.';
+	}
+	return 'Mit dem Hinspiel zusammen ' . $summe . ', damit ' . $folge . '.';
+}
+
+/**
+ * Was an einem Pokalspiel auffällt, aus allen Pokalspielen seit 1965 bis zu diesem Tag: array( Zahl, Text, Zusatz ).
+ */
+function dct_zettel_pokalfakten( $z ) {
+	$wett = dct_zettel_wett( $z );
+	if ( empty( $z['fertig'] ) || 'Relegation' === $wett ) {
+		return array();
+	}
+	$dfb    = 'DFB-Pokal' === $wett;
+	$wo     = $dfb ? 'DFB-Pokal' : 'Europapokal';
+	$bisher = array_values( array_filter( dct_pokal(), fn( $s ) => $s['zaehlt'] && ( 'DFB-Pokal' === $s['wett'] ) === $dfb && $s['datum'] < $z['zeit'] ) );
+	list( $wir, $die ) = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+	$am     = fn( $s ) => ( $s['sicher'] ? 'am ' : 'im ' ) . dct_pokal_tag( $s );
+	$liste  = array();
+	if ( $bisher ) {
+		$b       = dct_bilanz( $bisher );
+		$liste[] = array( ( count( $bisher ) + 1 ) . '.', "Spiel im $wo seit 1965", 'Davor ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . dct_menge( $b[1], 'Unentschieden', 'Unentschieden' ) . ' und ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', das Ergebnis nach 90 oder 120 Minuten zählt.' );
+		$hoch    = array_filter( $bisher, fn( $s ) => ( $s['tore'] - $s['gegen'] ) * ( $wir <=> $die ) >= abs( $wir - $die ) );
+		$gleich  = array_filter( $bisher, fn( $s ) => $s['tore'] === $wir && $s['gegen'] === $die );
+		if ( abs( $wir - $die ) > 2 && ! $hoch ) {
+			usort( $bisher, fn( $x, $y ) => ( ( $y['tore'] - $y['gegen'] ) <=> ( $x['tore'] - $x['gegen'] ) ) * ( $wir <=> $die ) );
+			$liste[] = array( "$wir:$die", ( $wir > $die ? 'Höchster Sieg' : 'Höchste Niederlage' ) . " im $wo bis zu diesem Tag", 'Davor war es ein ' . $bisher[0]['tore'] . ':' . $bisher[0]['gegen'] . ' gegen ' . dct_gegner_den( $bisher[0]['gegner'] ) . ' ' . $am( $bisher[0] ) . '.' );
+		} elseif ( $gleich ) {
+			$s       = end( $gleich );
+			$liste[] = array( ( count( $gleich ) + 1 ) . '.', "Mal $wir:$die aus Gladbacher Sicht", "Im $wo seit 1965. Davor zuletzt " . $am( $s ) . ' gegen ' . dct_gegner_den( $s['gegner'] ) . '.' );
+		}
+	}
+	$gegen = fn( $s ) => dct_gegner_heute( $s['gegner'] ) === dct_gegner_heute( $z['gegner'] );
+	$treff = array_merge( array_filter( dct_pokal(), $gegen ), array_filter( dct_alle_spiele(), $gegen ) );
+	usort( $treff, fn( $x, $y ) => $x['datum'] <=> $y['datum'] );
+	$davor = array_filter( $treff, fn( $s ) => $s['datum'] < $z['zeit'] );
+	$dann  = count( $treff ) - count( $davor ) - 1;
+	$wer   = dct_gegner_den( $z['gegner'] );
+	if ( $davor ) {
+		$s       = end( $davor );
+		$liste[] = array( ( count( $davor ) + 1 ) . '.', "Pflichtspiel gegen $wer seit 1965", 'Das davor endete ' . $s['tore'] . ':' . $s['gegen'] . ', ' . dct_pokal_tag( $s ) . '.' );
+	} else {
+		$liste[] = array( '1.', "Pflichtspiel gegen $wer seit 1965", $dann > 0 ? 'Danach ' . ( 1 === $dann ? 'kam noch eines dazu.' : "kamen noch $dann dazu." ) : 'Es blieb das einzige.' );
+	}
+	return $liste;
+}
+
+/**
+ * Zuschauer und Schiedsrichter in einer Zeile, soweit bekannt.
+ */
+function dct_zettel_rahmen( $z ) {
+	$ort  = empty( $z['ort'] ) ? '' : 'in ' . $z['ort'];
+	$teil = array_filter( array( $ort, empty( $z['leute'] ) ? '' : number_format( $z['leute'], 0, ',', '.' ) . ' Zuschauer', empty( $z['pfiff'] ) ? '' : 'Schiedsrichter ' . $z['pfiff'] ) );
+	return ucfirst( implode( ', ', $teil ) );
+}
+
+/**
+ * Platzverweise und verschossene Elfmeter, soweit die Quelle sie nennt: Sätze ohne Anspruch auf Vollständigkeit.
+ */
+function dct_zettel_beiwerk( $z ) {
+	$nenne = fn( $l ) => implode( ', ', array_map( fn( $x ) => $x[2] . ( $x[1] ? '' : ' (' . $z['gegner'] . ')' ) . ' in der ' . $x[0] . '. Minute', $l ) );
+	$aus   = array();
+	if ( ! empty( $z['verschossen'] ) ) {
+		$aus[] = 'Einen Elfmeter vergab ' . $nenne( $z['verschossen'] ) . '.';
+	}
+	if ( ! empty( $z['rot'] ) ) {
+		$aus[] = 'Vom Platz ' . ( 1 === count( $z['rot'] ) ? 'flog ' : 'flogen ' ) . $nenne( $z['rot'] ) . '.';
+	}
+	return implode( ' ', $aus );
+}
+
+/** Woher die Angaben zu einem alten Spiel stammen. RSSSF erlaubt die Übernahme, wenn die Verfasser genannt sind. */
+function dct_zettel_quelle( $z ) {
+	$rsssf = '<a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>';
+	$autor = ' (Matthias Arnhold, Marcel Haisma, Antonio Zea)';
+	$wiki  = '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( str_replace( ' ', '_', $z['artikel'] ?? '' ) ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
+	$von   = array( 'R' => $rsssf . ( $z['pokal'] ? $autor : '' ), 'W' => $wiki, 'T' => '<a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>', 'A' => 'Fohlendaten, Seite „Große Abende“' )[ $z['quelle'] ?? '' ] ?? '';
+	return ( $von ? "Torfolge: $von. " : '' ) . ( ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? "Aufstellung: $rsssf$autor. " : '' ) . ( $z['pokal'] ? dct_pokal_quelle() : dct_archiv_quelle() );
+}
+
+/** Für die Seite „Bildnachweise“: woher die Spielzettel vor dem Start des Blogs ihre Tore haben. */
+function dct_zettel_quelle_lang() {
+	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
+}
+
+/* ---------- Suchmaschinen ---------- */
+
+/**
+ * Darf der Spielzettel in den Index? Danach richten sich das Robots-Feld und die Sitemap.
+ */
+function dct_zettel_im_index( $z ) {
+	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) && ! ( ( $z['sicher'] ?? true ) && in_array( wp_date( 'Y-m-d', $z['zeit'] ), dct_zettel_geschichten_geplant(), true ) ) );
+}
+
+/**
+ * Tage aller Geschichten aus der Kull, auch der geplanten und der Entwürfe. Sonst nähme Google die Spielseite auf und müsste sie
+ * wieder streichen, sobald die Geschichte erscheint.
+ */
+function dct_zettel_geschichten_geplant() {
+	static $tage = null;
+	$tage ??= array_filter( array_map( fn( $id ) => dct_feld( $id, 'tag' ), get_posts( array( 'post_status' => array( 'publish', 'future', 'draft' ), 'category_name' => 'kull', 'numberposts' => 200, 'fields' => 'ids' ) ) ) );
+	return $tage;
+}
+
+/** Der Beitrag, der genau von diesem Spiel erzählt, sonst null. */
+function dct_zettel_geschichte( $z ) {
+	return $z['sicher'] ?? true ? ( dct_pokal_geschichten()[ wp_date( 'Ymd', $z['zeit'] ) ] ?? null ) : null;
+}
+
+/** Alle großen Spiele von früher, die in den Index dürfen: Adressen für die Sitemap. */
+function dct_zettel_grosse() {
+	$aus = array();
+	foreach ( DCT_ZETTEL_GROSS as $tag ) {
+		$jahr = dct_spielzeit_von( $tag );
+		foreach ( dct_zettel( $jahr ) as $z ) {
+			if ( (int) wp_date( 'Ymd', $z['zeit'] ) === $tag && dct_zettel_im_index( $z + array( 'jahr' => $jahr ) ) ) {
+				$aus[] = dct_zettel_url( $z, $jahr );
+			}
+		}
+	}
+	return $aus;
+}
+
+/**
+ * Titel für die Trefferliste, höchstens 62 Zeichen: mit Runde, wenn sie passt, sonst nur mit dem Wettbewerb.
+ * „Landesmeister“ allein versteht kaum jemand, gesucht wird nach dem Europapokal.
+ */
+function dct_zettel_kurztitel( $z ) {
+	$spiel = dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z );
+	$zeit  = ' ' . dct_zeit_name( $z['jahr'] );
+	$nochmal = empty( $z['nochmal'] ) ? '' : ', Wiederholung';
+	$kurz  = fn( $w ) => preg_replace( '/^(Landesmeister|Pokalsieger)\b/', 'Europapokal', $w );
+	$wett  = $kurz( dct_zettel_wett( $z ) );
+	foreach ( array( $spiel . $nochmal . ', ' . $kurz( dct_zettel_runde( $z ) ) . $zeit, $spiel . $nochmal . ( $wett ? ', ' . $wett : '' ) . $zeit, $spiel . $nochmal . $zeit ) as $titel ) {
+		if ( mb_strlen( $titel ) <= 62 ) {
+			break;
+		}
+	}
+	return $titel;
+}
+
+/**
+ * Beschreibung mit 120 bis 155 Zeichen, soweit es geht: Überschrift, Paarung mit vollem Vereinsnamen, Tag und was auf der Seite steht.
+ */
+function dct_zettel_beschreibung( $z ) {
+	$spiel = str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' ' . dct_zettel_stand( $z ) . ( $z['sicher'] ?? true ? ' am ' : ' im ' ) . dct_zettel_tag( $z, 'j. F Y' );
+	$titel = str_replace( "\u{a0}", ' ', dct_zettel_titel( $z ) ) . '. ';
+	$voll  = $z['lauf'] ? array( ': alle Tore, wer wann vorn lag und ' . ( $z['pokal'] ? 'wie es weiterging.' : 'die Tabelle danach.' ), ': alle Tore und wer wann vorn lag.', ': alle Tore.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': das Ergebnis und was es bedeutet.', ': das Ergebnis.' );
+	$voll  = $z['pokal'] && ! $z['lauf'] ? array( ': das Ergebnis, der Weg durch den Wettbewerb und alle Duelle.', $voll[1], $voll[2] ) : $voll;
+	$beste = '';
+	foreach ( array( $titel . $spiel, $spiel ) as $anfang ) {
+		foreach ( $voll as $ende ) {
+			$n     = mb_strlen( $anfang . $ende );
+			$beste = $n <= 155 && $n > mb_strlen( $beste ) ? $anfang . $ende : $beste;
+		}
+	}
+	return '' !== $beste ? $beste : $spiel . '.';
+}

@@ -41,7 +41,7 @@ while ( have_posts() ) :
 					<input type="range" min="1" max="90" value="<?php echo (int) $dct_m; ?>" aria-label="Spielminute" autocomplete="off" hidden>
 				</div>
 				<p class="torzeit__achse" aria-hidden="true"><?php foreach ( array( 1, 15, 30, 45, 60, 75, 90 ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"<?php echo in_array( $dct_x, array( 15, 30, 60, 75 ), true ) ? ' class="ist-zwischen"' : ''; ?>><?php echo 45 === $dct_x ? 'Pause' : ( 90 === $dct_x ? '90.+' : (int) $dct_x . '.' ); ?></span><?php endforeach; ?></p>
-				<ul class="torzeit__legende"><li class="ist-alt">1965 bis 1999</li><li class="ist-neu">Seit 2009</li><li class="ist-luecke">Von 1999 bis 2009 fehlen die Minuten</li></ul>
+				<ul class="torzeit__legende"><li class="ist-alt">1965 bis 2009</li><li class="ist-neu">Seit 2009</li></ul>
 				<p class="torzeit__knopf"><button type="button" data-bild hidden>Als Bild teilen</button></p>
 			</section>
 		</div>
@@ -93,7 +93,7 @@ while ( have_posts() ) :
 					<?php endforeach; ?>
 				</tbody></table></div>
 			</details>
-			<p class="klein"><?php echo esc_html( 'Bundesliga und zweite Liga seit 1965. Gladbach schoss dort ' . $dct_zahl( $dct_um[0] ) . ' Tore, bei ' . $dct_zahl( $dct_um[1] ) . ' kennen wir die Minute. Von 1999 bis 2009 fehlt sie in unserer Quelle. Nachspielzeit zählt zur 45. und zur 90. Minute. Andere Quellen zählen manche Tore eine Minute früher oder später.' ); ?></p>
+			<p class="klein"><?php echo esc_html( 'Bundesliga und zweite Liga seit 1965. Gladbach schoss dort ' . $dct_zahl( $dct_um[0] ) . ' Tore, bei ' . $dct_zahl( $dct_um[1] ) . ' kennen wir die Minute. Die meisten anderen fielen 2000/01 und 2007/08 in der zweiten Liga. Nachspielzeit zählt zur 45. und zur 90. Minute. Andere Quellen zählen manche Tore eine Minute früher oder später.' ); ?></p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>
 		<script type="application/json" id="m-daten"><?php echo wp_json_encode( array_diff_key( $dct_daten, array( 'kurz' => 0 ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>

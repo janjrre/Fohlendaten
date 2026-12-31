@@ -182,9 +182,10 @@ function dct_pokal_geschichten() {
 }
 
 /**
- * Der Weg als Treppe. Jede Stufe ist eine Runde, die letzte schwarze ist das Aus.
+ * Der Weg als Treppe. Jede Stufe ist eine Runde, die letzte schwarze ist das Aus. Jedes Ergebnis führt zum Spielzettel, auf dem Spielzettel selbst
+ * ($hier) ist das eigene unterstrichen statt verlinkt.
  */
-function dct_pokal_treppe( $weg, $ebene = 'h3' ) {
+function dct_pokal_treppe( $weg, $ebene = 'h3', $hier = null ) {
 	$html = '';
 	$i    = 0;
 	$wett = '';
@@ -199,7 +200,10 @@ function dct_pokal_treppe( $weg, $ebene = 'h3' ) {
 		$innen .= $wer ? '<p class="stufe__wer">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $wer ) . '</a>' : esc_html( $wer ) ) . '</p>' : '';
 		$story  = null;
 		foreach ( $s['spiele'] as $x ) {
-			$innen .= '<p class="stufe__spiel' . ( $gruppe ? ' ist-' . dct_duell_art( $x ) : '' ) . ( $x['zaehlt'] ? '' : ' ist-weg' ) . '"><b>' . (int) $x['tore'] . ':' . (int) $x['gegen'] . '</b> <small>' . ( $gruppe ? '<strong>' . esc_html( $x['gegner'] ) . '</strong> ' : '' )
+			$selbst = $hier && $hier['zeit'] === $x['datum'] && ( $x['sicher'] || $hier['heim'] === (bool) $x['heim'] );
+			$zettel = $selbst ? '' : dct_pokal_zettel_url( $x );
+			$stand  = (int) $x['tore'] . ':' . (int) $x['gegen'];
+			$innen .= '<p class="stufe__spiel' . ( $gruppe ? ' ist-' . dct_duell_art( $x ) : '' ) . ( $x['zaehlt'] ? '' : ' ist-weg' ) . ( $selbst ? ' ist-hier' : '' ) . '"><b>' . ( $zettel ? '<a href="' . esc_url( $zettel ) . '" aria-label="' . esc_attr( $stand . ', zum Spielzettel' ) . '">' . $stand . '</a>' : $stand ) . '</b> <small>' . ( $gruppe ? '<strong>' . esc_html( $x['gegner'] ) . '</strong> ' : '' )
 				. ( $x['elfer'] ? '<strong>' . esc_html( $x['elfer'][0] . ':' . $x['elfer'][1] . ' im Elfmeterschießen' ) . '</strong> ' : ( $x['lang'] ? '<strong>nach Verlängerung</strong> ' : '' ) )
 				. esc_html( dct_pokal_wo( $x ) ) . ', ' . esc_html( str_replace( '. ', ".\u{a0}", $gruppe && $x['sicher'] ? wp_date( 'j. F', $x['datum'] ) : dct_pokal_tag( $x ) ) ) . ( $x['hinweis'] ? '<br>' . esc_html( ucfirst( $x['hinweis'] ) ) : '' ) . '</small></p>';
 			$story  = $story ?? ( dct_pokal_geschichten()[ wp_date( 'Ymd', $x['datum'] ) ] ?? null );
@@ -256,9 +260,10 @@ function dct_pokal_duelle( $name ) {
 	usort( $spiele, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
 	foreach ( $spiele as $s ) {
 		$zeile = dct_pokal_geschichten()[ wp_date( 'Ymd', $s['datum'] ) ] ?? null;
+		$url   = $zeile ? '' : dct_pokal_zettel_url( $s );
 		$html .= '<li class="ist-' . ( $s['elfer'] ? ( $s['elfer'][0] > $s['elfer'][1] ? 's' : 'n' ) : dct_duell_art( $s ) ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] )
 			. '<small>' . esc_html( dct_pokal_wo( $s ) . ', ' . preg_replace( '/ (?=\d{4}$)/', "\u{a0}", dct_pokal_tag( $s ) ) . ( $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $s['hinweis'] ? '. ' . ucfirst( $s['hinweis'] ) : '' ) ) . '</small>'
-			. ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : '' ) . '</p></li>';
+			. ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : ( $url ? '<a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a>' : '' ) ) . '</p></li>';
 	}
 	$summe = array_sum( $runden );
 	$satz  = 1 === $summe ? ( $runden[0] ? 'Ein Duell, und Gladbach kam weiter.' : 'Ein Duell, und Gladbach schied aus.' )

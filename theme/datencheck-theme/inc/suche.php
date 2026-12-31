@@ -131,7 +131,7 @@ function dct_suche_spiele( $spiele, $frage ) {
 		$im  = $zeit ? dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ) : (int) wp_date( 'Y', $s['datum'] );
 		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? dct_zettel_am( $s['datum'] ) : '';
 		if ( $url && count( $aus ) < 4 ) {
-			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ), wp_date( 'j. F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : '' ), $url );
+			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ), wp_date( 'j. F Y', $s['datum'] ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
 		}
 	}
 	return $aus;
@@ -194,11 +194,11 @@ function dct_suche_trainer( $hat ) {
 }
 
 /**
- * Wer seit 2009/10 für oder gegen Gladbach traf: die letzten drei Spiele mit einem Tor.
+ * Wer seit 1965 für oder gegen Gladbach traf: die letzten drei Spiele mit einem Tor, auch in Pokal und Europapokal.
  */
 function dct_suche_tore( $hat ) {
 	$aus = array();
-	for ( $jahr = (int) ( dct_saison()['jahr'] ?? dct_saison_beginn() ); $jahr >= DCT_ZETTEL_AB && count( $aus ) < 3; $jahr-- ) {
+	for ( $jahr = (int) ( dct_saison()['jahr'] ?? dct_saison_beginn() ); $jahr >= 1965 && count( $aus ) < 3; $jahr-- ) {
 		$aus = array_merge( $aus, dct_suche_tore_saison( $hat, $jahr, 3 - count( $aus ) ) );
 	}
 	return $aus;
@@ -207,9 +207,9 @@ function dct_suche_tore( $hat ) {
 function dct_suche_tore_saison( $hat, $jahr, $noch ) {
 	$aus = array();
 	foreach ( array_reverse( dct_zettel( $jahr ) ) as $z ) {
-		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && $hat( dct_duell_kurz( dct_schuetze( $t[3] ) ) ) );
+		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && $hat( dct_duell_kurz( dct_zettel_schuetze( $z, $t ) ) ) );
 		if ( $tore && count( $aus ) < $noch ) {
-			$namen = array_unique( array_map( fn( $t ) => dct_schuetze( $t[3] ), $tore ) );
+			$namen = array_unique( array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), $tore ) );
 			$stand = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 			// Nur der Gegner ist genannt, also steht das Ergebnis aus Gladbacher Sicht.
 			$aus[] = array( 'Torschütze', dct_aufzaehlung( $namen ) . ( count( $namen ) > 1 ? ' treffen, ' : ' trifft, ' ) . $stand[0] . ':' . $stand[1] . ( $z['zusatz'] ? ' ' . $z['zusatz'] : '' ) . ' ' . dct_gegen( $z ), dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute, ' . wp_date( 'j. F Y', $z['zeit'] ), dct_zettel_url( $z, $jahr ) );

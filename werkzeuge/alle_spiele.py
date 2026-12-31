@@ -7,6 +7,7 @@ OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv) und der V
 Aufruf: alle_spiele.py quellordner zielordner
 """
 import collections, csv, datetime, html, json, pathlib, re, statistics, sys
+from rsssf_berichtigt import berichtigt
 
 Q, ZIEL = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 MON = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
@@ -174,7 +175,7 @@ def main():
             if WIR not in (h, a): continue
             da = h == WIR; t, g = (x, y) if da else (y, x); s += t > g; u += t == g; n += t < g
             p1 = tabelle(gut, jahr, d)[0]; p2 = tabelle(zwei, jahr, zwei[(h, a)][0])[0]; bericht['platz gleich'] += p1 == p2; bericht['platz'] += 1
-            wer = schuetzen(klammer.get((h, a), ''), da, x, y); bericht['torschützen'] += wer is not None
+            wer = schuetzen(berichtigt(int(d.strftime('%Y%m%d')), klammer.get((h, a), '')), da, x, y); bericht['torschützen'] += wer is not None
             if (h, a) in offen: unsicher.append((str(d), str(zwei[(h, a)][0]), str(eigen[(h, a)][0]), a if da else h))
             liste.append(dict(d=d.isoformat(), u=(h, a) in offen, h=da, g=a if da else h, t=t, k=g, p=p1 if p1 == p2 else -p1, w=wer))
         liste.sort(key=lambda q: q['d']); alles += liste

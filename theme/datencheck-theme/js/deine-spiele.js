@@ -76,10 +76,11 @@
 
 	/* ---------- Was man gesehen hat ---------- */
 	const karte = ( titel, wert, text, url ) => { const li = el( 'li' ), p = el( 'p', '', url ? undefined : text ); if ( url ) { const a = el( 'a', '', text ); a.href = url; p.append( a ); } li.append( el( 'h3', '', titel ), el( 'b', '', wert ), p ); return li; };
-	/* Zu jedem Ligaspiel seit 2009 gibt es einen Spielzettel. */
+	/* Zu jedem Spiel gibt es einen Spielzettel. Was von der Regel abweicht, etwa Wiederholungsspiele, steht in d.anders. */
 	const zettel = ( s ) => {
-		const g = s.gegner.replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöü]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue' }[ z ] ) ).replace( /[^a-z0-9]+/g, '-' );
-		return d.zettel && ! s.reihe && s.jahr > 2008 ? `${ d.zettel }${ name( s.jahr ).replace( '/', '-' ) }/${ s.wo === 1 ? `gladbach-${ g }` : `${ g }-gladbach` }/` : '';
+		const g = ( s.reihe ? s.gegner : s.gegner.replace( 'Union Berlin', 'Union' ) ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
+		const vor = ! s.reihe ? '' : /^DFB-Pokal/.test( s.art ) ? 'pokal-' : s.art === 'Relegation' ? 'relegation-' : 'europa-';
+		return d.zettel ? `${ d.zettel }${ d.anders[ s.tag ] || `${ name( s.jahr ).replace( '/', '-' ) }/${ vor }${ s.wo ? `gladbach-${ g }` : `${ g }-gladbach` }` }/` : '';
 	};
 	const spielsatz = ( s ) => `${ wo( s ) } gegen ${ den( s.gegner ).replace( /\. /g, '.\u00a0' ) }, ${ datum( s ) }`;
 	const werte = ( l, b ) => {

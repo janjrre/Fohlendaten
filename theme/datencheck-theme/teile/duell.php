@@ -24,7 +24,7 @@ foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 		$dct_storys[ $dct_p[1] . $dct_t ] = $dct_p[0];
 	}
 }
-$dct_text  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' );
+$dct_text  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( dct_archiv_wer( $s ) ? ', ' . dct_archiv_wer( $s ) : '' );
 $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	$html = '';
 	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
@@ -68,9 +68,9 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	<section class="gegen__alle archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
 		<details<?php echo $dct_n < 9 ? ' open' : ''; ?>>
 			<summary><?php echo esc_html( 1 === $dct_n ? 'Das Spiel' : ( 2 === $dct_n ? 'Beide' : 'Alle ' . $dct_n ) . ' Ligaspiele als Liste' ); ?></summary>
-			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_t ) : $dct_p = $dct_storys[ wp_date( 'Ymd', $dct_t['datum'] ) ] ?? null; $dct_u = $dct_t['sicher'] ? dct_zettel_am( $dct_t['datum'] ) : ''; ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>" id="d-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_t['heim'] ? 'zu Hause' : 'auswärts'; ?><small><?php echo esc_html( $dct_text( $dct_t ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php elseif ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
+			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_t ) : $dct_p = $dct_storys[ wp_date( 'Ymd', $dct_t['datum'] ) ] ?? null; $dct_u = dct_zettel_am( $dct_t['datum'] ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>" id="d-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_t['heim'] ? 'zu Hause' : 'auswärts'; ?><small><?php echo esc_html( $dct_text( $dct_t ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php elseif ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
 		</details>
-		<p class="klein"><?php echo $dct_pokal ? 'Alles aus Gladbacher Sicht.' : 'Aus Gladbacher Sicht. Im Pokal und in Europa trafen sich beide seit 1965 nie.'; ?><?php echo array_filter( $dct_spiele, fn( $s ) => ! $s['schuetzen'] && $s['tore'] > 0 ) ? ' Stehen keine Torschützen dabei, fehlen sie in der Quelle.' : ''; ?><?php echo 'Duisburg' === $dct_name ? ' Der MSV hieß bis Anfang 1967 Meidericher SV.' : ''; ?> <?php echo dct_archiv_quelle() . ( $dct_pokal ? ' ' . dct_pokal_quelle() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<p class="klein"><?php echo $dct_pokal ? 'Alles aus Gladbacher Sicht.' : 'Aus Gladbacher Sicht. Im Pokal und in Europa trafen sich beide seit 1965 nie.'; ?><?php echo array_filter( $dct_spiele, fn( $s ) => $s['tore'] > 0 && ! dct_archiv_wer( $s ) ) ? ' Stehen keine Torschützen dabei, fehlen sie in der Quelle.' : ''; ?><?php echo 'Duisburg' === $dct_name ? ' Der MSV hieß bis Anfang 1967 Meidericher SV.' : ''; ?> <?php echo dct_archiv_quelle() . ( $dct_pokal ? ' ' . dct_pokal_quelle() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</section>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

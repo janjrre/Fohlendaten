@@ -318,8 +318,8 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
  */
 function dct_stoebern_zufall() {
 	$url = dct_zufall_url();
-	$n   = $url ? array_sum( array_map( fn( $z ) => $z[0] >= DCT_ZETTEL_AB ? count( dct_zettel( $z[0] ) ) : 0, dct_archiv()['zeiten'] ) ) : 0;
-	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( "Der Zufall sucht eins von $n Ligaspielen seit 2009 aus. Dazu alle Tore, wer wann vorn lag und die Tabelle danach." ) . '</p></li>' : '';
+	$n   = $url ? array_sum( array_map( fn( $z ) => count( dct_zettel_frueher( $z[0], false ) ), dct_archiv()['zeiten'] ) ) : 0;
+	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen seit 1965 aus, mit allen Toren und wer wann vorn lag.' ) . '</p></li>' : '';
 }
 
 /**

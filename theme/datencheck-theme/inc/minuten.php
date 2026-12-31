@@ -1,7 +1,7 @@
 <?php
 /**
  * Seite „Minute für Minute“: jedes Ligator, dessen Minute überliefert ist, nach der Spielminute sortiert.
- * Bis 1999 kommen die Minuten aus dem Spielarchiv, seit 2009 aus den Spielzetteln. Dazwischen kennt sie das Archiv nicht.
+ * Bis 2009 kommen die Minuten aus dem Spielarchiv, wo es sie nicht kennt und seit 2009 aus den Spielzetteln.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -18,8 +18,22 @@ function dct_minuten_tore() {
 		return $aus;
 	}
 	$aus = array_fill( 1, 90, array() );
+	$vom = function ( $z ) use ( &$aus ) {
+		$wir = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+		foreach ( $z['lauf'] ?? array() as $t ) {
+			if ( $t[2] === $z['heim'] ) {
+				$aus[ dct_minuten_zahl( $t ) ][] = array( 'tag' => (int) wp_date( 'Ymd', $z['zeit'] ), 'name' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ), 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'tore' => $wir[0], 'gegen' => $wir[1], 'art' => array( 'Eigentor' => 'O', 'Elfmeter' => 'E' )[ $t[4] ] ?? '', 'saison' => $z['jahr'] );
+			}
+		}
+	};
+	$frueher = array();
 	foreach ( dct_trainer_spiele() as $s ) {
-		if ( $s['saison'] >= DCT_MINUTEN_AB || empty( $s['schuetzen'] ) ) {
+		if ( $s['saison'] >= DCT_MINUTEN_AB || ! $s['tore'] ) {
+			continue;
+		}
+		if ( empty( $s['schuetzen'] ) ) {
+			$frueher[ $s['saison'] ] ??= array_filter( dct_zettel_frueher( $s['saison'] ), fn( $z ) => ! $z['pokal'] );
+			array_map( $vom, array_filter( $frueher[ $s['saison'] ], fn( $z ) => $z['zeit'] === $s['datum'] ) );
 			continue;
 		}
 		foreach ( explode( '; ', $s['schuetzen'] ) as $t ) {
@@ -33,12 +47,7 @@ function dct_minuten_tore() {
 	}
 	foreach ( dct_minuten_zettel() as $jahr => $zettel ) {
 		foreach ( $zettel as $z ) {
-			$wir = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
-			foreach ( $z['lauf'] as $t ) {
-				if ( $t[2] === $z['heim'] ) {
-					$aus[ dct_minuten_zahl( $t ) ][] = array( 'tag' => (int) wp_date( 'Ymd', $z['zeit'] ), 'name' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_schuetze( $t[3] ), 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'tore' => $wir[0], 'gegen' => $wir[1], 'art' => array( 'Eigentor' => 'O', 'Elfmeter' => 'E' )[ $t[4] ] ?? '', 'saison' => $jahr );
-				}
-			}
+			$vom( array( 'jahr' => $jahr ) + $z );
 		}
 	}
 	foreach ( $aus as &$liste ) {
@@ -121,7 +130,7 @@ function dct_minuten_name( $t ) {
 function dct_minuten_zeile( $t, $daten ) {
 	$url  = $daten['storys'][ $t['tag'] ] ?? '';
 	$kurz = $daten['kurz'][ $t['gegner'] ] ?? '';
-	if ( ! $url && $daten['zettel'] && $t['saison'] >= DCT_MINUTEN_AB && $kurz ) {
+	if ( ! $url && $daten['zettel'] && $kurz ) {
 		$url = $daten['zettel'] . $t['saison'] . '-' . sprintf( '%02d', ( $t['saison'] + 1 ) % 100 ) . '/' . ( $t['heim'] ? "gladbach-$kurz" : "$kurz-gladbach" ) . '/';
 	}
 	$name = esc_html( dct_minuten_name( $t ) );
@@ -159,7 +168,7 @@ function dct_minuten_daten() {
 }
 
 /**
- * Das Bild für Kacheln: neunzig Säulen, unten die Tore bis 1999, darüber die seit 2009, hell die Minute mit der längsten Wartezeit.
+ * Das Bild für Kacheln: neunzig Säulen, unten die Tore bis 2009, darüber die seitdem, hell die Minute mit der längsten Wartezeit.
  */
 function dct_minuten_silhouette() {
 	$tore = dct_minuten_tore();
