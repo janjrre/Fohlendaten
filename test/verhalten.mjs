@@ -503,6 +503,8 @@ for ( const s of liste( 'TORSEITE' ) ) {
 		await p.focus( '[data-schritt="-1"]' );
 		for ( let i = 0; i < 3; i++ ) await p.keyboard.press( 'Enter' );
 		melde( passt( anfang, 0 ) && passt( drei, 2 ) && passt( await lies(), 0 ) && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' && document.activeElement.getAttribute( 'aria-disabled' ) === 'true' ), `${ s } ${ w }: Die Knöpfe gehen von Tor zu Tor, vor dem ersten ist Schluss und der Fokus bleibt` );
+		const gesagt = await p.waitForFunction( () => /^Tor 1, .+ zum \d+:\d+\. Endstand \d+:\d+ /.test( document.querySelector( '.torseite__tafel [role="status"]' ).textContent ), null, { timeout: 3000 } ).then( () => true, () => false );
+		melde( gesagt && await p.evaluate( () => !! ( document.querySelector( '[data-schritt="1"]' ).compareDocumentPosition( document.querySelector( '[data-stand]' ) ) & Node.DOCUMENT_POSITION_FOLLOWING ) ), `${ s } ${ w }: Das Tor wird angesagt, beim Vorlesen folgt es auf die Knöpfe` );
 		const feld = p.locator( '[data-feld]' ), ziel = tore.length - 1;
 		await feld.scrollIntoViewIfNeeded();
 		const k = await feld.boundingBox();
