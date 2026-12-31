@@ -17,6 +17,8 @@ function dct_werkzeuge() {
 	$alle  = array(
 		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
+		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi mit Zahlen, Stärken und Schwächen', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer vertrag vertraege staerken schwaechen', 'dunkel' ),
+		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
 		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde torschuetze', 'dunkel' ),
@@ -106,6 +108,12 @@ function dct_werkzeug_bild( $slug ) {
 			break;
 		case 'transfers':
 			$svg = dct_transfers_silhouette();
+			break;
+		case 'spieler':
+			$svg = dct_spieler_feld();
+			break;
+		case 'vergleich':
+			$svg = dct_spieler_waage();
 			break;
 		case 'spielzeiten':
 			$zeiten = array_values( array_filter( array_map( 'dct_spielzeit', array( 1969, 1970, 1974, 1975, 1976, 1998, 2000, 2010, 2025 ) ), fn( $z ) => $z && $z['plaetze'] ) );
@@ -215,6 +223,11 @@ function dct_werkzeug_fund( $w ) {
 		case 'transfers':
 			$t = dct_transfers_kurz();
 			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
+		case 'spieler':
+			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ihren Stärken und Schwächen.';
+		case 'vergleich':
+			$z = dct_spieler_paare();
+			return ( $z ? $z[0][0]['name'] . ' oder ' . $z[0][1]['name'] . '? ' : '' ) . $w['text'] . '.';
 		case 'abpfiff':
 			$l = dct_liga();
 			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . '. Stell die Uhr selbst.' : $w['text'];

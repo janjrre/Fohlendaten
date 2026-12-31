@@ -350,3 +350,98 @@ function dct_tb_spielarchiv() {
 		'spur'   => $zahl,
 	);
 }
+
+/** „Gladbachs Kader“: jede Zeile ein Spieler, jede Spalte ein Ligaspiel. Je breiter das Grün, desto länger auf dem Platz. */
+function dct_tb_kader() {
+	$reihen = dct_spieler_reihen();
+	if ( count( $reihen ) < 11 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Gladbachs Kader',
+		'rubrik' => 'Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit Zahlen, Stärken und Schwächen',
+		'jahr'   => '',
+		'fuss'   => "Jede Zeile ist ein Spieler, jede Spalte ein Ligaspiel. Je\u{a0}mehr\u{a0}Grün, desto länger auf dem Platz",
+		'rechts' => function ( $bild ) use ( $reihen ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 570 / count( $reihen );
+			$b = 540 / count( $reihen[0] );
+			foreach ( $reihen as $i => $r ) {
+				foreach ( $r as $j => $m ) {
+					dct_tb_flaeche( $bild, 630 + $j * $b, 30 + $i * $h, $b - 4, $h - 4, '#e4e9e5' );
+					if ( $m ) {
+						dct_tb_flaeche( $bild, 630 + $j * $b, 30 + $i * $h, ( $b - 4 ) * $m, $h - 4, '#00803c' );
+					}
+				}
+			}
+		},
+		'spur'   => $reihen,
+	);
+}
+
+/** Ein Spieler: die Rückennummer wie auf dem Trikot, dazu, was gerade auffällt. */
+function dct_tb_profi( $kurz ) {
+	$s = dct_spieler_daten()['spieler'][ $kurz ] ?? null;
+	if ( ! $s ) {
+		return null;
+	}
+	return array(
+		'titel'  => $s['name'],
+		'rubrik' => $s['pos'],
+		'jahr'   => '',
+		'fuss'   => dct_spieler_fazit( $s ) . ' Stand nach ' . dct_menge( (int) dct_spieler_daten()['spieltag'], 'Spieltag', 'Spieltagen' ),
+		'rechts' => function ( $bild ) use ( $s ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$px = $s['nr'] > 9 ? 560 : 640;
+			dct_tb_text( $bild, (string) $s['nr'], 'titel', $px, 900, 315 + $px * .35, '#ffffff', 'mitte' );
+		},
+		'spur'   => $s['nr'],
+		'name'   => 'spieler-' . $kurz,
+	);
+}
+
+/** Zwei Spieler: links der eine in Grün, rechts der andere in Schwarz, dazwischen die Werte. */
+function dct_tb_vergleich( $kurz = '' ) {
+	$alle = dct_spieler_daten()['spieler'];
+	$paar = array_values( array_filter( array_map( fn( $k ) => $alle[ $k ] ?? null, explode( '~', $kurz ) ) ) );
+	$paar = 2 === count( $paar ) ? $paar : ( dct_spieler_paare()[0] ?? null );
+	if ( ! $paar ) {
+		return null;
+	}
+	$zeilen = dct_spieler_zeilen( $paar[0], $paar[1] );
+	$werte  = array_slice( dct_spieler_weit( $zeilen ), 0, 6 );
+	if ( count( $werte ) < 4 ) {
+		return null;
+	}
+	$namen = array_map( 'dct_spieler_nachname', $paar );
+	return array(
+		'titel'  => '' === $kurz ? 'Wer ist besser?' : $namen[0] . ' oder ' . $namen[1] . '?',
+		'rubrik' => 'Spielervergleich',
+		'jahr'   => '',
+		'fuss'   => ( '' === $kurz ? 'Zwei Gladbacher nebeneinander, Wert für Wert. Im Bild ' . $namen[0] . ' und ' . $namen[1] : dct_spieler_urteil( $paar[0], $paar[1], $zeilen ) . ' Im Bild die größten Unterschiede' ),
+		'rechts' => function ( $bild ) use ( $werte, $namen ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			foreach ( $namen as $i => $n ) {
+				$px = 46;
+				while ( dct_tb_breite( $n, 'titel', $px ) > 255 && $px > 24 ) {
+					$px -= 2;
+				}
+				dct_tb_text( $bild, $n, 'titel', $px, $i ? 1170 : 630, 66, $i ? '#0a1210' : '#00803c', $i ? 'rechts' : 'links' );
+			}
+			foreach ( $werte as $i => $w ) {
+				$y    = 96 + $i * 86;
+				$hoch = max( 0.0001, (float) $w[1], (float) $w[2] );
+				dct_tb_text( $bild, str_replace( "\u{ad}", '', $w[0] ), 'text', 21, 900, $y + 22, '#4b5a52', 'mitte' );
+				foreach ( array( 1, 2 ) as $k ) {
+					$b = max( 0, 185 * (float) $w[ $k ] / $hoch );
+					if ( $b > 1 ) {
+						dct_tb_flaeche( $bild, 1 === $k ? 897 - $b : 903, $y + 33, $b, 30, 1 === $k ? '#00803c' : '#0a1210' );
+					}
+					dct_tb_text( $bild, $w[ $k + 2 ], 'titel', 32, 1 === $k ? 630 : 1170, $y + 59, 1 === $k ? '#00803c' : '#0a1210', 1 === $k ? 'links' : 'rechts' );
+				}
+			}
+		},
+		'spur'   => array( $namen, $werte ),
+		'name'   => '' === $kurz ? 'vergleich' : 'vergleich-' . str_replace( '~', '-', $kurz ),
+	);
+}

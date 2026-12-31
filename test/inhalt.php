@@ -166,6 +166,73 @@ foreach ( array( '1960: Der erste Pokal', '1960: Eine hohe Niederlage', '1971: D
 }
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'grosse-abende', 'post_title' => 'Große Abende', 'post_content' => wp_slash( $jahre . $quellen ) ) );
 update_post_meta( $seite, 'fd_kapitel', '1973 | ' . test_bild( 44, 1920, 1280, true ) . " | 50% 40%\n1975 | " . test_bild( 45, 1200, 1600, true ) . ' | 50% 40%' );
+// Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei
+$orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau' );
+$partie = array();
+foreach ( $orte as $i => $o ) {
+	$partie[] = array( gmdate( 'Y-m-d', strtotime( '2026-08-22' ) + $i * 7 * 86400 ), $o, $i % 2, $i % 4, ( $i * 3 ) % 5, in_array( $i, array( 0, 8, 13 ), true ) ? 1 : 0 );
+}
+$werte  = array(
+	'tw'   => array( 'parade' => 3.2, 'paradenquote' => null, 'verhindert' => -0.2, 'gegentor' => 1.4, 'zunull' => 0.2, 'hoch' => 0.9, 'raus' => 0.4, 'passquote' => null, 'lang' => 6.1, 'langquote' => null ),
+	'feld' => array( 'tor' => 0.2, 'xg' => 0.24, 'schuss' => 1.6, 'strafraum' => 2.4, 'vorlage' => 0.1, 'xa' => 0.14, 'chance' => 1.1, 'dribbling' => 0.8, 'passquote' => null, 'linie' => 4.2, 'lang' => 1.9, 'verlust' => 0.7, 'zweikampf' => null, 'kopfball' => null, 'tackling' => 1.6, 'abgefangen' => 0.9, 'erobert' => 3.4, 'geklaert' => 2.8, 'ausgespielt' => 0.6, 'foul' => 1.2 ),
+);
+$kader = array();
+$ueber = $p( 'Ein erfundener Vorspann in einem Satz.' );
+foreach ( array(
+	array( 1, 'Anton Ast', 'Torwart', 'Torwart', 'tw', 90, 14 ),
+	array( 21, 'Bernd Buche', 'Torwart', 'Torwart', 'tw', 45, 9 ),
+	array( 31, 'Carl Czerniawski', 'Torwart', 'Torwart', 'tw', 0, 0 ),
+	array( 2, 'Dirk Dorn', 'Abwehr', 'Innenverteidiger', 'iv', 90, 13 ),
+	array( 3, 'Emil Eiche', 'Abwehr', 'Linksverteidiger', 'av', 81, 12 ),
+	array( 4, 'Finn Farn', 'Abwehr', 'Innen- und Rechtsverteidiger', 'iv', 68, 10 ),
+	array( 13, 'Hans Halm', 'Abwehr', 'Rechtsverteidiger', 'av', 9, 5 ),
+	array( 6, 'Karl Klee', 'Mittelfeld', 'Defensives Mittelfeld', 'mf', 77, 14 ),
+	array( 10, 'Nils Nelke', 'Mittelfeld', 'Offensives Mittelfeld', 'om', 63, 11 ),
+	array( 14, 'Otto Olive', 'Mittelfeld', 'Zentrales Mittelfeld', 'mf', 0, 0 ),
+	array( 17, 'Udo Ulme', 'Mittelfeld', 'Offensive Außenbahn', 'om', 71, 9 ),
+	array( 9, 'Sven Schwarzerle', 'Sturm', 'Mittelstürmer', 'st', 84, 12 ),
+	array( 18, 'Veit Veilchen', 'Sturm', 'Stürmer', 'st', 33, 10 ),
+	array( 99, 'Maximilian Langenhorst-Beispielmann', 'Sturm', 'Mittelstürmer', 'st', 1, 1 ),
+) as $n => list( $nr, $name, $teil, $pos, $gruppe, $je, $oft ) ) {
+	$s     = array( 'id' => sanitize_title( $name ), 'name' => $name, 'nr' => $nr, 'teil' => $teil, 'pos' => $pos, 'gruppe' => $gruppe, 'geboren' => 2 === $n ? '1992-02-29' : ( 1990 + $n ) . '-0' . ( $n % 9 + 1 ) . '-14', 'groesse' => 175 + $n, 'fuss' => $n % 3 ? 'rechts' : 'links', 'land' => $n % 4 ? 'Deutschland' : 'Vereinigtes Beispielland', 'seit' => (string) ( 2015 + $n % 11 ), 'vertrag' => 7 === $n ? '' : ( 2027 + $n % 4 ) . '-06-30', 'leihe' => 5 === $n ? 'FC Nordstadt' : '', 'vereine' => array( 'FC Nordstadt', 'SV Südheim 1908' ), 'quelle' => 'https://example.org/vertrag', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => $n % 5, 'rot' => 2 === $n % 7 ? 1 : 0, 'note' => null, 'km' => 0, 'tempo' => 30 + $n / 4, 'hinweis' => 3 === $n ? 'Ein erfundener Hinweis zu einem Tor, das zwei Quellen verschieden zählen.' : '', 'andere' => 60, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
+	$noten = array();
+	$dran  = 0;
+	foreach ( $partie as $i => $g ) {
+		$da = $g[5] ? 9 === $n || $n < 5 : ( $i * 7 + $n * 3 ) % 17 < $oft * 17 / 14 && $dran < $oft;
+		if ( ! $da ) {
+			$s['spiele'][] = $i % 3 ? 0 : null;
+			continue;
+		}
+		$m             = $je ? max( 1, min( 90, $je + ( $i % 3 - 1 ) * 6 ) ) : 20;
+		$tor           = 'tw' !== $gruppe && 0 === ( $i + $n * 2 ) % 5 ? 1 : 0;
+		$note          = 5.5 + ( $i * 5 + $n * 7 ) % 31 / 10;
+		$s['spiele'][] = array( $m, $note, $tor, 'tw' !== $gruppe && 2 === ( $i + $n ) % 6 ? 1 : 0 );
+		if ( ! $g[5] ) {
+			++$dran;
+			++$s['sp'];
+			$s['st']  += $m > 45 ? 1 : 0;
+			$s['min'] += $m;
+			$s['t']   += $tor;
+			$s['v']   += end( $s['spiele'] )[3];
+			$noten[]   = $note;
+		}
+	}
+	$s['note'] = $noten ? round( array_sum( $noten ) / count( $noten ), 2 ) : null;
+	$s['km']   = round( $s['min'] * .121, 1 );
+	foreach ( $s['min'] ? $werte[ 'tw' === $gruppe ? 'tw' : 'feld' ] : array() as $k => $w ) {
+		$rang             = ( crc32( $k . $name ) >> 3 ) % 101;
+		$zahl             = null === $w ? 30 + $rang / 2 : round( $w * ( .3 + $rang / 70 ), 2 );
+		$s['werte'][ $k ] = null === $w ? array( $zahl, null, $rang ) : array( round( $zahl * $s['min'] / 90, 'xg' === $k || 'xa' === $k ? 2 : 0 ), $zahl, 3 === $n && 'tor' === $k ? null : $rang );
+	}
+	for ( $j = 0; $j < $n % 9; $j++ ) {
+		$s['jahre'][] = array( ( 2025 - $j ) . '/' . ( 26 - $j ), $j < 3 ? 'Gladbach' : 'Beispielverein Langenhorst', $j < 3 ? 'Bundesliga' : 'Regionalliga', 30 - $j, $j, 2 * $j );
+	}
+	$kader[] = $s;
+	$ueber  .= 10 === $n ? '' : $h2( $name ) . $p( $absatz[ $n % 4 ] . ' <a href="https://example.org/">Eine erfundene Meldung</a> gab es dazu auch.' );
+}
+$seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spieler', 'post_title' => 'Gladbachs Kader', 'post_content' => wp_slash( $ueber ) ) );
+update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'spiele' => $partie, 'spieler' => $kader ) ) ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'vergleich', 'post_title' => 'Spielervergleich' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
@@ -189,7 +256,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_comment( array( 'comment_post_ID' => $ids[0], 'comment_author' => 'Testleser', 'comment_content' => 'Ein erfundener Kommentar.', 'comment_approved' => 1 ) );
 
 // Erfundene Liga: Nur die Nummer von Gladbach ist echt, weil das Theme danach sucht.
-$orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau', 'Gladbach' );
+$orte[] = 'Gladbach';
 $tabell = array();
 foreach ( $orte as $i => $o ) {
 	$tabell[] = array( 'id' => 'Gladbach' === $o ? 87 : 1000 + $i, 'name' => $o, 'spiele' => 14, 'tore' => 36 - $i, 'gegen' => 14 + $i, 'punkte' => max( 6, 36 - 2 * $i ) );

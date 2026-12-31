@@ -478,7 +478,7 @@ function dct_wege( $wege ) {
 }
 
 /**
- * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle und Spielzeiten haben dort ihr eigenes Blättern.
+ * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle, Spielzeiten und Spieler haben dort ihr eigenes Blättern.
  */
 function dct_wege_dazu() {
 	$texte = array(
@@ -493,6 +493,10 @@ function dct_wege_dazu() {
 		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
 		'pokal'          => 'Pokal und Europa',
 		'grosse-abende'  => 'Große Abende in Pokal und Europa',
+		'spieler'        => 'Gladbachs Kader mit allen Zahlen',
+		'vergleich'      => 'Zwei Spieler vergleichen',
+		'transfers'      => 'Transfers und Gerüchte',
+		'deine-elf'      => 'Stell deine Elf auf',
 		'geschichte'     => 'Gladbachs Geschichte seit 1900',
 		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
@@ -508,7 +512,7 @@ function dct_wege_dazu() {
 		'auswaerts'       => array( 'deine-spiele', 'duelle', 'pokal' ),
 		'abpfiff'         => array( 'prognose', 'minute-fuer-minute', 'rettungsrechner' ),
 		'begriffe'        => array( 'prognose', 'abpfiff', 'saison' ),
-		'deine-elf'       => array( 'spieltag', 'prognose', 'saison' ),
+		'deine-elf'       => array( 'spieler', 'vergleich', 'spieltag', 'prognose', 'saison' ),
 		'deine-spiele'    => array( 'auswaerts', 'jedes-spiel', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'deine-spiele', 'raetsel', 'spielzeiten' ),
@@ -520,13 +524,15 @@ function dct_wege_dazu() {
 		'quiz'            => array( 'raetsel', 'geschichte', 'geburtstag' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
 		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
-		'saison'          => array( 'spieltag', 'abpfiff', 'spielzeiten' ),
+		'saison'          => array( 'spieltag', 'spieler', 'abpfiff', 'spielzeiten' ),
+		'spieler'         => array( 'deine-elf', 'transfers', 'saison' ),
 		'spielzeiten'     => array( 'geschichte', 'trainer', 'duelle' ),
 		'tippspiel'       => array( 'prognose', 'deine-elf', 'raetsel' ),
 		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
+		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
 	);
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
