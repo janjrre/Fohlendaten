@@ -27,9 +27,9 @@ foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 $dct_text  = fn( $s ) => wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) . ( dct_archiv_wer( $s ) ? ', ' . dct_archiv_wer( $s ) : '' );
 $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	$html = '';
-	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+	foreach ( array( -1, 1 ) as $d ) {
 		$wer   = $dct_alle[ $dct_stelle + $d ] ?? '';
-		$html .= '' !== $wer ? '<a class="' . $klasse . '" href="' . esc_url( dct_duell_url( $wer ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( $wer ) . '</a>' : '<span></span>';
+		$html .= dct_blatt_link( $d, '' !== $wer ? dct_duell_url( $wer ) : '', $wer );
 		$html .= $d < 0 ? '<a href="' . esc_url( get_permalink( dct_duelle_seite() ) ) . '">Alle Gegner</a>' : '';
 	}
 	return '<nav class="blaettern" aria-label="' . esc_attr( 'Gegner' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';

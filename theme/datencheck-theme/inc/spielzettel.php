@@ -447,9 +447,9 @@ function dct_zettel_blaettern( $z, $unten = false ) {
 	// Bei früheren Spielzeiten führt die Mitte zur ganzen Spielzeit.
 	$zeit  = dct_zettel_alt( $z ) ? dct_spielzeit_url( $z['jahr'] ) : '';
 	$mitte = $zeit ? '<a href="' . esc_url( $zeit ) . '">' . esc_html( dct_zeit_name( $z['jahr'] ) ) . '</a>' : '<a href="' . esc_url( get_permalink( get_page_by_path( 'saison' ) ) ) . '">Alle Spiele</a>';
-	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
+	foreach ( array( -1, 1 ) as $d ) {
 		$s     = $alle[ $k[ $i + $d ] ?? '' ] ?? null;
-		$html .= $s ? '<a class="' . $klasse . '" href="' . esc_url( dct_zettel_url( $s, $z['jahr'] ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( $s['gegner'] ) . '</a>' : '<span></span>';
+		$html .= $s ? dct_blatt_link( $d, dct_zettel_url( $s, $z['jahr'] ), $s['gegner'] ) : dct_blatt_link( $d );
 		$html .= $d < 0 ? $mitte : '';
 	}
 	return '<nav class="blaettern" aria-label="' . ( $unten ? 'Spiele, unten' : 'Spiele' ) . '">' . $html . '</nav>';

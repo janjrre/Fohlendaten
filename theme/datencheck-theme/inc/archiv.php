@@ -78,8 +78,8 @@ function dct_archiv_verein( $name ) {
 	if ( in_array( $name, $alle, true ) ) {
 		return $name;
 	}
-	// Aus derselben Stadt, aber ein anderer Verein. Solche Gegner gibt es in der ersten Pokalrunde.
-	if ( preg_match( '/(?<!\pL)(Schott|Viktoria|FSV Frankfurt|Türkgücü|Zehlendorf|Alzenau|Bayern Hof|Dynamo|Lok|Lokomotive|Chemie|Turu|Phönix|II|U ?2[13])(?!\pL)/ui', $name ) ) {
+	// Aus derselben Stadt, aber ein anderer Verein oder die zweite Mannschaft. Solche Gegner gibt es im Pokal.
+	if ( preg_match( '/(?<!\pL)(Amateure|Arminia Hannover|OSV|BV 04|Fichte|VfR Mannheim|Schott|Viktoria|FSV Frankfurt|Türkgücü|Zehlendorf|Alzenau|Bayern Hof|Dynamo|Lok|Lokomotive|Chemie|Turu|Phönix|II|U ?2[13])(?!\pL)/ui', $name ) ) {
 		return '';
 	}
 	if ( str_starts_with( $name, 'Hamburg' ) ) {
