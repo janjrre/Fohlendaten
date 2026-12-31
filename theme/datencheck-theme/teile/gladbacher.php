@@ -48,7 +48,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<div class="mann__name">
 			<h1 style="--n:<?php echo (int) dct_wort( $dct_nach ); ?>"><?php if ( $dct_vor ) : ?><span><?php echo esc_html( $dct_vor ); ?></span> <?php endif; ?><?php echo esc_html( $dct_nach ); ?></h1>
 			<?php if ( ! empty( $dct_text['satz'] ) ) : ?><p class="mann__satz"><?php echo esc_html( $dct_text['satz'] ); ?></p><?php endif; ?>
-			<p class="mann__wer"><?php echo esc_html( implode( ', ', array_filter( array( dct_gladbacher_position( $dct_e ), $dct_e['z'] ? 'in Gladbach ' . dct_gladbacher_zeit( $dct_e ) : '' ) ) ) ); ?></p>
+			<p class="mann__wer"><?php echo esc_html( ( dct_gladbacher_position( $dct_e ) ? dct_gladbacher_position( $dct_e ) : 'Spieler' ) . ' bei Borussia Mönchengladbach' . ( $dct_e['z'] ? ', ' . dct_gladbacher_zeit( $dct_e ) : '' ) ); ?></p>
 			<?php if ( $dct_e['sp'] || $dct_tore ) : ?><ul class="mann__zahlen">
 				<?php if ( $dct_e['sp'] ) : ?><li><b><?php echo (int) $dct_e['sp']; ?></b> <?php echo 1 === $dct_e['sp'] ? 'Ligaspiel' : 'Ligaspiele'; ?></li><?php endif; ?>
 				<?php if ( $dct_tore ) : ?><li><b><?php echo (int) $dct_tore; ?></b> <?php echo $dct_e['z'] && $dct_e['z'][0][0] < 1965 ? 'Tore seit 1965' : ( 1 === $dct_tore ? 'Pflichtspieltor' : 'Pflichtspieltore' ); ?></li><?php endif; ?>
