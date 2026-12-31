@@ -80,15 +80,22 @@ function dct_prognose_basis_aus( $spiele ) {
 }
 
 /**
- * Stärken nach den bisherigen Spielen und die Tore, die daraus für die offenen folgen.
+ * Stärken aller Vereine nach den bisherigen Spielen.
  */
-function dct_prognose_tore( $ids, $gespielt, $rest, $basis ) {
+function dct_prognose_kraft( $ids, $gespielt, $basis ) {
 	$vor = array();
 	foreach ( $ids as $id ) {
 		$s          = $basis['staerken'][ $id ] ?? null;
 		$vor[ $id ] = $s ? array_map( fn( $w ) => 1 + DCT_PROGNOSE['halten'] * ( $w - 1 ), $s ) : DCT_PROGNOSE['aufsteiger'];
 	}
-	$s             = dct_staerken( $vor, $gespielt, $basis['schnitt'], DCT_PROGNOSE['vorjahr'] );
+	return dct_staerken( $vor, $gespielt, $basis['schnitt'], DCT_PROGNOSE['vorjahr'] );
+}
+
+/**
+ * Die Tore, die aus den Stärken für die offenen Spiele folgen.
+ */
+function dct_prognose_tore( $ids, $gespielt, $rest, $basis ) {
+	$s             = dct_prognose_kraft( $ids, $gespielt, $basis );
 	list( $h, $a ) = $basis['schnitt'];
 	return array_map( fn( $r ) => array( $h * $s[ $r[0] ][0] * $s[ $r[1] ][1], $a * $s[ $r[1] ][0] * $s[ $r[0] ][1] ), $rest );
 }
@@ -538,6 +545,88 @@ function dct_prognose_rest( $p, $l ) {
 	}
 	usort( $aus, fn( $a, $b ) => array( $a['zeit'], $a['tag'] ) <=> array( $b['zeit'], $b['tag'] ) );
 	return $aus;
+}
+
+/**
+ * Das Restprogramm im Vergleich: die nächsten Spiele der Vereine, die am tiefsten drinstecken, und wie schwer sie sind.
+ *
+ * Gemessen wird für alle gleich: So viele Punkte holte ein durchschnittlicher Bundesligist gegen diesen Gegner, zu Hause
+ * oder auswärts. Als schwer gilt das Drittel mit den wenigsten Punkten, als leichter das mit den meisten.
+ */
+function dct_prognose_programm( $p, $l, $wie_viele = 5 ) {
+	$basis = get_option( 'dct_prognose_basis' );
+	if ( ! is_array( $basis ) || ( $basis['jahr'] ?? 0 ) !== $l['jahr'] ) {
+		return null;
+	}
+	$not = array_map( fn( $v ) => $v['ab'] + $v['relegation'], $p['vereine'] );
+	arsort( $not );
+	$wer = array_slice( array_keys( $not ), 0, 5 );
+	if ( ! in_array( DCT_VEREIN, $wer, true ) || $not[ DCT_VEREIN ] < .1 ) {
+		return null;
+	}
+	$kraft = dct_prognose_kraft( $p['ids'], array_map( fn( $s ) => array( $s['heim'], $s['gast'], ...dct_liga_stand( $s, DCT_ABPFIFF ) ), $l['spiele'] ), $basis );
+	$wert  = array( array(), array() );
+	foreach ( $kraft as $id => list( $angriff, $abwehr ) ) {
+		// Der Gegner ist zu Gast (1) oder empfängt (0).
+		$daheim           = dct_spiel_chancen( $basis['schnitt'][0] * $abwehr, $basis['schnitt'][1] * $angriff );
+		$fremd            = dct_spiel_chancen( $basis['schnitt'][0] * $angriff, $basis['schnitt'][1] * $abwehr );
+		$wert[1][ $id ] = 3 * $daheim[0] + $daheim[1];
+		$wert[0][ $id ] = 3 * $fremd[2] + $fremd[1];
+	}
+	$alle = array( ...array_values( $wert[0] ), ...array_values( $wert[1] ) );
+	sort( $alle );
+	$grenze = array( $alle[ intdiv( count( $alle ), 3 ) ], $alle[ intdiv( 2 * count( $alle ), 3 ) ] );
+	$offen  = $l['rest'];
+	usort( $offen, fn( $a, $b ) => array( $a['zeit'], $a['tag'] ) <=> array( $b['zeit'], $b['tag'] ) );
+	$aus = array();
+	foreach ( $wer as $id ) {
+		$spiele = array();
+		foreach ( $offen as $s ) {
+			if ( $id !== $s['heim'] && $id !== $s['gast'] ) {
+				continue;
+			}
+			$heim     = $id === $s['heim'];
+			$gegner   = $heim ? $s['gast'] : $s['heim'];
+			$w        = $wert[ (int) $heim ][ $gegner ];
+			$spiele[] = array( 'gegner' => $l['vereine'][ $gegner ] ?? '', 'heim' => $heim, 'tag' => $s['tag'], 'wert' => $w, 'art' => $w < $grenze[0] ? 'schwer' : ( $w < $grenze[1] ? 'mittel' : 'leichter' ) );
+		}
+		$naechste = array_slice( $spiele, 0, $wie_viele );
+		$aus[]    = array( 'id' => $id, 'name' => $l['vereine'][ $id ] ?? '', 'spiele' => $naechste, 'punkte' => array_sum( array_column( $naechste, 'wert' ) ), 'offen' => count( $spiele ) );
+	}
+	// Haben nicht alle gleich viele Spiele vor sich, lassen sich die Punkte nicht vergleichen.
+	if ( count( array_unique( array_map( fn( $z ) => count( $z['spiele'] ), $aus ) ) ) > 1 || count( $aus[0]['spiele'] ) < 2 ) {
+		return null;
+	}
+	usort( $aus, fn( $a, $b ) => $a['punkte'] <=> $b['punkte'] );
+	return $aus;
+}
+
+/**
+ * Überschrift und Satz dazu. Verglichen wird mit den gerundeten Punkten, die auch dastehen.
+ */
+function dct_prognose_programm_text( $liste ) {
+	$punkte = fn( $z ) => number_format( $z['punkte'], 1, ',', '' );
+	$wir    = array_values( array_filter( $liste, fn( $z ) => DCT_VEREIN === $z['id'] ) )[0];
+	$erster = $liste[0];
+	$letzer = end( $liste );
+	$wie    = dct_zahlwort( count( $wir['spiele'] ) );
+	$andere = array_values( array_filter( $liste, fn( $z ) => DCT_VEREIN !== $z['id'] ) );
+	if ( $punkte( $erster ) === $punkte( $letzer ) ) {
+		$titel = 'Alle haben es jetzt gleich schwer';
+	} elseif ( DCT_VEREIN === $erster['id'] ) {
+		$titel = 'Gladbach hat jetzt das schwerste Programm';
+	} elseif ( DCT_VEREIN === $letzer['id'] ) {
+		$titel = 'Gladbach hat jetzt das leichteste Programm';
+	} else {
+		$titel = ( 'HSV' === $erster['name'] ? 'Der HSV' : $erster['name'] ) . ' hat jetzt das schwerste Programm';
+	}
+	$bei  = fn( $z ) => ( 'HSV' === $z['name'] ? 'beim HSV' : 'bei ' . $z['name'] );
+	$satz = 'Ein durchschnittlicher Bundesligist würde aus Gladbachs nächsten ' . $wie . ' Spielen ' . $punkte( $wir ) . ' Punkte holen. ';
+	if ( count( $andere ) > 1 ) {
+		$hoch  = end( $andere );
+		$satz .= ucfirst( $bei( $andere[0] ) ) . ' wären es ' . $punkte( $andere[0] ) . ( $punkte( $andere[0] ) === $punkte( $hoch ) ? '.' : ', ' . $bei( $hoch ) . ' ' . $punkte( $hoch ) . '.' );
+	}
+	return array( $titel, trim( $satz ) );
 }
 
 /**

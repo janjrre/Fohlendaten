@@ -10,6 +10,11 @@ $dct_zwei = $dct_alle ? dct_spieler_zwei() : array();
 $dct_zeilen = $dct_zwei ? dct_spieler_zeilen( $dct_zwei[0], $dct_zwei[1] ) : array();
 $dct_kurz = array_values( array_filter( $dct_zwei, fn( $s ) => $s['min'] < DCT_SPIELER_AB ) );
 $dct_paare = array_filter( dct_spieler_paare(), fn( $p ) => array_diff( array_column( $p, 'id' ), array_column( $dct_zwei, 'id' ) ) );
+if ( count( $dct_paare ) > 1 && count( $dct_paare ) % 2 ) {
+	// Die Liste steht in zwei Spalten. Bei ungerader Zahl fehlt das Paar, das am wenigsten gespielt hat.
+	$dct_minuten = array_map( fn( $p ) => array_sum( array_column( $p, 'min' ) ), $dct_paare );
+	unset( $dct_paare[ array_search( min( $dct_minuten ), $dct_minuten, true ) ] );
+}
 $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 ?>
 <main id="main" class="zweikampf">

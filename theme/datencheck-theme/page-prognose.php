@@ -112,6 +112,33 @@ while ( have_posts() ) :
 		</section>
 		<?php endif; ?>
 
+		<?php
+		$dct_programm = dct_prognose_programm( $dct_p, $dct_l );
+		if ( $dct_programm ) :
+			list( $dct_titel, $dct_satz ) = dct_prognose_programm_text( $dct_programm );
+			?>
+		<section class="programm" aria-labelledby="p-programm">
+			<div class="programm__kopf">
+				<h2 class="ueberschrift" id="p-programm"><?php echo esc_html( $dct_titel ); ?></h2>
+				<p><?php echo esc_html( $dct_satz ); ?></p>
+				<ul class="programm__legende"><li class="ist-schwer">schwer</li><li class="ist-mittel">mittel</li><li class="ist-leichter">leichter</li></ul>
+			</div>
+			<ol class="programm__liste">
+				<?php foreach ( $dct_programm as $dct_z ) : ?>
+				<li<?php echo DCT_VEREIN === $dct_z['id'] ? ' class="ist-wir"' : ''; ?>>
+					<h3><?php echo esc_html( $dct_z['name'] ); ?></h3>
+					<p><b><?php echo esc_html( number_format( $dct_z['punkte'], 1, ',', '' ) ); ?></b> Punkte</p>
+					<ol>
+						<?php foreach ( $dct_z['spiele'] as $dct_s ) : ?>
+						<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo esc_html( $dct_s['gegner'] ); ?></b><small><?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></small><span class="screen-reader-text">, <?php echo esc_html( $dct_s['art'] ); ?></span></li>
+						<?php endforeach; ?>
+					</ol>
+				</li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php endif; ?>
+
 		<div class="prognose__rest">
 			<section aria-labelledby="p-tabelle">
 				<h2 class="ueberschrift" id="p-tabelle">So endet die Saison im Schnitt</h2>

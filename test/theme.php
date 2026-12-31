@@ -353,6 +353,16 @@ if ( $p ) {
 	$v = dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ), 14 => array( .6573, .16 ) ) ) );
 	$pruefe( 'Prognose: Vergleich nimmt nur Spieltage, die es gibt', array( array_keys( $v['werte'] ), $v['tag'], round( $v['ab'], 4 ), $v['abstand'] ), array( array( 13, 14 ), 14, .6928, 5 ) );
 	$pruefe( 'Prognose: Kein Vergleich in anderen Jahren', dct_prognose_vergleich( array( 'jahr' => 2031, 'verlauf' => array( 1 => array( .1, .1 ) ) ) ), null );
+	$prog = dct_prognose_programm( $p, $l );
+	if ( $prog ) {
+		$pruefe( 'Prognose: Das Programm zeigt fünf Vereine mit Gladbach, schwerstes zuerst', array( count( $prog ), in_array( DCT_VEREIN, array_column( $prog, 'id' ), true ), array_column( $prog, 'punkte' ) === ( function ( $w ) { sort( $w ); return $w; } )( array_column( $prog, 'punkte' ) ) ), array( 5, true, true ) );
+		$pruefe( 'Prognose: Schwere Spiele bringen weniger als leichtere', max( array( 0, ...array_column( array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => 'schwer' === $s['art'] ), 'wert' ) ) ) < min( array( 3, ...array_column( array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => 'leichter' === $s['art'] ), 'wert' ) ) ), true );
+		$schnitt = get_option( 'dct_prognose_basis' )['schnitt'];
+		$pruefe( 'Prognose: Zu Hause ist derselbe Gegner leichter, wenn die Liga daheim mehr trifft', $schnitt[0] < $schnitt[1] ? array() : array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $x ) => $x['gegner'] === $s['gegner'] && $x['heim'] && ! $s['heim'] && $x['wert'] <= $s['wert'] ) ), array() );
+	}
+	$spiel5 = array_fill( 0, 5, array() );
+	$drei   = fn( $a, $b, $c ) => dct_prognose_programm_text( array( array( 'id' => 1, 'name' => 'HSV', 'spiele' => $spiel5, 'punkte' => $a ), array( 'id' => DCT_VEREIN, 'name' => 'Gladbach', 'spiele' => $spiel5, 'punkte' => $b ), array( 'id' => 3, 'name' => 'Union', 'spiele' => $spiel5, 'punkte' => $c ) ) );
+	$pruefe( 'Prognose: Satz zum Programm', array( $drei( 5.96, 6.7, 7.3 ), $drei( 6.71, 6.7, 6.69 )[0] ), array( array( 'Der HSV hat jetzt das schwerste Programm', 'Ein durchschnittlicher Bundesligist würde aus Gladbachs nächsten fünf Spielen 6,7 Punkte holen. Beim HSV wären es 6,0, bei Union 7,3.' ), 'Alle haben es jetzt gleich schwer' ) );
 	$pruefe( 'Prognose: Restprogramm hat alle Spiele', count( dct_prognose_rest( $p, $l ) ), 34 - count( dct_abpfiff_spiele( $l, 91 ) ) );
 }
 // Spieltag live
