@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.63.0
+Version: 4.64.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1632,7 +1632,7 @@ mark.offen { padding: 0 .25rem; }
 .trainer__foto { position: relative; display: flex; flex-direction: column; }
 .trainer__foto::after { content: ""; order: 1; height: 1rem; background: var(--streifen-q); }
 .trainer__foto figcaption { order: 2; }
-.trainer__foto img { width: 100%; height: clamp(16rem, 72vw, 24rem); object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
+.trainer__foto img { width: 100%; height: clamp(16rem, 72vw, min(12rem + 40vw, max(24rem, 90vh))); object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 .trainer__foto figcaption { padding: .5rem var(--seite) 1rem; color: var(--d-leise); }
 .trainer__foto figcaption span { color: #fff; }
 .trainer__zeiten { padding: 2rem var(--seite) 3rem; }
@@ -2418,7 +2418,7 @@ mark.offen { padding: 0 .25rem; }
 .pokale { --flaeche: var(--schwarz); --leise: var(--d-leise); }
 .jahre { background: var(--schwarz); color: #fff; }
 .jahre :focus-visible { outline-color: #fff; }
-.pokale .trainer__foto img { height: clamp(20rem, 96vw, 27rem); } .pokale .trainer__foto figcaption { padding-bottom: 1rem; }
+.pokale .trainer__foto img { height: clamp(20rem, 96vw, max(27rem, min(72vw, 90vh))); } .pokale .trainer__foto figcaption { padding-bottom: 1rem; }
 .pokale__breit { margin: 3rem var(--seite) 0; } .pokale__breit figcaption { margin-top: .5rem; }
 .pokale__breit img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 .jahre { padding: 1.5rem var(--seite) 2rem; border-top: 1px solid var(--d-linie); }
@@ -2499,7 +2499,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.europaweit__alle > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.jahrfuerjahr, .europaweit { padding-top: 3rem; }
 	.jahrfuerjahr ol { columns: 2; column-gap: 4rem; } .jahrfuerjahr li { break-inside: avoid; grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr); }
-	.pokale .trainer__foto { grid-template-rows: minmax(max(27rem, 25vw), 1fr) auto; } .pokale .trainer__foto img { height: 100%; }
+	.pokale .trainer__foto { grid-template-rows: minmax(max(27rem, 29vw), 1fr) auto; } .pokale .trainer__foto img { height: 100%; }
 	.pokale__breit { margin-top: 3rem; } .pokale__breit img { aspect-ratio: 5/2; }
 }
 
@@ -3553,7 +3553,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 22.5rem) { .profi__saison .nur-breit { display: inline; } .einsatz b { display: block; } .einsatz ol { --note: 1.15rem; } }
 
 .profi__text { background: #fff; color: var(--schwarz); }
-.profi__text.profi__text { display: block; padding: 2rem var(--seite) 1.25rem; }
+.profi__text.profi__text { display: block; max-width: none; margin-inline: 0; padding: 2rem var(--seite) 1.25rem; }
 .profi__text p { max-width: 36em; }
 .profi__stark { padding: 2rem var(--seite); background: var(--hell); color: var(--schwarz); }
 .profi__stark .unterzeile { max-width: 36em; }
@@ -3640,6 +3640,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zweikampf [data-bild] { margin-top: 2rem; }
 .zweikampf__paare { padding: 0 var(--seite) .5rem; } .zweikampf__paare .wege { margin-top: 1rem; }
 
+/* Die Namen der Werte sollen ganz bleiben: „Kopfballduelle“ und „Angekommene“ brauchen Platz. */
+@media (max-width: 27rem) { .gegenueber thead th:nth-child(2) { width: 42%; } .gegenueber tbody th { padding-inline: .2rem; } .messwerte tbody th { padding-right: .5rem; } }
 @media (max-width: 23rem) {
 	.zweikampf__namen a { font-size: var(--g2); } .gegenueber thead th { font-size: var(--t1); -webkit-hyphens: auto; hyphens: auto; }
 	.stationen { font-size: var(--t1); } .stationen small { font-size: inherit; } .stationen :is(th, td) { padding-right: .4rem; } .stationen :is(th, td):nth-child(n+3) { padding-left: .3rem; }
@@ -3698,7 +3700,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .album__zeit { padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--d-linie); scroll-margin-top: 4rem; }
 .album__wann { padding-inline: var(--seite); }
 .album__wann h2 { font: 900 var(--g6)/.9 var(--titel); }
-.album__wann ul { margin-top: .5rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--gruen-hell); }
+.album__wann ul { margin-top: .5rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--gruen-hell); } .album__wann .ist-abstieg { color: var(--d-text); }
 .album__fotos { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 0 var(--seite) .75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--seite); list-style: none; -webkit-overflow-scrolling: touch; scrollbar-color: var(--d-nieder) transparent; }
 .album__fotos li { flex: none; width: min(calc(var(--v) * 13.5rem), 100vw - 2 * var(--seite) - 1.5rem); scroll-snap-align: start; }
 .album__fotos li:only-child { width: 100%; }
@@ -4176,7 +4178,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .chance__text { max-width: 42em; margin-top: 1.25rem; line-height: 1.55; } .chance__saisons details { margin-top: .75rem; } .chance__saisons summary { padding-block: .7rem; }
 .ueber { margin-top: 1.5rem; } .ueber__feld { position: relative; padding-block: 1.5rem; } .ueber__feld svg { display: block; width: 100%; height: 15rem; border-block: 0; } .ueber .ist-s { fill: var(--gruen); } .ueber .ist-n { fill: var(--schwarz); }
 .ueber__marke { position: absolute; top: calc(1.5rem + var(--y) * 15rem); left: var(--x); padding-left: .4rem; font-size: var(--t2); line-height: 1.2; white-space: nowrap; } .ueber__marke b { font: 900 var(--g2)/1 var(--titel); } .ueber__marke.ist-oben { transform: translateY(-.2rem); } .ueber__marke.ist-unten { transform: translateY(-100%); }
-@media (max-width: 39.99rem) { .ueber__marke.ist-unten { transform: translateY(-45%); } }
+@media (max-width: 59.99rem) { .ueber__marke.ist-unten { transform: translateY(-45%); } }
 .ueber__marke.ist-links { padding: 0 .4rem 0 0; transform: translate(-100%, -.2rem); } .ueber__marke.ist-links.ist-unten { transform: translate(-100%, -100%); }
 .chance__klein .ist-s { fill: var(--gruen-hell); } .chance__klein .ist-u { fill: var(--d-remis); } .chance__klein .ist-n { fill: var(--d-nieder); }
 .ueber__jahre { position: relative; height: 1.4rem; margin-top: .25rem; font-size: var(--t2); color: var(--grau); } .ueber__jahre span { position: absolute; left: var(--x); transform: translateX(-50%); font-variant-numeric: tabular-nums; }

@@ -327,12 +327,12 @@ function dct_tb_spieltag() {
 	}
 	$platz = $d['platz'] && ( $w['laeuft'] || $w['fertig'] ) ? 'Gladbach ist ' . ( $d['laeuft'] ? 'damit im Moment ' : '' ) . dct_platz_wort( $d['platz']['platz'], count( $d['tabelle'] ) ) . '. ' : '';
 	return array(
-		'titel'  => $w['laeuft'] ? 'Gladbach spielt gerade' : ( $d['fertig'] ? 'So ging der ' . $d['nr'] . '. Spieltag aus' : ( $w['fertig'] ? 'Der ' . $d['nr'] . '. Spieltag läuft noch' : $w['heim'] . ' gegen ' . $w['gast'] ) ),
+		'titel'  => $w['laeuft'] ? ( dct_live_vorbei( $w['zeit'] ) ? 'Das Ergebnis fehlt noch' : 'Gladbach spielt gerade' ) : ( $d['fertig'] ? 'So ging der ' . $d['nr'] . '. Spieltag aus' : ( $w['fertig'] ? 'Der ' . $d['nr'] . '. Spieltag läuft noch' : $w['heim'] . ' gegen ' . $w['gast'] ) ),
 		'rubrik' => $w['laeuft'] || $w['fertig'] ? $d['nr'] . '. Spieltag' : wp_date( 'l, j. F, G:i', $w['zeit'] ) . "\u{a0}Uhr",
 		'jahr'   => '',
 		'fuss'   => $platz . 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen',
 		'rechts' => fn( $bild ) => dct_tb_tafel( $bild, array( $w['heim'], $w['gast'] ), $w['stand'], $w['daheim'] ),
-		'spur'   => array( $w['heim'], $w['gast'], $w['stand'], $w['laeuft'], $w['fertig'], $d['fertig'] ),
+		'spur'   => array( $w['heim'], $w['gast'], $w['stand'], $w['laeuft'], $w['fertig'], $d['fertig'], dct_live_vorbei( $w['zeit'] ) ),
 	);
 }
 

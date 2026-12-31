@@ -52,7 +52,12 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 			<caption><?php echo esc_html( $dct_titel ); ?><?php if ( 'Die Saison' !== $dct_titel ) : ?> <small>je 90 Minuten</small><?php endif; ?></caption>
 			<thead><tr><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[0] ) ); ?></th><th scope="col"><span class="screen-reader-text">Wert</span></th><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[1] ) ); ?></th></tr></thead>
 			<tbody>
-				<?php foreach ( $dct_liste as $dct_z ) : $dct_hoch = max( 0.0001, (float) $dct_z[1], (float) $dct_z[2] ); ?>
+				<?php
+				foreach ( $dct_liste as $dct_z ) :
+					// Steht links und rechts dieselbe Zahl, sind auch die Balken gleich lang: 1,72 und 1,68 heißen beide „1,7“.
+					$dct_z[2] = $dct_z[3] === $dct_z[4] ? $dct_z[1] : $dct_z[2];
+					$dct_hoch = max( 0.0001, (float) $dct_z[1], (float) $dct_z[2] );
+					?>
 				<tr>
 					<?php foreach ( array( 1, 2 ) as $dct_i ) : ?>
 					<?php if ( 2 === $dct_i ) : ?><th scope="row"><?php echo esc_html( $dct_z[0] ); ?><?php if ( ! empty( $dct_z[6] ) ) : ?> <small>weniger ist besser</small><?php endif; ?></th><?php endif; ?>

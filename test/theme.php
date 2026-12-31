@@ -204,6 +204,17 @@ $pruefe( 'Halbzeit nur, solange wirklich Pause ist', array( $um( 40, array( 'pau
 $bild = fn( $seit, $tore, $stand, $dazu = array() ) => preg_match( '/--x:([\d.]+)/', dct_live_lauf( $spiel + array( 'zeit' => time() - $seit * 60 ), $dazu + array( 'stand' => $stand, 'tore' => $tore ) ), $m ) ? (int) round( 93 * $m[1] ) : '';
 $eins = array( array( 'minute' => '20.', 'wir' => false ) );
 $pruefe( 'Der Verlauf während des Spiels endet beim Stand der Uhr', array( $bild( 30, $eins, array( 1, 0 ) ), $bild( 10, $eins, array( 1, 0 ) ), $bild( 55, $eins, array( 1, 0 ) ), $bild( 87, $eins, array( 1, 0 ) ), $bild( 130, $eins, array( 1, 0 ) ), $bild( 130, $eins, array( 1, 0 ), array( 'fertig' => true ) ) ), array( 30, 20, 45, 70, 90, 93 ) );
+$weg = fn( $seit, $stumm ) => array( 'stand' => array( 1, 0 ), 'tore' => $eins, 'fertig' => false, 'gefragt' => time() - 30, 'geholt' => time() - $stumm * 60 );
+$pruefe( 'Fällt die Quelle aus, endet das Bild beim letzten Stand', array( $bild( 40, $eins, array( 1, 0 ), $weg( 40, 10 ) ), $bild( 40, $eins, array( 1, 0 ), $weg( 40, 1 ) ), $bild( 100, $eins, array( 1, 0 ), $weg( 100, 70 ) ) ), array( 32, 40, 32 ) );
+$wie = fn( $seit, $stumm, $dazu = array(), $pokal = false ) => dct_live_lage( time() - $seit * 60, $dazu + $weg( $seit, $stumm ), $pokal );
+$pruefe( '„Läuft gerade“ steht nur da, wenn wir es wissen', array( $wie( 40, 1 ), $wie( 40, 10 ), $wie( 56, 1 ), $wie( 130, 1 ), $wie( 130, 1, array(), true ), $wie( 130, 30, array( 'fertig' => true ) ), $wie( 40, 10, array( 'gefragt' => time() - 590 ) ) ), array( 'Läuft gerade', 'Zuletzt gemeldet', 'Halbzeit', 'Abpfiff noch nicht gemeldet', 'Läuft gerade', 'Abgepfiffen', 'Läuft gerade' ) );
+$live = function ( $seit, $da ) {
+	add_filter( 'pre_option_dct_spieltag', $als = fn() => $da + array( 'jahr' => 2026, 'tag' => 5, 'spiele' => array() ) );
+	$ja = dct_spieltag_laeuft( array( 'nr' => 5, 'spiele' => array( '1-2' => array( 'zeit' => time() - $seit * 60 ) ) ) );
+	remove_filter( 'pre_option_dct_spieltag', $als );
+	return $ja;
+};
+$pruefe( '„Live“ in der Kopfzeile nur, solange gespielt wird und Stände kommen', array( $live( -5, array() ), $live( 40, array() ), $live( 40, $weg( 40, 10 ) ), $live( 110, array( 'spiele' => array( '1-2' => array( 'fertig' => true ) ) ) ), $live( 130, array() ), $live( 40, array( 'tag' => 4 ) + $weg( 40, 10 ) ) ), array( false, true, false, false, false, true ) );
 $pruefe( 'Kein Bild, wenn ein Tor oder eine Minute fehlt', array( $bild( 30, $eins, array( 2, 0 ) ), $bild( 30, array( array( 'minute' => '', 'wir' => true ) ), array( 1, 0 ) ), $bild( 30, array(), null ) ), array( '', '', '' ) );
 $pruefe( 'Nur die Halbzeit ist noch kein Ergebnis', dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel )['fertig'], false );
 $e = dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 2, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel );

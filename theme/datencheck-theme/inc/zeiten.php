@@ -37,6 +37,13 @@ function dct_zahlwort( $n, $gross = false ) {
 }
 
 /**
+ * „Das einzige Ligaspiel“, „Beide Ligaspiele“, „Alle sechs Ligaspiele“, „Alle 116 Ligaspiele“.
+ */
+function dct_alle( $n, $eins, $viele ) {
+	return 1 === $n ? "Das einzige $eins" : ( 2 === $n ? 'Beide ' : 'Alle ' . dct_zahlwort( $n ) . ' ' ) . $viele;
+}
+
+/**
  * „einmal“, „fünfmal“, ab dreizehn „13-mal“.
  */
 function dct_mal( $n, $gross = false ) {
@@ -258,7 +265,7 @@ function dct_duelle( $name, $stufe = 'h2' ) {
 	$titel = $zahl['S'] ? 'Gegen ' . dct_gegner_den( $name ) . ' gewann Gladbach ' . $zahl['S'] . " von $n Ligaspielen" : 'Gegen ' . dct_gegner_den( $name ) . ' hat Gladbach in der Liga noch nie gewonnen';
 	return '<section class="duelle"><' . $stufe . ' class="ueberschrift">' . esc_html( $titel ) . '</' . $stufe . '><p class="unterzeile">' . esc_html( "Alle Ligaspiele seit $seit, " . $tore[0] . ':' . $tore[1] . ' Tore.' . ( $hoch ? ' Höchster Sieg: ' . $hoch['tore'] . ':' . $hoch['gegen'] . ( $hoch['heim'] ? ' zu Hause' : ' auswärts' ) . ', ' . wp_date( 'Y', $hoch['datum'] ) . '.' : '' ) ) . '</p>'
 		. dct_bilanz_html( $zahl['S'], $zahl['U'], $zahl['N'] ) . '<p class="rubrik">' . ( $n > 5 ? 'Die letzten fünf Duelle' : 'Alle Duelle' ) . '</p><ol class="duelle__letzte">' . $fuenf . '</ol>'
-		. ( $n > 5 && ! $ganz ? '<details class="duelle__alle klapp"><summary>' . esc_html( "Alle $n Spiele zeigen" ) . '</summary><ol>' . $alle . '</ol></details>' : '' )
+		. ( $n > 5 && ! $ganz ? '<details class="duelle__alle klapp"><summary>' . esc_html( 'Alle ' . dct_zahlwort( $n ) . ' Spiele zeigen' ) . '</summary><ol>' . $alle . '</ol></details>' : '' )
 		. $ganz . '<p class="klein">Aus Gladbacher Sicht, ohne Pokalspiele. ' . dct_archiv_quelle() . '</p></section>';
 }
 

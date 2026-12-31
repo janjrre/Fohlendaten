@@ -22,7 +22,7 @@ foreach ( $dct_album as $dct_f ) {
 	</header>
 	<?php foreach ( $dct_zehner as $dct_z => $dct_l ) : $dct_t = dct_album_taten( $dct_z ); ?>
 	<section class="album__zeit" id="ab-<?php echo (int) $dct_z; ?>" aria-labelledby="t-<?php echo (int) $dct_z; ?>">
-		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php echo $dct_t ? '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $dct_t ) ) . '</li></ul>' : ''; ?></div>
+		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php if ( $dct_t ) : ?><ul><?php foreach ( $dct_t as $dct_w ) : ?><li<?php echo str_starts_with( $dct_w, 'Ab' ) ? ' class="ist-abstieg"' : ''; ?>><?php echo esc_html( $dct_w ); ?></li><?php endforeach; ?></ul><?php endif; ?></div>
 		<ul class="album__fotos<?php echo count( $dct_l ) < 3 ? ' album__fotos--wenig' : ''; ?>">
 			<?php
 			foreach ( $dct_l as $dct_f ) :

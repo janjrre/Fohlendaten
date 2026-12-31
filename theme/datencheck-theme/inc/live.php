@@ -79,11 +79,39 @@ function dct_live_pause( $zeit, $l ) {
 }
 
 /**
+ * Nach dieser Zeit ist das Spiel sicher aus, auch wenn die Quelle den Abpfiff noch nicht gemeldet hat.
+ */
+function dct_live_vorbei( $zeit, $pokal = false ) {
+	return time() > $zeit + ( $pokal ? 180 : 122 ) * MINUTE_IN_SECONDS;
+}
+
+/**
+ * Kommt gerade nichts Neues? Dann wurde nach dem letzten Stand weiter gefragt, aber seit fünf Minuten ohne Antwort.
+ */
+function dct_live_still( $l ) {
+	return empty( $l['fertig'] ) && ! empty( $l['geholt'] ) && $l['geholt'] < time() - 5 * MINUTE_IN_SECONDS && ( $l['gefragt'] ?? 0 ) > $l['geholt'] + 2 * MINUTE_IN_SECONDS;
+}
+
+/**
+ * Wie es um ein angepfiffenes Spiel steht. „Läuft gerade“ steht nur da, wenn wir das auch wissen.
+ */
+function dct_live_lage( $zeit, $l, $pokal = false ) {
+	if ( ! empty( $l['fertig'] ) ) {
+		return 'Abgepfiffen';
+	}
+	if ( dct_live_vorbei( $zeit, $pokal ) ) {
+		return 'Abpfiff noch nicht gemeldet';
+	}
+	return dct_live_still( $l ) ? 'Zuletzt gemeldet' : ( dct_live_pause( $zeit, $l ) ? 'Halbzeit' : 'Läuft gerade' );
+}
+
+/**
  * Der Verlauf bis zu diesem Moment, gezeichnet wie auf dem Spielzettel. Der Strich steht ungefähr da, wo das Spiel gerade ist.
+ * Kommt nichts Neues, endet das Bild beim letzten Stand, den wir kennen.
  * Als Zahl steht die Minute nirgends, denn Nachspielzeit und Pause sind nie gleich lang.
  */
 function dct_live_lauf( $s, $l ) {
-	$um = ( time() - ( $s['zeit'] ?? 0 ) ) / MINUTE_IN_SECONDS;
+	$um = ( ( empty( $l['geholt'] ) ? time() : min( time(), $l['geholt'] + 90 ) ) - ( $s['zeit'] ?? 0 ) ) / MINUTE_IN_SECONDS;
 	// In der Verlängerung passt das Bild nicht mehr.
 	if ( empty( $l['stand'] ) || ( ! empty( $s['pokal'] ) && $um > 110 ) ) {
 		return '';
@@ -96,7 +124,7 @@ function dct_live_lauf( $s, $l ) {
 	if ( in_array( 0, $tore, true ) || count( $tore ) !== array_sum( $l['stand'] ) ) {
 		return '';
 	}
-	$jetzt = dct_live_pause( $s['zeit'] ?? 0, $l ) || $um < 62 ? min( 45, $um ) : min( 90, $um - 17 );
+	$jetzt = $um < 62 ? min( 45, $um ) : min( 90, $um - 17 );
 	$jetzt = empty( $l['fertig'] ) ? max( array_merge( array( 1, $jetzt ), array_map( 'abs', $tore ) ) ) : 93;
 	return '<div class="live__lauf' . ( empty( $l['fertig'] ) ? '' : ' ist-aus' ) . '" aria-hidden="true" style="--x:' . round( $jetzt / 93, 3 ) . '"><span class="ausschlag">' . dct_ausschlag( $tore ) . '</span>'
 		. '<p class="abend__achse"><span>Anpfiff</span><span style="left:' . round( 45 / 93 * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p></div>';
@@ -135,7 +163,7 @@ function dct_live_platz( $s, $l, $holen = false ) {
 	}
 	$tabelle = dct_liga_tabelle( array( 'spiele' => array_merge( $liga['spiele'], $dazu ) ) + $liga );
 	$platz   = array_search( DCT_VEREIN, array_column( $tabelle, 'id' ), true );
-	return false === $platz ? '' : ( empty( $l['fertig'] ) ? 'Wenn es so bleibt: ' : 'Damit steht Gladbach auf ' ) . 'Platz ' . ( $platz + 1 ) . ' mit ' . dct_menge( $tabelle[ $platz ]['punkte'], 'Punkt', 'Punkten' );
+	return false === $platz ? '' : ( empty( $l['fertig'] ) ? ( dct_live_vorbei( $s['zeit'], $s['pokal'] ) ? 'Bei diesem Stand: ' : 'Wenn es so bleibt: ' ) : 'Damit steht Gladbach auf ' ) . 'Platz ' . ( $platz + 1 ) . ' mit ' . dct_menge( $tabelle[ $platz ]['punkte'], 'Punkt', 'Punkten' );
 }
 
 /**
@@ -167,7 +195,7 @@ function dct_live( $s, $holen = false ) {
  */
 function dct_live_titel( $s, $l ) {
 	if ( empty( $l['fertig'] ) || empty( $l['stand'] ) ) {
-		return 'Gladbach spielt gerade';
+		return dct_live_vorbei( $s['zeit'], $s['pokal'] ) ? 'Das Ergebnis fehlt noch' : 'Gladbach spielt gerade';
 	}
 	list( $wir, $die ) = $s['heim'] ? $l['stand'] : array_reverse( $l['stand'] );
 	return $wir > $die ? "Gladbach gewinnt $wir:$die" : ( $wir < $die ? "Gladbach verliert $wir:$die" : "$wir:$die gegen " . $s['gegner'] );
@@ -186,7 +214,8 @@ function dct_live_html( $s, $l, $holen = false ) {
 	}
 	// Grün heißt Führung, Grau unentschieden, Schwarz Rückstand, wie überall auf der Website.
 	$lage = empty( $l['stand'] ) ? 0 : ( $l['stand'][0] <=> $l['stand'][1] ) * ( $s['heim'] ? 1 : -1 );
-	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? ( dct_live_pause( $s['zeit'] ?? 0, $l ) ? 'Halbzeit' : 'Läuft gerade' ) : 'Abgepfiffen' ) . '</h2>'
+	$wie  = dct_live_lage( $s['zeit'] ?? time(), $l ?? array(), ! empty( $s['pokal'] ) );
+	$html = '<h2 class="rubrik' . ( in_array( $wie, array( 'Läuft gerade', 'Halbzeit' ), true ) ? ' ist-live' : '' ) . '">' . $wie . '</h2>'
 		. '<p class="spiel__paarung">' . esc_html( $heim ) . ' ' . ( empty( $l['stand'] ) ? '<span>gegen</span>' : '<b class="live__stand ist-' . array( 'hinten', 'gleich', 'vorn' )[ $lage + 1 ] . '">' . (int) $l['stand'][0] . ':' . (int) $l['stand'][1] . '</b>' ) . ' ' . esc_html( $gast ) . '</p>';
 	$html .= dct_live_lauf( $s, ( $l ?? array() ) + array( 'tore' => array() ) );
 	if ( ! empty( $l['tore'] ) ) {
@@ -199,7 +228,7 @@ function dct_live_html( $s, $l, $holen = false ) {
 	$platz = dct_live_platz( $s, $l, $holen );
 	$html .= $platz ? '<p class="live__platz">' . esc_html( $platz ) . '</p>' : '';
 	$alle  = $s['pokal'] ? '' : dct_spieltag_link();
-	return $html . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>' . ( $alle ? "<p>$alle</p>" : '' );
+	return $html . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' . ( dct_live_still( $l ) ? ' Seitdem kommt von dort nichts mehr, wir fragen weiter nach.' : '' ) : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>' . ( $alle ? "<p>$alle</p>" : '' );
 }
 
 /**

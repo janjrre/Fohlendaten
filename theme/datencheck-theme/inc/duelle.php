@@ -195,7 +195,7 @@ function dct_duell_beitraege( $name, $anzahl = 4 ) {
 function dct_duell_link( $name ) {
 	$url  = dct_duell_url( $name );
 	$name = dct_gegner_heute( dct_archiv_verein( $name ) ?: $name );
-	return $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">' . esc_html( 'Alle ' . count( dct_duell_vereine()[ $name ] ) . ' Duelle gegen ' . dct_gegner_den( $name ) ) . '</a></p>' : '';
+	return $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">' . esc_html( dct_alle( count( dct_duell_vereine()[ $name ] ), 'Duell', 'Duelle' ) . ' gegen ' . dct_gegner_den( $name ) ) . '</a></p>' : '';
 }
 
 /* Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links. */
@@ -236,7 +236,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	$b    = dct_bilanz( dct_duell_vereine()[ $name ] );
 	$zahl = array_sum( array_slice( $b, 0, 3 ) );
-	$text = ( 1 === $zahl ? 'Das einzige Ligaspiel von Borussia Mönchengladbach gegen ' : ( 2 === $zahl ? 'Beide' : "Alle $zahl" ) . ' Ligaspiele von Borussia Mönchengladbach gegen ' ) . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
+	$text = dct_alle( $zahl, 'Ligaspiel', 'Ligaspiele' ) . ' von Borussia Mönchengladbach gegen ' . dct_gegner_den( $name ) . ': ' . dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ) . ', dazu Ergebnisse, Torschützen und Serien.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 

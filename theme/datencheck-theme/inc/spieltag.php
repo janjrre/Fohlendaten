@@ -162,7 +162,7 @@ function dct_spieltag( $holen = false ) {
 	$live  = dct_spieltag_live( $l, $t, $holen );
 	$werte = get_option( 'dct_spieltag_werte' );
 	$werte = is_array( $werte ) && $werte['jahr'] === $l['jahr'] ? $werte['tage'][ $t['nr'] ] ?? array() : array();
-	$aus   = array( 'nr' => $t['nr'], 'von' => $t['von'], 'bis' => $t['bis'], 'geholt' => $live['geholt'], 'spiele' => array(), 'laeuft' => false, 'fertig' => true, 'angefangen' => false, 'wir' => null );
+	$aus   = array( 'nr' => $t['nr'], 'von' => $t['von'], 'bis' => $t['bis'], 'geholt' => $live['geholt'], 'gefragt' => $live['gefragt'], 'spiele' => array(), 'laeuft' => false, 'fertig' => true, 'angefangen' => false, 'wir' => null );
 	$dazu  = array();
 	foreach ( $t['spiele'] as $paar => $s ) {
 		$da     = $live['spiele'][ $paar ] ?? null;
@@ -182,6 +182,8 @@ function dct_spieltag( $holen = false ) {
 			'gemeldet' => (bool) $stand,
 			'tore'    => $da['tore'] ?? array(),
 			'pause'   => ! empty( $da['pause'] ),
+			'geholt'  => $live['geholt'],
+			'gefragt' => $live['gefragt'],
 			'laeuft'  => $laeuft,
 			'fertig'  => $fertig,
 			'verlegt' => dct_spieltag_verlegt( $s, $t ),
@@ -270,7 +272,7 @@ function dct_spieltag_spiel( $s ) {
 		$html .= '<p class="klein">' . implode( ' ', array_map( fn( $t, $i ) => '<span>' . esc_html( dct_live_tor( $t ) . ( $i < count( $s['tore'] ) - 1 ? ',' : '' ) ) . '</span>', $s['tore'], array_keys( $s['tore'] ) ) ) . '</p>';
 	}
 	if ( $s['stand'] ) {
-		$stand = '<b' . ( $s['laeuft'] ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';
+		$stand = '<b' . ( $s['laeuft'] && ! dct_live_still( $s ) && ! dct_live_vorbei( $s['zeit'] ) ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';
 	} else {
 		$stand = $s['laeuft'] ? '<b class="ist-live"><span aria-hidden="true">–:–</span><span class="screen-reader-text">noch nichts gemeldet</span></b>' : '';
 	}
@@ -284,9 +286,11 @@ function dct_spieltag_html( $d ) {
 	$w     = $d['wir'];
 	$platz = $d['platz'];
 	$p     = $d['prognose'];
+	$jetzt = $d['laeuft'] && ! dct_live_still( $d );
 	$html  = '<div class="spieltag__kopf">';
 	if ( $w ) {
-		$html .= '<section class="spieltag__wir" aria-labelledby="s-wir"><h2 class="rubrik' . ( $w['laeuft'] ? ' ist-live' : '' ) . '" id="s-wir">' . esc_html( $w['laeuft'] ? ( dct_live_pause( $w['zeit'], $w ) ? 'Halbzeit' : 'Läuft gerade' ) : ( $w['fertig'] ? 'Abgepfiffen' : ucfirst( dct_spieltag_zeit( $w['zeit'] ) ) ) ) . '</h2>'
+		$wie   = $w['laeuft'] ? dct_live_lage( $w['zeit'], $w ) : '';
+		$html .= '<section class="spieltag__wir" aria-labelledby="s-wir"><h2 class="rubrik' . ( in_array( $wie, array( 'Läuft gerade', 'Halbzeit' ), true ) ? ' ist-live' : '' ) . '" id="s-wir">' . esc_html( $wie ? $wie : ( $w['fertig'] ? 'Abgepfiffen' : ucfirst( dct_spieltag_zeit( $w['zeit'] ) ) ) ) . '</h2>'
 			. '<p class="spieltag__tafel">' . implode( '', array_map( fn( $i, $wer ) => '<span' . ( $w['daheim'] === ! $i ? ' class="ist-wir"' : '' ) . '>' . esc_html( $wer ) . ( $w['stand'] ? ' <b>' . (int) $w['stand'][ $i ] . '</b>' : '' ) . '</span> ', array( 0, 1 ), array( $w['heim'], $w['gast'] ) ) ) . '</p>';
 		$html .= $w['laeuft'] ? dct_live_lauf( $w, array( 'tore' => array_map( fn( $t ) => array( 'wir' => $t['wir'] === $w['daheim'] ) + $t, $w['tore'] ) ) + $w ) : '';
 		if ( $w['tore'] ) {
@@ -297,10 +301,10 @@ function dct_spieltag_html( $d ) {
 		$html .= '</section>';
 	}
 	if ( $platz || $p ) {
-		$html .= '<ul class="spieltag__werte">' . ( $platz ? '<li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $d['laeuft'] ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>' : '' )
+		$html .= '<ul class="spieltag__werte">' . ( $platz ? '<li><b>' . (int) $platz['platz'] . '.</b> <span>' . ( $jetzt ? 'Platz, gerade jetzt' : 'Platz' ) . '</span></li><li><b>' . (int) $platz['punkte'] . '</b> <span>' . ( 1 === $platz['punkte'] ? 'Punkt' : 'Punkte' ) . '</span></li>' : '' )
 			. ( $p ? '<li' . ( $p['fest'] ? ' data-rechnet' : '' ) . '><b><i data-ab>' . esc_html( str_replace( array( 'unter ', 'über ' ), array( '<', '>' ), dct_hundert( $p['ab'] ) ) ) . "</i>\u{a0}%</b> <span>direkter Abstieg" . ( $p['fest'] ? ', wenn es so bleibt' : '' ) . ( null !== $p['vorher'] ? ', vorher ' . esc_html( dct_hundert( $p['vorher'] ) ) : '' ) . '</span></li>' : '' ) . '</ul>';
 	}
-	$html   .= '</div><div class="spieltag__rest"><section class="spieltag__spiele" aria-labelledby="s-spiele"><h2 class="ueberschrift" id="s-spiele">' . esc_html( $d['laeuft'] ? 'So steht es' : ( $d['fertig'] ? 'Alle Ergebnisse' : ( $d['angefangen'] ? 'Der Stand der Dinge' : 'Alle Spiele' ) ) ) . '</h2>';
+	$html   .= '</div><div class="spieltag__rest"><section class="spieltag__spiele" aria-labelledby="s-spiele"><h2 class="ueberschrift" id="s-spiele">' . esc_html( $jetzt ? 'So steht es' : ( $d['fertig'] ? 'Alle Ergebnisse' : ( $d['angefangen'] ? 'Der Stand der Dinge' : 'Alle Spiele' ) ) ) . '</h2>';
 	$gruppen = array();
 	foreach ( $d['spiele'] as $s ) {
 		$gruppen[ $s['zeit'] ][] = $s;
@@ -311,7 +315,7 @@ function dct_spieltag_html( $d ) {
 	if ( ! $d['tabelle'] ) {
 		return $html . '</section></div>';
 	}
-	$html .= '</section><section class="spieltag__tabelle" aria-labelledby="s-tabelle"><h2 class="ueberschrift" id="s-tabelle">' . ( $d['laeuft'] ? 'Die Tabelle in diesem Moment' : 'Die Tabelle' ) . '</h2>'
+	$html .= '</section><section class="spieltag__tabelle" aria-labelledby="s-tabelle"><h2 class="ueberschrift" id="s-tabelle">' . ( $jetzt ? 'Die Tabelle in diesem Moment' : 'Die Tabelle' ) . '</h2>'
 		. '<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele" aria-hidden="true">Sp.</abbr><span class="screen-reader-text">Spiele</span></th><th scope="col"><abbr title="Tordifferenz" aria-hidden="true">Diff.</abbr><span class="screen-reader-text">Tordifferenz</span></th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$diff   = $t['tore'] - $t['gegen'];
@@ -336,7 +340,7 @@ function dct_spieltag_uhr( $d ) {
 	}
 	$wann = wp_date( 'G:i', $d['geholt'] ) . "\u{a0}Uhr";
 	if ( $d['geholt'] < time() - 5 * MINUTE_IN_SECONDS ) {
-		return "Letzter Stand von OpenLigaDB: $wann.";
+		return "Letzter Stand von OpenLigaDB: $wann. Seitdem kommt von dort nichts mehr, wir fragen weiter nach.";
 	}
 	return "Stand bei OpenLigaDB um $wann. Einzelne Tore kommen ein paar Minuten später an.";
 }
@@ -358,10 +362,12 @@ function dct_spieltag_antwort( $d, $spur = '' ) {
 }
 
 /**
- * Wird gerade gespielt? Nur dann steht irgendwo „live“.
+ * Wird gerade gespielt? Nur dann steht irgendwo „live“. Nach dem Abpfiff und wenn nichts Neues kommt, steht es nicht mehr da.
  */
 function dct_spieltag_laeuft( $t ) {
-	return (bool) array_filter( $t['spiele'] ?? array(), fn( $s ) => ! isset( $s['tore'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - 3 * HOUR_IN_SECONDS );
+	$da = get_option( 'dct_spieltag' );
+	$da = is_array( $da ) && ( $t['nr'] ?? 0 ) === $da['tag'] ? $da : array( 'spiele' => array() );
+	return ! dct_live_still( $da ) && array_filter( $t['spiele'] ?? array(), fn( $s, $paar ) => ! isset( $s['tore'] ) && empty( $da['spiele'][ $paar ]['fertig'] ) && $s['zeit'] <= time() && ! dct_live_vorbei( $s['zeit'] ), ARRAY_FILTER_USE_BOTH );
 }
 
 /**

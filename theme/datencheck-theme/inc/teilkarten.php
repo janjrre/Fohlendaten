@@ -75,7 +75,7 @@ function dct_tb_duell( $kurz ) {
 			'titel'  => 'Gladbach gegen ' . $name,
 			'rubrik' => dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' ),
 			'jahr'   => '',
-			'fuss'   => ( 1 === $n ? 'Das einzige Ligaspiel' : ( 2 === $n ? 'Beide' : 'Alle ' . ( $n < 13 ? dct_zahlwort( $n ) : $n ) ) . ' Ligaspiele' ) . " seit 1965 aus Gladbacher Sicht. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, dunkel\u{a0}verloren",
+			'fuss'   => dct_alle( $n, 'Ligaspiel', 'Ligaspiele' ) . " seit 1965 aus Gladbacher Sicht. Grün\u{a0}gewonnen, grau\u{a0}unentschieden, dunkel\u{a0}verloren",
 			'rechts' => fn( $bild ) => dct_tb_kaestchen( $bild, array_map( fn( $s ) => array( dct_duell_art( $s ), $s['tore'] . ':' . $s['gegen'] ), $spiele ) ),
 			'spur'   => array( $n, $b ),
 			'name'   => 'duell-' . $kurz,
