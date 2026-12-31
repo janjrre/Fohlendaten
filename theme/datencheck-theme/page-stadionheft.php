@@ -3,8 +3,12 @@
  * Seite „Stadionheft“: das nächste Spiel auf acht kleinen Seiten, zum Blättern auf dem Bildschirm und zum Drucken auf ein Blatt A4.
  */
 defined( 'ABSPATH' ) || exit;
-get_header();
 $dct_s = dct_heft_spiel();
+if ( $dct_s ) {
+	// Nur mit dieser Klasse druckt die Seite allein das Heft.
+	add_filter( 'body_class', fn( $k ) => array_merge( $k, array( 'druckt-heft' ) ) );
+}
+get_header();
 while ( have_posts() ) :
 	the_post();
 	?>

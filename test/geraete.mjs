@@ -155,6 +155,10 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 				await menue.click();
 			}
 			if ( BILDER ) await p.screenshot( { path: `${ BILDER }/${ art }-${ s.replace( /\W+/g, '-' ).replace( /^-|-$/g, '' ) || 'start' }-${ b }x${ h }.png`, fullPage: process.env.GANZ === '1' } );
+			// Druckregeln einer Seite dürfen die anderen nicht leeren.
+			wo = 'Druck';
+			await p.emulateMedia( { media: 'print' } );
+			if ( await p.evaluate( () => ( document.querySelector( 'main' )?.getBoundingClientRect().height || 0 ) < 150 ) ) f.add( 'Druckt leer' );
 		} catch ( e ) {
 			f.add( 'Abbruch: ' + e.message.split( '\n' )[ 0 ] );
 		}
