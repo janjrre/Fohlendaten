@@ -2179,7 +2179,7 @@ mark.offen { padding: 0 .25rem; }
 @media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele li span { font-stretch: 88%; } }
 @media (max-width: 22.4rem) { .abende__kopf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 /* Hin- und Rückspiel: Ort, Datum und Tore stehen links und rechts auf einer Höhe, auch wenn eine Zeile umbricht. */
-@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; } } }
+@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; } } }
 @media (min-width: 40rem) { .abende__kopf ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; } .partie__spiele li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; } } @media (min-width: 52rem) { .abende__kopf ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
 	.abende { --tor: 1.5rem; }
