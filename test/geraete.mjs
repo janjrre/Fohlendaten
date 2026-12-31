@@ -68,6 +68,8 @@ const pruefe = () => {
 	// Jeder Link muss in seiner Mitte anklickbar sein. Große Zeilenkästen lagen schon einmal unsichtbar darüber.
 	const ruhig = document.documentElement.style;
 	ruhig.scrollBehavior = 'auto';
+	// Reihen zum Wischen rasten sonst beim Messen zurück, dann läge der Link wieder außerhalb.
+	for ( const e of document.querySelectorAll( 'main ul, main ol, main [tabindex]' ) ) e.style.scrollSnapType = 'none';
 	for ( const e of document.querySelectorAll( 'main :is(a[href],button,summary,select), footer a[href]' ) ) {
 		if ( ! e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) || e.disabled || e.closest( '[inert],.karte__feld,.screen-reader-text' ) || getComputedStyle( e ).pointerEvents === 'none' ) continue;
 		let r = e.getClientRects()[ 0 ];

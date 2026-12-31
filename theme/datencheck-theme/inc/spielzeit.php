@@ -265,10 +265,10 @@ function dct_titel_spielzeiten() {
 }
 
 /**
- * „gegen Köln“, „bei Bayern“, „beim HSV“
+ * „gegen Köln“, „gegen den HSV“, „bei Bayern“, „beim HSV“, „auf Schalke“
  */
 function dct_gegen( $s ) {
-	return ( $s['heim'] ? 'gegen ' . dct_gegner_den( $s['gegner'] ) : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) . $s['gegner'] );
+	return ( $s['heim'] ? 'gegen ' . dct_gegner_den( $s['gegner'] ) : ( array( 'HSV' => 'beim ', 'Schalke' => 'auf ' )[ $s['gegner'] ] ?? 'bei ' ) . $s['gegner'] );
 }
 
 /**

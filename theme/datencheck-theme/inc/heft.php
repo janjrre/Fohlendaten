@@ -38,11 +38,6 @@ function dct_heft_duelle( $s ) {
 	return $spiele;
 }
 
-/** Sieg, Remis oder Niederlage. Ein Elfmeterschießen zählt so, wie es ausging. */
-function dct_heft_art( $x ) {
-	return empty( $x['elfer'] ) ? dct_duell_art( $x ) : ( $x['elfer'][0] > $x['elfer'][1] ? 's' : 'n' );
-}
-
 /**
  * Das Duell für die Seite „Damals“: der höchste Sieg am selben Ort, sonst der höchste überhaupt, sonst das letzte Spiel.
  */
@@ -94,7 +89,7 @@ function dct_heft_lage( $s ) {
 		$reihe = '';
 		foreach ( array_reverse( array_slice( dct_vorschau_spiele( $id, $l ), 0, 5 ) ) as $x ) {
 			$art    = array( 'n', 'u', 's' )[ ( $x['stand'][0] <=> $x['stand'][1] ) + 1 ];
-			$reihe .= '<li class="ist-' . $art . '"><b>' . (int) $x['stand'][0] . ':' . (int) $x['stand'][1] . '</b> <small>' . ( $x['heim'] ? 'gegen ' : 'bei ' ) . esc_html( $x['gegner'] ) . '</small></li>';
+			$reihe .= '<li class="ist-' . $art . '"><b>' . (int) $x['stand'][0] . ':' . (int) $x['stand'][1] . '</b> <small>' . esc_html( dct_gegen( $x ) ) . '</small></li>';
 		}
 		$html .= $reihe ? '<div class="heft__form' . ( DCT_VEREIN === $id ? ' ist-wir' : '' ) . '"><h3>' . esc_html( $wer ) . ' zuletzt' . ( DCT_VEREIN === $id ? ' <small>(rechts das jüngste Spiel)</small>' : '' ) . '</h3><ol>' . $reihe . '</ol></div>' : '';
 	}
@@ -157,7 +152,7 @@ function dct_heft_duellfeld( $s, $duelle ) {
 	$zahl = array( 's' => 0, 'u' => 0, 'n' => 0 );
 	$feld = '';
 	foreach ( $duelle as $x ) {
-		$art = dct_heft_art( $x );
+		$art = dct_duell_art( $x );
 		++$zahl[ $art ];
 		$feld .= '<i class="ist-' . $art . '"></i>';
 	}
@@ -242,7 +237,7 @@ function dct_heft_rueckseite( $s ) {
 				. '<p class="heft__loesung">' . esc_html( 'Es war ' . dct_zeit_name( $jahr ) . ', am Ende ' . ( 1 === $z['platz'] ? 'Meister' : 'Platz ' . $z['platz'] ) . '.' ) . '</p>';
 		}
 	}
-	return $html . '<p class="heft__adresse">fohlendaten.de</p><p class="heft__klein">Unabhängiger Fanblog, nicht verbunden mit Borussia Mönchengladbach. Daten: OpenLigaDB (ODbL 1.0), RSSSF, Wikipedia, football-data.co.uk, eigene Rechnung. Stand: ' . esc_html( wp_date( 'j. F Y', min( time(), dct_saison_stand_zeit() ) ) ) . '.</p>';
+	return $html . '<p class="heft__adresse">fohlendaten.de</p><p class="heft__klein">Unabhängiger Fanblog, nicht verbunden mit Borussia Mönchengladbach. Daten: OpenLigaDB (ODbL 1.0), RSSSF, Wikipedia, football-data.co.uk, borussia.de (Kader), eigene Rechnung. Stand: ' . esc_html( wp_date( 'j. F Y', min( time(), dct_saison_stand_zeit() ) ) ) . '.</p>';
 }
 
 /**

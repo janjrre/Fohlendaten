@@ -384,7 +384,7 @@ function dct_danach( $d, $n ) {
 	$plaetze = array_column( $d['tabelle'] ?? array(), 'name' );
 	foreach ( array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => ! $s['tore'] && $s['zeit'] > max( time(), $n['zeit'] ?? 0 ) ), 0, 3 ) as $s ) {
 		$url   = dct_zettel_url( $s );
-		$wer   = esc_html( ( $s['heim'] ? 'gegen ' : ( 'HSV' === $s['gegner'] ? 'beim ' : 'bei ' ) ) . $s['gegner'] );
+		$wer   = esc_html( dct_gegen( $s ) );
 		$platz = array_search( $s['gegner'], $plaetze, true );
 		$html .= '<li><time datetime="' . esc_attr( wp_date( 'Y-m-d', $s['zeit'] ) ) . '">' . esc_html( ( $s['fest'] ?? true ) ? wp_date( 'D, j.n.', $s['zeit'] ) : 'um den ' . wp_date( 'j.n.', $s['zeit'] ) ) . '</time><b>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : $wer ) . '</b><span>' . ( $s['pokal'] ? 'Pokal' : ( false === $platz ? '' : 'Platz ' . ( $platz + 1 ) ) ) . '</span></li>';
 	}
@@ -458,7 +458,7 @@ function dct_spielbereich() {
 					<h2 class="rubrik"><?php echo count( $gespielt ) < 5 ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
 					<ol>
 						<?php foreach ( $gespielt as $s ) : $a = dct_ausgang( $s ); ?>
-							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b role="img" aria-label="<?php echo esc_attr( $a[1] ); ?>" title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><span><?php echo esc_html( $s['heim'] ? 'gegen' : ( 'HSV' === $s['gegner'] ? 'beim' : 'bei' ) ); ?></span> <?php echo esc_html( $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
+							<li class="ist-<?php echo esc_attr( strtolower( $a[0] ) ); ?>"><b role="img" aria-label="<?php echo esc_attr( $a[1] ); ?>" title="<?php echo esc_attr( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></b><span><?php echo esc_html( $s['heim'] ? $s['tore'][0] . ':' . $s['tore'][1] : $s['tore'][1] . ':' . $s['tore'][0] ); ?></span><small><?php $u = dct_zettel_url( $s ); echo $u ? '<a href="' . esc_url( $u ) . '">' : ''; ?><span><?php echo esc_html( trim( substr( dct_gegen( $s ), 0, -strlen( $s['gegner'] ) ) ) ); ?></span> <?php echo esc_html( $s['gegner'] ); ?><?php echo $u ? '</a>' : ''; ?></small></li>
 						<?php endforeach; ?>
 					</ol>
 					<?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

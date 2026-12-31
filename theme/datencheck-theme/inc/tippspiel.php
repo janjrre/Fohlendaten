@@ -150,7 +150,7 @@ function dct_tipp_zuletzt( $s ) {
 	$name = dct_archiv_verein( $s['gegner'] );
 	$dort = '' === $name ? array() : array_values( array_filter( dct_alle_spiele(), fn( $x ) => (bool) $x['heim'] === $s['heim'] && dct_gegner_heute( $x['gegner'] ) === dct_gegner_heute( $name ) ) );
 	$dort = array_map( fn( $x ) => $s['heim'] ? $x['tore'] . ':' . $x['gegen'] : $x['gegen'] . ':' . $x['tore'], array_reverse( array_slice( $dort, -3 ) ) );
-	$wo   = $s['heim'] ? 'gegen ' . dct_gegner_den( $s['gegner'] ) : ( 'HSV' === $s['gegner'] ? 'beim HSV' : 'bei ' . $s['gegner'] );
+	$wo   = dct_gegen( $s );
 	$was  = $s['heim'] ? 'Ligaheimspiel' : 'Ligaspiel';
 	if ( ! $dort ) {
 		return "Ein $was $wo gab es noch nie.";
