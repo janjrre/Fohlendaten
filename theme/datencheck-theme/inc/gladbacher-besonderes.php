@@ -24,7 +24,7 @@ function dct_gladbacher_lage() {
 			$aus['land'][ $l ][] = $id;
 		}
 		$aus['ort'][ $e['o'] ][]               = $id;
-		$aus['tag'][ substr( $e['g'], 5 ) ][]  = $id;
+		$aus['tag'][ in_array( $id, array( 'frantisek-straka', 'zeljko-sopic' ), true ) ? '' : substr( $e['g'], 5 ) ][] = $id; // Bei den beiden nennen die Quellen verschiedene Tage.
 		$aus['vorname'][ explode( ' ', $e['n'] )[0] ][] = $id;
 		foreach ( array( 'vor', 'nach' ) as $k ) {
 			$v = dct_gladbacher_nebenan( $e, $k );
@@ -192,7 +192,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	} elseif ( count( $ort ) > 1 && count( $ort ) < 10 ) {
 		$rein( 53 - count( $ort ) + ( $land ? 8 : 0 ), 'ort', $e['o'], 'Auch ' . dct_gladbacher_namen( $ort, $id ) . ( 2 === count( $ort ) ? ' wurde' : ' wurden' ) . ' hier geboren.' );
 	}
-	$tag = 10 === strlen( $e['g'] ) ? array_diff( $l['tag'][ substr( $e['g'], 5 ) ], array( $id ) ) : array();
+	$tag = 10 === strlen( $e['g'] ) && ! in_array( $id, $l['tag'][''] ?? array(), true ) ? array_diff( $l['tag'][ substr( $e['g'], 5 ) ] ?? array(), array( $id ) ) : array();
 	if ( $tag ) {
 		$zwilling = array_filter( $tag, fn( $x ) => dct_gladbacher()[ $x ]['g'] === $e['g'] );
 		$wann     = wp_date( 'j. F', (int) strtotime( $e['g'] . ' 12:00 UTC' ) );

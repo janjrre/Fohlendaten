@@ -393,6 +393,20 @@ function dct_gladbacher_link( $e, $name = '', $vorn = '' ) {
 	return $url ? '<a href="' . esc_url( $url ) . '">' . $vorn . esc_html( $name ? $name : $e['n'] ) . '</a>' : $vorn . esc_html( $name ? $name : $e['n'] );
 }
 
+/** Wer dieses Tor gegen Gladbach schoss, wenn er vorher oder später selbst hier spielte: Eintrag oder null. $stand steht wie auf dem Spielzettel. */
+function dct_gladbacher_gegen_uns( $tag, $minute, $stand ) {
+	static $da = null;
+	if ( null === $da ) {
+		$da = array();
+		foreach ( dct_gladbacher() as $id => $e ) {
+			foreach ( $e['gg'] as $g ) {
+				$da[ "$g[0]|$g[2]|$g[3]" ] = $id;
+			}
+		}
+	}
+	return dct_gladbacher()[ $da[ "$tag|$minute|$stand" ] ?? '' ] ?? null;
+}
+
 /* ---------- Laufbahn ---------- */
 
 /** Alle Stationen mit Jahr, Gladbach dazwischen: verein, von, bis, sp, t, leihe, wir. */

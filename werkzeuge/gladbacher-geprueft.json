@@ -2535,7 +2535,7 @@
   "name": "Gøran Sørloth",
   "zeit": [
    [
-    1988,
+    1989,
     1989
    ]
   ],
@@ -3601,7 +3601,7 @@
  },
  "igor-belanov": {
   "position": "Sturm",
-  "name": "Igor Belanov",
+  "name": "Igor Belanow",
   "zeit": [
    [
     1989,
@@ -4467,7 +4467,7 @@
    ]
   ],
   "bundesliga": [
-   79,
+   67,
    0
   ],
   "wiki": "J%C3%BCrgen_Fleer"
@@ -4858,8 +4858,7 @@
     null,
     null
    ]
-  ],
-  "wiki": "Kjetil_Rekdal"
+  ]
  },
  "klaus-ackermann": {
   "position": "Sturm",
@@ -5419,7 +5418,7 @@
    ],
    [
     "Syrien",
-    1,
+    2,
     0,
     null,
     null
@@ -5496,6 +5495,7 @@
  "manfred-orzessek": {
   "position": "Tor",
   "gestorben": "2012",
+  "ort": "Gelsenkirchen",
   "name": "Manfred Orzessek",
   "zeit": [
    [
@@ -8157,7 +8157,7 @@
    50,
    15
   ],
-  "wiki": "Rudolf_Pöggeler"
+  "wiki": "Rudolf_P%C3%B6ggeler"
  },
  "ruslan-valeyev": {
   "nein": "1998 bis 2000 im Nachwuchs, kein Einsatz für die erste Mannschaft"
@@ -8485,7 +8485,7 @@
    ]
   ],
   "bundesliga": [
-   26,
+   27,
    2
   ],
   "nationalelf": [
@@ -8880,7 +8880,7 @@
   "name": "Thomas Winter",
   "zeit": [
    [
-    1987,
+    1988,
     1991
    ]
   ],

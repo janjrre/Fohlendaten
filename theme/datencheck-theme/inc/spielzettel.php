@@ -738,7 +738,8 @@ function dct_zettel_uhr( $z ) {
 			$striche .= "M50 {$y}H102L120 " . round( $lagen[ $i ], 1 );
 			$wer      = '' !== $t[3] ? dct_zettel_schuetze( $z, $t ) : 'Torschütze fehlt';
 			$minute   = dct_zettel_minute( $t, $z['dauer'] );
-			$liste   .= '<li style="top:' . round( $lagen[ $i ] / $laenge * 100, 1 ) . '%"' . ( $t[2] === $z['heim'] ? ' class="ist-wir"' : '' ) . '><b class="ist-' . $art( $neu ) . '">' . esc_html( $t[5] ) . '</b> <span>' . ( $t[2] === $z['heim'] && 'Eigentor' !== $t[4] ? dct_torseite_name( $wer, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ) : esc_html( $wer ) ) . ' <small>' . esc_html( $t[4] ? "$minute, $t[4]" : "$minute\u{a0}Minute" ) . ( $t[2] === $z['heim'] ? '' : '<i class="screen-reader-text">, ' . esc_html( $z['gegner'] ) . '</i>' ) . '</small></span>' . ( $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ? dct_lager_gesicht_wer( dct_torjaeger_wer( $wer, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ) ) : '' ) . '</li>';
+			$fremd    = $t[2] === $z['heim'] ? null : dct_gladbacher_gegen_uns( wp_date( 'Ymd', $z['zeit'] ), $t[0], $t[5] );
+			$liste   .= '<li style="top:' . round( $lagen[ $i ] / $laenge * 100, 1 ) . '%"' . ( $t[2] === $z['heim'] ? ' class="ist-wir"' : '' ) . '><b class="ist-' . $art( $neu ) . '">' . esc_html( $t[5] ) . '</b> <span>' . ( $t[2] === $z['heim'] && 'Eigentor' !== $t[4] ? dct_torseite_name( $wer, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ) : ( $fremd ? dct_gladbacher_link( $fremd, $wer ) : esc_html( $wer ) ) ) . ' <small>' . esc_html( $t[4] ? "$minute, $t[4]" : "$minute\u{a0}Minute" ) . ( $t[2] === $z['heim'] ? '' : '<i class="screen-reader-text">, ' . esc_html( $z['gegner'] ) . '</i>' ) . '</small></span>' . ( $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ? dct_lager_gesicht_wer( dct_torjaeger_wer( $wer, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ) ) : '' ) . '</li>';
 		}
 		$feld( $laenge );
 		$wege = '';

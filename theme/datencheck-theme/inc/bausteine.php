@@ -755,6 +755,7 @@ function dct_kopf() {
 	$eigen = ! $zu && has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : '';
 	$links = $zu ? '' : ( $eigen ? $eigen : dct_menue_breit() );
 	$live  = $zu ? '' : dct_kopf_live();
+	$weg   = $links && ! $eigen && ! $live ? dct_hauptwege()['archiv']['archiv'] ?? null : null;
 	?>
 	<header class="kopf">
 		<div class="kopf__innen<?php echo ( $live ? ' hat-live' : '' ) . ( substr_count( $links, '<li' ) > 6 ? ' ist-voll' : '' ); ?>">
@@ -764,6 +765,9 @@ function dct_kopf() {
 				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
 			<?php echo $live; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php if ( $weg ) : // Auf dem Handy der kurze Weg zum Nachschlagen, breiter steht das Archiv in der Leiste. ?>
+				<a class="kopf__archiv" href="<?php echo esc_url( $weg[0] ); ?>"<?php echo $weg[2] ? ' aria-current="' . esc_attr( $weg[2] ) . '"' : ''; ?>><?php echo esc_html( $weg[1] ); ?></a>
+			<?php endif; ?>
 			<?php if ( $links ) : ?>
 				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
 			<?php endif; ?>
@@ -839,9 +843,6 @@ function dct_menue_breit() {
 function dct_menue_schmal() {
 	$html = '';
 	foreach ( dct_hauptwege() as $gruppe => $wege ) {
-		if ( 'archiv' === $gruppe && isset( $wege['archiv'] ) ) {
-			$wege['archiv'][1] = 'Ganzes Archiv';
-		}
 		$punkte = ( 'blog' === $gruppe && ! is_front_page() ? '<li><a href="' . esc_url( home_url( '/' ) ) . '">Startseite</a></li>' : '' ) . dct_menuepunkte( $wege );
 		$name   = array( 'aktuell' => 'Aktuell', 'archiv' => 'Das Gladbach-Archiv' )[ $gruppe ] ?? '';
 		$html  .= $punkte ? '<div class="menue__gruppe menue__gruppe--' . $gruppe . '">' . ( $name ? '<p id="menue-' . $gruppe . '">' . esc_html( $name ) . '</p>' : '' ) . '<ul' . ( $name ? ' aria-labelledby="menue-' . $gruppe . '"' : '' ) . '>' . $punkte . '</ul></div>' : '';

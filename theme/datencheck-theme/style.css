@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.86.0
+Version: 4.86.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -63,7 +63,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 /* In langen Absätzen rückt „pretty“ die letzten vier Zeilen schmal zusammen, das sieht nach verrutschtem Umbruch aus. Einzelne kurze Wörter am Ende fängt seite.js ab. */
 :where(.entry-content, .seitentext) p { text-wrap: wrap; }
 /* In schmalen Spalten werden nur lange Wörter getrennt, mit mindestens fünf Buchstaben auf jeder Seite. Sonst flattert der Rand. */
-@media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text) > :is(p, ul, ol) { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
+@media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text, .mann__geschichte) > :is(p, ul, ol) { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
 /* Als Raster, weil Safari bis 18 den Zeilenausgleich auslässt, sobald im selben Absatz ein Link oder ein ::after steht. */
@@ -125,6 +125,8 @@ button, summary { cursor: pointer; }
 .kopf ul { list-style: none; }
 .kopf .marke, .kopf summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .kopf__live { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: auto; color: var(--gruen-hell); font-weight: 700; text-decoration: none; } @media (hover: hover) { .kopf__live:hover { text-decoration: underline; } }
+.kopf__archiv { display: none; align-items: center; min-height: 2.75rem; margin-left: auto; padding-inline: .375rem; color: #fff; font-weight: 700; text-decoration: none; } .kopf__archiv[aria-current] { text-decoration: underline; text-decoration-color: var(--gruen-hell); text-decoration-thickness: .15rem; text-underline-offset: .35em; }
+@media (min-width: 21.5em) and (max-width: 59.99rem) { .kopf__archiv { display: inline-flex; } } .kopf__innen:has(.menue[open]) .kopf__archiv { display: none; } @supports not selector(:has(a)) { .kopf__archiv { display: none !important; } } @media (max-width: 26.99rem) { .kopf__innen:has(.kopf__archiv) { column-gap: .5rem; } .kopf .marke__zusatz { font-stretch: 75%; } } @media (hover: hover) { .kopf__archiv:hover { text-decoration: underline; } }
 @media (max-width: 39.99rem) { .hat-live .marke__zusatz { display: none; } }
 .kopf__breit { display: none; }
 .marke__zusatz { display: block; margin-top: .125rem; font: 500 var(--t1)/1.2 var(--text); color: var(--d-text); }
@@ -4685,7 +4687,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .erzaehlt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 1rem; list-style: none; } .erzaehlt a { display: block; color: inherit; text-decoration: none; }
 .erzaehlt img { display: block; width: 100%; max-width: none !important; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; } .erzaehlt b { display: block; margin-top: .7rem; font: 900 var(--g2)/1.05 var(--titel); } .erzaehlt span { display: block; margin-top: .35rem; line-height: 1.4; }
 .wand__lang :is(.erzaehlt span, .bildtext) { color: var(--d-text); } .wand__lang .bildtext a { color: #fff; } @media (hover: hover) { .erzaehlt a:hover b { text-decoration: underline; text-underline-offset: .15em; } }
-@media (min-width: 60rem) { .erzaehlt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+@media (max-width: 24rem) { .erzaehlt span { -webkit-hyphens: auto; hyphens: auto; } } @media (min-width: 60rem) { .erzaehlt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
 .wand__regel { max-width: 46em; margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
 .mann__geschichte > h3 { max-width: 20em; margin-top: 2.25rem; font: 900 var(--g3)/1.1 var(--titel); text-wrap: balance; } .mann__geschichte > h3 + p { margin-top: .6rem; }
 .mann__dazu { max-width: 38rem; margin-top: 2.25rem; } .mann__dazu.hat-hochbild { max-width: 20rem; } .mann__dazu.ist-klein { max-width: 22rem; } .mann__dazu img { display: block; width: 100%; height: auto; }

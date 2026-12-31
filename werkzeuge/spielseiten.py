@@ -100,7 +100,7 @@ GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Siebat
     'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer',
     # Schreibfehler bei RSSSF, aufgefallen im Vergleich mit Wikipedia
     'Nielke': 'Mielke', 'Struhl': 'Strehl', 'Bregmann': 'Bregman', 'Wohlfahrt': 'Wohlfarth', 'Tobolik': 'Tobollik', 'Holmquist': 'Holmqvist', 'Hagmayer': 'Hagmayr', 'Gloede': 'Glöde', 'Piblica': 'Piplica',
-    'Raegis': 'Régis', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanov', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
+    'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanov', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
 PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich Karasyov': 'Sergei Karasev', 'Pavel Nikolayevich Kazakov': 'Pavel Kazakov', 'Vladislav Yuryevich Bezborodov': 'Vladislav Bezborodov',

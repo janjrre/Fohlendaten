@@ -29,9 +29,12 @@ $dct_reihe  = array_keys( $dct_alle );
 $dct_hier   = array_search( $dct_e['id'], $dct_reihe, true );
 $dct_blatt  = function ( $ort ) use ( $dct_alle, $dct_reihe, $dct_hier ) {
 	$html = '';
+	$nah  = array_map( fn( $d ) => $dct_alle[ $dct_reihe[ $dct_hier + $d ] ?? '' ] ?? null, array( -1 => -1, 0 => 0, 1 => 1 ) );
+	$oft  = array_count_values( array_map( 'dct_gladbacher_nach', array_filter( $nah ) ) );
 	foreach ( array( -1, 1 ) as $d ) {
-		$wer   = $dct_alle[ $dct_reihe[ $dct_hier + $d ] ?? '' ] ?? null;
-		$html .= $wer ? dct_blatt_link( $d, dct_gladbacher_url( $wer['id'] ), dct_gladbacher_nach( $wer ) ) : dct_blatt_link( $d );
+		$wer   = $nah[ $d ];
+		$name  = $wer ? dct_gladbacher_nach( $wer ) : '';
+		$html .= $wer ? dct_blatt_link( $d, dct_gladbacher_url( $wer['id'] ), ( $oft[ $name ] > 1 && $name !== $wer['n'] ? mb_substr( $wer['n'], 0, 1 ) . '. ' : '' ) . $name ) : dct_blatt_link( $d );
 		$html .= $d < 0 ? '<a href="' . esc_url( dct_seite_url( 'gladbacher' ) ) . '">Alle<span class="blaettern__rest"> Gladbacher</span></a>' : '';
 	}
 	return '<nav class="blaettern" aria-label="' . esc_attr( 'Gladbacher' . ( 'unten' === $ort ? ', unten' : '' ) ) . '">' . $html . '</nav>';
