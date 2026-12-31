@@ -74,3 +74,4 @@ Fertige ZIP-Dateien für WordPress. Der Quelltext liegt im Zweig `neues-design`.
 - `datencheck-theme-4.58.0.zip`: Stand 2791764
 - `datencheck-theme-4.59.0.zip`: Stand b00b3b4
 - `datencheck-theme-4.60.0.zip`: Stand 99b00ad
+- `datencheck-theme-4.60.1.zip`: Stand 7a76092
