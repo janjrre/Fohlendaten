@@ -223,7 +223,7 @@ function dct_werkzeug_fund( $w ) {
 			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ihren Stärken und Schwächen.';
 		case 'vergleich':
 			$z = dct_spieler_paare();
-			return ( $z ? $z[0][0]['name'] . ' oder ' . $z[0][1]['name'] . '? ' : '' ) . $w['text'] . '.';
+			return ( $z ? dct_spieler_ganz( $z[0][0] ) . ' oder ' . dct_spieler_ganz( $z[0][1] ) . '? ' : '' ) . $w['text'] . '.';
 		case 'abpfiff':
 			$l = dct_liga();
 			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . '. Stell die Uhr selbst.' : $w['text'];

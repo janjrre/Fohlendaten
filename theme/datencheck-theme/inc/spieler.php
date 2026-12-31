@@ -192,6 +192,11 @@ function dct_spieler_teile() {
 	return array_filter( $aus );
 }
 
+/** Der ganze Name im Satz, ohne Umbruch zwischen Vor- und Nachnamen. */
+function dct_spieler_ganz( $s ) {
+	return str_replace( ' ', "\u{00A0}", $s['name'] );
+}
+
 /**
  * Kurz für Tabellen und Knöpfe: „Dorn“, ein doppelter Nachname bleibt zusammen.
  */
@@ -237,7 +242,7 @@ function dct_spieler_spitze() {
 	if ( ! $lang || ! $gut ) {
 		return '';
 	}
-	return $lang === $gut ? $alle[ $lang ]['name'] . ' spielt am meisten und am besten.' : 'Am längsten auf dem Platz stand ' . $alle[ $lang ]['name'] . ', die beste Note hat ' . $alle[ $gut ]['name'] . '.';
+	return $lang === $gut ? dct_spieler_ganz( $alle[ $lang ] ) . ' spielt am meisten und am besten.' : 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ', die beste Note hat ' . dct_spieler_ganz( $alle[ $gut ] ) . '.';
 }
 
 /**
@@ -280,7 +285,7 @@ function dct_spieler_fazit( $s ) {
 	foreach ( array( 't' => array( 'Tor', 'Tore', 3 ), 'v' => array( 'Vorlage', 'Vorlagen', 2 ) ) as $feld => $k ) {
 		$mit = $s[ $feld ] >= $k[2] ? $da( $feld ) : null;
 		if ( null !== $mit && count( $mit ) < 2 ) {
-			$aus[] = dct_zahlwort( $s[ $feld ], true ) . ' ' . $k[1] . ( $mit ? ', so viele hat sonst nur ' . $alle[ $mit[0] ]['name'] . '.' : ', mehr hat bei Gladbach niemand.' );
+			$aus[] = dct_zahlwort( $s[ $feld ], true ) . ' ' . $k[1] . ( $mit ? ', so viele hat sonst nur ' . dct_spieler_ganz( $alle[ $mit[0] ] ) . '.' : ', mehr hat bei Gladbach niemand.' );
 		}
 	}
 	if ( array() === $da( 'min' ) ) {
@@ -570,7 +575,7 @@ function dct_spieler_urteil( $a, $b, $zeilen ) {
 	if ( $l === $r ) {
 		return 'Unentschieden: Jeder liegt in ' . ( 1 === $l ? 'einem' : dct_zahlwort( $l ) ) . ' von ' . count( $wer ) . ' Werten vorn.' . $gleich;
 	}
-	return ( $l > $r ? $a : $b )['name'] . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . ( $l > $r ? $b : $a )['name'] . ' in ' . min( $l, $r ) . '.' . $gleich;
+	return dct_spieler_ganz( $l > $r ? $a : $b ) . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . dct_spieler_ganz( $l > $r ? $b : $a ) . " in\u{00A0}" . min( $l, $r ) . '.' . $gleich;
 }
 
 /**

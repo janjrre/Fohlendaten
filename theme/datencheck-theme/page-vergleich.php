@@ -36,9 +36,12 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 			<?php foreach ( $dct_zwei as $dct_s ) : ?><p><b aria-hidden="true"><?php echo (int) $dct_s['nr']; ?></b> <a href="<?php echo esc_url( dct_spieler_url( $dct_s['id'] ) ); ?>"><?php echo esc_html( dct_spieler_nachname( $dct_s ) ); ?></a> <small><?php echo esc_html( dct_spieler_pos( $dct_s ) . ( dct_spieler_alter( $dct_s ) ? ', ' . dct_spieler_alter( $dct_s ) : '' ) ); ?></small></p><?php endforeach; ?>
 		</div>
 		<p class="zweikampf__urteil" data-urteil><?php echo esc_html( dct_spieler_urteil( $dct_zwei[0], $dct_zwei[1], $dct_zeilen ) ); ?></p>
-		<?php if ( $dct_kurz && count( $dct_zeilen ) > 1 ) : ?><p class="unterzeile"><?php echo esc_html( implode( ' und ', array_map( fn( $s ) => $s['name'] . ' (' . dct_menge( $s['min'], 'Minute', 'Minuten' ) . ')', $dct_kurz ) ) . ( 1 === count( $dct_kurz ) ? ' hat' : ' haben' ) . ' noch wenig gespielt. Da reicht ein guter Tag, um die Werte zu drehen.' ); ?></p><?php endif; ?>
+		<?php if ( $dct_kurz && count( $dct_zeilen ) > 1 ) : ?><p class="unterzeile"><?php echo esc_html( implode( ' und ', array_map( fn( $s ) => dct_spieler_ganz( $s ) . ' (' . dct_menge( $s['min'], 'Minute', 'Minuten' ) . ')', $dct_kurz ) ) . ( 1 === count( $dct_kurz ) ? ' hat' : ' haben' ) . ' noch wenig gespielt. Da reicht ein guter Tag, um die Werte zu drehen.' ); ?></p><?php endif; ?>
 		<?php if ( ! $dct_eine && count( $dct_zeilen ) > 1 ) : ?><p class="unterzeile">Die beiden spielen auf verschiedenen Positionen und haben verschiedene Aufgaben. Wer vorn spielt, schießt öfter, wer hinten spielt, erobert mehr Bälle.</p><?php endif; ?>
-		<?php foreach ( $dct_zeilen as $dct_titel => $dct_liste ) : ?>
+		<div class="zweikampf__spalten<?php echo 3 === count( $dct_zeilen ) ? ' ist-drei' : ''; ?>">
+		<?php foreach ( array_chunk( $dct_zeilen, 2, true ) as $dct_spalte ) : ?>
+		<div>
+		<?php foreach ( $dct_spalte as $dct_titel => $dct_liste ) : ?>
 		<table class="gegenueber">
 			<caption><?php echo esc_html( $dct_titel ); ?><?php if ( 'Die Saison' !== $dct_titel ) : ?> <small>je 90 Minuten</small><?php endif; ?></caption>
 			<thead><tr><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[0] ) ); ?></th><th scope="col"><span class="screen-reader-text">Wert</span></th><th scope="col"><?php echo esc_html( dct_spieler_nachname( $dct_zwei[1] ) ); ?></th></tr></thead>
@@ -54,6 +57,9 @@ $dct_eine  = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 			</tbody>
 		</table>
 		<?php endforeach; ?>
+		</div>
+		<?php endforeach; ?>
+		</div>
 		<p><button type="button" class="knopf" data-bild hidden>Als Bild teilen</button></p>
 	</section>
 	<?php if ( $dct_paare ) : ?>

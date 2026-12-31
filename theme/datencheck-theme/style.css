@@ -3345,7 +3345,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Die Rückennummer steht groß hinter dem Namen, wie auf dem Trikot. */
 .profi__name p { pointer-events: none; justify-self: end; margin-bottom: 2.75rem; font: 900 min(58vw, 15rem)/.74 var(--titel); font-variant-numeric: lining-nums; color: var(--gruen); }
 /* --n sind die Zeichen des Nachnamens: So groß es geht, ohne dass er bricht. */
-.profi__name h1 { font-size: min(var(--g8), 220vw / var(--n)); line-height: .8; overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; }
+.profi__name h1 { font-size: min(var(--g8), 205vw / var(--n)); line-height: .8; overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; }
 .profi__name h1 span { display: block; margin-bottom: .1em; font-size: .42em; line-height: 1; }
 .profi__name h1 span:empty { display: none; }
 .profi__wer > p + p { max-width: 34em; margin-top: .75rem; color: var(--d-text); }
@@ -3386,7 +3386,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profi__stark > div { display: grid; gap: 1.5rem 4rem; }
 .profi__stark h3 { padding-top: .75rem; border-top: 3px solid var(--schwarz); font-size: var(--g2); } .profi__stark .ist-stark h3 { border-color: var(--gruen); }
 .profi__stark ul { list-style: none; }
-.profi__stark li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--linie); }
+.profi__stark li { display: grid; grid-template-columns: calc(var(--g6) * 1.42) minmax(0, 1fr); align-items: center; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--linie); }
 .profi__stark li b { font: 900 var(--g6)/.8 var(--titel); font-variant-numeric: tabular-nums; } .profi__stark .ist-stark b { color: var(--gruen); }
 .profi__stark :is(strong, span) { display: block; } .profi__stark strong { font-size: var(--t4); line-height: 1.2; text-wrap: balance; }
 .profi__stark li span { margin-top: .125rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
@@ -3418,11 +3418,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stationen tbody th { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 .stationen + .klein { margin-top: .75rem; }
 .profi__liste { padding-top: .5rem; }
-.profi__liste summary { min-height: 2.75rem; padding: .5rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
+.profi__liste summary { min-height: 2.75rem; padding: .5rem 0 .5rem 1.375rem; text-indent: -1.375rem; text-wrap: balance; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
 .profi__liste ol { margin: .5rem 0 1.5rem; } .profi__liste .klein { margin-top: 1rem; font-weight: 400; }
 
 .profis__liste { padding: 2rem var(--seite) 1rem; }
-.profis__liste h2 { margin-top: 2rem; font-size: var(--g4); } .profis__liste .trainer__sort + .klein + h2 { margin-top: 1.5rem; }
+.profis__liste .trainer__sort button { flex: 0 1 auto; padding: 0 clamp(.35rem, 12vw - 2.35rem, 1rem); } .profis__liste h2 { margin-top: 2rem; font-size: var(--g4); } .profis__liste .trainer__sort + .klein + h2 { margin-top: 1.5rem; }
 .profis__liste [data-hinweis] { margin-top: 1rem; }
 .profis__liste ol { margin-top: .75rem; border-bottom: 1px solid var(--linie); list-style: none; }
 .profis__liste li { border-top: 1px solid var(--linie); }
@@ -3438,7 +3438,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 :is(.profis, .zweikampf) .zeiten__fuss :is(p, .klein) { color: var(--grau); }
 
 .zweikampf__kopf form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; max-width: 44rem; margin-top: 1.25rem; }
-.zweikampf select { width: 100%; min-height: 3rem; padding: 0 .5rem; border: 2px solid #fff; border-radius: 0; background: #fff; color: var(--schwarz); font: 600 1rem/1.2 var(--text); text-overflow: ellipsis; }
+.zweikampf select { width: 100%; min-height: 3rem; padding: 0 2rem 0 .75rem; border: 2px solid #fff; border-radius: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a1210' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .75rem center / .8rem; color: var(--schwarz); appearance: none; font: 600 1rem/1.2 var(--text); text-overflow: ellipsis; }
 .zweikampf__kopf .knopf { grid-column: 1 / -1; justify-self: start; } .zweikampf .ist-flink .knopf { display: none; }
 .zweikampf__werte { padding: 1.5rem var(--seite) 2.5rem; }
 .zweikampf__namen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -3477,8 +3477,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.profi__saison .nur-breit { display: inline; } .einsatz b { display: block; } .einsatz li { height: 9rem; } .einsatz ol { gap: 4px; }
 	.profis__liste a { grid-template-columns: 3.5rem minmax(0, 1.1fr) minmax(0, 1fr) 7.5rem; gap: 0 1.5rem; }
 	.profis__liste em small { display: inline; } .profis__liste i { grid-row: 1 / span 2; grid-column: 3; height: 1rem; margin: 0; } .profis__liste em { grid-column: 4; }
-	.profi__stark li { grid-template-columns: 5.5rem minmax(0, 1fr); }
 	.gegenueber thead th:nth-child(2) { width: 15rem; }
+	/* Hier ist Platz genug: „Gewonnene Zweikämpfe“ bricht zwischen den Wörtern um, nicht darin. */
+	:is(.profi__stark strong, .gegenueber tbody th, .messwerte tbody th) { -webkit-hyphens: none; hyphens: none; }
 	.profi__liste ol { columns: 2; column-gap: 2rem; } .profi__liste li { break-inside: avoid; }
 	.profi__stark > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .profi__stark > div > :only-child { grid-column: 1 / -1; }
 }
@@ -3492,6 +3493,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.profi__text.profi__text, .profi__stark, .profi__werte, .profi__dazu, .profi__pass { padding-block: 3rem; } .profi__text.profi__text { padding-bottom: 2rem; }
 	.profi__werte > div { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 	.profi__pass { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+	.zweikampf__spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); align-items: start; gap: 0 4rem; } .zweikampf__spalten .gegenueber thead th:nth-child(2) { width: 12rem; }
+	.zweikampf__spalten.ist-drei > div { display: contents; } .ist-drei > :first-child > :last-child { grid-area: 1 / 2 / span 2; } .ist-drei > :last-child > table { grid-column: 1; }
 	.zweikampf__werte { padding-top: 3rem; } .gegenueber td i { height: 1rem; } .gegenueber td b { font-size: var(--g3); }
 }
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
