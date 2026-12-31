@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -440,6 +440,45 @@ for ( const s of liste( 'MINUTEN' ) ) {
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( await ohne.locator( '.torzeit__saeulen i' ).count() === 90 && await ohne.locator( '.torzeit__liste li' ).count() === 12 && ! await ohne.locator( '.torzeit__uhr button' ).first().isVisible() && ! await ohne.locator( '[data-mehr]' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
+	await ohne.close();
+}
+// Gladbachs Torjäger: Auswahl, Knöpfe, Regler und Adresse zeigen immer denselben Spieler, die Säulen tragen genau seine Tore.
+for ( const s of liste( 'TORE' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForSelector( '.torjaeger__auswahl select option', { state: 'attached' } );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.torjaeger ' + q ).textContent.trim(), i = [ ...document.querySelectorAll( '.torjaeger__saeulen i' ) ]; return { zahl: +t( '[data-zahl]' ), name: t( '[data-name]' ), wahl: document.querySelector( '[data-spieler]' ).selectedOptions[ 0 ].text.split( ',' )[ 0 ], hell: i.reduce( ( n, e ) => n + +e.style.getPropertyValue( '--tw' ), 0 ), da: i.findIndex( ( e ) => e.classList.contains( 'ist-da' ) ), regler: +document.querySelector( '.torjaeger__bild input' ).value, saison: t( '[data-saison]' ), leute: t( '[data-schuetzen]' ), zeile: document.querySelector( '.torjaeger__liste .ist-wahl' )?.textContent || '' }; } );
+		const eins = ( a, name ) => a.name === name && a.wahl === name && a.da === a.regler && a.hell >= a.zahl;
+		const anfang = await lies();
+		melde( eins( anfang, 'Jupp Heynckes' ) && anfang.zahl === 195 && anfang.hell === 195 && anfang.zeile.includes( 'Jupp Heynckes' ) && anfang.saison === '1973/74: 93 Tore' && /Heynckes\s30/.test( anfang.leute ), `${ s } ${ w }: Oben steht Jupp Heynckes mit 195 Toren, seine beste Saison ist gewählt` );
+		await p.click( '[data-schritt="1"]' );
+		const zwei = await lies();
+		await p.focus( '[data-schritt="-1"]' );
+		await p.keyboard.press( 'Enter' );
+		await p.keyboard.press( 'Enter' );
+		melde( eins( zwei, 'Herbert Laumen' ) && eins( await lies(), 'Jupp Heynckes' ) && await p.getAttribute( '[data-schritt="-1"]', 'aria-disabled' ) === 'true' && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' ), `${ s } ${ w }: Die Knöpfe gehen die Liste entlang, vor dem Ersten ist Schluss und der Fokus bleibt` );
+		await p.selectOption( '[data-spieler]', 'nielsen-peter' );
+		melde( eins( await lies(), 'Peter Nielsen' ) && await p.evaluate( () => location.hash ) === '#nielsen-peter' && await p.locator( '[data-spieler] option' ).count() > 200, `${ s } ${ w }: Auswahl trennt die beiden Nielsens` );
+		await p.focus( '.torjaeger__bild input' );
+		await p.keyboard.press( 'Home' );
+		const erste = await lies();
+		melde( erste.da === 0 && erste.saison === '1965/66: 57 Tore' && erste.name === 'Peter Nielsen' && ( await p.getAttribute( '.torjaeger__bild input', 'aria-valuetext' ) ).startsWith( '1965/66: 57 Tore, Rupp 16, Netzer 13' ), `${ s } ${ w }: Der Regler wählt die Saison und lässt den Spieler stehen` );
+		await p.locator( '[data-schuetzen] button' ).first().click();
+		const rupp = await lies();
+		melde( eins( rupp, 'Bernd Rupp' ) && rupp.da === 0, `${ s } ${ w }: Name in der Saisonzeile wählt den Spieler, die Saison bleibt` );
+		await p.locator( '.torjaeger__liste summary' ).click();
+		await p.locator( '.torjaeger__liste details [data-wer] button' ).last().click();
+		const letzter = await lies();
+		melde( eins( letzter, letzter.wahl ) && letzter.zahl === 10 && await p.evaluate( () => document.activeElement.matches( '[data-spieler]' ) && document.activeElement.getBoundingClientRect().top >= 0 && document.activeElement.getBoundingClientRect().bottom <= innerHeight ), `${ s } ${ w }: ${ letzter.name } aus der langen Liste, der Fokus ist oben bei der Auswahl` );
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + '#van-lent', { waitUntil: 'load' } );
+		melde( eins( await lies(), 'Arie van Lent' ) && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Adresse mit Spieler, gespeichert wird nichts` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.torjaeger__saeulen i' ).count() > 50 && await ohne.locator( '.torjaeger__liste li' ).count() > 20 && ( await ohne.locator( '[data-zahl]' ).textContent() ).trim() === '195' && ! await ohne.locator( '[data-spieler]' ).isVisible() && ! await ohne.locator( '[data-schritt]' ).first().isVisible() && ! await ohne.locator( '.torjaeger__bild input' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Listen, ohne tote Knöpfe` );
 	await ohne.close();
 }
 // Deine Spiele: Gespeichert wird erst nach dem ersten Tipp, nur im Browser, und „Alles löschen“ löscht wirklich. Eine geteilte Auswahl wird erst nach Rückfrage übernommen.

@@ -132,6 +132,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jedes-spiel', 'post_title' => 'Jedes Spiel seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'auswaerts', 'post_title' => 'Auswärts seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'minute-fuer-minute', 'post_title' => 'Minute für Minute' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'torjaeger', 'post_title' => 'Gladbachs Torjäger' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'deine-spiele', 'post_title' => 'Deine Spiele' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'tippspiel', 'post_title' => 'Tippspiel' ) );
 // Geschichte: Kapitel mit Foto, mit großer Zahl und ohne beides, dazu ein Absatz nur aus Links

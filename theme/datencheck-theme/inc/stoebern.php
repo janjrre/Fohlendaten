@@ -21,7 +21,8 @@ function dct_werkzeuge() {
 		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
 		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
-		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde torschuetze', 'dunkel' ),
+		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
+		'torjaeger'       => array( 'Gladbachs Torjäger', 'Wer die Tore seit 1965 schoss, Saison für Saison', 'torjaeger torschuetze torschuetzen torschuetzenliste torschuetzenkoenig rekordtorschuetze rekord knipser stuermer angreifer treffer', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
@@ -68,6 +69,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_heft_kachel();
 		case 'minute-fuer-minute':
 			return dct_minuten_silhouette();
+		case 'torjaeger':
+			return dct_torjaeger_silhouette();
 		case 'geschichte':
 			return dct_chronik_kurve();
 		case 'auswaerts':
@@ -263,6 +266,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'minute-fuer-minute':
 			$m = dct_minuten_warten( 1 )[0];
 			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
+		case 'torjaeger':
+			$s = current( dct_torjaeger() );
+			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Wer kommt nach ihm, und wer schoss die Tore in deinem Geburtsjahr?' : $w['text'];
 		case 'deine-spiele':
 			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
 		case 'geschichte':

@@ -187,7 +187,7 @@ function dct_saison_stand_zeit() {
 	return max( $zeiten ? max( $zeiten ) + 2 * HOUR_IN_SECONDS : 0, (int) ( dct_prognose()['stand'] ?? 0 ) );
 }
 // Für die Sitemap: Diese Seiten rechnen nach jedem Spiel neu, auch wenn niemand sie bearbeitet.
-add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'saison', 'spieltag', 'prognose', 'abpfiff', 'rettungsrechner', 'tippspiel', 'stadionheft' ), true ) ? max( (int) $zeit, min( time(), dct_saison_stand_zeit() ) ) : $zeit, 10, 2 );
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'saison', 'spieltag', 'prognose', 'abpfiff', 'rettungsrechner', 'tippspiel', 'stadionheft', 'torjaeger' ), true ) ? max( (int) $zeit, min( time(), dct_saison_stand_zeit() ) ) : $zeit, 10, 2 );
 
 /**
  * Sieg, Unentschieden oder Niederlage aus Gladbacher Sicht.

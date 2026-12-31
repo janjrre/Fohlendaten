@@ -133,6 +133,7 @@ $dct_pass     = array_filter( array(
 				<tbody><?php foreach ( $dct_s['jahre'] as $dct_j ) : ?><tr><td><?php echo esc_html( $dct_j[0] ); ?></td><th scope="row"><?php echo esc_html( $dct_j[1] ); ?><small><?php echo esc_html( $dct_j[2] ); ?></small></th><td><?php echo (int) $dct_j[3]; ?></td><?php if ( ! $dct_tw ) : ?><td><?php echo (int) $dct_j[4]; ?></td><td><?php echo (int) $dct_j[5]; ?></td><?php endif; ?></tr><?php endforeach; ?></tbody>
 			</table>
 			<p class="klein">Nur Spiele in der Liga, ohne die laufende Saison in der Bundesliga.</p>
+			<?php echo dct_torjaeger_weg( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php endif; ?>
 	</section>

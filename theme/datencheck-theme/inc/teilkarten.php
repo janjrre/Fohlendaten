@@ -192,6 +192,33 @@ function dct_tb_minuten() {
 	);
 }
 
+/** „Gladbachs Torjäger“: jede Spielzeit eine Säule aus ihren Ligatoren, darin die des Rekordschützen. */
+function dct_tb_torjaeger() {
+	$alle   = dct_torjaeger_saisons();
+	$erster = current( dct_torjaeger() );
+	if ( ! $erster || count( $alle ) < 10 ) {
+		return null;
+	}
+	$liga = count( array_filter( dct_tor_liste(), fn( $t ) => 'liga' === $t['wo'] ) );
+	return array(
+		'titel'  => 'Gladbachs Torjäger',
+		'rubrik' => number_format( $liga, 0, ',', '.' ) . ' Bundesligatore seit 1965 und wer sie schoss',
+		'jahr'   => '',
+		'fuss'   => "Jede Säule ist eine Saison, grün\u{a0}sind die Tore von " . str_replace( ' ', "\u{a0}", $erster['name'] ),
+		'rechts' => function ( $bild ) use ( $alle, $erster ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$h = 560 / max( $alle );
+			$b = 540 / count( $alle );
+			foreach ( array_keys( $alle ) as $i => $jahr ) {
+				for ( $k = 0; $k < $alle[ $jahr ]; $k++ ) {
+					dct_tb_flaeche( $bild, round( 630 + $i * $b ), 595 - ( $k + 1 ) * $h, floor( $b ) - 1, $h - 1, $k < ( $erster['saisons'][ $jahr ] ?? 0 ) ? '#00803c' : '#b7c1ba' );
+				}
+			}
+		},
+		'spur'   => array( $alle, $erster ),
+	);
+}
+
 /** „Große Abende“: der Abend von Florenz 2017 als Kurve, unter der Linie liegt Gladbach hinten. */
 function dct_tb_abende() {
 	$da = dct_abende_florenz();
