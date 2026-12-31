@@ -31,6 +31,8 @@ python3 -I werkzeuge/spieler.py kader.json arbeitsordner spieler.txt
 
 Der Befehl holt die Zahlen für `/spieler/` und `/vergleich/`. `kader.json` liegt nicht hier. Danach kommt `spieler.txt` in die Mediathek und ihre Nummer in das Feld `fd_spieler`. Meldet er einen Unterschied zwischen DFL und FotMob, gehört das Tor in `kader.json` unter `korrekturen`. Die Texte über die Spieler stehen auf der Seite `spieler`, je Name eine Überschrift.
 
+Verlässt jemand den Verein, bleibt der Eintrag in `kader.json` und bekommt `bis` (Tag des Abgangs, `2027-01-20`) und, wenn bekannt, `danach` (ein ganzer Satz: wohin) und `meldung` (Adresse der Nachricht vom Verein). Vorher das Skript noch einmal ohne `bis` laufen lassen, damit das letzte Spiel dabei ist. Als Ziel muss immer die letzte `spieler.txt` dastehen, aus ihr kommen die Zahlen. Die eigene Seite und ihr Text bleiben, im Kader, im Vergleich und in „Deine Elf“ fehlt der Name.
+
 ## Nach einem Pokalspiel
 
 ```bash

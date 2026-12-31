@@ -381,7 +381,7 @@ function dct_tb_kader() {
 
 /** Ein Spieler: die Rückennummer wie auf dem Trikot, dazu, was gerade auffällt. */
 function dct_tb_profi( $kurz ) {
-	$s = dct_spieler_daten()['spieler'][ $kurz ] ?? null;
+	$s = dct_spieler_alle()[ $kurz ] ?? null;
 	if ( ! $s ) {
 		return null;
 	}
@@ -389,7 +389,7 @@ function dct_tb_profi( $kurz ) {
 		'titel'  => $s['name'],
 		'rubrik' => $s['pos'],
 		'jahr'   => '',
-		'fuss'   => dct_spieler_fazit( $s ) . ' Stand nach ' . dct_menge( (int) dct_spieler_daten()['spieltag'], 'Spieltag', 'Spieltagen' ),
+		'fuss'   => dct_spieler_weg( $s ) ? dct_spieler_wer( $s ) : dct_spieler_fazit( $s ) . ' Stand nach ' . dct_menge( (int) dct_spieler_daten()['spieltag'], 'Spieltag', 'Spieltagen' ),
 		'rechts' => function ( $bild ) use ( $s ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
 			$px = $s['nr'] > 9 ? 560 : 640;

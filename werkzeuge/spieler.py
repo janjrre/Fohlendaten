@@ -10,6 +10,12 @@ Quellen
   FotMob       alle anderen Werte, der Vergleich mit der Liga, Noten, jedes einzelne Spiel, die Jahre davor
 Geladen werden nur Seiten, die FotMob in robots.txt freigibt, nacheinander und mit Pause.
 
+Geht jemand, bleibt der Eintrag in kader.json und bekommt „bis“, den Tag des Abgangs. „danach“ ist ein ganzer Satz dazu, wohin,
+„meldung“ die Adresse der Nachricht vom Verein.
+Vorher das Skript einmal ohne „bis“ laufen lassen, damit das letzte Spiel noch dabei ist. Ab dann kommen die Zahlen
+aus der vorhandenen spieler.txt, deshalb muss als Ziel immer die letzte Fassung dastehen. In einer neuen Saison rutschen
+sie bei den Gegangenen in die Liste der Stationen.
+
 Das Skript bricht ab, statt etwas Halbes zu schreiben. Weichen die Quellen voneinander ab, steht es am Ende in der Ausgabe.
 Tore und Vorlagen zählen wie bei der DFL. Schreibt FotMob ein Tor jemand anderem gut, gehört das in kader.json unter
 „korrekturen“, sonst meldet das Skript den Unterschied als Fehler.
@@ -126,10 +132,45 @@ def jahre(daten, jetzt):
     return sorted(aus, key=lambda z: (z[0], z[3]), reverse=True)[:8]
 
 
+def gegangen(leute, ziel, kader, spiele, folge):
+    """Die letzten Zahlen aller, die nicht mehr da sind, aus der vorigen Datei. Die Spiele rücken an ihre neuen Plätze."""
+    if not leute:
+        return []
+    if not os.path.exists(ziel):
+        raise SystemExit(f"{ziel} fehlt. Daraus kommen die Zahlen von {', '.join(s['name'] for s in leute)}, also die letzte Fassung dorthin legen.")
+    text = open(ziel, encoding="utf-8").read()
+    alt = json.loads(text[text.index("{"):])
+    da = {s["id"]: s for s in alt["spieler"]}
+    aus = []
+    for s in leute:
+        r = da.get(s["id"])
+        if not r:
+            fehler.append(f"{s['name']}: gegangen, steht aber nicht in {ziel}")
+            continue
+        r = {"stand": alt["stand"], "spieltag": alt["spieltag"], **r, "bis": s["bis"], "danach": s.get("danach", ""), "meldung": s.get("meldung", "")}
+        offen = [spiele[i][0] for i in folge if r["stand"] < spiele[i][0] <= s["bis"]]
+        if offen:
+            hinweise.append(f"{s['name']}: Die letzten Zahlen sind vom {r['stand']}, vor dem Abgang gab es noch Spiele am {', '.join(offen)}. Steht der Name noch auf borussia.de, erst einmal ohne „bis“ laufen lassen")
+        if alt["saison"] != kader["saison"]:
+            if r["sp"]:
+                r["jahre"] = [[alt["saison"], "Gladbach", "Bundesliga", r["sp"], r["t"], r["v"]], *r["jahre"]][:8]
+            r.update(dict.fromkeys(("sp", "st", "min", "t", "v", "gelb", "rot", "km", "tempo", "andere"), 0), note=None, werte={}, hinweis="", spiele=[None] * len(folge))
+        else:
+            damals = {tuple(g[:2]): e for g, e in zip(alt["spiele"], r["spiele"])}
+            r["spiele"] = [damals.pop(tuple(spiele[i][:2]), None) for i in folge]
+            if any(damals.values()):
+                fehler.append(f"{s['name']}: Einsätze ohne Spiel, {[k for k, e in damals.items() if e]}")
+        aus.append(r)
+    return aus
+
+
 def main():
     kaderdatei, ordner, ziel = [a for a in sys.argv[1:] if not a.startswith("--")][:3]
     kader = json.load(open(kaderdatei, encoding="utf-8"))
     os.makedirs(ordner, exist_ok=True)
+    heute = time.strftime("%Y-%m-%d")
+    fort = [s for s in kader["spieler"] if s.get("bis") and s["bis"] <= heute]
+    kader["spieler"] = [s for s in kader["spieler"] if s not in fort]
     if "--ohne-laden" not in sys.argv:
         wege = (
             lambda s: laden(f"https://www.fotmob.com/players/{s['fotmob']}/{s['id']}", f"{ordner}/f_{s['fotmob']}.html"),
@@ -149,14 +190,16 @@ def main():
                 spiele[m["id"]] = [m["matchDate"]["utcTime"][:10], m["opponentTeamName"], int(m["isHomeTeam"]), *tore, int(m["leagueId"] == POKAL)]
     folge = sorted(spiele, key=lambda i: spiele[i][0])
     ligaspiele = sum(1 for i in folge if not spiele[i][5])
+    weg = gegangen(fort, ziel, kader, spiele, folge)
 
     # Elf Spieler zu je 90 Minuten, abzüglich der Zeit nach einem Platzverweis. Fehlt etwas, hat jemand gespielt, der nicht in kader.json steht.
     fremd = {k["spiel"]: k for k in kader.get("ausserhalb", [])}
-    for i in folge:
+    for n, i in enumerate(folge):
         dabei = [m for daten in seiten.values() for m in daten.get("recentMatches") or [] if m["id"] == i and m["minutesPlayed"]]
         fehlt = 990 - sum(m["minutesPlayed"] + (90 - m["minutesPlayed"] if m.get("redCards") else 0) for m in dabei) - fremd.get(i, {}).get("minuten", 0)
+        fehlt -= sum(90 if len(e) > 4 else e[0] for e in (r["spiele"][n] for r in weg) if e)
         if abs(fehlt) > 2:
-            hinweise.append(f"{spiele[i][0]} gegen {spiele[i][1]}: {fehlt} Minuten fehlen (Spiel {i}). Spielte jemand von außerhalb des Kaders? Dann gehört er in kader.json unter „ausserhalb“")
+            hinweise.append(f"{spiele[i][0]} gegen {spiele[i][1]}: {fehlt} Minuten fehlen (Spiel {i}). Spielte jemand von außerhalb des Kaders? Dann gehört das in kader.json unter „ausserhalb“")
 
     aus, gruppen = [], {}
     for s in kader["spieler"]:
@@ -172,14 +215,14 @@ def main():
             hinweise.append(f"{name}: borussia.de steht bei Spieltag {amtlich['matchday']}, FotMob hat {ligaspiele} Ligaspiele")
         plus = {k["spiel"]: k for k in kader.get("korrekturen", []) if k["spieler"] == s["id"]}
 
-        # Jedes Spiel: Minuten, Note, Tore, Vorlagen. null heißt: nicht im Kader. Null Minuten heißt: auf der Bank geblieben.
+        # Jedes Spiel: Minuten, Note, Tore, Vorlagen, nach einem Platzverweis noch eine 1. null heißt: nicht im Kader. Null Minuten heißt: auf der Bank geblieben.
         je = {m["id"]: m for m in daten.get("recentMatches") or []}
         reihe = []
         for i in folge:
             m = je.get(i)
             k = plus.get(i, {})
             note = (m or {}).get("ratingProps") or {}
-            reihe.append(None if m is None else [m["minutesPlayed"] or 0, float(note["rating"]) if m["minutesPlayed"] and note.get("rating") else None, (m["goals"] or 0) + k.get("tore", 0), (m["assists"] or 0) + k.get("vorlagen", 0)])
+            reihe.append(None if m is None else [m["minutesPlayed"] or 0, float(note["rating"]) if m["minutesPlayed"] and note.get("rating") else None, (m["goals"] or 0) + k.get("tore", 0), (m["assists"] or 0) + k.get("vorlagen", 0), *([1] if m.get("redCards") else [])])
         liga = [r for r, i in zip(reihe, folge) if r and r[0] and not spiele[i][5]]
         if liga and not amtlich:
             hinweise.append(f"{name}: keine Zahlen auf borussia.de, es gelten die von FotMob")
@@ -221,18 +264,18 @@ def main():
             "seit": s["seit"], "vertrag": s["vertrag"], "leihe": s.get("leihe", ""), "vereine": s.get("vereine") or [v.strip() for v in (p["recent_clubs"] or "").split(",") if v.strip()], "quelle": s.get("quelle", ""),
             "sp": z("appearances"), "st": z("appearances") - z("substituted_in"), "min": z("minutes"), "t": z("goals"), "v": z("assists"), "gelb": z("yellow_cards"), "rot": z("red_cards") + z("yellow_red_cards"),
             "note": haupt.get("rating") if len(noten) else None, "km": zahl((amtlich.get("distance_covered_m") or 0) / 1000, 1), "tempo": zahl(amtlich.get("max_speed_kmh") or 0, 1),
-            "hinweis": " ".join(k["hinweis"] for k in plus.values() if k.get("hinweis")), "andere": andere, "werte": zahlen, "spiele": reihe, "jahre": davor,
+            **({"bis": s["bis"], "danach": s.get("danach", ""), "meldung": s.get("meldung", "")} if s.get("bis") else {}), "hinweis": " ".join(k["hinweis"] for k in plus.values() if k.get("hinweis")), "andere": andere, "werte": zahlen, "spiele": reihe, "jahre": davor,
         })
     for g, n in gruppen.items():
         if len(n) > 1:
             fehler.append(f"Gruppe {g}: FotMob vergleicht mit verschieden vielen Spielern ({sorted(n)}), jemand steht in der falschen Gruppe")
-    print(f"{len(aus)} Spieler, {ligaspiele} Ligaspiele, {len(folge) - ligaspiele} im Pokal, zuletzt {spiele[folge[-1]][:3]}")
+    print(f"{len(aus)} Spieler{f' und {len(weg)} gegangen' if weg else ''}, {ligaspiele} Ligaspiele, {len(folge) - ligaspiele} im Pokal, zuletzt {spiele[folge[-1]][:3]}")
     print("\n".join(["Hinweis: " + h for h in hinweise] + ["FEHLER: " + f for f in fehler]) or "Beide Quellen stimmen überein.")
     if fehler:
         raise SystemExit("Nichts geschrieben.")
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write("Fohlendaten, Zahlen für die Spielerseiten, geschrieben von werkzeuge/spieler.py\n")
-        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "dazu": " ".join(k["satz"] for k in kader.get("ausserhalb", []) if k.get("satz")), "spiele": [spiele[i] for i in folge], "spieler": aus}, datei, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "dazu": " ".join(k["satz"] for k in kader.get("ausserhalb", []) if k.get("satz")), "spiele": [spiele[i] for i in folge], "spieler": aus + weg}, datei, ensure_ascii=False, separators=(",", ":"))
     print(f"{ziel}: {os.path.getsize(ziel) // 1024} KB")
 
 
