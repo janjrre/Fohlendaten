@@ -126,7 +126,7 @@ while ( have_posts() ) :
 		<section class="daheim__leute" aria-labelledby="h-leute">
 			<div class="daheim__text">
 				<h2 class="ueberschrift" id="h-leute">Fünfmal Meister, und trotzdem war Platz</h2>
-				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, 34.500 passten hinein. Am leersten war es ' . dct_zeit_name( (int) array_search( min( $dct_leute ), $dct_leute, true ) ) . ' mit ' . $dct_zahl( min( $dct_leute ) ) . '. Voll wurde es erst in den Neunzigern.' ); ?></p>
+				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, rund 35.000 passten hinein. Am leersten war es ' . dct_zeit_name( (int) array_search( min( $dct_leute ), $dct_leute, true ) ) . ' mit ' . $dct_zahl( min( $dct_leute ) ) . '. Mehr als 30.000 im Schnitt kamen erst in den Neunzigern.' ); ?></p>
 			</div>
 			<figure>
 				<p class="unterzeile">Zuschauer je Heimspiel in der Liga, im Schnitt der Saison</p>

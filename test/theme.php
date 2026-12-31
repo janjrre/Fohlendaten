@@ -1159,6 +1159,8 @@ $pruefe( 'Saisonschal: Auf den Spielseiten zeigt er auf das richtige Spiel, im P
 	array_values( array_unique( array_map( fn( $x ) => preg_replace( '/\d+ von/', 'x von', $x[1] ), array_filter( $sch, fn( $x ) => $x[0] ) ) ) ),
 ) === array( true, array( 'Vor dem ersten Ligaspiel', 'Nach Ligaspiel x von 34' ) ), true );
 $pruefe( 'Saisonschal: Teilen-Bild für die Seite und jede Saison, keins für eine falsche', array( (bool) dct_tb_schal(), (bool) dct_tb_schal( '1970-71' ), dct_tb_schal( '1970-72' ), dct_tb_schal( '1950-51' ) ), array( true, true, null, null ) );
+$t_st = (string) file_get_contents( get_theme_file_path( 'page-stoebern.php' ) );
+$pruefe( 'Stöbern: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array_filter( array_map( fn( $w ) => $w['slug'] . ' ' . substr_count( $t_st, "'" . $w['slug'] . "'" ), dct_werkzeuge() ), fn( $x ) => ! str_ends_with( $x, ' 1' ) ), array() );
 $t_h = dct_heim_spiele();
 $pruefe( 'Zu Hause: jedes Heimspiel in der Liga hat einen Platz, 628 Bundesligaspiele am Bökelberg, drei woanders', array( count( $t_h ) === count( array_filter( dct_alle_spiele(), fn( $s ) => $s['heim'] ) ), count( array_filter( dct_heim_spiele( 'berg' ), fn( $s ) => 1 === $s['liga'] ) ), array_map( fn( $s ) => $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'], dct_heim_spiele( 'fern' ) ) ), array( true, 628, array( 'Düsseldorf 3:2', 'Schalke 2:1', 'Dortmund 12:0' ) ) );
 $t_r = dct_heim_reihen( false ) + dct_heim_reihen( true );

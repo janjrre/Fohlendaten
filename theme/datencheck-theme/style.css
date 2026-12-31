@@ -2557,15 +2557,15 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .regal .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
 .regal .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal .stoeber h3 { display: grid; grid-template-columns: auto 1fr; align-items: center; } .regal .stoeber h3::after { content: ""; width: .3em; height: .3em; margin-left: .15em; border: solid; border-width: .085em .085em 0 0; transform: rotate(45deg); } .regal .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
 .regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; }
-.regal > ul { list-style: none; } .regal > ul > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
-.regal > ul > li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
-.regal:is(.regal--dunkel, .regal--gruen) > ul > li { border-color: rgb(255 255 255 / .28); }
+.regal__liste { list-style: none; } .regal__gruppe { margin-bottom: .75rem; font: 700 var(--t3)/1.35 var(--text); } * + .regal__gruppe { margin-top: 2.5rem; } .regal__liste > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
+.regal__liste > li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
+.regal:is(.regal--dunkel, .regal--gruen) .regal__liste > li { border-color: rgb(255 255 255 / .28); }
 .regal li h3 { font: 900 var(--g2)/1.05 var(--titel); } .regal li p { max-width: 34em; margin-top: .25rem; line-height: 1.5; }
 .regal a { color: inherit; text-decoration: none; } .regal li a::after { content: ""; position: absolute; inset: 0; } @media (hover: hover) { .regal li:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
 .regal a:focus-visible { outline: 0; } .regal :is(li, .stoeber):has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: 2px; } .regal:is(.regal--dunkel, .regal--gruen) :is(li, .stoeber):has(a:focus-visible) { outline-color: #fff; }
 @media (min-width: 60rem) {
 	.regal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 5rem; padding-block: 3rem 3rem; }
-	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: start; } .regal .stoeber { gap: 2rem; align-content: start; } .regal > ul > li:first-child { padding-top: .75rem; }
+	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: start; } .regal .stoeber { gap: 2rem; align-content: start; } .regal__liste > li:first-child { padding-top: .75rem; } .regal__liste > li:first-child::after { top: calc(.75rem + var(--g2) * .5 - .3rem); }
 }
 
 /* ---------- Spieltag live ---------- */
@@ -4467,7 +4467,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .daheim__leute { display: grid; gap: 2rem; padding: 3rem var(--seite); background: #fff; color: var(--schwarz); }
 .daheim__leute figure { min-width: 0; }
 .daheim__saeulen { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: 1px; height: 15rem; padding: 0; margin: 0; border-bottom: 2px solid var(--schwarz); list-style: none; }
-.daheim__saeulen::after { content: "34.500 Plätze"; position: absolute; left: 0; bottom: var(--voll); width: var(--berg); border-bottom: 2px dashed var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.6; }
+.daheim__saeulen::after { content: "zuletzt 34.500 Plätze"; position: absolute; left: 0; bottom: var(--voll); width: var(--berg); border-bottom: 2px dashed var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.6; }
 .daheim__saeulen li { position: relative; height: 100%; display: flex; align-items: flex-end; } .daheim__saeulen i { display: block; width: 100%; height: var(--h); background: var(--gegen); }
 .daheim__saeulen .ist-meister i { background: var(--gruen); } .daheim__saeulen .ist-park i { background: var(--schwarz); }
 .daheim__jahre { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin: .25rem 0 .75rem; font-size: var(--t2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
