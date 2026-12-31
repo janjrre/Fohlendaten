@@ -50,7 +50,11 @@
 	}
 	const feld = document.querySelector( '.einsatz' ), karte = document.querySelector( '.profi__karte' );
 	if ( ! feld || ! karte ) return;
-	document.querySelector( '.profi__saison .unterzeile' ).append( ' Tippe ein Spiel an.' );
+	// Die Säulen sind nur zum Ansehen. Vorleseprogramme und Tastatur haben dieselben Spiele in der Liste darunter.
+	const wink = document.createElement( 'span' );
+	wink.setAttribute( 'aria-hidden', 'true' );
+	wink.textContent = ' Tippe ein Spiel an.';
+	document.querySelector( '.profi__saison .unterzeile' ).append( wink );
 	const zeige = ( z ) => {
 		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a' ), text = karte.querySelector( '[data-text]' );
 		feld.querySelector( '.ist-da' )?.classList.remove( 'ist-da' );

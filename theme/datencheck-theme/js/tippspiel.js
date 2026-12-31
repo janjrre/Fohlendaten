@@ -12,7 +12,7 @@
 	const jetzt = () => Date.now() / 1000, offen = ( s ) => !! s && ! s.tore && s.zeit > jetzt(), offene = () => d.filter( offen );
 	const teams = ( s ) => ( s.heim ? [ 'Gladbach', s.gegner ] : [ s.gegner, 'Gladbach' ] );
 	const paarung = ( s ) => teams( s ).join( '\u00a0– ' );
-	const zettel = $( '[data-zettel]' ), felder = $$( '.tipp__team input' ), steht = $( '[data-steht]' ), hinweis = $( '[data-hinweis]' ), eigen = $( '[data-verwalten]' ), meldung = $( '[data-meldung]' ), zurueck = $( '[data-zurueck]' );
+	const zettel = $( '[data-zettel]' ), felder = $$( '.tipp__team input' ), steht = $( '[data-steht]' ), hinweis = $( '[data-hinweis]' ), ansage = $( '[data-ansage]' ), eigen = $( '[data-verwalten]' ), meldung = $( '[data-meldung]' ), zurueck = $( '[data-zurueck]' );
 	let mein = hole(), dran = null, fremd = null, geloescht = null, wecker = 0, ganz = false, alles = false;
 
 	/* ---------- Die Anzeigetafel ---------- */
@@ -35,6 +35,8 @@
 	};
 	const lade = ( s ) => {
 		dran = s;
+		/* Plus und Minus ändern ein Feld, das gerade nicht dran ist. Vorleseprogramme sagen den neuen Stand deshalb eigens an. */
+		ansage.textContent = '';
 		const t = mein.get( s.nr ) || [ 0, 0 ], wer = teams( s );
 		$( '[data-wann]' ).textContent = s.wann;
 		$( '[data-paarung]' ).textContent = `${ wer.join( ' gegen ' ) }, dein Tipp`;
@@ -145,7 +147,7 @@
 			f.addEventListener( 'focus', () => f.select() );
 			f.addEventListener( 'input', () => { if ( f.value !== '' ) f.value = wert( f ); tafel(); } );
 			f.addEventListener( 'blur', () => { f.value = wert( f ); } );
-			f.parentNode.querySelectorAll( '[data-um]' ).forEach( ( k ) => k.addEventListener( 'click', () => { f.value = Math.min( MAX, Math.max( 0, wert( f ) + +k.dataset.um ) ); melde( '' ); tafel(); } ) );
+			f.parentNode.querySelectorAll( '[data-um]' ).forEach( ( k ) => k.addEventListener( 'click', () => { f.value = Math.min( MAX, Math.max( 0, wert( f ) + +k.dataset.um ) ); melde( '' ); tafel(); ansage.textContent = `${ teams( dran )[ felder.indexOf( f ) ] }: ${ f.value }`; } ) );
 		} );
 		zettel.addEventListener( 'submit', ( e ) => {
 			e.preventDefault();
@@ -158,7 +160,7 @@
 			if ( steht.getBoundingClientRect().bottom > innerHeight ) steht.scrollIntoView( { block: 'nearest', behavior: ruhig.matches ? 'auto' : 'smooth' } );
 		} );
 		$( '[data-weiter]' ).addEventListener( 'click', () => { const s = naechstes( dran ); if ( s ) { lade( s ); plan(); zurTafel( felder[ 0 ] ); } } );
-		$( '[data-weg]' ).addEventListener( 'click', () => { mein.delete( dran.nr ); merken(); lade( dran ); felder[ 0 ].focus( { preventScroll: true } ); } );
+		$( '[data-weg]' ).addEventListener( 'click', () => { mein.delete( dran.nr ); merken(); lade( dran ); felder[ 0 ].focus( { preventScroll: true } ); ansage.textContent = 'Dein Tipp ist zurückgenommen.'; } );
 		$( '[data-teilen]' ).hidden = ! window.dctBild;
 		$( '[data-teilen]' ).addEventListener( 'click', () => {
 			const s = dran, t = mein.get( s.nr ), wer = teams( s );
