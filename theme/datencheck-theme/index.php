@@ -52,7 +52,7 @@ $dct_plural = array( 'datencheck' => 'Datenchecks', 'dossier' => 'Dossiers', 'ge
 			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Jahr oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' . ( $dct_n ? ' Für Gladbach geht es so weiter:' : '' ) ) . '</p>';
 		}
 		if ( $dct_n ) {
-			echo '<div class="liste__naechstes"><h2>' . esc_html( $dct_n['heim'] . ' gegen ' . $dct_n['gast'] ) . '</h2><p>' . esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . ' Uhr' ) . '</p>' . dct_duell_link( $dct_n['gegner'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+			echo '<div class="liste__naechstes"><h2>' . esc_html( $dct_n['heim'] . ' gegen ' . $dct_n['gast'] ) . '</h2><p>' . esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr" ) . '</p>' . dct_duell_link( $dct_n['gegner'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 		} elseif ( ! is_search() ) {
 			get_search_form();
 		}

@@ -175,7 +175,7 @@ function dct_saison() {
 }
 
 function dct_saison_stand( $d ) {
-	return 'Daten: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Stand ' . esc_html( wp_date( 'j. F, G:i', $d['stand'] ) . ' Uhr' );
+	return 'Daten: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Stand ' . esc_html( wp_date( 'j. F, G:i', $d['stand'] ) . "\u{a0}Uhr" );
 }
 
 /**
@@ -187,7 +187,7 @@ function dct_saison_stand_zeit() {
 	return max( $zeiten ? max( $zeiten ) + 2 * HOUR_IN_SECONDS : 0, (int) ( dct_prognose()['stand'] ?? 0 ) );
 }
 // Für die Sitemap: Diese Seiten rechnen nach jedem Spiel neu, auch wenn niemand sie bearbeitet.
-add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'saison', 'spieltag', 'prognose', 'abpfiff', 'rettungsrechner' ), true ) ? max( (int) $zeit, min( time(), dct_saison_stand_zeit() ) ) : $zeit, 10, 2 );
+add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $post->post_type && in_array( $post->post_name, array( 'saison', 'spieltag', 'prognose', 'abpfiff', 'rettungsrechner', 'tippspiel' ), true ) ? max( (int) $zeit, min( time(), dct_saison_stand_zeit() ) ) : $zeit, 10, 2 );
 
 /**
  * Sieg, Unentschieden oder Niederlage aus Gladbacher Sicht.
@@ -447,10 +447,10 @@ function dct_spielbereich() {
 					<?php ob_start(); ?>
 					<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $n['zeit'] ) ); ?></h2>
 					<p class="spiel__paarung"><?php echo esc_html( $n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $n['gast'] ); ?></p>
-					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) . ' Uhr' ); ?></time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
+					<p class="spiel__zeit"><b><time datetime="<?php echo esc_attr( wp_date( 'c', $n['zeit'] ) ); ?>"><?php echo esc_html( wp_date( 'l, j. F, G:i', $n['zeit'] ) . "\u{a0}Uhr" ); ?></time></b><br><?php echo esc_html( trim( $n['runde'] . ', ' . $n['ort'], ', ' ) ); ?></p>
 					<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
-					<?php echo ( dct_vorschau_link( $n ) ?: dct_duell_link( $n['gegner'] ) ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+					<?php echo ( dct_vorschau_link( $n ) ?: dct_duell_link( $n['gegner'] ) ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ) . dct_tipp_link( $n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 				</div>
 			<?php endif; ?>
 			<?php if ( $gespielt ) : ?>

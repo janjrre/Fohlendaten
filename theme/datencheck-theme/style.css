@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.43.2
+Version: 4.44.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2178,6 +2178,8 @@ mark.offen { padding: 0 .25rem; }
 .abende__rest { padding: 0 var(--seite) 3rem; } .abende__rest .entry-content { display: block; max-width: 44rem; margin: 0; padding: 0; }
 @media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele li span { font-stretch: 88%; } }
 @media (max-width: 22.4rem) { .abende__kopf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+/* Hin- und Rückspiel: Ort, Datum und Tore stehen links und rechts auf einer Höhe, auch wenn eine Zeile umbricht. */
+@media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; } } }
 @media (min-width: 40rem) { .abende__kopf ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; } .partie__spiele li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; } } @media (min-width: 52rem) { .abende__kopf ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
 	.abende { --tor: 1.5rem; }
@@ -2323,7 +2325,7 @@ mark.offen { padding: 0 .25rem; }
 .gegen__pokal { padding: 2rem var(--seite) 1.5rem; background: #fff; color: var(--schwarz); }
 .gegen__pokal > p { margin-top: .5rem; font-size: var(--t4); } .gegen__pokal small { text-wrap: balance; }
 .gegen__pokal + .gegen__alle { padding-top: .75rem; }
-.gegen__alle summary { min-height: 2.75rem; padding: .5rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
+.gegen__alle summary { min-height: 2.75rem; padding: .5rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; text-wrap: balance; }
 .gegen__alle ol { margin: .5rem 0 1.5rem; }
 .gegen__dazu .ueberschrift { margin-bottom: 1rem; }
 .gegen__alle .klein { font-weight: 400; }
@@ -2396,7 +2398,7 @@ mark.offen { padding: 0 .25rem; }
 div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .pokale__text > * { max-width: 40em; }
 .jahrfuerjahr, .europaweit { padding: 3rem var(--seite) 0; }
 .jahrfuerjahr details { border-top: 3px solid var(--schwarz); } .jahrfuerjahr h2 { margin-bottom: 1rem; }
-:is(.jahrfuerjahr, .europaweit__alle) > summary, .jahrfuerjahr summary { min-height: 3rem; padding: .75rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
+:is(.jahrfuerjahr, .europaweit__alle) > summary, .jahrfuerjahr summary { min-height: 3rem; padding: .75rem 0; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; text-wrap: balance; }
 .jahrfuerjahr ol { list-style: none; padding-bottom: 1rem; }
 .jahrfuerjahr li { display: grid; gap: .5rem 1.5rem; padding: .75rem 0 1rem; border-top: 1px solid var(--linie); }
 .jahrfuerjahr h3 { font: 900 var(--g2)/1.05 var(--titel); font-variant-numeric: tabular-nums; }
@@ -2451,14 +2453,19 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber a:focus-visible { outline: 0; } .stoeber:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: -6px; } .stoeber:is(.stoeber--dunkel, .stoeber--gruen):has(a:focus-visible) { outline-color: #fff; }
 .stoeber p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; }
 .stoeber .ist-s { fill: var(--s); } .stoeber .ist-u { fill: var(--u); } .stoeber .ist-n { fill: var(--n); }
-.stoeber .ist-leer { fill: #1b2822; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
+.stoeber .ist-leer { fill: #1b2822; } .stoeber--gruen .ist-leer { fill: #006b32; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
 .stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
 .stoeber circle:is(.ist-s, .ist-weiss) { stroke: var(--schwarz); stroke-width: .7; } .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
-.stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; }
+.stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; } .stoeber .stand--gross { font-size: 38px; }
 .stoebern > .entry-content, .stoebern > .suche { margin: 2rem var(--seite) 3rem; }
 .stoebern--reihe .stoeber:nth-child(odd) { padding-left: var(--seite); }
 .stoebern--reihe { padding-top: 3rem; background: #fff; } .stoebern--reihe > :is(h2, p) { margin-inline: var(--seite); } .stoebern--reihe > h2 { margin-bottom: 1rem; } .stoebern--reihe > p { margin-block: 1rem 2rem; }
+/* Sechs Kacheln in zwei Spalten: Die dritte und die vierte tauschen die Farbe, damit es ein Schachbrett bleibt. */
+@media (max-width: 59.99rem) {
+	.stoebern__wand--sechs .stoeber:nth-child(3) { --s: #fff; --u: #7fc09c; --n: #004f25; background: var(--gruen); }
+	.stoebern__wand--sechs .stoeber:nth-child(4) { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); background: var(--schwarz); } .stoebern__wand--sechs .stoeber:nth-child(4) .ist-leer { fill: #1b2822; }
+}
 @media (min-width: 40rem) { .stoeber :is(h2, h3) { font-size: clamp(1.7rem, 11cqw, 2.8rem); } }
 @media (min-width: 60rem) {
 	/* Außen je eine Spalte für den Seitenrand, dazwischen zwölf. So bleiben die Inhalte auch auf sehr breiten Bildschirmen gleich groß. */
@@ -2466,6 +2473,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.stoebern__wand .stoeber:nth-child(n) { grid-column: span 3; padding: 1.5rem 1.5rem 1.5rem; }
 	.stoebern--reihe .stoeber:is(:nth-child(4n + 1), :nth-child(4n)) { grid-column: span 4; }
 	.stoebern--reihe .stoeber:nth-child(4n + 1) { padding-right: 3rem; padding-left: var(--seite); } .stoebern--reihe .stoeber:nth-child(4n) { padding-right: calc(var(--seite) + 1.5rem); }
+	.stoebern .stoebern__wand--sechs .stoeber:nth-child(n) { grid-column: span 4; padding: 2rem 1.5rem; }
+	.stoebern .stoebern__wand--sechs .stoeber:is(:nth-child(3n + 1), :nth-child(3n)) { grid-column: span 5; }
+	.stoebern .stoebern__wand--sechs .stoeber:nth-child(3n + 1) { padding-right: 3rem; padding-left: var(--seite); } .stoebern .stoebern__wand--sechs .stoeber:nth-child(3n) { padding-right: calc(var(--seite) + 1.5rem); }
 }
 /* Drei Regale: das Erste groß mit Bild, der Rest als Liste mit Fundstücken. */
 .regal { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 1.5rem; background: var(--hell); }
@@ -3336,6 +3346,58 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.transfers__inhalt.transfers__inhalt { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 3rem; padding: 3.5rem var(--seite) 0; }
 	.transfers__inhalt.transfers__inhalt > * { grid-column: 2; } .transfers__inhalt.transfers__inhalt > h2 { grid-column: 1; margin: 0 !important; } .transfers__inhalt.transfers__inhalt > h2 + * { margin-top: 0 !important; }
 }
+/* ---------- Tippspiel: oben die Tafel zum Tippen, daneben der Stand gegen die Rechnung ---------- */
+.tipp__kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); color: #fff; }
+.tipp__kopf :focus-visible { outline-color: #fff; } .tipp h1 { font-size: var(--g7); } .tipp__kopf .rubrik { color: var(--d-text); }
+.tipp__tafel { display: grid; gap: 4px; min-width: 0; margin: .75rem 0 0; padding: 0; border: 0; }
+.tipp__team { --f: #fff; --t: var(--schwarz); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; color: var(--t); } .tipp__team.ist-wir { --f: var(--gruen); --t: #fff; }
+.tipp__team label { display: grid; align-items: center; padding: .25rem .3em; background: var(--f); font: 900 var(--g5)/1 var(--titel); }
+.tipp__team span { display: grid; grid-template-columns: 3rem 1.15em 3rem; align-items: stretch; background: var(--f); font: 900 var(--g7)/1 var(--titel); }
+.tipp__team button { padding: 0; border: 0; background: none; color: inherit; font: 700 var(--g4)/1 var(--text); } .tipp__team button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.tipp__team input { width: 100%; min-width: 0; height: 1.3em; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; } .tipp__team input::-webkit-inner-spin-button { display: none; }
+.tipp__team :is(button, input):focus-visible { outline-color: var(--t); outline-offset: -5px; } @media (hover: hover) { .tipp__team button:not([aria-disabled="true"]):hover { background: rgb(0 0 0 / .12); } }
+.tipp__knoepfe, .tipp__verwalten { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; } .tipp__knoepfe { margin-top: 1rem; }
+.tipp__leise { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.2 var(--text); text-align: left; text-decoration: underline; text-underline-offset: .2em; }
+.tipp__steht { margin-top: 1rem; font-size: var(--t4); outline: 0; } .tipp__zuletzt { margin-top: 1rem; font-size: var(--t2); color: var(--d-text); } .tipp__hinweis { margin-top: 1rem; padding-left: .75rem; border-left: 4px solid #fff; font-weight: 600; }
+.tipp__fremd { padding-block: 1rem; border-block: 1px solid var(--d-linie); } .tipp__fremd p + p { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1rem; }
+.tipp__stand { padding-top: 1rem; border-top: 1px solid var(--d-linie); outline: 0; } .tipp__stand p { margin-top: 1rem; } .tipp__stand .tipp__frei { font-weight: 600; }
+.tipp__duell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: .5rem 0 0; } .tipp__duell div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.tipp__duell dd { margin: 0; font: 900 var(--g8)/.85 var(--titel); font-variant-numeric: tabular-nums; } .tipp__duell dt { margin-top: .5rem; font-weight: 600; } .tipp__duell .ist-wir dd { color: var(--gruen-hell); }
+.tipp__regel { margin-top: .25rem; list-style: none; } .tipp__regel li { display: flex; gap: .6rem; padding-block: .3rem; border-top: 1px solid var(--d-linie); } .tipp__regel li:first-child { border-top: 0; } .tipp__regel b { min-width: .8em; font: 900 var(--g2)/1 var(--titel); }
+.tipp__plan { padding: 2.5rem var(--seite); background: #fff; } .tipp :is(.tipp__plan, .tipp__bilanz) > h2 { font-size: var(--g5); }
+.tipp__liste { margin-top: 1.25rem; border-bottom: 1px solid var(--linie); list-style: none; } .tipp__liste li { border-top: 1px solid var(--linie); break-inside: avoid; }
+.tipp__liste button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.75rem; padding: .5rem 0; border: 0; background: none; text-align: left; }
+.tipp__wer b { display: block; font-weight: 600; line-height: 1.25; } .tipp__wer small { display: block; font-size: var(--t2); line-height: 1.4; color: var(--grau); } .tipp__liste [aria-current] .tipp__wer b { font-weight: 700; color: var(--gruen); }
+.tipp__mein { flex: none; min-width: 3.4rem; padding: .3rem .5rem; background: var(--gruen); color: #fff; font: 900 var(--g2)/1 var(--titel); font-variant-numeric: tabular-nums; text-align: center; } .tipp__offen { flex: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+@media (hover: hover) { .tipp__liste button:hover .tipp__wer b { text-decoration: underline; text-underline-offset: .2em; } } .tipp__mehr { margin-top: 1.25rem; }
+.tipp__mehr button { min-height: 2.75rem; padding: .5rem 1rem; border: 2px solid var(--schwarz); background: #fff; font: 700 var(--t3)/1.2 var(--text); } @media (hover: hover) { .tipp__mehr button:hover { background: var(--schwarz); color: #fff; } }
+.tipp__bilanz { padding: 2.5rem var(--seite) 1rem; background: var(--hell); outline: 0; }
+/* Eine Säule je Spiel, die Höhe sind die Punkte: nach oben die eigenen, nach unten die der Rechnung. */
+.tipp__leiste { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 3rem); gap: clamp(1px, .5vw, 5px); margin-top: 1.75rem; } .tipp__leiste span { display: grid; grid-template-rows: 5rem 5rem; gap: 3px; background: linear-gradient(var(--schwarz), var(--schwarz)) center / 100% 3px no-repeat; }
+.tipp__leiste i { height: calc(var(--p) * 25%); background: var(--gruen); align-self: end; } .tipp__leiste i + i { background: var(--gegen); align-self: start; }
+.tipp__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .75rem; font-size: var(--t2); } .tipp__legende span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--gegen); } .tipp__legende .ist-wir::before { background: var(--gruen); }
+.tipp__fakten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1.5rem 1.25rem; margin-top: 2rem; list-style: none; } .tipp__fakten li { padding-top: .75rem; border-top: 3px solid var(--schwarz); }
+.tipp__fakten h3 { font: 700 var(--t2)/1.4 var(--text); color: var(--gruen); } .tipp__fakten b { display: block; margin-top: .25rem; font: 900 var(--g4)/1 var(--titel); } .tipp__fakten p { max-width: 24em; margin-top: .5rem; }
+.tipp__bilanz .rolle { margin-top: 2rem; } .tipp__tabelle { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .tipp__tabelle :is(th, td) { padding: .6rem .4rem; border-bottom: 1px solid var(--linie); text-align: right; font-weight: 400; vertical-align: top; }
+.tipp__tabelle :is(th, td):first-child { padding-left: 0; text-align: left; } .tipp__tabelle :is(th, td):last-child { padding-right: 0; } .tipp__tabelle thead th { border-bottom: 3px solid var(--schwarz); font-size: var(--t2); font-weight: 600; } .tipp__tabelle tbody th { font-weight: 600; line-height: 1.3; } .tipp__tabelle small { display: block; font-size: var(--t2); font-weight: 400; color: var(--grau); }
+.tipp__tabelle td { position: relative; white-space: nowrap; } /* position hält den Text für Vorleseprogramme in der Tabelle. */ .tipp__tabelle td b { display: inline-block; min-width: 1.5em; margin-left: .35rem; padding: .12em .3em; background: var(--gruen); color: #fff; text-align: center; } .tipp__tabelle .ist-0 b { background: none; color: var(--grau); } .tipp__tabelle td:last-child b { background: var(--grau); } .tipp__tabelle td.ist-0:last-child b { background: none; } .tipp__bilanz > .klein { margin-top: 1rem; }
+.tipp__verwalten { padding: 1rem var(--seite) 2rem; background: var(--hell); } .tipp__bilanz[hidden] ~ .tipp__verwalten { padding-top: 0; background: #fff; } .tipp__plan:not([hidden]) + .tipp__bilanz[hidden] ~ .tipp__fuss { padding-top: .5rem; } .tipp__verwalten [data-meldung] { flex: 1 0 100%; overflow-wrap: anywhere; } .tipp__verwalten [data-meldung]:empty { display: none; }
+.tipp__fuss { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 2.5rem var(--seite); } .tipp__fuss h2 { font-size: var(--g4); } .tipp__fuss p:not(.klein) { max-width: 40em; margin-top: .75rem; } .tipp__fuss .entry-content { margin: 0; padding: 0; }
+@media (min-width: 40rem) { .tipp__fakten { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } } @media (min-width: 45rem) { .tipp__liste { columns: 2; column-gap: 2.5rem; border: 0; } }
+@media (min-width: 60rem) {
+	.tipp__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2.25rem clamp(2.5rem, 6vw, 6rem); padding-block: 3rem; } .tipp__kopf > :is(header, .tipp__fremd) { grid-column: 1 / -1; }
+	.tipp__kopf > header { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 1rem clamp(2.5rem, 6vw, 6rem); align-items: end; } .tipp__kopf .titelkopf__satz { margin: 0; }
+	.tipp__stand { padding: 0; border: 0; } .tipp__plan, .tipp__bilanz { padding-top: 3.5rem; } .tipp__plan { padding-bottom: 3.5rem; } .tipp__fuss { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; padding-block: 3.5rem; } .tipp__fuss > :is(.klein, .entry-content) { grid-column: 1 / -1; } .tipp__leiste span { grid-template-rows: 6.5rem 6.5rem; }
+}
+@media (min-width: 75rem) { .tipp__liste { columns: 3; } }
+@media (max-width: 39.99rem) { .tipp__tabelle tbody th > :is(a, span) { font-size: var(--t2); } .tipp__tabelle small, .tipp__tabelle thead th { font-size: var(--t1); } .tipp__tabelle td { font-size: var(--t2); } .tipp__tabelle :is(th, td) { padding-inline: .3rem; } .tipp__tabelle td b { margin-left: .2rem; } }
+@media (max-width: 24rem) { .tipp__team span { grid-template-columns: 2.75rem 1.05em 2.75rem; } .tipp__team label { font-size: var(--g4); } }
+@media (max-width: 19.9em) { .tipp__team { grid-template-columns: minmax(0, 1fr); gap: 0; } .tipp__team span { grid-template-columns: 1fr 1.6em 1fr; } }
+/* Bis das Skript die Tipps gelesen hat, bleibt weg, was es gleich ändert oder verschiebt. Kommt es nicht, erscheint alles nach zwei Sekunden. */
+@media (scripting: enabled) { .tipp:not(.ist-bereit) :is(.tipp__stand, .tipp__fuss, .tipp__team input, .tipp__zettel > :not(h2, .tipp__tafel)) { visibility: hidden; animation: tipp-da 0s 2s forwards; } } @keyframes tipp-da { to { visibility: visible; } }
+@media (forced-colors: active) { .tipp__team, .tipp__mein, .tipp__tabelle td b { border: 1px solid; } .tipp__leiste :is(span, i), .tipp__legende span::before { forced-color-adjust: none; } }
+@media print { .tipp :is(.tipp__knoepfe, .tipp__mehr, .tipp__verwalten, [data-um]) { display: none; } .tipp__kopf { background: none; color: #000; } }
+
 /* ---------- Spieler ---------- */
 .profi { background: var(--schwarz); color: #fff; }
 :is(.profi__kopf, .profi__saison, .profi > .blaettern, .zweikampf__kopf) :focus-visible { outline-color: #fff; }

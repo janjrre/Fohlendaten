@@ -73,7 +73,7 @@ function dct_hinweisseite( $text, $zeit ) {
 </head>
 <body class="bald">
 	<main class="bald__seite">
-		<div class="bald__bild"><?php echo dct_motiv( 'abend', 'voll', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+		<div class="bald__bild"><?php echo dct_motiv( 'abend', 'motiv', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 		<div class="bald__text">
 			<p class="marke">Fohlendaten <span class="marke__zusatz">Der unabhängige Gladbach-Blog</span></p>
 			<?php // „6. Januar 2027“ und „um 18 Uhr“ stehen jeweils in einer Zeile. ?>

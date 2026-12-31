@@ -504,6 +504,8 @@ function dct_wege_dazu() {
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'deine-spiele'   => "Deine Spiele: Wo\u{a0}warst du dabei?",
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
+		'deine-elf'      => 'Stell deine Elf auf',
+		'tippspiel'      => 'Tippspiel: Wie geht es aus?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
 	);
 	$dazu  = array(
@@ -525,6 +527,7 @@ function dct_wege_dazu() {
 		'saison'          => array( 'spieltag', 'spieler', 'abpfiff', 'spielzeiten' ),
 		'spieler'         => array( 'deine-elf', 'transfers', 'saison' ),
 		'spielzeiten'     => array( 'geschichte', 'trainer', 'duelle' ),
+		'tippspiel'       => array( 'prognose', 'deine-elf', 'raetsel' ),
 		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
 		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
 	);
@@ -544,7 +547,7 @@ function dct_weiter_ausprobieren( $post ) {
 	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
 		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
-		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Alle Auswärtsfahrten auf der Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) );
+		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Alle Auswärtsfahrten auf der Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen' ) + ( dct_tipp_seite() ? array( 'tippspiel' => 'Tipp das ' . ( dct_elf_gegen() ? 'Spiel ' . dct_elf_gegen() : 'nächste Spiel' ) ) : array( 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) ) );
 	foreach ( $links as $slug => $text ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
@@ -730,7 +733,7 @@ function dct_extralinks() {
 	}
 	$html = '';
 	foreach ( dct_werkzeuge() as $w ) {
-		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'deine-elf', 'raetsel' ), true ) ) {
+		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'tippspiel', 'deine-elf', 'raetsel' ), true ) ) {
 			$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
 		}
 	}
@@ -789,7 +792,7 @@ function dct_kommentar( $kommentar, $args, $tiefe ) {
 		$vom ? ' <span class="kommentar__blog">Blog</span>' : '',
 		esc_url( get_comment_link( $kommentar ) ),
 		esc_attr( get_comment_date( 'c', $kommentar ) ),
-		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . ' Uhr' )
+		esc_html( get_comment_date( 'j. F Y, H:i', $kommentar ) . "\u{a0}Uhr" )
 	);
 	echo $wartet ? '<p class="kommentar__wartet">Dein Kommentar ist da. Er erscheint für alle, sobald wir ihn gelesen haben.</p>' : '';
 	comment_text( $kommentar );
