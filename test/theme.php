@@ -591,11 +591,24 @@ $pruefe( 'Spielberichte im Wortlaut', array_map( $satz, array( 20151205, 1986041
 	'Borussia Mönchengladbach verlor am 12. April 1986 in der Bundesliga auswärts 1:3 gegen Leverkusen. Für Gladbach traf Rahn (74.), für Leverkusen trafen Zechel (32.) und Waas (56.), dazu kam ein Eigentor von Winkhold (28.). Zur Pause lag Gladbach 0:2 zurück. Das Hinspiel am 9. November 1985 war 2:2 ausgegangen. Nach dem 31. Spieltag stand Gladbach auf Platz 3, am Ende der Saison 1985/86 auf Platz 4.',
 	'Borussia Mönchengladbach gewann am 29. April 1978 in der Bundesliga zu Hause 12:0 gegen Dortmund. Für Gladbach trafen Heynckes (1., 12., 32., 59., 77.), Nielsen (13., 61.), Del’Haye (22., 66.), Wimmer (38.), Lienen (87.) und Kulik (90.). Zur Pause führte Gladbach 6:0. Das Hinspiel am 3. Dezember 1977 war 3:3 ausgegangen. Es war das letzte Ligaspiel der Saison 1977/78. Gladbach beendete sie auf Platz 2.',
 	'Borussia Mönchengladbach gewann am 23. Juni 1973 im Finale des DFB-Pokals in Düsseldorf 2:1 nach Verlängerung gegen Köln. Für Gladbach trafen Wimmer (24.) und Netzer (94.), für Köln traf Neumann (40.). Zur Pause stand es 1:1.',
-	'Das Bundesligaspiel zwischen Borussia Mönchengladbach und Bremen am 3. April 1971 wurde nach dem Pfostenbruch mit 0:2 gewertet. Das Hinspiel am 7. Oktober 1970 war 1:1 ausgegangen. Danach stand Gladbach auf Platz 1, am Ende der Saison 1970/71 war die Mannschaft Deutscher Meister.',
+	'Das Bundesligaspiel zwischen Borussia Mönchengladbach und Bremen am 3. April 1971 wurde nach dem Pfostenbruch mit 0:2 gewertet. Auf dem Platz hatte es 1:1 gestanden: Köppel (7.) traf für Gladbach, Hasebrink (17.) für Bremen. Das Hinspiel am 7. Oktober 1970 war 1:1 ausgegangen. Danach stand Gladbach auf Platz 1, am Ende der Saison 1970/71 war die Mannschaft Deutscher Meister.',
 	'Borussia Mönchengladbach spielte am 25. Mai 2011 im Rückspiel der Relegation auswärts 1:1 gegen Bochum. Für Gladbach traf Reus (72.), für Bochum zählte ein Eigentor von Nordtveit (24.). Zur Pause lag Gladbach 0:1 zurück.',
 	'Borussia Mönchengladbach gewann am 7. März 1970 in der Bundesliga auswärts 1:0 gegen Duisburg. Für Gladbach traf le Fevre (17.). Das Hinspiel hatte Gladbach am 15. Oktober 1969 mit 4:1 gewonnen. Danach stand Gladbach auf Platz 1, am Ende der Saison 1969/70 war die Mannschaft Deutscher Meister.',
 	'Borussia Mönchengladbach verlor am 1. Dezember 1979 in der Bundesliga auswärts 0:4 gegen Stuttgart. Für Stuttgart trafen Müller (1.), Volkert (24. und 88., beide per Elfmeter) und Kelsch (72.). Zur Pause lag Gladbach 0:2 zurück. Das Rückspiel am 17. Mai 1980 endete 1:1. Nach dem 15. Spieltag stand Gladbach auf Platz 8, am Ende der Saison 1979/80 auf Platz 7.',
 ) );
+// Am grünen Tisch: Beide Spiele erzählen ihren eigenen Verlauf, gezählt werden diese Tore nirgends. Lange stand der Pfostenbruch auch auf der Seite gegen Karlsruhe.
+$tisch = array_combine( array( 19710403, 19930911 ), array_map( fn( $tag ) => array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0], array( 19710403, 19930911 ) ) );
+$seite = array_map( function ( $z ) {
+	ob_start();
+	get_template_part( 'teile/spielzettel', null, array( 'zettel' => $z ) );
+	return preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( preg_replace( '/<[^>]+>/', ' ', ob_get_clean() ) ), ENT_QUOTES, 'UTF-8' ) );
+}, $tisch );
+$pruefe( 'Am grünen Tisch: Der Pfostenbruch endet mit dem Abbruch beim 1:1, die Kastanie steht nur bei Karlsruhe', array(
+	array_map( fn( $w ) => str_contains( $seite[19710403], $w ), array( '10 Minuten in Führung', '78 Minuten unentschieden', '1:0 Köppel 7. Minute 1:1 Hasebrink 17. Minute', 'Abbruch 1:1', 'Kastanie', 'Abpfiff' ) ),
+	array_map( fn( $w ) => str_contains( $seite[19930911], $w ), array( 'Warum das 5:3 nicht zählte', 'Pflipsen (115.) zum 4:3 und Peter Wynhoff (119.) zum 5:3', 'Schiedsrichter Manfred Harder', 'Torpfosten' ) ),
+	array_filter( $alte, fn( $z ) => null === $z['lauf'] && ! dct_zettel_tisch( $z ) ),
+	array_column( $tisch, 'lauf' ),
+), array( array( true, true, true, true, false, false ), array( true, true, true, false ), array(), array( null, null ) ) );
 $such = fn( $tag ) => str_replace( "\u{a0}", ' ', dct_zettel_beschreibung( array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0] ) );
 $pruefe( 'Beschreibungen: Zwischenstände, sonst Minuten, sonst nur Namen, Heimteam zuerst', array_map( $such, array( 20151205, 20020309, 19701107 ) ), array(
 	'Borussia Mönchengladbach gegen Bayern 3:1 am 5. Dezember 2015. Tore: 1:0 Wendt (54.), 2:0 Stindl (66.), 3:0 Johnson (68.), 3:1 Ribéry (81.). Mit Tabelle.',

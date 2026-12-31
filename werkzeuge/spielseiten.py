@@ -225,9 +225,9 @@ def klammer(t, h, g, tag):
 def beiwerk(t):
     """Verschossene Elfmeter und Platzverweise: [Minute, Gladbach?, Name]."""
     aus = {}
-    e = [[int(m[1]), int('gladbach' in m[3]), person(m[2])[1]] for m in re.finditer(r"(\d{1,3})\s+([^\[\]()\d]+?)\s*\(([^()]+)\)\s*m/pen", t)]
+    e = [[int(m[1]), int('gladbach' in m[3]), schoen(person(m[2])[1])] for m in re.finditer(r"(\d{1,3})\s+([^\[\]()\d]+?)\s*\(([^()]+)\)\s*m/pen", t)]
     m = re.search(r'sent off:?\s*(.*)', t)
-    r = [[int(q[3]), int('gladbach' in q[2]), person(q[1].strip(' ,&'))[1]] for q in re.finditer(r"([^,;()\[\]]+?)\s*\(([^(),\d]+?)[\s,.-]+(\d{1,3})\+?\)", m[1])] if m else []
+    r = [[int(q[3]), int('gladbach' in q[2]), schoen(person(q[1].strip(' ,&'))[1])] for q in re.finditer(r"([^,;()\[\]]+?)\s*\(([^(),\d]+?)[\s,.-]+(\d{1,3})\+?\)", m[1])] if m else []
     if e:
         aus['e'] = sorted(e)
     if r:
@@ -498,7 +498,9 @@ IT_TAG = {19740215: 19740209, 19741029: 19750129, 19771001: 19770901, 19931026: 
 # Eigentore, die in der Quelle wie ein normales Tor stehen: Spieltag und Minute.
 # 12. Februar 1972: Bernd Nickel für Gladbach, siehe eintracht-archiv.de/1971/1972-02-12st.html.
 EIGENTORE = {(1971, '19720212'): 75}
+# Zum annullierten 5:3 gegen Karlsruhe nennt Wikipedia keine Tore, aber den Schiedsrichter. Den Verlauf hat dct_zettel_tisch().
 VON_HAND = {
+    19930911: dict(quelle='Wikipedia', f='en_1993–94 DFB-Pokal', heim=True, e=(5, 3), t=None, s='Manfred Harder'),
     20021102: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=False, e=(2, 1), t=[(8, True, True, '', 'Nikl'), (22, True, True, 'p', 'Ćirić'), (75, False, False, '', 'Strasser')]),
     20030412: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=True, e=(2, 0), t=[(12, True, True, '', 'Ulich'), (56, False, True, '', 'Forssell')]),
     20030126: dict(quelle='Wikipedia', f='en_2002–03 FC Bayern Munich season', heim=False, e=(3, 0), t=[(25, True, True, '', 'Hargreaves'), (85, False, True, '', 'Zickler'), (89, False, True, '', 'Élber')]),
@@ -659,7 +661,7 @@ def main():
         else:
             nah = []; melden['Kein italienischer Kasten'].append((tag or s['roh'], s['gegner'], e))
         gut = [x for x in q if x['t'] is not None]
-        # Beim Pfostenbruch stand es 1:1, gewertet wurde ein 0:2. Dazu passt keine Torfolge.
+        # Beim Pfostenbruch stand es 1:1, gewertet wurde ein 0:2. Dazu passt keine Torfolge, die Tore stehen in dct_zettel_tisch().
         gut = [] if tag == 19710403 else gut
         if not sum(e) and not [x for x in gut if x.get('f') != 'it']:
             gut = [dict(quelle='', heim=s['heim'] and s['ort'] != 2, e=(0, 0), t=[])]

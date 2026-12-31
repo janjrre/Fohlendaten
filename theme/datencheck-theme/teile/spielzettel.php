@@ -56,10 +56,11 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<?php echo dct_minuten_legende( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $dct_z ), $dct_z['dauer'] ) ) ) . dct_zettel_uhr( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 			<?php $dct_mehr = trim( dct_zettel_offene_folge( $dct_z ) . ' ' . dct_zettel_beiwerk( $dct_z ) ); if ( $dct_mehr ) : ?><p class="zettel__mehr"><?php echo esc_html( $dct_mehr ); ?></p><?php endif; ?>
 		</section>
-		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : ?>
+		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : $dct_tisch = dct_zettel_tisch( $dct_z ); ?>
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">
-			<h2 class="ueberschrift" id="z-verlauf"><?php echo empty( $dct_z['hinweis'] ) ? 'Die Torschützen fehlen uns' : 'Am grünen Tisch entschieden'; ?></h2>
-			<p class="zettel__mehr"><?php echo esc_html( empty( $dct_z['hinweis'] ) ? 'Wer wann traf, steht in keiner der Quellen, aus denen dieses Archiv besteht.' : 'Beim Stand von 1:1 brach in der 88. Minute ein Torpfosten. Das Spiel wurde abgebrochen und später gegen Gladbach gewertet.' ); ?></p>
+			<h2 class="ueberschrift" id="z-verlauf"><?php echo esc_html( $dct_tisch['titel'] ?? 'Die Torschützen fehlen uns' ); ?></h2>
+			<?php if ( ! empty( $dct_tisch['lauf'] ) ) { $dct_bis = array_merge( $dct_z, $dct_tisch ); echo dct_minuten_legende( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $dct_bis ), $dct_bis['abbruch'] ) ) ) . dct_zettel_uhr( $dct_bis ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
+			<?php foreach ( $dct_tisch['text'] ?? array( 'Wer wann traf, steht in keiner der Quellen, aus denen dieses Archiv besteht.' ) as $dct_satz ) : ?><p class="zettel__mehr"><?php echo esc_html( $dct_satz ); ?></p><?php endforeach; ?>
 		</section>
 		<?php endif; ?>
 		<?php if ( $dct_elfer ) : ?>

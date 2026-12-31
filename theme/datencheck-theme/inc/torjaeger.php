@@ -74,12 +74,11 @@ function dct_tore_saison( $p ) {
 		if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) ) {
 			continue;
 		}
-		$wett    = $z['pokal'] ? dct_zettel_wett( $z ) : '';
-		$wo      = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
-		$wir     = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
-		$pfosten = ! $z['pokal'] && '19710403' === wp_date( 'Ymd', $z['zeit'] );
-		$kurz    = dct_zettel_kurz( $z );
-		foreach ( $pfosten ? array( array( 7, true, true, 'Köppel', '', '1:0' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
+		$wett = $z['pokal'] ? dct_zettel_wett( $z ) : '';
+		$wo   = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
+		$wir  = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
+		$kurz = dct_zettel_kurz( $z );
+		foreach ( $z['lauf'] ?? dct_zettel_tisch( $z )['lauf'] ?? array() as $t ) {
 			if ( $t[2] !== $z['heim'] ) {
 				continue;
 			}

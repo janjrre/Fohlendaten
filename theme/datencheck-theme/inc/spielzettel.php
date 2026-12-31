@@ -684,6 +684,9 @@ function dct_zettel_uhr( $z ) {
 		$teile[1][2] = 'Nach 90 Minuten';
 		$teile[]     = array( 90, 120, 'Abpfiff', array() );
 	}
+	if ( ! empty( $z['abbruch'] ) ) {
+		$teile[1] = array( 45, $z['abbruch'], 'Abbruch', array() );
+	}
 	$diff = 0;
 	$hoch = 2;
 	foreach ( $z['lauf'] as $t ) {

@@ -184,6 +184,7 @@ function dct_zettel_bericht( $z ) {
 	}
 	return implode( ' ', array_filter( array(
 		esc_html( dct_zettel_ergebnissatz( $z ) ),
+		esc_html( dct_zettel_tisch( $z )['kurz'] ?? '' ),
 		esc_html( dct_zettel_torsatz( $z ) ),
 		esc_html( dct_zettel_pausensatz( $z ) ),
 		dct_zettel_gegensatz( $z ),

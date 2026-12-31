@@ -362,6 +362,36 @@ function dct_zettel_beiwerk( $z ) {
 	return implode( ' ', $aus );
 }
 
+/**
+ * Zwei Spiele entschied der grüne Tisch, und zu beiden passt keine Torfolge: Beim Pfostenbruch stand es 1:1 statt 0:2, vom annullierten
+ * 5:3 gegen Karlsruhe sind nur zwei Torschützen überliefert. Was auf dem Platz geschah, steht deshalb hier und zählt in keiner Statistik.
+ *
+ * @return array|null titel, text (Absätze), kurz (Satz für „Kurz erzählt“), quelle, dazu lauf und abbruch, wenn sich der Verlauf zeichnen lässt.
+ */
+function dct_zettel_tisch( $z ) {
+	$cc = ', Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
+	return array(
+		'19710403' => array(
+			'titel'   => 'Wer bis zum Pfostenbruch vorn lag',
+			'text'    => array( 'In der 88. Minute brach beim Stand von 1:1 ein Torpfosten. Das Spiel wurde abgebrochen und später mit 0:2 gegen Gladbach gewertet.' ),
+			'kurz'    => 'Auf dem Platz hatte es 1:1 gestanden: Köppel (7.) traf für Gladbach, Hasebrink (17.) für Bremen.',
+			'quelle'  => 'Spielverlauf: <a href="https://de.wikipedia.org/wiki/' . rawurlencode( 'Pfostenbruch_vom_Bökelberg' ) . '" rel="noopener">deutsche Wikipedia</a>' . $cc . ', und <a href="https://www.dfb.de/news/detail/vor-49-jahren-pfostenbruch-in-gladbach-214651/" rel="noopener">DFB</a>. ',
+			'lauf'    => array( array( 7, true, true, 'Köppel', '', '1:0' ), array( 17, true, false, 'Hasebrink', '', '1:1' ) ),
+			'abbruch' => 88,
+		),
+		'19930911' => array(
+			'titel'  => 'Warum das 5:3 nicht zählte',
+			'text'   => array(
+				'Zur Pause führte Karlsruhe 2:0, nach 90 Minuten stand es 3:3. In der 47. Minute hatte eine Kastanie Torwart Oliver Kahn am Kopf getroffen, in der 85. sah er nach einer Notbremse gegen Hans-Jörg Criens Rot. Karlsruhe durfte nicht mehr wechseln, also ging Feldspieler Rainer Schütterle ins Tor.',
+				'In der Verlängerung trafen Karlheinz Pflipsen (115.) zum 4:3 und Peter Wynhoff (119.) zum 5:3. Karlsruhe legte Protest ein, und das Sportgericht des DFB ordnete eine Wiederholung auf neutralem Platz an.',
+				'Wer die ersten sechs Tore schoss, steht in keiner der Quellen, aus denen dieses Archiv besteht.',
+			),
+			'kurz'   => 'Eine Kastanie hatte Karlsruhes Torwart Oliver Kahn am Kopf getroffen, das Sportgericht des DFB setzte das Spiel neu an.',
+			'quelle' => 'Spielverlauf: <a href="https://www.dfb.de/news/detail/kastanie-trifft-kahn-das-laengste-dfb-pokalspiel-aller-zeiten-194574/" rel="noopener">DFB</a>. Schiedsrichter: <a href="https://en.wikipedia.org/wiki/' . rawurlencode( '1993–94_DFB-Pokal' ) . '" rel="noopener">Wikipedia</a>' . $cc . '. ',
+		),
+	)[ $z['sicher'] ?? true ? wp_date( 'Ymd', $z['zeit'] ) : '' ] ?? null;
+}
+
 /** Woher die Angaben zu einem alten Spiel stammen. RSSSF erlaubt die Übernahme, wenn die Verfasser genannt sind. */
 function dct_zettel_quelle( $z ) {
 	$rsssf = '<a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>';
@@ -378,12 +408,12 @@ function dct_zettel_quelle( $z ) {
 		$teile = array( 'Torfolge, ' . $auch => $ital ) + array_diff_key( $teile, array( 'Torfolge' => 1, $auch => 1 ) );
 	}
 	$teile = array_filter( $teile );
-	return implode( '', array_map( fn( $was, $wo ) => "$was: $wo. ", array_keys( $teile ), $teile ) ) . ( $z['pokal'] ? dct_pokal_quelle( ! empty( $z['elfer'] ) && dct_elfer( $z['zeit'] ) ) : dct_archiv_quelle() );
+	return ( dct_zettel_tisch( $z )['quelle'] ?? '' ) . implode( '', array_map( fn( $was, $wo ) => "$was: $wo. ", array_keys( $teile ), $teile ) ) . ( $z['pokal'] ? dct_pokal_quelle( ! empty( $z['elfer'] ) && dct_elfer( $z['zeit'] ) ) : dct_archiv_quelle() );
 }
 
 /** Für die Seite „Bildnachweise“: woher die Spielzettel vor dem Start des Blogs ihre Tore haben. */
 function dct_zettel_quelle_lang() {
-	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://en.wikipedia.org/" rel="noopener">englische</a> und <a href="https://it.wikipedia.org/" rel="noopener">italienische Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
+	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://de.wikipedia.org/" rel="noopener">deutsche</a>, <a href="https://en.wikipedia.org/" rel="noopener">englische</a> und <a href="https://it.wikipedia.org/" rel="noopener">italienische Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
 }
 
 /* ---------- Suchmaschinen ---------- */
