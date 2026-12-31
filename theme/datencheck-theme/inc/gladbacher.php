@@ -77,19 +77,15 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$teile = array_keys( array_filter( (array) $t['text'], fn( $a ) => str_starts_with( $a, '### ' ) ) );
 	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
-	// Ein Satz aus der Geschichte steht noch einmal groß: array( nach welchem Absatz, der Satz ). Vorgelesen wird er nur an seiner Stelle im Text.
+	// Ein Satz aus der Geschichte steht noch einmal groß: array( in welchem Absatz er vorkommt, der Satz ). Er steht vor diesem Absatz und seiner
+	// Zwischenüberschrift, damit man ihn nicht zweimal hintereinander liest. Vorgelesen wird er nur an seiner Stelle im Text.
 	list( $stelle, $zitat ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '' );
-	$nummer = 0;
+	$absatz = array_values( array_diff( array_keys( (array) $t['text'] ), $teile ) );
+	$davor  = $zitat ? $absatz[ $stelle - 1 ] ?? -1 : -1;
+	$davor  = in_array( $davor - 1, $teile, true ) && ! ( $foto && $davor - 1 === $mitte ) ? $davor - 1 : $davor;
 	foreach ( (array) $t['text'] as $i => $a ) {
-		if ( $i === $mitte && $foto ) {
-			$html .= $foto;
-		}
-		if ( in_array( $i, $teile, true ) ) {
-			$html .= '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>';
-			continue;
-		}
-		++$nummer;
-		$html .= '<p>' . esc_html( $a ) . '</p>' . ( $zitat && $nummer === (int) $stelle ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' );
+		$html .= ( $i === $davor ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' ) . ( $i === $mitte && $foto ? $foto : '' )
+			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : '<p>' . esc_html( $a ) . '</p>' );
 	}
 	$html .= empty( $t['hinweis'] ) ? '' : dct_gladbacher_hinweis( $t['hinweis'] );
 	if ( ! empty( $t['quellen'] ) ) {
@@ -133,7 +129,7 @@ function dct_gladbacher_grosse() {
 function dct_gladbacher_heute( $anzahl = 4 ) {
 	$da  = dct_gladbacher_grosse();
 	$wir = array_filter( $da, fn( $k ) => dct_lager()[ $k ]['wir'] );
-	$da  = count( $wir ) > 2 * $anzahl ? $wir : $da;
+	$da  = count( $wir ) > $anzahl ? $wir : $da;
 	$tag = wp_date( 'Ymd' );
 	uksort( $da, fn( $a, $b ) => crc32( $tag . $a ) <=> crc32( $tag . $b ) );
 	return array_slice( $da, 0, $anzahl, true );

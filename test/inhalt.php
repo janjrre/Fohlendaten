@@ -302,7 +302,7 @@ $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish
 update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'quellen' => array( 'berichte', 'openligadb', 'wikipedia' ), 'dazu' => 'Veit Vogelbeere aus der U23 steht nicht in der Liste.', 'spiele' => $partie, 'spieler' => $kader ) ) ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'vergleich', 'post_title' => 'Spielervergleich' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
-wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'archiv', 'post_title' => 'Das Gladbach-Archiv' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'pokal', 'post_title' => 'Pokal und Europa', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'abpfiff', 'post_title' => 'Wann müsste Schluss sein?', 'post_content' => '<p>Hier steht ein kurzer Text zur Seite.</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'prognose', 'post_title' => 'Steigt Gladbach ab?' ) );

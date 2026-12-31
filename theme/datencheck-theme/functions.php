@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.85.0' );
+define( 'DCT_VERSION', '4.86.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -391,8 +391,12 @@ add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
 // „31. Dezember“ bricht nie zwischen Tag und Monat um.
 add_filter( 'wp_date', fn( $datum, $form ) => str_contains( $form, 'j. F' ) ? preg_replace( '/(\d\.) (?=\p{L})/u', "$1\u{a0}", $datum ) : $datum, 10, 2 );
 
-// Die Startseite hat keine zweite Seite.
+// Die Startseite hat keine zweite Seite. „Zum Stöbern“ heißt jetzt „Das Gladbach-Archiv“.
 add_action( 'template_redirect', function () {
+	if ( is_404() && 'stoebern' === trim( (string) wp_parse_url( add_query_arg( array() ), PHP_URL_PATH ), '/' ) && dct_stoebern_seite() ) {
+		wp_safe_redirect( get_permalink( dct_stoebern_seite() ), 301, 'Fohlendaten' );
+		exit;
+	}
 	if ( is_front_page() && is_paged() ) {
 		wp_safe_redirect( home_url( '/' ), 301 );
 		exit;

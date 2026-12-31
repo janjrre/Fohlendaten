@@ -200,7 +200,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 			$bruder = array_intersect( $zwilling, array_column( $e['f'], 1 ) ) || dct_gladbacher_nach( $e ) === dct_gladbacher_nach( dct_gladbacher()[ reset( $zwilling ) ] );
 			$rein( 90, 'tag', $wann . ' ' . substr( $e['g'], 0, 4 ), ( $bruder ? 'Am selben Tag kam sein Zwillingsbruder zur Welt: ' : 'Am selben Tag im selben Jahr geboren: ' ) . dct_gladbacher_namen( $zwilling, $id ) . '.' );
 		} else {
-			$rein( 41, 'tag', $wann, $satz( 'tag', 'Den Geburtstag teilt er sich mit ' . dct_gladbacher_namen( $tag, $id ) . '.', 'Am selben Tag wie er ' . ( count( $tag ) > 1 ? 'haben ' : 'hat ' ) . dct_gladbacher_namen( $tag, $id ) . ' Geburtstag.' ) );
+			$rein( 41, 'tag', $wann, $e['x'] ? 'Den Geburtstag teilte er sich mit ' . dct_gladbacher_namen( $tag, $id ) . '.' : $satz( 'tag', 'Den Geburtstag teilt er sich mit ' . dct_gladbacher_namen( $tag, $id ) . '.', 'Am selben Tag wie er ' . ( count( $tag ) > 1 ? 'haben ' : 'hat ' ) . dct_gladbacher_namen( $tag, $id ) . ' Geburtstag.' ) );
 		}
 	}
 	if ( $e['h'] ) {

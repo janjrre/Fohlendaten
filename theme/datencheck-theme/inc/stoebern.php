@@ -1,7 +1,7 @@
 <?php
 /**
- * Alles zum Nachschlagen und Ausprobieren an einem Ort: Seite „Stöbern“, Reihe auf der Startseite, Links in der Fußzeile
- * und Stichworte für die Suche.
+ * Alles zum Nachschlagen und Ausprobieren an einem Ort: das Gladbach-Archiv mit seiner Seite, sein Auftakt und die Kacheln auf
+ * der Startseite, Links in der Fußzeile und Stichworte für die Suche.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -59,9 +59,100 @@ function dct_werkzeuge() {
 	return $liste;
 }
 
+/** Die Seite „Das Gladbach-Archiv“. Bis Fassung 4.85 hieß sie „Zum Stöbern“. */
 function dct_stoebern_seite() {
-	$seite = get_page_by_path( 'stoebern' );
+	$seite = get_page_by_path( 'archiv' ) ?? get_page_by_path( 'stoebern' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
+}
+
+/** Was in welchem Regal steht. Ein Feld mit Namen wird eine eigene Gruppe mit Überschrift. */
+function dct_regale() {
+	return array(
+		'archiv' => array(
+			'jedes-spiel',
+			'geschichte',
+			'saisonschal',
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'trainer', 'duelle' ),
+			'Spiele'                   => array( 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
+			'Jahre und Pokale'         => array( 'spielzeiten', 'pokal', 'grosse-abende', 'fotos' ),
+		),
+		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
+		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),
+	);
+}
+
+/** Steht die Seite, die gerade zu sehen ist, in einem dieser Regale? */
+function dct_im_regal( ...$regale ) {
+	$slugs = array();
+	foreach ( $regale as $regal ) {
+		foreach ( dct_regale()[ $regal ] as $w ) {
+			$slugs = array_merge( $slugs, (array) $w );
+		}
+	}
+	return is_page( array_column( array_filter( dct_werkzeuge(), fn( $w ) => in_array( $w['slug'], $slugs, true ) ), 'id' ) );
+}
+
+/**
+ * Auftakt des Archivs: der Name, die Suche, eine Wand mit Gesichtern und was alles da ist. Zwei Gladbacher sind heute groß, morgen andere.
+ *
+ * @param string $ebene h2 auf der Startseite, h1 auf der eigenen Seite.
+ */
+function dct_archiv_auftakt( $ebene = 'h2' ) {
+	$seite = dct_stoebern_seite();
+	$zahl  = fn( $n ) => number_format( $n, 0, ',', '.' );
+	$da    = array(
+		'gladbacher'  => array( count( dct_gladbacher() ), 'Gladbacher' ),
+		'jedes-spiel' => array( count( dct_alle_spiele() ), 'Ligaspiele' ),
+		'spielzeiten' => array( dct_archiv_umfang()[1], 'Spielzeiten' ),
+		'trainer'     => array( count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ), 'Trainer' ),
+		'duelle'      => array( count( dct_duell_vereine() ), 'Gegner' ),
+		'fotos'       => array( count( dct_album() ), 'Fotos' ),
+	);
+	$zahlen = '';
+	foreach ( $da as $slug => $z ) {
+		$zahlen .= dct_seite_url( $slug ) && $z[0] ? '<li><a href="' . esc_url( dct_seite_url( $slug ) ) . '"><b>' . $zahl( $z[0] ) . '</b> ' . esc_html( $z[1] ) . '</a></li>' : '';
+	}
+	if ( ! $seite || '' === $zahlen ) {
+		return '';
+	}
+	$gross    = dct_gladbacher_heute( 2 );
+	$gross    = 2 === count( $gross ) ? $gross : array();
+	$gesichter = $gross ? dct_archiv_gesichter( 56, array_keys( $gross ) ) : array();
+	$wand     = '';
+	foreach ( count( $gesichter ) > 55 ? $gross : array() as $id => $k ) {
+		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw' ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
+	}
+	// Die kleinen Gesichter sind zum Antippen da. Wer mit der Tastatur kommt, nimmt die Zahl darunter und findet dort alle Namen.
+	$wand = $wand ? '<div class="halle__wand"><ul role="list">' . $wand . '</ul>' . implode( '', array_map( fn( $id, $bild ) => '<a href="' . esc_url( dct_gladbacher_url( $id ) ) . '" title="' . esc_attr( dct_gladbacher()[ $id ]['n'] ) . '" tabindex="-1" aria-hidden="true">' . $bild . '</a>', array_keys( $gesichter ), $gesichter ) ) . '</div>' : '';
+	ob_start();
+	get_search_form( array( 'aria_label' => 'Im Archiv suchen' ) );
+	$suche = ob_get_clean();
+	$fuss  = '';
+	if ( $wand ) {
+		ob_start();
+		dct_fotozeile_zu( $gross );
+		$fuss = '<div class="halle__fuss">' . ob_get_clean() . '</div>';
+	}
+	$name = 'h1' === $ebene ? esc_html( get_the_title( $seite ) ) : '<a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a>';
+	return '<section class="halle" aria-labelledby="halle-titel"><div class="halle__oben"><' . $ebene . ' id="halle-titel">' . $name . '</' . $ebene . '><div><p>Wer hier spielte, wie es ausging und wo Gladbach am Ende stand: Hier kannst du alles nachschlagen. Und es kommt laufend etwas dazu.</p>' . $suche . '</div></div>'
+		. $wand . '<ul class="halle__zahlen">' . $zahlen . '</ul>' . $fuss . '</section>';
+}
+
+/** So viele kleine Porträts, jeden Tag in anderer Reihenfolge, zuerst die alten Aufnahmen und die im Trikot von Gladbach: Kürzel => Bild. */
+function dct_archiv_gesichter( $anzahl, $ohne = array() ) {
+	$tag = wp_date( 'Ymd' );
+	$da  = array();
+	foreach ( array_diff( array_keys( dct_gladbacher() ), $ohne ) as $id ) {
+		foreach ( dct_lager_von( $id ) as $k ) {
+			$f = dct_lager()[ $k ];
+			if ( true === $f['g'] || $f['g'] === (string) $id ) {
+				$da[ $id ] = array( empty( $f['wir'] ) && $f['jahr'] > 1989, crc32( $tag . $id ) );
+				break;
+			}
+		}
+	}
+	asort( $da );
+	return array_map( 'dct_lager_gesicht', array_combine( $ids = array_keys( array_slice( $da, 0, $anzahl, true ) ), $ids ) );
 }
 
 /**
@@ -337,7 +428,7 @@ function dct_werkzeug_fund( $w ) {
 }
 
 /**
- * Ein Regal der Seite „Stöbern“: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird eine eigene Gruppe mit Überschrift.
+ * Ein Regal im Archiv: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird eine eigene Gruppe mit Überschrift.
  */
 function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) {
 	$da      = array_column( dct_werkzeuge(), null, 'slug' );
@@ -377,14 +468,14 @@ function dct_stoebern_zufall() {
 }
 
 /**
- * Reihe auf der Startseite, sobald mindestens drei der Seiten da sind.
+ * Kacheln auf der Startseite, der leeren Suche und der Fehlerseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
 	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Gibt es noch zu wenige Seiten, bleiben es vier in einer Reihe.
 	$da    = array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' );
-	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', in_array( 'spieler', $da, true ) ? 'spieler' : 'deine-elf', 'deine-spiele', 'geburtstag' );
+	$sechs = array( 'jedes-spiel', 'geburtstag', 'grosse-abende', 'duelle', 'deine-spiele', 'spielzeiten' );
 	$alle  = ! array_diff( $sechs, $da );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();
-	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Alles zum Nachschlagen und Ausprobieren</a></p>' : '' ) . '</section>';
+	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Das ganze Archiv</a></p>' : '' ) . '</section>';
 }

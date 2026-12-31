@@ -18,6 +18,7 @@ ZEILEN=0 schritt 'Ligaspiele seit 2008'  python3 "$w/spiele_ausgabe.py" "$q" "$a
 ZEILEN=0 schritt 'Abschlusstabellen'     python3 "$w/tabellen.py" "$q" "$daten"
 schritt 'Spielzettel und Torschützen'    php "$w/spielzettel.php" "$q/liga"
 schritt 'Torschützen im Archiv'          python3 "$w/archiv_schuetzen.py" "$daten"
+schritt 'Torschützen in der Liste'       python3 "$w/liste.py" "$daten/alle-spiele.json" "$aus/gladbach-ligaspiele.csv"
 ZEILEN=0 schritt 'Punkte je Spieltag'    python3 "$w/spielzeiten.py" "$q/oldb" "$jahr"
 ZEILEN=0 schritt 'Punkte vor 2008'       python3 -I "$w/frueher.py" "$q/punkte-je-spiel-1995-2007.csv" "$q/abstiegskampf-saisons.csv"
 schritt 'Probe der Prognose (dauert)'    php "$w/prognose.php" "$q/liga"

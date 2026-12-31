@@ -25,12 +25,13 @@ function dct_zusammen( $text ) {
 		// „S-Pulse“, „U-Bahn“ und „Serie A“ in „Serie-A-Saison“: Ein einzelner Buchstabe steht nie allein am Zeilenende.
 		'/(?<![\p{L}\p{N}-])(\p{Lu})-(?=\p{L})/u',
 		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
+		'/\bt-(?=online\b)/',
 	);
 	// Hinter „261-“ steht ein unsichtbares Zeichen, das den Umbruch am Bindestrich verhindert.
-	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "\$1-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\$4\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1" );
+	static $dafuer = array( "\u{a0}", "\u{2060}", "\u{a0}", "\$1-\u{2060}", "\$1-\u{2060}", "\$1\u{a0}", "\$1\$2\$3\$4\u{a0}", "\$1-\u{2060}", "\u{a0}", "\$1-\u{2060}", "-\u{2060}\$1", "t-\u{2060}" );
 	// In den Tags bleibt alles, wie es ist: Eine Adresse wie „…/DFB-Pokal_1994/95“ führt mit einem unsichtbaren Zeichen ins Leere.
 	$fertig = $fertig ?? array_map( 'dct_nur_text', $muster );
-	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|De Kull| e\. V|Ridle|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
+	return is_string( $text ) && preg_match( '/\d|\p{Lu}-| \([HA]\)|(?:Rot|Pay|Mob|sia|aus|ans|arl|Jan|inz|ean)-|[Zz]u Hause|St\. P|De Kull| e\. V|Ridle|t-online|: (?:Eine?|D[eia][res]) \p{Lu}/u', $text ) ? ( preg_replace( $fertig, $dafuer, $text ) ?? $text ) : $text;
 }
 function dct_nur_text( $muster ) {
 	return '/<[^>]*>(*SKIP)(*F)|' . substr( $muster, 1 );
@@ -751,24 +752,26 @@ function dct_newsletter_bereit() {
  */
 function dct_kopf() {
 	$zu    = dct_geschlossen();
-	$links = $zu ? '' : ( has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : dct_hauptlinks() );
+	$eigen = ! $zu && has_nav_menu( 'haupt' ) ? wp_nav_menu( array( 'theme_location' => 'haupt', 'container' => false, 'depth' => 1, 'items_wrap' => '%3$s', 'echo' => false ) ) : '';
+	$links = $zu ? '' : ( $eigen ? $eigen : dct_menue_breit() );
+	$live  = $zu ? '' : dct_kopf_live();
 	?>
 	<header class="kopf">
-		<div class="kopf__innen">
+		<div class="kopf__innen<?php echo ( $live ? ' hat-live' : '' ) . ( substr_count( $links, '<li' ) > 6 ? ' ist-voll' : '' ); ?>">
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
 				<a class="marke" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?><?php if ( is_front_page() ) : ?><span class="marke__zusatz">Der unabhängige Gladbach-Blog</span><?php endif; ?></a>
 			<?php endif; ?>
-			<?php echo $zu ? '' : dct_kopf_live(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo $live; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $links ) : ?>
-				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo has_nav_menu( 'haupt' ) ? $links : dct_hauptlinks( 'breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
+				<nav class="kopf__breit" aria-label="Hauptmenü"><ul><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></nav>
 			<?php endif; ?>
 			<?php if ( ! $zu ) : ?>
 			<details class="menue">
 				<summary><span class="nur-schmal">Menü</span><span class="nur-offen">Schließen</span><span class="nur-breit">Suche</span></summary>
 				<div class="menue__inhalt">
-					<?php if ( $links ) : ?><nav aria-label="Menü"><ul><?php if ( ! is_front_page() ) : ?><li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Startseite</a></li><?php endif; ?><?php echo $links; // phpcs:ignore WordPress.Security.EscapeOutput ?></ul></nav><?php endif; ?>
+					<?php if ( $links ) : ?><nav aria-label="Menü"><?php echo $eigen ? '<ul>' . $eigen . '</ul>' : dct_menue_schmal(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></nav><?php endif; ?>
 					<?php get_search_form(); ?>
 				</div>
 			</details>
@@ -779,28 +782,69 @@ function dct_kopf() {
 }
 
 /**
- * Menüpunkte, solange kein eigenes Hauptmenü angelegt ist. $ort: breit für die Kopfzeile, sonst menue.
+ * Wohin es geht, in drei Gruppen: was gerade los ist, das Archiv und der Blog selbst. Je Eintrag Adresse, Name und ob er gerade offen ist.
  */
-function dct_hauptlinks( $ort = 'menue' ) {
-	$html = '';
-	foreach ( array( 'datencheck' => 'Datenchecks', 'vorbericht' => 'Vorberichte', 'gegner' => 'Gegner', 'kull' => 'Aus der Kull', 'fans' => 'Fans' ) as $slug => $name ) {
+function dct_hauptwege() {
+	$rubrik = function ( $slug, $name ) {
 		$kat = get_category_by_slug( $slug );
-		if ( dct_rubrik_voll( $kat ) ) {
-			$aktiv = is_category( $kat->term_id ) || ( is_singular( 'post' ) && has_category( $slug, get_queried_object_id() ) );
-			$html .= '<li><a href="' . esc_url( get_category_link( $kat ) ) . '"' . ( $aktiv ? ' aria-current="page"' : '' ) . '>' . esc_html( $name ) . '</a></li>';
-		}
+		return ! dct_rubrik_voll( $kat ) ? null : array( get_category_link( $kat ), $name, is_category( $kat->term_id ) || ( is_singular( 'post' ) && has_category( $slug, get_queried_object_id() ) ) ? 'page' : '' );
+	};
+	$seite  = function ( $slug, $name, $drin = false ) {
+		$url = dct_seite_url( $slug );
+		return ! $url ? null : array( $url, $name, is_page( $slug ) ? 'page' : ( $drin ? 'true' : '' ) );
+	};
+	$archiv = dct_stoebern_seite();
+	$slug   = $archiv ? $archiv->post_name : 'archiv';
+	return array(
+		'aktuell' => array_filter( array(
+			'datencheck' => $rubrik( 'datencheck', 'Datenchecks' ),
+			'vorbericht' => $rubrik( 'vorbericht', 'Vorberichte' ),
+			'gegner'     => $rubrik( 'gegner', 'Gegner' ),
+			'transfers'  => $seite( 'transfers', 'Transfers' ),
+			'saison'     => $seite( 'saison', 'Saison', dct_im_regal( 'saison' ) && ! is_page( 'transfers' ) ),
+			'spieler'    => dct_spieler_daten()['spieler'] ? $seite( 'spieler', 'Kader' ) : null,
+			'tippspiel'  => $seite( 'tippspiel', 'Tippspiel' ),
+			'fans'       => $rubrik( 'fans', 'Fans' ),
+		) ),
+		'archiv'  => array_filter( array(
+			'kull'        => $rubrik( 'kull', 'Aus der Kull' ),
+			'gladbacher'  => $seite( 'gladbacher', 'Gladbacher' ),
+			'jedes-spiel' => $seite( 'jedes-spiel', 'Jedes Spiel' ),
+			'spielzeiten' => $seite( 'spielzeiten', 'Spielzeiten' ),
+			'trainer'     => $seite( 'trainer', 'Trainer' ),
+			'archiv'      => $seite( $slug, 'Archiv', dct_im_regal( 'archiv', 'raten' ) ),
+		) ),
+		'blog'    => array_filter( array( 'ueber' => $seite( 'ueber', 'Über den Blog' ) ) ),
+	);
+}
+
+/** Eine Gruppe daraus als Menüpunkte. */
+function dct_menuepunkte( $wege, $klassen = array() ) {
+	$html = '';
+	foreach ( $wege as $slug => $w ) {
+		$html .= '<li' . ( isset( $klassen[ $slug ] ) ? ' class="' . esc_attr( $klassen[ $slug ] ) . '"' : '' ) . '><a href="' . esc_url( $w[0] ) . '"' . ( $w[2] ? ' aria-current="' . esc_attr( $w[2] ) . '"' : '' ) . '>' . esc_html( $w[1] ) . '</a></li>';
 	}
-	foreach ( array( 'saison' => 'Saison', 'stoebern' => 'Stöbern', 'ueber' => 'Über den Blog' ) as $slug => $name ) {
-		$seite = get_page_by_path( $slug );
-		// In der breiten Kopfzeile ist nur für sechs Punkte Platz, „Über den Blog“ steht dann nur unten.
-		if ( 'ueber' === $slug && 'breit' === $ort && dct_stoebern_seite() ) {
-			continue;
+	return $html;
+}
+
+/** Die Punkte in der breiten Kopfzeile: links, was gerade los ist, hinter dem Strich das Archiv. */
+function dct_menue_breit() {
+	$w      = dct_hauptwege();
+	$archiv = array_intersect_key( $w['archiv'], array( 'kull' => 1, 'archiv' => 1 ) );
+	$aktuell = array_diff_key( $w['aktuell'], array( 'spieler' => 1, 'tippspiel' => 1 ) );
+	return dct_menuepunkte( $aktuell, array( 'fans' => 'ist-weit', 'gegner' => 'ist-eng' ) ) . dct_menuepunkte( $archiv, array( array_key_first( $archiv ) ?? '' => 'ist-neben' ) );
+}
+
+/** Dasselbe hinter dem Menüknopf auf dem Handy, dort mit mehr Zielen und einer Überschrift je Gruppe. */
+function dct_menue_schmal() {
+	$html = '';
+	foreach ( dct_hauptwege() as $gruppe => $wege ) {
+		if ( 'archiv' === $gruppe && isset( $wege['archiv'] ) ) {
+			$wege['archiv'][1] = 'Ganzes Archiv';
 		}
-		if ( $seite && 'publish' === get_post_status( $seite ) ) {
-			// Spieltage sind Teil der Saison, auch wenn „Stöbern“ auf sie zeigt.
-			$drin  = 'saison' === $slug ? is_page( 'spieltag' ) : 'stoebern' === $slug && ! is_page( 'spieltag' ) && is_page( array_column( dct_werkzeuge(), 'id' ) );
-			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : ( $drin ? ' aria-current="true"' : '' ) ) . '>' . esc_html( $name ) . '</a></li>';
-		}
+		$punkte = ( 'blog' === $gruppe && ! is_front_page() ? '<li><a href="' . esc_url( home_url( '/' ) ) . '">Startseite</a></li>' : '' ) . dct_menuepunkte( $wege );
+		$name   = array( 'aktuell' => 'Aktuell', 'archiv' => 'Das Gladbach-Archiv' )[ $gruppe ] ?? '';
+		$html  .= $punkte ? '<div class="menue__gruppe menue__gruppe--' . $gruppe . '">' . ( $name ? '<p id="menue-' . $gruppe . '">' . esc_html( $name ) . '</p>' : '' ) . '<ul' . ( $name ? ' aria-labelledby="menue-' . $gruppe . '"' : '' ) . '>' . $punkte . '</ul></div>' : '';
 	}
 	return $html;
 }
@@ -814,7 +858,7 @@ function dct_extralinks() {
 	}
 	$html = '';
 	foreach ( dct_werkzeuge() as $w ) {
-		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'tippspiel', 'deine-elf', 'raetsel' ), true ) ) {
+		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'deine-elf', 'raetsel', 'quiz' ), true ) ) {
 			$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
 		}
 	}

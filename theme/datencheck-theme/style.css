@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.85.0
+Version: 4.86.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -125,7 +125,7 @@ button, summary { cursor: pointer; }
 .kopf ul { list-style: none; }
 .kopf .marke, .kopf summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .kopf__live { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: auto; color: var(--gruen-hell); font-weight: 700; text-decoration: none; } @media (hover: hover) { .kopf__live:hover { text-decoration: underline; } }
-@media (max-width: 39.99rem) { .kopf__innen:has(.kopf__live) .marke__zusatz { display: none; } }
+@media (max-width: 39.99rem) { .hat-live .marke__zusatz { display: none; } }
 .kopf__breit { display: none; }
 .marke__zusatz { display: block; margin-top: .125rem; font: 500 var(--t1)/1.2 var(--text); color: var(--d-text); }
 .kopf .marke { flex-direction: column; align-items: flex-start; justify-content: center; }
@@ -1700,7 +1700,6 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .trainer__fuss { padding: 2rem var(--seite) 3rem; }
 .trainer__fuss p { max-width: 42em; margin-top: .75rem; }
 @media (min-width: 40rem) {
-	.trainer__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.wechsel__liste { max-width: 34rem; }
 }
 @media (min-width: 60rem) {
@@ -1716,7 +1715,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 	.wechsel__zahlen { align-content: end; }
 	.wechsel > .unterzeile { grid-column: 1 / -1; max-width: none; } .wechsel__liste { grid-column: 1 / -1; max-width: none; columns: 2; column-gap: 3rem; } .wechsel__liste li { break-inside: avoid; }
 }
-@media (min-width: 75rem) { .trainer__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 46rem) { .trainer__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 75rem) { .trainer__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- Jedes Spiel in einem Bild ---------- */
 /* Das Bild bleibt stehen, der Text läuft: auf dem Handy darunter, auf breiten Schirmen links daneben. */
@@ -2866,7 +2865,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .fuss nav :is(a, button) { text-decoration: none; }
 @media (hover: hover) { .fuss nav :is(a, button):hover { text-decoration: underline; } }
 .fuss__innen nav { padding-top: .5rem; border-top: 1px solid var(--d-linie); }
-@media (min-width: 40rem) and (max-width: 59.99rem) { .fuss__innen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1.25rem; } .fuss__blog { grid-column: 1 / -1; } .fuss ul { columns: auto; } }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .fuss__innen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; } .fuss__blog { grid-column: 1 / -1; } }
 
 @media (min-width: 40rem) {
 	.mosaik { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; } .mosaik > .zeile.zeile { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: 0; border: 0; } .mosaik .zeile__bild { order: -1; }
@@ -2897,8 +2896,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.spiel__fuss { grid-column: 1 / -1; }
 }
 @media (min-width: 40rem) and (max-width: 59.99rem) {
-	.menue ul { columns: 2; column-gap: 2rem; }
-	.menue li { break-inside: avoid; }
+	.menue nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; } .menue__gruppe--blog { grid-column: 1 / -1; }
 	.kull .ueberschrift, .neu .ueberschrift { font-size: var(--g5); }
 	.auftakt--hoch .auftakt__bild img { aspect-ratio: 4/3; }
 }
@@ -2957,9 +2955,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	@media (hover: hover) { .kopf__breit a:hover { text-decoration: underline; } }
 	.kopf__breit a[aria-current] { box-shadow: 0 .25rem 0 -.05rem var(--gruen-hell); }
 	.menue { margin-left: clamp(.2rem, 4vw - 2.2rem, 1rem); }
-	/* Mit „Fans“ sind es sieben Punkte: Auf schmalen Laptops weicht dafür der Zusatz unter dem Namen. */
-	@media (max-width: 73.99rem) { .kopf__innen:has(.kopf__live):has(.kopf__breit li:nth-child(7)) .marke__zusatz { display: none; } }
-	@media (max-width: 65.99rem) { .kopf__innen:has(.kopf__breit li:nth-child(7)) .marke__zusatz { display: none; } .kopf__breit:has(li:nth-child(7)) a, .kopf__breit:has(li:nth-child(7)) ~ .menue summary { font-size: var(--t2); } }
+	/* Mit allen Rubriken sind es acht Punkte: Auf schmalen Laptops weicht dafür der Zusatz unter dem Namen. */
+	@media (max-width: 75.99rem) { .ist-voll .marke__zusatz { display: none; } }
+	@media (max-width: 68.99rem) { .kopf__breit a, .kopf__breit ~ .menue summary { font-size: var(--t2); } }
 	.nur-schmal, .menue nav { display: none; } .nur-breit { display: inline; }
 	.nur-offen { display: none; } .menue:not([open]) summary::after { width: 1.1rem; height: 1.1rem; border: 0; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Ccircle cx='7.2' cy='7.2' r='5.7'/%3E%3Cpath d='m11.5 11.5 5.3 5.3'/%3E%3C/svg%3E") 0 0 / 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Ccircle cx='7.2' cy='7.2' r='5.7'/%3E%3Cpath d='m11.5 11.5 5.3 5.3'/%3E%3C/svg%3E") 0 0 / 100% no-repeat; }
 	.menue__inhalt { padding-block: 1.5rem 2rem; }
@@ -3114,8 +3112,6 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.kommentare > * { max-width: 41rem; } .kommentare--zu > [open] { margin-right: max(0px, calc(100% - 41rem)); }
 }
 @media (min-width: 75rem) {
-	.fuss nav:nth-of-type(2) ul:has(li:nth-child(9)) { columns: 2; column-gap: 2rem; }
-	.fuss__innen:has(nav:nth-of-type(2) li:nth-child(9)) { grid-template-columns: minmax(0, 4fr) minmax(8rem, 2fr) minmax(19rem, 4fr) minmax(9.5rem, 2fr); }
 }
 @media (min-width: 75rem) {
 	.spiel__innen { grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1rem 3rem; padding-block: 2rem 1rem; }
@@ -4704,6 +4700,51 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 }
 @media (max-width: 18em) { .mann__geschichte > h3 { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .mann__hinweis { padding-inline: .75rem; } }
 @media print { .wand__regel { color: #000; } .wand__lang, .mann__weiter { display: none; } .mann__geschichte > h3 { break-after: avoid; } .mann__dazu { max-width: 8cm; break-inside: avoid; } .mann__hinweis { break-inside: avoid; background: none; } .mann :is(.mann__dazu, .mann__hinweis) * { color: #000; } }
+
+/* ---------- Das Gladbach-Archiv: Auftakt auf der Startseite und auf der eigenen Seite ---------- */
+.halle { background: var(--gruen); color: #fff; } .halle :focus-visible { outline-color: #fff; } .halle a { color: inherit; }
+.halle__oben { display: grid; gap: 1.25rem; padding: 2.5rem var(--seite) 1.75rem; }
+.halle__oben :is(h1, h2) { font: 900 min(17.5vw, 9.5rem)/.86 var(--titel); letter-spacing: -.01em; -webkit-hyphens: manual; hyphens: manual; } .halle__oben h2 a { display: inline; text-decoration: none; }
+@media (hover: hover) { .halle__oben h2 a:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .08em; } }
+.halle__oben p { max-width: 30em; font-size: var(--t4); line-height: 1.5; } .halle .suche { margin-top: 1.25rem; } .halle .suche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.halle .suche input { border-color: #fff; } .halle .suche button { background: var(--schwarz); }
+.halle__wand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; overflow: hidden; background: var(--gruen); } .halle__wand ul { display: contents; list-style: none; }
+.halle__wand > a { display: block; aspect-ratio: 1; background: var(--schwarz); } .halle__wand > a:nth-of-type(n + 13) { display: none; }
+.halle__wand img { display: block; width: 100%; max-width: none !important; height: 100%; object-fit: cover; }
+.halle__wand li { position: relative; grid-column: 1 / span 3; grid-row: 2; aspect-ratio: 3/4; min-height: 0; background: var(--schwarz); } .halle__wand li + li { grid-column: 4 / span 3; }
+.halle__wand li a { position: absolute; inset: 0; display: block; text-decoration: none; } .halle__wand li img { object-position: 50% 12%; }
+.halle__wand li span { position: absolute; right: 1.25rem; bottom: 0; left: 0; padding: .6rem .75rem .55rem; background: var(--schwarz); } .halle__wand li b { display: block; font: 900 var(--g1)/1.05 var(--titel); } .halle__wand li small { display: none; margin-top: .3rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); }
+@media (hover: hover) { .halle__wand li a:hover b { text-decoration: underline; text-underline-offset: .12em; } .halle__wand > a:hover { outline: 4px solid #fff; outline-offset: -4px; } .halle__wand > a:hover img { opacity: .75; } }
+.halle__zahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem var(--seite) 1.5rem; list-style: none; }
+.halle__zahlen a { display: block; padding: .75rem 0; font-size: var(--t4); font-weight: 700; line-height: 1.3; text-decoration: none; } .halle__zahlen b { display: block; margin-bottom: .1em; font: 900 var(--g7)/.86 var(--titel); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
+@media (hover: hover) { .halle__zahlen a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
+.halle__fuss { padding: 0 var(--seite) 1.5rem; } .halle__fuss > .bildtext { margin: 0; } .halle__fuss .bildtext, .halle__fuss .bildtext a { color: #fff; }
+@media (min-width: 40rem) {
+	.halle__wand { grid-template-columns: repeat(10, minmax(0, 1fr)); } .halle__wand > a:nth-of-type(n + 13) { display: block; } .halle__wand > a:nth-of-type(n + 17) { display: none; }
+	.halle__wand li { grid-column: 2 / span 3; grid-row: 1 / span 4; aspect-ratio: auto; } .halle__wand li + li { grid-column: 7 / span 3; }
+	.halle__wand li small { display: block; } .halle__wand li b { font-size: var(--g2); }
+	.halle__zahlen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 60rem) {
+	.halle__oben { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 2rem 4rem; padding-block: 4rem 2.5rem; } .halle__oben :is(h1, h2) { font-size: min(9.6vw, 8.9rem); }
+	.halle__wand { grid-template-columns: repeat(14, minmax(0, 1fr)); } .halle__wand > a:nth-of-type(n + 17) { display: block; } .halle__wand > a:nth-of-type(n + 33) { display: none; }
+	.halle__wand li { grid-column: 3 / span 3; } .halle__wand li + li { grid-column: 10 / span 3; }
+	.halle__zahlen { grid-template-columns: repeat(6, auto); justify-content: space-between; padding-block: 2rem 2rem; }
+}
+@media (min-width: 110rem) { .halle__wand { grid-template-columns: repeat(20, minmax(0, 1fr)); } .halle__wand > a:nth-of-type(n + 33) { display: block; } .halle__wand > a:nth-of-type(n + 57) { display: none; } .halle__wand li { grid-column: 5 / span 3; } .halle__wand li + li { grid-column: 14 / span 3; } }
+@media print { .halle { background: none; color: #000; } .halle :is(.suche, .halle__wand, .halle__fuss) { display: none; } }
+
+/* Menü und Fußzeile in Gruppen: was gerade los ist, das Archiv, der Blog */
+.menue__gruppe > p { margin-top: 1rem; color: var(--gruen-hell); font-size: var(--t2); font-weight: 700; line-height: 1.4; }
+.menue__gruppe > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; } .menue .menue__gruppe li a { font-size: min(var(--g4), 7.9vw); }
+.menue__gruppe--blog { margin-top: .75rem; } .menue .menue__gruppe--blog li a { padding: .8rem 0; border: 0; font: 600 var(--t3)/1.25 var(--text); }
+.fuss__titel { margin-bottom: .25rem; color: var(--gruen-hell); font-size: var(--t2); font-weight: 700; }
+@media (min-width: 60rem) {
+	.kopf__breit .ist-neben { position: relative; padding-left: clamp(.65rem, 4vw - 1.7rem, 1.7rem); } .kopf__breit .ist-neben::before { content: ""; position: absolute; top: .7rem; bottom: .7rem; left: 0; border-left: 2px solid var(--d-linie); }
+}
+@media (min-width: 60rem) and (max-width: 65.99rem) { .kopf__breit .ist-weit, .hat-live .kopf__breit .ist-eng { display: none; } }
+/* Läuft ein Spiel, steht „Live“ mit in der Zeile. Dafür weicht auf schmalen Laptops ein Punkt, unten auf der Seite stehen alle. */
+@media (min-width: 66rem) and (max-width: 81.99rem) { .hat-live .kopf__breit .ist-weit { display: none; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

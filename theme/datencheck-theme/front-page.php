@@ -1,6 +1,7 @@
 <?php
 /**
- * Startseite: Aufmacher, nächstes Spiel, neue Beiträge, Gladbachs Lage, Rätsel, Geschichten aus der Kull, Ergebnistafel.
+ * Startseite in zwei Teilen. Erst das Aktuelle: Aufmacher, nächstes Spiel, Transfers, neue Beiträge, Gladbachs Lage, Fans.
+ * Dann das Gladbach-Archiv: Gesichter und Zahlen, Geschichten aus der Kull, Tabellenplatz seit 1965, Rätsel, Kacheln.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +56,9 @@ $dct_kull = array_merge( array_slice( $dct_kull, 0, 1 ), $dct_rest );
 
 	<?php echo dct_lage(); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 
-	<?php echo dct_raetsel_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+	<?php $dct_fans ? dct_fans_reihe( $dct_fans, dct_schal( 'h2', 'Fans', get_category_link( $dct_schal ), 'fans-titel' ), 'fans-titel' ) : null; ?>
+
+	<?php echo dct_archiv_auftakt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php if ( $dct_kull ) : ?>
 		<section class="kull" aria-labelledby="kull-titel">
@@ -82,7 +85,7 @@ $dct_kull = array_merge( array_slice( $dct_kull, 0, 1 ), $dct_rest );
 
 	<?php echo dct_chronik_hinweis() ?: ( dct_jedes_seite() ? dct_jedes_hinweis() : dct_spielarchiv_hinweis() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 
-	<?php $dct_fans ? dct_fans_reihe( $dct_fans, dct_schal( 'h2', 'Fans', get_category_link( $dct_schal ), 'fans-titel' ), 'fans-titel' ) : null; ?>
+	<?php echo dct_raetsel_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
