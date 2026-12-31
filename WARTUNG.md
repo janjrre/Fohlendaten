@@ -64,4 +64,6 @@ Danach von Hand:
 - Trainer, die gegangen oder gekommen sind, in `inc/trainer.php` eintragen.
 - `php test/theme.php website` rechnet einige feste Zahlen nach, zum Beispiel die Zahl der Spiele. Sie wachsen mit und müssen angepasst werden.
 
+**Falls Gladbach im Mai in die Relegation muss:** `dct_saison()` holt nur die 34 Spieltage. Die beiden Relegationsspiele fehlen dann im Spielplan, auf der Startseite und im Tippspiel und müssen vorher ergänzt werden, am besten bis April.
+
 **Falls Gladbach in der 2. Bundesliga spielt:** Die Seiten erkennen die Liga selbst. Prognose und Rettungsrechner schalten sich dann ab. `saisonende.sh` kennt bisher nur die Bundesliga, dafür müssen `alle_spiele.py` und `spiele_ausgabe.py` um `bl2` erweitert werden.

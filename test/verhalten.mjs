@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -1157,6 +1157,46 @@ for ( const s of liste( 'BEITRAG' ).slice( 0, 1 ) ) {
 	await p.locator( '.teilen button' ).click();
 	const r = await p.evaluate( () => [ window.kopiert, document.querySelector( '.teilen span' ).textContent ] );
 	melde( ( r[ 0 ] || '' ).startsWith( 'http' ) && r[ 1 ] === 'Link kopiert.', `${ s }: Teilen kopiert den Link (${ r.join( ', ' ) })` );
+	await p.close();
+}
+// Fotoalbum: groß, weiter mit Taste und Knopf, zu mit Knopf und mit der Zurück-Taste. Danach ist der Fokus auf dem Foto, das zuletzt groß war.
+for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+	const p = await seite( { viewport: { width, height } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lage = () => p.evaluate( () => { const f = document.querySelector( '.gross' ), i = f.querySelector( 'img' ), r = i.getBoundingClientRect(), n = [ ...document.querySelectorAll( '.album__fotos li' ) ].findIndex( ( l ) => '#' + l.id === location.hash ); return { auf: f.open, nr: n, bild: i.naturalWidth > 0 && i.src === document.querySelectorAll( '.album__fotos figure > a' )[ n ]?.href, text: f.querySelector( '.gross__was' ).textContent.length > 20 && f.querySelector( '.gross__ort a' ).textContent.length > 2, passt: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && f.scrollWidth <= innerWidth, fokus: document.activeElement.closest( '.album__fotos li' ) ? [ ...document.querySelectorAll( '.album__fotos li' ) ].indexOf( document.activeElement.closest( 'li' ) ) : -1 }; } );
+	const geladen = () => p.waitForFunction( () => document.querySelector( '.gross img' ).complete && document.querySelector( '.gross img' ).naturalWidth );
+	await p.locator( '.album__fotos figure > a' ).nth( 1 ).click();
+	await geladen();
+	const a = await lage();
+	await p.keyboard.press( 'ArrowRight' );
+	await geladen();
+	const c = await lage();
+	await p.click( '.gross__was' );
+	await p.keyboard.press( 'ArrowRight' );
+	await p.click( '.gross [data-weg="-1"]' );
+	await p.click( '.gross [data-weg="-1"]' );
+	await geladen();
+	const d = await lage();
+	melde( a.auf && a.nr === 1 && c.nr === 2 && d.nr === 1 && [ a, c, d ].every( ( x ) => x.bild && x.text && x.passt ), `${ s } ${ width }: Foto wird groß, weiter und zurück mit Taste und Knopf` + ( a.nr === 1 && c.nr === 2 && d.nr === 1 ? '' : JSON.stringify( [ a, c, d ] ) ) );
+	await p.keyboard.press( 'ArrowRight' );
+	await p.click( '.gross [data-zu]' );
+	await p.waitForFunction( () => ! location.hash );
+	const e = await lage();
+	await p.locator( '.album__fotos figure > a' ).first().click();
+	await p.waitForFunction( () => location.hash );
+	await p.goBack();
+	await p.waitForFunction( () => ! document.querySelector( '.gross' ).open );
+	const g = await lage();
+	melde( ! e.auf && e.fokus === 2 && ! g.auf && g.fokus === 0 && ! new URL( p.url() ).hash, `${ s } ${ width }: Schließen und die Zurück-Taste führen zum Foto zurück` + ( e.fokus === 2 ? '' : JSON.stringify( [ e, g ] ) ) );
+	const ziel = await p.locator( '.album__fotos li' ).nth( 2 ).getAttribute( 'id' );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#' + ziel, { waitUntil: 'load' } );
+	await geladen();
+	const h = await lage();
+	const knopf = await p.waitForFunction( () => 'Weiter' === document.activeElement.textContent, null, { timeout: 5000 } ).then( () => 'Weiter', () => '' );
+	await p.keyboard.press( 'Escape' );
+	await p.waitForFunction( () => ! location.hash );
+	melde( h.auf && h.nr === 2 && 'Weiter' === knopf && ! ( await lage() ).auf, `${ s } ${ width }: Ein Link auf ein Foto öffnet es gleich` );
 	await p.close();
 }
 await b.close();

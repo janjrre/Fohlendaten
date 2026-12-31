@@ -51,8 +51,9 @@
 			fenster.close();
 		}
 	} );
-	fenster.addEventListener( 'keydown', ( e ) => {
-		if ( 'ArrowRight' === e.key || 'ArrowLeft' === e.key ) {
+	// Am Dokument, weil der Fokus nach einem Klick auf den Text nicht mehr im Fenster ist.
+	document.addEventListener( 'keydown', ( e ) => {
+		if ( fenster.open && ! e.altKey && ! e.metaKey && ( 'ArrowRight' === e.key || 'ArrowLeft' === e.key ) ) {
 			e.preventDefault();
 			weiter( 'ArrowRight' === e.key ? 1 : -1 );
 		}
@@ -87,5 +88,7 @@
 	const gleich = alle.findIndex( ( a, i ) => anker( i ) === location.hash );
 	if ( gleich >= 0 && ! history.state?.gross ) {
 		oeffnen( gleich );
+		// Der Browser springt danach noch zum Anker, mal vor und mal nach dem Laden, und nimmt dabei den Fokus mit.
+		fenster.addEventListener( 'focusout', () => setTimeout( () => fenster.open && ! fenster.contains( document.activeElement ) && fenster.querySelector( '[autofocus]' ).focus() ), { once: true } );
 	}
 } )();

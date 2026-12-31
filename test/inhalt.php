@@ -166,6 +166,11 @@ foreach ( array( '1960: Der erste Pokal', '1960: Eine hohe Niederlage', '1971: D
 }
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'grosse-abende', 'post_title' => 'Große Abende', 'post_content' => wp_slash( $jahre . $quellen ) ) );
 update_post_meta( $seite, 'fd_kapitel', '1973 | ' . test_bild( 44, 1920, 1280, true ) . " | 50% 40%\n1975 | " . test_bild( 45, 1200, 1600, true ) . ' | 50% 40%' );
+// Gladbach in Bildern: Tag und Jahr stehen in der Beschreibung, eins ganz ohne Jahr darf nicht erscheinen, ein doppeltes nur einmal
+foreach ( array( 40 => 'Der erfundene Platz im Jahr 1919, von oben gezeichnet.', 41 => 'Einlaufen zum Testspiel gegen Nordstadt am 12. Mai 1970. Alles daran ist ausgedacht, auch der Regen und die vielen Leute hinter dem Tor.', 42 => 'Der leere Platz im September 2004.', 43 => 'Die Mannschaft 2010/11 am 14. Oktober 2010, alle Namen erfunden.', 44 => 'Feld im Regen, 23. Juni 1973.', 45 => 'Ein Hochformat vom 21. Mai 1975, damit auch das einmal vorkommt.' ) as $nr => $titel ) {
+	wp_update_post( array( 'ID' => get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'title' => "Platzhalter $nr: gezeichnetes Spielfeld", 'numberposts' => 1 ) )[0]->ID, 'post_title' => $titel ) );
+}
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'fotos', 'post_title' => 'Gladbach in Bildern' ) );
 // Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei, einer im November gegangen
 $orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau' );
 $partie = array();
