@@ -519,7 +519,7 @@ function dct_tb_kader() {
 	}
 	return array(
 		'titel'  => 'Gladbachs Kader',
-		'rubrik' => 'Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit Zahlen, Stärken und Schwächen',
+		'rubrik' => 'Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ' . dct_spieler_was(),
 		'jahr'   => '',
 		'fuss'   => "Jede Zeile ist ein Spieler, jede Spalte ein Ligaspiel. Je\u{a0}mehr\u{a0}Grün, desto länger auf dem Platz",
 		'rechts' => function ( $bild ) use ( $reihen ) {
@@ -575,10 +575,10 @@ function dct_tb_vergleich( $kurz = '' ) {
 	}
 	$namen = array_map( 'dct_spieler_nachname', $paar );
 	return array(
-		'titel'  => '' === $kurz ? 'Wer ist besser?' : $namen[0] . ' oder ' . $namen[1] . '?',
+		'titel'  => '' === $kurz ? ( dct_spieler_gewertet( $zeilen ) ? 'Wer ist besser?' : 'Zwei im Vergleich' ) : $namen[0] . ' oder ' . $namen[1] . '?',
 		'rubrik' => 'Spielervergleich',
 		'jahr'   => '',
-		'fuss'   => ( '' === $kurz ? 'Zwei Gladbacher nebeneinander, Wert für Wert. Im Bild ' . $namen[0] . ' und ' . $namen[1] : dct_spieler_urteil( $paar[0], $paar[1], $zeilen ) . ' Im Bild die größten Unterschiede' ),
+		'fuss'   => ( '' === $kurz ? 'Zwei Gladbacher nebeneinander, Wert für Wert. Im Bild ' . $namen[0] . ' und ' . $namen[1] : dct_spieler_urteil( $paar[0], $paar[1], $zeilen ) . ( dct_spieler_gewertet( $zeilen ) ? ' Im Bild die größten Unterschiede' : '' ) ),
 		'rechts' => function ( $bild ) use ( $werte, $namen ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
 			foreach ( $namen as $i => $n ) {
@@ -589,7 +589,7 @@ function dct_tb_vergleich( $kurz = '' ) {
 				dct_tb_text( $bild, $n, 'titel', $px, $i ? 1170 : 630, 66, $i ? '#0a1210' : '#00803c', $i ? 'rechts' : 'links' );
 			}
 			foreach ( $werte as $i => $w ) {
-				$y    = 96 + $i * 86;
+				$y    = 96 + ( 6 - count( $werte ) ) * 43 + $i * 86;
 				$hoch = max( 0.0001, (float) $w[1], (float) $w[2] );
 				dct_tb_text( $bild, str_replace( "\u{ad}", '', $w[0] ), 'text', 21, 900, $y + 22, '#4b5a52', 'mitte' );
 				foreach ( array( 1, 2 ) as $k ) {

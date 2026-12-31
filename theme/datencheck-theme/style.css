@@ -3575,6 +3575,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Hier ist Platz genug: „Gewonnene Zweikämpfe“ bricht zwischen den Wörtern um, nicht darin. */
 @media (min-width: 20rem) { .profi__stark strong { -webkit-hyphens: none; hyphens: none; } } @media (min-width: 22.5rem) { .messwerte tbody th { -webkit-hyphens: none; hyphens: none; } }
 @media (min-width: 22.5rem) { .profi__saison .nur-breit { display: inline; } .einsatz b { display: block; } .einsatz ol { --note: 1.15rem; } }
+.einsatz.ist-ohne-note ol { --note: 0rem; } .einsatz.ist-ohne-note b { display: none; }
 
 .profi__text { background: #fff; color: var(--schwarz); }
 .profi__text.profi__text { display: block; max-width: none; margin-inline: 0; padding: 2rem var(--seite) 1.25rem; }
@@ -3583,11 +3584,18 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profi__stark .unterzeile { max-width: 36em; }
 .profi__stark > div { display: grid; gap: 1.5rem 4rem; }
 .profi__stark h3 { padding-top: .75rem; border-top: 3px solid var(--schwarz); font-size: var(--g2); } .profi__stark .ist-stark h3 { border-color: var(--gruen); }
-.profi__stark ul { list-style: none; }
+.profi__stark :is(ul, ol) { list-style: none; }
 .profi__stark li { display: grid; grid-template-columns: calc(var(--g6) * 1.42) minmax(0, 1fr); align-items: center; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--linie); }
 .profi__stark li b { font: 900 var(--g6)/.8 var(--titel); font-variant-numeric: tabular-nums; } .profi__stark .ist-stark b { color: var(--gruen); }
 .profi__stark :is(strong, span) { display: block; } .profi__stark strong { font-size: var(--t4); line-height: 1.2; text-wrap: balance; }
 .profi__stark li span { margin-top: .125rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
+.profi__tore li { grid-template-columns: calc(var(--g5) * 1.7) minmax(0, 1fr); align-items: start; } .profi__tore.profi__tore li b { padding-top: .1em; font-size: var(--g5); }
+/* Mit und ohne: je Zeile ein Balken, dessen Teile so breit sind wie die Zahl der Tore und Gegentore. */
+.profi__mit { padding: 2rem var(--seite); background: #fff; color: var(--schwarz); }
+.profi__mit .unterzeile { max-width: 36em; } .profi__mit > div { display: grid; gap: 1.75rem 4rem; }
+.profi__mit > div h3 { font-size: var(--g2); } .profi__mit > div .zweikampf__strich { margin-top: .5rem; } .profi__mit > div p { margin-top: .5rem; font-size: var(--t2); line-height: 1.4; }
+.profi__mit > p:not(.unterzeile) { max-width: 40em; margin-top: 1.5rem; } .profi__mit > p a { color: inherit; }
+.profi__mit > h3 { margin-top: 2.5rem; font-size: var(--g3); } .profi__mit .wege { margin-top: .75rem; }
 
 :is(.profi__werte, .profi__dazu, .profi__pass, .profi__liste) { padding: 2rem var(--seite) 1.5rem; background: #fff; color: var(--schwarz); }
 .profi__werte .unterzeile { max-width: 40em; } .profi__werte .unterzeile a { color: var(--schwarz); }
@@ -3689,9 +3697,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.profis__teil { display: grid; align-items: end; margin-top: 2.5rem; } .profis__teil h2 { grid-column: 1 / 3; } .profis__teil .profis__spiele { grid-column: 3; margin: 0 0 .15rem; }
 	.profis__liste em small { display: inline; } .profis__liste i { grid-row: 1 / span 2; grid-column: 3; height: 1.9rem; margin: 0; } .profis__liste em { grid-column: 4; }
 	.gegenueber thead th:nth-child(2) { width: 15rem; } .gegenueber tbody th { -webkit-hyphens: none; hyphens: none; }
-	.zweikampf__namen { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(14rem, 36vw, 24rem)) minmax(0, 1fr); gap: 2rem; } .zweikampf__namen .zweikampf__urteil { grid-area: 1 / 2; align-self: center; margin: 0; } .zweikampf__namen .zweikampf__urteil p { text-align: center; } .zweikampf__namen > p:nth-child(2) { grid-column: 3; }
+	.zweikampf__namen { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(14rem, 36vw, 24rem)) minmax(0, 1fr); gap: 2rem; } .zweikampf__namen a { font-size: min(var(--g4), 4.4vw); } .zweikampf__namen .zweikampf__urteil { grid-area: 1 / 2; align-self: center; margin: 0; } .zweikampf__namen .zweikampf__urteil p { text-align: center; } .zweikampf__namen > p:nth-child(2) { grid-column: 3; }
 	.profi__liste ol { columns: 2; column-gap: 2rem; } .profi__liste li { break-inside: avoid; }
-	.profi__stark > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .profi__stark > div > :only-child { grid-column: 1 / -1; }
+	:is(.profi__stark, .profi__mit) > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .profi__stark > div > :only-child { grid-column: 1 / -1; }
 }
 @media (min-width: 60rem) {
 	.profi__kopf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 4rem; padding-bottom: 2.5rem; } .profi__kopf .blaettern { grid-column: 1 / -1; }
@@ -3700,7 +3708,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.profi__saison { display: grid; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 3rem; padding-block: 2rem 3rem; }
 	.einsatz { grid-column: 2; grid-row: 1 / span 3; } .einsatz li { height: calc(10rem + var(--note)); } .einsatz b { font-size: 1.4rem; } .einsatz ol { --note: 2rem; } .einsatz u { width: .9rem; }
 	.profi__karte { position: static; margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--d-linie); } .profi__karte span { display: block; margin-top: .4rem; }
-	.profi__text.profi__text, .profi__stark, .profi__werte, .profi__dazu, .profi__pass { padding-block: 3rem; } .profi__text.profi__text { padding-bottom: 2rem; }
+	.profi__text.profi__text, .profi__stark, .profi__mit, .profi__werte, .profi__dazu, .profi__pass { padding-block: 3rem; } .profi__text.profi__text { padding-bottom: 2rem; }
 	.profi__werte > div { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 	.profi__pass { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 	.zweikampf__spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); align-items: start; gap: 0 4rem; } .zweikampf__spalten .gegenueber thead th:nth-child(2) { width: 12rem; }

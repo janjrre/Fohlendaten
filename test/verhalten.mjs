@@ -1306,7 +1306,7 @@ for ( const s of liste( 'SPIELER' ) ) {
 	const lies = () => p.evaluate( () => [ ...document.querySelectorAll( '.profis__liste li' ) ].filter( ( z ) => z.checkVisibility() ).map( ( z ) => ( { ...z.dataset, zahl: z.querySelector( 'em' ).textContent.trim() } ) ) );
 	const koepfe = () => p.evaluate( () => [ ...document.querySelectorAll( '.profis__liste h2' ) ].filter( ( h ) => h.checkVisibility() ).length );
 	const vorher = await lies();
-	for ( const [ art, feld, ab ] of [ [ 'min', 'min', -1 ], [ 'note', 'note', -1 ], [ 'alter', 'alter', -1 ], [ 'vertrag', 'vertrag', 1 ] ] ) {
+	for ( const [ art, feld, ab ] of [ [ 'min', 'min', -1 ], await p.$( '[data-sort="note"]' ) ? [ 'note', 'note', -1 ] : [ 'tore', 'tore', -1 ], [ 'alter', 'alter', -1 ], [ 'vertrag', 'vertrag', 1 ] ] ) {
 		await p.click( `[data-sort="${ art }"]` );
 		const z = await lies(), mit = z.map( ( d ) => +d[ feld ] ).filter( Boolean );
 		melde( z.length === vorher.length && await koepfe() === 0 && mit.every( ( w, i ) => ! i || ab * ( w - mit[ i - 1 ] ) >= 0 ) && z.slice( mit.length ).every( ( d ) => ! +d[ feld ] ), `${ s }: sortiert nach ${ art } (${ z[ 0 ].zahl } bis ${ z[ mit.length - 1 ].zahl })` );

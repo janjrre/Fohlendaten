@@ -12,7 +12,9 @@
 		// Je Reihenfolge: Richtung, was rechts steht, was darüber zu lesen ist. Ohne Wert steht ein Spieler am Ende.
 		const arten = {
 			min: [ -1, null, '' ],
-			note: [ -1, ( d ) => [ ( +d.note ).toLocaleString( 'de-DE', { minimumFractionDigits: 2 } ), 'Note' ], 'Durchschnitt aller Bundesligaspiele dieser Saison laut FotMob, ab 270 Minuten.' ],
+			note: [ -1, ( d ) => [ ( +d.note ).toLocaleString( 'de-DE', { minimumFractionDigits: 2 } ), 'Note' ], 'Durchschnitt aller Bundesligaspiele dieser Saison, ab 270 Minuten.' ],
+			// Gezählt als Tore mal hundert plus Vorlagen, damit bei gleich vielen Toren die Vorlagen entscheiden.
+			tore: [ -1, ( d ) => [ Math.floor( d.tore / 100 ), d.tore >= 100 && d.tore < 200 ? 'Tor' : 'Tore' ], 'Nur die Bundesliga. Bei gleich vielen Toren entscheiden die Vorlagen.' ],
 			alter: [ -1, ( d ) => [ d.jahre, 'Jahre' ], 'Die Jüngsten zuerst.' ],
 			vertrag: [ 1, ( d ) => [ d.vertrag, '' ], 'Wessen Vertrag zuerst endet, steht oben. Leihen laufen bis zu dem Sommer, der dahinter steht.' ],
 		};
@@ -29,7 +31,7 @@
 				em.innerHTML = minuten[ i ];
 				if ( ! art ) heim[ i ].append( z );
 				else if ( art[ 1 ] ) {
-					const [ zahl, wort ] = wert ? art[ 1 ]( z.dataset ) : [ '–', '' ], klein = document.createElement( 'small' );
+					const [ zahl, wort ] = wert || nach === 'tore' ? art[ 1 ]( z.dataset ) : [ '–', '' ], klein = document.createElement( 'small' );
 					klein.textContent = wort && ` ${ wort }`;
 					em.replaceChildren( zahl, klein );
 				}
@@ -57,7 +59,7 @@
 	wink.textContent = ' Tippe ein Spiel an.';
 	document.querySelector( '.profi__saison .unterzeile' ).append( wink );
 	const zeige = ( z ) => {
-		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a' ), text = karte.querySelector( '[data-text]' );
+		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a:not([data-bericht])' ), text = karte.querySelector( '[data-text]' );
 		feld.querySelector( '.ist-da' )?.classList.remove( 'ist-da' );
 		z.classList.add( 'ist-da' );
 		karte.querySelector( 'b' ).textContent = s.querySelector( 'b' ).textContent;

@@ -178,6 +178,8 @@ foreach ( array( 40 => 'Der erfundene Platz im Jahr 1919, von oben gezeichnet.',
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'fotos', 'post_title' => 'Gladbach in Bildern' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stadionheft', 'post_title' => 'Das Stadionheft' ) );
 // Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei, einer im November gegangen
+// Wie auf der echten Seite ohne Noten und Werte aus Spieldaten. Mit NOTEN=1 davor sind beide dabei
+$mit    = (bool) getenv( 'NOTEN' );
 $orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau' );
 $partie = array();
 foreach ( $orte as $i => $o ) {
@@ -206,7 +208,7 @@ foreach ( array(
 	array( 99, 'Maximilian Langenhorst-Beispielmann', 'Sturm', 'Mittelstürmer', 'st', 1, 1 ),
 	array( 8, 'Gerd Ginster', 'Mittelfeld', 'Zentrales Mittelfeld', 'mf', 90, 14 ),
 ) as $n => list( $nr, $name, $teil, $pos, $gruppe, $je, $oft ) ) {
-	$s     = array( 'id' => sanitize_title( $name ), 'name' => $name, 'nr' => $nr, 'teil' => $teil, 'pos' => $pos, 'gruppe' => $gruppe, 'geboren' => 2 === $n ? '1992-02-29' : ( 1990 + $n ) . '-0' . ( $n % 9 + 1 ) . '-14', 'groesse' => 175 + $n, 'fuss' => $n % 3 ? 'rechts' : 'links', 'land' => $n % 4 ? 'Deutschland' : 'Vereinigtes Beispielland', 'seit' => (string) ( 2015 + $n % 11 ), 'vertrag' => 7 === $n ? '' : ( 2027 + $n % 4 ) . '-06-30', 'leihe' => 5 === $n ? 'FC Nordstadt' : '', 'vereine' => array( 'FC Nordstadt', 'SV Südheim 1908' ), 'quelle' => 'https://example.org/vertrag', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => $n % 5, 'rot' => 2 === $n % 7 ? 1 : 0, 'note' => null, 'km' => 0, 'tempo' => 30 + $n / 4, 'hinweis' => 3 === $n ? 'Ein erfundener Hinweis zu einem Tor, das zwei Quellen verschieden zählen.' : '', 'andere' => 60, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
+	$s     = array( 'id' => sanitize_title( $name ), 'name' => $name, 'nr' => $nr, 'teil' => $teil, 'pos' => $pos, 'gruppe' => $gruppe, 'geboren' => 2 === $n ? '1992-02-29' : ( 1990 + $n ) . '-0' . ( $n % 9 + 1 ) . '-14', 'groesse' => 175 + $n, 'fuss' => $n % 3 ? 'rechts' : 'links', 'land' => $n % 4 ? 'Deutschland' : 'Vereinigtes Beispielland', 'seit' => (string) ( 2015 + $n % 11 ), 'vertrag' => 7 === $n ? '' : ( 2027 + $n % 4 ) . '-06-30', 'leihe' => 5 === $n ? 'FC Nordstadt' : '', 'vereine' => array( 'FC Nordstadt', 'SV Südheim 1908' ), 'quelle' => 'https://example.org/vertrag', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => $n % 5, 'rot' => 2 === $n % 7 ? 1 : 0, 'note' => null, 'km' => 0, 'tempo' => 30 + $n / 4, 'hinweis' => 3 === $n ? 'Ein erfundener Hinweis zu einem Tor, das zwei Quellen verschieden zählen.' : '', 'andere' => 60, 'werte' => array(), 'spiele' => array(), 'jahre' => array(), 'buli' => array( 9 * $n, $n ), 'wiki' => $n % 3 ? $name . ' (footballer)' : '' );
 	if ( 14 === $n ) {
 		$s = array( 'seit' => '2023', 'vertrag' => '2028-06-30', 'bis' => '2026-11-20', 'danach' => 'Neuer Verein: Beispielverein Langenhorst.', 'stand' => '2026-11-14', 'spieltag' => 11, 'meldung' => 'https://example.org/' ) + $s;
 	}
@@ -219,38 +221,82 @@ foreach ( array(
 			continue;
 		}
 		if ( ! $da ) {
-			$s['spiele'][] = $i % 3 ? 0 : null;
+			$s['spiele'][] = $i % 3 ? array( 0 ) : null;
 			continue;
 		}
 		$m             = $je ? max( 1, min( 90, $je + ( $i % 3 - 1 ) * 6 ) ) : 20;
 		$tor           = 'tw' !== $gruppe && 0 === ( $i + $n * 2 ) % 5 ? 1 : 0;
 		$note          = 5.5 + ( $i * 5 + $n * 7 ) % 31 / 10;
-		$s['spiele'][] = array( $m, $note, $tor, 'tw' !== $gruppe && 2 === ( $i + $n ) % 6 ? 1 : 0 );
+		$ab            = $m > 45 ? 0 : 90 - $m;
+		$rot           = $s['rot'] && 12 === $i ? 1 : 0;
+		$s['spiele'][] = array( $m, $mit ? $note : null, $tor, 0, $rot, $ab, $m > 45 && ( $m < 90 || $rot ) ? $m : 0 );
+		if ( $tor ) {
+			$partie[ $i ][6][] = array( $ab + max( 1, $m - 2 * $n ), 1, 0, $s['id'], '', 3 === $n ? 'Elfmeter' : '' );
+		}
 		if ( ! $g[5] ) {
 			++$dran;
 			++$s['sp'];
 			$s['st']  += $m > 45 ? 1 : 0;
 			$s['min'] += $m;
 			$s['t']   += $tor;
-			$s['v']   += end( $s['spiele'] )[3];
 			$noten[]   = $note;
 		}
 	}
-	$s['note'] = $noten ? round( array_sum( $noten ) / count( $noten ), 2 ) : null;
+	$s['note'] = $mit && $noten ? round( array_sum( $noten ) / count( $noten ), 2 ) : null;
 	$s['km']   = round( $s['min'] * .121, 1 );
-	foreach ( $s['min'] ? $werte[ 'tw' === $gruppe ? 'tw' : 'feld' ] : array() as $k => $w ) {
+	foreach ( $s['min'] && $mit ? $werte[ 'tw' === $gruppe ? 'tw' : 'feld' ] : array() as $k => $w ) {
 		$rang             = ( crc32( $k . $name ) >> 3 ) % 101;
 		$zahl             = null === $w ? 30 + $rang / 2 : round( $w * ( .3 + $rang / 70 ), 2 );
 		$s['werte'][ $k ] = null === $w ? array( $zahl, null, $rang ) : array( round( $zahl * $s['min'] / 90, 'xg' === $k || 'xa' === $k ? 2 : 0 ), $zahl, 3 === $n && 'tor' === $k ? null : $rang );
 	}
 	for ( $j = 0; $j < $n % 9; $j++ ) {
-		$s['jahre'][] = array( ( 2025 - $j ) . '/' . ( 26 - $j ), $j < 3 ? 'Gladbach' : 'Beispielverein Langenhorst', $j < 3 ? 'Bundesliga' : 'Regionalliga', 30 - $j, $j, 2 * $j );
+		$s['jahre'][] = array_slice( array( ( 2025 - $j ) . '/' . ( 26 - $j ), $j < 3 ? 'Gladbach' : 'Beispielverein Langenhorst', $j < 3 ? 'Bundesliga' : 'Regionalliga', 30 - $j, $j, 2 * $j ), 0, $mit ? 6 : 5 );
 	}
 	$kader[] = $s;
 	$ueber  .= 10 === $n ? '' : $h2( $name ) . $p( $absatz[ $n % 4 ] . ' <a href="https://example.org/">Eine erfundene Meldung</a> gab es dazu auch.' );
 }
+// Die Tore der Reihe nach, mit Vorlagen von anderen auf dem Platz. Daraus folgt, was mit und ohne jemanden fiel
+$dabei = fn( $e, $m ) => ! empty( $e[0] ) && $m > $e[5] && ( ! $e[6] || $m <= $e[6] );
+foreach ( $partie as $i => &$g ) {
+	$tore = $g[6] ?? array();
+	for ( $j = 0; $j < $g[4]; $j++ ) {
+		$tore[] = array( 3 === $j ? 92 : 11 + 23 * $j, 0, 1, '', '', '' );
+	}
+	if ( 6 === $i ) {
+		$tore[] = array( 40, 1, 0, '', '', 'Eigentor' );
+	}
+	usort( $tore, fn( $a, $b ) => array( $a[0], $a[1] ) <=> array( $b[0], $b[1] ) );
+	$g[3] = 0;
+	$g[4] = 0;
+	$g[6] = array();
+	foreach ( $tore as $j => $z ) {
+		$g[3] += $z[1];
+		$g[4] += $z[2];
+		foreach ( $z[3] && $j % 3 ? array_keys( $kader ) : array() as $k ) {
+			if ( ! $z[4] && $k > 2 + ( $i + $j ) % 8 && $kader[ $k ]['id'] !== $z[3] && $dabei( $kader[ $k ]['spiele'][ $i ], $z[0] ) ) {
+				$z[4] = $kader[ $k ]['id'];
+				++$kader[ $k ]['spiele'][ $i ][3];
+				$kader[ $k ]['v'] += $g[5] ? 0 : 1;
+			}
+		}
+		$g[6][] = array( $z[0], $g[3], $g[4], $z[3], $z[4], $z[5] );
+	}
+	$g[7] = $i % 5 ? 'https://example.org/bericht' : '';
+	foreach ( $kader as &$s ) {
+		$s   += array( 'auf' => array( 0, 0 ), 'zunull' => 0 );
+		$e    = $s['spiele'][ $i ];
+		$hier = $g[5] || empty( $e[0] ) ? array() : array_filter( $tore, fn( $z ) => $dabei( $e, $z[0] ) );
+
+		$s['auf'][0] += array_sum( array_column( $hier, 1 ) );
+		$s['auf'][1] += array_sum( array_column( $hier, 2 ) );
+		$s['zunull'] += ! $g[5] && 'tw' === $s['gruppe'] && ! empty( $e[0] ) && ! array_sum( array_column( $hier, 2 ) ) ? 1 : 0;
+		$s['neben']   = $s['min'] ? array_values( array_filter( array( array( 'dirk-dorn', 700 ), array( 'karl-klee', 650 ), array( 'gerd-ginster', 1 ) ), fn( $x ) => $x[0] !== $s['id'] ) ) : array();
+	}
+	unset( $s );
+}
+unset( $g );
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spieler', 'post_title' => 'Gladbachs Kader', 'post_content' => wp_slash( $ueber ) ) );
-update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'dazu' => 'Veit Vogelbeere aus der U23 steht nicht in der Liste.', 'spiele' => $partie, 'spieler' => $kader ) ) ) );
+update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'quellen' => array( 'berichte', 'openligadb', 'wikipedia' ), 'dazu' => 'Veit Vogelbeere aus der U23 steht nicht in der Liste.', 'spiele' => $partie, 'spieler' => $kader ) ) ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'vergleich', 'post_title' => 'Spielervergleich' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );
