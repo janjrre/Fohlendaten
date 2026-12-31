@@ -122,7 +122,7 @@ function dct_tabelle_punkte( $t ) {
 	$mitte = str_contains( $t['kopf'][0] ?? '', '100 ist' ) ? '50: Mittel der Liga' : '50';
 	// Steht im Tabellenkopf eine Erklärung in Klammern, kommt sie grau unter den Titel. Ein einzelnes Wort wie „Wert“ hilft niemandem.
 	$titel = preg_match( '/^(.+?)\s*\((.+)\)$/u', $t['kopf'][0] ?? '', $m ) ? dct_grafik_unterzeile( $m[1] ) . '<p class="unterzeile unterzeile--zwei">' . esc_html( $m[2] ) . '</p>' : dct_grafik_unterzeile( str_contains( $t['kopf'][0] ?? '', ' ' ) ? $t['kopf'][0] : '' );
-	return $titel . dct_reihen_legende( $namen ) . '<ul class="skalen">' . $html . '</ul><p class="skalen__achse" aria-hidden="true"><span>0</span><span>' . $mitte . '</span><span>100</span></p>';
+	return $titel . str_replace( 'class="reihen"', 'class="reihen reihen--formen"', dct_reihen_legende( $namen ) ) . '<ul class="skalen">' . $html . '</ul><p class="skalen__achse" aria-hidden="true"><span>0</span><span>' . $mitte . '</span><span>100</span></p>';
 }
 
 /**

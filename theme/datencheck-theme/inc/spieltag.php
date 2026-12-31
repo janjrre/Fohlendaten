@@ -181,6 +181,7 @@ function dct_spieltag( $holen = false ) {
 			'stand'   => $null ? array( 0, 0 ) : $stand,
 			'gemeldet' => (bool) $stand,
 			'tore'    => $da['tore'] ?? array(),
+			'pause'   => ! empty( $da['pause'] ),
 			'laeuft'  => $laeuft,
 			'fertig'  => $fertig,
 			'verlegt' => dct_spieltag_verlegt( $s, $t ),
@@ -285,8 +286,9 @@ function dct_spieltag_html( $d ) {
 	$p     = $d['prognose'];
 	$html  = '<div class="spieltag__kopf">';
 	if ( $w ) {
-		$html .= '<section class="spieltag__wir" aria-labelledby="s-wir"><h2 class="rubrik' . ( $w['laeuft'] ? ' ist-live' : '' ) . '" id="s-wir">' . esc_html( $w['laeuft'] ? 'Läuft gerade' : ( $w['fertig'] ? 'Abgepfiffen' : ucfirst( dct_spieltag_zeit( $w['zeit'] ) ) ) ) . '</h2>'
+		$html .= '<section class="spieltag__wir" aria-labelledby="s-wir"><h2 class="rubrik' . ( $w['laeuft'] ? ' ist-live' : '' ) . '" id="s-wir">' . esc_html( $w['laeuft'] ? ( dct_live_pause( $w['zeit'], $w ) ? 'Halbzeit' : 'Läuft gerade' ) : ( $w['fertig'] ? 'Abgepfiffen' : ucfirst( dct_spieltag_zeit( $w['zeit'] ) ) ) ) . '</h2>'
 			. '<p class="spieltag__tafel">' . implode( '', array_map( fn( $i, $wer ) => '<span' . ( $w['daheim'] === ! $i ? ' class="ist-wir"' : '' ) . '>' . esc_html( $wer ) . ( $w['stand'] ? ' <b>' . (int) $w['stand'][ $i ] . '</b>' : '' ) . '</span> ', array( 0, 1 ), array( $w['heim'], $w['gast'] ) ) ) . '</p>';
+		$html .= $w['laeuft'] ? dct_live_lauf( $w, array( 'tore' => array_map( fn( $t ) => array( 'wir' => $t['wir'] === $w['daheim'] ) + $t, $w['tore'] ) ) + $w ) : '';
 		if ( $w['tore'] ) {
 			$html .= '<ol class="live__tore">' . implode( '', array_map( fn( $t ) => '<li' . ( $t['wir'] === $w['daheim'] ? ' class="ist-wir"' : '' ) . '><b>' . esc_html( $t['stand'] ) . '</b> ' . esc_html( trim( $t['minute'] . ' ' . $t['name'] ) ) . '</li>', $w['tore'] ) ) . '</ol>';
 		} elseif ( $w['laeuft'] && ! $w['gemeldet'] ) {

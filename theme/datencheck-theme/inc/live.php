@@ -61,8 +61,45 @@ function dct_live_lesen( $m, $s ) {
 	return array(
 		'stand'  => $fertig ? $ende : $jetzt,
 		'tore'   => $liste,
+		'pause'  => null !== $pause,
 		'fertig' => (bool) $fertig,
 	);
+}
+
+/**
+ * Ist gerade Halbzeitpause? Eine Minute nennt die Quelle nicht, deshalb zählt die Uhr seit dem Anstoß.
+ * Ist der Pausenstand gemeldet, reicht das. Fehlt er, gilt nur die Zeit, in der sicher Pause ist.
+ */
+function dct_live_pause( $zeit, $l ) {
+	$um = ( time() - $zeit ) / MINUTE_IN_SECONDS;
+	if ( ! empty( $l['fertig'] ) || array_filter( array_column( $l['tore'] ?? array(), 'minute' ), fn( $m ) => (int) $m > 45 ) ) {
+		return false;
+	}
+	return ! empty( $l['pause'] ) ? $um >= 45 && $um < 62 : $um >= 53 && $um < 61;
+}
+
+/**
+ * Der Verlauf bis zu diesem Moment, gezeichnet wie auf dem Spielzettel. Der Strich steht ungefähr da, wo das Spiel gerade ist.
+ * Als Zahl steht die Minute nirgends, denn Nachspielzeit und Pause sind nie gleich lang.
+ */
+function dct_live_lauf( $s, $l ) {
+	$um = ( time() - ( $s['zeit'] ?? 0 ) ) / MINUTE_IN_SECONDS;
+	// In der Verlängerung passt das Bild nicht mehr.
+	if ( empty( $l['stand'] ) || ( ! empty( $s['pokal'] ) && $um > 110 ) ) {
+		return '';
+	}
+	$tore = array();
+	foreach ( $l['tore'] as $t ) {
+		$tore[] = min( 90, (int) $t['minute'] ) * ( $t['wir'] ? 1 : -1 );
+	}
+	// Fehlt eine Minute oder ein Tor, wäre das Bild falsch.
+	if ( in_array( 0, $tore, true ) || count( $tore ) !== array_sum( $l['stand'] ) ) {
+		return '';
+	}
+	$jetzt = dct_live_pause( $s['zeit'] ?? 0, $l ) || $um < 62 ? min( 45, $um ) : min( 90, $um - 17 );
+	$jetzt = empty( $l['fertig'] ) ? max( array_merge( array( 1, $jetzt ), array_map( 'abs', $tore ) ) ) : 93;
+	return '<div class="live__lauf' . ( empty( $l['fertig'] ) ? '' : ' ist-aus' ) . '" aria-hidden="true" style="--x:' . round( $jetzt / 93, 3 ) . '"><span class="ausschlag">' . dct_ausschlag( $tore ) . '</span>'
+		. '<p class="abend__achse"><span>Anpfiff</span><span style="left:' . round( 45 / 93 * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p></div>';
 }
 
 /**
@@ -149,8 +186,9 @@ function dct_live_html( $s, $l, $holen = false ) {
 	}
 	// Grün heißt Führung, Grau unentschieden, Schwarz Rückstand, wie überall auf der Website.
 	$lage = empty( $l['stand'] ) ? 0 : ( $l['stand'][0] <=> $l['stand'][1] ) * ( $s['heim'] ? 1 : -1 );
-	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? 'Läuft gerade' : 'Abgepfiffen' ) . '</h2>'
+	$html = '<h2 class="rubrik' . ( empty( $l['fertig'] ) ? ' ist-live' : '' ) . '">' . ( empty( $l['fertig'] ) ? ( dct_live_pause( $s['zeit'] ?? 0, $l ) ? 'Halbzeit' : 'Läuft gerade' ) : 'Abgepfiffen' ) . '</h2>'
 		. '<p class="spiel__paarung">' . esc_html( $heim ) . ' ' . ( empty( $l['stand'] ) ? '<span>gegen</span>' : '<b class="live__stand ist-' . array( 'hinten', 'gleich', 'vorn' )[ $lage + 1 ] . '">' . (int) $l['stand'][0] . ':' . (int) $l['stand'][1] . '</b>' ) . ' ' . esc_html( $gast ) . '</p>';
+	$html .= dct_live_lauf( $s, ( $l ?? array() ) + array( 'tore' => array() ) );
 	if ( ! empty( $l['tore'] ) ) {
 		$html .= '<ol class="live__tore">';
 		foreach ( $l['tore'] as $t ) {
@@ -161,7 +199,7 @@ function dct_live_html( $s, $l, $holen = false ) {
 	$platz = dct_live_platz( $s, $l, $holen );
 	$html .= $platz ? '<p class="live__platz">' . esc_html( $platz ) . '</p>' : '';
 	$alle  = $s['pokal'] ? '' : dct_spieltag_link();
-	return $html . ( $alle ? "<p>$alle</p>" : '' ) . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>';
+	return $html . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>' . ( $alle ? "<p>$alle</p>" : '' );
 }
 
 /**

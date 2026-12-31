@@ -7,6 +7,13 @@ const protokoll = WEBSITE + '/wp-content/messwerte.log';
 fs.mkdirSync( BILDER, { recursive: true } );
 const sim = ( ...a ) => execFileSync( 'xcrun', [ 'simctl', ...a ], { encoding: 'utf8', timeout: 240000 } );
 const warte = ms => new Promise( r => setTimeout( r, ms ) );
+// Manchmal liefert der Simulator für einen Moment kein Bild. Dann hilft es, kurz zu warten.
+const knipse = async ( g, bild, rest = 4 ) => {
+	try { sim( 'io', g.udid, 'screenshot', '--type=jpeg', bild ); } catch ( e ) {
+		if ( ! rest ) throw e;
+		await warte( 5000 ); await knipse( g, bild, rest - 1 );
+	}
+};
 const werte = () => fs.existsSync( protokoll ) ? fs.readFileSync( protokoll, 'utf8' ).trim().split( '\n' ).filter( Boolean ).map( z => JSON.parse( z ) ) : [];
 const geraete = Object.values( JSON.parse( sim( 'list', 'devices', 'available', '-j' ) ).devices ).flat();
 const nimm = muster => geraete.filter( g => muster.test( g.name ) ).pop();
@@ -50,7 +57,7 @@ for ( const g of wahl ) {
 		let w = await oeffne( g, weg, lauf + '-1' );
 		for ( let i = 1; ; i++ ) {
 			const bild = `${ BILDER }/${ lauf }-${ String( i ).padStart( 2, '0' ) }.jpg`;
-			sim( 'io', g.udid, 'screenshot', '--type=jpeg', bild );
+			await knipse( g, bild );
 			bilder++;
 			// Der Simulator hängt manchmal mitten in einer Seite. Das ist kein Fehler der Website, erst wenn es sich häuft.
 			if ( ! w ) { still++; console.log( g.name, seite, 'Bild', i, 'keine Antwort der Seite' ); break; }

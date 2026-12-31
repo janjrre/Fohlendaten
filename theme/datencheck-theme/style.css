@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.62.0
+Version: 4.63.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -60,6 +60,8 @@ h1, h2, h3, h4, p, figure, ul, ol { margin: 0; padding: 0; }
 /* Safari 15 und 16 geben Knöpfen von sich aus 2 Pixel Abstand. */
 :where(button, input, select, textarea) { margin: 0; }
 p, li, dd, figcaption { text-wrap: pretty; }
+/* In schmalen Spalten werden nur lange Wörter getrennt, mit mindestens fünf Buchstaben auf jeder Seite. Sonst flattert der Rand. */
+@media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text) > :is(p, ul, ol) { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
 /* Als Raster, weil Safari bis 18 den Zeilenausgleich auslässt, sobald im selben Absatz ein Link oder ein ::after steht. */
@@ -460,6 +462,9 @@ mark.offen { padding: 0 .25rem; }
 .skala::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed var(--schwarz); }
 .skala i { position: absolute; left: calc(var(--x) * 100%); top: calc(50% + var(--v, 0) * .7rem); translate: -50% -50%; }
 .skala .reihe-2 { z-index: 1; }
+/* Drei Gladbacher im Vergleich: alle grün, unterschieden durch die Form. Schwarz gehört dem Gegner. */
+.reihen--formen span::before, .skala i { border-color: var(--gruen); } .reihen--formen .reihe-0::before, .skala .reihe-0 { width: .85rem; height: .85rem; border: 0; border-radius: 0; background: #004d24; transform: rotate(45deg); }
+.reihen--formen .reihe-0::before { margin-inline: .16rem; } .skalen__achse span { flex: 1; } .skalen__achse span:nth-child(2) { text-align: center; } .skalen__achse span:last-child { text-align: right; }
 .skalen__achse, .entry-content .skalen__achse { display: flex; justify-content: space-between; margin: 0; font-size: var(--t1); line-height: 1.35; color: var(--grau); }
 .verlauf--reihen { padding-right: .6rem; }
 .verlauf--reihen .kurve-punkt { width: .8rem; height: .8rem; }
@@ -817,6 +822,12 @@ mark.offen { padding: 0 .25rem; }
 .live__stand.ist-gleich { background: var(--remis); color: var(--schwarz); } .live__stand.ist-hinten { background: var(--schwarz); }
 :is(.saison__kopf, .zettel__kopf) .live__stand { background: var(--gruen-hell); color: var(--schwarz); } :is(.saison__kopf, .zettel__kopf) .live__stand.ist-gleich { background: var(--d-remis); } :is(.saison__kopf, .zettel__kopf) .live__stand.ist-hinten { background: var(--d-nieder); color: #fff; }
 [data-live]:has(.live__stand, .ist-live) ~ .saison__spieltag { display: none; }
+/* Der Verlauf bis jetzt: Die dünne Linie ist das ganze Spiel, der Strich steht da, wo es gerade ist. */
+.live__lauf { --strich: var(--schwarz); --bahn: var(--remis); max-width: 34rem; margin: 1.25rem 0 1rem; }
+.live__lauf .ausschlag { height: 3.25rem; background: linear-gradient(var(--bahn), var(--bahn)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--bahn), var(--bahn)) 48.4% 0 / 1px 100% no-repeat; }
+.live__lauf svg { clip-path: inset(0 calc(100% - var(--x) * 100%) 0 0); } .live__lauf .halbzeit { display: none; }
+.live__lauf .ausschlag::after { content: ""; position: absolute; inset-block: 0; left: calc(var(--x) * 100% - 1.5px); width: 3px; background: var(--strich); } .live__lauf.ist-aus .ausschlag::after { display: none; }
+:is(.saison__kopf, .zettel__kopf, .spieltag__kopf) .live__lauf { --strich: #fff; --bahn: var(--d-nieder); } :is(.saison__kopf, .zettel__kopf, .spieltag__kopf) .live__lauf .ist-vorn { --f: var(--gruen-hell); } :is(.saison__kopf, .zettel__kopf, .spieltag__kopf) .live__lauf .ist-gleich { --f: var(--d-remis); } :is(.saison__kopf, .zettel__kopf, .spieltag__kopf) .live__lauf .ist-hinten { --f: var(--d-nieder); } :is(.saison__kopf, .zettel__kopf, .spieltag__kopf) .live__lauf .abend__achse { color: var(--d-leise); } .spieltag__kopf .live__lauf { max-width: none; }
 .live__tore { margin: .75rem 0 .5rem; list-style: none; }
 .live__tore li { padding: .125rem 0; }
 .live__platz { margin: .75rem 0; font-weight: 700; }
@@ -3189,6 +3200,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 
 	/* 3 Grafiken mit fester Schriftfarbe bekommen ihren Grund dazu */
 	.uhr, .viertel ol, .ausschlag, .alle .silhouette, .hinweis:is(.hinweis--hell, .hinweis--text) .grenze { background: #fff; color: #000; }
+	.live__lauf.live__lauf { --strich: #000; } .live__lauf .ausschlag.ausschlag { background: #fff; }
 	.uhr, .viertel ol { box-shadow: 0 0 0 .5rem #fff; }
 	.weg100__bild { --grund: #fff; forced-color-adjust: none; background: var(--grund); color: #000; box-shadow: 0 0 0 .5rem var(--grund), 0 1.4rem 0 .5rem var(--grund); }
 	.hinweis:not(.hinweis--hell) .weg100__bild { --grund: var(--schwarz); }
