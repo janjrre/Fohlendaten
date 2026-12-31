@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.72.0' );
+define( 'DCT_VERSION', '4.73.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -184,6 +184,11 @@ add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 	}
 	return $items;
 }, 10, 2 );
+
+/**
+ * Gibt es zu einer Adresse wie /saison/1986-87/gladbach-xyz/ nichts, bleibt es dabei. WordPress riete sonst die ähnlichste Seite, und das wäre der Saisonschal.
+ */
+add_filter( 'do_redirect_guess_404_permalink', fn( $raten ) => $raten && ! ( get_query_var( 'pagename' ) && get_page_by_path( get_query_var( 'pagename' ) ) ) );
 
 /**
  * Kommentare brauchen Name und E-Mail-Adresse, aber keine Website.

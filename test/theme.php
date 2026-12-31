@@ -1153,6 +1153,11 @@ $pruefe( 'Saisonschal: die auffälligsten', array( array_keys( $t_bes ), str_con
 $t_w = dct_schal_werte( $t_sch[1970] );
 $pruefe( 'Saisonschal: 1970/71 in Zahlen und Wolle', array( dct_schal_bilanz( $t_w ), str_replace( "\u{a0}", ' ', dct_schal_wolle( $t_w ) ), $t_w['wechsel'] ), array( '20 Siege, 10 Remis, 4 Niederlagen', '3 Knäuel Grün, 2 Knäuel Grau und 1 Knäuel Schwarz', 19 ) );
 $pruefe( 'Saisonschal: jede Saison steht in der Sitemap, Beschreibung mit 120 bis 155 Zeichen', array( count( wp_get_sitemap_providers()['schals']->get_url_list( 1 ) ) === count( $t_sch ), array_filter( $t_sch, fn( $s, $j ) => ! in_array( mb_strlen( 'Borussia Mönchengladbach ' . dct_zeit_name( $j ) . ' als gestrickter Schal: ' . dct_schal_bilanz( dct_schal_werte( $s ) ) . '. Ein Streifen für jedes Ligaspiel, zum Teilen und Nachstricken.' ), range( 120, 155 ), true ), ARRAY_FILTER_USE_BOTH ) ), array( true, array() ) );
+$sch = array_map( fn( $z ) => array( (bool) $z['pokal'], str_replace( "\u{a0}", ' ', preg_match( '~<small>(.*?)</small>~', dct_schal_stelle( $z + array( 'jahr' => 2010 ) ), $t ) ? $t[1] : '' ) ), dct_zettel( 2010 ) );
+$pruefe( 'Saisonschal: Auf den Spielseiten zeigt er auf das richtige Spiel, im Pokal dazwischen', ! dct_schal_url( 2010 ) || array(
+	array_values( array_column( array_filter( $sch, fn( $x ) => ! $x[0] ), 1 ) ) === array_map( fn( $n ) => "Ligaspiel $n von 34", range( 1, 34 ) ),
+	array_values( array_unique( array_map( fn( $x ) => preg_replace( '/\d+ von/', 'x von', $x[1] ), array_filter( $sch, fn( $x ) => $x[0] ) ) ) ),
+) === array( true, array( 'Vor dem ersten Ligaspiel', 'Nach Ligaspiel x von 34' ) ), true );
 $pruefe( 'Saisonschal: Teilen-Bild für die Seite und jede Saison, keins für eine falsche', array( (bool) dct_tb_schal(), (bool) dct_tb_schal( '1970-71' ), dct_tb_schal( '1970-72' ), dct_tb_schal( '1950-51' ) ), array( true, true, null, null ) );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );

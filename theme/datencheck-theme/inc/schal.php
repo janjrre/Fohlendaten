@@ -149,6 +149,29 @@ function dct_schal_band( $jahr ) {
 	return $url ? '<p class="schalband"><a href="' . esc_url( $url ) . '"><span class="strick__quer">' . dct_schal_svg( dct_schal_saisons()[ $jahr ], true ) . '</span><span class="pfeil">Die Saison als Schal</span></a></p>' : '';
 }
 
+/**
+ * Auf den Spielseiten: der Schal der Saison mit einem Zeiger auf dieses Spiel. Bei Pokal und Europa zeigt er zwischen zwei Ligaspiele.
+ *
+ * @param array $z Spiel als Spielzettel.
+ */
+function dct_schal_stelle( $z ) {
+	$url = $z['sicher'] ?? true ? dct_schal_url( $z['jahr'] ) : '';
+	if ( ! $url ) {
+		return '';
+	}
+	$spiele = dct_schal_saisons()[ $z['jahr'] ];
+	$tag    = wp_date( 'Ymd', $z['zeit'] );
+	$davor  = count( array_filter( $spiele, fn( $s ) => wp_date( 'Ymd', $s['datum'] ) < $tag ) );
+	$n      = count( $spiele );
+	$liga   = isset( $spiele[ $davor ] ) && wp_date( 'Ymd', $spiele[ $davor ]['datum'] ) === $tag;
+	if ( ! $z['pokal'] && ! $liga || $n < 3 ) {
+		return '';
+	}
+	$von  = ' von ' . ( dct_schal_laeuft( $z['jahr'] ) ? "bisher\u{a0}" : '' ) . $n;
+	$satz = $liga ? 'Ligaspiel ' . ( $davor + 1 ) . $von : ( $davor ? 'Nach Ligaspiel ' . $davor . $von : 'Vor dem ersten Ligaspiel' );
+	return '<a class="zettel__schal" href="' . esc_url( $url ) . '"><span class="strick__quer">' . dct_schal_svg( $spiele, true ) . '<i style="--x:' . round( ( $davor + ( $liga ? .5 : 0 ) ) / $n * 100, 2 ) . '%"></i></span><span><small>' . esc_html( $satz ) . '</small> <b class="pfeil">' . esc_html( dct_zeit_name( $z['jahr'] ) ) . ' als Schal</b></span></a>';
+}
+
 /** Ein Wollknäuel. Die Fläche wächst mit der Zahl der Spiele, $anteil ist 0 bis 1. */
 function dct_schal_knaeuel( $anteil ) {
 	return '<svg class="strick__knaeuel" viewBox="0 0 48 48" style="--k:' . round( max( .3, sqrt( $anteil ) ), 3 ) . '" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23"/><path d="M4 15c10-9 25-11 36-4M2 22c12-10 30-12 42-3M2 30c12-11 31-13 44-4M12 5c-5 12-4 27 4 38M19 3c-5 13-3 30 6 42M27 2c-4 13-1 30 9 40"/></svg>';
