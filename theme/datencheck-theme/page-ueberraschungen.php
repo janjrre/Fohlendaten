@@ -58,8 +58,9 @@ while ( have_posts() ) :
 				<input type="range" min="0" max="<?php echo count( $dct_saeulen ) - 1; ?>" value="<?php echo (int) $dct_stelle[ $dct_wahl ]; ?>" aria-label="Siegchance" autocomplete="off" class="mit-js">
 			</div>
 			<p class="torjaeger__achse" aria-hidden="true"><?php foreach ( $dct_stelle as $dct_p => $dct_x ) : ?><?php if ( 0 === $dct_p % 10 ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"><?php echo (int) $dct_p . ( 10 === $dct_p ? "\u{a0}%" : '' ); ?></span><?php endif; ?><?php endforeach; ?></p>
-			<ul class="torjaeger__legende chance__legende"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
-			<p class="chance__lesen">Jedes Kästchen ist ein Bundesligaspiel. Links standen Gladbachs Chancen schlecht, rechts gut.</p>
+			<ul class="torjaeger__legende chance__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
+			<p class="screen-reader-text">Ein Bild zeigt jedes Bundesligaspiel nach seiner Siegchance. Mit dem Regler oder den Knöpfen gehst du von Chance zu Chance.</p>
+			<p class="chance__lesen" aria-hidden="true">Jedes Kästchen ist ein Bundesligaspiel. Links standen Gladbachs Chancen schlecht, rechts gut.</p>
 			<?php if ( $dct_next ) : ?>
 			<p class="chance__jetzt"><?php echo esc_html( 'Am ' . wp_date( 'j. F', $dct_next['spiel']['zeit'] ) . ' ' . dct_gegen( $dct_next['spiel'] ) . ' sind es ' . $dct_next['prozent'] . "\u{a0}Prozent. Bei " . $dct_next['prozent'] . ' oder ' . ( $dct_next['prozent'] < 50 ? 'weniger' : 'mehr' ) . ' gewann Gladbach bisher ' . $dct_next['siege'] . ' von ' . $dct_next['spiele'] . ' Spielen.' ); ?> <?php if ( dct_zettel_url( $dct_next['spiel'] ) ) : ?><a class="pfeil" href="<?php echo esc_url( dct_zettel_url( $dct_next['spiel'] ) ); ?>"><?php echo esc_html( dct_vorschau_inhalt( $dct_next['spiel'] ) ); ?></a><?php endif; ?></p>
 			<?php endif; ?>
@@ -68,7 +69,7 @@ while ( have_posts() ) :
 			<?php foreach ( array( array( 'c-siege', 'Da rechnete keiner mit', 'Siege mit der kleinsten Chance', $dct_siege ), array( 'c-nieder', 'Das hätte reichen müssen', 'Niederlagen, die am wenigsten zu erwarten waren', $dct_nieder ) ) as list( $dct_id, $dct_titel, $dct_unter, $dct_liste ) ) : ?>
 			<section aria-labelledby="<?php echo esc_attr( $dct_id ); ?>">
 				<h2 class="ueberschrift" id="<?php echo esc_attr( $dct_id ); ?>"><?php echo esc_html( $dct_titel ); ?></h2>
-				<p class="unterzeile"><?php echo esc_html( $dct_unter ); ?></p>
+				<p class="unterzeile"><?php echo esc_html( $dct_unter ); ?><span aria-hidden="true">. Im Balken von links: Sieg, Remis, Niederlage</span></p>
 				<ol><?php echo implode( '', array_map( 'dct_chancen_zeile', $dct_liste ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
 			</section>
 			<?php endforeach; ?>
