@@ -1289,7 +1289,7 @@ for ( const s of liste( 'RAETSEL' ) ) {
 	const ende = await lies();
 	melde( ! ende.offen && ende.loesung && ende.urteil === 'Richtig im letzten Versuch' && ende.versuche.at( -1 ) === 'ist-richtig' && await p.evaluate( () => document.activeElement.tagName ) === 'H2', `${ s }: Gelöst (${ ende.urteil })` );
 	const fertig = await vorn();
-	melde( fertig.includes( 'Heute gelöst, mit 4 Versuchen.' ) && fertig.includes( 'Lösung ansehen' ), `${ s }: Die Startseite kennt das gelöste Rätsel` );
+	melde( fertig.includes( 'Heute gelöst, mit 4 Versuchen.' ) && fertig.includes( 'Torjäger erraten' ), `${ s }: Die Startseite kennt das gelöste Rätsel und schickt weiter zum Torjäger` );
 	// So sieht der Speicher aus, wenn gestern gelöst wurde.
 	await p.evaluate( ( nr ) => localStorage.setItem( 'fd-raetsel', JSON.stringify( { nr: nr - 1, tipps: [], gespielt: 4, geloest: 3, serie: 2, zuletzt: nr - 1 } ) ), r.nr );
 	await p.reload( { waitUntil: 'load' } );
@@ -1306,6 +1306,34 @@ for ( const s of liste( 'RAETSEL' ) ) {
 	for ( const f of falsch.map( ( x, i ) => Math.abs( x - r.loesung ) ? x : x + i ) ) await rate( f );
 	const aus = await lies();
 	melde( aus.loesung && aus.urteil === 'Diesmal nicht. Es war', `${ s }: Nach vier falschen Versuchen steht die Lösung da` );
+	await p.close();
+}
+// Zweites Rätsel: Wer traf so? Nach jedem falschen Namen ein Hinweis, der Stand bleibt nach dem Neuladen, und das erste Rätsel überschreibt ihn nicht.
+for ( const s of liste( 'RAETSEL' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const r = await p.evaluate( () => ( { ...JSON.parse( document.querySelector( '[data-werwars]' ).dataset.werwars ), namen: [ ...document.querySelectorAll( '[data-wer]' ) ].map( ( k ) => k.dataset.wer ) } ) ), falsch = r.namen.filter( ( n ) => n !== r.loesung );
+	const rate = async ( n ) => { await p.click( `[data-wer="${ n }"]`, { force: true } ); await p.waitForTimeout( 450 ); };
+	const lies = () => p.evaluate( () => ( { hinweise: document.querySelectorAll( '.werwars .raetsel__hinweise > div:not([hidden])' ).length, falsch: document.querySelectorAll( '.werwars .ist-falsch' ).length, richtig: document.querySelectorAll( '.werwars .ist-richtig' ).length, loesung: ! document.querySelector( '.werwars__loesung' ).hidden, urteil: document.querySelector( '.werwars [data-urteil]' ).textContent, fokus: document.activeElement.tagName + ' ' + ( document.activeElement.dataset.wer || '' ), stand: JSON.parse( localStorage.getItem( 'fd-raetsel' ) || '{}' ), quer: document.documentElement.scrollWidth > innerWidth } ) );
+	const start = await lies();
+	melde( r.namen.length === 12 && ! start.hinweise && ! start.falsch && ! start.loesung && ! start.stand.wer, `${ s }: Zwölf Torjäger zur Wahl, nichts verraten, nichts gespeichert` );
+	await rate( falsch[ 0 ] ); await rate( falsch[ 0 ] ); await rate( falsch[ 1 ] );
+	const zwei = await lies();
+	melde( zwei.hinweise === 2 && zwei.falsch === 2 && ! zwei.loesung && zwei.fokus === `BUTTON ${ falsch[ 1 ] }` && ! zwei.quer, `${ s }: Zwei falsche Namen, zwei Hinweise, derselbe Name zählt nicht doppelt (${ zwei.fokus })` );
+	await p.click( '.raetsel__tipp .knopf' );
+	await p.reload( { waitUntil: 'load' } );
+	const neu = await lies();
+	melde( neu.falsch === 2 && neu.stand.tipps?.length === 1 && neu.stand.wer?.tipps.length === 2, `${ s }: Beide Rätsel merken sich ihren Stand nebeneinander` );
+	await rate( r.loesung );
+	const ende = await lies();
+	melde( ende.loesung && ende.richtig === 1 && ! ende.hinweise && ende.urteil === 'Richtig im dritten Versuch' && ende.fokus === 'H3 ', `${ s }: Torjäger erkannt (${ ende.urteil })` );
+	await rate( falsch[ 2 ] );
+	melde( ( await lies() ).falsch === 2, `${ s }: Danach zählt kein Tipp mehr` );
+	await p.evaluate( () => localStorage.clear() );
+	await p.reload( { waitUntil: 'load' } );
+	for ( const n of falsch.slice( 0, 4 ) ) await rate( n );
+	const aus = await lies();
+	melde( aus.loesung && aus.richtig === 1 && aus.urteil === 'Diesmal nicht. Es war', `${ s }: Nach vier falschen Namen steht der richtige da` );
 	await p.close();
 }
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.
@@ -1404,7 +1432,8 @@ for ( const s of liste( 'ZWEI' ) ) {
 for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
-	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '[data-teilen]' ); } ] ),
+	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '.raetsel__innen [data-teilen]' ); } ] ),
+	...liste( 'RAETSEL' ).map( ( s ) => [ s + '#torjaeger', async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-werwars]' ).dataset.werwars ).loesung ); await p.click( `[data-wer="${ l }"]` ); await p.click( '.werwars [data-teilen]' ); } ] ),
 	...liste( 'TIPP' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-um="1"]' ).first().click(); await p.click( '[data-abgabe] button' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),

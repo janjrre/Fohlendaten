@@ -44,7 +44,7 @@ while ( have_posts() ) :
 			<div class="daheim__tafel mit-js" aria-live="polite" aria-label="Das gewählte Spiel" role="group"></div>
 			<?php foreach ( array( false, true ) as $dct_neu ) : ?>
 			<section class="daheim__stadion daheim__stadion--<?php echo $dct_neu ? 'park' : 'berg'; ?>" aria-labelledby="h-<?php echo $dct_neu ? 'park' : 'berg'; ?>">
-				<h2 id="h-<?php echo $dct_neu ? 'park' : 'berg'; ?>"><?php echo $dct_neu ? 'Borussia-Park' : 'Bökelberg'; ?> <span><?php echo $dct_neu ? 'seit 2004' : '1965 bis 2004'; ?></span></h2>
+				<h2 id="h-<?php echo $dct_neu ? 'park' : 'berg'; ?>"><?php echo $dct_neu ? 'Borussia-Park' : 'Bökelberg'; ?> <span><?php echo $dct_neu ? 'Ligaspiele seit 2004' : 'Ligaspiele 1965 bis 2004'; ?></span></h2>
 				<div class="daheim__raenge"><?php echo dct_heim_tribuene( $dct_neu ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></div>
 				<ul class="daheim__zeichen">
 					<?php if ( $dct_neu ) : ?>
@@ -111,12 +111,12 @@ while ( have_posts() ) :
 		<section class="daheim__karten" aria-labelledby="h-karten">
 			<h2 id="h-karten">Sechs Karten zum Aufheben</h2>
 			<ul>
-				<?php foreach ( dct_heim_karten() as list( $dct_was, $dct_s ) ) : ?>
+				<?php foreach ( dct_heim_karten() as list( $dct_was, $dct_s, $dct_auch ) ) : ?>
 					<?php $dct_url = dct_zettel_am( $dct_s['datum'] ); ?>
 				<li class="billett">
 					<div><h3><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_was ) . '</a>' : esc_html( $dct_was ); ?></h3>
 					<p class="billett__stand"><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></p>
-					<p><?php echo esc_html( dct_gegen( $dct_s ) ); ?><br><?php echo esc_html( wp_date( 'j. F Y', $dct_s['datum'] ) ); ?></p></div>
+					<p><?php echo esc_html( dct_gegen( $dct_s ) ); ?><br><?php echo esc_html( wp_date( 'j. F Y', $dct_s['datum'] ) ); ?></p><?php if ( $dct_auch ) : ?><p class="klein"><?php echo esc_html( $dct_auch ); ?></p><?php endif; ?></div>
 					<p class="billett__abriss"><span>Reihe</span> <b><?php echo esc_html( dct_zeit_name( $dct_s['saison'] ) ); ?></b> <span>Platz</span> <b><?php echo (int) ( 1 + array_search( $dct_s['tag'], array_column( array_values( array_filter( $dct_alle, fn( $s ) => $s['saison'] === $dct_s['saison'] ) ), 'tag' ), true ) ); ?></b></p>
 				</li>
 				<?php endforeach; ?>

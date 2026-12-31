@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.77.2' );
+define( 'DCT_VERSION', '4.78.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -140,6 +140,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_register_script( 'dct-laeufe', "$basis/js/laeufe.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	if ( $skript ) {
 		wp_enqueue_script( 'dct-' . $skript, "$basis/js/$skript.js", array_merge( in_array( $skript, array( 'rechner', 'geburtstag', 'spielarchiv', 'saison', 'spielzeit', 'raetsel', 'elf', 'abpfiff', 'prognose', 'minuten', 'deine-spiele', 'tippspiel', 'vergleich', 'torjaeger', 'chancen', 'schal', 'zu-hause' ), true ) ? array( 'dct-bild' ) : array(), in_array( $skript, array( 'prognose', 'rechner', 'spieltag' ), true ) ? array( 'dct-laeufe' ) : array(), 'deine-spiele' === $skript || 'saison' === $skript && dct_zettel_gewaehlt() && dct_dein_seite() ? array( 'dct-dabei' ) : array(), 'tippspiel' === $skript ? array( 'dct-tipp' ) : array() ), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		if ( 'raetsel' === $skript ) {
+			wp_enqueue_script( 'dct-werwars', "$basis/js/werwars.js", array( 'dct-bild' ), DCT_VERSION, array( 'strategy' => 'defer' ) );
+		}
 		if ( 'saison' === $skript && dct_zettel_gewaehlt() ) {
 			wp_enqueue_script( 'dct-spielbild', "$basis/js/spielbild.js", array( 'dct-bild' ), DCT_VERSION, array( 'strategy' => 'defer' ) );
 		}

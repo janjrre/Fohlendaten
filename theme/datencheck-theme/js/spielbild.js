@@ -43,7 +43,7 @@
 		if ( ab ) c.fillText( 'hinten', 0, achse + DICK + Math.min( u / 2 + 10, 44 ) );
 		const unten = y + h + 48;
 		c.fillText( 'Anpfiff', x0, unten );
-		c.textAlign = 'center'; c.fillText( d.dauer > 90 ? 'Pause' : 'Halbzeit', x( 45 ), unten );
+		c.textAlign = 'center'; c.fillText( 'Halbzeit', x( 45 ), unten );
 		if ( d.dauer > 90 ) c.fillText( '90.', x( 90 ), unten );
 		c.textAlign = 'right'; c.fillText( 'Abpfiff', b, unten ); c.textAlign = 'left';
 	};

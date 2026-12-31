@@ -13,13 +13,50 @@ function dct_suche_treffer( $frage ) {
 	if ( strlen( $q ) < 2 ) {
 		return array();
 	}
-	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
-	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	// „live“ meint die Seite, nicht Liverpool: Was genau so heißt, kommt vor dem, was nur so anfängt.
+	// „live“ meint die Seite, nicht Liverpool, und „Schal“ nicht Schalke: Heißt eine Seite genau so, zählen nur noch ganze Wörter.
 	$seiten = dct_suche_werkzeuge( $q );
 	$genau  = array_filter( $seiten, fn( $t ) => $t[4] );
-	$aus    = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), $genau, dct_suche_spieler( $q, $hat ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_torjaeger( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht sonst der Anfang.
+	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( ! $genau && strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
+	// „Günther Netzer“ meint keinen Torschützen, der Günther heißt.
+	$nach    = dct_suche_nachnamen( $q );
+	$nur     = $nach === $q ? $hat : fn( $wort ) => str_contains( "-$nach-", "-$wort-" );
+	$trainer = dct_suche_trainer( $hat );
+	$knipser = dct_suche_torjaeger( $hat, array_diff( explode( '-', $q ), explode( '-', $nach ) ) );
+	// Bei „Mainz 2020“ ist der Verein gemeint, nicht der Torschütze Mainz.
+	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
+	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
+	$tore = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ) );
+	$wer  = array_merge( dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat, $frage ) );
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $genau, dct_suche_spieler( $q, $hat ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $trainer, $knipser, $tore, dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
+}
+
+/**
+ * Die Frage ohne Vornamen: „guenther-netzer“ wird „netzer“. Bleibt dabei nichts übrig oder steht nur ein Wort da, bleibt sie, wie sie ist.
+ */
+function dct_suche_nachnamen( $q ) {
+	static $vor = null;
+	$worte = explode( '-', $q );
+	if ( count( $worte ) < 2 ) {
+		return $q;
+	}
+	if ( null === $vor ) {
+		$vor = array( 'gerd', 'karl', 'heinz', 'franz', 'robert', 'thomas', 'manuel', 'mario', 'oliver', 'uwe', 'horst' );
+		foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_trainer_liste(), 0 ), array_column( dct_spieler_alle(), 'name' ) ) as $name ) {
+			$vor = array_merge( $vor, array_slice( explode( '-', dct_duell_kurz( $name ) ), 0, -1 ) );
+		}
+		$vor = array_unique( array_filter( $vor, fn( $v ) => strlen( $v ) > 2 && ! in_array( $v, array( 'van', 'von', 'den', 'der' ), true ) ) );
+	}
+	$ist  = fn( $w ) => (bool) array_filter( $vor, fn( $v ) => $v === $w || ( strlen( $w ) > 4 && $v[0] === $w[0] && dct_vertippt( $w, $v ) < 2 ) );
+	$rest = $worte;
+	// Der letzte Name ist nie ein Vorname: „Marek Heinz“.
+	foreach ( array_slice( $worte, 0, -1, true ) as $i => $w ) {
+		if ( $ist( $w ) ) {
+			unset( $rest[ $i ] );
+		}
+	}
+	return implode( '-', $rest );
 }
 
 /**
@@ -114,7 +151,7 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 		}
 	}
 	// „Bayern 2021“ oder „Bayern 5:0“: gleich die Spiele selbst.
-	$spiele = 1 === count( $wahl ) ? dct_suche_spiele( $vereine[ $wahl[0] ], $frage ) : array();
+	$spiele = 1 === count( $wahl ) ? dct_suche_spiele( $wahl[0], $frage ) : array();
 	if ( $spiele ) {
 		$letzte = $spiele;
 	}
@@ -125,21 +162,35 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 }
 
 /**
- * Die Spiele gegen einen Gegner aus dem genannten Jahr, der Spielzeit oder mit dem genannten Ergebnis, das jüngste zuerst.
+ * Die Spiele gegen einen Gegner aus dem genannten Jahr, der Spielzeit oder mit dem genannten Ergebnis, das jüngste zuerst, auch aus Pokal,
+ * Europapokal und Relegation. Steht der Wettbewerb dabei, dann nur daraus.
+ * Ohne Namen geht es um den Pokal eines Jahres: „Pokal 1995“.
  */
-function dct_suche_spiele( $spiele, $frage ) {
-	$jahr = preg_match( '~(?<!\d)((?:19|20)\d\d)(?!\d)~', $frage, $j ) ? (int) $j[1] : 0;
-	$zeit = $jahr && preg_match( '~(?<!\d)(?:19|20)\d\d\s*[/–-]\s*(?:(?:19|20)?\d\d)(?!\d)~u', $frage );
-	$erg  = preg_match( '~(?<!\d)(\d\d?)\s*:\s*(\d\d?)(?!\d)~', $frage, $e ) ? array( (int) $e[1], (int) $e[2] ) : null;
-	if ( ! $jahr && ! $erg ) {
+function dct_suche_spiele( $name, $frage ) {
+	$jahr  = preg_match( '~(?<!\d)((?:19|20)\d\d)(?!\d)~', $frage, $j ) ? (int) $j[1] : 0;
+	$zeit  = $jahr && preg_match( '~(?<!\d)(?:19|20)\d\d\s*[/–-]\s*(?:(?:19|20)?\d\d)(?!\d)~u', $frage );
+	$erg   = preg_match( '~(?<!\d)(\d\d?)\s*:\s*(\d\d?)(?!\d)~', $frage, $e ) ? array( (int) $e[1], (int) $e[2] ) : null;
+	// „Bayern Pokal“ meint beide Wettbewerbe, „Köln Europapokal“ und „Bochum Relegation“ nur den einen.
+	$pokal = preg_match( '~relegation~i', $frage ) ? 'Relegation' : ( preg_match( '~europa|uefa|champions|landesmeister~i', $frage ) ? 'Europa' : ( preg_match( '~dfb~i', $frage ) ? 'DFB-Pokal' : ( preg_match( '~pokal~i', $frage ) ? 'Pokal' : '' ) ) );
+	$passt = fn( $w ) => match ( $pokal ) {
+		'', 'Pokal' => true,
+		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation' ), true ),
+		default     => $w === $pokal,
+	};
+	if ( '' === $name ? ! $jahr || ! $pokal : ! $jahr && ! $erg && ! $pokal ) {
 		return array();
 	}
+	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_relegation() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
+	// Beim Pokal eines Jahres steht das Finale vorn.
+	$finale = fn( $s ) => (int) ( '' === $name && 'Finale' === $s['runde'] );
+	usort( $spiele, fn( $a, $b ) => array( $finale( $b ), $b['datum'] ) <=> array( $finale( $a ), $a['datum'] ) );
 	$aus = array();
-	foreach ( array_reverse( $spiele ) as $s ) {
+	foreach ( $spiele as $s ) {
 		$im  = $zeit ? dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ) : (int) wp_date( 'Y', $s['datum'] );
-		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? dct_zettel_am( $s['datum'] ) : '';
+		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? ( isset( $s['wett'] ) ? dct_pokal_zettel_url( $s ) : dct_zettel_am( $s['datum'] ) ) : '';
 		if ( $url && count( $aus ) < 4 ) {
-			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ), wp_date( 'j. F Y', $s['datum'] ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
+			$lang  = empty( $s['elfer'] ) ? ( empty( $s['lang'] ) ? '' : ' n. V.' ) : ' n. E.';
+			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['sicher'] ? wp_date( 'j. F Y', $s['datum'] ) : wp_date( 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
 		}
 	}
 	return $aus;
@@ -149,7 +200,7 @@ function dct_suche_spiele( $spiele, $frage ) {
  * Gegner aus Europapokal und DFB-Pokal, die es in der Liga nie gab: „Real Madrid“, „Inter“, „Lissabon“, „Viersen“.
  * Im DFB-Pokal muss der ganze Name dastehen, sonst käme bei „Bayern“ auch Hof.
  */
-function dct_suche_europa( $q, $hat ) {
+function dct_suche_europa( $q, $hat, $frage ) {
 	$seite = dct_pokal_seite();
 	if ( ! $seite ) {
 		return array();
@@ -162,13 +213,15 @@ function dct_suche_europa( $q, $hat ) {
 			$gut   = count( array_filter( $worte, $hat ) );
 			if ( $gut && ( 'g' === $vor || count( $worte ) === $gut ) && ! isset( dct_duell_vereine()[ $name ] ) ) {
 				$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
-				$aus[] = array( $gut, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ) ) );
+				$aus[] = array( $gut, $name, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ) ) );
 			}
 		}
 	}
 	// „Real Madrid“ meint nicht auch Saragossa: Wer die meisten Wörter trifft, gewinnt.
 	$best = $aus ? max( array_column( $aus, 0 ) ) : 0;
-	return array_slice( array_column( array_filter( $aus, fn( $a ) => $a[0] === $best ), 1 ), 0, 4 );
+	$aus  = array_values( array_filter( $aus, fn( $a ) => $a[0] === $best ) );
+	// „Inter 7:1“ oder „Real Madrid 1985“: gleich das Spiel dazu.
+	return array_merge( array_slice( array_column( $aus, 2 ), 0, 4 ), 1 === count( $aus ) ? dct_suche_spiele( $aus[0][1], $frage ) : array() );
 }
 
 /**
@@ -181,13 +234,54 @@ function dct_suche_spielzeiten( $frage ) {
 		$jahre = ( $j + 1 ) % 100 === (int) $t[2] % 100 ? array( $j ) : array();
 	} elseif ( preg_match( '~(?<!\d)((?:19|20)\d\d)(?!\d)~', $frage, $t ) ) {
 		$jahre = array( (int) $t[1] - 1, (int) $t[1] );
+		// Mit einem Monat ist klar, welche der beiden gemeint ist.
+		$monat = dct_suche_monatszahl( $frage );
+		$jahre = $monat ? array( $jahre[ $monat > 6 ? 1 : 0 ] ) : $jahre;
 	}
 	$aus = array();
 	foreach ( $jahre as $j ) {
+		if ( (int) ( dct_saison()['jahr'] ?? 0 ) === $j && dct_seite_url( 'saison' ) ) {
+			$aus[] = array( 'Saison', dct_zeit_name( $j ), 'Die laufende Saison: Tabelle, Ergebnisse und Termine', dct_seite_url( 'saison' ) );
+			continue;
+		}
 		$z = dct_spielzeit_url( $j ) ? dct_spielzeit( $j ) : null;
 		if ( $z ) {
 			$aus[] = array( 'Spielzeit', dct_zeit_name( $j ), ucfirst( dct_spielzeit_rang( $z ) ), dct_spielzeit_url( $j ) );
 		}
+	}
+	return $aus;
+}
+
+/** Der Monat in „Dezember 2026“, 0 ohne Monat. Abkürzungen zählen auch, „Mai“ nicht in „Mainz“. */
+function dct_suche_monatszahl( $frage ) {
+	return preg_match( '~(?<!\p{L})(jan|feb|mär|apr|mai|jun|jul|aug|sep|okt|nov|dez)(?:uar|ruar|z|il|i|ust|t|tember|ober|ember)?\.?(?!\p{L})~iu', $frage, $t ) ? 1 + (int) array_search( mb_strtolower( $t[1] ), array( 'jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez' ), true ) : 0;
+}
+
+/**
+ * „Dezember 2026“: die Spiele aus diesem Monat, wenn sonst nichts dabeisteht. Mit einem Tag davor ist nur dieses eine Spiel gemeint.
+ */
+function dct_suche_monat( $frage ) {
+	$monat = dct_suche_monatszahl( $frage );
+	if ( ! $monat || ! preg_match( '~^\s*\p{L}+\.?\s+((?:19|20)\d\d)\s*$~u', $frage, $t ) ) {
+		return array();
+	}
+	$jahr = (int) $t[1] - ( $monat > 6 ? 0 : 1 );
+	$aus  = array();
+	foreach ( dct_zettel_kette( $jahr ) as $z ) {
+		if ( sprintf( '%d%02d', $t[1], $monat ) === wp_date( 'Ym', $z['zeit'] ) ) {
+			$aus[] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : '' ), wp_date( 'j. F Y', $z['zeit'] ) . ( $z['pokal'] ? ', ' . dct_pokal_name( dct_zettel_wett( $z ) ) : '' ), dct_zettel_url( $z, $jahr ) );
+		}
+	}
+	return array_slice( $aus, 0, 7 );
+}
+
+/**
+ * Zwei Spiele, die am grünen Tisch entschieden wurden: Wer nach der Kastanie oder dem Pfosten sucht, meint sie.
+ */
+function dct_suche_besonders( $q ) {
+	$aus = array();
+	foreach ( array( '3. April 1971' => array( 'pfosten', 'pfostenbruch', 'torpfosten', 'spielabbruch' ), '11. September 1993' => array( 'kahn', 'kastanie', 'kastanienwurf', 'annulliert', 'wiederholungsspiel' ) ) as $tag => $worte ) {
+		$aus = array_merge( $aus, array_intersect( explode( '-', $q ), $worte ) ? dct_suche_tag( $tag ) : array() );
 	}
 	return $aus;
 }
@@ -202,14 +296,15 @@ function dct_suche_trainer( $hat ) {
 }
 
 /**
- * Gladbacher Torschützen seit 1965 mit ihrer Zahl, höchstens drei.
+ * Gladbacher Torschützen seit 1965 mit ihrer Zahl, höchstens drei. Steht in der Frage ein Vorname, muss er ungefähr passen: „Gerd Müller“ ist nicht Ludwig Müller.
  */
-function dct_suche_torjaeger( $hat ) {
+function dct_suche_torjaeger( $hat, $vornamen = array() ) {
 	$url  = dct_seite_url( 'torjaeger' );
 	$alle = $url ? dct_torjaeger() : array();
 	// „Peter Nielsen“ meint nicht auch Carsten.
 	$wer = array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( $s['name'] ) ) );
-	$wer = $wer ? $wer : array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( explode( ',', $s['wer'] )[0] ) ) );
+	$vor = fn( $s ) => ! $vornamen || array_filter( $vornamen, fn( $w ) => dct_vertippt( $w, strtok( dct_duell_kurz( $s['name'] ), '-' ) ) < 3 );
+	$wer = $wer ? $wer : array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( explode( ',', $s['wer'] )[0] ) ) && $vor( $s ) );
 	return array_map( fn( $s ) => array( 'Torjäger', $s['name'], $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $s['platz'] : dct_torjaeger_unterzeile( $s ), dct_torseite_url( $s['wer'] ) ?: $url . '#' . $s['kurz'] ), array_slice( array_values( $wer ), 0, 3 ) );
 }
 
@@ -271,11 +366,14 @@ function dct_suche_werkzeuge( $q ) {
 		array( 'datenschutz', 'Datenschutz', 'Welche Daten anfallen und was davon bleibt', 'datenschutz dsgvo cookie cookies einwilligung' ),
 		array( 'bildnachweise', 'Bildnachweise', 'Alle Fotos mit Urheber und Lizenz', 'bildnachweis bildnachweise bildrechte urheber lizenz fotografen' ),
 	);
+	// Kurze und allgemeine Wörter zählen nur ganz: „mail“ steckt sonst in Mailand, „live“ in Liverpool, „Platz“ im Platzverweis. Und eine rote Karte ist keine Landkarte.
+	$ganz = array( 'karte', 'platz', 'meine', 'stadt', 'fahrt', 'reise', 'punkte', 'stand' );
+	$q    = trim( (string) preg_replace( '~(?<![a-z])(?:rote?|gelbe?|gelb-rote?|gelbrote?)-karten?(?![a-z])~', '', $q ), '-' );
 	$alle = array_merge( dct_werkzeuge(), array_map( fn( $s ) => array( 'name' => $s[1], 'text' => $s[2], 'worte' => $s[3], 'url' => dct_seite_url( $s[0] ) ), $fest ) );
 	$aus  = array();
 	foreach ( $alle as $w ) {
 		$worte = explode( ' ', $w['worte'] );
-		$passt = array_filter( $worte, fn( $wort ) => str_contains( strlen( $wort ) > 3 ? "-$q" : "-$q-", strlen( $wort ) > 3 ? "-$wort" : "-$wort-" ) );
+		$passt = array_filter( $worte, fn( $wort ) => str_contains( "-$q-", strlen( $wort ) > 4 && ! in_array( $wort, $ganz, true ) ? "-$wort" : "-$wort-" ) );
 		if ( $w['url'] && $passt ) {
 			$aus[] = array( 'Seite', $w['name'], $w['text'], $w['url'], in_array( $q, $worte, true ) || dct_duell_kurz( $w['name'] ) === $q, max( array_map( 'strlen', $passt ) ) );
 		}
@@ -284,18 +382,24 @@ function dct_suche_werkzeuge( $q ) {
 	return array_slice( $aus, 0, 3 );
 }
 
+/** „78“ meint 1978, „26“ meint 2026. */
+function dct_suche_jahr( $jahr ) {
+	return (int) $jahr + ( (int) $jahr > 99 ? 0 : ( (int) $jahr > 60 ? 1900 : 2000 ) );
+}
+
 /**
- * „7.1.1967“ oder „7. Januar 1967“: das Spiel von diesem Tag.
+ * „7.1.1967“, „7.1.67“ oder „7. Januar 1967“: das Spiel von diesem Tag.
  */
 function dct_suche_tag( $frage ) {
 	$monate = array( 'jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez' );
-	if ( ! preg_match( '~(?<!\d)(\d{1,2})\.\s*(?:(\d{1,2})\.|(\p{L}{3})\p{L}*\.?)\s*((?:19|20)\d\d)(?!\d)~u', $frage, $t ) ) {
+	if ( ! preg_match( '~(?<!\d)(\d{1,2})\.\s*(?:(\d{1,2})\.|(\p{L}{3})\p{L}*\.?)\s*((?:19|20)?\d\d)(?!\d)~u', $frage, $t ) ) {
 		return array();
 	}
 	$monat = $t[2] ? (int) $t[2] : 1 + (int) array_search( mb_strtolower( $t[3] ), $monate, true );
 	$monat = $t[2] || in_array( mb_strtolower( $t[3] ), $monate, true ) ? $monat : 0;
+	$t[4]  = dct_suche_jahr( $t[4] );
 	$aus   = array();
-	if ( checkdate( $monat, (int) $t[1], (int) $t[4] ) ) {
+	if ( checkdate( $monat, (int) $t[1], $t[4] ) ) {
 		$tag = ( new DateTimeImmutable( sprintf( '%d-%02d-%02d 12:00', $t[4], $monat, $t[1] ), wp_timezone() ) )->getTimestamp();
 		$da  = array_filter( array( dct_zettel_vom( $tag ), dct_zettel_vom( $tag, true ) ) );
 		$da  = $da ? $da : array_filter( dct_zettel_kommende(), fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === wp_date( 'Ymd', $tag ) );
@@ -307,22 +411,47 @@ function dct_suche_tag( $frage ) {
 }
 
 /**
- * „koeln“ findet dasselbe wie „Köln“: Namen, die es hier gibt, bekommen ihre Umlaute zurück. „7.1.1967“ wird zu „7. Januar 1967“, so steht es in den Beiträgen.
+ * „koeln“ und „Koln“ finden dasselbe wie „Köln“: Wörter, die es hier gibt, bekommen ihre Umlaute zurück. „7.1.67“ wird zu „7. Januar 1967“, so steht es in den Beiträgen,
+ * und „Günther Netzer“ zu Günter.
  */
 function dct_suche_umlaute( $frage ) {
-	$frage = preg_replace_callback( '~(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.\s?((?:19|20)\d\d)(?!\d)~', fn( $t ) => checkdate( (int) $t[2], (int) $t[1], (int) $t[3] ) ? (int) $t[1] . '. ' . $GLOBALS['wp_locale']->get_month( (int) $t[2] ) . ' ' . $t[3] : $t[0], $frage );
-	if ( ! preg_match( '/[aou]e/i', $frage ) ) {
+	$frage = preg_replace_callback( '~(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.\s?((?:19|20)?\d\d)(?![\d.])~', fn( $t ) => checkdate( (int) $t[2], (int) $t[1], dct_suche_jahr( $t[3] ) ) ? (int) $t[1] . '. ' . $GLOBALS['wp_locale']->get_month( (int) $t[2] ) . ' ' . dct_suche_jahr( $t[3] ) : $t[0], $frage );
+	$frage = preg_replace_callback( '~(\d{1,2}\.\s?\p{L}{3,9})\s(\d\d)(?!\d|:|\s?Uhr)~u', fn( $t ) => dct_suche_monatszahl( $t[1] ) ? $t[1] . ' ' . dct_suche_jahr( $t[2] ) : $t[0], $frage );
+	if ( ! preg_match( '/\p{L}{4}/u', $frage ) ) {
 		return $frage;
 	}
-	$namen = array( 'Bökelberg', 'Mönchengladbach', 'München', 'Müller', 'Türkei', 'Europäisch', 'Verlängerung', 'Rückrunde', 'Schützen', 'Torjäger', 'Gerüchte', 'Verträge', 'Zuschüsse' );
+	$namen = array( 'Bökelberg', 'Mönchengladbach', 'München', 'Müller', 'Türkei', 'Europäisch', 'Verlängerung', 'Rückrunde', 'Schützen', 'Torjäger', 'Gerüchte', 'Verträge', 'Zuschüsse', 'Büchsenwurf', 'Büchse', 'Rätsel', 'Überraschung', 'Überraschungen', 'Länderspiel', 'Stürmer', 'Torhüter', 'Rückennummer', 'Aufstellung', 'Fanfreundschaft' );
 	preg_match_all( '/\p{L}+/u', implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( dct_torjaeger() ) ) . ' ' . implode( ' ', array_column( dct_spieler_alle(), 'name' ) ) . ' ' . implode( ' ', $namen ), $m );
-	$mit = array();
+	$mit  = array();
+	$ohne = array();
+	$da   = array_flip( array_map( 'mb_strtolower', $m[0] ) );
 	foreach ( $m[0] as $w ) {
 		if ( preg_match( '/[äöüÄÖÜ]/u', $w ) ) {
 			$mit[ dct_duell_kurz( $w ) ] = $w;
+			$ohne[ mb_strtolower( remove_accents( strtr( $w, array( 'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'Ä' => 'A', 'Ö' => 'O', 'Ü' => 'U' ) ) ) ) ] = $w;
 		}
 	}
-	return preg_replace_callback( '/\p{L}{4,}/u', fn( $w ) => $mit[ strtolower( $w[0] ) ] ?? $w[0], $frage );
+	// „Kohler“ bleibt Kohler, wenn es ihn gibt. Unter fünf Buchstaben träfe es sonst auch andere Wörter, nur „Koln“ ist eindeutig.
+	$frage = preg_replace_callback( '/\p{L}{4,}/u', fn( $w ) => isset( $da[ mb_strtolower( $w[0] ) ] ) ? $w[0] : ( $mit[ strtolower( $w[0] ) ] ?? ( mb_strlen( $w[0] ) > 4 || 'koln' === strtolower( $w[0] ) ? $ohne[ strtolower( $w[0] ) ] ?? $w[0] : $w[0] ) ), $frage );
+	return dct_suche_vorname( $frage );
+}
+
+/**
+ * „Günther Netzer“ und „Stephan Effenberg“: Steht hinter einem fast richtigen Vornamen der Nachname eines Torschützen oder Trainers, wird er richtig geschrieben.
+ */
+function dct_suche_vorname( $frage ) {
+	if ( ! preg_match( '/(\p{L}{4,})\s+(\p{L}{3,})\s*$/u', $frage, $w ) ) {
+		return $frage;
+	}
+	$best = array( 3, '' );
+	foreach ( array_merge( array_column( dct_torjaeger(), 'name' ), array_column( dct_trainer_liste(), 0 ) ) as $name ) {
+		$teile = explode( ' ', $name, 2 );
+		if ( isset( $teile[1] ) && dct_duell_kurz( $teile[1] ) === dct_duell_kurz( $w[2] ) ) {
+			$n    = dct_vertippt( dct_duell_kurz( $w[1] ), dct_duell_kurz( $teile[0] ) );
+			$best = $n < $best[0] ? array( $n, $teile[0] ) : $best;
+		}
+	}
+	return $best[0] ? ( '' === $best[1] ? $frage : str_replace( $w[1], $best[1], $frage ) ) : $frage;
 }
 
 /**
@@ -373,7 +502,8 @@ function dct_suche_meintest( $frage ) {
 				continue;
 			}
 			$k = dct_duell_kurz( $w );
-			if ( $k === $q ) {
+			// „rote“ ist kein Tippfehler von „Roter“, bei Namen schon: „Dortmun“.
+			if ( $k === $q || ( ! $sicher && ( str_starts_with( $k, $q ) || str_starts_with( $q, $k ) ) ) ) {
 				continue 2;
 			}
 			$n = dct_vertippt( $q, $k );

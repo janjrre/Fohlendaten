@@ -1,10 +1,11 @@
 <?php
 /**
- * Seite „Rätsel“: jeden Tag eine andere Spielzeit an ihrer Tabellenlinie erkennen.
+ * Seite „Rätsel“: jeden Tag eine andere Spielzeit an ihrer Tabellenlinie erkennen und einen Torjäger an seinen Toren je Saison.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
 $dct_r = dct_raetsel();
+$dct_w = $dct_r ? dct_werwars( $dct_r['nr'] ) : null;
 while ( have_posts() ) :
 	the_post();
 	?>
@@ -18,6 +19,7 @@ while ( have_posts() ) :
 			$dct_url   = dct_spielzeit_url( $dct_z['jahr'] );
 			$dct_rang  = dct_raetsel_satz( $dct_z );
 			$dct_alt   = $dct_r['nr'] > 1 ? dct_raetsel( $dct_r['nr'] - 1 ) : null;
+			$dct_g     = $dct_alt && $dct_w ? dct_werwars( $dct_r['nr'] - 1 ) : null;
 			$dct_daten = array(
 				'nr'      => $dct_r['nr'],
 				'tag'     => wp_date( 'Y-m-d' ),
@@ -57,19 +59,52 @@ while ( have_posts() ) :
 						<h2 tabindex="-1"><?php echo esc_html( $dct_name ); ?></h2>
 						<p><?php echo esc_html( $dct_rang ); ?></p>
 						<?php if ( $dct_url ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_url ); ?>"><?php echo esc_html( 'Alle Spiele der Saison ' . $dct_name ); ?></a></p><?php endif; ?>
-						<?php foreach ( dct_spielzeit_geschichten( $dct_z['jahr'] ) as $dct_g ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_g ) ); ?>"><?php echo esc_html( 'Die Geschichte dazu: ' . dct_kurztitel( $dct_g ) ); ?></a></p><?php endforeach; ?>
+						<?php foreach ( dct_spielzeit_geschichten( $dct_z['jahr'] ) as $dct_p ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( 'Die Geschichte dazu: ' . dct_kurztitel( $dct_p ) ); ?></a></p><?php endforeach; ?>
 						<p class="raetsel__knoepfe" hidden><button type="button" class="knopf" data-teilen>Ergebnis teilen</button> <span role="status"></span></p>
 						<p class="raetsel__bilanz" hidden></p>
 					</div>
 				</details>
 			</div>
 		</div>
+			<?php
+			if ( $dct_w ) :
+				$dct_s = $dct_w['schuetze'];
+				$dct_t = array_sum( $dct_s['saisons'] );
+				$dct_d = max( array_keys( $dct_s['saisons'] ) ) - min( array_keys( $dct_s['saisons'] ) ) + 1;
+				$dct_l = dct_torseite_url( $dct_s['wer'] );
+				?>
+		<section class="werwars" id="torjaeger" aria-labelledby="w-titel" data-werwars="<?php echo esc_attr( wp_json_encode( array( 'nr' => $dct_w['nr'], 'loesung' => $dct_w['kurz'] ) ) ); ?>">
+			<header class="werwars__kopf">
+				<h2 class="ueberschrift" id="w-titel">Und wer traf so?</h2>
+				<p>Jede Säule ist eine Saison eines Torjägers. Die Zahl sagt, wie oft er in der Liga für Gladbach traf. <span class="mit-js">Zwölf Namen, vier Versuche.</span></p>
+			</header>
+			<figure class="werwars__bild">
+				<?php echo dct_werwars_saeulen( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				<figcaption><b><?php echo esc_html( dct_menge( $dct_t, 'Tor', 'Tore' ) . ' in ' . ( 1 === $dct_d ? 'einer Saison' : dct_zahlwort( $dct_d ) . ' Spielzeiten' ) ); ?></b><?php echo ( $dct_s['zweite'] ? '<span class="werwars__zweite">2. Liga</span>' : '' ) . ( $dct_d > count( $dct_s['saisons'] ) ? '<span>Lücke: kein Ligator für Gladbach</span>' : '' ); ?></figcaption>
+			</figure>
+			<div class="werwars__spiel">
+				<div class="werwars__wahl mit-js" role="group" aria-label="Wer war es?"><?php foreach ( $dct_w['wahl'] as $dct_k => $dct_n ) : ?><button type="button" data-wer="<?php echo esc_attr( $dct_k ); ?>"><?php echo esc_html( $dct_n ); ?></button><?php endforeach; ?></div>
+				<p class="screen-reader-text" role="status" data-ansage></p>
+				<dl class="raetsel__hinweise"><?php foreach ( $dct_w['hinweise'] as $dct_h ) : ?><div hidden><dt><?php echo esc_html( $dct_h[0] ); ?></dt><dd><?php echo esc_html( $dct_h[1] ); ?></dd></div><?php endforeach; ?></dl>
+				<details class="werwars__loesung klapp">
+					<summary>Auflösung</summary>
+					<div>
+						<p class="rubrik" data-urteil>Es war</p>
+						<h3 tabindex="-1"><?php echo esc_html( $dct_s['name'] ); ?></h3>
+						<p><?php echo esc_html( dct_torjaeger_unterzeile( $dct_s ) . '. ' . dct_torjaeger_satz( $dct_s ) ); ?></p>
+						<?php if ( $dct_l ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_l ); ?>"><?php echo esc_html( 'Alle Tore von ' . $dct_s['name'] ); ?></a></p><?php endif; ?>
+						<p class="raetsel__knoepfe mit-js"><button type="button" class="knopf" data-teilen>Ergebnis teilen</button> <span role="status"></span></p>
+					</div>
+				</details>
+			</div>
+		</section>
+			<?php endif; ?>
 		<div class="raetsel__fuss">
 			<?php if ( $dct_alt ) : ?>
-			<p><b>Gestern</b> war es <?php echo $dct_url ? '<a href="' . esc_url( dct_spielzeit_url( $dct_alt['zeit']['jahr'] ) ) . '">' . esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ) . '</a>' : esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ); ?>. <?php echo esc_html( dct_spielzeit_rang( $dct_alt['zeit'] ) ); ?>.</p>
+			<p><b>Gestern</b> war es <?php echo $dct_url ? '<a href="' . esc_url( dct_spielzeit_url( $dct_alt['zeit']['jahr'] ) ) . '">' . esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ) . '</a>' : esc_html( dct_zeit_name( $dct_alt['zeit']['jahr'] ) ); ?>. <?php echo esc_html( dct_spielzeit_rang( $dct_alt['zeit'] ) ); ?>.<?php echo $dct_g ? ' Der Torjäger war ' . dct_torseite_link( $dct_g['schuetze'] ) . '.' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			<?php endif; ?>
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Gesucht wird eine Saison in der Bundesliga, seit <?php echo (int) $dct_daten['von']; ?>. Um Mitternacht kommt die nächste. Dein Stand bleibt auf deinem Gerät, wir bekommen ihn nicht. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+			<p class="klein">Gesucht wird eine Saison in der Bundesliga, seit <?php echo (int) $dct_daten['von']; ?>. Um Mitternacht kommt <?php echo $dct_w ? 'beides neu' : 'die nächste'; ?>. Dein Stand bleibt auf deinem Gerät, wir bekommen ihn nicht. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</div>
 		<?php else : ?>
 		<div class="raetsel__innen"><header class="titelkopf titelkopf--gruen raetsel__kopf"><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Heute gibt es kein Rätsel. Schau morgen wieder vorbei.</p></header></div>

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.77.2
+Version: 4.78.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4434,6 +4434,8 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .tribuene { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tribuene :is(.ist-s, .ist-u, .ist-n) { fill: var(--f); }
 .tribuene.ist-gesiebt > :is(.ist-s, .ist-u, .ist-n, .offen, .fern) { opacity: .2; }
+/* Beim Sieben bleiben von einer Niederlage nur wenige flache Sitze: hell, sonst findet man sie nicht. */
+.tribuene__treffer .ist-n, .daheim__legende.ist-gesiebt .ist-n { --f: #fff; }
 .tribuene :is(.offen, .fern) { fill: none; stroke: var(--d-leise); stroke-width: .9; } .tribuene .fern { stroke: #fff; stroke-width: 1.2; }
 .tribuene__wahl { fill: none; stroke: #fff; stroke-width: 2.4; }
 .tribuene__platz path { fill: none; stroke: rgb(240 243 239 / .38); stroke-width: 1.5; } .tribuene__platz path:first-child { fill: var(--gruen); stroke: none; } .tribuene__platz .netz { stroke: rgb(240 243 239 / .16); stroke-width: 1; }
@@ -4467,6 +4469,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .daheim__karten { padding: 3rem var(--seite); } .daheim__karten h2 { font-size: var(--g5); }
 .daheim__karten ul { display: grid; gap: 1.25rem; margin-top: 1.5rem; list-style: none; }
 .billett { --abriss: 6.75rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--abriss); background: var(--hell); color: var(--schwarz); -webkit-mask: radial-gradient(circle .55rem at calc(100% - var(--abriss)) 0, transparent 97%, #000) top/100% 51% no-repeat, radial-gradient(circle .55rem at calc(100% - var(--abriss)) 100%, transparent 97%, #000) bottom/100% 51% no-repeat; mask: radial-gradient(circle .55rem at calc(100% - var(--abriss)) 0, transparent 97%, #000) top/100% 51% no-repeat, radial-gradient(circle .55rem at calc(100% - var(--abriss)) 100%, transparent 97%, #000) bottom/100% 51% no-repeat; }
+.billett > div > .klein { margin-top: .35rem; line-height: 1.35; }
 .billett > div { padding: 1rem 1.25rem 1.1rem; border-top: .4rem solid var(--gruen); line-height: 1.35; }
 .billett h3 { font: 600 var(--t3)/1.3 var(--text); } .billett h3 a { color: inherit; text-decoration: none; } .billett h3 a::after { content: ""; position: absolute; inset: 0; } .billett h3 a:focus-visible { outline: 0; } .billett h3 a:focus-visible::after { outline: 3px solid var(--schwarz); outline-offset: -.6rem; }
 @media (hover: hover) { .billett:hover .billett__stand { color: var(--gruen); } }
@@ -4484,7 +4487,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .daheim__fuss { padding: 2.5rem var(--seite) 3rem; } .daheim__fuss h2 { font-size: var(--g4); } .daheim__fuss p { max-width: 40em; margin-top: .75rem; color: var(--d-text); } .daheim__fuss .klein { color: var(--d-leise); } .daheim__fuss a { color: #fff; }
 .silhouette--heim { --f: var(--d-nieder); } .silhouette--heim .ist-s { --f: var(--gruen-hell); } .silhouette--heim .ist-u { --f: var(--d-remis); }
 @media (min-width: 40rem) {
-	.daheim__karten ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .daheim__legende { column-gap: 1.25rem; font-size: var(--t3); }
+	.daheim__karten ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .billett h3 { min-height: 2.6em; } .daheim__legende { column-gap: 1.25rem; font-size: var(--t3); }
 	.daheim__oben { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; } .daheim__oben > :not(.daheim__stadion) { grid-column: 1 / -1; } .daheim__stadion { display: flex; flex-direction: column; } .daheim__raenge { margin: auto 0 0; padding-top: .75rem; } .daheim__zeichen { min-height: 5.5em; align-content: start; } .tribuene { overflow: visible; } .tribuene__jahre text { font-size: 15px; }
 	.daheim__gaeste > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
 	.daheim__tabelle { max-width: 58rem; } .daheim__tabelle thead th { font-size: var(--g3); } .daheim__tabelle tbody th { font-size: var(--t3); }
@@ -4515,6 +4518,39 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .spielbild button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 var(--t3)/1.35 var(--text); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .zettel__chancen > .spielbild { margin-top: 0; color: inherit; font-size: inherit; }
 @media print { .spielbild { display: none !important; } }
+
+/* Zweites Rätsel des Tages: Wer traf so? Säulen ohne Jahreszahlen, daneben zwölf Namen. */
+.werwars { display: grid; gap: 1.75rem; padding: 2.5rem var(--seite) 3rem; background: #fff; color: var(--schwarz); }
+.werwars .rubrik { color: var(--gruen); }
+.werwars :focus-visible { outline-color: var(--gruen); }
+.werwars__kopf p { max-width: 34em; margin-top: .75rem; }
+.werwars__saeulen { --hoch: clamp(9rem, 40vw, 18rem); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 6.5rem)); align-items: end; gap: clamp(2px, .8vw, .5rem); min-height: calc(var(--hoch) + 2rem); border-bottom: 2px solid var(--schwarz); list-style: none; }
+.werwars__saeulen b { display: block; margin-bottom: .3rem; font: 900 min(var(--g3), calc(66vw / var(--n)))/1 var(--titel); text-align: center; font-variant-numeric: tabular-nums; }
+.werwars__saeulen i { display: block; height: calc(var(--hoch) * var(--t) / var(--max)); background: var(--gruen); }
+.werwars__saeulen .ist-zweite i, .werwars__zweite::before { background: var(--balken); }
+.werwars__bild figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; margin-top: .75rem; font-size: var(--t2); }
+.werwars__bild figcaption b { font: 900 var(--g2)/1.05 var(--titel); }
+.werwars__zweite::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; vertical-align: -.1rem; }
+.werwars__wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.werwars__wahl button { min-height: 3rem; padding: .5rem .75rem; border: 2px solid transparent; background: var(--hell); font: 600 var(--t3)/1.2 var(--text); color: var(--schwarz); text-align: left; cursor: pointer; -webkit-hyphens: none; hyphens: none; }
+@media (hover: hover) { .werwars__wahl button:hover:not([aria-disabled="true"]) { background: var(--schwarz); color: #fff; } }
+.werwars__wahl [aria-disabled="true"] { color: var(--grau); cursor: default; }
+.werwars__wahl .ist-falsch { border-color: var(--linie); background: #fff; color: var(--grau); text-decoration: line-through; }
+.werwars__wahl .ist-richtig { background: var(--gruen); color: #fff; }
+.werwars .raetsel__hinweise:not(:has(> :not([hidden]))) { display: none; }
+.werwars__loesung { margin-top: 1.5rem; }
+.werwars__loesung summary { min-height: 2.75rem; padding: .75rem 0; font-weight: 700; }
+.werwars.ist-bereit .werwars__loesung summary { display: none; }
+.werwars__loesung h3 { margin: .125rem 0 .75rem; font: 900 var(--g5)/.95 var(--titel); } .werwars__loesung h3:focus { outline: none; }
+.werwars__loesung div > p + p { margin-top: .75rem; }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .werwars__wahl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {
+	.werwars { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.75rem 4rem; padding-block: 3rem 3.5rem; }
+	.werwars__spiel { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+	.werwars__saeulen { --hoch: clamp(12rem, 20vw, 18rem); }
+}
+@media (forced-colors: active) { .werwars__saeulen i, .werwars__zweite::before { forced-color-adjust: none; background: CanvasText; } .werwars__saeulen .ist-zweite i, .werwars__zweite::before { background: GrayText; } .werwars__wahl button { border-color: ButtonText; } .werwars__wahl .ist-falsch { border-color: GrayText; color: GrayText; } .werwars__wahl .ist-richtig { border-color: Highlight; } }
+@media print { .werwars__wahl { display: none; } .werwars__saeulen i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

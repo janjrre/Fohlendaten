@@ -5,6 +5,8 @@
  *
  * Jede Spielzeit in der Bundesliga kommt einmal dran, bevor sich eine wiederholt. Gespielt wird im Browser,
  * der eigene Stand bleibt auf dem Gerät.
+ *
+ * Darunter das zweite Rätsel: Wer traf so? Zu sehen sind nur die Ligatore je Saison, zwölf Torjäger stehen zur Wahl.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -118,4 +120,69 @@ function dct_raetsel_hinweis() {
 	return '<section class="raetselband" aria-labelledby="raetsel-titel" data-raetsel-nr="' . (int) $r['nr'] . '"><div class="raetselband__innen"><div><p class="rubrik">Rätsel des Tages</p><h2 class="ueberschrift" id="raetsel-titel">' . esc_html( get_the_title( $seite ) ) . '</h2>'
 		. '<p data-raetsel-text>Die Linie zeigt Gladbachs Weg durch die Tabelle. Du hast vier Versuche.</p><p><a class="knopf" href="' . $url . '">Mitraten</a></p></div>'
 		. '<a href="' . $url . '" tabindex="-1" aria-hidden="true">' . dct_raetsel_linie( $r['zeit'], false ) . '</a></div></section>';
+}
+
+/** Wer im zweiten Rätsel vorkommen kann: ab 15 Bundesligatoren. Wer zuletzt noch traf, fehlt, sonst änderte ein Tor die Reihenfolge mitten am Tag. */
+function dct_werwars_leute() {
+	$fertig = array_column( array_filter( dct_profil_zeiten(), fn( $z ) => ! $z['neu'] ), 'jahr' );
+	return $fertig ? array_filter( dct_torseiten(), fn( $s ) => $s['liga'] > 14 && $s['letzt']['saison'] < max( $fertig ) ) : array();
+}
+
+/**
+ * Der gesuchte Torjäger des Tages mit elf anderen zur Wahl und drei Hinweisen, vom schweren zum leichten. Null, wenn zu wenige da sind.
+ */
+function dct_werwars( $nr = null ) {
+	$nr    = $nr ?? dct_raetsel_nummer();
+	$leute = dct_werwars_leute();
+	$n     = count( $leute );
+	if ( $n < 24 ) {
+		return null;
+	}
+	$runde = (int) floor( ( $nr - 1 ) / $n );
+	$kurz  = array_keys( $leute );
+	usort( $kurz, fn( $a, $b ) => md5( "tor9387 $runde $a" ) <=> md5( "tor9387 $runde $b" ) );
+	$kurz = $kurz[ $nr - 1 - $runde * $n ];
+	$s    = $leute[ $kurz ];
+	// Die anderen haben ähnlich viele Tore, sonst verriete schon die Summe die Lösung.
+	$andere = array_diff_key( $leute, array( $kurz => 1 ) );
+	uasort( $andere, fn( $a, $b ) => array( abs( log( $a['liga'] / $s['liga'] ) ), $a['wer'] ) <=> array( abs( log( $b['liga'] / $s['liga'] ) ), $b['wer'] ) );
+	$andere = array_keys( array_slice( $andere, 0, 18, true ) );
+	usort( $andere, fn( $a, $b ) => md5( "wahl $nr $a" ) <=> md5( "wahl $nr $b" ) );
+	$wahl = array_intersect_key( $leute, array_flip( array_merge( array( $kurz ), array_slice( $andere, 0, 11 ) ) ) );
+	uasort( $wahl, fn( $a, $b ) => strtolower( remove_accents( $a['wer'] ) ) <=> strtolower( remove_accents( $b['wer'] ) ) );
+	return array( 'nr' => $nr, 'kurz' => $kurz, 'schuetze' => $s, 'wahl' => array_map( fn( $w ) => $w['name'], $wahl ), 'hinweise' => dct_werwars_hinweise( $s ) );
+}
+
+function dct_werwars_hinweise( $s ) {
+	$aus = array();
+	if ( $s['gegner'] ) {
+		$aus[] = array( 'Liebster Gegner', $s['gegner'][0] . ', ' . dct_menge( $s['gegner'][1], 'Tor', 'Tore' ) );
+	} elseif ( $s['pokal'] + $s['europa'] ) {
+		$aus[] = array( 'Dazu im DFB-Pokal und Europapokal', dct_menge( $s['pokal'] + $s['europa'], 'Tor', 'Tore' ) );
+	} else {
+		$aus[] = array( 'Vom Elfmeterpunkt', $s['elfer'] ? dct_menge( $s['elfer'], 'Tor', 'Tore' ) : 'Kein Tor' );
+	}
+	$jahr = dct_torjaeger_beste( $s );
+	$mit  = array_diff_key( dct_torjaeger_saison( $jahr ), array( $s['wer'] => 1 ) );
+	$wer  = array_key_first( $mit );
+	if ( null !== $wer ) {
+		$aus[] = array( 'In seiner besten Saison traf auch', dct_torjaeger()[ $wer ]['name'] . ', ' . dct_mal( $mit[ $wer ] ) );
+	}
+	list( $von, $bis ) = array( wp_date( 'Y', $s['erst']['zeit'] ), wp_date( 'Y', $s['letzt']['zeit'] ) );
+	$aus[]             = array( 'Bundesligatore für Gladbach', $von === $bis ? "nur $von" : 'zuerst ' . $von . ', zuletzt ' . $bis );
+	return $aus;
+}
+
+/** Die Säulen ohne Jahreszahlen: von der ersten bis zur letzten Saison mit Tor, dazwischen auch die ohne. */
+function dct_werwars_saeulen( $s ) {
+	$jahre = array_keys( $s['saisons'] );
+	$html  = '';
+	$nr    = 0;
+	foreach ( range( min( $jahre ), max( $jahre ) ) as $jahr ) {
+		++$nr;
+		$tore   = $s['saisons'][ $jahr ] ?? 0;
+		$zweite = $tore && 1 !== dct_torjaeger_liga( $jahr );
+		$html  .= '<li' . ( $zweite ? ' class="ist-zweite"' : '' ) . ' style="--t:' . $tore . '"><span class="screen-reader-text">' . $nr . '. Saison' . ( $zweite ? ' in der 2. Liga' : '' ) . ': ' . ( $tore ? '' : 'kein Tor' ) . '</span>' . ( $tore ? '<b>' . $tore . '</b>' : '' ) . '<i></i></li>';
+	}
+	return '<ol class="werwars__saeulen" style="--n:' . $nr . ';--max:' . max( $s['saisons'] ) . '">' . $html . '</ol>';
 }

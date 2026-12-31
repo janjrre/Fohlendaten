@@ -221,19 +221,27 @@ function dct_heim_kette( $spiele, $danach ) {
 	return $html;
 }
 
+/** Gab es das Ergebnis mehr als einmal: „Genauso hoch: Hertha 2016 und Bremen 2011“, sonst leer. */
+function dct_heim_genauso( $spiele, $hoch ) {
+	$auch = array_filter( $spiele, fn( $s ) => $s['tag'] !== $hoch['tag'] && $s['tore'] === $hoch['tore'] && $s['gegen'] === $hoch['gegen'] );
+	$auch = array_map( fn( $s ) => $s['gegner'] . "\u{a0}" . wp_date( 'Y', $s['datum'] ), array_reverse( array_values( $auch ) ) );
+	return $auch ? 'Genauso hoch: ' . ( count( $auch ) > 3 ? dct_menge( count( $auch ), 'weiteres Spiel', 'weitere Spiele' ) : dct_aufzaehlung( $auch ) ) : '';
+}
+
 /**
- * Die Eintrittskarten: array( Anlass, Spiel ). Beim nächsten Heimspiel fehlt das Ergebnis.
+ * Die Eintrittskarten: array( Anlass, Spiel, Zusatz ).
  */
 function dct_heim_karten() {
 	$berg = dct_heim_spiele( 'berg' );
 	$park = dct_heim_spiele( 'park' );
+	$hoch = array( dct_heim_hoechster( $berg ), dct_heim_hoechster( $park ) );
 	return array(
-		array( 'Das erste am Bökelberg', $berg[0] ),
-		array( 'Der höchste Sieg am Bökelberg', dct_heim_hoechster( $berg ) ),
-		array( 'Das letzte am Bökelberg', end( $berg ) ),
-		array( 'Das erste im Borussia-Park', $park[0] ),
-		array( 'Der höchste Sieg im Borussia-Park', dct_heim_hoechster( $park ) ),
-		array( 'Das jüngste', end( $park ) ),
+		array( 'Das erste Bundesligaspiel am Bökelberg', $berg[0], '' ),
+		array( 'Der höchste Sieg am Bökelberg', $hoch[0], dct_heim_genauso( $berg, $hoch[0] ) ),
+		array( 'Das letzte am Bökelberg', end( $berg ), '' ),
+		array( 'Das erste im Borussia-Park', $park[0], '' ),
+		array( 'Der höchste Sieg im Borussia-Park', $hoch[1], dct_heim_genauso( $park, $hoch[1] ) ),
+		array( 'Das jüngste', end( $park ), '' ),
 	);
 }
 

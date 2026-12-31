@@ -32,7 +32,7 @@ function dct_werkzeuge() {
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster hoechste', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit spielzeiten saisons 2-liga zweite-liga zweiten-liga meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell duelle angstgegner lieblingsgegner', 'dunkel' ),
-		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter titel', 'dunkel' ),
+		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter elfer titel', 'dunkel' ),
 		'grosse-abende'   => array( 'Große Abende', 'Pokal und Europa, mit dem Spielstand als Kurve', 'abend abende pokal pokalsieg europa europapokal uefa champions league landesmeister finale endspiel halbfinale legendaer unvergessen spielstand kurve', 'dunkel' ),
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Reicht das noch?', 'Tipp das Restprogramm im Rettungsrechner', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),
@@ -41,7 +41,7 @@ function dct_werkzeuge() {
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
 		'stadionheft'     => array( 'Das Stadionheft', 'Das nächste Spiel auf einem Blatt A4, zum Drucken und Falten', 'stadionheft heft programmheft drucken ausdrucken falten papier basteln pdf vorschau mitschreiben', 'gruen' ),
-		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
+		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison und einen Torjäger erraten', 'raetsel erraten', 'gruen' ),
 		'tippspiel'       => array( 'Tippspiel', 'Jedes Spiel von Gladbach tippen, gegen unsere Rechnung', 'tipp tipps tippen tippspiel tipprunde kicktipp ergebnis vorhersage naechstes punkte', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'dunkel' ),
@@ -321,7 +321,7 @@ function dct_werkzeug_fund( $w ) {
 			$n = dct_heft_spiel();
 			return $n ? 'Das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $n ) ) . ' auf einem Blatt A4. Drucken, einmal schneiden, falten, mitnehmen.' : $w['text'] . '.';
 		case 'raetsel':
-			return 'Eine Kurve, ein Jahr. Erkennst du die Saison?';
+			return 'Eine Kurve, ein Jahr. Erkennst du die Saison? Dazu jeden Tag ein Torjäger.';
 		case 'begriffe':
 			$n = dct_begriffe();
 			return count( $n ) > 4 ? 'Von ' . $n[0]['worte'][0] . ' bis ' . end( $n )['worte'][0] . ': ' . count( $n ) . ' Begriffe aus den Datenchecks, kurz erklärt.' : $w['text'];
