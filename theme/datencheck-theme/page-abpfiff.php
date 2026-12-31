@@ -64,7 +64,7 @@ while ( have_posts() ) :
 			</section>
 			<section class="abpfiff__tabelle" aria-labelledby="a-tabelle">
 				<h2 class="ueberschrift" id="a-tabelle">Die Tabelle <span data-nach><?php echo esc_html( "nach $dct_m Minuten" ); ?></span></h2>
-				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th><th scope="col">Am Ende</th></tr></thead><tbody>
+				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th><th scope="col">Am Ende</th></tr></thead><tbody>
 					<?php foreach ( $dct_tab as $dct_i => $dct_t ) : ?>
 					<tr data-id="<?php echo (int) $dct_t['id']; ?>" data-ende="<?php echo (int) $dct_ende[ $dct_t['id'] ] + 1; ?>"<?php echo DCT_VEREIN === $dct_t['id'] ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) $dct_i + 1; ?></td><th scope="row"><?php echo esc_html( $dct_t['name'] ); ?></th><td><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></td><td><b><?php echo (int) $dct_t['punkte']; ?></b></td><td><?php echo (int) $dct_ende[ $dct_t['id'] ] + 1; ?>.</td></tr>
 					<?php endforeach; ?>

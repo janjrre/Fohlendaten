@@ -100,7 +100,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 	<section class="torseite__liste bank__saisons" aria-labelledby="b-saisons">
 		<h2 class="ueberschrift" id="b-saisons">Saison für Saison</h2>
 		<table>
-			<thead><tr><th scope="col">Saison</th><th scope="col"><abbr title="Siege">S</abbr></th><th scope="col"><abbr title="Unentschieden">U</abbr></th><th scope="col"><abbr title="Niederlagen">N</abbr></th><th scope="col"><span class="bank__lang">Punkte je Spiel</span><abbr class="bank__kurz" title="Punkte je Spiel" aria-hidden="true">Schnitt</abbr></th><th scope="col">Platz</th></tr></thead>
+			<thead><tr><th scope="col">Saison</th><th scope="col"><abbr title="Siege" aria-hidden="true">S</abbr><span class="screen-reader-text">Siege</span></th><th scope="col"><abbr title="Unentschieden" aria-hidden="true">U</abbr><span class="screen-reader-text">Unentschieden</span></th><th scope="col"><abbr title="Niederlagen" aria-hidden="true">N</abbr><span class="screen-reader-text">Niederlagen</span></th><th scope="col"><span class="bank__lang">Punkte je Spiel</span><abbr class="bank__kurz" title="Punkte je Spiel" aria-hidden="true">Schnitt</abbr></th><th scope="col">Platz</th></tr></thead>
 			<tbody>
 			<?php
 			foreach ( dct_bank_saisons( $dct_d ) as $dct_s ) :

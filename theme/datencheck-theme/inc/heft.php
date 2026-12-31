@@ -82,7 +82,7 @@ function dct_heft_lage( $s ) {
 			$html .= '<tr class="' . ( $i === $wir ? 'ist-wir' : ( $i === $die ? 'ist-die' : '' ) ) . ( null !== $vor && $i > $vor + 1 ? ' ist-luecke' : '' ) . '"><td>' . ( $i + 1 ) . '</td><th scope="row">' . esc_html( $z['name'] ) . '</th><td>' . (int) $z['tore'] . ':' . (int) $z['gegen'] . '</td><td><b>' . (int) $z['punkte'] . '</b></td></tr>';
 			$vor   = $i;
 		}
-		$html = '<table class="heft__tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>' . $html . '</tbody></table>';
+		$html = '<table class="heft__tabelle"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col">Tore</th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th></tr></thead><tbody>' . $html . '</tbody></table>';
 	}
 	$l = dct_liga();
 	foreach ( $l ? array( 'Gladbach' => DCT_VEREIN, $s['gegner'] => (int) $s['gegner_id'] ) : array() as $wer => $id ) {

@@ -928,6 +928,14 @@ $pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Li
 	return ! str_contains( dct_saisontore_html( $z ), '<ol' ) || count( $liga ) !== $z['tore'] + (int) ( 1970 === $jahr );
 } ), array() );
 $t_kopf = fn( $jahr ) => preg_match( '#<h2[^>]*>([^<]+)</h2>#', str_replace( "\u{a0}", ' ', dct_saisontore_html( dct_spielzeit( $jahr ) ) ), $m ) ? $m[1] : '';
+// „S“, „U“ und „Pkt.“ sind zum Ansehen. Vorgelesen wird das ganze Wort, denn title lesen die wenigsten Programme vor.
+$t_kurz = array();
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( get_template_directory(), FilesystemIterator::SKIP_DOTS ) ) as $datei ) {
+	if ( 'php' === $datei->getExtension() && preg_match_all( '#<abbr (?![^>]*aria-hidden)[^>]*>[^<]*</abbr>#', file_get_contents( $datei->getPathname() ), $m ) ) {
+		$t_kurz[ $datei->getFilename() ] = $m[0];
+	}
+}
+$pruefe( 'Abkürzungen: Zum Vorlesen steht überall das ganze Wort daneben', $t_kurz, array() );
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
 // Jeder Trainer mit mehr als einem Ligaspiel hat eine eigene Seite. Die Treppe endet bei Siegen minus Niederlagen, und kein Tor fehlt.
 // Überraschungen: zu jedem Bundesligaspiel eine Chance, und über alle Spiele hinweg stimmt sie ungefähr.

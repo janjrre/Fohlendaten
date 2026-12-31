@@ -363,7 +363,7 @@ function dct_saisonleiste( $d ) {
 }
 
 function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = true ) {
-	$html = '<div class="rolle"><table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
+	$html = '<div class="rolle"><table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele" aria-hidden="true">Sp.</abbr><span class="screen-reader-text">Spiele</span></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz" aria-hidden="true">Diff.</abbr><span class="screen-reader-text">Tordifferenz</span></th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$platz = $i + 1;
 		if ( $platz < $von || $platz > $bis ) {

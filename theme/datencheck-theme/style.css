@@ -186,7 +186,7 @@ button, summary { cursor: pointer; }
 .spiel__fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; }
 .spiel__fuss .pfeil { color: var(--schwarz); font-size: var(--t3); }
 
-.rolle { overflow-x: auto; scrollbar-width: thin; } /* Mit stark vergrößerter Schrift ist eine Tabelle breiter als das Handy. */
+.rolle { position: relative; overflow-x: auto; scrollbar-width: thin; } /* Mit stark vergrößerter Schrift ist eine Tabelle breiter als das Handy. */
 .tabelle { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tabelle abbr { text-decoration: none; }
 .tabelle :is(th, td) { padding: .5rem .25rem; border-bottom: 1px solid var(--linie); text-align: right; font-weight: 400; }

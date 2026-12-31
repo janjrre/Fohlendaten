@@ -115,7 +115,7 @@ while ( have_posts() ) :
 		<div class="prognose__rest">
 			<section aria-labelledby="p-tabelle">
 				<h2 class="ueberschrift" id="p-tabelle">So endet die Saison im Schnitt</h2>
-				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th><th scope="col"><abbr title="Relegation, in 100 Fällen">Rel.</abbr></th><th scope="col"><abbr title="Direkter Abstieg, in 100 Fällen">Abstieg</abbr></th></tr></thead><tbody>
+				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th><th scope="col"><abbr title="Relegation, in 100 Fällen" aria-hidden="true">Rel.</abbr><span class="screen-reader-text">Relegation, in 100 Fällen</span></th><th scope="col"><abbr title="Direkter Abstieg, in 100 Fällen" aria-hidden="true">Abstieg</abbr><span class="screen-reader-text">Direkter Abstieg, in 100 Fällen</span></th></tr></thead><tbody>
 					<?php
 					$dct_alle = $dct_p['vereine'];
 					uasort( $dct_alle, fn( $a, $b ) => $b['punkte'] <=> $a['punkte'] );

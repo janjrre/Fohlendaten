@@ -129,7 +129,7 @@ $dct_pass     = array_filter( array(
 		<div>
 			<h2 class="ueberschrift">Stationen</h2>
 			<table class="stationen">
-				<thead><tr><th scope="col">Saison</th><th scope="col">Verein</th><th scope="col">Spiele</th><?php if ( ! $dct_tw ) : ?><th scope="col">Tore</th><th scope="col"><abbr title="Vorlagen">Vorl.</abbr></th><?php endif; ?></tr></thead>
+				<thead><tr><th scope="col">Saison</th><th scope="col">Verein</th><th scope="col">Spiele</th><?php if ( ! $dct_tw ) : ?><th scope="col">Tore</th><th scope="col"><abbr title="Vorlagen" aria-hidden="true">Vorl.</abbr><span class="screen-reader-text">Vorlagen</span></th><?php endif; ?></tr></thead>
 				<tbody><?php foreach ( $dct_s['jahre'] as $dct_j ) : ?><tr><td><?php echo esc_html( $dct_j[0] ); ?></td><th scope="row"><?php echo esc_html( $dct_j[1] ); ?><small><?php echo esc_html( $dct_j[2] ); ?></small></th><td><?php echo (int) $dct_j[3]; ?></td><?php if ( ! $dct_tw ) : ?><td><?php echo (int) $dct_j[4]; ?></td><td><?php echo (int) $dct_j[5]; ?></td><?php endif; ?></tr><?php endforeach; ?></tbody>
 			</table>
 			<p class="klein">Nur Spiele in der Liga, ohne die laufende Saison in der Bundesliga.</p>
