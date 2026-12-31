@@ -71,10 +71,15 @@ function dct_chancen() {
 	return $aus;
 }
 
+/** Das 0:2 gegen Bremen 1971 kam vom Sportgericht, nicht vom Platz. Im Archiv steht dann der Grund statt der Torschützen. */
+function dct_chancen_gewertet( $s ) {
+	return ! empty( $s['schuetzen'] ) && ! preg_match( '/\d/', $s['schuetzen'] );
+}
+
 /** Die unwahrscheinlichsten Siege („s“) oder Niederlagen („n“). Bei gleicher Chance das jüngere Spiel zuerst. */
 function dct_chancen_liste( $aus, $anzahl ) {
 	$feld  = 's' === $aus ? 'sieg' : 'nieder';
-	$liste = array_filter( dct_chancen(), fn( $s ) => $s['aus'] === $aus );
+	$liste = array_filter( dct_chancen(), fn( $s ) => $s['aus'] === $aus && ! dct_chancen_gewertet( $s ) );
 	usort( $liste, fn( $a, $b ) => array( $a[ $feld ], $b['datum'] ) <=> array( $b[ $feld ], $a['datum'] ) );
 	return array_slice( $liste, 0, $anzahl );
 }
@@ -128,19 +133,53 @@ function dct_chancen_trotz( $prozent ) {
 }
 
 /**
- * Punkte je Saison, überall drei für einen Sieg: Jahr => array( Spiele, erwartet, geholt ).
+ * Punkte je Saison, überall drei für einen Sieg: Jahr => array( Spiele, erwartet, geholt ). Oder je Trainer, wenn $nach „trainer“ ist.
  */
-function dct_chancen_saisons() {
+function dct_chancen_saisons( $nach = 'saison' ) {
+	static $fertig = array();
+	if ( isset( $fertig[ $nach ] ) ) {
+		return $fertig[ $nach ];
+	}
 	$aus = array();
 	foreach ( dct_chancen() as $s ) {
-		$z    = &$aus[ $s['saison'] ];
+		$z    = &$aus[ $s[ $nach ] ];
 		$z    = $z ?? array( 0, 0, 0 );
 		$z[0] += 1;
 		$z[1] += ( 3 * $s['sieg'] + $s['remis'] ) / 1000;
 		$z[2] += $s['punkte'];
 		unset( $z );
 	}
+	$fertig[ $nach ] = $aus;
 	return $aus;
+}
+
+/**
+ * Für die Seite einer Spielzeit: der Sieg mit der kleinsten Chance und die Punkte über oder unter der Erwartung, wenn es drei
+ * oder mehr sind. Jeweils array( Zahl, Überschrift, Text ).
+ */
+function dct_chancen_spielzeit( $jahr ) {
+	$aus   = array();
+	$siege = array_filter( dct_chancen(), fn( $s ) => $s['saison'] === $jahr && 's' === $s['aus'] );
+	usort( $siege, fn( $a, $b ) => $a['sieg'] <=> $b['sieg'] );
+	if ( $siege && $siege[0]['prozent'][0] < 34 ) {
+		$aus[] = array( $siege[0]['prozent'][0] . "\u{a0}%", 'Kleinste Chance, trotzdem gewonnen', $siege[0]['tore'] . ':' . $siege[0]['gegen'] . ' ' . dct_gegen( $siege[0] ) . ', ' . dct_chancen_tag( $siege[0] ) );
+	}
+	$z = dct_chancen_saisons()[ $jahr ] ?? null;
+	$n = $z ? (int) round( $z[2] - $z[1] ) : 0;
+	if ( abs( $n ) > 2 ) {
+		$aus[] = array( dct_chancen_plus( $n ), 'Punkte ' . ( $n > 0 ? 'mehr' : 'weniger' ) . ' als erwartet', $z[2] . ' statt ' . ( $z[2] - $n ) . ', gemessen an den Chancen vor jedem Spiel' . ( $jahr < 1995 ? ', mit drei Punkten je Sieg' : '' ) );
+	}
+	return $aus;
+}
+
+/** Für die Seite eines Trainers: geholt und erwartet, ab zehn Bundesligaspielen. Null, wenn es weniger sind. */
+function dct_chancen_trainer( $nummern ) {
+	$z = array( 0, 0, 0 );
+	foreach ( array_intersect_key( dct_chancen_saisons( 'trainer' ), array_flip( $nummern ) ) as $t ) {
+		$z = array( $z[0] + $t[0], $z[1] + $t[1], $z[2] + $t[2] );
+	}
+	$n = (int) round( $z[2] - $z[1] );
+	return $z[0] > 9 ? $z[2] . ' Punkte aus ' . $z[0] . ' Bundesligaspielen, ' . ( $n ? ( 1 === abs( $n ) ? 'einer' : abs( $n ) ) . ( $n > 0 ? ' mehr' : ' weniger' ) . ' als nach den Chancen vor jedem Spiel zu erwarten' : 'genau so viele wie nach den Chancen vor jedem Spiel zu erwarten' ) : null;
 }
 
 /** „+17“, „−3“ oder „0“ */

@@ -81,7 +81,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 		<?php if ( count( $dct_vorn ) > 1 ) : ?>
 		<section class="torseite__gegner" aria-labelledby="b-tore">
 			<h2 class="ueberschrift" id="b-tore"><?php echo esc_html( 'Wer unter ' . $dct_nach . ' traf' ); ?></h2>
-			<p class="unterzeile">Tore in allen Pflichtspielen</p>
+			<p class="unterzeile"><?php echo esc_html( 'Tore in allen Pflichtspielen' . ( dct_bank_vor_65( $dct_b ) ? ' seit August 1965' : '' ) ); ?></p>
 			<ol style="--hoch:<?php echo (int) max( $dct_vorn ); ?>"><?php foreach ( $dct_vorn as $dct_w => $dct_x ) : ?><li style="--n:<?php echo (int) $dct_x; ?>"><b><?php echo (int) $dct_x; ?></b> <?php echo '<span>' . dct_torseite_link( array( 'wer' => $dct_w, 'name' => dct_torjaeger_name( $dct_w ) ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
 		</section>
 		<?php endif; ?>
@@ -90,9 +90,10 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 	<section class="torseite__gross bank__gross" aria-labelledby="b-gross">
 		<h2 id="b-gross"><?php echo esc_html( $dct_jetzt ? 'Der höchste Sieg bisher' : 'Der höchste Sieg' ); ?></h2>
 		<p><b><?php echo (int) $dct_hoch['tore'] . ':' . (int) $dct_hoch['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_hoch ) . ', ' . wp_date( 'j. F Y', $dct_hoch['datum'] ) . ( empty( $dct_hoch['wett'] ) ? '' : ', ' . $dct_hoch['wett'] ) ); ?></span></p>
+		<?php if ( $dct_d['hoch_auch'] ) : ?><p><?php echo esc_html( 'Genauso hoch: ' . implode( '; ', array_map( 'dct_bank_spiel', $dct_d['hoch_auch'] ) ) ); ?></p><?php endif; ?>
 		<?php if ( $dct_tore ) : ?>
 			<ol style="--dauer:<?php echo (int) $dct_z['dauer']; ?>" aria-hidden="true"><?php foreach ( $dct_tore as $dct_t ) : ?><li style="--m:<?php echo (int) min( $dct_t[0], $dct_z['dauer'] ); ?>"></li><?php endforeach; ?></ol>
-			<p class="bank__tore"><?php echo esc_html( implode( ', ', array_map( fn( $t ) => dct_zettel_minute( $t, $dct_z['dauer'] ) . ' ' . ( 'Eigentor' === $t[4] ? 'Eigentor ' : '' ) . $t[3], $dct_tore ) ) ); ?></p>
+			<p class="bank__tore"><?php echo esc_html( implode( ', ', array_map( fn( $t ) => str_replace( ' ', "\u{a0}", dct_zettel_minute( $t, $dct_z['dauer'] ) . ' ' . ( 'Eigentor' === $t[4] ? 'Eigentor ' : '' ) . $t[3] ), $dct_tore ) ) ); ?></p>
 		<?php endif; ?>
 		<?php $dct_url = dct_zettel_am( $dct_hoch['datum'], ! empty( $dct_hoch['wett'] ) ); if ( $dct_url ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_url ); ?>">Zum Spielzettel</a></p><?php endif; ?>
 	</section>

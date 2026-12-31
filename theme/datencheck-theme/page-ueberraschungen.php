@@ -17,6 +17,8 @@ while ( have_posts() ) :
 		if ( $dct_siege && count( $dct_saeulen ) > 20 ) :
 			$dct_erst    = $dct_siege[0];
 			$dct_wahl    = $dct_erst['prozent'][0];
+			$dct_traf    = dct_bank_zettel( $dct_erst );
+			$dct_traf    = $dct_traf ? dct_zettel_torsatz( $dct_traf ) : '';
 			$dct_stelle  = array_flip( array_keys( $dct_saeulen ) );
 			$dct_next    = dct_chancen_naechstes();
 			$dct_saisons = dct_chancen_saisons();
@@ -35,7 +37,7 @@ while ( have_posts() ) :
 			<div class="trainer__text">
 				<h1><?php echo esc_html( str_replace( 'Überraschungen', "Über\u{ad}raschungen", get_the_title() ) ); ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( $dct_erst['tore'] . ':' . $dct_erst['gegen'] . ' ' . dct_gegen( $dct_erst ) . ' ' . ( $dct_erst['sicher'] ? 'am ' : 'im ' ) . dct_chancen_tag( $dct_erst ) . ". Vor dem Anpfiff standen die Chancen bei $dct_wahl\u{a0}Prozent." ); ?></p>
-				<p class="titelkopf__satz"><?php echo esc_html( 'Wir haben für alle ' . $dct_zahl( count( dct_chancen() ) ) . ' Bundesligaspiele seit 1965 nachgerechnet, wie es vor dem Anpfiff aussah.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( ( $dct_traf ? $dct_traf . ' ' : '' ) . 'Wir haben für alle ' . $dct_zahl( count( dct_chancen() ) ) . ' Bundesligaspiele seit 1965 nachgerechnet, wie es vor dem Anpfiff aussah.' ); ?></p>
 			</div>
 			<?php if ( $dct_foto ) : ?>
 				<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb-breit', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
@@ -66,10 +68,10 @@ while ( have_posts() ) :
 			<?php endif; ?>
 		</section>
 		<div class="chance__listen">
-			<?php foreach ( array( array( 'c-siege', 'Da rechnete keiner mit', 'Siege mit der kleinsten Chance', $dct_siege ), array( 'c-nieder', 'Das hätte reichen müssen', 'Niederlagen, die am wenigsten zu erwarten waren', $dct_nieder ) ) as list( $dct_id, $dct_titel, $dct_unter, $dct_liste ) ) : ?>
+			<?php foreach ( array( array( 'c-siege', 'Da rechnete keiner mit', 'Siege mit der kleinsten Chance', $dct_siege ), array( 'c-nieder', 'Das hätte reichen müssen', 'Niederlagen, die am wenigsten zu erwarten waren. Die Zahl zeigt, wie wahrscheinlich sie waren', $dct_nieder ) ) as list( $dct_id, $dct_titel, $dct_unter, $dct_liste ) ) : ?>
 			<section aria-labelledby="<?php echo esc_attr( $dct_id ); ?>">
 				<h2 class="ueberschrift" id="<?php echo esc_attr( $dct_id ); ?>"><?php echo esc_html( $dct_titel ); ?></h2>
-				<p class="unterzeile"><?php echo esc_html( $dct_unter ); ?><span aria-hidden="true">. Im Balken von links: Sieg, Remis, Niederlage</span></p>
+				<p class="unterzeile"><?php echo esc_html( $dct_unter ); ?><?php if ( 'c-siege' === $dct_id ) : ?><span aria-hidden="true">. Im Balken von links: Sieg, Remis, Niederlage</span><?php endif; ?></p>
 				<ol><?php echo implode( '', array_map( 'dct_chancen_zeile', $dct_liste ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
 			</section>
 			<?php endforeach; ?>
@@ -91,7 +93,7 @@ while ( have_posts() ) :
 		<section class="chance__probe" aria-labelledby="c-probe">
 			<div>
 				<h2 class="ueberschrift" id="c-probe"><?php echo esc_html( 'Aus ' . $dct_je100( $dct_probe, 1 ) . ' Prozent wurden ' . $dct_je100( $dct_probe, 2 ) . ' von 100' ); ?></h2>
-				<p><?php echo esc_html( 'So gut trifft die Rechnung. Geprüft haben wir sie an allen ' . $dct_zahl( dct_chancen_datei()['liga'] ) . ' Bundesligaspielen seit 1965, auch an denen ohne Gladbach.' ); ?></p>
+				<p><?php echo esc_html( 'So gut trifft die Rechnung. Geprüft haben wir sie an allen ' . $dct_zahl( dct_chancen_datei()['liga'] ) . ' Bundesligaspielen von 1965 bis zum Sommer ' . ( 1 + max( array_keys( dct_chancen_datei()['spiele'] ) ) ) . ', auch an denen ohne Gladbach.' ); ?></p>
 			</div>
 			<ol><?php foreach ( $dct_stufen as $dct_k => $dct_s ) : ?><li style="--ist:<?php echo (int) $dct_je100( $dct_s, 2 ); ?>;--soll:<?php echo (int) $dct_je100( $dct_s, 1 ); ?>"><span><?php echo esc_html( ( $dct_k ? $dct_k * 10 . ' bis ' . ( $dct_k * 10 + 9 ) : 'unter 10' ) . "\u{a0}%" ); ?></span><i aria-hidden="true"></i><b><span class="screen-reader-text">Siege von 100: </span><?php echo (int) $dct_je100( $dct_s, 2 ); ?></b></li><?php endforeach; ?></ol>
 			<p class="chance__zeichen" aria-hidden="true"><span class="ist-ist">Siege von 100</span><span class="ist-soll">Erwartet</span></p>

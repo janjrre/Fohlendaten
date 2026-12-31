@@ -18,8 +18,8 @@
 	/* ---------- Die Anzeigetafel ---------- */
 	const wert = ( f ) => Math.min( MAX, Math.max( 0, Math.trunc( +f.value ) || 0 ) ), eingabe = () => felder.map( wert );
 	const melde = ( text ) => { hinweis.textContent = text; hinweis.hidden = ! text; };
-	/* Die Spiele, die schon einen Termin haben: mindestens drei, höchstens neun. Der letzte Spieltag steht zwar fest, liegt aber noch weit weg. */
-	const bald = () => { const l = offene(), n = l.findIndex( ( s ) => ! s.fest ); return l.slice( 0, Math.min( 9, Math.max( 3, n < 0 ? 9 : n ) ) ); };
+	/* Die nächsten sechs Spiele, wenn sie schon einen Termin haben, sonst drei: So gehen die Spalten auf. */
+	const bald = () => { const l = offene(), n = l.findIndex( ( s ) => ! s.fest ); return l.slice( 0, n < 0 || n > 5 ? 6 : 3 ); };
 	const naechstes = ( s ) => bald().find( ( x ) => x.zeit > s.zeit && ! mein.has( x.nr ) );
 	const tafel = () => {
 		if ( ! zettel || ! dran ) return;

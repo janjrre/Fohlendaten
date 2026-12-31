@@ -112,6 +112,7 @@ function dct_bank_rechne( $b ) {
 	$tief = array_values( array_filter( $alle, fn( $s ) => $s['tore'] < $s['gegen'] ) );
 	usort( $hoch, fn( $p, $q ) => array( $q['tore'] - $q['gegen'], $q['tore'], $p['datum'] ) <=> array( $p['tore'] - $p['gegen'], $p['tore'], $q['datum'] ) );
 	usort( $tief, fn( $p, $q ) => array( $q['gegen'] - $q['tore'], $q['gegen'], $p['datum'] ) <=> array( $p['gegen'] - $p['tore'], $p['gegen'], $q['datum'] ) );
+	$auch  = fn( $liste ) => array_values( array_filter( array_slice( $liste, 1 ), fn( $s ) => array( $s['tore'], $s['gegen'] ) === array( $liste[0]['tore'], $liste[0]['gegen'] ) ) );
 	$summe = fn( $liste ) => array_map( fn( $art ) => count( array_filter( $liste, fn( $s ) => dct_duell_art( $s ) === $art ) ), array( 's', 'u', 'n' ) );
 	return array(
 		'spiele'       => $spiele,
@@ -123,6 +124,8 @@ function dct_bank_rechne( $b ) {
 		'torschuetzen' => dct_bank_torschuetzen( $b ),
 		'hoch'         => $hoch[0] ?? null,
 		'tief'         => $tief[0] ?? null,
+		'hoch_auch'    => $auch( $hoch ),
+		'tief_auch'    => $auch( $tief ),
 		'titel'        => array_filter( $titel ),
 	);
 }
@@ -185,6 +188,17 @@ function dct_bank_saisons( $d ) {
 /** „3:2 gegen Neunkirchen, 14. August 1965“, im Pokal mit Wettbewerb. */
 function dct_bank_spiel( $s ) {
 	return $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ', ' . wp_date( 'j. F Y', $s['datum'] ) . ( empty( $s['wett'] ) ? '' : ', ' . $s['wett'] );
+}
+
+/** „, und bei Dortmund, 20. Februar 2022“: die anderen Spiele mit demselben Ergebnis. */
+function dct_bank_auch( $spiele ) {
+	$teile = array_map( fn( $s ) => preg_replace( '/^\d+:\d+ /', '', dct_bank_spiel( $s ) ), $spiele );
+	return $teile ? ( 1 === count( $teile ) ? ', und ' : '; ' ) . implode( '; ', $teile ) : '';
+}
+
+/** Weisweiler kam schon vor dem Aufstieg. Die Spiele aus der Regionalliga fehlen im Archiv. */
+function dct_bank_vor_65( $b ) {
+	return 19650801 > dct_trainer_liste()[ $b['zeiten'][0]['nr'] ][2];
 }
 
 /** „83 Siege mehr als Niederlagen“, „eine Niederlage mehr als Siege“ */
@@ -257,7 +271,7 @@ function dct_bank_fakten( $b, $d ) {
 		$s     = $saisons[ $von['saison'] ];
 		$e     = $saisons[ $bis['saison'] ];
 		$jahr  = $mehrere ? ' ' . wp_date( 'Y', $von['datum'] ) : '';
-		$aus[] = array( 'Übernommen' . $jahr, $von['stelle'] ? 'Auf ' . $platz( $s['davor'], $s['liga'] ) . ' nach ' . dct_menge( $von['stelle'], 'Spiel', 'Spielen' ) : ( $von['saison'] > 1965 ? 'Zur Saison ' . dct_zeit_name( $von['saison'] ) . ', nach ' . $platz( dct_spielzeit( $von['saison'] - 1 )['platz'], dct_spielzeit( $von['saison'] - 1 )['liga'] ) . ' im Jahr davor' : 'Ein Jahr vor dem Aufstieg in die Bundesliga' ) );
+		$aus[] = array( 'Übernommen' . $jahr, $von['stelle'] ? 'Auf ' . $platz( $s['davor'], $s['liga'] ) . ' nach ' . dct_menge( $von['stelle'], 'Spiel', 'Spielen' ) : ( $von['saison'] > 1965 ? 'Zur Saison ' . dct_zeit_name( $von['saison'] ) . ', nach ' . $platz( dct_spielzeit( $von['saison'] - 1 )['platz'], dct_spielzeit( $von['saison'] - 1 )['liga'] ) . ' im Jahr davor' : 'Im April 1964, ein Jahr vor dem Aufstieg in die Bundesliga' ) );
 		if ( dct_trainer_liste()[ $a['nr'] ][3] ) {
 			$aus[] = array( 'Abgegeben' . ( $mehrere ? ' ' . wp_date( 'Y', $bis['datum'] ) : '' ), 'Auf ' . $platz( $e['platz'], $e['liga'] ) . ( $e['bis'] < $e['alle'] ? ' nach ' . dct_menge( $e['bis'], 'Spiel', 'Spielen' ) : ' am Ende der Saison ' . dct_zeit_name( $e['jahr'] ) ) );
 		}
@@ -270,19 +284,21 @@ function dct_bank_fakten( $b, $d ) {
 	$je     = fn( $p ) => number_format( array_sum( $p ) / max( 1, count( $p ) ), 2, ',', '' );
 	$gut    = dct_bank_serie( $d['spiele'], fn( $s ) => 'n' !== $s['art'] );
 	$mies   = dct_bank_serie( $d['spiele'], fn( $s ) => 's' !== $s['art'] );
+	$chance = dct_chancen_trainer( array_column( $b['zeiten'], 'nr' ) );
 	$pokal  = array_sum( $d['pokal'] );
 	$zweite = count( array_filter( $d['spiele'], fn( $s ) => 2 === $s['liga'] ) );
 	foreach ( $b['aushilfe'] as $a ) {
 		$aus[] = array( 'Aushilfe', 'Im ' . wp_date( 'F Y', $a['spiele'][0]['datum'] ) . ' für ein Spiel, ' . $a['spiele'][0]['tore'] . ':' . $a['spiele'][0]['gegen'] . ' ' . dct_gegen( $a['spiele'][0] ) . '. Es zählt hier nicht mit' );
 	}
 	return array_values( array_filter( array_merge( array(
-		array( 'Das erste Spiel', dct_bank_spiel( $erst ) ),
+		array( dct_bank_vor_65( $b ) ? 'Das erste Bundesligaspiel' : 'Das erste Spiel', dct_bank_spiel( $erst ) ),
 		array( $amt ? 'Zuletzt' : 'Das letzte Spiel', dct_bank_spiel( $letzt ) ),
 	), $aus, array(
 		array( 'Daheim und auswärts', $je( $punkte( true ) ) . ' Punkte je Heimspiel, ' . $je( $punkte( false ) ) . ' auswärts' ),
+		$chance ? array( 'Geholt und erwartet', $chance ) : null,
 		$gut[0] > 3 ? array( 'Am längsten ungeschlagen', $gut[0] . ' Ligaspiele, ' . dct_zeitspanne( $gut[1], $gut[2] ) ) : null,
 		$mies[0] > 3 ? array( 'Am längsten ohne Sieg', $mies[0] . ' Ligaspiele, ' . dct_zeitspanne( $mies[1], $mies[2] ) ) : null,
-		$d['tief'] ? array( 'Die höchste Niederlage', dct_bank_spiel( $d['tief'] ) ) : null,
+		$d['tief'] ? array( $d['tief_auch'] ? 'Die höchsten Niederlagen' : 'Die höchste Niederlage', dct_bank_spiel( $d['tief'] ) . dct_bank_auch( $d['tief_auch'] ) ) : null,
 		$pokal ? array( 'Pokal und Europa', dct_menge( $pokal, 'Spiel', 'Spiele' ) . ': ' . implode( ', ', array_filter( array( $d['pokal'][0] ? dct_menge( $d['pokal'][0], 'Sieg', 'Siege' ) : '', $d['pokal'][1] ? $d['pokal'][1] . ' Remis' : '', $d['pokal'][2] ? dct_menge( $d['pokal'][2], 'Niederlage', 'Niederlagen' ) : '' ) ) ) ) : null,
 		dct_bank_relegation( $b, $d ) ? array( 'Relegation', dct_bank_relegation( $b, $d ) ) : null,
 		$zweite ? array( 'In der 2. Liga', $zweite . ' der ' . count( $d['spiele'] ) . ' Ligaspiele. Sie zählen nicht zum Punkteschnitt' ) : null,
@@ -298,7 +314,8 @@ function dct_bank_schnitt( $b ) {
 /** „Juli 1979 bis Juni 1987 und Juli 2006 bis Januar 2007. 291 Ligaspiele: 127 Siege, …“ */
 function dct_bank_satz( $b, $d ) {
 	$erfolge = array_merge( ...array_column( $b['zeiten'], 'erfolge' ) );
-	return ucfirst( dct_aufzaehlung( array_column( $b['zeiten'], 'zeit' ) ) ) . '. ' . count( $d['spiele'] ) . ' Ligaspiele: ' . dct_menge( $d['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $d['bilanz'][1] . ' Remis, ' . dct_menge( $d['bilanz'][2], 'Niederlage', 'Niederlagen' ) . '.' . ( $erfolge ? ' ' . implode( ', ', $erfolge ) . '.' : '' );
+	$zweite  = count( array_filter( $d['spiele'], fn( $s ) => 2 === $s['liga'] ) );
+	return ucfirst( dct_aufzaehlung( array_column( $b['zeiten'], 'zeit' ) ) ) . '. ' . count( $d['spiele'] ) . ' Ligaspiele: ' . dct_menge( $d['bilanz'][0], 'Sieg', 'Siege' ) . ', ' . $d['bilanz'][1] . ' Remis, ' . dct_menge( $d['bilanz'][2], 'Niederlage', 'Niederlagen' ) . '.' . ( $zweite ? ' ' . $zweite . ' davon in der 2. Liga, sie zählen nicht zum Schnitt.' : '' ) . ( $erfolge ? ' ' . implode( ', ', $erfolge ) . '.' : '' );
 }
 
 /* ---------- Das Bild ---------- */
@@ -411,12 +428,19 @@ function dct_bank_foto( $b ) {
 
 /* ---------- Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links ---------- */
 
+/** „56 Ligaspiele, davon 34 in der 2. Liga, 21 Siege, 0,59 Punkte je Bundesligaspiel.“ Der Schnitt gilt nur für die Bundesliga. */
+function dct_bank_beschreibung( $b ) {
+	$spiele = array_merge( ...array_column( $b['zeiten'], 'spiele' ) );
+	$siege  = count( array_filter( $spiele, fn( $s ) => 3 === $s['punkte'] ) );
+	$zweite = count( array_filter( $spiele, fn( $s ) => 2 === $s['liga'] ) );
+	return $b['name'] . ' als Trainer von Borussia Mönchengladbach: ' . count( $spiele ) . ' Ligaspiele, ' . ( $zweite ? "davon $zweite in der 2. Liga, " : '' ) . dct_menge( $siege, 'Sieg', 'Siege' ) . ', ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . ' Punkte je Bundesligaspiel. ' . ( $zweite ? 'Alle Ergebnisse.' : 'Jedes Ergebnis, alle Torschützen.' );
+}
 function dct_bank_kopf() {
 	return is_page( 'trainer' ) && ! is_404() ? dct_bank_gewaehlt() : array();
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$b = $post && 'trainer' === $post->post_name ? dct_bank_kopf() : array();
-	return $b ? $b['name'] . ' als Trainer von Gladbach' : $titel;
+	return $b ? $b['name'] . ' als Gladbach-Trainer: Bilanz und Ergebnisse' : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$b = 'trainer' === $post->post_name ? dct_bank_kopf() : array();
@@ -433,9 +457,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	if ( ! $b ) {
 		return $wert;
 	}
-	$spiele = array_merge( ...array_column( $b['zeiten'], 'spiele' ) );
-	$siege  = count( array_filter( $spiele, fn( $s ) => 3 === $s['punkte'] ) );
-	$text   = $b['name'] . ' als Trainer von Borussia Mönchengladbach: ' . count( $spiele ) . ' Ligaspiele, ' . dct_menge( $siege, 'Sieg', 'Siege' ) . ', ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . ' Punkte je Bundesligaspiel. Jedes Ergebnis, alle Torschützen.';
+	$text = dct_bank_beschreibung( $b );
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 add_filter( 'dcw_seo_graph', function ( $graph ) {

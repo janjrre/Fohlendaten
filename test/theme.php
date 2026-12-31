@@ -353,6 +353,16 @@ if ( $p ) {
 	$v = dct_prognose_vergleich( array( 'jahr' => 2026, 'verlauf' => array( 13 => array( .5662, .2 ), 14 => array( .6573, .16 ) ) ) );
 	$pruefe( 'Prognose: Vergleich nimmt nur Spieltage, die es gibt', array( array_keys( $v['werte'] ), $v['tag'], round( $v['ab'], 4 ), $v['abstand'] ), array( array( 13, 14 ), 14, .6928, 5 ) );
 	$pruefe( 'Prognose: Kein Vergleich in anderen Jahren', dct_prognose_vergleich( array( 'jahr' => 2031, 'verlauf' => array( 1 => array( .1, .1 ) ) ) ), null );
+	$prog = dct_prognose_programm( $p, $l );
+	if ( $prog ) {
+		$pruefe( 'Prognose: Das Programm zeigt fünf Vereine mit Gladbach, schwerstes zuerst', array( count( $prog ), in_array( DCT_VEREIN, array_column( $prog, 'id' ), true ), array_column( $prog, 'punkte' ) === ( function ( $w ) { sort( $w ); return $w; } )( array_column( $prog, 'punkte' ) ) ), array( 5, true, true ) );
+		$pruefe( 'Prognose: Schwere Spiele bringen weniger als leichtere', max( array( 0, ...array_column( array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => 'schwer' === $s['art'] ), 'wert' ) ) ) < min( array( 3, ...array_column( array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => 'leichter' === $s['art'] ), 'wert' ) ) ), true );
+		$schnitt = get_option( 'dct_prognose_basis' )['schnitt'];
+		$pruefe( 'Prognose: Zu Hause ist derselbe Gegner leichter, wenn die Liga daheim mehr trifft', $schnitt[0] < $schnitt[1] ? array() : array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $s ) => array_filter( array_merge( ...array_column( $prog, 'spiele' ) ), fn( $x ) => $x['gegner'] === $s['gegner'] && $x['heim'] && ! $s['heim'] && $x['wert'] <= $s['wert'] ) ), array() );
+	}
+	$spiel5 = array_fill( 0, 5, array() );
+	$drei   = fn( $a, $b, $c ) => dct_prognose_programm_text( array( array( 'id' => 1, 'name' => 'HSV', 'spiele' => $spiel5, 'punkte' => $a ), array( 'id' => DCT_VEREIN, 'name' => 'Gladbach', 'spiele' => $spiel5, 'punkte' => $b ), array( 'id' => 3, 'name' => 'Union', 'spiele' => $spiel5, 'punkte' => $c ) ) );
+	$pruefe( 'Prognose: Satz zum Programm', array( $drei( 5.96, 6.7, 7.3 ), $drei( 6.71, 6.7, 6.69 )[0] ), array( array( 'Der HSV hat jetzt das schwerste Programm', 'Ein durchschnittlicher Bundesligist würde aus Gladbachs nächsten fünf Spielen 6,7 Punkte holen. Beim HSV wären es 6,0, bei Union 7,3.' ), 'Alle haben es jetzt gleich schwer' ) );
 	$pruefe( 'Prognose: Restprogramm hat alle Spiele', count( dct_prognose_rest( $p, $l ) ), 34 - count( dct_abpfiff_spiele( $l, 91 ) ) );
 }
 // Spieltag live
@@ -958,11 +968,14 @@ $pruefe( 'Überraschungen: 1983/84 am weitesten über, 1998/99 am weitesten unte
 $t_z  = dct_zettel_finden( '2021-22/bayern-gladbach' );
 $t_f  = $t_z ? dct_zettel_fakten( $t_z )[0] ?? null : null;
 $pruefe( 'Überraschungen: der Spielzettel nennt dieselbe Chance und führt zur Liste', $t_f ? array( str_replace( "\u{a0}", ' ', $t_f[0] ), $t_f[1], str_contains( $t_f[2], 'Kein Gladbacher Bundesligasieg' ), $t_f[3] ) : null, array( '9 %', 'Siegchance vor dem Anpfiff', true, dct_seite_url( 'ueberraschungen' ) ) );
+$t_bk = dct_bank_alle()['lucien-favre'];
+$pruefe( 'Überraschungen: Saisonseite und Trainerseite nennen dieselben Punkte', array( array_column( dct_chancen_spielzeit( 1983 ), 0 ), str_starts_with( dct_chancen_spielzeit( 1998 )[0][2], '21 statt 39' ), array_filter( dct_chancen_saisons(), fn( $z, $j ) => isset( dct_chancen_datei()['spiele'][ $j ] ) && $z[2] !== array_sum( array_column( array_filter( dct_trainer_spiele(), fn( $s ) => $s['saison'] === $j ), 'punkte' ) ), ARRAY_FILTER_USE_BOTH ), str_starts_with( dct_chancen_trainer( array_column( $t_bk['zeiten'], 'nr' ) ), '248 Punkte aus 153 Bundesligaspielen, 19 mehr als' ) ), array( array( "19\u{a0}%", '+17' ), true, array(), true ) );
 $pruefe( 'Überraschungen: im Pokal steht keine Chance', array_filter( dct_zettel_fakten( current( array_filter( dct_zettel( 2016 ), fn( $z ) => $z['pokal'] ) ) ), fn( $f ) => str_contains( $f[1], 'Siegchance' ) ), array() );
 $pruefe( 'Überraschungen: Teilen-Bild da', (bool) dct_tb_ueberraschungen(), true );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );
 $pruefe( 'Trainerseiten: 27 oder mehr, jede Adresse ohne Umlaut, Ziege und Lichte haben keine', array( count( $t_bank ) > 26, array_filter( array_keys( $t_bank ), fn( $k ) => ! preg_match( '/^[a-z-]+$/', $k ) ), isset( $t_bank['christian-ziege'] ) || isset( $t_bank['jan-moritz-lichte'] ), isset( $t_bank['gerd-vom-bruch'], $t_bank['adi-huetter'] ) ), array( true, array(), false, true ) );
+$pruefe( 'Trainerseiten: Suchtitel bis 62 Zeichen, Beschreibung mit 120 bis 155, die 2. Liga steht dabei', array( array_filter( $t_bank, fn( $b ) => mb_strlen( $b['name'] . ' als Gladbach-Trainer: Bilanz und Ergebnisse' ) > 62 ), array_filter( array_map( 'dct_bank_beschreibung', $t_bank ), fn( $t ) => mb_strlen( $t ) < 120 || mb_strlen( $t ) > 155 ), dct_bank_beschreibung( $t_bank['jos-luhukay'] ) ), array( array(), array(), 'Jos Luhukay als Trainer von Borussia Mönchengladbach: 56 Ligaspiele, davon 34 in der 2. Liga, 21 Siege, 0,59 Punkte je Bundesligaspiel. Alle Ergebnisse.' ) );
 $pruefe( 'Trainerseiten: Bilanz, Saisons und Treppe passen zusammen', array_keys( array_filter( $t_je, function ( $d ) {
 	$je = array();
 	foreach ( $d['spiele'] as $s ) {
@@ -979,6 +992,11 @@ $pruefe( 'Trainerseiten: Weisweiler mit vier Titeljahren, 11:0 und 0:7', array( 
 $t_sp = fn( $kurz ) => array_column( dct_bank_fakten( $t_bank[ $kurz ], $t_je[ $kurz ] ), 1, 0 );
 $pruefe( 'Trainerseiten: Fakten zu Favre und Meyer', array( $t_sp( 'lucien-favre' )['Übernommen'], $t_sp( 'lucien-favre' )['Relegation'], $t_sp( 'hans-meyer' )['Abgegeben 2009'], str_replace( "\u{a0}", ' ', dct_bank_verlauf( $t_bank['hans-meyer'], $t_je['hans-meyer'] ) ) ), array( "Auf Platz\u{a0}18 nach 22 Spielen", '2011: 1:0 gegen Bochum und 1:1 bei Bochum', "Auf Platz\u{a0}15 am Ende der Saison 2008/09", 'Im Juli 2001 hatte Gladbach unter Meyer 21 Siege mehr als Niederlagen, am Ende seiner ersten Zeit noch zehn. Beim zweiten Mal hatte Gladbach am Ende sechs Niederlagen mehr als Siege.' ) );
 $t_tr = dct_bank_treppen();
+$t_fakt = fn( $wer ) => str_replace( "\u{a0}", ' ', implode( ' ', array_column( dct_bank_fakten( $t_bank[ $wer ], dct_bank( $t_bank[ $wer ] ) ), 1 ) ) );
+$pruefe( 'Trainerseiten: gleich hohe Niederlagen, 2. Liga neben dem Schnitt, Weisweiler seit April 1964', array( str_contains( $t_fakt( 'adi-huetter' ), '0:6 gegen Freiburg, 5. Dezember 2021, und bei Dortmund, 20. Februar 2022' ), str_contains( dct_bank_satz( $t_bank['jos-luhukay'], dct_bank( $t_bank['jos-luhukay'] ) ), '34 davon in der 2. Liga, sie zählen nicht zum Schnitt.' ), str_contains( $t_fakt( 'hennes-weisweiler' ), 'Im April 1964, ein Jahr vor dem Aufstieg' ), dct_bank_vor_65( $t_bank['udo-lattek'] ) ), array( true, true, true, false ) );
+$t_rest = fn( $jahr ) => preg_match( '#saisontore__rest">([^<]*)#', str_replace( array( "\u{a0}", "\u{2060}" ), array( ' ', '' ), dct_saisontore_html( dct_spielzeit( $jahr ) ) ), $m ) ? $m[1] : '';
+$pruefe( 'Saisonseite: Tore aus Liga und Pokal stehen getrennt', array( $t_rest( 2011 ), str_contains( $t_rest( 1985 ), 'Je zwei Tore schossen Borowka und Herbst (eins im Europapokal).' ) ), array( 'Je ein Ligator schossen Bobadilla, Jantschke und Nordtveit. Stranzl und Wendt trafen je einmal im DFB-Pokal.', true ) );
+$pruefe( 'Überraschungen: Das am grünen Tisch verlorene 0:2 gegen Bremen steht nicht in der Liste', array_filter( dct_chancen_liste( 'n', 40 ), fn( $s ) => '19710403' === wp_date( 'Ymd', $s['datum'] ) ), array() );
 $pruefe( 'Alle Trainer: Jede Linie endet, wo Siege minus Niederlagen liegen, seit 1987 kam Favre am höchsten', array( array_filter( $t_tr['liste'], fn( $t ) => $t['ende'] !== $t['bilanz'][0] - $t['bilanz'][2] || $t['n'] !== array_sum( $t['bilanz'] ) ), $t_tr['wahl']['nach'], $t_tr['wahl']['hoch'], array_column( $t_tr['lang'], 'nach' ) ), array( array(), 'Favre', 31, array( 'Krauss', 'Meyer', 'Favre' ) ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
