@@ -242,7 +242,7 @@ function dct_werkzeug_fund( $w ) {
 			$t = dct_transfers_kurz();
 			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
 		case 'spieler':
-			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ihren Stärken und Schwächen.';
+			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ' . dct_spieler_was() . '.';
 		case 'vergleich':
 			$z = dct_spieler_paare();
 			return ( $z ? dct_spieler_ganz( $z[0][0] ) . ' oder ' . dct_spieler_ganz( $z[0][1] ) . '? ' : '' ) . $w['text'] . '.';

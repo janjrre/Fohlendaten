@@ -5,8 +5,11 @@
  * Adressen: /spieler/, /spieler/dirk-dorn/ und /vergleich/?a=dirk-dorn&b=finn-farn.
  *
  * Die Zahlen stehen im Feld fd_spieler der Seite „spieler“: entweder die Nummer einer Textdatei in der Mediathek oder der
- * Inhalt selbst. Geschrieben wird sie von werkzeuge/spieler.py. Die Texte stehen in der Seite, je Spieler ein Abschnitt mit
- * seinem Namen als Überschrift.
+ * Inhalt selbst. Geschrieben wird sie von werkzeuge/spieler.py, das Aufstellungen, Wechsel und Tore selbst zählt. Die Texte
+ * stehen in der Seite, je Spieler ein Abschnitt mit seinem Namen als Überschrift.
+ *
+ * Noten („note“) und Werte aus Spieldaten („werte“: Pässe, Zweikämpfe, Vergleich mit der Liga) dürfen fehlen. Dann zeigen die
+ * Seiten nur, was sich zählen lässt. Stehen sie in der Datei, sind Noten, Stärken und Schwächen von selbst wieder da.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -55,8 +58,8 @@ const DCT_SPIELER_GRUPPEN = array(
 );
 
 /**
- * Mit wem FotMob vergleicht, und welche Werte auf dieser Position zählen. Die ersten können Stärke und Schwäche sein, die
- * zweiten nur eine Stärke: Dass ein Innenverteidiger selten schießt, ist keine Schwäche.
+ * Mit wem die Werte vergleichen, und welche davon auf dieser Position zählen. Die ersten können
+ * Stärke und Schwäche sein, die zweiten nur eine Stärke: Dass ein Innenverteidiger selten schießt, ist keine Schwäche.
  */
 const DCT_SPIELER_POSTEN = array(
 	'tw' => array( 'Torhütern', array( 'paradenquote', 'verhindert', 'gegentor', 'hoch', 'passquote', 'langquote' ), array( 'parade', 'zunull', 'lang', 'raus' ), 'Torhüter' ),
@@ -98,7 +101,7 @@ function dct_spieler_daten() {
 	if ( null !== $daten ) {
 		return $daten;
 	}
-	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'spiele' => array(), 'spieler' => array(), 'ehemalige' => array() );
+	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'quellen' => array(), 'spiele' => array(), 'spieler' => array(), 'ehemalige' => array() );
 	$seite = get_page_by_path( 'spieler' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_spieler', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
@@ -110,7 +113,7 @@ function dct_spieler_daten() {
 		$daten = $leer;
 		return $daten;
 	}
-	$grund = array( 'id' => '', 'name' => '', 'nr' => 0, 'teil' => '', 'pos' => '', 'gruppe' => '', 'geboren' => '', 'groesse' => 0, 'fuss' => '', 'land' => '', 'seit' => '', 'vertrag' => '', 'bis' => '', 'danach' => '', 'meldung' => '', 'stand' => '', 'spieltag' => 0, 'leihe' => '', 'hinweis' => '', 'vereine' => array(), 'quelle' => '', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => 0, 'rot' => 0, 'note' => null, 'km' => 0, 'tempo' => 0, 'andere' => 0, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
+	$grund = array( 'id' => '', 'name' => '', 'nr' => 0, 'teil' => '', 'pos' => '', 'gruppe' => '', 'geboren' => '', 'groesse' => 0, 'fuss' => '', 'land' => '', 'seit' => '', 'vertrag' => '', 'bis' => '', 'danach' => '', 'meldung' => '', 'stand' => '', 'spieltag' => 0, 'leihe' => '', 'hinweis' => '', 'vereine' => array(), 'quelle' => '', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => 0, 'rot' => 0, 'note' => null, 'km' => 0, 'tempo' => 0, 'andere' => 0, 'werte' => array(), 'auf' => array(), 'zunull' => null, 'neben' => array(), 'buli' => array(), 'wiki' => '', 'spiele' => array(), 'jahre' => array() );
 	$liste = array();
 	foreach ( $d['spieler'] as $s ) {
 		$s = is_array( $s ) ? array_merge( $grund, $s ) : $grund;
@@ -131,6 +134,13 @@ function dct_spieler_daten() {
  */
 function dct_spieler_alle() {
 	return dct_spieler_daten()['spieler'] + dct_spieler_daten()['ehemalige'];
+}
+
+/**
+ * Gibt es zu irgendwem Noten („note“) oder Werte aus Spieldaten („werte“)?
+ */
+function dct_spieler_hat( $feld ) {
+	return (bool) array_filter( array_column( dct_spieler_alle(), $feld ) );
 }
 
 function dct_spieler_weg( $s ) {
@@ -265,20 +275,32 @@ function dct_spieler_beste( $feld, $ab = 0, $wer = null ) {
 }
 
 /**
- * „Am längsten auf dem Platz stand Dirk Dorn, die beste Note hat Finn Farn.“ Lag jemand vorn, der gegangen ist, gilt der Satz nur für den heutigen Kader.
+ * „Am längsten auf dem Platz stand Dirk Dorn, die beste Note hat Finn Farn.“ Ohne Noten: „…, die meisten Tore hat Finn Farn.“
+ * Lag jemand vorn, der gegangen ist, gilt der Satz nur für den heutigen Kader.
  */
 function dct_spieler_spitze() {
 	$alle = dct_spieler_daten()['spieler'];
 	$lang = dct_spieler_beste( 'min', 0, $alle )[0] ?? '';
-	$gut  = dct_spieler_beste( 'note', DCT_SPIELER_AB, $alle )[0] ?? '';
-	if ( ! $lang || ! $gut ) {
+	$note = dct_spieler_hat( 'note' );
+	$ab   = $note ? DCT_SPIELER_AB : 0;
+	$gut  = dct_spieler_beste( $note ? 'note' : 't', $ab, $alle );
+	if ( ! $lang || ( $note && ! $gut ) ) {
 		return '';
 	}
-	$vorn = in_array( $lang, dct_spieler_beste( 'min' ), true ) && in_array( $gut, dct_spieler_beste( 'note', DCT_SPIELER_AB ), true );
-	if ( $lang === $gut ) {
+	// Teilen sich mehr als drei den ersten Platz bei den Toren, wäre der Satz nur eine Liste.
+	$gut  = $note ? array_slice( $gut, 0, 1 ) : ( count( $gut ) > 3 ? array() : $gut );
+	$vorn = in_array( $lang, dct_spieler_beste( 'min' ), true ) && ! array_diff( $gut, dct_spieler_beste( $note ? 'note' : 't', $ab ) );
+	if ( $note && $lang === $gut[0] ) {
 		return ( $vorn ? '' : 'Vom heutigen Kader spielt ' ) . dct_spieler_ganz( $alle[ $lang ] ) . ( $vorn ? ' spielt' : '' ) . ' am meisten und am besten.';
 	}
-	return ( $vorn ? 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) : 'Vom heutigen Kader stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ' am längsten auf dem Platz' ) . ', die beste Note hat ' . dct_spieler_ganz( $alle[ $gut ] ) . '.';
+	$wer = dct_aufzaehlung( array_map( fn( $k ) => dct_spieler_ganz( $alle[ $k ] ), $gut ) );
+	return ( $vorn ? 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) : 'Vom heutigen Kader stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ' am längsten auf dem Platz' )
+		. ( $note ? ', die beste Note hat ' . $wer : ( $gut ? ', die meisten Tore ' . ( 1 === count( $gut ) ? 'hat ' . $wer : 'haben ' . $wer ) : '' ) ) . '.';
+}
+
+/** Was es zu jedem Profi gibt, für Karten und Kacheln. */
+function dct_spieler_was() {
+	return dct_spieler_hat( 'werte' ) ? 'Zahlen, Stärken und Schwächen' : 'jedem Einsatz, Toren und Vorlagen';
 }
 
 /**
@@ -431,25 +453,87 @@ function dct_spieler_zeit( $tag ) {
 }
 
 /**
- * „90 Minuten, Note 7,1, ein Tor“, „auf der Bank“, „nicht im Kader“.
+ * „64.“ im Satz: „bis zur 64. Minute“, „ab der Pause“, „ab der Nachspielzeit“.
  */
-function dct_spieler_einsatz( $e ) {
+function dct_spieler_minute( $m, $davor ) {
+	return $davor . ( 46 === $m ? ' Pause' : ( $m > 90 ? ' Nachspielzeit' : ' ' . $m . '. Minute' ) );
+}
+
+/**
+ * „90 Minuten, Note 7,1, ein Tor“, „ab der 64. Minute, Vorlage zum 2:1“, „auf der Bank“, „nicht im Kader“.
+ * Mit dem Spiel und dem Kürzel stehen die Tore mit ihrem Spielstand da, Gladbachs Tore vorn.
+ */
+function dct_spieler_einsatz( $e, $g = array(), $id = '' ) {
 	if ( ! is_array( $e ) ) {
 		return 'nicht im Kader';
 	}
 	if ( ! $e[0] ) {
 		return 'auf der Bank';
 	}
+	$ab  = (int) ( $e[5] ?? 0 );
+	$bis = (int) ( $e[6] ?? 0 );
 	$aus = array( dct_menge( (int) $e[0], 'Minute', 'Minuten' ) );
+	if ( $bis && ! empty( $e[4] ) ) {
+		$aus[0] = ( $ab ? dct_spieler_minute( $ab, 'ab der' ) . ', ' : '' ) . 'Platzverweis in der ' . $bis . '. Minute';
+	} elseif ( $ab && $bis ) {
+		$aus[0] = dct_spieler_minute( $ab, 'von der' ) . ' ' . dct_spieler_minute( $bis, 'bis zur' );
+	} elseif ( $ab || $bis ) {
+		$aus[0] = $ab ? dct_spieler_minute( $ab, 'ab der' ) : dct_spieler_minute( $bis, 'bis zur' );
+	}
 	if ( $e[1] ) {
 		$aus[] = 'Note ' . dct_spieler_zahl( $e[1], 1 );
 	}
-	foreach ( array( 2 => array( 'ein Tor', 'Tore' ), 3 => array( 'eine Vorlage', 'Vorlagen' ) ) as $i => $k ) {
-		if ( $e[ $i ] ) {
-			$aus[] = 1 === (int) $e[ $i ] ? $k[0] : dct_zahlwort( (int) $e[ $i ] ) . ' ' . $k[1];
+	foreach ( array( 2 => array( 'ein Tor', 'Tore', 'Tor' ), 3 => array( 'eine Vorlage', 'Vorlagen', 'Vorlage' ) ) as $i => $k ) {
+		$staende = array_map( fn( $t ) => $t[1] . ':' . $t[2], array_values( array_filter( $id ? $g[6] ?? array() : array(), fn( $t ) => $id === $t[ $i + 1 ] ) ) );
+		if ( ! empty( $e[ $i ] ) ) {
+			$eins  = 1 === (int) $e[ $i ];
+			$aus[] = count( $staende ) === (int) $e[ $i ] ? $k[ $eins ? 2 : 1 ] . ' zum ' . dct_aufzaehlung( $staende ) : ( $eins ? $k[0] : dct_zahlwort( (int) $e[ $i ] ) . ' ' . $k[1] );
 		}
 	}
 	return implode( ', ', $aus );
+}
+
+/**
+ * Alle Tore und Vorlagen einer Saison mit Pokal: „Tore“ und „Vorlagen“ => Liste aus array( Spiel, Tor ), das letzte zuerst.
+ */
+function dct_spieler_treffer( $s ) {
+	$aus = array( 'Tore' => array(), 'Vorlagen' => array() );
+	foreach ( dct_spieler_spiele( $s ) as $g ) {
+		foreach ( $g[6] ?? array() as $t ) {
+			foreach ( array( 'Tore' => 3, 'Vorlagen' => 4 ) as $art => $i ) {
+				if ( $s['id'] === $t[ $i ] ) {
+					array_unshift( $aus[ $art ], array( $g, $t ) );
+				}
+			}
+		}
+	}
+	return array_filter( $aus );
+}
+
+/**
+ * „23. Oktober, auswärts gegen Stuttgart, Vorlage von Finn Farn“
+ */
+function dct_spieler_treffer_satz( $g, $t, $art ) {
+	$anderer = dct_spieler_alle()[ 'Tore' === $art ? $t[4] : $t[3] ] ?? null;
+	return implode( ', ', array_filter( array(
+		wp_date( 'j. F', dct_spieler_zeit( $g[0] ) ) . ( $g[5] ? ' im DFB-Pokal' : '' ),
+		( $g[2] ? 'zu Hause gegen ' : 'auswärts gegen ' ) . dct_gegner_den( dct_spieler_gegner( $g[1] ) ),
+		$anderer ? ( 'Tore' === $art ? 'Vorlage von ' : 'Tor von ' ) . dct_spieler_ganz( $anderer ) : '',
+		'Tore' === $art ? $t[5] ?? '' : '',
+	) ) );
+}
+
+/**
+ * Die Ligatore, während jemand spielte, und die übrigen: zweimal array( Minuten, Tore, Gegentore ).
+ * Bei weniger als 90 Minuten sagt das nichts.
+ */
+function dct_spieler_mit( $s ) {
+	if ( 2 !== count( $s['auf'] ) || $s['min'] < 90 ) {
+		return array();
+	}
+	$liga = array_filter( dct_spieler_spiele( $s ), fn( $g ) => ! $g[5] );
+	$ohne = array( max( 0, 90 * count( $liga ) - $s['min'] ), array_sum( array_column( $liga, 3 ) ) - $s['auf'][0], array_sum( array_column( $liga, 4 ) ) - $s['auf'][1] );
+	return array( array( $s['min'], ...$s['auf'] ), $ohne );
 }
 
 /**
@@ -470,13 +554,13 @@ function dct_spieler_leiste( $s, $wahl ) {
 		$felder = '';
 		foreach ( $reihen[ $name ] as $i ) {
 			$e       = $s['spiele'][ $i ] ?? null;
-			$punkte  = is_array( $e ) ? str_repeat( '<u class="ist-tor"></u>', (int) $e[2] ) . str_repeat( '<u></u>', (int) $e[3] ) : '';
+			$punkte  = is_array( $e ) ? str_repeat( '<u class="ist-tor"></u>', (int) ( $e[2] ?? 0 ) ) . str_repeat( '<u></u>', (int) ( $e[3] ?? 0 ) ) : '';
 			$felder .= '<li data-i="' . (int) $i . '" class="' . ( ! is_array( $e ) ? 'ist-weg' : ( $e[0] ? 'ist-dabei' : 'ist-bank' ) ) . ( $i === $wahl ? ' ist-da' : '' ) . '"' . ( ! empty( $e[0] ) ? ' style="--m:' . min( 100, round( $e[0] / 0.9 ) ) . '%"' : '' ) . '><b>' . ( ! empty( $e[1] ) ? esc_html( dct_spieler_zahl( $e[1], 1 ) ) : '' ) . '</b><i>' . $punkte . '</i></li>';
 		}
 		$felder .= str_repeat( '<li class="' . ( dct_spieler_weg( $s ) ? 'ist-weg' : 'ist-offen' ) . '"><b></b><i></i></li>', max( 0, $platz - count( $reihen[ $name ] ) ) );
 		$html   .= '<div><p>' . esc_html( $name ) . ' <span>90 Minuten</span></p><ol>' . $felder . '</ol></div>';
 	}
-	return '<div class="einsatz" aria-hidden="true">' . $html . '</div>';
+	return '<div class="einsatz' . ( array_filter( $s['spiele'], fn( $e ) => ! empty( $e[1] ) ) ? '' : ' ist-ohne-note' ) . '" aria-hidden="true">' . $html . '</div>';
 }
 
 /** Die Zeichen unter den Säulen, nur die, die beim Spieler vorkommen. */
@@ -495,11 +579,17 @@ function dct_spieler_zeichen( $s ) {
 }
 
 /**
- * Welches Spiel zuerst groß dasteht: das mit der besten Note, sonst das letzte mit Einsatz.
+ * Welches Spiel zuerst groß dasteht: das mit der besten Note. Ohne Noten das mit den meisten Toren und Vorlagen, sonst das letzte mit Einsatz.
  */
 function dct_spieler_erstes( $s ) {
-	$noten = array_filter( array_map( fn( $e ) => is_array( $e ) && $e[0] ? (float) $e[1] + 0.001 : 0, $s['spiele'] ) );
-	return $noten ? (int) array_search( max( $noten ), $noten, true ) : null;
+	$note = array_filter( $s['spiele'], fn( $e ) => ! empty( $e[1] ) );
+	$rang = array();
+	foreach ( $s['spiele'] as $i => $e ) {
+		if ( ! empty( $e[0] ) ) {
+			$rang[ $i ] = $note ? array( (float) $e[1], -$i ) : array( 2 * ( $e[2] ?? 0 ) + ( $e[3] ?? 0 ), $i );
+		}
+	}
+	return $rang ? (int) array_search( max( $rang ), $rang, true ) : null;
 }
 
 /**
@@ -575,10 +665,19 @@ function dct_spieler_neben( $s, $anzahl = 3 ) {
 
 /**
  * Was unter jeder Seite steht: woher die Zahlen kommen und von wann sie sind. Nach einem Abgang bleiben die letzten stehen.
+ * Die Quellen nennt die Datei selbst, mit einem Wort aus der Liste hier oder als fertigen Satz. Auf der Seite eines Spielers steht dazu der Artikel mit den Jahren davor.
  */
 function dct_spieler_quelle( $s = array() ) {
-	$d = array_merge( dct_spieler_daten(), array_filter( array_intersect_key( $s, array( 'stand' => 1, 'spieltag' => 1 ) ) ) );
-	return 'Stand: ' . $d['spieltag'] . '. Spieltag, ' . wp_date( 'j. F Y', dct_spieler_zeit( $d['stand'] ) ) . '. Einsätze, Minuten, Tore und Vorlagen nach der amtlichen Zählung auf <a href="https://www.borussia.de/profis/kader">borussia.de</a>, alle übrigen Werte und die Noten von <a href="https://www.fotmob.com/de/teams/9788/overview/borussia-monchengladbach">FotMob</a>.';
+	$d    = array_merge( dct_spieler_daten(), array_filter( array_intersect_key( $s, array( 'stand' => 1, 'spieltag' => 1 ) ) ) );
+	$satz = array(
+		'berichte'   => 'Einsätze, Minuten, Vorlagen und Karten haben wir nach den Aufstellungen und Spielberichten auf <a href="https://www.borussia.de/profis/spielplan">borussia.de</a> selbst gezählt, eine Vorlage ist das letzte Zuspiel vor dem Tor.',
+		'openligadb' => 'Tore: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.',
+	);
+	$text = 'Stand: ' . $d['spieltag'] . '. Spieltag, ' . wp_date( 'j. F Y', dct_spieler_zeit( $d['stand'] ) ) . '. ' . implode( ' ', array_filter( array_map( fn( $q ) => $satz[ $q ] ?? ( str_contains( $q, ' ' ) ? esc_html( $q ) : '' ), $d['quellen'] ) ) );
+	if ( ! empty( $s['wiki'] ) ) {
+		$text .= ' Frühere Spielzeiten: Wikipedia, <a href="' . esc_url( 'https://en.wikipedia.org/wiki/' . rawurlencode( strtr( $s['wiki'], ' ', '_' ) ) ) . '" rel="noopener">' . esc_html( preg_replace( '/ \(.*/', '', $s['wiki'] ) ) . '</a>, übersetzt und gekürzt, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>.';
+	}
+	return $text;
 }
 
 /* ---------- Vergleich ---------- */
@@ -624,7 +723,7 @@ function dct_spieler_zwei() {
 
 /**
  * Die Zeilen des Vergleichs: Gruppe => Liste aus array( Name, links, rechts, Text links, Text rechts, wer besser ist ).
- * Wer besser ist: -1 links, 1 rechts, 0 gleich oder ohne Wertung.
+ * Wer besser ist: -1 links, 1 rechts, 0 gleich oder ohne Wertung. Gewertet wird nur, was aus Spieldaten kommt.
  */
 function dct_spieler_zeilen( $a, $b ) {
 	// Gleich ist, was auf der Seite gleich aussieht. Ein Hundertstel hinter dem Komma macht keinen besser.
@@ -636,12 +735,30 @@ function dct_spieler_zeilen( $a, $b ) {
 	if ( 'tw' !== $a['gruppe'] || 'tw' !== $b['gruppe'] ) {
 		$saison[] = array( 'Tore', $a['t'], $b['t'], (string) $a['t'], (string) $b['t'], 0 );
 		$saison[] = array( 'Vorlagen', $a['v'], $b['v'], (string) $a['v'], (string) $b['v'], 0 );
+	} elseif ( null !== $a['zunull'] && null !== $b['zunull'] ) {
+		$saison[] = array( 'Spiele ohne Gegentor', $a['zunull'], $b['zunull'], (string) $a['zunull'], (string) $b['zunull'], 0 );
 	}
 	if ( $a['note'] && $b['note'] ) {
 		$note     = array( dct_spieler_zahl( $a['note'], 2 ), dct_spieler_zahl( $b['note'], 2 ) );
 		$saison[] = array( 'Note', $a['note'], $b['note'], $note[0], $note[1], $wer( (float) $a['note'], (float) $b['note'], $note[0], $note[1] ) );
 	}
 	$aus = array( 'Die Saison' => $saison );
+	// Was die Mannschaft schaffte, solange einer der beiden spielte, und die Bundesliga im Ganzen.
+	$mit = array_filter( array( dct_spieler_mit( $a )[0] ?? array(), dct_spieler_mit( $b )[0] ?? array() ) );
+	if ( 2 === count( $mit ) && min( $a['min'], $b['min'] ) >= DCT_SPIELER_AB ) {
+		foreach ( array( 1 => 'Tore für Gladbach', 2 => 'Gegentore' ) as $i => $name ) {
+			$x = $mit[0][ $i ] / $mit[0][0] * 90;
+			$y = $mit[1][ $i ] / $mit[1][0] * 90;
+
+			$aus['Mit ihnen auf dem Platz'][] = array( $name, $x, $y, dct_spieler_zahl( $x, 1 ), dct_spieler_zahl( $y, 1 ), 0 );
+		}
+	}
+	if ( 2 === count( $a['buli'] ) && 2 === count( $b['buli'] ) ) {
+		$aus['Alle Jahre in der Bundesliga'] = array( array( 'Spiele', $a['buli'][0] + $a['sp'], $b['buli'][0] + $b['sp'], (string) ( $a['buli'][0] + $a['sp'] ), (string) ( $b['buli'][0] + $b['sp'] ), 0 ) );
+		if ( 'tw' !== $a['gruppe'] || 'tw' !== $b['gruppe'] ) {
+			$aus['Alle Jahre in der Bundesliga'][] = array( 'Tore', $a['buli'][1] + $a['t'], $b['buli'][1] + $b['t'], (string) ( $a['buli'][1] + $a['t'] ), (string) ( $b['buli'][1] + $b['t'] ), 0 );
+		}
+	}
 	// Torhüter und Feldspieler haben verschiedene Aufgaben. Gemeinsame Quoten beim Passen würden in die Irre führen.
 	if ( ( 'tw' === $a['gruppe'] ) !== ( 'tw' === $b['gruppe'] ) || ! $a['werte'] || ! $b['werte'] ) {
 		return $aus;
@@ -660,12 +777,20 @@ function dct_spieler_zeilen( $a, $b ) {
 	return $aus;
 }
 
+/** Nur die Gruppen, in denen es Bessere gibt. */
+function dct_spieler_gewertet( $zeilen ) {
+	return array_values( array_intersect_key( $zeilen, array_flip( DCT_SPIELER_GRUPPEN ) ) );
+}
+
 /**
- * „Dirk Dorn liegt in 12 von 20 Werten vorn, Finn Farn in 8.“
+ * „Dirk Dorn liegt in 12 von 20 Werten vorn, Finn Farn in 8.“ Ohne Werte aus Spieldaten vergleicht der Satz Minuten und Tore.
  */
 function dct_spieler_urteil( $a, $b, $zeilen ) {
-	$wer = array_merge( ...array_values( array_map( fn( $z ) => array_column( $z, 5 ), array_slice( $zeilen, 1 ) ) ) );
+	$wer = array_merge( ...array_map( fn( $z ) => array_column( $z, 5 ), dct_spieler_gewertet( $zeilen ) ) );
 	if ( ! $wer ) {
+		if ( ! dct_spieler_hat( 'werte' ) ) {
+			return dct_spieler_abstand( $a, $b );
+		}
 		return ( 'tw' === $a['gruppe'] ) !== ( 'tw' === $b['gruppe'] ) ? 'Ein Torhüter und ein Feldspieler: Da lässt sich nur die Saison im Ganzen vergleichen.' : 'Für den Vergleich im Einzelnen hat einer von beiden zu wenig gespielt.';
 	}
 	$l      = count( array_keys( $wer, -1, true ) );
@@ -678,9 +803,34 @@ function dct_spieler_urteil( $a, $b, $zeilen ) {
 	return dct_spieler_ganz( $l > $r ? $a : $b ) . ' liegt in ' . max( $l, $r ) . ' von ' . count( $wer ) . ' Werten vorn, ' . dct_spieler_ganz( $l > $r ? $b : $a ) . " in\u{00A0}" . min( $l, $r ) . '.' . $gleich;
 }
 
+/**
+ * „Dirk Dorn stand 148 Minuten länger auf dem Platz und traf dreimal, Finn Farn einmal.“
+ */
+function dct_spieler_abstand( $a, $b ) {
+	if ( ! $a['min'] || ! $b['min'] ) {
+		$ohne = array_values( array_filter( array( $a, $b ), fn( $s ) => ! $s['min'] ) );
+		return ( 2 === count( $ohne ) ? 'Beide haben' : dct_spieler_ganz( $ohne[0] ) . ' hat' ) . ' in dieser Bundesligasaison noch nicht gespielt.';
+	}
+	$mehr = $a['min'] > $b['min'] ? $a : $b;
+	$zeit = abs( $a['min'] - $b['min'] );
+	$satz = $zeit ? dct_spieler_ganz( $mehr ) . ' stand ' . dct_menge( $zeit, 'Minute', 'Minuten' ) . ' länger auf dem Platz' : 'Beide standen gleich lang auf dem Platz, je ' . dct_menge( $a['min'], 'Minute', 'Minuten' );
+	$tw   = count( array_filter( array( $a, $b ), fn( $s ) => 'tw' === $s['gruppe'] ) );
+	if ( 2 === $tw && 2 === count( $a['auf'] ) && 2 === count( $b['auf'] ) ) {
+		return $satz . '. In dieser Zeit fielen bei ' . dct_spieler_ganz( $a ) . ' ' . dct_menge( $a['auf'][1], 'Gegentor', 'Gegentore' ) . ', bei ' . dct_spieler_ganz( $b ) . ' ' . $b['auf'][1] . '.';
+	}
+	if ( $tw ) {
+		return $satz . '.';
+	}
+	if ( $a['t'] === $b['t'] ) {
+		return $satz . ( $a['t'] ? ', getroffen haben beide ' . dct_mal( $a['t'] ) . '.' : ', getroffen hat noch keiner von beiden.' );
+	}
+	$oft = $a['t'] > $b['t'] ? array( $a, $b ) : array( $b, $a );
+	return $satz . ( $zeit && $mehr['id'] === $oft[0]['id'] ? ' und traf ' : '. ' . dct_spieler_ganz( $oft[0] ) . ' traf ' ) . dct_mal( $oft[0]['t'] ) . ', ' . dct_spieler_ganz( $oft[1] ) . ' ' . ( $oft[1]['t'] ? dct_mal( $oft[1]['t'] ) : 'noch nicht' ) . '.';
+}
+
 /** Unter dem Satz: wie sich die Werte auf die beiden verteilen, in der Mitte grau, was gleich ist. */
 function dct_spieler_strich( $zeilen ) {
-	$wer = array_count_values( array_merge( ...array_values( array_map( fn( $z ) => array_column( $z, 5 ), array_slice( $zeilen, 1 ) ) ) ) );
+	$wer = array_count_values( array_merge( ...array_map( fn( $z ) => array_column( $z, 5 ), dct_spieler_gewertet( $zeilen ) ) ) );
 	$aus = '';
 	foreach ( array( -1, 0, 1 ) as $k ) {
 		$aus .= empty( $wer[ $k ] ) ? '' : '<b class="ist-' . array( 'links', 'gleich', 'rechts' )[ $k + 1 ] . '" style="flex-grow:' . (int) $wer[ $k ] . '">' . (int) $wer[ $k ] . '</b>';
@@ -689,10 +839,19 @@ function dct_spieler_strich( $zeilen ) {
 }
 
 /**
- * Die Werte mit einem Besseren, der größte Abstand zuerst.
+ * Die Werte mit einem Besseren, der größte Abstand zuerst. Gibt es keine, alle Zeilen, in denen mindestens einer etwas stehen hat.
  */
 function dct_spieler_weit( $zeilen ) {
-	$aus = array_filter( array_merge( ...array_values( array_slice( $zeilen, 1 ) ) ), fn( $z ) => $z[5] );
+	$aus = array_filter( array_merge( ...dct_spieler_gewertet( $zeilen ) ), fn( $z ) => $z[5] );
+	if ( ! $aus && ! dct_spieler_gewertet( $zeilen ) ) {
+		foreach ( $zeilen as $titel => $liste ) {
+			foreach ( $liste as $z ) {
+				$z[0]  = 'Alle Jahre in der Bundesliga' === $titel ? 'Bundesliga' . strtolower( $z[0] ) . ' gesamt' : ( 'Mit ihnen auf dem Platz' === $titel ? $z[0] . ' je 90 Minuten' : $z[0] );
+				$aus[] = $z;
+			}
+		}
+		return array_values( array_filter( $aus, fn( $z ) => $z[1] || $z[2] ) );
+	}
 	usort( $aus, fn( $p, $q ) => abs( $q[1] - $q[2] ) / max( $q[1], $q[2], .0001 ) <=> abs( $p[1] - $p[2] ) / max( $p[1], $p[2], .0001 ) );
 	return $aus;
 }
@@ -730,7 +889,7 @@ add_filter( 'document_title_parts', function ( $teile ) {
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$s = $post && 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
 	// Wie in der Beschreibung: Stärken zeigt die Seite erst ab genug Spielzeit.
-	return $s ? $s['name'] . ' bei Gladbach: ' . ( $s['min'] >= DCT_SPIELER_AB ? 'Zahlen und Stärken' : ( $s['min'] ? 'Zahlen und Stationen' : 'Steckbrief' ) ) : $titel;
+	return $s ? $s['name'] . ' bei Gladbach: ' . ( $s['min'] >= DCT_SPIELER_AB && $s['werte'] ? 'Zahlen und Stärken' : ( $s['min'] ? 'Zahlen und Stationen' : 'Steckbrief' ) ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$s = 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
@@ -749,8 +908,8 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	}
 	$weg = dct_spieler_weg( $s );
 	// Was die Seite wirklich zeigt: ohne genug Spielzeit keine Stärken, ohne Mitteilung des Vereins kein Vertrag.
-	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB ? array( 'Stärken', 'Schwächen' ) : array(), array( 'Stationen' ), $s['vertrag'] && ! $weg ? array( 'Vertrag' ) : array() );
-	$text  = $s['name'] . ( $weg ? ' spielte ' . dct_spieler_bis( $s ) : ' spielt ' . dct_spieler_seit( $s ) ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
+	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB && $s['werte'] ? array( 'Stärken', 'Schwächen' ) : ( $s['min'] ? array( 'jedes Spiel' ) : array() ), $s['jahre'] ? array( 'Stationen' ) : array(), $s['vertrag'] && ! $weg ? array( 'Vertrag' ) : array() );
+	$text  = $s['name'] . ( $weg ? ' spielte ' . dct_spieler_bis( $s ) : ' spielt ' . dct_spieler_seit( $s ) ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? ( $s['note'] ? 'Minuten, Tore und Noten dieser Saison' : ( 'tw' === $s['gruppe'] ? 'Minuten und Gegentore dieser Saison' : 'Minuten, Tore und Vorlagen dieser Saison' ) ) : 'Größe, Alter, Herkunft und Rückennummer' ) . ( $teile ? ', dazu ' . dct_aufzaehlung( $teile ) : '' ) . '.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 

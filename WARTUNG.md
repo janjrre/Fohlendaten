@@ -38,12 +38,22 @@ Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschi
 ## Nach jedem Spieltag
 
 ```bash
-python3 -I werkzeuge/spieler.py kader.json arbeitsordner spieler.txt
+python3 -I werkzeuge/spieler.py spiel kader.json spiele.json bericht.txt
+python3 -I werkzeuge/spieler.py bauen kader.json spiele.json jahre.json spieler.txt
 ```
 
-Der Befehl holt die Zahlen für `/spieler/` und `/vergleich/`. `kader.json` liegt nicht hier. Danach kommt `spieler.txt` in die Mediathek und ihre Nummer in das Feld `fd_spieler`. Meldet er einen Unterschied zwischen DFL und FotMob, gehört das Tor in `kader.json` unter `korrekturen`. Die Texte über die Spieler stehen auf der Seite `spieler`, je Name eine Überschrift.
+Damit bekommen `/spieler/` und `/vergleich/` ihre Zahlen. Gezählt wird selbst: Aufstellung, Wechsel und Karten stehen im Spielbericht des Vereins, die Tore bei OpenLigaDB, die Jahre davor in der Wikipedia. `kader.json`, `spiele.json` und `jahre.json` liegen im Projektordner, nicht hier.
 
-Verlässt jemand den Verein, bleibt der Eintrag in `kader.json` und bekommt `bis` (Tag des Abgangs, `2027-01-20`) und, wenn bekannt, `danach` (ein ganzer Satz: wohin) und `meldung` (Adresse der Nachricht vom Verein). Vorher das Skript noch einmal ohne `bis` laufen lassen, damit das letzte Spiel dabei ist. Als Ziel muss immer die letzte `spieler.txt` dastehen, aus ihr kommen die Zahlen. Die eigene Seite und ihr Text bleiben, im Kader, im Vergleich und in „Deine Elf“ fehlt der Name.
+1. Den Spielbericht im Browser öffnen, ganz nach unten rollen und den Text der Seite als `bericht.txt` speichern, in der ersten Zeile seine Adresse.
+2. `spiel` trägt das Spiel ein und zeigt die Sätze zu den Toren. Wo in `spiele.json` ein „?“ steht, gehört der Vorbereiter hin, oder nichts, wenn niemand vorgelegt hat. Vorlage heißt: das letzte Zuspiel vor dem Tor.
+3. `bauen` rechnet nach, ob jedes Spiel auf 990 Minuten kommt und jeder Schütze auf dem Platz stand, und schreibt `spieler.txt`. Fehlt etwas, bricht es ab.
+4. `spieler.txt` kommt in die Mediathek und ihre Nummer in das Feld `fd_spieler`. Die alte Datei danach löschen.
+
+`python3 -I werkzeuge/spieler.py jahre kader.json jahre.json` holt die früheren Spielzeiten neu, das reicht im Sommer und im Winter. Die Texte über die Spieler stehen auf der Seite `spieler`, je Name eine Überschrift.
+
+Noten, Stärken und Schwächen zeigt das Theme nur, wenn in der Datei `note` und `werte` stehen. Zum Ausprobieren auf der Testwebsite: `NOTEN=1 php test/inhalt.php website`.
+
+Verlässt jemand den Verein, bleibt der Eintrag in `kader.json` und bekommt `bis` (Tag des Abgangs, `2027-01-20`) und, wenn bekannt, `danach` (ein ganzer Satz: wohin) und `meldung` (Adresse der Nachricht vom Verein). Seine Spiele bleiben in `spiele.json`. Die eigene Seite und ihr Text bleiben auch, im Kader, im Vergleich und in „Deine Elf“ fehlt der Name.
 
 ## Nach einem Pokalspiel
 

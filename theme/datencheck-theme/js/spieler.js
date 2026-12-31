@@ -12,7 +12,9 @@
 		// Je Reihenfolge: Richtung, was rechts steht, was darüber zu lesen ist. Ohne Wert steht ein Spieler am Ende.
 		const arten = {
 			min: [ -1, null, '' ],
-			note: [ -1, ( d ) => [ ( +d.note ).toLocaleString( 'de-DE', { minimumFractionDigits: 2 } ), 'Note' ], 'Durchschnitt aller Bundesligaspiele dieser Saison laut FotMob, ab 270 Minuten.' ],
+			note: [ -1, ( d ) => [ ( +d.note ).toLocaleString( 'de-DE', { minimumFractionDigits: 2 } ), 'Note' ], 'Durchschnitt aller Bundesligaspiele dieser Saison, ab 270 Minuten.' ],
+			// Gezählt als Tore mal hundert plus Vorlagen, damit bei gleich vielen Toren die Vorlagen entscheiden.
+			tore: [ -1, ( d ) => [ Math.floor( d.tore / 100 ), d.tore >= 100 && d.tore < 200 ? 'Tor' : 'Tore' ], 'Nur die Bundesliga. Bei gleich vielen Toren entscheiden die Vorlagen.' ],
 			alter: [ -1, ( d ) => [ d.jahre, 'Jahre' ], 'Die Jüngsten zuerst.' ],
 			vertrag: [ 1, ( d ) => [ d.vertrag, '' ], 'Wessen Vertrag zuerst endet, steht oben. Leihen laufen bis zu dem Sommer, der dahinter steht.' ],
 		};

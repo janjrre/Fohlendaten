@@ -9,6 +9,7 @@ $dct_wie   = dct_spieler_ausgaenge();
 $dct_satz  = dct_spieler_spitze();
 $dct_vor   = dct_spieler_texte()[''];
 $dct_tore  = fn( $s ) => implode( '', array( $s['t'] ? ', ' . dct_menge( $s['t'], 'Tor', 'Tore' ) : '', $s['v'] ? ', ' . dct_menge( $s['v'], 'Vorlage', 'Vorlagen' ) : '' ) );
+$dct_noten = dct_spieler_hat( 'note' );
 $dct_dann  = dct_spieler_vergleich_url( '' );
 $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $dct_daten['spiele'][0][0] ?? '' ) );
 ?>
@@ -20,14 +21,14 @@ $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $
 		<?php if ( $dct_dann ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_dann ); ?>">Zwei Spieler vergleichen</a></p><?php endif; ?>
 	</header>
 	<section class="profis__liste" aria-label="Alle Spieler">
-		<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="teil" aria-pressed="true">Position</button><button type="button" data-sort="min" aria-pressed="false">Minuten</button><button type="button" data-sort="note" aria-pressed="false">Note</button><button type="button" data-sort="alter" aria-pressed="false">Alter</button><button type="button" data-sort="vertrag" aria-pressed="false">Vertrag</button></p>
+		<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="teil" aria-pressed="true">Position</button><button type="button" data-sort="min" aria-pressed="false">Minuten</button><?php if ( $dct_noten ) : ?><button type="button" data-sort="note" aria-pressed="false">Note</button><?php else : ?><button type="button" data-sort="tore" aria-pressed="false">Tore</button><?php endif; ?><button type="button" data-sort="alter" aria-pressed="false">Alter</button><button type="button" data-sort="vertrag" aria-pressed="false">Vertrag</button></p>
 		<?php if ( $dct_wie ) : ?><p class="klein">Jede Säule ist ein Ligaspiel, links das erste der Saison. Voll heißt 90 Minuten, ein Punkt heißt Tor. Darüber steht, wie das Spiel ausging<?php echo count( dct_spieler_liga() ) > 20 ? ', auf schmalen Bildschirmen als Balken: hoch für Sieg, halb für Remis, flach für Niederlage' : ''; ?>.</p><?php endif; ?>
 		<p class="klein" data-hinweis hidden></p>
 		<?php foreach ( dct_spieler_teile() as $dct_teil => $dct_liste ) : ?>
 		<div class="profis__teil"><h2><?php echo esc_html( 'Torwart' === $dct_teil ? 'Tor' : $dct_teil ); ?></h2><?php echo $dct_wie; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></div>
 		<ol>
 			<?php foreach ( $dct_liste as $dct_s ) : ?>
-			<li data-nr="<?php echo (int) $dct_s['nr']; ?>" data-min="<?php echo (int) $dct_s['min']; ?>" data-note="<?php echo esc_attr( $dct_s['note'] && $dct_s['min'] >= DCT_SPIELER_AB ? $dct_s['note'] : 0 ); ?>" data-alter="<?php echo esc_attr( strtr( (string) $dct_s['geboren'], array( '-' => '' ) ) ); ?>" data-jahre="<?php echo (int) dct_spieler_alter( $dct_s ); ?>" data-vertrag="<?php echo (int) substr( (string) $dct_s['vertrag'], 0, 4 ); ?>"><a href="<?php echo esc_url( dct_spieler_url( $dct_s['id'] ) ); ?>"><b><?php echo (int) $dct_s['nr']; ?></b><strong><?php echo esc_html( $dct_s['name'] ); ?></strong><small><?php echo esc_html( dct_spieler_pos( $dct_s ) . $dct_tore( $dct_s ) ); ?></small><?php echo dct_spieler_streifen( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><em><?php echo esc_html( dct_spieler_zahl( $dct_s['min'], 0 ) ); ?><small><?php echo 1 === $dct_s['min'] ? ' Minute' : ' Minuten'; ?></small></em></a></li>
+			<li data-nr="<?php echo (int) $dct_s['nr']; ?>" data-min="<?php echo (int) $dct_s['min']; ?>" data-tore="<?php echo (int) ( $dct_s['t'] * 100 + $dct_s['v'] ); ?>" data-note="<?php echo esc_attr( $dct_s['note'] && $dct_s['min'] >= DCT_SPIELER_AB ? $dct_s['note'] : 0 ); ?>" data-alter="<?php echo esc_attr( strtr( (string) $dct_s['geboren'], array( '-' => '' ) ) ); ?>" data-jahre="<?php echo (int) dct_spieler_alter( $dct_s ); ?>" data-vertrag="<?php echo (int) substr( (string) $dct_s['vertrag'], 0, 4 ); ?>"><a href="<?php echo esc_url( dct_spieler_url( $dct_s['id'] ) ); ?>"><b><?php echo (int) $dct_s['nr']; ?></b><strong><?php echo esc_html( $dct_s['name'] ); ?></strong><small><?php echo esc_html( dct_spieler_pos( $dct_s ) . $dct_tore( $dct_s ) ); ?></small><?php echo dct_spieler_streifen( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><em><?php echo esc_html( dct_spieler_zahl( $dct_s['min'], 0 ) ); ?><small><?php echo 1 === $dct_s['min'] ? ' Minute' : ' Minuten'; ?></small></em></a></li>
 			<?php endforeach; ?>
 		</ol>
 		<?php endforeach; ?>
