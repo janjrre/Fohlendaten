@@ -53,6 +53,7 @@ require get_template_directory() . '/inc/teilbild.php';
 require get_template_directory() . '/inc/teilkarten.php';
 require get_template_directory() . '/inc/uebergang.php';
 require get_template_directory() . '/inc/album.php';
+require get_template_directory() . '/inc/bildrechte.php';
 require get_template_directory() . '/inc/begriffe-bilder.php';
 require get_template_directory() . '/inc/begriffe.php';
 require get_template_directory() . '/inc/rechner.php';

@@ -802,6 +802,13 @@ $nachweis = function ( $text ) {
 	return $ist;
 };
 $pruefe( 'Bildnachweis: „Foto:“ hält kurze Namen fest, lange dürfen in die nächste Zeile', array_map( $nachweis, array( 'Foto: Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto: imago', 'Foto: -beispieler, CC BY 4.0' ) ), array( 'Foto:_Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto:_imago', "Foto:_-\u{2060}beispieler, CC_BY_4.0" ) );
+$rechte = function ( $text ) {
+	$id = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Der Platz &amp; die Kurve', 'post_excerpt' => $text ), 'probe.jpg' );
+	$ist = dct_bildrechte( $id );
+	wp_delete_attachment( $id, true );
+	return $ist ? array( $ist['caption'], $ist['creditText'], implode( ' ', $ist['creator'] ), $ist['license'] ?? '', $ist['acquireLicensePage'] ?? '' ) : null;
+};
+$pruefe( 'Bildrechte: Fotograf, Archiv, Lizenz und Quelle für die Bildersuche', array_map( $rechte, array( 'Foto: © Anna Beispiel / Anefo, Stadtarchiv 12.3, <a href="https://example.org/lizenz" rel="license">CC BY 4.0</a>, Ausschnitt, <a href="https://example.org/satz">Datensatz</a>, <a href="https://example.org/?a=1&amp;b=2">Quelle</a>', 'Foto: Geobasis NRW, gemeinfrei, Ausschnitt, <a href="https://example.org/">Quelle</a>', 'Eigene Grafik von Fohlendaten.' ) ), array( array( 'Der Platz & die Kurve', 'Anna Beispiel / Anefo, Stadtarchiv 12.3', 'Person Anna Beispiel', 'https://example.org/lizenz', 'https://example.org/?a=1&b=2' ), array( 'Der Platz & die Kurve', 'Geobasis NRW', 'Organization Geobasis NRW', '', 'https://example.org/' ), null ) );
 $zitat = fn( $html, $ort ) => preg_replace( array( '#<figure class="zitat-gross".*?</figure>#s', '/\s+/' ), array( '[Zitat]', '' ), dct_zitat_setzen( $html, 'So ist das', 'Wer', $ort ) );
 $pruefe( 'Großes Zitat: vor dem gewünschten Absatz, aber nie direkt unter einer Zwischenüberschrift', array( $zitat( "<p>Eins.</p>\n<p>Zwei.</p>\n<p>„So ist das.“</p>", 'Zwei' ), $zitat( "<h2>Titel</h2>\n<p>Eins.</p>\n<p>„So ist das.“</p>", 'Eins' ), $zitat( '<p>Eins.</p>', 'Eins' ) ), array( '<p>Eins.</p>[Zitat]<p>Zwei.</p><p>„Soistdas.“</p>', '<h2>Titel</h2><p>Eins.</p>[Zitat]<p>„Soistdas.“</p>', '<p>Eins.</p>' ) );
 // Zwei Bausteine mit demselben Klassennamen verstellen sich gegenseitig, ohne dass es bei der Arbeit am zweiten auffällt.
