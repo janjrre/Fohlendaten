@@ -122,6 +122,14 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php echo dct_wege( $dct_wege ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<?php endif; ?>
+	<?php $dct_weiter = dct_gladbacher_weiter( $dct_e ); ?>
+	<?php if ( 4 === count( $dct_weiter ) ) : ?>
+	<section class="mann__weiter" aria-labelledby="m-weiter">
+		<h2 class="ueberschrift" id="m-weiter"><?php echo esc_html( dct_gladbacher_seine_zeit( $dct_e, $dct_weiter ) ? 'Aus seiner Zeit ausführlich erzählt' : 'Auch ausführlich erzählt' ); ?></h2>
+		<?php echo dct_gladbacher_karten( $dct_weiter ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+		<?php dct_fotozeile_zu( $dct_weiter ); ?>
+	</section>
+	<?php endif; ?>
 	<p class="klein mann__quelle"><?php echo dct_gladbacher_quelle( $dct_e, (bool) $dct_tore ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

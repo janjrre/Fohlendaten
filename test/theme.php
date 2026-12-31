@@ -390,6 +390,8 @@ foreach ( dct_gladbacher_texte() as $g_id => $g_t ) {
 	}
 }
 $pruefe( 'Geschichten: Zwischenüberschriften und Zitate stehen richtig', $g_text, array() );
+$heute = dct_gladbacher_heute();
+$pruefe( 'Alle Gladbacher: oben höchstens vier große Seiten, jede mit einem Foto von ihm allein', count( $heute ) <= 4 && array() === array_filter( $heute, fn( $k, $id ) => array( (string) $id ) !== array_map( 'strval', dct_lager()[ $k ]['wer'] ) || ! dct_gladbacher_gross( $id ), ARRAY_FILTER_USE_BOTH ), true );
 $pruefe( 'Hinweiskasten: Nummern und Adressen lassen sich antippen, Jahre und Uhrzeiten nicht', str_replace( "\u{a0}", ' ', dct_gladbacher_hinweis( 'Unter 0800 1110111 oder 116123, im Chat auf telefonseelsorge.de. Seit 2010 von 9 bis 12 Uhr unter 0241 8036777.' ) ), "<aside class=\"mann__hinweis\" aria-label=\"Hinweis\"><p>Unter <a href=\"tel:08001110111\">0800 1110111</a> oder <a href=\"tel:116123\">116123</a>, im Chat auf <a href=\"https://telefonseelsorge.de/\" rel=\"noopener\">telefonseelsorge.de</a>. Seit 2010 von 9 bis 12 Uhr unter <a href=\"tel:02418036777\">0241 8036777</a>.</p></aside>" );
 $reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
 $pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );

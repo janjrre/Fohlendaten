@@ -9,11 +9,11 @@
 	const zeige = () => {
 		const wort = glatt( feld.value.trim() );
 		let da = 0, sonst = 0;
-		leute.forEach( ( { li, name, ohne, pos: p } ) => { const passt = ! wort || ` ${ name }`.includes( ` ${ wort }` ) || ` ${ ohne }`.includes( ` ${ wort }` ); li.hidden = ! passt || ( pos && p !== pos ); if ( ! li.hidden ) da++; else if ( passt ) sonst++; } );
+		leute.forEach( ( { li, name, ohne, pos: p } ) => { const passt = ! wort || ` ${ name }`.includes( ` ${ wort }` ) || ` ${ ohne }`.includes( ` ${ wort }` ); li.hidden = ! passt || ( pos && ( 'lang' === pos ? ! ( 'lang' in li.dataset ) : p !== pos ) ); if ( ! li.hidden ) da++; else if ( passt ) sonst++; } );
 		zeiten.forEach( ( z ) => { z.hidden = ! z.querySelector( 'li:not([hidden])' ); } );
 		wand.classList.toggle( 'ist-gefiltert', !! wort );
 		clearTimeout( gleich );
-		gleich = setTimeout( () => { stand.textContent = ! wort && ! pos ? '' : da ? `${ da } Gladbacher` : sonst ? `Auf dieser Position heißt niemand so, auf den anderen ${ 1 === sonst ? 'einer' : sonst }.` : 'Niemand mit diesem Namen. Vielleicht fehlt er uns noch.'; }, 150 );
+		gleich = setTimeout( () => { stand.textContent = ! wort && ! pos ? '' : da ? `${ da } Gladbacher` : sonst && 'lang' === pos ? 'So ausführlich haben wir noch niemanden mit diesem Namen erzählt.' : sonst ? `Auf dieser Position heißt niemand so, auf den anderen ${ 1 === sonst ? 'einer' : sonst }.` : 'Niemand mit diesem Namen. Vielleicht fehlt er uns noch.'; }, 150 );
 	};
 	feld.addEventListener( 'input', zeige );
 	feld.form.addEventListener( 'submit', ( e ) => { e.preventDefault(); const eins = wand.querySelector( '.wand__zeit:not([hidden]) li:not([hidden]) a' ); if ( eins && feld.value.trim() ) location.href = eins.href; } );

@@ -716,14 +716,16 @@ function dct_zeitstrahl( $aktuell = 0 ) {
  * Was die Fotos eines Abschnitts zeigen und von wem sie sind. Ausführlich steht es auf der Seite „Bildnachweise“.
  */
 function dct_fotozeile( $beitraege ) {
+	dct_fotozeile_zu( array_map( fn( $p ) => dct_foto( $p )[0] ?? 0, $beitraege ) );
+}
+
+/** Dasselbe für einzelne Fotos aus der Mediathek oder dem Fotolager. */
+function dct_fotozeile_zu( $fotos ) {
 	$namen = array();
-	foreach ( $beitraege as $p ) {
-		$foto = dct_foto( $p );
-		if ( $foto ) {
-			$von     = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $foto[0], false ) );
-			$was     = rtrim( dct_foto_inhalt( $foto[0] ), '.' );
-			$namen[] = $was !== '' ? esc_html( $was ) . ' (' . $von . ')' : $von;
-		}
+	foreach ( array_filter( $fotos ) as $id ) {
+		$von     = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $id, false ) );
+		$was     = rtrim( dct_foto_inhalt( $id ), '.' );
+		$namen[] = $was !== '' ? esc_html( $was ) . ' (' . $von . ')' : $von;
 	}
 	$namen = array_unique( array_filter( $namen ) );
 	$seite = get_page_by_path( 'bildnachweise' );

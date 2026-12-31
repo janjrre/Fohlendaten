@@ -110,6 +110,66 @@ function dct_gladbacher_zweites( $id, $oben, $klasse = '' ) {
 	return $k ? '<figure class="mann__dazu' . esc_attr( ( $klasse ? ' ' . $klasse : '' ) . dct_foto_klassen( $k ) . ( dct_lager()[ $k ]['b'] < 600 ? ' ist-klein' : '' ) ) . '">' . dct_foto_html( $k, 'halb-breit' ) . '<figcaption>' . dct_unterschrift( $k ) . '</figcaption></figure>' : '';
 }
 
+/** Alle großen Seiten, zu denen es ein Hochformat von ihm allein gibt: Kürzel => Foto. */
+function dct_gladbacher_grosse() {
+	static $da = null;
+	if ( null !== $da ) {
+		return $da;
+	}
+	$da = array();
+	foreach ( array_keys( dct_gladbacher() ) as $id ) {
+		foreach ( dct_gladbacher_gross( $id ) && dct_gladbacher_url( $id ) ? dct_lager_von( $id ) : array() as $k ) {
+			$f = dct_lager()[ $k ];
+			if ( 1 === count( $f['wer'] ) && $f['b'] >= 480 && $f['h'] >= $f['b'] ) {
+				$da[ $id ] = $k;
+				break;
+			}
+		}
+	}
+	return $da;
+}
+
+/** Vier davon für heute, lieber im Trikot von Gladbach, solange die Auswahl groß genug bleibt. Morgen sind es andere. */
+function dct_gladbacher_heute( $anzahl = 4 ) {
+	$da  = dct_gladbacher_grosse();
+	$wir = array_filter( $da, fn( $k ) => dct_lager()[ $k ]['wir'] );
+	$da  = count( $wir ) > 2 * $anzahl ? $wir : $da;
+	$tag = wp_date( 'Ymd' );
+	uksort( $da, fn( $a, $b ) => crc32( $tag . $a ) <=> crc32( $tag . $b ) );
+	return array_slice( $da, 0, $anzahl, true );
+}
+
+/** Die vier, deren Zeit hier am nächsten an seiner liegt. */
+function dct_gladbacher_weiter( $e, $anzahl = 4 ) {
+	$mitte = fn( $x ) => $x['z'] ? ( $x['z'][0][0] + ( end( $x['z'] )[1] ?? (int) wp_date( 'Y' ) ) ) / 2 : 1955;
+	$da    = array_diff_key( dct_gladbacher_grosse(), array( $e['id'] => 1 ) );
+	$fern  = fn( $id ) => abs( $mitte( dct_gladbacher()[ $id ] ) - $mitte( $e ) );
+	uksort( $da, fn( $a, $b ) => array( $fern( $a ), $a ) <=> array( $fern( $b ), $b ) );
+	return array_slice( $da, 0, $anzahl, true );
+}
+
+/** Waren alle in seinen Jahren hier, mit höchstens drei Jahren Abstand? */
+function dct_gladbacher_seine_zeit( $e, $wahl ) {
+	$jahre = fn( $x ) => $x['z'] ? array( $x['z'][0][0], end( $x['z'] )[1] ?? (int) wp_date( 'Y' ) ) : array( 0, 0 );
+	$er    = $jahre( $e );
+	foreach ( array_keys( $wahl ) as $id ) {
+		$der = $jahre( dct_gladbacher()[ $id ] );
+		if ( $der[0] - $er[1] > 3 || $er[0] - $der[1] > 3 ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/** Foto, Name und der Satz über ihn, als Reihe. */
+function dct_gladbacher_karten( $wahl ) {
+	$html = '';
+	foreach ( $wahl as $id => $k ) {
+		$html .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 18rem, 50vw' ) . '<b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <span>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</span></a></li>';
+	}
+	return '<ul class="erzaehlt">' . $html . '</ul>';
+}
+
 /** Ist die Geschichte deutlich länger als Steckbrief, Jahre und Mitspieler daneben? Dann passt das zweite Foto am Rechner darunter. Gemessen: Der Text ist je Zeichen 0,64 Pixel hoch, die Listen 1.220 und je Spielzeit 62, das Foto gut 500. */
 function dct_gladbacher_rand( $e ) {
 	return .64 * mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $e['id'] ]['text'] ?? array() ) ) ) > 1700 + 62 * count( $e['j'] );

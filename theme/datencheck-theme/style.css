@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.84.0
+Version: 4.85.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4685,6 +4685,11 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 60rem) { .nachweisseite .entry-content > .koepfe { max-width: none; } }
 
 /* ---------- Große Seite eines Gladbachers: Zwischenüberschriften, zweites Foto und der Hinweiskasten ---------- */
+.wand__lang { padding: .75rem var(--seite) 2rem; } .wand__lang h2 { font: 900 var(--g3)/1 var(--titel); } .mann__weiter { padding: 3rem var(--seite) 0; }
+.erzaehlt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 1rem; list-style: none; } .erzaehlt a { display: block; color: inherit; text-decoration: none; }
+.erzaehlt img { display: block; width: 100%; max-width: none !important; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; } .erzaehlt b { display: block; margin-top: .7rem; font: 900 var(--g2)/1.05 var(--titel); } .erzaehlt span { display: block; margin-top: .35rem; line-height: 1.4; }
+.wand__lang :is(.erzaehlt span, .bildtext) { color: var(--d-text); } .wand__lang .bildtext a { color: #fff; } @media (hover: hover) { .erzaehlt a:hover b { text-decoration: underline; text-underline-offset: .15em; } }
+@media (min-width: 60rem) { .erzaehlt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
 .wand__regel { max-width: 46em; margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
 .mann__geschichte > h3 { max-width: 20em; margin-top: 2.25rem; font: 900 var(--g3)/1.1 var(--titel); text-wrap: balance; } .mann__geschichte > h3 + p { margin-top: .6rem; }
 .mann__dazu { max-width: 38rem; margin-top: 2.25rem; } .mann__dazu.hat-hochbild { max-width: 20rem; } .mann__dazu.ist-klein { max-width: 22rem; } .mann__dazu img { display: block; width: 100%; height: auto; }
@@ -4698,7 +4703,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.hat-rand .mann__geschichte > .mann__dazu { display: none; } .mann__mitte > .mann__dazu--rand { display: block; position: sticky; top: calc(var(--leiste) + 1.5rem); grid-area: foto; margin-top: 2.75rem; }
 }
 @media (max-width: 18em) { .mann__geschichte > h3 { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .mann__hinweis { padding-inline: .75rem; } }
-@media print { .wand__regel { color: #000; } .mann__geschichte > h3 { break-after: avoid; } .mann__dazu { max-width: 8cm; break-inside: avoid; } .mann__hinweis { break-inside: avoid; background: none; } .mann :is(.mann__dazu, .mann__hinweis) * { color: #000; } }
+@media print { .wand__regel { color: #000; } .wand__lang, .mann__weiter { display: none; } .mann__geschichte > h3 { break-after: avoid; } .mann__dazu { max-width: 8cm; break-inside: avoid; } .mann__hinweis { break-inside: avoid; background: none; } .mann :is(.mann__dazu, .mann__hinweis) * { color: #000; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
