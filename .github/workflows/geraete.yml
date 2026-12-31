@@ -102,7 +102,7 @@ jobs:
         run: node test/lesbarkeit.mjs chromium
       - name: Sprünge beim Laden
         if: matrix.was == 'ruhe'
-        run: ARBEITER=3 node test/ruhe.mjs $SEITEN
+        run: ARBEITER=3 node test/ruhe.mjs
       - name: Kleiner Stil für den Blog
         if: always() && matrix.was == 'ruhe'
         run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/

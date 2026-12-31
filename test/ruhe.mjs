@@ -1,9 +1,9 @@
 // Springt beim Laden etwas? Misst auf langsamer Leitung, wie viel sich verschiebt, wenn Schriften und Skripte nachkommen.
-// BASIS=http://… node test/ruhe.mjs / /saison/ …      Erlaubt sind 0,02. Google nennt bis 0,1 gut.
+// BASIS=http://… node test/ruhe.mjs / /saison/ …      Ohne Angabe gilt SEITEN. Erlaubt sind 0,02. Google nennt bis 0,1 gut.
 import { createRequire } from 'module';
 const { chromium } = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8080', GRENZE = +( process.env.GRENZE || .02 );
-const jobs = process.argv.slice( 2 ).flatMap( ( s ) => [ [ s, 412, 823 ], [ s, 1366, 768 ] ] ), anzahl = jobs.length;
+const jobs = ( process.argv.length > 2 ? process.argv.slice( 2 ) : ( process.env.SEITEN || '/' ).split( ' ' ) ).flatMap( ( s ) => [ [ s, 412, 823 ], [ s, 1366, 768 ] ] ), anzahl = jobs.length;
 const b = await chromium.launch( process.env.CHROME ? { executablePath: process.env.CHROME } : {} );
 let fehler = 0;
 await Promise.all( Array.from( { length: +( process.env.ARBEITER || 2 ) }, async () => {
