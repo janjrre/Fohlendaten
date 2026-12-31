@@ -228,7 +228,7 @@ const DCT_NAMEN = array(
 	'Rebic' => 'Rebić', 'Rexhbecaj' => 'Rexhbeçaj', 'Rexhbiecaj' => 'Rexhbeçaj', 'Ribery' => 'Ribéry', 'Sahin' => 'Şahin',
 	'Salihovic' => 'Salihović', 'Sane' => 'Sané', 'Sestak' => 'Šesták', 'Sorloth' => 'Sørloth', 'Sörensen' => 'Sørensen',
 	'Subotic' => 'Subotić', 'Tabakovic' => 'Tabaković', 'Tomas' => 'Tomás', 'Traore' => 'Traoré', 'Vukcevic' => 'Vukčević',
-	'castro' => 'Castro', 'sobiech' => 'Sobiech', 'svensson' => 'Svensson',
+	'Asanin' => 'Ašanin', 'Siebatcheu' => 'Pefok', 'Sopic' => 'Sopić', 'castro' => 'Castro', 'sobiech' => 'Sobiech', 'svensson' => 'Svensson',
 );
 
 /**

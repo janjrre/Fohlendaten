@@ -202,7 +202,7 @@ function dct_suche_torjaeger( $hat ) {
 	// „Peter Nielsen“ meint nicht auch Carsten.
 	$wer = array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( $s['name'] ) ) );
 	$wer = $wer ? $wer : array_filter( $alle, fn( $s ) => $hat( dct_duell_kurz( explode( ',', $s['wer'] )[0] ) ) );
-	return array_map( fn( $s ) => array( 'Torjäger', $s['name'], $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $s['platz'] : dct_torjaeger_unterzeile( $s ), $url . '#' . $s['kurz'] ), array_slice( array_values( $wer ), 0, 3 ) );
+	return array_map( fn( $s ) => array( 'Torjäger', $s['name'], $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $s['platz'] : dct_torjaeger_unterzeile( $s ), dct_torseite_url( $s['wer'] ) ?: $url . '#' . $s['kurz'] ), array_slice( array_values( $wer ), 0, 3 ) );
 }
 
 /**

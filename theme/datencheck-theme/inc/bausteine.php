@@ -484,7 +484,7 @@ function dct_wege( $wege ) {
 }
 
 /**
- * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle, Spielzeiten und Spieler haben dort ihr eigenes Blättern.
+ * Ende der Seiten zum Stöbern: drei Wege weiter, passend zur Seite. Einzelne Duelle, Spielzeiten, Spieler und Torjäger haben dort ihr eigenes Blättern.
  */
 function dct_wege_dazu() {
 	$texte = array(
@@ -544,7 +544,7 @@ function dct_wege_dazu() {
 		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
 	);
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'torjaeger' === $slug && dct_torseite_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );

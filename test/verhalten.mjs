@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -470,10 +470,14 @@ for ( const s of liste( 'TORE' ) ) {
 		melde( eins( rupp, 'Bernd Rupp' ) && rupp.da === 0 && await p.evaluate( () => document.activeElement.matches( '[data-schuetzen] b' ) && document.activeElement.textContent === 'Rupp' ), `${ s } ${ w }: Name in der Saisonzeile wählt den Spieler, Saison und Fokus bleiben` );
 		await p.selectOption( '[data-spieler]', 'ketelaer' );
 		await p.waitForFunction( () => document.querySelector( '.torjaeger [role="status"]' ).textContent.startsWith( 'Marcel Ketelaer, 1 Tor. Platz' ), null, { timeout: 3000 } ).then( () => true, () => false ).then( async ( gesagt ) => melde( gesagt && ( await lies() ).saison === '1999/00: 60 Tore in der 2. Liga', `${ s } ${ w }: Ansage zählt richtig, die 2. Liga steht auch als Wort da` ) );
+		await p.selectOption( '[data-spieler]', 'criens' );
+		const criens = await lies(), weg = await p.locator( '[data-weg]' ).evaluate( ( e ) => [ e.textContent.trim(), new URL( e.href ).pathname ] );
+		await p.selectOption( '[data-spieler]', { index: await p.locator( '[data-spieler] option' ).count() - 1 } );
+		melde( eins( criens, 'Hans-Jörg Criens' ) && /^Alle \d+ Tore von Hans-Jörg Criens$/.test( weg[ 0 ] ) && weg[ 1 ] === s + 'hans-joerg-criens/' && ! await p.locator( '[data-weg]' ).isVisible(), `${ s } ${ w }: Der Verweis führt zur Seite des Gewählten und fehlt bei Spielern ohne eigene` );
 		await p.locator( '.torjaeger__liste summary' ).click();
-		await p.locator( '.torjaeger__liste details [data-wer] button' ).last().click();
-		const letzter = await lies();
-		melde( eins( letzter, letzter.wahl ) && letzter.zahl === 10 && await p.evaluate( () => document.activeElement.matches( '[data-spieler]' ) && document.activeElement.getBoundingClientRect().top >= 0 && document.activeElement.getBoundingClientRect().bottom <= innerHeight ), `${ s } ${ w }: ${ letzter.name } aus der langen Liste, der Fokus ist oben bei der Auswahl` );
+		await p.locator( '.torjaeger__liste details [data-wer] a' ).last().click();
+		await p.waitForURL( /\/torjaeger\/[a-z-]+\/$/ );
+		melde( ( await p.locator( '.torseite__zahl b' ).textContent() ).trim() === '10', `${ s } ${ w }: Der Letzte aus der langen Liste hat eine eigene Seite` );
 		await p.goto( 'about:blank' );
 		await p.goto( BASIS + s + '#van-lent', { waitUntil: 'load' } );
 		melde( eins( await lies(), 'Arie van Lent' ) && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Adresse mit Spieler, gespeichert wird nichts` );
@@ -482,6 +486,37 @@ for ( const s of liste( 'TORE' ) ) {
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
 	melde( await ohne.locator( '.torjaeger__saeulen i' ).count() > 50 && await ohne.locator( '.torjaeger__liste li' ).count() > 20 && ( await ohne.locator( '[data-zahl]' ).textContent() ).trim() === '195' && ! await ohne.locator( '[data-spieler]' ).isVisible() && ! await ohne.locator( '[data-schritt]' ).first().isVisible() && ! await ohne.locator( '.torjaeger__bild input' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Listen, ohne tote Knöpfe` );
+	await ohne.close();
+}
+// Ein Torjäger: Bild, Knöpfe und Text zeigen immer dasselbe Tor.
+for ( const s of liste( 'TORSEITE' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.torseite ' + q ).textContent.trim().replace( /\u00a0/g, ' ' ), k = document.querySelector( '.torseite__wahl' ).getBoundingClientRect(), f = document.querySelector( '[data-feld]' ).getBoundingClientRect(); return { stand: t( '[data-stand]' ), wann: t( '[data-wann]' ), nr: t( '[data-nr]' ), spiel: t( '[data-spiel]' ), weg: document.querySelector( '[data-zettel]' ).href, x: ( k.left + k.width / 2 - f.left ) / f.width, y: ( k.top + k.height / 2 - f.top ) / f.height }; } );
+		const tore = await p.evaluate( () => JSON.parse( document.getElementById( 's-daten' ).textContent ).tore );
+		const passt = ( a, i ) => a.nr === `Tor ${ i + 1 } von ${ tore.length }` && a.stand === tore[ i ][ 3 ] && a.wann === tore[ i ][ 4 ].replace( /\u00a0/g, ' ' ) && Math.abs( a.x * 100 - tore[ i ][ 0 ] ) < 1 && Math.abs( a.y * 100 - tore[ i ][ 1 ] ) < 1;
+		const anfang = await lies();
+		await p.click( '[data-schritt="1"]' );
+		await p.click( '[data-schritt="1"]' );
+		const drei = await lies();
+		await p.focus( '[data-schritt="-1"]' );
+		for ( let i = 0; i < 3; i++ ) await p.keyboard.press( 'Enter' );
+		melde( passt( anfang, 0 ) && passt( drei, 2 ) && passt( await lies(), 0 ) && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' && document.activeElement.getAttribute( 'aria-disabled' ) === 'true' ), `${ s } ${ w }: Die Knöpfe gehen von Tor zu Tor, vor dem ersten ist Schluss und der Fokus bleibt` );
+		const feld = p.locator( '[data-feld]' ), ziel = tore.length - 1;
+		await feld.scrollIntoViewIfNeeded();
+		const k = await feld.boundingBox();
+		await p.mouse.move( k.x + tore[ ziel ][ 0 ] / 100 * k.width, k.y + tore[ ziel ][ 1 ] / 100 * k.height );
+		const ende = await lies();
+		melde( passt( ende, ziel ) && ende.spiel.length > 12 && /\/saison\/\d{4}-\d\d\/[a-z0-9-]+\/$/.test( ende.weg ), `${ s } ${ w }: Unter der Maus erscheint das letzte Tor, ${ ende.wann } zum ${ ende.stand }` );
+		const saison = p.locator( '.torseite__liste details:not( [open] )' ).first(), zu = ! await saison.locator( 'li' ).first().isVisible();
+		await p.locator( '.torseite__liste details:not( [open] ) summary' ).first().click();
+		melde( zu && await p.locator( '.torseite__liste details[open]' ).count() === 2 && await p.locator( '.torseite__liste details[open] li' ).last().isVisible(), `${ s } ${ w }: Die nächste Saison klappt auf` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( ! await ohne.locator( '[data-schritt]' ).first().isVisible() && await ohne.locator( '[data-feld] svg' ).isVisible() && await ohne.locator( '.torseite__liste li' ).count() > 9, `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
 	await ohne.close();
 }
 // Deine Spiele: Gespeichert wird erst nach dem ersten Tipp, nur im Browser, und „Alles löschen“ löscht wirklich. Eine geteilte Auswahl wird erst nach Rückfrage übernommen.
@@ -754,7 +789,7 @@ for ( const s of liste( 'SAISON' ) ) {
 	const m = await p.evaluate( () => ( { summe: [ ...document.querySelectorAll( '.zeit__minuten b' ) ].reduce( ( a, b ) => a + +b.textContent.replace( '.', '' ), 0 ), streifen: [ ...document.querySelectorAll( '.zeit__spiele .ausschlag' ) ].map( ( b ) => [ ...b.querySelectorAll( 'path:not(.halbzeit)' ) ].reduce( ( a, w ) => a + [ ...w.getAttribute( 'd' ).matchAll( /M(\d+) [\d.]+(?:V[\d.]+)?H(\d+)/g ) ].reduce( ( x, z ) => x + ( z[ 2 ] - z[ 1 ] ), 0 ), 0 ) - 3 ) } ) );
 	melde( m.streifen.length > 25 && m.streifen.every( ( n ) => n === 90 ) && m.summe === m.streifen.length * 90, `${ s }: Minuten der Spielzeit stimmen (${ m.streifen.length } Spiele, ${ m.summe } Minuten)` );
 	await p.goto( BASIS + '/saison/zufall/' );
-	melde( /\/saison\/\d{4}-\d\d\/[a-z-]+\/$/.test( p.url() ) && await p.locator( '.zettel h1' ).count() === 1, `${ s }: Irgendein Spiel (${ p.url().split( '/saison/' )[ 1 ] })` );
+	melde( /\/saison\/\d{4}-\d\d\/[a-z0-9-]+\/$/.test( p.url() ) && await p.locator( '.zettel h1' ).count() === 1, `${ s }: Irgendein Spiel (${ p.url().split( '/saison/' )[ 1 ] })` );
 	await p.close();
 }
 for ( const s of liste( 'SAISON' ) ) {

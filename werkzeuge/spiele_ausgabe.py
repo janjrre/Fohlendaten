@@ -63,7 +63,11 @@ for jahr in fertig(Q / 'liga'):
         if not folge or folge[-1][1] != w: folge.append([t, w])
     staende[str(jahr)] = folge
 print('Spiele', len(spiele), 'Spielzeiten', len(saisons)); print('Hinweise', len(hin)); [print(' ', h) for h in hin[:30]]
-for s in spiele: s['w'] = [(SCHUETZE.get((s['d'], mi), n), mi, art) for n, mi, art in s['w']] if s['w'] else s['w']; s['x'] = tore_text(s['w']).replace('Del Haye', 'Del’Haye') if s['w'] else ''
+def schreiben(x):
+    """Die Schreibweise des Themes, wie GLEICH in spielseiten.py."""
+    for alt, neu in (('Del Haye', 'Del’Haye'), ('Asanin', 'Ašanin'), ('Sopic', 'Sopić'), ('Siebatcheu', 'Pefok')): x = x.replace(alt, neu)
+    return x
+for s in spiele: s['w'] = [(SCHUETZE.get((s['d'], mi), n), mi, art) for n, mi, art in s['w']] if s['w'] else s['w']; s['x'] = schreiben(tore_text(s['w'])) if s['w'] else ''
 for s in spiele: s['x'] = HINWEIS.get(s['d'], s['x'])
 print('mit Torschützen', sum(bool(s['x']) or s['t'] == 0 for s in spiele))
 tz = collections.Counter()

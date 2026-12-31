@@ -4,6 +4,12 @@
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
+if ( dct_torseite_gewaehlt() ) {
+	the_post();
+	get_template_part( 'teile/torseite', null, array( 'schuetze' => dct_torseite_gewaehlt() ) );
+	get_footer();
+	return;
+}
 $dct_alle    = dct_torjaeger();
 $dct_saisons = dct_torjaeger_saisons();
 $dct_jahre   = array_keys( $dct_saisons );
@@ -33,11 +39,12 @@ while ( have_posts() ) :
 				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( $dct_liga + $dct_eigen ) . ' Bundesligatore seit 1965, und zu jedem steht fest, wer es war. Jedes ist ein Kästchen. Wähl einen Spieler, dann leuchten seine.' ); ?></p>
 			</header>
 			<section class="torjaeger__wahl" aria-labelledby="t-name">
-				<h2 id="t-name" data-name><?php echo esc_html( $dct_s['name'] ); ?></h2>
+				<h2 id="t-name" data-name><?php echo dct_torseite_link( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h2>
 				<p class="torjaeger__zahl" data-zahl><?php echo (int) $dct_s['liga']; ?></p>
 				<div>
 					<p data-zeile><?php echo esc_html( dct_torjaeger_unterzeile( $dct_s ) ); ?></p>
 					<p data-satz><?php echo esc_html( dct_torjaeger_satz( $dct_s ) ); ?></p>
+					<p><a class="pfeil" data-weg href="<?php echo esc_url( dct_torseite_url( $dct_s['wer'] ) ); ?>">Alle <span data-gesamt><?php echo (int) ( $dct_s['liga'] + $dct_s['zweite'] + $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ); ?></span> Tore<span class="screen-reader-text" data-von><?php echo esc_html( ' von ' . $dct_s['name'] ); ?></span></a></p>
 				</div>
 				<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Einen Platz nach oben">‹</button><label><span class="screen-reader-text">Spieler</span><select data-spieler></select></label><button type="button" data-schritt="1" aria-label="Einen Platz nach unten">›</button></p>
 			</section>
@@ -71,7 +78,7 @@ while ( have_posts() ) :
 				<?php $dct_l = dct_torjaeger_wettbewerb( $dct_w, 8 ); ?>
 			<section aria-labelledby="t-<?php echo esc_attr( $dct_w ); ?>">
 				<h2 class="ueberschrift" id="t-<?php echo esc_attr( $dct_w ); ?>"><?php echo esc_html( $dct_titel ); ?></h2>
-				<ol style="--hoch:<?php echo (int) max( $dct_l ); ?>"><?php foreach ( $dct_l as $dct_wer => $dct_n ) : ?><li style="--n:<?php echo (int) $dct_n; ?>"><b><?php echo (int) $dct_n; ?></b> <span data-wer="<?php echo esc_attr( $dct_alle[ $dct_wer ]['kurz'] ); ?>"><?php echo esc_html( $dct_alle[ $dct_wer ]['name'] ); ?></span><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
+				<ol style="--hoch:<?php echo (int) max( $dct_l ); ?>"><?php foreach ( $dct_l as $dct_wer => $dct_n ) : ?><li style="--n:<?php echo (int) $dct_n; ?>"><b><?php echo (int) $dct_n; ?></b> <span data-wer="<?php echo esc_attr( $dct_alle[ $dct_wer ]['kurz'] ); ?>"><?php echo dct_torseite_link( $dct_alle[ $dct_wer ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
 			</section>
 			<?php endforeach; ?>
 		</div>

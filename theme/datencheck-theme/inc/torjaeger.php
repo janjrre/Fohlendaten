@@ -7,19 +7,24 @@ defined( 'ABSPATH' ) || exit;
 
 /** Vornamen. Wo der Spielzettel schon den Rufnamen nennt (Raffael, Dante, Chiquinho, Kahê, Zé Antonio), steht hier nichts. */
 const DCT_VORNAMEN = array(
-	'Ackermann' => 'Klaus', 'Aidoo' => 'Lawrence', 'Andersson' => 'Patrik', 'Arango' => 'Juan', 'Asanin' => 'Sladjan', 'Auer' => 'Benjamin', 'Bakalorz' => 'Dirk', 'Baumjohann' => 'Alexander',
-	'Belanov' => 'Igor', 'Bensebaini' => 'Ramy', 'Bleidick' => 'Hartwig', 'Bobadilla' => 'Raúl', 'Böhme' => 'Jörg', 'Bögelund' => 'Kasper', 'Bolin' => 'Hugo', 'Bonhof' => 'Rainer', 'Borowka' => 'Uli', 'Bradley' => 'Michael', 'Broich' => 'Thomas', 'Brouwers' => 'Roel', 'Bruns' => 'Hans-Günter',
-	'Castrop' => 'Jens', 'Christensen' => 'Andreas', 'Colautti' => 'Roberto', 'Coulibaly' => 'Soumaila', 'Criens' => 'Hans-Jörg', 'Čvančara' => 'Tomáš', 'Daems' => 'Filip', 'Dahlin' => 'Martin', 'Dahoud' => 'Mahmoud', 'Danner' => 'Dietmar', 'De Camargo' => 'Igor', 'de Jong' => 'Luuk', 'Del’Haye' => 'Karl', 'Demo' => 'Igor', 'Dietrich' => 'Peter', 'Diks' => 'Kevin', 'Domínguez' => 'Álvaro', 'Dreßen' => 'Hans-Georg', 'Drmić' => 'Josip',
-	'Effenberg' => 'Stefan', 'Elvedi' => 'Nico', 'Embolo' => 'Breel', 'Engelhardt' => 'Yannik', 'Fach' => 'Holger', 'Forssell' => 'Mikael', 'Friend' => 'Rob', 'Frontzeck' => 'Michael', 'Ginter' => 'Matthias', 'Gohouri' => 'Steve', 'Hack' => 'Robin', 'Hahn' => 'André', 'Hanke' => 'Mike', 'Hannes' => 'Wilfried', 'Hausweiler' => 'Markus', 'Hazard' => 'Thorgan', 'Heinz' => 'Marek', 'Herlovsen' => 'Kai Erik', 'Herrlich' => 'Heiko', 'Herrmann' => 'Patrick', 'Heynckes' => 'Jupp', 'Hochstätter' => 'Christian', 'Hofmann' => 'Jonas', 'Honorat' => 'Franck', 'Hrgota' => 'Branimir',
-	'Idrissou' => 'Mohamadou', 'Insúa' => 'Federico', 'Itakura' => 'Ko', 'Jansen' => 'Marcell', 'Jantschke' => 'Tony', 'Jensen' => 'Henning', 'Johnson' => 'Fabian', 'Juskowiak' => 'Andrzej', 'Kastenmaier' => 'Thomas', 'Ketelaer' => 'Marcel', 'Kleindienst' => 'Tim', 'Klinkert' => 'Michael', 'Klinkhammer' => 'Hans', 'Kluge' => 'Peer', 'Koné' => 'Manu', 'Köppel' => 'Horst', 'Köstner' => 'Lorenz-Günther', 'Korzynietz' => 'Bernd', 'Kramer' => 'Christoph', 'Krauss' => 'Bernd', 'Kruse' => 'Max', 'Kulik' => 'Christian',
-	'Lainer' => 'Stefan', 'Laumen' => 'Herbert', 'le Fevre' => 'Ulrik', 'Lidberg' => 'Isac', 'Lienen' => 'Ewald', 'Lupescu' => 'Ioan', 'Machino' => 'Shuto', 'Marin' => 'Marko', 'Marx' => 'Thorben', 'Matmour' => 'Karim', 'Matthäus' => 'Lothar', 'Max' => 'Martin', 'Meier' => 'Norbert', 'Meyer' => 'Peter', 'Milder' => 'Egon', 'Mill' => 'Frank', 'Mlapa' => 'Peniel', 'Mohya' => 'Wael', 'Müller' => 'Ludwig', 'Münch' => 'Markus',
-	'Ndjeng' => 'Marcel', 'Netz' => 'Luca', 'Netzer' => 'Günter', 'Neuhaus' => 'Florian', 'Neun' => 'Jörg', 'Neuville' => 'Oliver', 'Ngoumou' => 'Nathan', 'Nickel' => 'Harald', 'Nordtveit' => 'Håvard', 'Paauwe' => 'Patrick', 'Paßlack' => 'Stephan', 'Pettersson' => 'Jörgen', 'Pflipsen' => 'Karlheinz', 'Pinkall' => 'Kurt', 'Pléa' => 'Alassane', 'Pletsch' => 'Marcelo', 'Pöggeler' => 'Rudolf', 'Polster' => 'Toni', 'Rafael' => 'Nando', 'Rahn' => 'Uwe', 'Reich' => 'Siegfried', 'Reitz' => 'Rocco', 'Reus' => 'Marco', 'Ringels' => 'Norbert', 'Rösler' => 'Sascha', 'Rupp' => 'Bernd',
-	'Salou' => 'Bachirou', 'Sander' => 'Philipp', 'Scally' => 'Joe', 'Schäfer' => 'Winfried', 'Schäffer' => 'Frank', 'Schneider' => 'Martin', 'Siebatcheu' => 'Jordan', 'Sieloff' => 'Klaus-Dieter', 'Simonsen' => 'Allan', 'Skoubo' => 'Morten', 'Sonck' => 'Wesley', 'Sopic' => 'Željko', 'Spies' => 'Michael', 'Sternkopf' => 'Michael', 'Stielike' => 'Uli', 'Stindl' => 'Lars', 'Stöger' => 'Kevin', 'Stranzl' => 'Martin', 'Strasser' => 'Jeff', 'Svěrkoš' => 'Václav', 'Tabaković' => 'Haris', 'Thiele' => 'Günter', 'Thuram' => 'Marcus', 'Traoré' => 'Ibrahima', 'Ulich' => 'Ivo', 'van Hout' => 'Joris', 'van Houdt' => 'Peter', 'van Lent' => 'Arie', 'Veh' => 'Armin', 'Vestergaard' => 'Jannik', 'Villa' => 'Marco', 'Vogts' => 'Berti',
-	'Weigl' => 'Julian', 'Wendt' => 'Oscar', 'Wimmer' => 'Herbert', 'Winkhold' => 'André', 'Witeczek' => 'Marcel', 'Wittkamp' => 'Hans-Jürgen', 'Wohlers' => 'Horst', 'Wolf' => 'Hannes', 'Woronin' => 'Andrij', 'Wuttke' => 'Wolfram', 'Wynhoff' => 'Peter', 'Xhaka' => 'Granit', 'Zakaria' => 'Denis',
+	'Ackermann' => 'Klaus', 'Aidoo' => 'Lawrence', 'Amrath' => 'Klaus', 'Andersson' => 'Patrik', 'Arango' => 'Juan', 'Ašanin' => 'Slađan', 'Auer' => 'Benjamin',
+	'Bäcker' => 'Fabian', 'Bakalorz' => 'Dirk', 'Baumjohann' => 'Alexander', 'Belanov' => 'Igor', 'Bénes' => 'László', 'Bensebaini' => 'Ramy', 'Bleidick' => 'Hartwig', 'Bobadilla' => 'Raúl', 'Bödeker' => 'Ralf', 'Bögelund' => 'Kasper', 'Böhme' => 'Jörg', 'Bolin' => 'Hugo', 'Bonhof' => 'Rainer', 'Borowka' => 'Uli', 'Bradley' => 'Michael', 'Brandts' => 'Andreas', 'Broich' => 'Thomas', 'Brouwers' => 'Roel', 'Bruns' => 'Hans-Günter', 'Budde' => 'Christoph',
+	'Carnell' => 'Bradley', 'Castrop' => 'Jens', 'Chiarodia' => 'Fabio', 'Christensen' => 'Andreas', 'Ciğerci' => 'Tolga', 'Colautti' => 'Roberto', 'Coulibaly' => 'Soumaila', 'Criens' => 'Hans-Jörg', 'Čvančara' => 'Tomáš', 'Daems' => 'Filip', 'Dahlin' => 'Martin', 'Dahoud' => 'Mahmoud', 'Danner' => 'Dietmar', 'De Camargo' => 'Igor', 'de Jong' => 'Luuk', 'Degen' => 'David', 'Deisler' => 'Sebastian', 'Delura' => 'Michael', 'Del’Haye' => 'Karl', 'Demo' => 'Igor', 'Dietrich' => 'Peter', 'Diks' => 'Kevin', 'Domínguez' => 'Álvaro', 'Dreßen' => 'Hans-Georg', 'Drmić' => 'Josip',
+	'Effenberg' => 'Stefan', 'El Fakiri' => 'Hassan', 'Elfert' => 'Gerhard', 'Elvedi' => 'Nico', 'Embolo' => 'Breel', 'Engelhardt' => 'Yannik', 'Ertl' => 'Stefan', 'Fach' => 'Holger', 'Feldhoff' => 'Markus', 'Felgenhauer' => 'Daniel', 'Forssell' => 'Mikael', 'Fraulo' => 'Oscar', 'Frenken' => 'Friedhelm', 'Friedrich' => 'Marvin', 'Friend' => 'Rob', 'Frommer' => 'Nico', 'Frontzeck' => 'Michael', 'Fukal' => 'Milan', 'Fukuda' => 'Shio',
+	'Ginter' => 'Matthias', 'Gohouri' => 'Steve', 'Gores' => 'Rudolf', 'Hack' => 'Robin', 'Hagner' => 'Matthias', 'Hahn' => 'André', 'Hanke' => 'Mike', 'Hannes' => 'Wilfried', 'Hashioka' => 'Daiki', 'Hausweiler' => 'Markus', 'Hazard' => 'Thorgan', 'Heidenreich' => 'Herbert', 'Heinz' => 'Marek', 'Herbst' => 'Thomas', 'Herlovsen' => 'Kai Erik', 'Herrlich' => 'Heiko', 'Herrmann' => 'Patrick', 'Heynckes' => 'Jupp', 'Hochstätter' => 'Christian', 'Hofmann' => 'Jonas', 'Honorat' => 'Franck', 'Hrgota' => 'Branimir',
+	'Idrissou' => 'Mohamadou', 'Insúa' => 'Federico', 'Itakura' => 'Ko', 'Ivić' => 'Vladimir', 'Jansen' => 'Marcell', 'Jantschke' => 'Tony', 'Jensen' => 'Henning', 'Johnson' => 'Fabian', 'Juskowiak' => 'Andrzej',
+	'Kaiser' => 'Werner', 'Kastenmaier' => 'Thomas', 'Kastrati' => 'Bekim', 'Ketelaer' => 'Marcel', 'Kleindienst' => 'Tim', 'Kleine' => 'Thomas', 'Klinkert' => 'Michael', 'Klinkhammer' => 'Hans', 'Kluge' => 'Peer', 'Kolkka' => 'Joonas', 'Koné' => 'Manu', 'Köppel' => 'Horst', 'Korb' => 'Julian', 'Korell' => 'Steffen', 'Korzynietz' => 'Bernd', 'Köstner' => 'Lorenz-Günther', 'Kramer' => 'Christoph', 'Krauss' => 'Bernd', 'Kruse' => 'Max', 'Kulik' => 'Christian', 'Küntzel' => 'Marco',
+	'Lainer' => 'Stefan', 'Lang' => 'Michael', 'Laumen' => 'Herbert', 'Lausen' => 'Helmut', 'Lazaro' => 'Valentino', 'le Fevre' => 'Ulrik', 'Levels' => 'Tobias', 'Lidberg' => 'Isac', 'Lienen' => 'Ewald', 'Loontiens' => 'Peter', 'Lupescu' => 'Ioan',
+	'Machino' => 'Shuto', 'Marić' => 'Tomislav', 'Marin' => 'Marko', 'Marx' => 'Thorben', 'Matmour' => 'Karim', 'Matthäus' => 'Lothar', 'Max' => 'Martin', 'Meier' => 'Norbert', 'Meyer' => 'Peter', 'Mięciel' => 'Marcin', 'Milder' => 'Egon', 'Mill' => 'Frank', 'Mlapa' => 'Peniel', 'Mohren' => 'Markus', 'Mohya' => 'Wael', 'Mølby' => 'Johnny', 'Moore' => 'Craig', 'Müller' => 'Ludwig', 'Münch' => 'Markus',
+	'Ndjeng' => 'Marcel', 'Netz' => 'Luca', 'Netzer' => 'Günter', 'Neuhaus' => 'Florian', 'Neun' => 'Jörg', 'Neustädter' => 'Roman', 'Neuville' => 'Oliver', 'Ngoumou' => 'Nathan', 'Nickel' => 'Harald', 'Nordtveit' => 'Håvard', 'Osthoff' => 'Markus', 'Paauwe' => 'Patrick', 'Paßlack' => 'Stephan', 'Pedersen' => 'Per', 'Pefok' => 'Jordan', 'Pettersson' => 'Jörgen', 'Pflipsen' => 'Karlheinz', 'Pinkall' => 'Kurt', 'Pléa' => 'Alassane', 'Pletsch' => 'Marcelo', 'Pöggeler' => 'Rudolf', 'Polanski' => 'Eugen', 'Polster' => 'Toni',
+	'Rafael' => 'Nando', 'Rahn' => 'Uwe', 'Ranos' => 'Grant-Leon', 'Reich' => 'Siegfried', 'Reitz' => 'Rocco', 'Reus' => 'Marco', 'Reyna' => 'Giovanni', 'Ring' => 'Alexander', 'Ringels' => 'Norbert', 'Rosenthal' => 'Shmuel', 'Rösler' => 'Sascha', 'Rupp' => 'Bernd',
+	'Salou' => 'Bachirou', 'Sander' => 'Philipp', 'Scally' => 'Joe', 'Schäfer' => 'Winfried', 'Schäffer' => 'Frank', 'Schmider' => 'Bernd', 'Schneider' => 'Martin', 'Schuhmacher' => 'Michael', 'Sieloff' => 'Klaus-Dieter', 'Simonsen' => 'Allan', 'Skoubo' => 'Morten', 'Sonck' => 'Wesley', 'Sopić' => 'Željko', 'Spies' => 'Michael', 'Stadler' => 'Joachim', 'Stassin' => 'Stéphane', 'Stefes' => 'Manfred', 'Steffen' => 'Horst', 'Sternkopf' => 'Michael', 'Stielike' => 'Uli', 'Stindl' => 'Lars', 'Stöger' => 'Kevin', 'Straka' => 'František', 'Stranzl' => 'Martin', 'Strasser' => 'Jeff', 'Surau' => 'Ulrich', 'Svensson' => 'Bo', 'Svěrkoš' => 'Václav',
+	'Tabaković' => 'Haris', 'ter Avest' => 'Berthil', 'Thiele' => 'Günter', 'Thuram' => 'Marcus', 'Thychosen' => 'Steen', 'Touma' => 'Sharbel', 'Traoré' => 'Ibrahima', 'Ulich' => 'Ivo', 'Ullrich' => 'Lukas', 'van den Bergh' => 'Johannes', 'van Houdt' => 'Peter', 'van Hout' => 'Joris', 'van Lent' => 'Arie', 'Veh' => 'Armin', 'Vestergaard' => 'Jannik', 'Villa' => 'Marco', 'Villalba' => 'Julio', 'Vogts' => 'Berti',
+	'Weigl' => 'Julian', 'Wendt' => 'Oscar', 'Willaarts' => 'Erik', 'Wimmer' => 'Herbert', 'Winkhold' => 'André', 'Winter' => 'Thomas', 'Witeczek' => 'Marcel', 'Wittkamp' => 'Hans-Jürgen', 'Wloka' => 'Hans-Jürgen', 'Wöber' => 'Maximilian', 'Wohlers' => 'Horst', 'Wolf' => 'Hannes', 'Woronin' => 'Andrij', 'Wuttke' => 'Wolfram', 'Wynhoff' => 'Peter', 'Xhaka' => 'Granit', 'Younes' => 'Amin', 'Zakaria' => 'Denis',
 );
 
 /** Zwei Spieler, ein Nachname: bis zu welcher Spielzeit es der erste war, wie er hieß und wie der zweite. */
-const DCT_NAMENSVETTERN = array( 'Kremers' => array( 1967, 'Erwin', 'Helmut' ), 'Nielsen' => array( 1985, 'Carsten', 'Peter' ), 'Schulz' => array( 2000, '', 'Nico' ) );
+const DCT_NAMENSVETTERN = array( 'Kremers' => array( 1967, 'Erwin', 'Helmut' ), 'Nielsen' => array( 1985, 'Carsten', 'Peter' ), 'Schulz' => array( 2000, 'Frank', 'Nico' ) );
 
 /** Die Torschützenkönige der Bundesliga aus Gladbach, dazu, mit wem sie sich den Titel teilten. */
 const DCT_TORKOENIGE = array( 1973 => array( 'Heynckes', 'Gerd Müller' ), 1974 => array( 'Heynckes', '' ), 1986 => array( 'Rahn', '' ), 1994 => array( 'Herrlich', 'Mario Basler' ) );
@@ -27,7 +32,8 @@ const DCT_TORKOENIGE = array( 1973 => array( 'Heynckes', 'Gerd Müller' ), 1974 
 /**
  * Jedes Gladbacher Tor in einem gewerteten Pflichtspiel seit 1965, das älteste zuerst.
  * Köppels 1:0 gegen Bremen im Spiel mit dem Pfostenbruch ist dabei: Gewertet wurde es mit 0:2, beim DFB blieb das Tor stehen.
- * Ein Tor: wer („Heynckes“, „Nielsen, Peter“, „Eigentor“, leer, wenn der Name fehlt), wo („liga“, „zweite“, „pokal“, „europa“, „relegation“), saison, zeit, gegner, heim, tore, gegen, elfer, url.
+ * Ein Tor: wer („Heynckes“, „Nielsen, Peter“, „Eigentor“, leer, wenn der Name fehlt), wo („liga“, „zweite“, „pokal“, „europa“, „relegation“), wett („UEFA-Cup“, leer in der Liga), saison, zeit, gegner, heim, neutral, tore, gegen,
+ * elfer, bei (Spielminute, die Nachspielzeit zählt zur letzten), min („90.+3“), zum („2:1“ aus Gladbacher Sicht), dauer, url.
  */
 function dct_tor_liste() {
 	static $aus = null;
@@ -44,11 +50,12 @@ function dct_tor_liste() {
 			$wo      = ! $z['pokal'] ? ( 1 === $p['liga'] ? 'liga' : 'zweite' ) : ( array( 'DFB-Pokal' => 'pokal', 'Relegation' => 'relegation' )[ $wett ] ?? 'europa' );
 			$wir     = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 			$pfosten = ! $z['pokal'] && '19710403' === wp_date( 'Ymd', $z['zeit'] );
-			foreach ( $pfosten ? array( array( 7, 0, true, 'Köppel', '' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
+			foreach ( $pfosten ? array( array( 7, true, true, 'Köppel', '', '1:0' ) ) : ( $z['lauf'] ?? array() ) as $t ) {
 				if ( $t[2] !== $z['heim'] ) {
 					continue;
 				}
-				$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'url' => dct_zettel_url( $z, $p['jahr'] ) );
+				$zum   = explode( ':', $t[5] ?? '' );
+				$aus[] = array( 'wer' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_torjaeger_wer( '' === $t[3] ? '' : dct_zettel_schuetze( $z, $t ), $p['jahr'] ), 'wo' => $wo, 'wett' => $wett, 'saison' => $p['jahr'], 'zeit' => $z['zeit'], 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'neutral' => ! empty( $z['neutral'] ), 'tore' => $wir[0], 'gegen' => $wir[1], 'elfer' => 'Elfmeter' === $t[4], 'bei' => min( $t[1] ? 45 : $z['dauer'], $t[0] ), 'min' => dct_zettel_minute( $t, $z['dauer'] ), 'zum' => implode( ':', $z['heim'] ? $zum : array_reverse( $zum ) ), 'dauer' => $z['dauer'], 'url' => dct_zettel_url( $z, $p['jahr'] ) );
 			}
 		}
 	}
@@ -115,7 +122,7 @@ function dct_torjaeger() {
 function dct_torjaeger_weg( $s ) {
 	$url = dct_seite_url( 'torjaeger' );
 	$t   = $url ? dct_torjaeger()[ dct_torjaeger_wer( dct_schuetze( $s['name'] ), PHP_INT_MAX ) ] ?? null : null;
-	return $t && $t['liga'] ? '<p class="stationen__weg"><a class="pfeil" href="' . esc_url( $url . '#' . $t['kurz'] ) . '">' . esc_html( dct_menge( $t['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $t['platz'] . ' seit 1965' ) . '</a></p>' : '';
+	return $t && $t['liga'] ? '<p class="stationen__weg"><a class="pfeil" href="' . esc_url( dct_torseite_url( $t['wer'] ) ?: $url . '#' . $t['kurz'] ) . '">' . esc_html( dct_menge( $t['liga'], 'Bundesligator', 'Bundesligatore' ) . ' für Gladbach, Platz ' . $t['platz'] . ' seit 1965' ) . '</a></p>' : '';
 }
 
 /** Wer heute noch im Kader steht: Schlüssel => Adresse der Spielerseite. */
@@ -162,10 +169,10 @@ function dct_torjaeger_unterzeile( $s ) {
 }
 
 /** „Davon elf vom Punkt. Dazu 23 im DFB-Pokal und 45 im Europapokal. Die meisten gegen Essen: 15.“ */
-function dct_torjaeger_satz( $s ) {
+function dct_torjaeger_satz( $s, $gegner = true ) {
 	$dazu = array_filter( array_map( fn( $wo, $wort ) => $s[ $wo ] ? dct_zahlwort( $s[ $wo ] ) . ' ' . $wort : '', array( 'zweite', 'pokal', 'europa', 'relegation' ), array( 'in der 2. Liga', 'im DFB-Pokal', 'im Europapokal', 'in der Relegation' ) ) );
 	$ende = array_pop( $dazu );
-	return trim( ( $s['elfer'] ? ( $s['elfer'] === $s['liga'] ? 'Alle vom Punkt.' : 'Davon ' . dct_zahlwort( $s['elfer'] ) . ' vom Punkt.' ) : '' ) . ( $ende ? ( $s['liga'] ? ' Dazu ' : ' Es waren ' ) . ( $dazu ? implode( ', ', $dazu ) . ' und ' : '' ) . $ende . '.' : '' ) . ( $s['gegner'] ? ' Die meisten gegen ' . dct_gegner_den( $s['gegner'][0] ) . ': ' . $s['gegner'][1] . '.' : '' ) );
+	return trim( ( $s['elfer'] ? ( $s['elfer'] === $s['liga'] ? 'Alle vom Punkt.' : 'Davon ' . dct_zahlwort( $s['elfer'] ) . ' vom Punkt.' ) : '' ) . ( $ende ? ( $s['liga'] ? ' Dazu ' : ' Es waren ' ) . ( $dazu ? implode( ', ', $dazu ) . ' und ' : '' ) . $ende . '.' : '' ) . ( $gegner && $s['gegner'] ? ' Die meisten gegen ' . dct_gegner_den( $s['gegner'][0] ) . ': ' . $s['gegner'][1] . '.' : '' ) );
 }
 
 /** Die Schützen einer Spielzeit: wer => Tore, die meisten zuerst. */
@@ -200,7 +207,7 @@ function dct_torjaeger_liga( $jahr ) {
 function dct_torjaeger_zeile( $s, $jahre, $hoch, $kader ) {
 	$von = wp_date( 'Y', $s['erst']['zeit'] );
 	$bis = wp_date( 'Y', $s['letzt']['zeit'] );
-	return '<li value="' . (int) $s['platz'] . '"><b aria-hidden="true">' . (int) $s['platz'] . '.</b><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . esc_html( $s['name'] ) . '</span> <small>' . esc_html( $von === $bis ? $von : $von . '–' . $bis ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
+	return '<li value="' . (int) $s['platz'] . '"><b aria-hidden="true">' . (int) $s['platz'] . '.</b><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $von === $bis ? $von : $von . '–' . $bis ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
 }
 
 /** Die besten Schützen in einem Wettbewerb („pokal“, „europa“), bei Gleichstand auf dem letzten Platz kommen alle mit. */
@@ -230,7 +237,7 @@ function dct_torjaeger_daten() {
 	return array(
 		'jahre'   => array_keys( dct_torjaeger_saisons() ),
 		'koenige' => array_map( fn( $k ) => array( dct_torjaeger()[ $k[0] ]['kurz'] ?? '', $k[1] ), DCT_TORKOENIGE ),
-		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), $kader[ $s['wer'] ] ?? '' ), dct_torjaeger() ) ),
+		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), wp_make_link_relative( dct_torseite_url( $s['wer'] ) ?: ( $kader[ $s['wer'] ] ?? '' ) ), $s['liga'] > 9 ? $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'] : 0 ), dct_torjaeger() ) ),
 	);
 }
 
