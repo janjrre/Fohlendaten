@@ -10,7 +10,11 @@ $dct_text  = dct_spieler_texte()[ $dct_s['id'] ] ?? '';
 $dct_wahl  = dct_spieler_erstes( $dct_s );
 $dct_stark = dct_spieler_stark( $dct_s );
 $dct_dazu  = dct_spieler_beitraege( $dct_s );
-$dct_neben = dct_spieler_vergleich_url( $dct_s['id'] ) ? dct_spieler_neben( $dct_s ) : array();
+$dct_weg   = dct_spieler_weg( $dct_s );
+$dct_spiele = dct_spieler_spiele( $dct_s );
+$dct_fazit = dct_spieler_fazit( $dct_s );
+$dct_quelle = $dct_s[ $dct_weg ? 'meldung' : 'quelle' ];
+$dct_neben = ! $dct_weg && dct_spieler_vergleich_url( $dct_s['id'] ) ? dct_spieler_neben( $dct_s ) : array();
 $dct_wer   = DCT_SPIELER_POSTEN[ $dct_s['gruppe'] ][0] ?? '';
 $dct_nenn  = dct_spieler_nachname( $dct_s );
 $dct_fremd = $dct_wer && ! in_array( $dct_s['gruppe'], array( 'Torwart' => array( 'tw' ), 'Abwehr' => array( 'iv', 'av' ), 'Mittelfeld' => array( 'mf', 'om' ), 'Sturm' => array( 'st' ) )[ $dct_s['teil'] ] ?? array( $dct_s['gruppe'] ), true );
@@ -20,7 +24,7 @@ $dct_stelle = array_search( $dct_s['id'], $dct_alle, true );
 $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle, $dct_daten ) {
 	$html = '';
 	foreach ( array( -1 => 'zurueck', 1 => 'weiter' ) as $d => $klasse ) {
-		$wer   = $dct_daten['spieler'][ $dct_alle[ $dct_stelle + $d ] ?? '' ] ?? null;
+		$wer   = false === $dct_stelle ? null : $dct_daten['spieler'][ $dct_alle[ $dct_stelle + $d ] ?? '' ] ?? null;
 		$html .= $wer ? '<a class="' . $klasse . '" href="' . esc_url( dct_spieler_url( $wer['id'] ) ) . '" rel="' . ( $d < 0 ? 'prev' : 'next' ) . '">' . esc_html( dct_spieler_nachname( $wer ) ) . '</a>' : '<span></span>';
 		$html .= $d < 0 ? '<a href="' . esc_url( (string) get_permalink( get_queried_object_id() ) ) . '">Alle Spieler</a>' : '';
 	}
@@ -56,7 +60,7 @@ $dct_pass     = array_filter( array(
 			<h1 style="--n:<?php echo (int) dct_wort( $dct_nenn ); ?>"><span><?php echo esc_html( trim( substr( $dct_s['name'], 0, -strlen( $dct_nenn ) ) ) ); ?></span> <?php echo esc_html( $dct_nenn ); ?></h1>
 		</div>
 		<div class="profi__wer">
-			<p class="titelkopf__fazit"><?php echo esc_html( dct_spieler_fazit( $dct_s ) ); ?></p>
+			<?php if ( $dct_fazit ) : ?><p class="titelkopf__fazit"><?php echo esc_html( $dct_fazit ); ?></p><?php endif; ?>
 			<p><?php echo esc_html( dct_spieler_wer( $dct_s ) ); ?></p>
 		</div>
 		<?php if ( $dct_s['min'] ) : ?><ul class="profi__zahlen"><?php foreach ( array_filter( $dct_zahlen ) as $dct_z ) : ?><li><b><?php echo esc_html( $dct_z[0] ); ?></b> <?php echo esc_html( $dct_z[1] ); ?></li><?php endforeach; ?></ul><?php endif; ?>
@@ -78,7 +82,7 @@ $dct_pass     = array_filter( array(
 	<?php if ( $dct_stark[0] || $dct_stark[1] ) : ?>
 	<section class="profi__stark" aria-labelledby="p-stark">
 		<h2 class="ueberschrift" id="p-stark">Stärken und Schwächen</h2>
-		<p class="unterzeile"><?php echo esc_html( 'Die große Zahl sagt, wie viele von 100 anderen ' . $dct_wer . ' der Bundesliga ' . $dct_nenn . ' übertrifft.' . ( $dct_fremd ? ' Zu dieser Gruppe zählt ihn FotMob in dieser Saison.' : '' ) ); ?></p>
+		<p class="unterzeile"><?php echo esc_html( 'Die große Zahl sagt, wie viele von 100 anderen ' . $dct_wer . ' der Bundesliga ' . $dct_nenn . ' übertrifft' . ( $dct_weg ? ', Stand beim Abgang.' : '.' ) . ( $dct_fremd ? ' Zu dieser Gruppe zählt ihn FotMob in dieser Saison.' : '' ) ); ?></p>
 		<div>
 			<?php foreach ( array( 'Weit vorn', 'Weit hinten' ) as $dct_i => $dct_t ) : if ( $dct_stark[ $dct_i ] ) : ?>
 			<div class="<?php echo $dct_i ? 'ist-schwach' : 'ist-stark'; ?>"><h3><?php echo esc_html( $dct_t ); ?></h3><ul>
@@ -135,11 +139,11 @@ $dct_pass     = array_filter( array(
 	<section class="profi__liste archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
 		<?php if ( null !== $dct_wahl ) : ?>
 		<details>
-			<summary><?php echo esc_html( 'Alle ' . count( $dct_daten['spiele'] ) . ' Pflichtspiele als Liste' ); ?></summary>
-			<ol reversed><?php foreach ( array_reverse( $dct_daten['spiele'], true ) as $dct_i => $dct_g ) : $dct_u = dct_spieler_zettel( $dct_g ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( array( 'tore' => (int) $dct_g[3], 'gegen' => (int) $dct_g[4] ) ) ); ?>" id="p-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_g[3] . ':' . (int) $dct_g[4]; ?></b><p><?php echo esc_html( ( $dct_g[2] ? 'zu Hause gegen ' : 'auswärts gegen ' ) . dct_gegner_den( dct_spieler_gegner( $dct_g[1] ) ) ); ?><small><?php echo esc_html( wp_date( 'j. F', dct_spieler_zeit( $dct_g[0] ) ) . ( $dct_g[5] ? ', DFB-Pokal' : '' ) . ': ' . dct_spieler_einsatz( $dct_s['spiele'][ $dct_i ] ?? null ) ); ?></small><?php if ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
+			<summary><?php echo esc_html( 'Alle ' . count( $dct_spiele ) . ' Pflichtspiele ' . ( $dct_weg ? 'bis zum Abgang ' : '' ) . 'als Liste' ); ?></summary>
+			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_g ) : $dct_u = dct_spieler_zettel( $dct_g ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( array( 'tore' => (int) $dct_g[3], 'gegen' => (int) $dct_g[4] ) ) ); ?>" id="p-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_g[3] . ':' . (int) $dct_g[4]; ?></b><p><?php echo esc_html( ( $dct_g[2] ? 'zu Hause gegen ' : 'auswärts gegen ' ) . dct_gegner_den( dct_spieler_gegner( $dct_g[1] ) ) ); ?><small><?php echo esc_html( wp_date( 'j. F', dct_spieler_zeit( $dct_g[0] ) ) . ( $dct_g[5] ? ', DFB-Pokal' : '' ) . ': ' . dct_spieler_einsatz( $dct_s['spiele'][ $dct_i ] ?? null ) ); ?></small><?php if ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
 		</details>
 		<?php endif; ?>
-		<p class="klein"><?php echo dct_spieler_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><?php echo $dct_s['hinweis'] ? ' ' . esc_html( $dct_s['hinweis'] ) : ''; ?><?php if ( $dct_s['quelle'] ) : ?> <a href="<?php echo esc_url( $dct_s['quelle'] ); ?>">Meldung des Vereins zum Vertrag</a>.<?php endif; ?></p>
+		<p class="klein"><?php echo dct_spieler_quelle( $dct_weg ? $dct_s : array() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><?php echo $dct_s['hinweis'] ? ' ' . esc_html( $dct_s['hinweis'] ) : ''; ?><?php if ( $dct_quelle ) : ?> <a href="<?php echo esc_url( $dct_quelle ); ?>"><?php echo $dct_weg ? 'Meldung des Vereins zum Abgang' : 'Meldung des Vereins zum Vertrag'; ?></a>.<?php endif; ?></p>
 	</section>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

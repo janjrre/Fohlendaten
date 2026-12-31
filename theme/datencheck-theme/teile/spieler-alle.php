@@ -10,6 +10,7 @@ $dct_satz  = dct_spieler_spitze();
 $dct_vor   = dct_spieler_texte()[''];
 $dct_tore  = fn( $s ) => implode( '', array( $s['t'] ? ', ' . dct_menge( $s['t'], 'Tor', 'Tore' ) : '', $s['v'] ? ', ' . dct_menge( $s['v'], 'Vorlage', 'Vorlagen' ) : '' ) );
 $dct_dann  = dct_spieler_vergleich_url( '' );
+$dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $dct_daten['spiele'][0][0] ?? '' ) );
 ?>
 <main id="main" class="profis" style="--n:<?php echo count( dct_spieler_liga() ); ?>">
 	<header class="titelkopf">
@@ -32,6 +33,7 @@ $dct_dann  = dct_spieler_vergleich_url( '' );
 		<?php endforeach; ?>
 	</section>
 	<div class="zeiten__fuss">
+		<?php if ( $dct_fort ) : ?><p class="klein">Nicht mehr im Kader: <?php echo dct_aufzaehlung( array_map( fn( $s ) => '<a href="' . esc_url( dct_spieler_url( $s['id'] ) ) . '">' . esc_html( dct_spieler_ganz( $s ) ) . '</a> (bis ' . esc_html( wp_date( 'F Y', dct_spieler_zeit( $s['bis'] ) ) ) . ')', array_values( $dct_fort ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p><?php endif; ?>
 		<?php if ( $dct_daten['dazu'] ) : ?><p class="klein"><?php echo esc_html( $dct_daten['dazu'] ); ?></p><?php endif; ?>
 		<p class="klein"><?php echo dct_spieler_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>

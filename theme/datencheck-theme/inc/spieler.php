@@ -91,13 +91,14 @@ function dct_spieler_seite( $slug = 'spieler' ) {
 
 /**
  * Die Datei als Array: saison, stand, spieltag, spiele, spieler (nach Kürzel). Leer, solange nichts Brauchbares im Feld steht.
+ * Wer ein Datum unter „bis“ hat, steht ab diesem Tag unter „ehemalige“. Die eigene Seite bleibt, in Kader, Vergleich und „Deine Elf“ fehlt der Name.
  */
 function dct_spieler_daten() {
 	static $daten = null;
 	if ( null !== $daten ) {
 		return $daten;
 	}
-	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'spiele' => array(), 'spieler' => array() );
+	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'spiele' => array(), 'spieler' => array(), 'ehemalige' => array() );
 	$seite = get_page_by_path( 'spieler' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_spieler', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
@@ -109,7 +110,7 @@ function dct_spieler_daten() {
 		$daten = $leer;
 		return $daten;
 	}
-	$grund = array( 'id' => '', 'name' => '', 'nr' => 0, 'teil' => '', 'pos' => '', 'gruppe' => '', 'geboren' => '', 'groesse' => 0, 'fuss' => '', 'land' => '', 'seit' => '', 'vertrag' => '', 'leihe' => '', 'hinweis' => '', 'vereine' => array(), 'quelle' => '', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => 0, 'rot' => 0, 'note' => null, 'km' => 0, 'tempo' => 0, 'andere' => 0, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
+	$grund = array( 'id' => '', 'name' => '', 'nr' => 0, 'teil' => '', 'pos' => '', 'gruppe' => '', 'geboren' => '', 'groesse' => 0, 'fuss' => '', 'land' => '', 'seit' => '', 'vertrag' => '', 'bis' => '', 'danach' => '', 'meldung' => '', 'stand' => '', 'spieltag' => 0, 'leihe' => '', 'hinweis' => '', 'vereine' => array(), 'quelle' => '', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => 0, 'rot' => 0, 'note' => null, 'km' => 0, 'tempo' => 0, 'andere' => 0, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
 	$liste = array();
 	foreach ( $d['spieler'] as $s ) {
 		$s = is_array( $s ) ? array_merge( $grund, $s ) : $grund;
@@ -119,8 +120,21 @@ function dct_spieler_daten() {
 		}
 	}
 	uasort( $liste, fn( $a, $b ) => $a['nr'] <=> $b['nr'] );
-	$daten = array_merge( $leer, $d, array( 'spieler' => $liste ) );
+	$heute = current_datetime()->format( 'Y-m-d' );
+	$da    = array_filter( $liste, fn( $s ) => ! $s['bis'] || $s['bis'] > $heute );
+	$daten = array_merge( $leer, $d, array( 'spieler' => $da, 'ehemalige' => array_diff_key( $liste, $da ) ) );
 	return $daten;
+}
+
+/**
+ * Der Kader und alle, die gegangen sind: für die eigene Seite, die Suche und die Bestwerte der Saison.
+ */
+function dct_spieler_alle() {
+	return dct_spieler_daten()['spieler'] + dct_spieler_daten()['ehemalige'];
+}
+
+function dct_spieler_weg( $s ) {
+	return isset( dct_spieler_daten()['ehemalige'][ $s['id'] ?? '' ] );
 }
 
 /**
@@ -128,7 +142,7 @@ function dct_spieler_daten() {
  */
 function dct_spieler_gewaehlt() {
 	$wert = (string) get_query_var( 'profi' );
-	return '' === $wert ? array() : ( dct_spieler_daten()['spieler'][ $wert ] ?? null );
+	return '' === $wert ? array() : ( dct_spieler_alle()[ $wert ] ?? null );
 }
 
 add_action( 'wp', function () {
@@ -148,7 +162,7 @@ add_filter( 'redirect_canonical', fn( $ziel ) => is_404() && get_query_var( 'pro
  */
 function dct_spieler_url( $id ) {
 	$seite = dct_spieler_seite();
-	if ( ! $seite || ! isset( dct_spieler_daten()['spieler'][ $id ] ) ) {
+	if ( ! $seite || ! isset( dct_spieler_alle()[ $id ] ) ) {
 		return '';
 	}
 	return get_option( 'permalink_structure' ) ? home_url( user_trailingslashit( 'spieler/' . $id ) ) : add_query_arg( 'profi', $id, get_permalink( $seite ) );
@@ -219,10 +233,21 @@ function dct_spieler_seit( $s ) {
 }
 
 /**
+ * Wer gegangen ist: „von 2021 bis Januar 2027“, nach einer Rückkehr „zuletzt von 2026 bis Januar 2027“.
+ */
+function dct_spieler_bis( $s ) {
+	return ( $s['seit'] ? ( in_array( 'Borussia Mönchengladbach', $s['vereine'], true ) ? 'zuletzt ' : '' ) . 'von ' . $s['seit'] . ' ' : '' ) . 'bis ' . wp_date( 'F Y', dct_spieler_zeit( $s['bis'] ) );
+}
+
+/**
  * „Rechtsverteidiger, 24 Jahre alt, seit 2021 bei Borussia Mönchengladbach. Der Vertrag läuft bis 2027.“
+ * Nach dem Abgang: „…, spielte von 2021 bis Januar 2027 für Borussia Mönchengladbach.“, dahinter der Satz aus „danach“.
  */
 function dct_spieler_wer( $s ) {
 	$alter = dct_spieler_alter( $s );
+	if ( dct_spieler_weg( $s ) ) {
+		return $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ', spielte ' . dct_spieler_bis( $s ) . ' für Borussia Mönchengladbach.' . ( $s['danach'] ? ' ' . $s['danach'] : '' );
+	}
 	$ende  = substr( (string) $s['vertrag'], 0, 4 );
 	$satz  = $s['pos'] . ( $alter ? ', ' . $alter . ' Jahre alt' : '' ) . ( $s['seit'] ? ', ' . dct_spieler_seit( $s ) . ' bei Borussia Mönchengladbach' : '' ) . '.';
 	if ( $s['leihe'] ) {
@@ -232,24 +257,28 @@ function dct_spieler_wer( $s ) {
 }
 
 /**
- * Wer in einer Zahl vorn liegt: Liste der Kürzel mit dem höchsten Wert.
+ * Wer in einer Zahl vorn liegt: Liste der Kürzel mit dem höchsten Wert. Ohne $wer zählt mit, wer in dieser Saison gegangen ist.
  */
-function dct_spieler_beste( $feld, $ab = 0 ) {
-	$werte = array_filter( array_map( fn( $s ) => $s['min'] >= $ab ? (float) $s[ $feld ] : 0, dct_spieler_daten()['spieler'] ) );
+function dct_spieler_beste( $feld, $ab = 0, $wer = null ) {
+	$werte = array_filter( array_map( fn( $s ) => $s['min'] >= $ab ? (float) $s[ $feld ] : 0, $wer ?? dct_spieler_alle() ) );
 	return $werte ? array_keys( $werte, max( $werte ), true ) : array();
 }
 
 /**
- * „Am längsten auf dem Platz stand Dirk Dorn, die beste Note hat Finn Farn.“
+ * „Am längsten auf dem Platz stand Dirk Dorn, die beste Note hat Finn Farn.“ Lag jemand vorn, der gegangen ist, gilt der Satz nur für den heutigen Kader.
  */
 function dct_spieler_spitze() {
 	$alle = dct_spieler_daten()['spieler'];
-	$lang = dct_spieler_beste( 'min' )[0] ?? '';
-	$gut  = dct_spieler_beste( 'note', DCT_SPIELER_AB )[0] ?? '';
+	$lang = dct_spieler_beste( 'min', 0, $alle )[0] ?? '';
+	$gut  = dct_spieler_beste( 'note', DCT_SPIELER_AB, $alle )[0] ?? '';
 	if ( ! $lang || ! $gut ) {
 		return '';
 	}
-	return $lang === $gut ? dct_spieler_ganz( $alle[ $lang ] ) . ' spielt am meisten und am besten.' : 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ', die beste Note hat ' . dct_spieler_ganz( $alle[ $gut ] ) . '.';
+	$vorn = in_array( $lang, dct_spieler_beste( 'min' ), true ) && in_array( $gut, dct_spieler_beste( 'note', DCT_SPIELER_AB ), true );
+	if ( $lang === $gut ) {
+		return ( $vorn ? '' : 'Vom heutigen Kader spielt ' ) . dct_spieler_ganz( $alle[ $lang ] ) . ( $vorn ? ' spielt' : '' ) . ' am meisten und am besten.';
+	}
+	return ( $vorn ? 'Am längsten auf dem Platz stand ' . dct_spieler_ganz( $alle[ $lang ] ) : 'Vom heutigen Kader stand ' . dct_spieler_ganz( $alle[ $lang ] ) . ' am längsten auf dem Platz' ) . ', die beste Note hat ' . dct_spieler_ganz( $alle[ $gut ] ) . '.';
 }
 
 /**
@@ -315,7 +344,11 @@ function dct_spieler_feld() {
  * Was gerade am meisten auffällt, in ein oder zwei Sätzen.
  */
 function dct_spieler_fazit( $s ) {
-	$alle = dct_spieler_daten()['spieler'];
+	$alle = dct_spieler_alle();
+	$weg  = dct_spieler_weg( $s );
+	if ( ! $s['min'] && $weg ) {
+		return '';
+	}
 	if ( ! $s['min'] ) {
 		$pokal = 0;
 		foreach ( dct_spieler_daten()['spiele'] as $i => $g ) {
@@ -335,14 +368,15 @@ function dct_spieler_fazit( $s ) {
 		$aus[] = dct_spieler_zahl( $s['min'], 0 ) . ' Minuten auf dem Platz, so viele hat sonst niemand.';
 	}
 	if ( null !== $da( 'note', DCT_SPIELER_AB ) ) {
-		$aus[] = 'Note ' . dct_spieler_zahl( $s['note'], 2 ) . ', die beste im Kader.';
+		$aus[] = 'Note ' . dct_spieler_zahl( $s['note'], 2 ) . ( $weg ? ', die beste bei Gladbach.' : ', die beste im Kader.' );
 	}
 	if ( array() === $da( 'tempo' ) ) {
 		$aus[] = dct_spieler_zahl( $s['tempo'], 1 ) . ' km/h, schneller war in dieser Saison kein Gladbacher.';
 	}
 	// Steht das Tor schon im ersten Satz, erzählt der zweite von etwas anderem.
 	$stark = array_values( array_filter( dct_spieler_stark( $s )[0], fn( $k ) => ! $aus || 'xg' !== ( DCT_SPIELER_PAARE[ $k[0] ] ?? '' ) ) )[0] ?? null;
-	if ( $stark && $stark[1] >= 80 ) {
+	// Nach einem Abgang altert der Vergleich mit der Liga, er steht dann nur noch weiter unten.
+	if ( $stark && $stark[1] >= 80 && ! $weg ) {
 		$posten = DCT_SPIELER_POSTEN[ $s['gruppe'] ];
 		$aus[]  = 'Bei ' . DCT_SPIELER_WERTE[ $stark[0] ][1] . ( $stark[1] < 100 ? ' besser als ' . $stark[1] . ' von 100 ' . $posten[0] . ' der Liga.' : ' hat kein ' . $posten[3] . ' der Liga einen besseren Wert.' );
 	}
@@ -424,7 +458,7 @@ function dct_spieler_einsatz( $e ) {
 function dct_spieler_leiste( $s, $wahl ) {
 	$reihen = array();
 	$n      = 0;
-	foreach ( dct_spieler_daten()['spiele'] as $i => $g ) {
+	foreach ( dct_spieler_spiele( $s ) as $i => $g ) {
 		$reihen[ $g[5] ? 'DFB-Pokal' : ( $n++ < 17 ? 'Hinrunde' : 'Rückrunde' ) ][] = $i;
 	}
 	$html = '';
@@ -450,6 +484,13 @@ function dct_spieler_leiste( $s, $wahl ) {
 function dct_spieler_erstes( $s ) {
 	$noten = array_filter( array_map( fn( $e ) => is_array( $e ) && $e[0] ? (float) $e[1] + 0.001 : 0, $s['spiele'] ) );
 	return $noten ? (int) array_search( max( $noten ), $noten, true ) : null;
+}
+
+/**
+ * Die Spiele der Saison, bei einem Abgang nur die bis dahin.
+ */
+function dct_spieler_spiele( $s ) {
+	return array_filter( dct_spieler_daten()['spiele'], fn( $g ) => ! dct_spieler_weg( $s ) || $g[0] <= $s['bis'] );
 }
 
 /**
@@ -517,10 +558,10 @@ function dct_spieler_neben( $s, $anzahl = 3 ) {
 }
 
 /**
- * Was unter jeder Seite steht: woher die Zahlen kommen und von wann sie sind.
+ * Was unter jeder Seite steht: woher die Zahlen kommen und von wann sie sind. Nach einem Abgang bleiben die letzten stehen.
  */
-function dct_spieler_quelle() {
-	$d = dct_spieler_daten();
+function dct_spieler_quelle( $s = array() ) {
+	$d = array_merge( dct_spieler_daten(), array_filter( array_intersect_key( $s, array( 'stand' => 1, 'spieltag' => 1 ) ) ) );
 	return 'Stand: ' . $d['spieltag'] . '. Spieltag, ' . wp_date( 'j. F Y', dct_spieler_zeit( $d['stand'] ) ) . '. Einsätze, Minuten, Tore und Vorlagen nach der amtlichen Zählung auf <a href="https://www.borussia.de/profis/kader">borussia.de</a>, alle übrigen Werte und die Noten von <a href="https://www.fotmob.com/de/teams/9788/overview/borussia-monchengladbach">FotMob</a>.';
 }
 
@@ -675,9 +716,10 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	if ( ! $s ) {
 		return $wert;
 	}
+	$weg = dct_spieler_weg( $s );
 	// Was die Seite wirklich zeigt: ohne genug Spielzeit keine Stärken, ohne Mitteilung des Vereins kein Vertrag.
-	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB ? array( 'Stärken', 'Schwächen' ) : array(), array( 'Stationen' ), $s['vertrag'] ? array( 'Vertrag' ) : array() );
-	$text  = $s['name'] . ' spielt ' . dct_spieler_seit( $s ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
+	$teile = array_merge( $s['min'] >= DCT_SPIELER_AB ? array( 'Stärken', 'Schwächen' ) : array(), array( 'Stationen' ), $s['vertrag'] && ! $weg ? array( 'Vertrag' ) : array() );
+	$text  = $s['name'] . ( $weg ? ' spielte ' . dct_spieler_bis( $s ) : ' spielt ' . dct_spieler_seit( $s ) ) . ' für Borussia Mönchengladbach. ' . ( $s['min'] ? 'Minuten, Tore und Noten dieser Saison, dazu ' : 'Größe, Alter, Herkunft und Rückennummer, dazu ' ) . dct_aufzaehlung( $teile ) . '.';
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 
@@ -694,7 +736,7 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 					'name'      => $s['name'],
 					'birthDate' => dct_spieler_zeit( $s['geboren'] ) ? $s['geboren'] : '',
 					'jobTitle'  => 'Fußballspieler',
-					'memberOf'  => $verein,
+					'memberOf'  => dct_spieler_weg( $s ) ? array() : $verein,
 				) ),
 				$verein,
 			) ) );
@@ -708,9 +750,11 @@ add_filter( 'dcw_seo_stand', fn( $zeit, $post = null ) => $post && 'page' === $p
 
 /**
  * Zeigt die Seite genug, dass eine Suchmaschine sie anbieten sollte? Wer kaum gespielt hat, steht hier nur für die Leser.
+ * Nach einem Abgang zählen auch die Jahre davor, sonst fiele die Seite mit der neuen Saison heraus.
  */
 function dct_spieler_zaehlt( $s ) {
-	return $s['min'] >= 90 && '' !== ( dct_spieler_texte()[ $s['id'] ] ?? '' );
+	$davor = dct_spieler_weg( $s ) && in_array( 'Gladbach', array_column( $s['jahre'], 1 ), true );
+	return ( $s['min'] >= 90 || $davor ) && '' !== ( dct_spieler_texte()[ $s['id'] ] ?? '' );
 }
 add_filter( 'wp_robots', function ( $r ) {
 	$s = dct_spieler_kopf();
@@ -719,6 +763,6 @@ add_filter( 'wp_robots', function ( $r ) {
 add_action( 'init', function () {
 	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
 		require_once __DIR__ . '/klasse-sitemap.php';
-		wp_register_sitemap_provider( 'spieler', new DCT_Sitemap( 'spieler', fn() => dct_spieler_seite() ? array_map( 'dct_spieler_url', array_keys( array_filter( dct_spieler_daten()['spieler'], 'dct_spieler_zaehlt' ) ) ) : array() ) );
+		wp_register_sitemap_provider( 'spieler', new DCT_Sitemap( 'spieler', fn() => dct_spieler_seite() ? array_map( 'dct_spieler_url', array_keys( array_filter( dct_spieler_alle(), 'dct_spieler_zaehlt' ) ) ) : array() ) );
 	}
 } );

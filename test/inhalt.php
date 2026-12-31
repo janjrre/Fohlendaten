@@ -166,7 +166,7 @@ foreach ( array( '1960: Der erste Pokal', '1960: Eine hohe Niederlage', '1971: D
 }
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'grosse-abende', 'post_title' => 'Große Abende', 'post_content' => wp_slash( $jahre . $quellen ) ) );
 update_post_meta( $seite, 'fd_kapitel', '1973 | ' . test_bild( 44, 1920, 1280, true ) . " | 50% 40%\n1975 | " . test_bild( 45, 1200, 1600, true ) . ' | 50% 40%' );
-// Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei
+// Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei, einer im November gegangen
 $orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau' );
 $partie = array();
 foreach ( $orte as $i => $o ) {
@@ -193,12 +193,20 @@ foreach ( array(
 	array( 9, 'Sven Schwarzerle', 'Sturm', 'Mittelstürmer', 'st', 84, 12 ),
 	array( 18, 'Veit Veilchen', 'Sturm', 'Stürmer', 'st', 33, 10 ),
 	array( 99, 'Maximilian Langenhorst-Beispielmann', 'Sturm', 'Mittelstürmer', 'st', 1, 1 ),
+	array( 8, 'Gerd Ginster', 'Mittelfeld', 'Zentrales Mittelfeld', 'mf', 90, 14 ),
 ) as $n => list( $nr, $name, $teil, $pos, $gruppe, $je, $oft ) ) {
 	$s     = array( 'id' => sanitize_title( $name ), 'name' => $name, 'nr' => $nr, 'teil' => $teil, 'pos' => $pos, 'gruppe' => $gruppe, 'geboren' => 2 === $n ? '1992-02-29' : ( 1990 + $n ) . '-0' . ( $n % 9 + 1 ) . '-14', 'groesse' => 175 + $n, 'fuss' => $n % 3 ? 'rechts' : 'links', 'land' => $n % 4 ? 'Deutschland' : 'Vereinigtes Beispielland', 'seit' => (string) ( 2015 + $n % 11 ), 'vertrag' => 7 === $n ? '' : ( 2027 + $n % 4 ) . '-06-30', 'leihe' => 5 === $n ? 'FC Nordstadt' : '', 'vereine' => array( 'FC Nordstadt', 'SV Südheim 1908' ), 'quelle' => 'https://example.org/vertrag', 'sp' => 0, 'st' => 0, 'min' => 0, 't' => 0, 'v' => 0, 'gelb' => $n % 5, 'rot' => 2 === $n % 7 ? 1 : 0, 'note' => null, 'km' => 0, 'tempo' => 30 + $n / 4, 'hinweis' => 3 === $n ? 'Ein erfundener Hinweis zu einem Tor, das zwei Quellen verschieden zählen.' : '', 'andere' => 60, 'werte' => array(), 'spiele' => array(), 'jahre' => array() );
+	if ( 14 === $n ) {
+		$s = array( 'seit' => '2023', 'vertrag' => '2028-06-30', 'bis' => '2026-11-20', 'danach' => 'Neuer Verein: Beispielverein Langenhorst.', 'stand' => '2026-11-14', 'spieltag' => 11, 'meldung' => 'https://example.org/' ) + $s;
+	}
 	$noten = array();
 	$dran  = 0;
 	foreach ( $partie as $i => $g ) {
 		$da = $g[5] ? 9 === $n || $n < 5 : ( $i * 7 + $n * 3 ) % 17 < $oft * 17 / 14 && $dran < $oft;
+		if ( isset( $s['bis'] ) && $g[0] > $s['bis'] ) {
+			$s['spiele'][] = null;
+			continue;
+		}
 		if ( ! $da ) {
 			$s['spiele'][] = $i % 3 ? 0 : null;
 			continue;
