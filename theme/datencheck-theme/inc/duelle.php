@@ -202,13 +202,22 @@ function dct_duell_link( $name ) {
 function dct_duell_kopf() {
 	return is_page( 'duelle' ) && ! is_404() ? (string) dct_duell_gewaehlt() : '';
 }
+/**
+ * Titel für die Trefferliste. Bei langen Namen kürzer, sonst schneidet Google das Jahr ab.
+ */
+function dct_duell_suchtitel( $name ) {
+	$alle = dct_duell_vereine()[ $name ];
+	foreach ( count( $alle ) > 1 ? array( 'Bilanz und alle Duelle seit ', 'Bilanz und Duelle seit ', 'Bilanz seit ' ) : array( 'das einzige Duell ' ) as $was ) {
+		$titel = 'Gladbach gegen ' . dct_gegner_den( $name ) . ': ' . $was . wp_date( 'Y', $alle[0]['datum'] );
+		if ( mb_strlen( $titel ) <= 62 ) {
+			break;
+		}
+	}
+	return $titel;
+}
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$name = $post && 'duelle' === $post->post_name ? dct_duell_kopf() : '';
-	if ( '' === $name ) {
-		return $titel;
-	}
-	$alle = dct_duell_vereine()[ $name ];
-	return 'Gladbach gegen ' . dct_gegner_den( $name ) . ( count( $alle ) > 1 ? ': Bilanz und alle Duelle seit ' : ': das einzige Duell ' ) . wp_date( 'Y', $alle[0]['datum'] );
+	return '' !== $name ? dct_duell_suchtitel( $name ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$name = 'duelle' === $post->post_name ? dct_duell_kopf() : '';
