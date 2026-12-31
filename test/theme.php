@@ -450,6 +450,7 @@ $pruefe( 'Spieltag: Minuten nur, wenn jedes Tor eine hat', array( dct_spieltag_m
 if ( $l && dct_seite_url( 'spieltag' ) ) {
 	$alle_ = array_map( 'dct_spieltag_nummer', array_keys( dct_spieltage( $l ) ) );
 	$pruefe( 'Spieltage: Jedes Spiel steht auf genau einer Seite, Gladbach auf jeder', array( array_sum( array_map( fn( $d ) => count( $d['spiele'] ), $alle_ ) ), count( array_filter( $alle_, fn( $d ) => ! $d['wir'] ) ) ), array( count( $l['spiele'] ) + count( $l['rest'] ?? array() ), 0 ) );
+	$pruefe( 'Spieltage: Jede Beschreibung nennt Gladbachs Gegner und passt in die Suche', array_filter( array_map( 'dct_spieltag_beschreibung', array_merge( $alle_, array_map( fn( $d ) => array( 'offen' => true, 'alt' => false ) + $d, $alle_ ) ) ), fn( $t ) => ! preg_match( '/Gladbach .*(gegen|bei|beim|in) \p{Lu}/u', $t ) || mb_strlen( $t ) > 160 ), array() );
 	$pruefe( 'Spieltage: Chancen ergeben zusammen 100', array_filter( dct_spieltag_chancen(), fn( $c ) => 100 !== array_sum( $c ) || min( $c ) < 0 ), array() );
 	$pruefe( 'Spieltage: Plätze gleichen sich aus', array_filter( $alle_, fn( $d ) => 0 !== array_sum( array_column( $d['tabelle'], 'mehr' ) ) ), array() );
 	$fertig_ = array_filter( $alle_, fn( $d ) => $d['fertig'] );

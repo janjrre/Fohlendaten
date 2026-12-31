@@ -224,6 +224,13 @@ function dct_spieltag_vorspann( $d ) {
 	return 'Gladbach spielt am ' . wp_date( 'l, j. F, \u\m G:i', $w['zeit'] ) . "\u{a0}Uhr " . dct_gegen( array( 'heim' => $w['daheim'], 'gegner' => $w[ $w['daheim'] ? 'gast' : 'heim' ] ) ) . ( $sender ? ', live bei ' . strtok( $sender, ',' ) : '' ) . '.';
 }
 
+/** Die Beschreibung für Suchmaschinen. Ohne feste Termine nennt sie wenigstens Gladbachs Gegner. */
+function dct_spieltag_beschreibung( $d ) {
+	$w     = $d['wir'];
+	$gegen = $d['offen'] && $w ? 'Gladbach spielt ' . dct_gegen( array( 'heim' => $w['daheim'], 'gegner' => $w[ $w['daheim'] ? 'gast' : 'heim' ] ) ) . '. ' : '';
+	return $d['nr'] . '. Spieltag: ' . $gegen . dct_spieltag_vorspann( $d ) . ( $d['alt'] ? ' Dazu alle Ergebnisse, Tore und Verläufe.' : ( $d['offen'] ? '' : ' Dazu alle Spiele mit Sendern und Chancen.' ) );
+}
+
 /* ---------- Blättern ---------- */
 
 /** Vom Spielzettel zum ganzen Spieltag, nur in der laufenden Liga. */
@@ -288,7 +295,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	if ( ! $d ) {
 		return $wert;
 	}
-	$text = $d['nr'] . '. Spieltag: ' . dct_spieltag_vorspann( $d ) . ( $d['alt'] ? ' Dazu alle Ergebnisse, Tore und Verläufe.' : ( $d['offen'] ? '' : ' Dazu alle Spiele mit Sendern und Chancen.' ) );
+	$text = dct_spieltag_beschreibung( $d );
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 add_action( 'init', function () {
