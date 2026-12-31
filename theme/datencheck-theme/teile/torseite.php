@@ -41,13 +41,13 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 	<section class="torseite__tore" aria-labelledby="s-tore">
 		<div class="torseite__tafel">
 			<h2 id="s-tore"><?php echo esc_html( 'Alle ' . $dct_n . ' Tore' ); ?></h2>
-			<p class="torseite__stand" data-stand><?php echo esc_html( $dct_erst['zum'] ); ?></p>
+			<p class="torseite__schritt mit-js"><button type="button" data-schritt="-1" aria-label="Ein Tor zurück" aria-disabled="true">‹</button><button type="button" data-schritt="1" aria-label="Ein Tor weiter">›</button></p>
+			<p class="torseite__stand"><span class="screen-reader-text">Zum </span><span data-stand><?php echo esc_html( $dct_erst['zum'] ); ?></span></p>
 			<div>
 				<p><b data-wann><?php echo esc_html( $dct_erst['min'] . ' Minute' . ( $dct_erst['elfer'] ? ' per Elfmeter' : '' ) ); ?></b> <span data-nr><?php echo esc_html( 'Tor 1 von ' . $dct_n ); ?></span></p>
 				<p data-spiel><?php echo esc_html( dct_torseite_spiel( $dct_erst ) . ( $dct_erst['wett'] ? ', ' . $dct_erst['wett'] : '' ) ); ?></p>
 				<p><?php if ( $dct_erst['url'] ) : ?><a class="pfeil" data-zettel href="<?php echo esc_url( $dct_erst['url'] ); ?>">Zum Spielzettel</a><?php endif; ?></p>
 			</div>
-			<p class="torseite__schritt mit-js"><button type="button" data-schritt="-1" aria-label="Ein Tor zurück" aria-disabled="true">‹</button><button type="button" data-schritt="1" aria-label="Ein Tor weiter">›</button></p>
 		</div>
 		<div class="torseite__bild" style="--jahre:<?php echo count( $dct_jahre ); ?>;--viertel:<?php echo count( $dct_d['viertel'] ); ?>" aria-hidden="true">
 			<p class="torseite__saisons<?php echo count( $dct_jahre ) > 6 ? ' ist-eng' : ( count( $dct_jahre ) > 2 ? ' ist-mittel' : '' ); ?>"><?php foreach ( $dct_d['saisons'] as $dct_j => $dct_x ) : ?><span><b><?php echo $dct_x ? (int) $dct_x : ''; ?></b><i><?php echo esc_html( substr( dct_torjaeger_zeit( $dct_j ), 2 ) ); ?></i></span><?php endforeach; ?></p>
@@ -55,8 +55,9 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 			<div class="torseite__feld<?php echo $dct_n > 50 ? '' : ' hat-wenig'; ?>" data-feld><?php echo dct_torseite_bild( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><i class="torseite__wahl" style="--x:<?php echo esc_attr( round( $dct_ort[0] * 100, 2 ) ); ?>%;--y:<?php echo esc_attr( round( $dct_ort[1] * 100, 2 ) ); ?>%"></i></div>
 			<p class="torseite__viertel"><?php foreach ( $dct_d['viertel'] as $dct_x ) : ?><span style="--n:<?php echo esc_attr( round( $dct_x / max( $dct_d['viertel'] ) * 100 ) ); ?>%"><?php echo (int) $dct_x; ?></span><?php endforeach; ?></p>
 		</div>
-		<?php if ( $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ) : ?><ul class="torseite__legende"><li>Tor in der Liga</li><li class="ist-ring"><?php echo esc_html( $dct_s['europa'] ? ( $dct_s['pokal'] ? 'Im Pokal und im Europapokal' : 'Im Europapokal' ) : ( $dct_s['pokal'] ? 'Im DFB-Pokal' : 'In der Relegation' ) ); ?></li></ul><?php endif; ?>
-		<p class="torseite__lesen">Von links nach rechts die Jahre, von oben nach unten die Spielminute. Oben steht die Zahl der Tore je Saison, rechts die je Viertelstunde.</p>
+		<?php if ( $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ) : ?><ul class="torseite__legende" aria-hidden="true"><li>Tor in der Liga</li><li class="ist-ring"><?php echo esc_html( $dct_s['europa'] ? ( $dct_s['pokal'] ? 'Im Pokal und im Europapokal' : 'Im Europapokal' ) : ( $dct_s['pokal'] ? 'Im DFB-Pokal' : 'In der Relegation' ) ); ?></li></ul><?php endif; ?>
+		<p class="screen-reader-text"><?php echo esc_html( 'Ein Bild zeigt jedes Tor nach Jahr und Spielminute. Weiter unten stehen dieselben Tore als Liste. Tore je Viertelstunde, von der ersten an: ' . implode( ', ', $dct_d['viertel'] ) . '.' ); ?></p>
+		<p class="torseite__lesen" aria-hidden="true">Von links nach rechts die Jahre, von oben nach unten die Spielminute. Oben steht die Zahl der Tore je Saison, rechts die je Viertelstunde.</p>
 	</section>
 	<section class="torseite__wenn" aria-labelledby="s-wenn">
 		<h2 class="ueberschrift" id="s-wenn"><?php echo esc_html( 'Wenn ' . $dct_nach . ' traf' ); ?></h2>
