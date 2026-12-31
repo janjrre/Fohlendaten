@@ -307,7 +307,7 @@ function dct_spieltag_html( $d ) {
 		return $html . '</section></div>';
 	}
 	$html .= '</section><section class="spieltag__tabelle" aria-labelledby="s-tabelle"><h2 class="ueberschrift" id="s-tabelle">' . ( $d['laeuft'] ? 'Die Tabelle in diesem Moment' : 'Die Tabelle' ) . '</h2>'
-		. '<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th><th scope="col"><abbr title="Tordifferenz">Diff.</abbr></th><th scope="col"><abbr title="Punkte">Pkt.</abbr></th></tr></thead><tbody>';
+		. '<div class="rolle"><table class="tabelle"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele" aria-hidden="true">Sp.</abbr><span class="screen-reader-text">Spiele</span></th><th scope="col"><abbr title="Tordifferenz" aria-hidden="true">Diff.</abbr><span class="screen-reader-text">Tordifferenz</span></th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$diff   = $t['tore'] - $t['gegen'];
 		$mehr   = $t['mehr'] ? '<i class="ist-' . ( $t['mehr'] > 0 ? 'hoch' : 'tief' ) . '"><span class="screen-reader-text">, ' . ( $t['mehr'] > 0 ? 'hoch' : 'runter' ) . ' um </span>' . abs( $t['mehr'] ) . '</i>' : '';
