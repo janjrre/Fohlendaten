@@ -60,9 +60,8 @@ function dct_dein_alle() {
 		$dazu = $s['elfer'] ? $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? 'nach Verlängerung' : ( $s['zaehlt'] ? '' : 'nicht gewertet' ) );
 		$zu( $s, array( 'art' => $s['wett'] . ', ' . $s['runde'], 'saison' => $s['saison'], 'ort' => $s['ort'], 'dazu' => $dazu ) );
 	}
-	// Die Relegation 2011 zählt weder zur Liga noch zum Pokal, fehlen darf sie hier aber nicht.
-	foreach ( array( array( 2011, 5, 19, 1, 1, 0 ), array( 2011, 5, 25, 0, 1, 1 ) ) as $r ) {
-		$zu( array( 'datum' => gmmktime( 12, 0, 0, $r[1], $r[2], $r[0] ), 'heim' => $r[3], 'gegner' => 'Bochum', 'tore' => $r[4], 'gegen' => $r[5] ), array( 'art' => 'Relegation' ) );
+	foreach ( dct_relegation() as $s ) {
+		$zu( $s, array( 'art' => 'Relegation' ) );
 	}
 	// Pokalspiele der laufenden Saison, die noch nicht in daten/pokal.json stehen.
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
@@ -74,6 +73,23 @@ function dct_dein_alle() {
 	ksort( $alle );
 	$alle = array_values( $alle );
 	return $alle;
+}
+
+/**
+ * Spielzettel, deren Adresse js/deine-spiele.js nicht selbst bilden kann: Wiederholungsspiele und Endspiele, in denen Gladbach als zweites Team
+ * angesetzt war. Tag wie in dct_dein_alle() => „1970-71/europa-gladbach-inter-mailand-wiederholung“.
+ */
+function dct_dein_anders() {
+	$aus = array();
+	foreach ( array_column( dct_archiv()['zeiten'], 0 ) as $jahr ) {
+		foreach ( dct_zettel_frueher( $jahr, false ) as $kurz => $z ) {
+			$tag = $z['sicher'] ?? true ? (int) wp_date( 'Ymd', $z['zeit'] ) : (int) wp_date( 'Ym', $z['zeit'] ) * 100 + ( $z['heim'] ? 16 : 15 );
+			if ( dct_spielzeit_von( $tag ) !== $jahr || dct_zettel_kurz( array( 'heim' => $z['heim'] || ! empty( $z['neutral'] ), 'nochmal' => '' ) + $z ) !== $kurz ) {
+				$aus[ $tag ] = $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz;
+			}
+		}
+	}
+	return $aus;
 }
 
 /**
@@ -111,6 +127,7 @@ function dct_dein_daten() {
 		'spiele'  => $spiele,
 		'trainer' => array_map( fn( $t ) => array( $t[0], $t[2] ), dct_trainer_liste() ),
 		'zettel'  => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '',
+		'anders'  => (object) dct_dein_anders(),
 		'storys'  => (object) $storys,
 		'ohne'    => DCT_OHNE_ZUSCHAUER,
 	);

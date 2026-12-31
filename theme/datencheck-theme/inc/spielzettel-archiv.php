@@ -191,6 +191,28 @@ function dct_zettel_schuetze( $z, $t ) {
 	return empty( $z['fertig'] ) ? dct_schuetze( $t[3] ) : $t[3];
 }
 
+/**
+ * Gladbachs Torschützen in einem Ligaspiel aus dem Archiv: „Netzer (8.), Heynckes (20., 83. per Elfmeter)“. Zwischen 1999 und 2009 kennt das
+ * Archiv sie nicht, dann kommen sie vom Spielzettel. Leer, wenn sie auch dort fehlen.
+ */
+function dct_archiv_wer( $s ) {
+	if ( $s['schuetzen'] || ! $s['tore'] || ! $s['sicher'] ) {
+		return $s['schuetzen'] ? dct_archiv_tore( $s['schuetzen'] ) : '';
+	}
+	$tag = wp_date( 'Ymd', $s['datum'] );
+	$aus = array();
+	foreach ( dct_zettel( dct_spielzeit_von( (int) $tag ) ) as $z ) {
+		if ( ! $z['pokal'] && wp_date( 'Ymd', $z['zeit'] ) === $tag ) {
+			foreach ( $z['lauf'] ?? array() as $t ) {
+				if ( $t[2] === $z['heim'] ) {
+					$aus[ 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ) ][] = dct_zettel_minute( $t, $z['dauer'] ) . ( 'Elfmeter' === $t[4] ? ' per Elfmeter' : '' );
+				}
+			}
+		}
+	}
+	return implode( ', ', array_map( fn( $n, $m ) => $n . ' (' . implode( ', ', $m ) . ')', array_keys( $aus ), $aus ) );
+}
+
 /** Trafen beide Teams in derselben Minute, weiß die Quelle nicht, wer zuerst. */
 function dct_zettel_offene_folge( $z ) {
 	foreach ( empty( $z['fertig'] ) ? array() : array_slice( $z['lauf'] ?? array(), 1 ) as $i => $t ) {

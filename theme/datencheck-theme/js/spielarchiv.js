@@ -14,11 +14,11 @@
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
 	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+/g, ( z ) => z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
 	const feld = ( s ) => `${ Math.min( 8, s[ 3 ] ) }:${ Math.min( 7, s[ 4 ] ) }`, ort = () => orte.find( ( o ) => o.checked ).value;
-	// Jedes Spiel seit 2009/10 hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
+	// Jedes Spiel hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
 	const zettel = ( s ) => {
 		const n = Math.abs( s[ 0 ] ), j = Math.floor( n / 10000 ) - ( n % 10000 < 701 ? 1 : 0 );
-		if ( ! extra.zettel || j < 2009 ) return '';
-		const g = s[ 2 ].replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöü]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue' }[ z ] ) ).replace( /[^a-z0-9]+/g, '-' );
+		if ( ! extra.zettel ) return '';
+		const g = s[ 2 ].replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
 		return `${ extra.zettel }${ j }-${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }/${ s[ 1 ] ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
 	};
 	const zeile = ( s ) => {

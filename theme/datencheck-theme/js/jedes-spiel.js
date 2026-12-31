@@ -137,8 +137,8 @@
 
 	/* ---------- Ein Spiel ansehen ---------- */
 	const zettel = ( s ) => {
-		if ( ! extra.zettel || s.jahr < 2009 ) return '';
-		const g = s.gegner.replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöü]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue' }[ z ] ) ).replace( /[^a-z0-9]+/g, '-' );
+		if ( ! extra.zettel ) return '';
+		const g = s.gegner.replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
 		return `${ extra.zettel }${ s.jahr }-${ String( ( s.jahr + 1 ) % 100 ).padStart( 2, '0' ) }/${ s.heim ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
 	};
 	const satz = ( s ) => `${ s.heim ? 'zu Hause' : 'auswärts' } gegen ${ den( s.gegner ) }, ${ s.tag % 100 }.\u00a0${ MONATE[ Math.floor( s.tag / 100 ) % 100 - 1 ] }\u00a0${ Math.floor( s.tag / 10000 ) }`;

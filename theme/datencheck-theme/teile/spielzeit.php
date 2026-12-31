@@ -19,12 +19,12 @@ foreach ( $dct_z['spiele'] as $dct_i => $dct_s ) {
 	$dct_wahl = array( $dct_s['tore'] - $dct_s['gegen'], $dct_s['tore'] ) > array( $dct_b['tore'] - $dct_b['gegen'], $dct_b['tore'] ) ? $dct_i : $dct_wahl;
 }
 $dct_minuten = dct_minuten_kopf( $dct_z['jahr'] );
-$dct_zettel  = $dct_minuten ? array_column( array_map( fn( $z ) => array( wp_date( 'Ymd', $z['zeit'] ), $z ), dct_zettel( $dct_z['jahr'] ) ), 1, 0 ) : array();
-$dct_zeile   = function ( $s, $i ) use ( $dct_z, $dct_zettel ) {
+$dct_zettel  = array_column( array_map( fn( $z ) => array( wp_date( 'Ymd', $z['zeit'] ), $z ), array_filter( dct_zettel( $dct_z['jahr'] ), fn( $z ) => ! $z['pokal'] ) ), 1, 0 );
+$dct_zeile   = function ( $s, $i ) use ( $dct_z, $dct_zettel, $dct_minuten ) {
 	$zettel = $dct_zettel[ wp_date( 'Ymd', $s['datum'] ) ] ?? null;
 	$url    = $zettel ? dct_zettel_url( $zettel, $dct_z['jahr'] ) : '';
 	$art = $s['tore'] > $s['gegen'] ? 's' : ( $s['tore'] === $s['gegen'] ? 'u' : 'n' );
-	return '<li class="ist-' . $art . '" data-platz="' . (int) $dct_z['plaetze'][ $i ] . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( dct_gegen( $s ) ) . '</a>' : esc_html( dct_gegen( $s ) ) ) . dct_zettel_streifen( $zettel ) . '<small>' . esc_html( wp_date( 'j. F Y', $s['datum'] ) . ( $s['schuetzen'] ? ', ' . dct_archiv_tore( $s['schuetzen'] ) : '' ) ) . '</small></p></li>';
+	return '<li class="ist-' . $art . '" data-platz="' . (int) $dct_z['plaetze'][ $i ] . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( dct_gegen( $s ) ) . '</a>' : esc_html( dct_gegen( $s ) ) ) . ( $dct_minuten ? dct_zettel_streifen( $zettel ) : '' ) . '<small>' . esc_html( wp_date( 'j. F Y', $s['datum'] ) . ( dct_archiv_wer( $s ) ? ', ' . dct_archiv_wer( $s ) : '' ) ) . '</small></p></li>';
 };
 // Nur wenn Gladbach dort unten stand, sonst wäre der Streifen leer.
 $dct_ab    = dct_abstiegsraum( $dct_z );
@@ -67,9 +67,9 @@ $dct_s = $dct_z['spiele'][ $dct_wahl ];
 			<div class="lauf__karte">
 				<p class="rubrik" data-nummer><?php echo esc_html( ( $dct_wahl + 1 ) . '. Spiel' ); ?></p>
 				<p class="lauf__ergebnis"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_s ) ); ?></span></p>
-				<p data-text><?php echo esc_html( wp_date( 'j. F Y', $dct_s['datum'] ) . ( $dct_s['schuetzen'] ? ', ' . dct_archiv_tore( $dct_s['schuetzen'] ) : '' ) ); ?></p>
+				<p data-text><?php echo esc_html( wp_date( 'j. F Y', $dct_s['datum'] ) . ( dct_archiv_wer( $dct_s ) ? ', ' . dct_archiv_wer( $dct_s ) : '' ) ); ?></p>
 				<p data-platz><?php echo esc_html( 'Danach Platz ' . $dct_z['plaetze'][ $dct_wahl ] ); ?></p>
-				<?php if ( $dct_minuten && dct_zettel_am( $dct_s['datum'] ) ) : ?><p><a class="pfeil" data-zettel href="<?php echo esc_url( dct_zettel_am( $dct_s['datum'] ) ); ?>">Zum Spielzettel</a></p><?php endif; ?>
+				<?php if ( dct_zettel_am( $dct_s['datum'] ) ) : ?><p><a class="pfeil" data-zettel href="<?php echo esc_url( dct_zettel_am( $dct_s['datum'] ) ); ?>">Zum Spielzettel</a></p><?php endif; ?>
 				<p><button type="button" class="archiv__leeren" data-bild hidden data-saison="<?php echo esc_attr( dct_zeit_name( $dct_z['jahr'] ) ); ?>" data-platz-ende="<?php echo (int) $dct_z['platz']; ?>" data-satz="<?php echo esc_attr( dct_spielzeit_kurz( $dct_z ) ); ?>">Als Bild teilen</button></p>
 			</div>
 		</div>

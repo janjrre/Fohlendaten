@@ -834,12 +834,13 @@ function dct_minuten_saison( $jahr ) {
 }
 
 /**
- * Die Minuten in Führung je Spiel aller abgeschlossenen Spielzeiten seit 2009/10: Jahr => Minuten, die beste zuerst.
+ * Die Minuten in Führung je Spiel aller abgeschlossenen Spielzeiten seit $ab: Jahr => Minuten, die beste zuerst.
+ * Spielzeiten, zu denen mehr als vier Torfolgen fehlen, bleiben draußen.
  */
-function dct_minuten_jahre() {
+function dct_minuten_jahre( $ab = DCT_ZETTEL_AB ) {
 	$aus = array();
 	foreach ( array_column( dct_archiv()['zeiten'], 0 ) as $jahr ) {
-		if ( $jahr >= DCT_ZETTEL_AB && dct_minuten_saison( $jahr )['spiele'] ) {
+		if ( $jahr >= $ab && dct_minuten_saison( $jahr )['spiele'] && dct_minuten_saison( $jahr )['fehlt'] < 5 ) {
 			$aus[ $jahr ] = dct_minuten_saison( $jahr )['schnitt'];
 		}
 	}
@@ -852,14 +853,14 @@ function dct_minuten_jahre() {
  */
 function dct_minuten_kopf( $jahr ) {
 	$m = dct_minuten_saison( $jahr );
-	if ( ! $m['spiele'] ) {
+	// Aus 2000/01 und 2007/08 sind nur einzelne Torfolgen bekannt, das ergibt kein Bild der Saison.
+	if ( $m['spiele'] < 17 ) {
 		return '';
 	}
-	$alle = array_keys( dct_minuten_jahre() );
-	$rang = (int) array_search( (int) $jahr, $alle, true ) + 1;
-	$n    = count( $alle );
-	$satz = 'Je Spiel lag Gladbach ' . round( $m['schnitt'] ) . ' Minuten vorn. ' . ( 1 === $rang ? 'Länger war es seit 2009 in keiner Saison.' : ( $n === $rang ? 'Kürzer war es seit 2009 in keiner Saison.' : "In dieser Wertung ist das Platz $rang von $n Spielzeiten seit 2009." ) );
-	return '<div class="zeit__minuten">' . dct_minuten_legende( $m['summe'] ) . '<p>' . esc_html( $satz . ( $m['fehlt'] ? ' Ohne ' . dct_menge( $m['fehlt'], 'Spiel', 'Spiele' ) . ', zu ' . ( 1 === $m['fehlt'] ? 'dem' : 'denen' ) . ' die Torminuten fehlen.' : '' ) ) . '</p><p class="unterzeile">Unter jedem Spiel sein Verlauf vom Anpfiff bis zum Abpfiff: Über der Linie lag Gladbach vorn, darunter hinten.</p></div>';
+	$alle = array_keys( dct_minuten_jahre( 1965 ) );
+	$rang = array_search( (int) $jahr, $alle, true );
+	$satz = 'Je Spiel lag Gladbach ' . round( $m['schnitt'] ) . ' Minuten vorn.' . ( false === $rang ? '' : ' In dieser Wertung ist das Platz ' . ( $rang + 1 ) . ' von ' . count( $alle ) . ' Spielzeiten seit 1965, deren Torminuten bekannt sind.' );
+	return '<div class="zeit__minuten">' . dct_minuten_legende( $m['summe'] ) . '<p>' . esc_html( $satz . ( $m['fehlt'] ? ' Gerechnet ohne ' . dct_menge( $m['fehlt'], 'Spiel', 'Spiele' ) . ', zu ' . ( 1 === $m['fehlt'] ? 'dem' : 'denen' ) . ' die Torminuten fehlen.' : '' ) ) . '</p><p class="unterzeile">Unter jedem Spiel sein Verlauf vom Anpfiff bis zum Abpfiff: Über der Linie lag Gladbach vorn, darunter hinten.</p></div>';
 }
 
 /** „Je Spiel sind das 19 Minuten, seit 2009 waren es zwischen 18 und 36.“ */

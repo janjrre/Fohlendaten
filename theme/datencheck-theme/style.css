@@ -1811,7 +1811,7 @@ mark.offen { padding: 0 .25rem; }
 .torzeit__achse span:first-child { left: 0; translate: none; } .torzeit__achse span:last-child { right: 0; left: auto; translate: none; }
 .torzeit__knopf { margin-top: .5rem; }
 .torzeit__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); list-style: none; }
-.torzeit__legende li:not(.ist-luecke)::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
+.torzeit__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; vertical-align: -.05rem; background: var(--f); }
 .torzeit__legende :is(.ist-alt, .ist-wir) { --f: var(--gruen); } .torzeit__legende .ist-die { --f: var(--schwarz); } .torzeit__legende .ist-neu { --f: var(--gruen-hell); }
 .torzeit__klein .ist-alt { --f: var(--gruen); } .torzeit__klein .ist-neu { --f: var(--gruen-hell); } .torzeit__klein .ist-da { --f: #fff; }
 .torzeit__liste { padding: 2.5rem var(--seite) 2rem; }
