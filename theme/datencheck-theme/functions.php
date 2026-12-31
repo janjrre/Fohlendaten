@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.76.4' );
+define( 'DCT_VERSION', '4.76.5' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -174,6 +174,7 @@ add_action( 'wp_head', function () {
 add_action( 'pre_get_posts', function ( $q ) {
 	if ( $q->is_main_query() && $q->is_search() && ! is_admin() ) {
 		$q->set( 'post_type', 'post' );
+		$q->set( 's', dct_suche_umlaute( (string) $q->get( 's' ) ) );
 	}
 }, 5 );
 

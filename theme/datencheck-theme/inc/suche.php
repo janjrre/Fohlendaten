@@ -15,7 +15,10 @@ function dct_suche_treffer( $frage ) {
 	}
 	// Ganze Wörter vergleichen: „hsv“ trifft den HSV, „ulm“ nicht „Kulmbach“. Ab vier Buchstaben reicht der Anfang.
 	$hat = fn( $wort ) => str_contains( "-$q-", "-$wort-" ) || ( strlen( $q ) > 3 && str_starts_with( $wort, $q ) );
-	$aus = array_merge( dct_suche_saison( $q ), dct_suche_spieler( $q, $hat ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_torjaeger( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), dct_suche_werkzeuge( $q ) );
+	// „live“ meint die Seite, nicht Liverpool: Was genau so heißt, kommt vor dem, was nur so anfängt.
+	$seiten = dct_suche_werkzeuge( $q );
+	$genau  = array_filter( $seiten, fn( $t ) => $t[4] );
+	$aus    = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), $genau, dct_suche_spieler( $q, $hat ), dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat ), dct_suche_spielzeiten( $frage ), dct_suche_trainer( $hat ), dct_suche_torjaeger( $hat ), dct_suche_tore( $hat ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -258,15 +261,91 @@ function dct_suche_begriffe( $hat ) {
 	return array_slice( $aus, 0, 2 );
 }
 
+/**
+ * Die Seiten zum Nachschlagen und Ausprobieren, dazu Impressum und Co. Vorn steht, was genau so heißt.
+ */
 function dct_suche_werkzeuge( $q ) {
-	$aus = array();
-	foreach ( dct_werkzeuge() as $w ) {
-		if ( array_filter( explode( ' ', $w['worte'] ), fn( $wort ) => str_contains( strlen( $wort ) > 3 ? "-$q" : "-$q-", strlen( $wort ) > 3 ? "-$wort" : "-$wort-" ) ) ) {
-			$aus[] = array( 'Seite', $w['name'], $w['text'], $w['url'] );
+	$fest = array(
+		array( 'impressum', 'Impressum', 'Wer den Blog macht und wie du schreiben kannst', 'impressum kontakt adresse mail email anbieter werbung kooperation' ),
+		array( 'ueber', 'Über den Blog', 'Worum es hier geht und wie wir arbeiten', 'ueber-den ueber-uns blog fanblog redaktion autor fohlendaten' ),
+		array( 'datenschutz', 'Datenschutz', 'Welche Daten anfallen und was davon bleibt', 'datenschutz dsgvo cookie cookies einwilligung' ),
+		array( 'bildnachweise', 'Bildnachweise', 'Alle Fotos mit Urheber und Lizenz', 'bildnachweis bildnachweise bildrechte urheber lizenz fotografen' ),
+	);
+	$alle = array_merge( dct_werkzeuge(), array_map( fn( $s ) => array( 'name' => $s[1], 'text' => $s[2], 'worte' => $s[3], 'url' => dct_seite_url( $s[0] ) ), $fest ) );
+	$aus  = array();
+	foreach ( $alle as $w ) {
+		$worte = explode( ' ', $w['worte'] );
+		$passt = array_filter( $worte, fn( $wort ) => str_contains( strlen( $wort ) > 3 ? "-$q" : "-$q-", strlen( $wort ) > 3 ? "-$wort" : "-$wort-" ) );
+		if ( $w['url'] && $passt ) {
+			$aus[] = array( 'Seite', $w['name'], $w['text'], $w['url'], in_array( $q, $worte, true ) || dct_duell_kurz( $w['name'] ) === $q, max( array_map( 'strlen', $passt ) ) );
 		}
 	}
+	usort( $aus, fn( $a, $b ) => array( $b[4], $b[5] ) <=> array( $a[4], $a[5] ) );
 	return array_slice( $aus, 0, 3 );
 }
+
+/**
+ * „7.1.1967“ oder „7. Januar 1967“: das Spiel von diesem Tag.
+ */
+function dct_suche_tag( $frage ) {
+	$monate = array( 'jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez' );
+	if ( ! preg_match( '~(?<!\d)(\d{1,2})\.\s*(?:(\d{1,2})\.|(\p{L}{3})\p{L}*\.?)\s*((?:19|20)\d\d)(?!\d)~u', $frage, $t ) ) {
+		return array();
+	}
+	$monat = $t[2] ? (int) $t[2] : 1 + (int) array_search( mb_strtolower( $t[3] ), $monate, true );
+	$monat = $t[2] || in_array( mb_strtolower( $t[3] ), $monate, true ) ? $monat : 0;
+	$aus   = array();
+	if ( checkdate( $monat, (int) $t[1], (int) $t[4] ) ) {
+		$tag = ( new DateTimeImmutable( sprintf( '%d-%02d-%02d 12:00', $t[4], $monat, $t[1] ), wp_timezone() ) )->getTimestamp();
+		$da  = array_filter( array( dct_zettel_vom( $tag ), dct_zettel_vom( $tag, true ) ) );
+		$da  = $da ? $da : array_filter( dct_zettel_kommende(), fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === wp_date( 'Ymd', $tag ) );
+		foreach ( $da as $z ) {
+			$aus[] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : '' ), wp_date( 'j. F Y', $tag ), dct_zettel_url( $z, dct_spielzeit_von( (int) wp_date( 'Ymd', $tag ) ) ) );
+		}
+	}
+	return $aus;
+}
+
+/**
+ * „koeln“ findet dasselbe wie „Köln“: Namen, die es hier gibt, bekommen ihre Umlaute zurück.
+ */
+function dct_suche_umlaute( $frage ) {
+	if ( ! preg_match( '/[aou]e/i', $frage ) ) {
+		return $frage;
+	}
+	$namen = array( 'Bökelberg', 'Mönchengladbach', 'München', 'Müller', 'Türkei', 'Europäisch', 'Verlängerung', 'Rückrunde', 'Schützen', 'Torjäger', 'Gerüchte', 'Verträge', 'Zuschüsse' );
+	preg_match_all( '/\p{L}+/u', implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( dct_torjaeger() ) ) . ' ' . implode( ' ', array_column( dct_spieler_alle(), 'name' ) ) . ' ' . implode( ' ', $namen ), $m );
+	$mit = array();
+	foreach ( $m[0] as $w ) {
+		if ( preg_match( '/[äöüÄÖÜ]/u', $w ) ) {
+			$mit[ dct_duell_kurz( $w ) ] = $w;
+		}
+	}
+	return preg_replace_callback( '/\p{L}{4,}/u', fn( $w ) => $mit[ strtolower( $w[0] ) ] ?? $w[0], $frage );
+}
+
+/**
+ * Beiträge, in denen das Wort im Titel oder oft im Text steht, kommen zuerst. WordPress schaut sonst nur auf den Titel und dann aufs Datum.
+ */
+function dct_suche_reihenfolge( $sql, $q ) {
+	global $wpdb;
+	$worte = array_filter( (array) $q->get( 'search_terms' ) );
+	// „wer“ und „die“ stehen überall, gezählt wird das Übrige.
+	$lang  = array_filter( $worte, fn( $w ) => mb_strlen( $w ) > 3 );
+	$worte = array_slice( $lang ? $lang : $worte, 0, 5 );
+	if ( ! $q->is_main_query() || ! $q->is_search() || is_admin() || ! $worte ) {
+		return $sql;
+	}
+	$teile = array();
+	foreach ( $worte as $w ) {
+		$w = mb_strtolower( $w );
+		foreach ( array( 'post_title' => 20, 'post_excerpt' => 5, 'post_content' => 1 ) as $feld => $wert ) {
+			$teile[] = $wpdb->prepare( '%d * ( CHAR_LENGTH( %i ) - CHAR_LENGTH( REPLACE( LOWER( %i ), %s, %s ) ) ) / %d', $wert, $feld, $feld, $w, '', mb_strlen( $w ) );
+		}
+	}
+	return '( ' . implode( ' + ', $teile ) . " ) DESC, $wpdb->posts.post_date DESC";
+}
+add_filter( 'posts_search_orderby', 'dct_suche_reihenfolge', 10, 2 );
 
 /**
  * „Nezter“ oder „Dortmud“: das ähnlichste Wort, das es hier gibt, eingesetzt in die Frage. Leer, wenn nichts nah genug ist.
@@ -297,7 +376,7 @@ function dct_suche_meintest( $frage ) {
 				continue 2;
 			}
 			$n = dct_vertippt( $q, $k );
-			if ( $n <= ( $sicher && strlen( $q ) > 6 ? 2 : 1 ) ) {
+			if ( $n <= ( $sicher && strlen( $q ) > 6 && $q[0] === $k[0] ? 2 : 1 ) ) {
 				$n   -= ( $q[0] === $k[0] ? .3 : 0 ) + ( $sicher ? .2 : 0 );
 				$wahl = $n < $wahl[0] ? array( $n, $w ) : $wahl;
 			}

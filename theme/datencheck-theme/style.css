@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.76.4
+Version: 4.76.5
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3668,7 +3668,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zweikampf__urteil { grid-column: 1 / -1; margin-top: .5rem; font: 900 var(--g3)/1.05 var(--titel); } .zweikampf__namen .zweikampf__urteil p { line-height: 1.05; text-align: left; text-wrap: balance; }
 .zweikampf__strich { display: flex; gap: 2px; margin-top: .75rem; } .zweikampf__strich b { min-width: 1.75rem; padding: .3rem .5rem .25rem; background: var(--gruen); color: #fff; font: 900 var(--g2)/1 var(--titel); } .zweikampf__strich .ist-gleich { background: var(--remis); color: var(--schwarz); text-align: center; } .zweikampf__strich .ist-rechts { background: var(--schwarz); text-align: right; }
 .gegenueber { width: 100%; margin-top: 2rem; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.gegenueber caption { text-align: center; } .gegenueber caption small { font: 400 var(--t2)/1 var(--text); color: var(--grau); }
+.gegenueber caption { text-align: center; } .gegenueber caption small { display: inline-block; font: 400 var(--t2)/1 var(--text); color: var(--grau); }
 .gegenueber thead th { padding-bottom: .35rem; font-size: var(--t2); font-weight: 600; text-align: right; } .gegenueber thead th:last-child { text-align: left; } .gegenueber thead th:first-child { color: var(--gruen); } .gegenueber thead th:nth-child(2) { width: 36%; }
 .gegenueber tbody :is(th, td) { padding: .55rem 0; border-top: 1px solid var(--linie); vertical-align: middle; } .gegenueber td:first-child { text-align: right; }
 .gegenueber tbody th { padding-inline: .5rem; font-size: var(--t2); font-weight: 400; line-height: 1.2; text-align: center; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; } .gegenueber th small { display: block; font-size: var(--t1); color: var(--grau); }
@@ -3678,7 +3678,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zweikampf__paare { padding: 0 var(--seite) .5rem; } .zweikampf__paare .wege { margin-top: 1rem; }
 
 /* Die Namen der Werte sollen ganz bleiben: „Kopfballduelle“ und „Angekommene“ brauchen Platz. */
-@media (max-width: 27rem) { .gegenueber thead th:nth-child(2) { width: 42%; } .gegenueber tbody th { padding-inline: .2rem; } .messwerte tbody th { padding-right: .5rem; } }
+@media (max-width: 27rem) { .gegenueber thead th:nth-child(2) { width: 42%; } .gegenueber tbody th { padding-inline: .6rem; } .messwerte tbody th { padding-right: .5rem; } }
 @media (max-width: 23rem) {
 	.zweikampf__namen a { font-size: var(--g2); } .gegenueber thead th { font-size: var(--t1); -webkit-hyphens: auto; hyphens: auto; }
 	.stationen { font-size: var(--t1); } .stationen small { font-size: inherit; } .stationen :is(th, td) { padding-right: .4rem; } .stationen :is(th, td):nth-child(n+3) { padding-left: .3rem; }

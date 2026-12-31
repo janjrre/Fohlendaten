@@ -409,9 +409,9 @@ function dct_zettel_liga_datei( $jahr ) {
 }
 
 /**
- * Adresse des Spielzettels zu einem Ligaspiel aus dem Archiv, mit $pokal zu einem Pokalspiel, leer, wenn es keinen gibt.
+ * Das Ligaspiel von einem Tag, mit $pokal das Pokalspiel, null, wenn es keines gab.
  */
-function dct_zettel_am( $datum, $pokal = false ) {
+function dct_zettel_vom( $datum, $pokal = false ) {
 	static $tage = array();
 	$tag  = (int) wp_date( 'Ymd', $datum );
 	$jahr = dct_spielzeit_von( $tag );
@@ -424,7 +424,13 @@ function dct_zettel_am( $datum, $pokal = false ) {
 		}
 	}
 	$tag = (int) $pokal . $tag;
-	return isset( $tage[ $jahr ][ $tag ] ) ? dct_zettel_url( $tage[ $jahr ][ $tag ], $jahr ) : '';
+	return $tage[ $jahr ][ $tag ] ?? null;
+}
+
+/** Die Adresse seines Spielzettels, leer ohne Spiel an diesem Tag. */
+function dct_zettel_am( $datum, $pokal = false ) {
+	$z = dct_zettel_vom( $datum, $pokal );
+	return $z ? dct_zettel_url( $z, dct_spielzeit_von( (int) wp_date( 'Ymd', $datum ) ) ) : '';
 }
 
 /**
