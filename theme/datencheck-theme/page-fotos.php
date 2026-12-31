@@ -1,0 +1,50 @@
+<?php
+/**
+ * Seite „Gladbach in Bildern“: die Fotos nach Jahrzehnten, auf dem Handy je Jahrzehnt ein Streifen zum Wischen.
+ * Ein Tipp macht ein Foto groß. Ohne Skript öffnet er das Bild selbst.
+ */
+defined( 'ABSPATH' ) || exit;
+get_header();
+the_post();
+$dct_album  = dct_album();
+$dct_zehner = array();
+foreach ( $dct_album as $dct_f ) {
+	$dct_zehner[ intdiv( $dct_f['tag'], 100000 ) * 10 ][] = $dct_f;
+}
+?>
+<main id="main" class="album">
+	<header class="titelkopf">
+		<h1><?php the_title(); ?></h1>
+		<?php if ( $dct_album ) : ?>
+			<p class="titelkopf__fazit"><?php echo esc_html( count( $dct_album ) . ' Fotos von ' . intdiv( $dct_album[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $dct_album )['tag'], 10000 ) . '. Tipp eins an, dann wird es groß.' ); ?></p>
+			<nav class="begriffe__liste" aria-label="Jahrzehnte"><ul><?php foreach ( $dct_zehner as $dct_z => $dct_l ) : ?><li><a href="#ab-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</a></li><?php endforeach; ?></ul></nav>
+		<?php endif; ?>
+	</header>
+	<?php foreach ( $dct_zehner as $dct_z => $dct_l ) : $dct_t = dct_album_taten( $dct_z ); ?>
+	<section class="album__zeit" id="ab-<?php echo (int) $dct_z; ?>" aria-labelledby="t-<?php echo (int) $dct_z; ?>">
+		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php echo $dct_t ? '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $dct_t ) ) . '</li></ul>' : ''; ?></div>
+		<ul class="album__fotos<?php echo count( $dct_l ) < 3 ? ' album__fotos--wenig' : ''; ?>">
+			<?php
+			foreach ( $dct_l as $dct_f ) :
+				$dct_m = wp_get_attachment_metadata( $dct_f['id'] );
+				// Hochformate zeigt die Übersicht im Verhältnis vier zu fünf, sonst wird die Zeile darunter zu schmal. Groß ist das ganze Foto zu sehen.
+				$dct_v = round( min( 2.2, max( .8, empty( $dct_m['height'] ) ? 1.5 : $dct_m['width'] / $dct_m['height'] ) ), 3 );
+				?>
+			<li id="foto-<?php echo (int) $dct_f['id']; ?>" style="--v:<?php echo esc_attr( $dct_v ); ?>"><figure>
+				<a href="<?php echo esc_url( wp_get_attachment_image_url( $dct_f['id'], 'full' ) ); ?>" data-ort="<?php echo esc_url( get_permalink( $dct_f['ort'] ) ); ?>" data-titel="<?php echo esc_attr( wp_strip_all_tags( get_the_title( $dct_f['ort'] ) ) ); ?>"><?php echo wp_get_attachment_image( $dct_f['id'], '2048x2048', false, array( 'sizes' => round( $dct_v * 17 ) . 'rem', 'loading' => 'lazy' ) ); ?></a>
+				<figcaption><b aria-hidden="true"><?php echo (int) intdiv( $dct_f['tag'], 10000 ); ?></b> <?php echo dct_unterschrift( $dct_f['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
+			</figure></li>
+			<?php endforeach; ?>
+		</ul>
+	</section>
+	<?php endforeach; ?>
+	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content album__text"><?php the_content(); ?></div><?php endif; ?>
+	<dialog class="gross" aria-label="Foto in groß" aria-describedby="gross-was">
+		<div class="gross__oben"><span></span><button type="button" data-zu>Schließen</button></div>
+		<div class="gross__bild"><img alt=""></div>
+		<div class="gross__text"><div class="gross__was" id="gross-was" aria-live="polite"></div><p class="gross__ort"><a class="pfeil" href="#"></a></p></div>
+		<div class="gross__knoepfe"><button type="button" data-weg="-1">Zurück</button><button type="button" data-weg="1" autofocus>Weiter</button></div>
+	</dialog>
+</main>
+<?php
+get_footer();

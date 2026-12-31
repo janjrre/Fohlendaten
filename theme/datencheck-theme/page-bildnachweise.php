@@ -6,12 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 
-$dct_fotos = array();
-foreach ( array_merge( dct_beitraege( array( 'numberposts' => 300 ) ), get_posts( array( 'post_type' => 'page', 'numberposts' => 50, 'meta_query' => array( array( 'key' => array( 'fd_foto', 'fd_kapitel' ), 'compare_key' => 'IN' ) ) ) ) ) as $dct_p ) { // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- eine Handvoll Seiten
-	foreach ( dct_fotos( $dct_p ) as $dct_id ) {
-		$dct_fotos[ $dct_id ][ $dct_p->ID ] = $dct_p;
-	}
-}
+$dct_fotos = dct_fotos_alle();
 while ( have_posts() ) :
 	the_post();
 	?>

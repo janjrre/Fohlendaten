@@ -504,6 +504,7 @@ function dct_wege_dazu() {
 		'transfers'      => 'Transfers und Gerüchte',
 		'deine-elf'      => 'Stell deine Elf auf',
 		'geschichte'     => 'Gladbachs Geschichte seit 1900',
+		'fotos'          => 'Gladbach in Bildern',
 		'jedes-spiel'    => 'Jedes Spiel in einem Bild',
 		'auswaerts'      => 'Alle Auswärtsfahrten auf der Karte',
 		'minute-fuer-minute' => 'Wann Gladbachs Tore fielen',
@@ -522,7 +523,8 @@ function dct_wege_dazu() {
 		'deine-spiele'    => array( 'auswaerts', 'jedes-spiel', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'deine-spiele', 'raetsel', 'spielzeiten' ),
-		'geschichte'      => array( 'spielzeiten', 'jedes-spiel', 'quiz' ),
+		'fotos'           => array( 'geschichte', 'grosse-abende', 'quiz' ),
+		'geschichte'      => array( 'fotos', 'spielzeiten', 'jedes-spiel', 'quiz' ),
 		'grosse-abende'   => array( 'pokal', 'geschichte', 'quiz' ),
 		'jedes-spiel'     => array( 'deine-spiele', 'minute-fuer-minute', 'auswaerts' ),
 		'minute-fuer-minute' => array( 'abpfiff', 'jedes-spiel', 'spielarchiv' ),
@@ -542,7 +544,7 @@ function dct_wege_dazu() {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
-	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'auswaerts', 'deine-elf', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
+	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 
 /**

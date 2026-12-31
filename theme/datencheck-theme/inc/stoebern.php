@@ -23,6 +23,7 @@ function dct_werkzeuge() {
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde torschuetze', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
+		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit saisons meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
@@ -132,6 +133,9 @@ function dct_werkzeug_bild( $slug ) {
 			foreach ( $weg as $i => $s ) {
 				$svg .= '<rect class="ist-' . ( 'Finale' === $s['runde'] ? 'weiss' : 's' ) . '" x="' . $i * 27 . '" y="' . ( 70 - $i * 14 ) . '" width="25.4" height="' . ( 20 + $i * 14 ) . '"/>';
 			}
+			break;
+		case 'fotos':
+			$svg = '<path class="ist-remis" d="M8 8h62v40H8zM106 8h46v40h-46zM40 52h64v32H40z"/><path class="ist-weiss" d="M74 8h28v40H74zM8 52h28v32H8zM108 52h44v32h-44z"/>';
 			break;
 		case 'grosse-abende':
 			$svg = dct_abende_kachel();
@@ -260,6 +264,9 @@ function dct_werkzeug_fund( $w ) {
 			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
 		case 'geschichte':
 			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.';
+		case 'fotos':
+			$a = dct_album();
+			return $a ? count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ) . ': der Bökelberg in der Kiesgrube, der UEFA-Cup in Enschede, das letzte Heimspiel vor dem Abstieg.' : $w['text'];
 		case 'auswaerts':
 			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':

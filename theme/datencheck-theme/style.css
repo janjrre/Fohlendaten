@@ -3650,6 +3650,56 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.messwerte i[class] { background: linear-gradient(90deg, CanvasText var(--p), transparent 0); outline: 1px solid CanvasText; }
 	.profi__kopf .blaettern { position: relative; z-index: 1; }
 }
+/* Gladbach in Bildern: am Computer eine Bilderwand je Jahrzehnt, am Handy ein Streifen zum Wischen */
+.album { background: var(--schwarz); color: #fff; }
+.album .titelkopf { padding-bottom: 1.5rem; }
+.album__zeit { padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--d-linie); scroll-margin-top: 4rem; }
+.album__wann { padding-inline: var(--seite); }
+.album__wann h2 { font: 900 var(--g6)/.9 var(--titel); }
+.album__wann ul { margin-top: .5rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--gruen-hell); }
+.album__fotos { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 0 var(--seite) .75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--seite); list-style: none; -webkit-overflow-scrolling: touch; scrollbar-color: var(--d-nieder) transparent; }
+.album__fotos li { flex: none; width: min(calc(var(--v) * 13.5rem), 100vw - 2 * var(--seite) - 1.5rem); scroll-snap-align: start; }
+.album__fotos li:only-child { width: 100%; }
+.album__fotos img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 30%; }
+.album__fotos figure > a { display: block; overflow: hidden; }
+.album__fotos figure > a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.album figcaption, .gross__was { font-size: var(--t2); line-height: 1.4; color: var(--d-text); }
+.album figcaption { padding-top: .5rem; } .album figcaption span, .gross__was span { color: inherit; }
+.album figcaption b, .gross__was b { margin-right: .15em; font: 900 var(--g2)/1 var(--titel); color: #fff; }
+.album small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--d-leise); } .album small a { color: inherit; }
+.album__text { padding-top: 2rem; border-top: 1px solid var(--d-linie); }
+@media (hover: hover) { .album__fotos img { transition: transform .3s; } .album__fotos figure > a:hover img { transform: scale(1.03); } }
+@media (min-width: 40rem) {
+	.album__fotos { --h: 11rem; flex-wrap: wrap; gap: 1.5rem .75rem; overflow: visible; }
+	.album__fotos li, .album__fotos li:only-child { flex: var(--v) 1 calc(var(--v) * var(--h)); width: auto; min-width: 0; }
+	.album__fotos::after { content: ""; flex: 40 1 0; }
+	.album__fotos--wenig { --h: 12.5rem; }
+}
+@media (min-width: 60rem) {
+	.album__zeit { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; padding: 2rem var(--seite) 3rem; }
+	.album__wann { position: sticky; top: 5.5rem; align-self: start; padding: 0; }
+	.album__fotos { --h: 13rem; margin: 0; padding: 0; } .album__fotos--wenig { --h: 17rem; }
+}
+.gross { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+.gross[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.gross::backdrop { background: #000; }
+.hat-gross { overflow: hidden; }
+.gross__oben { display: flex; justify-content: space-between; align-items: center; padding: .25rem var(--seite); font-size: var(--t2); font-variant-numeric: tabular-nums; color: var(--d-leise); }
+.gross__bild { position: relative; min-height: 0; }
+.gross__bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.gross__text { max-height: 40vh; padding: 1rem var(--seite) 0; overflow: auto; }
+.gross__was { font-size: var(--t3); }
+.gross__ort { margin-top: .5rem; } .gross__ort a { color: #fff; font-weight: 600; }
+.gross__knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: 1rem var(--seite) max(1rem, env(safe-area-inset-bottom)); }
+.gross button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--d-remis); background: none; color: #fff; font: 600 var(--t3)/1.2 var(--text); cursor: pointer; }
+.gross [data-zu] { padding: 0; border: 0; text-decoration: underline; text-underline-offset: .2em; }
+.gross :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { .gross button:hover { background: #fff; color: #000; } .gross [data-zu]:hover { background: none; color: #fff; text-decoration-thickness: 2px; } }
+@media (min-width: 60rem), (orientation: landscape) and (max-height: 30rem) {
+	.gross[open] { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(15rem, 25vw, 22rem); }
+	.gross__bild { grid-area: 1 / 1 / 4 / 2; } .gross__oben { padding: .5rem 1.5rem; } .gross__text { align-self: end; max-height: 100%; padding: 0 1.5rem; } .gross__knoepfe { padding: 1rem 1.5rem; }
+}
+
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
 	.auftritt h2 a:focus-visible { outline: 3px solid #fff; }
