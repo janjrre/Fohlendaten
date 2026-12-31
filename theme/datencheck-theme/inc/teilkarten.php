@@ -284,18 +284,18 @@ function dct_tb_schal( $kurz = '' ) {
 	);
 }
 
-/** „Gladbach in Bildern“: das Beitragsbild der Seite, sonst das mittlere Foto aus dem Album. */
+/** „Gladbach in Bildern“: das Foto der Seite, sonst das mittlere aus dem Album. */
 function dct_tb_fotos() {
 	$a = dct_album();
 	if ( ! $a ) {
 		return null;
 	}
-	$bild = (int) get_post_thumbnail_id( dct_album_seite() );
-	$bild = $bild ? $bild : $a[ intdiv( count( $a ), 2 ) ]['id'];
+	$eigen = dct_foto( dct_album_seite() );
+	$bild  = $eigen ? (int) $eigen[0] : $a[ intdiv( count( $a ), 2 ) ]['id'];
 	// Den Ausschnitt gibt der Beitrag vor, in dem das Foto groß steht.
-	$ort  = array_column( $a, 'ort', 'id' )[ $bild ] ?? null;
-	$foto = $ort ? dct_foto( $ort ) : null;
-	$wo   = $foto && (int) $foto[0] === $bild ? $foto[1] : '50% 50%';
+	$ort   = array_column( $a, 'ort', 'id' )[ $bild ] ?? null;
+	$foto  = $ort ? dct_foto( $ort ) : null;
+	$wo    = $foto && (int) $foto[0] === $bild ? $foto[1] : '50% 50%';
 	return array(
 		'titel'  => 'Gladbach in Bildern',
 		'rubrik' => count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ),
