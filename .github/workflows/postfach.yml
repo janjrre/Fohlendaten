@@ -23,8 +23,8 @@ jobs:
       matrix:
         php: ['8.0', '8.3', '8.4']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ matrix.php }}', extensions: 'sqlite3, pdo_sqlite, dom, mbstring, intl, sodium', coverage: none }
@@ -44,6 +44,6 @@ jobs:
       - run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" LAUT=1 node test/postfach/pruefen.mjs /tmp/postfach
       - run: sudo chmod -R a+rX /tmp/postfach
         if: always()
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: 'postfach-php${{ matrix.php }}', path: '/tmp/postfach/bilder', retention-days: 5 }

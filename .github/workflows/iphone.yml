@@ -1,0 +1,74 @@
+# Öffnet die Seiten in echtem Safari auf simulierten iPhones und iPads. Nur Standard-Runner: In einem öffentlichen Repository kosten sie nichts.
+# Nach einem Push kommt eine Auswahl dran, die von Lauf zu Lauf wandert (test/iphone_plan.mjs). Nachts und auf Knopfdruck laufen alle Geräte mit allen Seiten.
+# Ein neuer Push bricht den laufenden Durchgang nicht ab, sondern wartet. Sonst käme an Tagen mit vielen Änderungen nie einer ans Ende.
+name: iPhone und iPad
+
+on:
+  push:
+    branches: [neues-design]
+    paths: ['theme/**', 'plugin/**', 'test/**', '.github/workflows/iphone.yml', '.github/actions/**']
+  schedule:
+    - cron: '37 1 * * *'
+  workflow_dispatch:
+    inputs:
+      umfang:
+        description: Welche Geräte?
+        type: choice
+        options: [alles, auswahl]
+        default: alles
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}-${{ github.event_name == 'push' && 'auswahl' || 'alles' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Geräte auswählen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      geraete: ${{ steps.plan.outputs.geraete }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - id: plan
+        env:
+          UMFANG: ${{ github.event_name == 'push' && 'auswahl' || inputs.umfang || 'alles' }}
+        run: |
+          # Nachts nur, wenn sich seit gestern etwas geändert hat.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git log -1 --since='25 hours ago' --format=%h -- theme plugin test)" ]; then echo 'Seit gestern hat sich nichts geändert.'; exit 0; fi
+          plan="$(node test/iphone_plan.mjs "$UMFANG" "$GITHUB_RUN_NUMBER")"
+          echo "$plan"
+          echo "geraete=$plan" >> "$GITHUB_OUTPUT"
+
+  safari:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.geraete != ''
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.geraete) }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Älteres iOS laden
+        if: matrix.ios
+        run: |
+          xcodebuild -version; xcrun simctl list runtimes
+          da() { xcrun simctl list runtimes -j | python3 -c "import json,sys; print(([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r.get('isAvailable') and r['version'].split('.')[0]=='${{ matrix.ios }}' and 'iOS' in r['identifier']] or [''])[-1])"; }
+          [ -n "$(da)" ] || xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.laden }} | tail -3
+          echo "Nehme $(da)"
+          xcrun simctl create Altes-iPhone com.apple.CoreSimulator.SimDeviceType.${{ matrix.typ }} "$(da)"
+          echo "NAME=Altes-iPhone" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/testwebsite
+        with: { auswahl: '${{ matrix.auswahl }}' }
+      - run: xcrun simctl list devices available
+      - name: Echtes Safari im Simulator
+        run: GERAET=${{ matrix.geraet }} TEIL=${{ matrix.teil }} BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: 'bilder-iphone-${{ matrix.kurz }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }

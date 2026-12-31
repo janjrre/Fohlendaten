@@ -4,7 +4,7 @@ name: Plugin
 on:
   push:
     branches: [main, neues-design, 'plugin-**']
-    paths: ['plugin/datencheck-werkzeuge/**', 'test/plugin/**', 'test/aufbau.sh', 'test/inhalt.php', '.github/workflows/plugin.yml']
+    paths: ['plugin/datencheck-werkzeuge/**', 'test/plugin/**', 'test/aufbau.sh', 'test/inhalt.php', '.github/workflows/plugin.yml', '.github/actions/**']
   workflow_dispatch:
 
 permissions:
@@ -13,9 +13,6 @@ permissions:
 concurrency:
   group: plugin-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  BASIS: http://127.0.0.1:8099
 
 jobs:
   pruefen:
@@ -27,26 +24,25 @@ jobs:
       matrix:
         php: ['8.1', '8.3', '8.4']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with: { php-version: '${{ matrix.php }}', extensions: 'sqlite3, pdo_sqlite, gd, curl, mbstring, intl', coverage: none }
       - name: Syntax
         run: |
           find plugin/datencheck-werkzeuge -name '*.php' -print0 | xargs -0 -n1 php -l
           find plugin/datencheck-werkzeuge -name '*.js' -print0 | xargs -0 -n1 node --check
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=4 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
-      - run: php test/plugin/bloecke.php "$RUNNER_TEMP/website"
+      - uses: ./.github/actions/testwebsite
+      - run: php test/plugin/bloecke.php "$WEBSITE"
       - if: always()
-        run: php test/plugin/newsletter.php "$RUNNER_TEMP/website"
+        run: php test/plugin/newsletter.php "$WEBSITE"
       - if: always()
-        run: php test/plugin/website.php "$RUNNER_TEMP/website"
+        run: php test/plugin/website.php "$WEBSITE"
       - if: always()
-        run: php test/plugin/suche.php "$RUNNER_TEMP/website"
+        run: php test/plugin/suche.php "$WEBSITE"
       - if: always()
-        run: php test/plugin/gaeste.php "$RUNNER_TEMP/website"
+        run: php test/plugin/gaeste.php "$WEBSITE"
       - if: matrix.php == '8.3'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with: { node-version: 22 }
       - name: Cookie-Fenster und Inhaltsverzeichnis im Browser
         if: matrix.php == '8.3'
@@ -56,4 +52,4 @@ jobs:
           node test/plugin/fenster.mjs
       - name: PHP-Meldungen des Plugins
         if: always()
-        run: if grep "datencheck-werkzeuge" "$RUNNER_TEMP/website/wp-content/debug.log"; then exit 1; fi
+        run: if grep "datencheck-werkzeuge" "$WEBSITE/wp-content/debug.log"; then exit 1; fi

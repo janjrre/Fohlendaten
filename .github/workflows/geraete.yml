@@ -1,10 +1,11 @@
-# Testet das Design auf vielen Geräten. Nur Standard-Runner: In einem öffentlichen Repository kosten sie nichts.
+# Testet das Design in den drei Browsern, auf Android und auf Ladezeit. Nur Standard-Runner: In einem öffentlichen Repository kosten sie nichts.
+# iPhone und iPad laufen in iphone.yml, damit ein neuer Push hier abbrechen darf und dort nicht.
 name: Geräte
 
 on:
   push:
     branches: [neues-design]
-    paths: ['theme/**', 'plugin/**', 'test/**', '.github/workflows/**']
+    paths: ['theme/**', 'plugin/**', 'test/**', '.github/workflows/geraete.yml', '.github/actions/**']
   workflow_dispatch:
 
 permissions:
@@ -14,96 +15,111 @@ concurrency:
   group: geraete-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /torjaeger/ /gladbacher/ /gladbacher/jupp-heynckes/ /gladbacher/uwe-kamps/ /ueberraschungen/ /zu-hause/ /saisonschal/ /saisonschal/1970-71/ /torjaeger/guenter-netzer/ /auswaerts/ /deine-spiele/ /tippspiel/ /tippspiel/?tipps=1 /geschichte/ /fotos/ /stadionheft/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /spielzeiten/2006-07/ /spielzeiten/1974-75/ /spielzeiten/2001-02/ /saison/1970-71/gladbach-bremen/ /saison/1971-72/europa-gladbach-inter-mailand/ /saison/1983-84/pokal-bayern-gladbach/ /saison/2000-01/gladbach-mannheim/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /spieltag/13/ /spieltag/20/ /trainer/ /trainer/hennes-weisweiler/ /trainer/hans-meyer/ /trainer/alexander-blessin/ /duelle/ /duelle/bayern/ /duelle/st-pauli/ /duelle/wuppertal/ /spieler/ /spieler/anton-ast/ /spieler/dirk-dorn/ /spieler/maximilian-langenhorst-beispielmann/ /spieler/otto-olive/ /spieler/gerd-ginster/ /vergleich/ /vergleich/?a=sven-schwarzerle&b=emil-eiche /raetsel/ /deine-elf/ /begriffe/ /category/datencheck/ /category/vorbericht/ /category/gegner/ /category/kull/ /category/fans/ /fans-trommel/ /fans-reise/ /zweikaempfe/ /chancen/ /vorbericht/ /ohne-bild/ /kull-2004/ /kull-1978/ /kull-1973/ /kull-1971/ /kull-1971-herbst/ /kull-1970/ /kull-1919/ /ueber/ /bildnachweise/ /stoebern/ /?s=gladbach /?s=favre+1971 /gibtsnicht/
-
 jobs:
+  # Die Arbeit ist auf viele Rechner verteilt, damit das Ergebnis nach gut zehn Minuten da ist.
   browser:
-    name: ${{ matrix.art }} ${{ matrix.teil }}
+    name: Größen, ${{ matrix.art }} ${{ matrix.teil }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - { art: chromium, teil: 1/2 }
           - { art: chromium, teil: 2/2 }
-          - { art: firefox, teil: 1/2 }
-          - { art: firefox, teil: 2/2 }
+          - { art: firefox, teil: 1/3 }
+          - { art: firefox, teil: 2/3 }
+          - { art: firefox, teil: 3/3 }
           - { art: webkit, teil: 1/3 }
           - { art: webkit, teil: 2/3 }
           - { art: webkit, teil: 3/3 }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
-      - run: npm install --no-save --prefix test playwright axe-core && cd test && npx playwright install --with-deps ${{ matrix.art }}
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
+      - run: npm install --no-save --prefix test playwright && cd test && npx playwright install --with-deps ${{ matrix.art }}
+      - uses: ./.github/actions/testwebsite
       - name: Alle Seiten in 18 Größen
         run: LAUT=1 TEIL=${{ matrix.teil }} ARBEITER=3 BILDER="$RUNNER_TEMP/bilder" node test/geraete.mjs ${{ matrix.art }}
-      - name: Bedienung
-        if: always() && (startsWith(matrix.teil, '1/'))
-        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/ /vorbericht/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' HEIM='/zu-hause/' SUCHE='/?s=bayern' DEINE='/deine-spiele/' TIPP='/tippspiel/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' CHANCE='/ueberraschungen/' TORE='/torjaeger/' WAND='/gladbacher/' TORSEITE='/gladbacher/jupp-heynckes/' BANK='/trainer/hennes-weisweiler/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ALBUM='/fotos/' HEFT='/stadionheft/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' SPIELER='/spieler/' PROFI='/spieler/dirk-dorn/' ZWEI='/vergleich/?a=dirk-dorn&b=finn-farn' node test/verhalten.mjs ${{ matrix.art }}
-      - name: Pfeile hinter Links
-        if: always() && (startsWith(matrix.teil, '1/'))
-        run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}
-      - name: Rechnungen im Theme
-        if: always() && matrix.art == 'chromium' && startsWith(matrix.teil, '1/')
-        run: php test/theme.php "$RUNNER_TEMP/website"
-      - name: Kleiner Stil für den Blog
-        if: always() && matrix.art == 'chromium' && startsWith(matrix.teil, '1/')
-        run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$RUNNER_TEMP/website/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/
-      - name: Sprünge beim Laden
-        if: always() && matrix.art == 'chromium' && startsWith(matrix.teil, '1/')
-        run: ARBEITER=3 node test/ruhe.mjs $SEITEN
-      - name: Barrierefreiheit
-        if: always() && (startsWith(matrix.teil, '1/'))
-        run: node test/barrierefrei.mjs ${{ matrix.art }}
-      - name: Kontrastmodus, große Schrift und weite Abstände
-        if: always() && (startsWith(matrix.teil, '1/'))
-        run: node test/lesbarkeit.mjs ${{ matrix.art }}
       - name: PHP-Meldungen
         if: always()
-        run: if [ -s "$RUNNER_TEMP/website/wp-content/debug.log" ]; then cat "$RUNNER_TEMP/website/wp-content/debug.log"; grep -q "datencheck-" "$RUNNER_TEMP/website/wp-content/debug.log" && exit 1; fi; exit 0
-      - uses: actions/upload-artifact@v4
+        run: test/meldungen.sh
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: 'bilder-${{ matrix.art }}-${{ strategy.job-index }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
-  iphone:
-    name: iPhone und iPad ${{ matrix.geraet }}, Teil ${{ matrix.teil }} (Simulator)
-    runs-on: macos-latest
-    timeout-minutes: 90
+  bedienung:
+    name: Bedienung, ${{ matrix.art }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # Jedes Gerät in zwei Hälften, damit kein Lauf an die Zeitgrenze kommt.
-        geraet: [0, 1, 2, 3, 4]
-        teil: [1, 2]
+        art: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
-      - run: php -v || brew install php
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
-      - run: xcrun simctl list devices available
-      - name: Echtes Safari im Simulator
-        run: GERAET=${{ matrix.geraet }} TEIL=${{ matrix.teil }}/2 WEBSITE="$RUNNER_TEMP/website" BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm install --no-save --prefix test playwright axe-core && cd test && npx playwright install --with-deps ${{ matrix.art }}
+      - uses: ./.github/actions/testwebsite
+      - name: Bedienung
+        run: SPIELE='/kull-1971/' BEITRAG='/zweikaempfe/ /vorbericht/' RECHNER='/rettungsrechner/' SAISON='/saison/' QUIZ='/quiz/' GEBURT='/geburtstag/' ARCHIV='/spielarchiv/' JEDES='/jedes-spiel/' AUSWAERTS='/auswaerts/' HEIM='/zu-hause/' SUCHE='/?s=bayern' DEINE='/deine-spiele/' TIPP='/tippspiel/' DABEI='/saison/2018-19/gladbach-mainz/' MINUTEN='/minute-fuer-minute/' CHANCE='/ueberraschungen/' TORE='/torjaeger/' WAND='/gladbacher/' TORSEITE='/gladbacher/jupp-heynckes/' BANK='/trainer/hennes-weisweiler/' ZEITEN='/spielzeiten/' TRAINER='/trainer/' RAETSEL='/raetsel/' DUELLE='/duelle/' ELF='/deine-elf/' POKAL='/pokal/' ALBUM='/fotos/' HEFT='/stadionheft/' ABPFIFF='/abpfiff/' TRANSFERS='/transfers/' PROGNOSE='/prognose/' SPIELTAG='/spieltag/' BEGRIFF='/zweikaempfe/' SPIELER='/spieler/' PROFI='/spieler/dirk-dorn/' ZWEI='/vergleich/?a=dirk-dorn&b=finn-farn' node test/verhalten.mjs ${{ matrix.art }}
+      - name: Pfeile hinter Links
         if: always()
-        with: { name: 'bilder-iphone-${{ matrix.geraet }}-${{ matrix.teil }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
+        run: BILDER="$RUNNER_TEMP/bilder" node test/pfeile.mjs ${{ matrix.art }}
+      - name: Barrierefreiheit
+        if: always()
+        run: node test/barrierefrei.mjs ${{ matrix.art }}
+      # In Chromium dauert das am längsten und läuft deshalb unten für sich.
+      - name: Kontrastmodus, große Schrift und weite Abstände
+        if: always() && matrix.art != 'chromium'
+        run: node test/lesbarkeit.mjs ${{ matrix.art }}
+      - name: PHP-Meldungen
+        if: always()
+        run: test/meldungen.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: 'pfeile-${{ matrix.art }}', path: '${{ runner.temp }}/bilder', if-no-files-found: ignore, retention-days: 5 }
+
+  chromium:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lesbarkeit, was: lesbarkeit }
+          - { name: Ruhe beim Laden, was: ruhe }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: npm install --no-save --prefix test playwright && cd test && npx playwright install --with-deps chromium
+      - uses: ./.github/actions/testwebsite
+      - name: Kontrastmodus, große Schrift und weite Abstände
+        if: matrix.was == 'lesbarkeit'
+        run: node test/lesbarkeit.mjs chromium
+      - name: Sprünge beim Laden
+        if: matrix.was == 'ruhe'
+        run: ARBEITER=3 node test/ruhe.mjs $SEITEN
+      - name: Kleiner Stil für den Blog
+        if: always() && matrix.was == 'ruhe'
+        run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/
+      - name: PHP-Meldungen
+        if: always()
+        run: test/meldungen.sh
 
   android:
     name: Android (Emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: npm install --no-save --prefix test playwright
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
+      - uses: ./.github/actions/testwebsite
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Chrome im Emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -114,7 +130,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: BILDER="$RUNNER_TEMP/bilder" node test/android.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: bilder-android, path: '${{ runner.temp }}/bilder', retention-days: 5 }
 
@@ -123,15 +139,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
-      - run: npm install --no-save --prefix test lighthouse
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
-      - run: |
-          cd test
-          for s in / /zweikaempfe/ /kull-1971/ /saison/; do
-            npx lighthouse "$BASIS$s" --quiet --chrome-flags="--headless=new --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path=/tmp/l.json
-            node -e 'const l=require("/tmp/l.json"),k=l.categories,a=l.audits;console.log(process.argv[1],"Tempo",Math.round(k.performance.score*100),"Zugang",Math.round(k.accessibility.score*100),"Technik",Math.round(k["best-practices"].score*100),"| LCP",a["largest-contentful-paint"].displayValue,"CLS",a["cumulative-layout-shift"].displayValue,"TBT",a["total-blocking-time"].displayValue,"Gewicht",a["total-byte-weight"].displayValue);for(const x of Object.values(a))if(x.score!==null&&x.score<.9&&x.scoreDisplayMode!=="informative")console.log("   ",x.id,x.displayValue||"")' "$s"
-          done
+      - run: npm install --no-save --prefix test lighthouse@13
+      - uses: ./.github/actions/testwebsite
+      - name: Laden die Seiten so schnell wie vereinbart?
+        run: BERICHT="$RUNNER_TEMP/tempo" node test/tempo.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: ladezeiten, path: '${{ runner.temp }}/tempo', retention-days: 14 }

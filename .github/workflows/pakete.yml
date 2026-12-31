@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', tools: composer, coverage: none }
       - name: Syntax
@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Packen
         run: |
           mkdir -p zip
@@ -55,7 +55,7 @@ jobs:
             (cd "$(dirname "$ordner")" && zip -qr "$GITHUB_WORKSPACE/zip/$name.zip" "$name" -x '*/.*')
           done
           ls -la zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: pakete, path: zip, retention-days: 14 }
       - name: Veröffentlichen
         if: github.ref_type == 'tag'

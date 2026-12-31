@@ -1,11 +1,11 @@
 # Prüft das Design in älteren Browsern: Safari 15.4 (iPhones mit iOS 15), Safari 16 und Firefox 102. Nur Standard-Runner, kostet nichts.
-# Für iOS 15 gibt es auf den Runnern keinen Simulator mehr, dafür steht Safari 15.4 unter Linux.
+# Für iOS 15 gibt es auf den Runnern keinen Simulator mehr, dafür steht Safari 15.4 unter Linux. iOS 16 bis 18 laufen in iphone.yml.
 name: Ältere Browser
 
 on:
   push:
     branches: [neues-design, alte-browser]
-    paths: ['theme/**', 'test/**', '.github/workflows/alte-browser.yml']
+    paths: ['theme/**', 'test/**', '.github/workflows/alte-browser.yml', '.github/actions/**']
   workflow_dispatch:
 
 permissions:
@@ -14,10 +14,6 @@ permissions:
 concurrency:
   group: alt-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  BASIS: http://127.0.0.1:8099
-  SEITEN: / /saison/ /transfers/ /rettungsrechner/ /quiz/ /geburtstag/ /spielarchiv/ /jedes-spiel/ /minute-fuer-minute/ /torjaeger/ /gladbacher/ /gladbacher/jupp-heynckes/ /gladbacher/uwe-kamps/ /ueberraschungen/ /zu-hause/ /saisonschal/ /saisonschal/1970-71/ /auswaerts/ /deine-spiele/ /tippspiel/ /tippspiel/?tipps=1 /geschichte/ /fotos/ /stadionheft/ /grosse-abende/ /spielzeiten/ /spielzeiten/1970-71/ /saison/1971-72/europa-gladbach-inter-mailand/ /saison/1983-84/pokal-bayern-gladbach/ /pokal/ /abpfiff/ /prognose/ /spieltag/ /spieltag/13/ /spieltag/20/ /trainer/ /trainer/hennes-weisweiler/ /duelle/ /duelle/bayern/ /spieler/ /spieler/dirk-dorn/ /vergleich/ /raetsel/ /deine-elf/ /category/kull/ /category/fans/ /fans-trommel/ /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1919/ /ueber/ /stoebern/ /?s=gladbach /gibtsnicht/
 
 jobs:
   alt:
@@ -32,9 +28,9 @@ jobs:
           - { name: 'Safari 16.0', kurz: safari-16, art: webkit, fassung: 1.25.2 }
           - { name: 'Firefox 102', kurz: firefox-102, art: firefox, fassung: 1.24.2 }
     steps:
-      - uses: actions/checkout@v4
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/testwebsite
+        with: { auswahl: alt }
       - name: Alle Seiten auf Handy, Tablet und Computer
         # Das alte Safari unter Linux setzt die Titelschrift breiter als das iPhone. Auf den Fotos mit iOS 16 passen beide Stellen.
         env:
@@ -43,35 +39,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/alt/bilder" && cp test/geraete.mjs "$RUNNER_TEMP/alt/"
           docker run --rm --network host --ipc host -v "$RUNNER_TEMP/alt:/alt" -w /alt -e BASIS -e SEITEN -e DULDEN -e LAUT=1 -e GANZ=1 -e ARBEITER=3 -e BREITEN="375x667 768x1024 1366x768" -e BILDER=/alt/bilder -e PLAYWRIGHT=playwright-core \
             mcr.microsoft.com/playwright:v${{ matrix.fassung }}-focal sh -c "npm install --no-save playwright-core@${{ matrix.fassung }} && node geraete.mjs ${{ matrix.art }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: 'bilder-${{ matrix.kurz }}', path: '${{ runner.temp }}/alt/bilder', retention-days: 5 }
-
-  iphone:
-    name: iPhone mit iOS ${{ matrix.ios }}
-    runs-on: macos-15
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { ios: '18', laden: '18.5', geraet: iPhone-12-mini }
-          - { ios: '17', laden: '17.5', geraet: iPhone-XR }
-          - { ios: '16', laden: '16.4', geraet: iPhone-8 }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Älteres iOS laden
-        run: |
-          xcodebuild -version; xcrun simctl list runtimes
-          da() { xcrun simctl list runtimes -j | python3 -c "import json,sys; print(([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r.get('isAvailable') and r['version'].split('.')[0]=='${{ matrix.ios }}' and 'iOS' in r['identifier']] or [''])[-1])"; }
-          [ -n "$(da)" ] || xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.laden }} | tail -3
-          echo "Nehme $(da)"
-          xcrun simctl create Altes-iPhone com.apple.CoreSimulator.SimDeviceType.${{ matrix.geraet }} "$(da)"
-      - run: php -v || brew install php
-      - run: test/aufbau.sh "$RUNNER_TEMP/website" "$BASIS"
-      - run: cd "$RUNNER_TEMP/website" && (PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &) && sleep 2 && curl -fsS "$BASIS/" -o /dev/null
-      - name: Echtes Safari im Simulator
-        run: NAME=Altes-iPhone WEBSITE="$RUNNER_TEMP/website" BILDER="$RUNNER_TEMP/bilder" node test/iphone.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'bilder-iphone-${{ matrix.ios }}', path: '${{ runner.temp }}/bilder', retention-days: 5 }
