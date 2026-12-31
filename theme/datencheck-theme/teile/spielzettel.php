@@ -25,11 +25,12 @@ $dct_fotos  = dct_zettel_fotos( $dct_z );
 $dct_album  = dct_album_seite();
 // Gibt es kein Foto vom Spiel selbst, führt eins zur Geschichte.
 $dct_blick  = $dct_story && ! $dct_fotos ? dct_foto( $dct_story ) : null;
+$dct_schal  = $dct_fotos || $dct_blick ? '' : dct_schal_stelle( $dct_z );
 $dct_archiv = get_page_by_path( 'spielarchiv' );
 $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $dct_z['pokal'] ? get_permalink( $dct_archiv ) . '#' . http_build_query( array( 'ergebnis' => "$dct_wir-$dct_die" ) ) : '';
 ?>
 <main id="main" class="zettel">
-	<header class="zettel__kopf<?php echo $dct_fotos || $dct_blick ? ' hat-bild' : ''; ?>">
+	<header class="zettel__kopf<?php echo $dct_fotos || $dct_blick ? ' hat-bild' : ( $dct_schal ? ' hat-schal' : '' ); ?>">
 		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . dct_zettel_tag( $dct_z ) ); ?></p>
@@ -55,6 +56,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<figcaption><a href="<?php echo esc_url( get_permalink( $dct_story ) ); ?>"><i>Die Geschichte dazu</i> <b><?php echo esc_html( dct_kurztitel( $dct_story ) ); ?></b></a><?php echo dct_unterschrift( $dct_blick[0] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
 		</figure>
 		<?php endif; ?>
+		<?php echo $dct_schal; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php if ( $dct_tab ) : $dct_nach = $dct_tab['nachher']; $dct_vor = $dct_tab['vorher']; $dct_ab = $dct_tab['ab']; ?>
 		<ul class="spieltag__werte">
 			<li><b><?php echo (int) $dct_nach[0]; ?>.</b> <span>Platz<?php echo $dct_vor ? esc_html( $dct_vor[0] === $dct_nach[0] ? ', wie vorher' : ", vorher\u{a0}" . $dct_vor[0] . '.' ) : ''; ?></span></li>

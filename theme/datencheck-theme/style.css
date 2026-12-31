@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.72.0
+Version: 4.73.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2628,6 +2628,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__foto img, .zettel__bilder img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 15%; }
 .zettel :is(.zettel__foto, .zettel__bilder) figcaption { padding-top: .5rem; font-size: var(--t2); line-height: 1.4; } .zettel__foto figcaption { color: var(--d-text); } .zettel__foto figcaption span { color: inherit; }
 .zettel :is(.zettel__foto, .zettel__bilder) small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--grau); } .zettel .zettel__foto small { color: var(--d-leise); } :is(.zettel__foto, .zettel__bilder) small a { color: inherit; white-space: nowrap; }
+/* Der Schal der Saison, der Zeiger steht unter diesem Spiel */
+.zettel__schal { display: grid; gap: .75rem; color: #fff; text-decoration: none; } .zettel__schal .ist-s { --f: var(--gruen-hell); } .zettel__schal .ist-u { --f: var(--d-remis); } .zettel__schal .ist-n { --f: var(--d-nieder); }
+.zettel__schal .strick__quer { margin: 0 0 .5rem; } .zettel__schal .strick__quer::before, .zettel__schal .strick__quer::after { background-image: repeating-linear-gradient(var(--gruen-hell) 0 3px, transparent 3px 5px); } .zettel__schal .strick__quer svg { height: 2.75rem; }
+.zettel__schal i { position: absolute; top: 0; left: 1rem; right: 1rem; height: 100%; background: linear-gradient(rgb(0 0 0 / .22), transparent 14%, transparent 86%, rgb(0 0 0 / .22)), var(--masche) 0 0 / 1.5rem .4375rem; } .zettel__schal i::before, .zettel__schal i::after { content: ""; position: absolute; left: var(--x); } .zettel__schal i::before { top: -.3rem; bottom: -.3rem; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px var(--schwarz); } .zettel__schal i::after { top: calc(100% + .15rem); margin-left: -.45rem; border: .45rem solid transparent; border-top: 0; border-bottom: .6rem solid #fff; }
+.zettel__schal > span + span { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; font-size: var(--t2); } .zettel__schal small { font-size: inherit; color: var(--leise); } .zettel__schal .pfeil { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .zettel__foto--weg { position: relative; } .zettel__foto--weg img { object-position: var(--ausschnitt, 50% 30%); } .zettel__foto--weg figcaption > a { display: block; margin-bottom: .5rem; color: #fff; text-decoration: none; } .zettel__foto--weg i { display: block; font-size: var(--t2); font-style: normal; font-weight: 600; color: var(--gruen-hell); }
 .zettel__foto--weg b { font: 900 var(--g4)/1.05 var(--titel); } .zettel__foto--weg figcaption > a::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: var(--v); } @media (hover: hover) { .zettel__foto--weg:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
 .zettel__bilder { padding: 0 var(--seite) 3rem; } .zettel__bilder ul { display: flex; flex-wrap: wrap; gap: 1.5rem .75rem; margin: 1rem 0 1.25rem; list-style: none; } .zettel__bilder li { flex: var(--v) 1 calc(var(--v) * 11rem); min-width: 0; }
@@ -2721,6 +2726,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) {
 	.zettel__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 4rem; align-items: end; padding-bottom: 3rem; }
 	.zettel__kopf .blaettern { grid-column: 1 / -1; } .zettel .spieltag__werte { gap: 2rem; }
+	.zettel__kopf.hat-schal { grid-template-rows: auto auto 1fr; } .hat-schal .zettel__spiel { grid-area: 2 / 1 / span 2; } .hat-schal .zettel__schal { grid-area: 2 / 2; align-self: start; padding-top: .3rem; } .zettel__schal .strick__quer svg { height: 5rem; } .hat-schal :is(.spieltag__werte, .zettel__pokal) { grid-area: 3 / 2; }
 	/* Mit Foto stehen Platz und Punkte links unter dem Ergebnis, sonst bliebe dort eine leere Fläche. */
 	.zettel__kopf.hat-bild { grid-template-rows: auto auto 1fr; } .hat-bild :is(.zettel__spiel, .spieltag__werte, .zettel__pokal) { grid-column: 1; align-self: start; } .hat-bild .zettel__foto { grid-area: 2 / 2 / span 2; align-self: start; }
 	.zettel__bilder li { flex-basis: calc(var(--v) * 15rem); }
@@ -3261,7 +3267,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zeit :is(.zeit__kopf, .lauf) { background: none !important; } .zeit :is(.zeit__kopf, .lauf, .zeit__rang, .lauf *) { color: #000 !important; }
 	.lauf .hilfe { stroke: #bbb !important; } .lauf__zeiger { background: rgb(0 0 0 / .12) !important; }
 	.chancen li { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .chancen .ist-n { background: #fff !important; border: 2px solid #000; } .chancen .ist-u { background: #d5dbd7 !important; } .chancen :is(b, span) { color: #000 !important; } .vor__folge { background: none !important; } .vor__folge dl > div { border: 1px solid #000; } .vor__form ol, .vor__folge, .vor__vergleich tr { break-inside: avoid; }
-	.zettel__foto { max-width: 9cm; break-inside: avoid; } .zettel__foto * { color: #000 !important; } .zettel__foto--weg, .zettel__bilder { display: none !important; }
+	.zettel__foto { max-width: 9cm; break-inside: avoid; } .zettel__foto * { color: #000 !important; } .zettel__foto--weg, .zettel__schal, .zettel__bilder { display: none !important; }
 	.zettel__kopf { background: none !important; } .zettel__kopf :is(.rubrik, h1, p, .spieltag__werte *) { color: #000 !important; } .uhr li b, .fuehrung__legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .zettel__raster, .fuehrung { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem !important; } .uhr, .zettel__fakten li, .fuehrung__liste li { break-inside: avoid; }
 	.spieltag__titel, .spieltag__kopf { background: none !important; color: #000 !important; } .spieltag__titel p, .spieltag__fuss .pfeil { display: none !important; } .spieltag__kopf :is(.rubrik, .klein, span, .live__tore b) { color: #000 !important; } .spieltag__tafel span { border: 2px solid #000; } .spieltag__tafel .ist-wir, .spieltag__tafel .ist-wir b, .spieltag__spiele .ist-wir { background: none !important; color: #000 !important; border-color: #000; } .spieltag__spiele li > b { background: none !important; color: #000 !important; } .spieltag__spiele li { break-inside: avoid; min-height: 0; } .ist-live::before { display: none; }
 	.prognose__knopf, .halten__stand, .nur-js, .hinweis__wege { display: none !important; } .prognose__kopf, .weg100, .prognose__weg { background: none !important; } .prognose__kopf { grid-template-columns: minmax(0, 1fr) 15rem !important; } .hanteln li, .halten li, .probe li { break-inside: avoid; } .hanteln > div { position: static !important; }
@@ -4305,7 +4311,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 
 /* ---------- Der Saisonschal ---------- */
 /* Zwei rechts, zwei links: zwei Maschenrippen und dazwischen eine Furche. Die Kachel liegt über jeder Farbe. */
-.strick { --masche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7' viewBox='0 0 24 7'%3E%3Cpath d='M15 0h9v7h-9z' fill='%23000' fill-opacity='.2'/%3E%3Cpath d='M19 0h1v7h-1z' fill='%23fff' fill-opacity='.1'/%3E%3Cpath d='M0 0l3.7 3.6v3L0 3zM7.4 0L3.7 3.6v3L7.4 3zM7.6 0l3.7 3.6v3L7.6 3zM15 0l-3.7 3.6v3L15 3z' fill='%23fff' fill-opacity='.16'/%3E%3Cpath d='M0 3l3.7 3.6V7H3L0 4zM7.4 3L3.7 6.6V7h.7l3-3zM7.6 3l3.7 3.6V7h-.7l-3-3zM15 3l-3.7 3.6V7h.7l3-3z' fill='%23000' fill-opacity='.22'/%3E%3C/svg%3E"); }
+:is(.strick, .zettel__schal) { --masche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='7' viewBox='0 0 24 7'%3E%3Cpath d='M15 0h9v7h-9z' fill='%23000' fill-opacity='.2'/%3E%3Cpath d='M19 0h1v7h-1z' fill='%23fff' fill-opacity='.1'/%3E%3Cpath d='M0 0l3.7 3.6v3L0 3zM7.4 0L3.7 3.6v3L7.4 3zM7.6 0l3.7 3.6v3L7.6 3zM15 0l-3.7 3.6v3L15 3z' fill='%23fff' fill-opacity='.16'/%3E%3Cpath d='M0 3l3.7 3.6V7H3L0 4zM7.4 3L3.7 6.6V7h.7l3-3zM7.6 3l3.7 3.6V7h-.7l-3-3zM15 3l-3.7 3.6V7h.7l3-3z' fill='%23000' fill-opacity='.22'/%3E%3C/svg%3E"); }
 :is(.strick, .schalband) .ist-s { --f: var(--gruen); } :is(.strick, .schalband) .ist-u { --f: var(--remis); } :is(.strick, .schalband) .ist-n { --f: #16211c; }
 .strick__buehne { display: grid; gap: 2.5rem; padding: 2rem var(--seite) 3rem; background: var(--hell); scroll-margin-top: 3.5rem; }
 .strick__wahl { display: flex; gap: 2px; max-width: 24rem; }
@@ -4374,6 +4380,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 }
 @media (forced-colors: active) {
 	.strick__schal i, .strick__schal::before, .strick__schal::after, .strick__quer::before, .strick__quer::after, .strick__quer svg, .strick__wand svg, .strick__knaeuel, .strick__nadel svg { forced-color-adjust: none; }
+	.zettel__schal i { forced-color-adjust: none; } .zettel__schal i::before { background: CanvasText; box-shadow: 0 0 0 2px Canvas; } .zettel__schal i::after { border-bottom-color: CanvasText; }
 	.strick__schal i { border-inline: 1px solid CanvasText; } .strick__quer svg, .strick__wand svg { outline: 1px solid CanvasText; } .strick__wand [aria-current] svg { outline: 3px solid Highlight; } .strick__knaeuel circle { stroke: CanvasText; stroke-width: 1.5; } .strick__wahl button { border: 1px solid; } .strick__wahl [aria-disabled="true"] { border-color: GrayText; color: GrayText; }
 }
 @media print {
