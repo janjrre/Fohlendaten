@@ -200,12 +200,14 @@ function dct_werkzeug_bild( $slug ) {
  * Die Kacheln, alle oder nur die genannten in dieser Reihenfolge.
  */
 function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) {
-	$da   = array_column( dct_werkzeuge(), null, 'slug' );
-	$html = '';
+	$da    = array_column( dct_werkzeuge(), null, 'slug' );
+	$html  = '';
+	$sechs = str_contains( $klasse, '--sechs' );
 	foreach ( $welche ? $welche : array_keys( $da ) as $slug ) {
 		if ( isset( $da[ $slug ] ) && ! is_page( $da[ $slug ]['id'] ) ) {
 			$w     = $da[ $slug ];
-			$html .= '<li class="stoeber stoeber--' . esc_attr( $w['art'] ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
+			$art   = $sechs ? ( substr_count( $html, '<li' ) % 2 ? 'gruen' : 'dunkel' ) : $w['art'];
+			$html .= '<li class="stoeber stoeber--' . esc_attr( $art ) . '">' . dct_werkzeug_bild( $slug ) . '<div><' . $ebene . '><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></' . $ebene . '><p>' . esc_html( $w['text'] ) . '</p></div></li>';
 		}
 	}
 	return $html ? '<ul class="stoebern__wand' . $klasse . '">' . $html . '</ul>' : '';
@@ -325,7 +327,7 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_reihe() {
 	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Fehlt eine Seite, bleiben es vier in einer Reihe.
-	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', 'geburtstag', 'deine-spiele', 'deine-elf' );
+	$sechs = array( 'jedes-spiel', 'tippspiel', 'grosse-abende', 'spieler', 'deine-spiele', 'geburtstag' );
 	$alle  = ! array_diff( $sechs, array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' ) );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();

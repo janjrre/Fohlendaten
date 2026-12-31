@@ -253,11 +253,12 @@ function dct_spieler_reihen() {
 /** Dasselbe als Bild für die Kachel, Feld 160 mal 90. */
 function dct_spieler_feld() {
 	$reihen = array_slice( dct_spieler_reihen(), 0, 18 );
+	$h      = 90 / max( 9, count( $reihen ) );
 	$svg    = '';
 	foreach ( $reihen as $i => $r ) {
 		$b = 160 / count( $r );
 		foreach ( $r as $j => $m ) {
-			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . $i * 5 . '" width="' . round( $b - 1, 1 ) . '" height="4"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . $i * 5 . '" width="' . round( ( $b - 1 ) * $m, 1 ) . '" height="4"/>' : '' );
+			$svg .= '<rect class="ist-leer" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( $b - 1, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' . ( $m ? '<rect class="ist-s" x="' . round( $j * $b, 1 ) . '" y="' . round( $i * $h, 1 ) . '" width="' . round( ( $b - 1 ) * $m, 1 ) . '" height="' . round( $h - 1, 1 ) . '"/>' : '' );
 		}
 	}
 	return $svg;

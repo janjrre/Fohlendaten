@@ -2453,7 +2453,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber a:focus-visible { outline: 0; } .stoeber:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: -6px; } .stoeber:is(.stoeber--dunkel, .stoeber--gruen):has(a:focus-visible) { outline-color: #fff; }
 .stoeber p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; }
 .stoeber .ist-s { fill: var(--s); } .stoeber .ist-u { fill: var(--u); } .stoeber .ist-n { fill: var(--n); }
-.stoeber .ist-leer { fill: #1b2822; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
+.stoeber .ist-leer { fill: #1b2822; } .stoeber--gruen .ist-leer { fill: #006b32; } .stoeber .ist-grau { fill: var(--remis); } .stoeber .ist-weiss { fill: #fff; } .stoeber .ist-schwarz { fill: var(--schwarz); }
 .stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
 .stoeber circle:is(.ist-s, .ist-weiss) { stroke: var(--schwarz); stroke-width: .7; } .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
@@ -2461,6 +2461,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoebern > .entry-content, .stoebern > .suche { margin: 2rem var(--seite) 3rem; }
 .stoebern--reihe .stoeber:nth-child(odd) { padding-left: var(--seite); }
 .stoebern--reihe { padding-top: 3rem; background: #fff; } .stoebern--reihe > :is(h2, p) { margin-inline: var(--seite); } .stoebern--reihe > h2 { margin-bottom: 1rem; } .stoebern--reihe > p { margin-block: 1rem 2rem; }
+/* Sechs Kacheln in zwei Spalten: Die dritte und die vierte tauschen die Farbe, damit es ein Schachbrett bleibt. */
+@media (max-width: 59.99rem) {
+	.stoebern__wand--sechs .stoeber:nth-child(3) { --s: #fff; --u: #7fc09c; --n: #004f25; background: var(--gruen); }
+	.stoebern__wand--sechs .stoeber:nth-child(4) { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); background: var(--schwarz); } .stoebern__wand--sechs .stoeber:nth-child(4) .ist-leer { fill: #1b2822; }
+}
 @media (min-width: 40rem) { .stoeber :is(h2, h3) { font-size: clamp(1.7rem, 11cqw, 2.8rem); } }
 @media (min-width: 60rem) {
 	/* Außen je eine Spalte für den Seitenrand, dazwischen zwölf. So bleiben die Inhalte auch auf sehr breiten Bildschirmen gleich groß. */
