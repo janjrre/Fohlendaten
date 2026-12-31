@@ -327,7 +327,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		$rein( 50 + 2 * count( $titel ) + ( count( $titel ) >= count( $e['j'] ) ? 12 : 0 ), 'jahr', dct_menge( count( $titel ), 'Titel', 'Titel' ), 'So viele gewann Gladbach in seinen ' . dct_zahlwort( count( $e['j'] ) ) . ' Spielzeiten.' );
 	} elseif ( count( $alte ) > 2 && ! $titel ) {
 		$platz = array_column( array_filter( $alte, fn( $z ) => 1 === $z['liga'] ), 'platz' );
-		if ( count( $platz ) > 2 && min( $platz ) > 8 ) {
+		if ( count( $platz ) > 2 && min( $platz ) > 8 && empty( dct_gladbacher_texte()[ $id ]['hinweis'] ) ) {
 			$rein( 49 + min( $platz ), 'jahr', 'Nie besser als Platz ' . min( $platz ), 'In ' . dct_zahlwort( count( $platz ) ) . ' Bundesligajahren mit ihm kam Gladbach nicht weiter nach oben.' );
 		} elseif ( count( $platz ) > 2 && max( $platz ) < 8 ) {
 			$rein( 63 - max( $platz ), 'jahr', 'Nie schlechter als Platz ' . max( $platz ), 'In ' . dct_zahlwort( count( $platz ) ) . ' Bundesligajahren mit ihm landete Gladbach immer oben.' );

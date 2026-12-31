@@ -87,7 +87,9 @@ add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	}
 	// Viele Paare werden als Balken unübersichtlich. Ab acht zeichnet das Stylesheet zwei Punkte auf einer Linie, dafür braucht es beide Werte je Zeile.
 	if ( str_contains( $html, 'dcw-diagramm--zwei' ) && ! str_contains( $html, 'ist-negativ' ) && substr_count( $html, 'dcw-diagramm__zeile' ) >= 8 ) {
-		$html = str_replace( 'dcw-diagramm--zwei', 'dcw-diagramm--zwei dcw-diagramm--hanteln', $html );
+		// Werte wie „12“ kommen mit einer schmalen Spalte aus, „1,73“ braucht mehr Platz.
+		$lang = preg_match_all( '/class="[^"]*dcw-diagramm__wert[^"]*"[^>]*>\s*([^<]+)/', $html, $werte ) ? max( array_map( fn( $w ) => mb_strlen( trim( $w ) ), $werte[1] ) ) : 0;
+		$html = str_replace( 'dcw-diagramm--zwei', 'dcw-diagramm--zwei dcw-diagramm--hanteln' . ( $lang > 3 ? ' ist-lang' : '' ), $html );
 		// Die Balken lassen rechts Platz für ihre Zahl. Hier stehen die Zahlen daneben, also reicht der größte Wert bis ans Ende.
 		preg_match_all( '#__balken--\d"[^>]*width:([\d.]+)%#', $html, $breiten );
 		$mal     = 100 / max( 1, ...array_map( 'floatval', $breiten[1] ) );

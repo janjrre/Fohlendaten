@@ -364,6 +364,33 @@ foreach ( array_merge( array_map( 'dct_lager_gesicht', array_keys( dct_gladbache
 	$l_neben[] = preg_match( '/src="([^"]+)-160\.webp/', $bild, $m ) && ! in_array( $m[1], $l_koepfe, true ) ? $m[1] : '';
 }
 $pruefe( 'Kleine Porträts: jedes mit Fotograf, Lizenz und Quelle', array( array_values( array_filter( $l_neben ) ), count( array_filter( dct_lager_portraets(), fn( $k ) => '' === trim( $k[1], ', 0..9' ) || '' === $k[2]['u'] || '' === $k[2]['l'] || '' === $k[2]['q'] ) ) ), array( array(), 0 ) );
+// Ein Foto aus dem Lager darf überall stehen, wo sonst eine Nummer aus der Mediathek steht. Ein unbekanntes Kürzel ist kein Foto.
+$l_kurz  = array_key_first( dct_lager() );
+$l_feld  = '';
+$l_setze = function ( $wert, $id, $feld ) use ( &$l_feld ) {
+	return 'fd_foto' === $feld ? array( $l_feld ) : $wert;
+};
+add_filter( 'get_post_metadata', $l_setze, 10, 3 );
+$l_post  = get_posts( array( 'numberposts' => 1 ) )[0];
+$l_ist   = array();
+foreach ( $l_kurz ? array( "$l_kurz | 40% 30%", 'gibt-es-nicht' ) : array() as $l_feld ) {
+	$l_ist[] = dct_foto( $l_post );
+}
+$l_feld = $l_kurz;
+$l_karte = $l_kurz ? dct_tb_beitrag( $l_post ) : null;
+$pruefe( 'Fotolager: Kürzel gelten im Feld „Foto“', array( $l_ist, $l_karte ? str_contains( $l_karte['fuss'], rtrim( dct_lager()[ $l_kurz ]['t'], '.' ) ) : true ), array( $l_kurz ? array( array( $l_kurz, '40% 30%', false ), null ) : array(), true ) );
+remove_filter( 'get_post_metadata', $l_setze, 10 );
+// Große Seiten: Zwischenüberschriften sind Überschriften, das Zitat steht nur einmal groß, Nummern im Hinweis lassen sich antippen.
+$g_text = array();
+foreach ( dct_gladbacher_texte() as $g_id => $g_t ) {
+	$g_html = isset( dct_gladbacher()[ $g_id ] ) ? dct_gladbacher_geschichte( $g_id ) : '';
+	$g_soll = count( array_filter( (array) ( $g_t['text'] ?? array() ), fn( $x ) => str_starts_with( $x, '### ' ) ) );
+	if ( $g_html && ( str_contains( $g_html, '###' ) || substr_count( $g_html, '<h3>' ) !== $g_soll || substr_count( $g_html, 'mann__zitat' ) !== ( empty( $g_t['zitat'] ) ? 0 : 1 ) ) ) {
+		$g_text[] = $g_id;
+	}
+}
+$pruefe( 'Geschichten: Zwischenüberschriften und Zitate stehen richtig', $g_text, array() );
+$pruefe( 'Hinweiskasten: Nummern und Adressen lassen sich antippen, Jahre und Uhrzeiten nicht', str_replace( "\u{a0}", ' ', dct_gladbacher_hinweis( 'Unter 0800 1110111 oder 116123, im Chat auf telefonseelsorge.de. Seit 2010 von 9 bis 12 Uhr unter 0241 8036777.' ) ), "<aside class=\"mann__hinweis\" aria-label=\"Hinweis\"><p>Unter <a href=\"tel:08001110111\">0800 1110111</a> oder <a href=\"tel:116123\">116123</a>, im Chat auf <a href=\"https://telefonseelsorge.de/\" rel=\"noopener\">telefonseelsorge.de</a>. Seit 2010 von 9 bis 12 Uhr unter <a href=\"tel:02418036777\">0241 8036777</a>.</p></aside>" );
 $reihen = fn( $masse, $ziel, $viele ) => array_map( fn( $r ) => $r[1] + 1, dct_album_reihen( $masse, $ziel, $viele ) );
 $pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5, 1.5, 1.5, 1 ), 3.9, 3 ), $reihen( array( 1.5, 1.5, 1.5, 1.5 ), 4.4, 4 ), $reihen( array( 1.5 ), 4.4, 4 ), $reihen( array( 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ), 3.9, 3 ) ), array( array( 2, 2, 2, 2 ), array( 4, 4, 4, 4 ), array( 1 ), array( 3, 3, 3, 2, 2, 2, 2 ) ) );
 $pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );

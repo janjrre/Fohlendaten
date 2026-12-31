@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.82.0
+Version: 4.83.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -670,8 +670,9 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm.dcw-diagramm--hanteln .dcw-diagramm__balken { background: none; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken::after { content: ""; position: absolute; top: 50%; right: 0; box-sizing: border-box; width: 1.2rem; height: 1.2rem; margin: -.6rem -.6rem 0 0; border: 3px solid var(--gegen); border-radius: 50%; background: #fff; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken--2::after { width: .8rem; height: .8rem; margin: -.4rem -.4rem 0 0; border: 0; background: var(--gruen); }
-.dcw-diagramm--hanteln .dcw-diagramm__schluessel::before { border-radius: 50%; } .dcw-diagramm--hanteln .dcw-diagramm__schluessel--1::before { box-sizing: border-box; border: 3px solid var(--gegen); background: none !important; }
+.dcw-diagramm--hanteln .dcw-diagramm__schluessel::before { border-radius: 50%; } .dcw-diagramm--hanteln .dcw-diagramm__schluessel--1::before { box-sizing: border-box; border: 3px solid var(--gegen); background: none !important; } .dcw-diagramm--hanteln .dcw-diagramm__schluessel--2:not(.dcw-diagramm__schluessel--weniger)::before { background: var(--gruen); }
 .dcw-diagramm--hanteln .dcw-diagramm__wert { left: auto !important; right: -2.35rem; width: 1.75rem; padding: 0; text-align: right; color: var(--grau); font-weight: 400; } .dcw-diagramm--hanteln .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { right: -4.1rem; color: var(--gruen); font-weight: 700; }
+.dcw-diagramm--hanteln.ist-lang .dcw-diagramm__balken-gruppe { margin-right: 5.6rem; } .dcw-diagramm--hanteln.ist-lang .dcw-diagramm__wert { right: -2.95rem; width: 2.35rem; } .dcw-diagramm--hanteln.ist-lang .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { right: -5.6rem; }
 .dcw-diagramm--hanteln .ist-weniger .dcw-diagramm__balken--2::after, .dcw-diagramm__schluessel--weniger::before { background: var(--schwarz); } .dcw-diagramm--hanteln .ist-weniger .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { color: inherit; }
 .dcw-diagramm__wert { padding-inline: .45rem; font-size: var(--t3); font-weight: 600; }
 @media (max-width: 22.49rem) { .dcw-diagramm:not(.dcw-diagramm--hanteln) .dcw-diagramm__balken-gruppe { margin-right: .5rem; } .dcw-diagramm:has(.ist-negativ) .dcw-diagramm__balken-gruppe { margin-left: .75rem; } }
@@ -4666,7 +4667,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 40rem) { .profi__foto { max-width: 24rem; } .profi__foto.hat-hochbild { max-width: 20rem; } }
 @media (min-width: 60rem) {
 	.profi__geschichte:has(.profi__foto) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); grid-template-rows: repeat(29, auto) 1fr; column-gap: 4rem; align-items: start; } .profi__geschichte:has(.profi__foto) > * { grid-column: 1; }
-	.profi__geschichte:has(.profi__foto) > .profi__foto { grid-area: 1 / 2 / span 30 / 3; justify-self: end; width: 100%; margin-bottom: 0; }
+	.profi__geschichte:has(.profi__foto) > .profi__foto { grid-area: 1 / 2 / span 30 / 3; justify-self: end; width: 100%; margin-bottom: 0; position: sticky; top: calc(var(--leiste) + 1.5rem); }
 }
 @media (max-width: 22.4rem) { .trainer__wer .gesicht { width: 2.75rem; height: 2.75rem; } .trainer__wer.hat-gesicht { column-gap: .5rem; } }
 @media (max-width: 18em) { .trainer__wer.trainer__wer .gesicht { display: none; } .trainer__wer.trainer__wer.hat-gesicht { grid-template-columns: minmax(0, 1fr); } }
@@ -4678,6 +4679,22 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .entry-content .koepfe li { margin: 0; padding: .6rem 0; border-top: 1px solid var(--linie); break-inside: avoid; } .entry-content .koepfe li::marker { content: none; }
 .koepfe b { display: block; font-weight: 600; } .koepfe a { display: inline-block; padding: .2rem 0; }
 @media (min-width: 60rem) { .nachweisseite .entry-content > .koepfe { max-width: none; } }
+
+/* ---------- Große Seite eines Gladbachers: Zwischenüberschriften, zweites Foto und der Hinweiskasten ---------- */
+.wand__regel { max-width: 46em; margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
+.mann__geschichte > h3 { max-width: 20em; margin-top: 2.25rem; font: 900 var(--g3)/1.1 var(--titel); text-wrap: balance; } .mann__geschichte > h3 + p { margin-top: .6rem; }
+.mann__dazu { max-width: 38rem; margin-top: 2.25rem; } .mann__dazu.hat-hochbild { max-width: 20rem; } .mann__dazu img { display: block; width: 100%; height: auto; }
+.mann__dazu figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; } .mann__dazu small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
+.mann__hinweis { max-width: 38rem; margin-top: 2rem; padding: 1.1rem 1.25rem 1.25rem; border-left: 6px solid var(--gruen); background: var(--hell); line-height: 1.6; }
+.mann__hinweis a { padding-block: .45rem; font-weight: 700; white-space: nowrap; }
+/* Am Rechner steht das zweite Foto rechts unter den Listen und bleibt beim Lesen stehen, am Handy mitten in der Geschichte. */
+.mann__dazu--rand { display: none; }
+@media (min-width: 60rem) {
+	.mann__mitte.ist-gross { grid-template: 'geschichte pass' auto 'geschichte jahre' auto 'geschichte mit' auto 'geschichte foto' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-gross > * { align-self: start; }
+	.hat-rand .mann__geschichte > .mann__dazu { display: none; } .mann__mitte > .mann__dazu--rand { display: block; position: sticky; top: calc(var(--leiste) + 1.5rem); grid-area: foto; margin-top: 2.75rem; }
+}
+@media (max-width: 18em) { .mann__geschichte > h3 { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .mann__hinweis { padding-inline: .75rem; } }
+@media print { .wand__regel { color: #000; } .mann__geschichte > h3 { break-after: avoid; } .mann__dazu { max-width: 8cm; break-inside: avoid; } .mann__hinweis { break-inside: avoid; background: none; } .mann :is(.mann__dazu, .mann__hinweis) * { color: #000; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

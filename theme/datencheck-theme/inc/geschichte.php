@@ -139,7 +139,7 @@ function dct_geschichte_teilen( $post, $inhalt ) {
  * Hochformate dürfen den Bildschirm füllen, Querformate bleiben ganz zu sehen.
  */
 function dct_foto_format( $id, $im_text = false ) {
-	$m = wp_get_attachment_metadata( $id );
+	$m = dct_foto_groesse( $id );
 	$b = (int) ( $m['width'] ?? 0 );
 	$h = (int) ( $m['height'] ?? 0 );
 	// Fast quadratische Bilder füllen im Text sonst den ganzen Bildschirm.

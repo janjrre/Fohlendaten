@@ -64,7 +64,7 @@ function dct_album() {
 	$aus   = array();
 	$seite = get_page_by_path( 'fotos' );
 	$wahl  = $seite && preg_match_all( '/([+-])(\d+)/', (string) get_post_meta( $seite->ID, 'fd_album', true ), $t ) ? array_combine( array_map( 'intval', $t[2] ), $t[1] ) : array();
-	foreach ( dct_fotos_alle() as $id => $orte ) {
+	foreach ( array_filter( dct_fotos_alle(), 'is_int', ARRAY_FILTER_USE_KEY ) as $id => $orte ) {
 		$text = trim( get_the_title( $id ) );
 		$tag  = dct_album_tag( $text );
 		if ( ! $tag || '-' === ( $wahl[ $id ] ?? '' ) || ( ! isset( $wahl[ $id ] ) && ! dct_album_passt( $text, $orte ) ) ) {

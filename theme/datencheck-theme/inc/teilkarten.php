@@ -292,11 +292,11 @@ function dct_tb_fotos() {
 	}
 	$eigen = dct_foto( dct_album_seite() );
 	$da    = array_values( array_filter( $a, fn( $f ) => isset( $f['ort'] ) ) );
-	$bild  = $eigen ? (int) $eigen[0] : $da[ intdiv( count( $da ), 2 ) ]['id'] ?? 0;
+	$bild  = $eigen ? $eigen[0] : $da[ intdiv( count( $da ), 2 ) ]['id'] ?? 0;
 	// Den Ausschnitt gibt der Beitrag vor, in dem das Foto groß steht.
 	$ort   = array_column( $da, 'ort', 'id' )[ $bild ] ?? null;
 	$foto  = $ort ? dct_foto( $ort ) : null;
-	$wo    = $foto && (int) $foto[0] === $bild ? $foto[1] : '50% 50%';
+	$wo    = $foto && $foto[0] === $bild ? $foto[1] : '50% 50%';
 	return array(
 		'titel'  => 'Gladbach in Bildern',
 		'rubrik' => count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ),

@@ -285,17 +285,17 @@ function dct_motiv_nachweis( $name ) {
 }
 
 /**
- * Foto aus der Mediathek: array( Nummer, zweiter Teil des Feldes ) oder null.
+ * Foto zum Beitrag: array( Nummer aus der Mediathek oder Kürzel aus dem Fotolager, zweiter Teil des Feldes ) oder null.
  */
 function dct_foto( $post, $feld = 'foto' ) {
 	if ( post_password_required( $post ) ) {
 		return null;
 	}
 	$teile = dct_feld_teile( $post, $feld, 3 );
-	$id    = (int) $teile[0];
+	$id    = dct_lager_foto( $teile[0] ) ? $teile[0] : (int) $teile[0];
 	// Beim zweiten Foto steht hinter dem Strich die Bildunterschrift. Ein Ausschnitt wie „52% 45%“ ist keine.
 	$teile[1] = 'foto' !== $feld && preg_match( '/^\d{1,3}% \d{1,3}%$/', $teile[1] ) ? '' : $teile[1];
-	return $id && wp_attachment_is_image( $id ) ? array( $id, $teile[1], $teile[2] === 'unten' ) : null;
+	return is_string( $id ) || ( $id && wp_attachment_is_image( $id ) ) ? array( $id, $teile[1], $teile[2] === 'unten' ) : null;
 }
 
 /**
@@ -393,12 +393,24 @@ function dct_ist_alt( $text, $post ) {
 	return ! dct_ist_kull( $post ) && '' === dct_erzaehljahr( $post ) && preg_match( '/\b(19|20)\d\d\b/', $text, $m ) && (int) $m[0] < (int) get_the_date( 'Y', $post ) - 1;
 }
 
+/** Der Titel eines Fotos: was, wo und wann. */
+function dct_foto_titel( $id ) {
+	$lager = dct_lager_foto( $id );
+	return $lager ? $lager['t'] : html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+}
+
+/** Was auf dem Foto zu sehen ist, ohne Fotograf und Lizenz. */
+function dct_foto_inhalt( $id ) {
+	$lager = dct_lager_foto( $id );
+	return trim( $lager ? $lager['t'] : wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+}
+
 /**
  * Beim Aufmacher steht kurz dabei, was das Foto zeigt (Beschreibung in der Mediathek).
  * Ist es älter als der Beitrag, heißt es „Archivbild“.
  */
 function dct_im_bild( $id, $post = null ) {
-	$text = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+	$text = dct_foto_inhalt( $id );
 	return $text !== '' ? ( $post && dct_ist_alt( $text, $post ) ? 'Archivbild. ' : 'Im Bild: ' ) . esc_html( rtrim( $text, '.' ) ) . '. ' : '';
 }
 
@@ -709,7 +721,7 @@ function dct_fotozeile( $beitraege ) {
 		$foto = dct_foto( $p );
 		if ( $foto ) {
 			$von     = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $foto[0], false ) );
-			$was     = rtrim( trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $foto[0] ) ) ), '.' );
+			$was     = rtrim( dct_foto_inhalt( $foto[0] ), '.' );
 			$namen[] = $was !== '' ? esc_html( $was ) . ' (' . $von . ')' : $von;
 		}
 	}

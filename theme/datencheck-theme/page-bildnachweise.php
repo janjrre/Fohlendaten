@@ -24,7 +24,7 @@ while ( have_posts() ) :
 							<li><?php echo dct_motiv( $dct_m, 'klein' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><p><?php echo dct_motiv_nachweis( $dct_m ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><br>In: <a href="<?php echo esc_url( $dct_wo[0] ); ?>"><?php echo esc_html( $dct_wo[1] ); ?></a></p></li>
 						<?php endforeach; ?>
 						<?php foreach ( $dct_fotos as $dct_id => $dct_wo ) : ?>
-							<li><?php echo wp_get_attachment_image( $dct_id, 'medium', false, array( 'sizes' => '9rem', 'loading' => 'lazy' ) ); ?><p><b><?php echo esc_html( get_the_title( $dct_id ) ); ?></b><br><?php echo dct_nachweis( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion bereinigt ?><br>In: <?php echo implode( ', ', array_map( fn( $p ) => '<a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a>', $dct_wo ) ); // phpcs:ignore ?></p></li>
+							<li><?php echo is_int( $dct_id ) ? wp_get_attachment_image( $dct_id, 'medium', false, array( 'sizes' => '9rem', 'loading' => 'lazy' ) ) : dct_foto_html( $dct_id, '(min-width:1px) 9rem' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><p><b><?php echo esc_html( is_int( $dct_id ) ? get_the_title( $dct_id ) : dct_foto_inhalt( $dct_id ) ); ?></b><br><?php echo dct_nachweis( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion bereinigt ?><br>In: <?php echo implode( ', ', array_map( fn( $p ) => '<a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $p ) ) ) . '</a>', $dct_wo ) ); // phpcs:ignore ?></p></li>
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>

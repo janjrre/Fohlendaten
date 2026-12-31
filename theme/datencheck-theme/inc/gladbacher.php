@@ -58,22 +58,69 @@ function dct_gladbacher_texte() {
 	return $aus;
 }
 
-/** Seine Geschichte mit Überschrift und Quellen, leer ohne. Auch für die Profile unter /spieler/. */
-function dct_gladbacher_geschichte( $id ) {
+/** Eine große Seite: lang erzählt, mit Zwischenüberschriften. Dann stehen Steckbrief und Jahre alle neben dem Text. */
+function dct_gladbacher_gross( $id ) {
+	return mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $id ]['text'] ?? array() ) ) ) > 2400;
+}
+
+/**
+ * Seine Geschichte mit Überschrift und Quellen, leer ohne. Auch für die Profile unter /spieler/.
+ * Ein Absatz, der mit „### “ beginnt, ist eine Zwischenüberschrift. $oben ist das Foto, das schon über dem Text steht:
+ * In einer langen Geschichte kommt vor die mittlere Zwischenüberschrift ein zweites.
+ */
+function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$t = dct_gladbacher_texte()[ $id ] ?? array();
 	if ( empty( $t['text'] ) ) {
 		return '';
 	}
-	$html = '<h2 class="ueberschrift" id="m-geschichte">' . esc_html( empty( $t['titel'] ) ? 'Seine Geschichte' : $t['titel'] ) . '</h2>';
+	$html  = '<h2 class="ueberschrift" id="m-geschichte">' . esc_html( empty( $t['titel'] ) ? 'Seine Geschichte' : $t['titel'] ) . '</h2>';
+	$teile = array_keys( array_filter( (array) $t['text'], fn( $a ) => str_starts_with( $a, '### ' ) ) );
+	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
+	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
 	// Ein Satz aus der Geschichte steht noch einmal groß: array( nach welchem Absatz, der Satz ). Vorgelesen wird er nur an seiner Stelle im Text.
 	list( $stelle, $zitat ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '' );
+	$nummer = 0;
 	foreach ( (array) $t['text'] as $i => $a ) {
-		$html .= '<p>' . esc_html( $a ) . '</p>' . ( $zitat && $i + 1 === (int) $stelle ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' );
+		if ( $i === $mitte && $foto ) {
+			$html .= $foto;
+		}
+		if ( in_array( $i, $teile, true ) ) {
+			$html .= '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>';
+			continue;
+		}
+		++$nummer;
+		$html .= '<p>' . esc_html( $a ) . '</p>' . ( $zitat && $nummer === (int) $stelle ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' );
 	}
+	$html .= empty( $t['hinweis'] ) ? '' : dct_gladbacher_hinweis( $t['hinweis'] );
 	if ( ! empty( $t['quellen'] ) ) {
 		$html .= '<p class="klein">' . ( count( $t['quellen'] ) > 1 ? 'Quellen: ' : 'Quelle: ' ) . implode( ', ', array_map( fn( $q ) => $q[1] ? '<a href="' . esc_url( $q[1] ) . '" rel="noopener">' . esc_html( $q[0] ) . '</a>' : esc_html( $q[0] ), $t['quellen'] ) ) . '</p>';
 	}
 	return $html;
+}
+
+/** Ein zweites Foto von ihm als fertiges Bild mit Unterschrift, leer ohne. $oben steht schon über dem Text, dieselbe Aufnahme kommt nicht noch einmal. */
+function dct_gladbacher_zweites( $id, $oben, $klasse = '' ) {
+	$name = trim( strrchr( ' ' . ( dct_gladbacher()[ $id ]['n'] ?? '' ), ' ' ) );
+	$tag  = $oben ? dct_album_tag( dct_foto_titel( $oben ) ) : 0;
+	$wahl = $oben && '' !== $name ? array_filter( dct_lager_von( $id ), function ( $k ) use ( $oben, $name, $tag ) {
+		$f = dct_lager()[ $k ];
+		return $k !== $oben && str_contains( $f['t'], $name ) && ( ! $tag || 0 === $tag % 100 || dct_album_tag( $f['t'] ) !== $tag );
+	} ) : array();
+	$k    = current( $wahl );
+	return $k ? '<figure class="mann__dazu' . esc_attr( ( $klasse ? ' ' . $klasse : '' ) . dct_foto_klassen( $k ) ) . '">' . dct_foto_html( $k, 'halb-breit' ) . '<figcaption>' . dct_unterschrift( $k ) . '</figcaption></figure>' : '';
+}
+
+/** Ist die Geschichte deutlich länger als Steckbrief, Jahre und Mitspieler daneben? Dann passt das zweite Foto am Rechner darunter. Ein Zeichen ist im Schnitt einen halben Pixel hoch. */
+function dct_gladbacher_rand( $e ) {
+	return .5 * mb_strlen( implode( '', (array) ( dct_gladbacher_texte()[ $e['id'] ]['text'] ?? array() ) ) ) > 1500 + 62 * count( $e['j'] );
+}
+
+/** Ein ruhiger Kasten unter der Geschichte, zum Beispiel mit Hilfsangeboten. Telefonnummern lassen sich antippen, Adressen auch. */
+function dct_gladbacher_hinweis( $text ) {
+	$text = esc_html( $text );
+	$text = preg_replace_callback( '/(?<![\d\/])(?:0\d{2,5} ?\d{5,9}|116 ?\d{3})(?!\d)/', fn( $n ) => '<a href="tel:' . str_replace( ' ', '', $n[0] ) . '">' . str_replace( ' ', "\u{a0}", $n[0] ) . '</a>', $text );
+	$text = preg_replace( '/(?<![\w@.\/-])((?:[a-z0-9-]+\.)+(?:de|org|com))(?![\w-])/', '<a href="https://$1/" rel="noopener">$1</a>', $text );
+	return '<aside class="mann__hinweis" aria-label="Hinweis"><p>' . $text . '</p></aside>';
 }
 
 /** Schlüssel aus dct_torjaeger() => Kürzel. */

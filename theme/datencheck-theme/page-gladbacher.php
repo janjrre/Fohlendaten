@@ -27,6 +27,7 @@ while ( have_posts() ) :
 	<header class="titelkopf">
 		<h1><?php the_title(); ?></h1>
 		<p class="titelkopf__satz"><?php echo esc_html( count( $dct_alle ) . ' Spieler von früher bis heute. Je mehr Ligaspiele, desto größer steht der Name. Tipp auf einen, dann erzählt er dir seine Geschichte.' ); ?></p>
+		<p class="wand__regel">Wir zählen jeden mit mindestens einem Pflichtspiel für die erste Mannschaft. Aus der Zeit vor 1965 fehlen noch viele, deshalb findest du anderswo auch höhere Zahlen.</p>
 	</header>
 	<p class="wand__zufall"><a class="pfeil" href="<?php echo esc_url( trailingslashit( get_permalink() ) . 'zufall/' ); ?>" rel="nofollow">Überrasch mich mit irgendeinem</a></p>
 	<form class="wand__wahl mit-js" role="search" aria-label="Gladbacher finden">

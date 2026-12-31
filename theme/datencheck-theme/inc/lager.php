@@ -47,6 +47,7 @@ function dct_lager() {
 				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'x' => false, 'g' => false, 'v' => '' );
 				$f['jahr']  = (int) $f['tag'];
 				$f['url']   = $url . 'bilder/' . $id;
+				$f['pfad']  = $ordner . 'bilder/' . $id;
 				$aus[ $id ] = $f;
 			}
 		}

@@ -99,7 +99,8 @@ function dct_tb_linie( $bild, $plaetze, $vereine, $kasten, $dick, $hex, $ab = 0,
 
 /** Foto in einen Kasten, der Ausschnitt richtet sich nach „x% y%“ wie object-position. */
 function dct_tb_foto( $bild, $id, $ausschnitt, $kasten ) {
-	$datei = get_attached_file( $id );
+	$lager = dct_lager_foto( $id );
+	$datei = $lager ? $lager['pfad'] . ( $lager['b'] > 640 ? '-1280' : '-640' ) . '.webp' : get_attached_file( $id );
 	$roh   = $datei && is_readable( $datei ) ? imagecreatefromstring( (string) file_get_contents( $datei ) ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents_file_get_contents -- eigene Datei
 	if ( ! $roh ) {
 		return false;
@@ -166,7 +167,7 @@ function dct_tb_karte( $k ) {
 
 /** Was das Foto zeigt und von wem es ist. */
 function dct_tb_bildzeile( $id ) {
-	$was = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+	$was = dct_foto_inhalt( $id );
 	$von = html_entity_decode( dct_nachweis( $id, false ), ENT_QUOTES, 'UTF-8' );
 	$von = $von !== '' && ! str_contains( $von, 'Ausschnitt' ) ? $von . ', Ausschnitt' : $von;
 	return preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) );
@@ -184,7 +185,7 @@ function dct_tb_beitrag( $post ) {
 		'jahr'   => dct_erzaehljahr( $post ),
 		'fuss'   => dct_tb_bildzeile( $foto[0] ),
 		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
-		'spur'   => array( $foto, get_post_field( 'post_modified', $foto[0] ) ),
+		'spur'   => array( $foto, dct_lager_foto( $foto[0] )['v'] ?? get_post_field( 'post_modified', $foto[0] ) ),
 	);
 }
 
@@ -469,6 +470,10 @@ add_filter( 'dcw_seo_vorschaubild', function ( $bild, $post = null ) {
  */
 add_filter( 'dcw_seo_bilder', function ( $bilder, $post = null ) {
 	$foto = ! $bilder && $post instanceof WP_Post ? dct_foto( $post ) : null;
+	$lager = $foto ? dct_lager_foto( $foto[0] ) : null;
+	if ( $lager ) {
+		return array( array( 'url' => dct_lager_url( $lager ), 'breite' => (int) $lager['b'], 'hoehe' => (int) $lager['h'], 'alt' => $lager['a'] ) );
+	}
 	foreach ( $foto ? array( 'dct-teilen-16x9', 'dct-teilen-4x3', 'dct-teilen-1x1' ) : array() as $groesse ) {
 		$b = wp_get_attachment_image_src( $foto[0], $groesse );
 		if ( $b && ! empty( $b[3] ) ) {

@@ -11,6 +11,7 @@ $dct_nach   = dct_gladbacher_nach( $dct_e );
 $dct_text   = dct_gladbacher_texte()[ $dct_e['id'] ] ?? array();
 $dct_foto   = dct_gladbacher_foto( $dct_e, $dct_s );
 $dct_lager  = $dct_foto ? null : dct_lager_zur_zeit( $dct_e );
+$dct_rand   = dct_gladbacher_gross( $dct_e['id'] ) && dct_gladbacher_rand( $dct_e );
 $dct_bahn   = dct_gladbacher_laufbahn( $dct_e );
 $dct_zeiten = dct_gladbacher_jahre( $dct_e, $dct_d ? $dct_d['saisons'] : array() );
 $dct_mit    = dct_gladbacher_mit( $dct_e, max( 5, min( 8, count( $dct_e['j'] ) ) ) );
@@ -74,8 +75,8 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>
 	</section>
 	<?php endif; ?>
-	<div class="mann__mitte<?php echo empty( $dct_text['text'] ) ? ' ist-ohne-text' : ''; ?>">
-		<?php if ( ! empty( $dct_text['text'] ) ) : ?><section class="mann__geschichte" aria-labelledby="m-geschichte"><?php echo dct_gladbacher_geschichte( $dct_e['id'] ) . ( $dct_lager ? dct_lager_figur( $dct_lager, 'mann__archiv', dct_lager_zur_zeit_wort( $dct_e, $dct_lager[0] ), 'Ein freies Foto von ' . $dct_nach . ' haben wir noch nicht gefunden.' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section><?php endif; ?>
+	<div class="mann__mitte<?php echo empty( $dct_text['text'] ) ? ' ist-ohne-text' : ( dct_gladbacher_gross( $dct_e['id'] ) ? ' ist-gross' . ( $dct_rand ? ' hat-rand' : '' ) : '' ); ?>">
+		<?php if ( ! empty( $dct_text['text'] ) ) : ?><section class="mann__geschichte" aria-labelledby="m-geschichte"><?php echo dct_gladbacher_geschichte( $dct_e['id'], $dct_foto ) . ( $dct_lager ? dct_lager_figur( $dct_lager, 'mann__archiv', dct_lager_zur_zeit_wort( $dct_e, $dct_lager[0] ), 'Ein freies Foto von ' . $dct_nach . ' haben wir noch nicht gefunden.' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section><?php endif; ?>
 		<section class="mann__pass" aria-labelledby="m-pass">
 			<h2 class="ueberschrift" id="m-pass">Steckbrief</h2>
 			<dl><?php foreach ( $dct_pass as $dct_k => $dct_w ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?><?php foreach ( $dct_e['f'] as $dct_f ) : if ( isset( $dct_alle[ $dct_f[1] ] ) ) : ?><div><dt><?php echo esc_html( $dct_f[0] ); ?></dt><dd><?php echo dct_gladbacher_link( $dct_alle[ $dct_f[1] ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endif; endforeach; ?><?php foreach ( $dct_fakten as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
@@ -97,6 +98,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 			<?php if ( $dct_neue ) : ?><p><?php echo esc_html( 'In der Saison ' . dct_torjaeger_zeit( $dct_e['j'][0] ) . ' ' . ( 1 === count( $dct_neue ) ? 'kam auch ' : 'kamen auch ' ) ); ?><?php echo dct_aufzaehlung( array_map( 'dct_gladbacher_link', $dct_neue ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p><?php endif; ?>
 		</section>
 		<?php endif; ?>
+		<?php echo $dct_rand ? dct_gladbacher_zweites( $dct_e['id'], $dct_foto, 'mann__dazu--rand' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</div>
 	<?php if ( $dct_viele ) : ?>
 		<?php get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_s ) ); ?>
