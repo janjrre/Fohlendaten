@@ -43,9 +43,13 @@ function dct_zettel_schuetzen( $z, $gladbach, $minuten = true ) {
 		if ( '' === $t[3] ) {
 			return array( array(), array() );
 		}
-		$aus[ 'Eigentor' === $t[4] ? 1 : 0 ][ dct_zettel_schuetze( $z, $t ) ][] = dct_zettel_minute( $t, $z['dauer'] ) . ( 'Elfmeter' === $t[4] ? ' per Elfmeter' : '' );
+		$aus[ 'Eigentor' === $t[4] ? 1 : 0 ][ dct_zettel_schuetze( $z, $t ) ][] = array( dct_zettel_minute( $t, $z['dauer'] ), 'Elfmeter' === $t[4] );
 	}
-	return array_map( fn( $l ) => array_map( fn( $n, $m ) => $n . ( $minuten ? ' (' . implode( ', ', $m ) . ')' : '' ), array_map( 'strval', array_keys( $l ) ), $l ), $aus );
+	// Traf jemand nur vom Punkt, steht das einmal am Ende: „28. und 49., beide per Elfmeter“.
+	$wann = fn( $m ) => count( $m ) > 1 && count( $m ) === count( array_filter( array_column( $m, 1 ) ) )
+		? dct_zettel_reihe( array_column( $m, 0 ) ) . ( 2 === count( $m ) ? ', beide' : ', alle' ) . ' per Elfmeter'
+		: implode( ', ', array_map( fn( $x ) => $x[0] . ( $x[1] ? ' per Elfmeter' : '' ), $m ) );
+	return array_map( fn( $l ) => array_map( fn( $n, $m ) => $n . ( $minuten ? ' (' . $wann( $m ) . ')' : '' ), array_map( 'strval', array_keys( $l ) ), $l ), $aus );
 }
 
 /**
