@@ -2,7 +2,7 @@
 """Abschlusstabellen aller Spielzeiten Gladbachs seit 1965/66, aus den Einzelergebnissen gerechnet.
 
 Jede Zeile wird mit einer zweiten Quelle verglichen: bis 2007/08 mit der gedruckten Tabelle bei RSSSF,
-danach OpenLigaDB gegen engsoccerdata.
+danach mit engsoccerdata und, wo die Sammlung aufhört, mit der Tabelle von OpenLigaDB.
 
 Aufruf: tabellen.py quellordner zielordner
 """
@@ -68,10 +68,9 @@ def main():
             spiele[(OL.get(x['team1']['teamId'], 'Gladbach'), OL.get(x['team2']['teamId'], 'Gladbach'))] = (e[0]['pointsTeam1'], e[0]['pointsTeam2'])
         t = rechnen(spiele, jahr)
         if len(spiele) != 306 or len(t) != 18: schief.append((jahr, 'Umfang', len(spiele), len(t)))
-        if not zweit[jahr]:
-            f = csv.DictReader(open(Q / f'fd_{jahr % 100}{jahr % 100 + 1}.csv', encoding='utf-8-sig'))
-            zweit[jahr] = {(r['HomeTeam'], r['AwayTeam']): (int(r['FTHG']), int(r['FTAG'])) for r in f if r.get('FTHG')}
-        for n, ((v, z), (w, y)) in enumerate(zip(t, rechnen(zweit[jahr], jahr))):
+        soll = rechnen(zweit[jahr], jahr) or [(r['teamName'], [r[k] for k in ('won', 'draw', 'lost', 'goals', 'opponentGoals', 'points')]) for r in json.load(open(Q / f'oldb/tabelle-{jahr}.json'))]
+        if len(soll) != 18: schief.append((jahr, 'zweite Tabelle', len(soll)))
+        for n, ((v, z), (w, y)) in enumerate(zip(t, soll)):
             if z == y: sauber += 1; paare[(v, w)] += 1
             else: schief.append((jahr, n + 1, v, z, w, y))
         aus[jahr] = [[v, *z] for v, z in t]

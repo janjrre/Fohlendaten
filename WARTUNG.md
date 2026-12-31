@@ -59,7 +59,7 @@ Ein neuer Gegner fehlt auf der Karte „Auswärts“, bis `werkzeuge/landkarte.p
 werkzeuge/saisonende.sh quellordner
 ```
 
-Der Befehl lädt die beendete Spielzeit von OpenLigaDB und football-data.co.uk und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben von Prognose und Tippspiel neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
+Der Befehl lädt die beendete Spielzeit und ihre Tabelle von OpenLigaDB und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben von Prognose und Tippspiel neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
 
 Die Dateien in `daten/spiele/` gehören nicht dazu und bleiben, wie sie sind. In ihnen stehen Torfolge, Aufstellung, Zuschauer und Schiedsrichter zu den Ligaspielen bis 2008/09 und zu allen Spielen im DFB-Pokal und Europapokal. Neu gebaut werden sie nur, wenn eine Quelle dazukommt oder ein Fehler auffällt:
 
