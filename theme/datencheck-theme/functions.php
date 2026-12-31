@@ -43,6 +43,7 @@ require get_template_directory() . '/inc/deine-spiele.php';
 require get_template_directory() . '/inc/tippspiel.php';
 require get_template_directory() . '/inc/minuten.php';
 require get_template_directory() . '/inc/torjaeger.php';
+require get_template_directory() . '/inc/torseite.php';
 require get_template_directory() . '/inc/auswaerts.php';
 require get_template_directory() . '/inc/chronik.php';
 require get_template_directory() . '/inc/transfers.php';
@@ -123,6 +124,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
+	$skript = 'torjaeger' === $skript && dct_torseite_gewaehlt() ? 'torseite' : $skript;
 	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-dabei', "$basis/js/dabei.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-tipp', "$basis/js/tipp.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );

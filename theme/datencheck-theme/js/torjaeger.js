@@ -4,7 +4,7 @@
 	if ( ! main || ! d ) return;
 	const $ = ( s ) => main.querySelector( s ), kopf = $( '.torjaeger__wahl' ), feld = $( '.torjaeger__feld' ), auswahl = $( '[data-spieler]' ), regler = $( '.torjaeger__bild input' ), saeulen = [ ...main.querySelectorAll( '.torjaeger__saeulen i' ) ], knoepfe = [ ...main.querySelectorAll( '[data-schritt]' ) ], schuetzen = $( '[data-schuetzen]' );
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' ), ZEIGEN = 5;
-	const leute = d.leute.map( ( [ kurz, name, nach, liga, zeile, satz, saisons, seite ] ) => ( { kurz, name, nach, liga, zeile, satz, saisons, seite } ) ), nr = new Map( leute.map( ( l, i ) => [ l.kurz, i ] ) );
+	const leute = d.leute.map( ( [ kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt ] ) => ( { kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt } ) ), nr = new Map( leute.map( ( l, i ) => [ l.kurz, i ] ) );
 	const el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
 	const zeit = ( j ) => `${ j }/${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }`, tore = ( i ) => +saeulen[ i ].style.getPropertyValue( '--n' );
 
@@ -49,6 +49,9 @@
 		if ( l.seite ) { const a = el( 'a', l.name ); a.href = l.seite; name.replaceChildren( a ); } else name.textContent = l.name;
 		$( '[data-zeile]' ).textContent = l.zeile;
 		$( '[data-satz]' ).textContent = l.satz;
+		const weg = $( '[data-weg]' );
+		weg.hidden = ! l.gesamt;
+		if ( l.gesamt ) { weg.href = l.seite; weg.textContent = `Alle ${ l.gesamt } Tore von ${ l.nach }`; }
 		$( '[data-legende]' ).textContent = `Tore von ${ l.nach }`;
 		auswahl.value = l.kurz;
 		saeulen.forEach( ( s, k ) => { const n = l.saisons[ d.jahre[ k ] ] || 0; s.style.setProperty( '--tw', n ); s.style.setProperty( '--twl', Math.ceil( n / 2 ) ); s.style.setProperty( '--twr', Math.floor( n / 2 ) ); } );
@@ -67,9 +70,9 @@
 	auswahl.addEventListener( 'change', () => waehle( nr.get( auswahl.value ) ) );
 	regler.addEventListener( 'input', saison );
 	knoepfe.forEach( ( k ) => k.addEventListener( 'click', () => { if ( k.getAttribute( 'aria-disabled' ) !== 'true' ) waehle( wer + +k.dataset.schritt ); } ) );
-	/* Die Namen in den Listen wählen den Spieler und führen hoch zum Bild. */
+	/* Wer keine eigene Seite hat, wird mit einem Tipp auf den Namen oben gewählt. */
 	main.querySelectorAll( '[data-wer]' ).forEach( ( s ) => {
-		if ( ! nr.has( s.dataset.wer ) ) return;
+		if ( ! nr.has( s.dataset.wer ) || s.querySelector( 'a' ) ) return;
 		const b = el( 'button', s.textContent );
 		b.type = 'button';
 		b.addEventListener( 'click', () => { waehle( nr.get( s.dataset.wer ) ); kopf.scrollIntoView( { block: 'start', behavior: matchMedia( '(prefers-reduced-motion:reduce)' ).matches ? 'auto' : 'smooth' } ); auswahl.focus( { preventScroll: true } ); } );

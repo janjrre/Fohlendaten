@@ -495,6 +495,9 @@ def italienisch():
 IT_TAG = {19740215: 19740209, 19741029: 19750129, 19771001: 19770901, 19931026: 19930926}
 
 # Aus Tabellen der Wikipedia-Artikel „2002–03 1. FC Nürnberg season“ und „2002–03 FC Bayern Munich season“
+# Eigentore, die in der Quelle wie ein normales Tor stehen: Spieltag und Minute.
+# 12. Februar 1972: Bernd Nickel für Gladbach, siehe eintracht-archiv.de/1971/1972-02-12st.html.
+EIGENTORE = {(1971, '19720212'): 75}
 VON_HAND = {
     20021102: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=False, e=(2, 1), t=[(8, True, True, '', 'Nikl'), (22, True, True, 'p', 'Ćirić'), (75, False, False, '', 'Strasser')]),
     20030412: dict(quelle='Wikipedia', f='en_2002–03 1. FC Nürnberg season', heim=True, e=(2, 0), t=[(12, True, True, '', 'Ulich'), (56, False, True, '', 'Forssell')]),
@@ -732,6 +735,9 @@ def main():
     if '--paare' in sys.argv:
         print(sorted(paare.items()), verglichen['Zuschauer'], verglichen['Zuschauer gleich'])
     spieltage(aus, je_jahr)
+    for (j, tag), minute_ in EIGENTORE.items():
+        for t in aus.get(j, {}).get(tag, {}).get('t', []):
+            t[1] |= 4 if t[0] == minute_ else 0
     (DATEN / 'spiele').mkdir(exist_ok=True)
     for j, d in aus.items():
         (DATEN / 'spiele' / f'{j}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n')

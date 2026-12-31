@@ -3941,6 +3941,85 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.torjaeger :is(.torjaeger__saeulen i, .torjaeger__pokale i, .torjaeger__tore i), .torjaeger__saeulen i::before, .torjaeger__saeulen i::after, .torjaeger__legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .torjaeger li, .torjaeger__feld { break-inside: avoid; }
 }
 
+/* ---------- Ein Torjäger ---------- */
+.torseite__kopf { padding: .5rem var(--seite) 1.5rem; background: var(--schwarz); color: #fff; overflow: hidden; }
+.torseite :is(.torseite__kopf, .torseite__tore, .torseite__gross) :focus-visible { outline-color: #fff; }
+.torseite__name { margin-top: 1.25rem; }
+.torseite__name h1 { font-size: min(var(--g8), 205vw / var(--n)); line-height: .82; overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; }
+.torseite__name h1 span { display: block; margin-bottom: .1em; font-size: .42em; line-height: 1; }
+.torseite__zahl { display: flex; gap: .75rem; align-items: baseline; margin-top: 1.25rem; font-size: var(--g2); font-weight: 700; line-height: 1; }
+.torseite__zahl b { font: 900 min(38vw, 13rem)/.74 var(--titel); font-variant-numeric: lining-nums; letter-spacing: -.02em; color: var(--gruen-hell); }
+.torseite__satz { max-width: 34em; margin-top: 1.5rem; font-size: var(--t3); line-height: 1.45; color: var(--d-text); }
+.torseite__tore { padding: 1.25rem var(--seite) 2.25rem; background: var(--schwarz); color: #fff; }
+.torseite__tafel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .9rem 1rem; align-items: start; padding-top: 1.25rem; border-top: 1px solid var(--d-linie); }
+.torseite__tafel h2 { grid-area: 1 / 1 / 2 / 3; align-self: center; font-size: var(--g4); line-height: 1; }
+.torseite__stand { grid-area: 2 / 1; min-width: 2.15em; font: 900 var(--g7)/.8 var(--titel); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.torseite__tafel div { grid-area: 2 / 2 / 3 / 4; min-height: 5.6rem; line-height: 1.35; } .torseite__tafel div p { font-size: var(--t2); color: var(--d-text); } .torseite__tafel div b { color: #fff; font-size: var(--t3); }
+.torseite__tafel [data-nr] { display: inline-block; font-variant-numeric: tabular-nums; }
+.torseite__tafel .pfeil { color: #fff; }
+.torseite__schritt { grid-area: 1 / 3; display: flex; gap: 2px; justify-content: flex-end; }
+.torseite__schritt button { width: 3rem; min-height: 2.75rem; padding: 0 0 .15em; border: 0; background: #fff; color: var(--schwarz); font: 700 1.6rem/1 var(--text); }
+.torseite__schritt [aria-disabled="true"] { background: #757a78; cursor: default; }
+@media (hover: hover) { .torseite__schritt button:not([aria-disabled="true"]):hover { background: var(--gruen-hell); } }
+.torseite__bild { --hoch: 19rem; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 1.9rem; gap: 0 .35rem; margin-top: 1.25rem; font-size: var(--t2); font-variant-numeric: tabular-nums; }
+.torseite__saisons { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(var(--jahre), minmax(0, 1fr)); }
+.torseite__saisons span { display: grid; justify-items: center; line-height: 1.2; } .torseite__saisons b { min-height: 1.2em; font: 900 var(--t3)/1.2 var(--titel); } .torseite__saisons i { grid-row: 1; font-stretch: 75%; font-style: normal; white-space: nowrap; color: var(--d-text); }
+.torseite__saisons.ist-eng span:nth-child(even) i { visibility: hidden; }
+.torseite__minuten { grid-area: 2 / 1; position: relative; color: var(--d-text); } .torseite__minuten span { position: absolute; top: var(--y); right: 0; transform: translateY(-50%); }
+.torseite__feld { grid-area: 2 / 2; position: relative; height: var(--hoch); margin-top: .35rem; background: #17231d; cursor: crosshair; touch-action: pan-y; }
+.torseite__feld svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
+.torseite__feld path { vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.torseite__linie { stroke: var(--schwarz); stroke-width: 2px; } .torseite__pause { stroke: var(--d-nieder); stroke-width: 1px; stroke-dasharray: 2 5; }
+.torseite__feld { --punkt: 8px; } .torseite__feld.hat-wenig { --punkt: 11px; } .torseite__punkte { stroke: var(--gruen-hell); stroke-width: var(--punkt); } .torseite__ringe { stroke: #fff; stroke-width: calc(var(--punkt) + 1px); } .torseite__kern { stroke: #17231d; stroke-width: calc(var(--punkt) - 3px); }
+.torseite__wahl { position: absolute; top: var(--y); left: var(--x); width: 1.5rem; height: 1.5rem; margin: -.75rem 0 0 -.75rem; border: 3px solid #fff; border-radius: 50%; pointer-events: none; }
+.torseite__viertel { grid-area: 2 / 3; display: grid; grid-template-rows: repeat(var(--viertel), minmax(0, 1fr)); margin-top: .35rem; }
+.torseite__viertel span { align-self: center; padding-bottom: .15rem; background: linear-gradient(var(--d-remis), var(--d-remis)) left bottom / var(--n) 3px no-repeat; font: 900 var(--t3)/1.2 var(--titel); }
+.torseite__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1rem; font-size: var(--t2); list-style: none; }
+.torseite__legende li::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .5rem; border-radius: 50%; background: var(--gruen-hell); }
+.torseite__legende .ist-ring::before { background: none; box-shadow: inset 0 0 0 2px #fff; }
+.torseite__lesen { max-width: 40em; margin-top: .5rem; font-size: var(--t2); line-height: 1.4; color: var(--d-text); }
+.torseite__wenn { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); padding: 2.5rem var(--seite) 0; } .torseite__wenn .gegen__balken .ist-s { color: #fff; }
+.torseite__mitte { display: grid; gap: 2.5rem 4rem; padding: 2.5rem var(--seite) 2.75rem; }
+.torseite__mitte figure img { display: block; width: 100%; height: auto; } .torseite__mitte figcaption { margin-top: .5rem; font-size: var(--t2); line-height: 1.4; color: var(--grau); }
+.torseite__fakten dl { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .torseite__fakten dl div { padding: .7rem 0; border-bottom: 1px solid var(--linie); line-height: 1.4; } .torseite__fakten dt { font-weight: 700; } .torseite__fakten dd { margin: 0; }
+.torseite__gegner ol { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }
+.torseite__gegner li { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr); align-items: center; padding: .6rem 0 .7rem; border-bottom: 1px solid var(--linie); font-weight: 700; }
+.torseite__gegner b { grid-row: span 2; font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .torseite__gegner a { justify-self: start; padding-block: .2rem; }
+.torseite__gegner i { grid-column: 2; width: calc(var(--n) / var(--hoch) * 100%); height: .5rem; margin-top: .2rem; background: var(--gruen); }
+.torseite__gross { padding: 2.75rem var(--seite) 3rem; background: var(--gruen); color: #fff; }
+.torseite__gross h2 { font-size: var(--g5); line-height: 1; }
+.torseite__gross > p:first-of-type { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: flex-end; margin-top: 1.5rem; font-size: var(--t4); font-weight: 700; line-height: 1.25; } .torseite__gross > p b { font: 900 var(--g9)/.76 var(--titel); font-variant-numeric: lining-nums; } .torseite__gross > p span { flex: 1 1 12rem; }
+.torseite__gross ol { position: relative; height: 4.4rem; margin: 2rem .75rem .75rem; list-style: none; } .torseite__gross ol::before { content: ""; position: absolute; top: .55rem; right: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
+.torseite__gross li { position: absolute; left: calc(var(--m) / var(--dauer) * 100%); padding-top: 1.5rem; transform: translateX(-50%); font-weight: 700; font-variant-numeric: tabular-nums; } .torseite__gross li::before { content: ""; position: absolute; top: 0; left: 50%; width: 1.25rem; height: 1.25rem; margin-left: -.625rem; border-radius: 50%; background: #fff; }
+.torseite__gross .pfeil { color: #fff; } .torseite__weitere { margin-top: .5rem; }
+.torseite__liste { padding: 2.75rem var(--seite) 2rem; } .torseite__liste h2 { margin-bottom: 1.25rem; } .torseite__liste details { border-bottom: 1px solid var(--linie); } .torseite__liste h2 + details { border-top: 3px solid var(--schwarz); }
+.torseite__liste summary { min-height: 3rem; padding: .7rem 0; line-height: 1.4; } .torseite__liste summary b { font: 900 var(--g1)/1 var(--titel); font-variant-numeric: tabular-nums; } .torseite__liste summary span { margin-left: .5rem; color: var(--grau); }
+.torseite__liste ol { padding-bottom: 1rem; list-style: none; }
+.torseite__liste li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 .5rem; padding: .55rem 0; border-top: 1px solid var(--linie); line-height: 1.35; }
+.torseite__liste li > b { grid-row: span 2; font: 900 var(--g2)/1.1 var(--titel); font-variant-numeric: tabular-nums; } .torseite__liste .ist-s > b { color: var(--gruen); } .torseite__liste .ist-u > b { color: var(--grau); }
+.torseite__liste small { font-size: var(--t2); color: var(--grau); } .torseite__liste a { font-weight: 600; } .torseite__liste p + p { font-size: var(--t2); }
+.torseite__dazu { padding: .5rem var(--seite) 1.5rem; } .torseite__dazu .ueberschrift { margin-bottom: 1rem; }
+.torseite .torseite__quelle { max-width: 46em; margin: 1rem var(--seite) 1.5rem; }
+.torseite > .blaettern { padding: .5rem var(--seite); border-top: 1px solid var(--linie); }
+@media (min-width: 40rem) {
+	.torseite__bild { --hoch: 24rem; grid-template-columns: 2rem minmax(0, 1fr) 3rem; gap: 0 .6rem; } .torseite__saisons.ist-eng span:nth-child(even) i { visibility: visible; }
+	.torseite__tafel { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 0 1.5rem; align-items: center; } .torseite__tafel h2 { grid-area: 1 / 1; } .torseite__stand { grid-area: 1 / 2; } .torseite__tafel div { grid-area: 1 / 3 / 2 / 4; min-height: 4.2rem; } .torseite__schritt { grid-area: 1 / 4; }
+	.torseite__feld { --punkt: 10px; } .torseite__feld.hat-wenig { --punkt: 14px; }
+	.torseite__liste li { grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; } .torseite__liste li > b { grid-row: auto; } .torseite__liste p + p { font-size: inherit; }
+}
+@media (min-width: 60rem) {
+	.torseite__name { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: flex-end; justify-content: space-between; } .torseite__zahl { margin-top: 0; } .torseite__zahl b { font-size: 13rem; }
+	.torseite__bild { --hoch: 27rem; } .torseite__mitte { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .torseite__mitte.hat-foto { grid-template: 'foto fakten' auto 'gegner fakten' 1fr / minmax(0, 1.2fr) minmax(0, 1fr); } .hat-foto figure { grid-area: foto; } .hat-foto .torseite__fakten { grid-area: fakten; } .hat-foto .torseite__gegner { grid-area: gegner; } .torseite__saisons i { font-stretch: 100%; }
+}
+@media (max-width: 18em) { .torseite__tafel { grid-template-columns: minmax(0, 1fr) auto; } .torseite__tafel :is(h2, div) { grid-column: 1 / -1; } .torseite__tafel h2 { grid-row: 1; } .torseite__schritt { grid-area: 2 / 2; } .torseite__tafel div { grid-row: 3; } .torseite__zahl { flex-wrap: wrap; } .torseite__bild { grid-template-columns: 1.7rem minmax(0, 1fr) 1.5rem; } .torseite__saisons.ist-eng :is(b, i) { visibility: hidden; } .torseite__saisons.ist-eng span:is(:first-child, :last-child) i { visibility: visible; } .torseite__minuten span:nth-child(even) { display: none; } .torseite__gross li:nth-child(even) { padding-top: 2.8rem; } .torseite__gross ol { height: 5.6rem; } .torseite__liste li { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .torseite :is(.torseite__feld, .torseite__viertel span, .torseite__gegner i, .torseite__wahl) { forced-color-adjust: none; } .torseite__legende li::before { forced-color-adjust: none; outline: 1px solid CanvasText; } .torseite__viertel span { color: CanvasText; } .torseite__gross li::before, .torseite__gross ol::before { background: CanvasText; } }
+@media print {
+	.torseite :is(.torseite__kopf, .torseite__tore, .torseite__gross) { padding-inline: 0; background: none; color: #000; } .torseite :is(.torseite__satz, .torseite__tafel p, .torseite__tafel b, .torseite__lesen, .torseite__saisons i, .torseite__minuten, .torseite__gross .pfeil) { color: #000; } .torseite .torseite__zahl b { color: var(--gruen); }
+	.torseite__tafel > :not(h2), .torseite__wahl { display: none; } .torseite__feld { background: #eef2ef; } .torseite__linie { stroke: #fff; } .torseite__punkte { stroke: var(--gruen); } .torseite__ringe { stroke: #000; } .torseite__kern { stroke: #eef2ef; } .torseite__legende li::before { background: var(--gruen); } .torseite__legende .ist-ring::before { background: none; box-shadow: inset 0 0 0 2px #000; }
+	.torseite__gross li::before { background: var(--gruen); } .torseite__gross ol::before { background: #b7c1ba; }
+	.torseite :is(.torseite__feld, .torseite__viertel span, .torseite__gegner i), .torseite__legende li::before, .torseite__gross li::before, .torseite__gross ol::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .torseite :is(li, figure, .torseite__tore, .torseite__wenn, .torseite__gross) { break-inside: avoid; }
+}
+
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
 	.auftritt h2 a:focus-visible { outline: 3px solid #fff; }

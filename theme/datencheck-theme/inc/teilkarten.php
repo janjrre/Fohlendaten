@@ -219,6 +219,33 @@ function dct_tb_torjaeger() {
 	);
 }
 
+/** Ein Torjäger: jedes Tor als Punkt, von links nach rechts die Spielzeiten, von oben nach unten die Minuten. */
+function dct_tb_torseite( $kurz ) {
+	$s = dct_torseiten()[ $kurz ] ?? null;
+	if ( ! $s ) {
+		return null;
+	}
+	$d     = dct_torseite( $s );
+	$jahre = array_keys( $d['saisons'] );
+	$orte  = array_map( fn( $t ) => dct_torseite_ort( $t, $jahre, $d['laenge'] ), $d['tore'] );
+	return array(
+		'titel'  => $s['name'],
+		'rubrik' => $s['liga'] . ' Bundesligatore für Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Jeder Punkt ein Tor in Liga und Pokal: links die ersten, rechts die letzten, oben Anpfiff, unten Abpfiff',
+		'rechts' => function ( $bild ) use ( $orte ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$f = imagesx( $bild ) / 1200;
+			$r = (int) round( ( count( $orte ) > 120 ? 15 : ( count( $orte ) > 40 ? 20 : 26 ) ) * $f );
+			foreach ( $orte as $o ) {
+				imagefilledellipse( $bild, (int) round( ( 630 + $o[0] * 540 ) * $f ), (int) round( ( 34 + $o[1] * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, '#ffffff' ) );
+			}
+		},
+		'spur'   => count( $orte ),
+		'name'   => 'torjaeger-' . $kurz,
+	);
+}
+
 /** „Große Abende“: der Abend von Florenz 2017 als Kurve, unter der Linie liegt Gladbach hinten. */
 function dct_tb_abende() {
 	$da = dct_abende_florenz();
