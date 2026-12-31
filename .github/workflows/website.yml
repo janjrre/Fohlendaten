@@ -1,0 +1,53 @@
+name: Website
+
+# Sieht von außen nach, ob fohlendaten.de läuft und ob Tabelle, Ergebnisse und Anstoßzeiten stimmen. Ändert nichts.
+# Alle drei Stunden kurz, morgens gegen 5 Uhr gründlich. Findet er etwas, steht es unter „Issues“ und GitHub schickt eine Mail.
+# Vor dem Start am 6. Januar 2027 prüft er nur die Hinweisseite.
+
+on:
+  schedule:
+    - cron: '47 1-23/3 * * *'
+    - cron: '17 4 * * *'
+  push:
+    paths: [.github/workflows/website.yml, werkzeuge/website.py, werkzeuge/melden.sh]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event.schedule || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: write
+    env:
+      KURZ: ${{ github.event.schedule == '47 1-23/3 * * *' && '--kurz' || '' }}
+      TITEL: ${{ github.event.schedule == '47 1-23/3 * * *' && 'Die Website antwortet nicht' || 'Der tägliche Check der Website hat etwas gefunden' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Nachsehen, bei einem Fehler nach fünf Minuten noch einmal
+        run: |
+          ergebnis=schlecht
+          for n in 1 2; do
+            [ "$n" = 1 ] || sleep 300
+            if python3 -I werkzeuge/website.py ${KURZ:+"$KURZ"} > bericht.md; then ergebnis=gut; break; fi
+            cat bericht.md
+          done
+          cat bericht.md >> "$GITHUB_STEP_SUMMARY"
+          echo "ergebnis=$ergebnis" >> "$GITHUB_ENV"
+      # Beim Hochladen eines Branches zeigt nur der Lauf selbst das Ergebnis.
+      - name: Melden oder Entwarnung geben
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: werkzeuge/melden.sh "$TITEL" bericht.md "$ergebnis"
+      - name: Ergebnis
+        run: '[ "$ergebnis" = gut ]'
