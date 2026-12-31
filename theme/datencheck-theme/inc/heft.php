@@ -65,7 +65,7 @@ function dct_heft_titel( $s ) {
  * Seite 2: ein Ausschnitt der Tabelle und die letzten fünf Spiele beider Mannschaften.
  */
 function dct_heft_lage( $s ) {
-	$tab   = dct_saison()['tabelle'] ?? array();
+	$tab   = dct_tabelle_da( dct_saison() ) ? dct_saison()['tabelle'] : array();
 	$ids   = array_column( $tab, 'id' );
 	$wir   = array_search( DCT_VEREIN, $ids, true );
 	$die   = array_search( (int) $s['gegner_id'], $ids, true );
@@ -89,7 +89,8 @@ function dct_heft_lage( $s ) {
 		$reihe = '';
 		foreach ( array_reverse( array_slice( dct_vorschau_spiele( $id, $l ), 0, 5 ) ) as $x ) {
 			$art    = array( 'n', 'u', 's' )[ ( $x['stand'][0] <=> $x['stand'][1] ) + 1 ];
-			$reihe .= '<li class="ist-' . $art . '"><b>' . (int) $x['stand'][0] . ':' . (int) $x['stand'][1] . '</b> <small>' . esc_html( dct_gegen( $x ) ) . '</small></li>';
+			// „gegen den HSV“ bräuchte hier drei Zeilen, dann passt die Seite nicht mehr.
+			$reihe .= '<li class="ist-' . $art . '"><b>' . (int) $x['stand'][0] . ':' . (int) $x['stand'][1] . '</b> <small>' . esc_html( str_replace( ' den ', ' ', dct_gegen( $x ) ) ) . '</small></li>';
 		}
 		$html .= $reihe ? '<div class="heft__form' . ( DCT_VEREIN === $id ? ' ist-wir' : '' ) . '"><h3>' . esc_html( $wer ) . ' zuletzt' . ( DCT_VEREIN === $id ? ' <small>rechts das jüngste Spiel</small>' : ' <small>schwarz Sieg, weiß Niederlage</small>' ) . '</h3><ol>' . $reihe . '</ol></div>' : '';
 	}

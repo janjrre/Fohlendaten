@@ -190,7 +190,7 @@ function dct_tipp_zeile( $nr, $s, $offen ) {
 function dct_tipp_daten() {
 	static $zeilen = null;
 	if ( null === $zeilen ) {
-		$offen  = dct_liga()['offen'] ?? array();
+		$offen  = dct_liga( true )['offen'] ?? array();
 		$zeilen = array();
 		foreach ( dct_tipp_spiele() as $nr => $s ) {
 			$zeilen[] = dct_tipp_zeile( $nr, $s, $offen );

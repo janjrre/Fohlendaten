@@ -115,7 +115,7 @@ function dct_tag_spiele( $monat, $tag, $jahr ) {
 	}
 	foreach ( dct_pokal() as $s ) {
 		// Das letzte Spiel im laufenden Jahr ist noch kein Jahrestag.
-		if ( $s['sicher'] && $s['zaehlt'] && gmdate( 'nj', $s['datum'] ) === $monat . $tag && (int) gmdate( 'Y', $s['datum'] ) < $jahr ) {
+		if ( $s['sicher'] && $s['zaehlt'] && gmdate( 'n-j', $s['datum'] ) === "$monat-$tag" && (int) gmdate( 'Y', $s['datum'] ) < $jahr ) {
 			$liste[] = $s + array( 'schuetzen' => '' );
 		}
 	}

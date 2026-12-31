@@ -33,7 +33,7 @@ function dct_kalender_zeile( $name, $wert, $text = true ) {
 
 function dct_kalender() {
 	$d     = dct_saison();
-	$offen = dct_liga()['offen'] ?? array();
+	$offen = dct_liga( true )['offen'] ?? array();
 	$haus  = wp_parse_url( home_url(), PHP_URL_HOST );
 	$ics   = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fohlendaten//Spielplan//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n" . dct_kalender_zeile( 'X-WR-CALNAME', 'Gladbach-Spiele' ) . dct_kalender_zeile( 'X-WR-TIMEZONE', 'Europe/Berlin' ) . "REFRESH-INTERVAL;VALUE=DURATION:PT12H\r\nX-PUBLISHED-TTL:PT12H\r\n";
 	foreach ( $d['spiele'] ?? array() as $s ) {

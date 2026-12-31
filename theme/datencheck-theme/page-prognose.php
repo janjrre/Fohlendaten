@@ -196,7 +196,7 @@ while ( have_posts() ) :
 			// Nach dem letzten Spieltag steht hier die Antwort und wie die Zahl über die Saison gelaufen ist.
 			$dct_d       = dct_saison();
 			$dct_platz   = dct_platz( $dct_d );
-			$dct_fertig  = $dct_platz && ( $dct_d['liga'] ?? 'bl1' ) === 'bl1' && 34 === $dct_d['tabelle'][ $dct_platz - 1 ]['spiele'];
+			$dct_fertig  = ( $dct_d['liga'] ?? 'bl1' ) === 'bl1' && dct_saison_fertig( $dct_d );
 			$dct_alt     = get_option( 'dct_prognose' );
 			$dct_verlauf = $dct_fertig && is_array( $dct_alt ) && ( $dct_alt['jahr'] ?? 0 ) === $dct_d['jahr'] ? ( $dct_alt['verlauf'] ?? array() ) : array();
 			$dct_erster  = reset( $dct_verlauf );

@@ -16,7 +16,7 @@ while ( have_posts() ) :
 		<div class="titelkopf heft__oben">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_s ? 'Ein Blatt A4, ein Schnitt, ein paar Falze: So kommt das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $dct_s ) ) . ' in die Hosentasche. Mit Tabelle, allen Duellen und Platz für deine Elf.' : 'Ein Blatt A4, ein Schnitt, ein paar Falze: So kommt das nächste Spiel in die Hosentasche. Das Heft erscheint wieder, sobald der nächste Anpfiff feststeht.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_s ? 'Ein Blatt A4, ein Schnitt, ein paar Falze: So kommt das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $dct_s ) ) . ' in die Hosentasche. ' . ( dct_tabelle_da( dct_saison() ) ? 'Mit Tabelle, allen Duellen' : 'Mit allen Duellen' ) . ' und Platz für deine Elf.' : 'Ein Blatt A4, ein Schnitt, ein paar Falze: So kommt das nächste Spiel in die Hosentasche. Das Heft erscheint wieder, sobald der nächste Anpfiff feststeht.' ); ?></p>
 			</header>
 			<?php if ( $dct_s ) : ?>
 			<div>

@@ -110,7 +110,7 @@ add_action( 'dct_saison_abruf', 'dct_liga_holen', 20 );
 function dct_liga( $auch_leer = false ) {
 	$l = get_option( 'dct_liga' );
 	$d = dct_saison();
-	return is_array( $l ) && $d && $l['jahr'] === $d['jahr'] && ( $auch_leer || $l['spiele'] ) && $l['reihe'][0][0] ? $l : null;
+	return is_array( $l ) && $d && $l['jahr'] === $d['jahr'] && ( $auch_leer || array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) && $l['reihe'][0][0] ? $l : null;
 }
 
 /**

@@ -179,6 +179,14 @@ $pruefe( 'Hinweise, wenn Gladbach selbst oben oder unten stand', array( dct_raet
 $pruefe( 'Jedes Rätsel hat drei Hinweise', array_values( array_filter( dct_raetsel_jahre(), fn( $j ) => count( dct_raetsel_hinweise( dct_spielzeit( $j ) ) ) !== 3 ) ), array() );
 $pruefe( 'Auflösung', array( dct_raetsel_satz( dct_spielzeit( 1977 ) ), dct_raetsel_satz( dct_spielzeit( 1969 ) ) ), array( 'Von Platz 11 auf Platz 2.', 'Deutscher Meister. Seit dem 14. Spiel ganz oben.' ) );
 
+$falsch = array();
+for ( $t = gmmktime( 12, 0, 0, 1, 1, 2028 ), $i = 0; $i < 366; $i++, $t += DAY_IN_SECONDS ) {
+	foreach ( dct_tag_spiele( (int) gmdate( 'n', $t ), (int) gmdate( 'j', $t ), 2028 ) as $s ) {
+		$falsch[] = gmdate( 'm-d', $s['datum'] ) === gmdate( 'm-d', $t ) ? '' : gmdate( 'j. F', $t ) . ': ' . gmdate( 'j.n.Y', $s['datum'] );
+	}
+}
+$pruefe( 'Kalenderblatt: An jedem Tag stehen nur Spiele dieses Tages', array( count( $falsch ) > 1000 || ! $falsch, array_values( array_filter( $falsch ) ) ), array( true, array() ) );
+
 $pruefe( 'Zahlwort', array( dct_zahlwort( 7, true ), dct_zahlwort( 12 ), dct_zahlwort( 13 ) ), array( 'Sieben', 'zwölf', '13' ) );
 
 $tor   = fn( $a, $b, $m, $n, $e = false, $o = false ) => array( 'scoreTeam1' => $a, 'scoreTeam2' => $b, 'matchMinute' => $m, 'goalGetterName' => $n, 'isPenalty' => $e, 'isOwnGoal' => $o );
@@ -699,6 +707,35 @@ $naechste = dct_tipp_spiele( true );
 $pruefe( 'Tippspiel: In der neuen Saison bleiben die Ergebnisse der alten, die Nummern fangen bei hundert an', array( $naechste[ $erste ]['tore'] ?? null, count( array_filter( array_keys( $naechste ), fn( $n ) => $n > 100 ) ) > 0, dct_tipp_kurz( 134 ), dct_tipp_nr( array( 'nummer' => 34, 'pokal' => false ), 2027 ), dct_tipp_nr( array( 'nummer' => 2, 'pokal' => true ), 2026 ) ), array( array( 1, 0 ), true, '03q', 134, 52 ) );
 update_option( 'dct_saison', $saison );
 false === $tipps ? delete_option( 'dct_tipps' ) : update_option( 'dct_tipps', $tipps );
+// Saisonende und Sommer: Nach 34 Spielen steht das Fazit da, vor dem ersten Spieltag kein Tabellenplatz.
+$ende = $saison;
+foreach ( $ende['tabelle'] as $k => $z ) {
+	$ende['tabelle'][ $k ]['spiele'] = 34;
+}
+$ende['spiele'] = array_values( array_filter( $ende['spiele'], fn( $s ) => $s['tore'] ) );
+$ende['liga']   = 'bl1';
+$auf            = function ( $platz ) use ( $ende ) {
+	$wir = array_splice( $ende['tabelle'], dct_platz( $ende ) - 1, 1 );
+	array_splice( $ende['tabelle'], $platz - 1, 0, $wir );
+	return html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', dct_saison_fazit( $ende ) ) ) );
+};
+$pruefe( 'Saisonende: Platz und Folgen', array( str_contains( $auf( 1 ), 'Gladbach ist Meister' ), str_contains( $auf( 12 ), 'Gladbach wird Zwölfter' ), str_contains( $auf( 12 ), 'Das heißt' ), str_contains( $auf( 16 ), 'Relegation' ), str_contains( $auf( 17 ), 'zweite Liga' ), dct_saison_fazit( $saison ) ), array( true, true, false, true, true, '' ) );
+$leer = $saison;
+foreach ( $leer['tabelle'] as $k => $z ) {
+	$leer['tabelle'][ $k ] = array_merge( $z, array_fill_keys( array( 'spiele', 'tore', 'gegen', 'punkte' ), 0 ) );
+}
+$leer['spiele'] = array_map( fn( $s ) => array_merge( $s, array( 'tore' => null, 'zeit' => $s['zeit'] + YEAR_IN_SECONDS ) ), $leer['spiele'] );
+update_option( 'dct_saison', $leer );
+$bald = array_values( array_filter( $leer['spiele'], fn( $s ) => ! $s['pokal'] ) )[0];
+$pruefe( 'Vor dem ersten Spieltag steht im Heft und unter „Danach“ kein Tabellenplatz', array( str_contains( dct_heft_lage( $bald ), 'Gladbach ist' ), str_contains( dct_danach( $leer, $bald ), 'Platz ' ), dct_saison_fazit( $leer ) ), array( false, false, '' ) );
+// Schon vor dem ersten Ergebnis steht im Kalender-Abo, welcher Termin noch offen ist.
+$liga = get_option( 'dct_liga' );
+update_option( 'dct_liga', array_merge( $liga, array( 'spiele' => array(), 'offen' => array( 7, 8 ) ) ) );
+$ics  = preg_replace( '/\r\n /', '', dct_kalender() );
+$frei = count( array_filter( $leer['spiele'], fn( $s ) => ! $s['pokal'] && ( ! ( $s['fest'] ?? true ) || in_array( $s['nummer'], array( 7, 8 ), true ) ) ) );
+$pruefe( 'Kalender-Abo vor der Saison: offene Termine sind gekennzeichnet', array( $frei > 1, substr_count( $ics, '(Termin offen)' ) ), array( true, $frei ) );
+update_option( 'dct_liga', $liga );
+update_option( 'dct_saison', $saison );
 $probe = dct_tipp_probe();
 $pruefe( 'Tippspiel: Die Zahlen aus der Probe sind da', array( $probe['spiele'], $probe['bis'] - $probe['von'] + 1, $probe['rechnung'] > $probe['immer'] ), array( 510, 15, true ) );
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.

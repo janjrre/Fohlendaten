@@ -75,7 +75,8 @@ function dct_endstand( $m ) {
 
 function dct_saison_holen() {
 	$jahr    = dct_saison_beginn();
-	$spiele  = array_filter( dct_liga_lesen( 'getmatchesbyteamid/' . DCT_VEREIN . '/45/45' ) ?? array(), 'is_array' );
+	// 48 Wochen voraus: Anfang Juli muss auch der letzte Spieltag Ende Mai schon dabei sein.
+	$spiele  = array_filter( dct_liga_lesen( 'getmatchesbyteamid/' . DCT_VEREIN . '/45/48' ) ?? array(), 'is_array' );
 	$ligen   = array_count_values( array_filter( array_map( fn( $s ) => (int) ( $s['leagueSeason'] ?? 0 ) === $jahr && preg_match( '/^bl[123]$/', (string) ( $s['leagueShortcut'] ?? '' ) ) ? $s['leagueShortcut'] : '', $spiele ) ) );
 	arsort( $ligen );
 	$bl      = (string) ( array_key_first( $ligen ) ?? 'bl1' );
@@ -142,11 +143,12 @@ function dct_saison_holen() {
 	if ( $gut_tabelle ) {
 		$neu['tabelle'] = $zeilen;
 	}
-	if ( count( $liste ) >= 34 ) {
+	$ganz = count( array_filter( $liste, fn( $s ) => ! $s['pokal'] ) ) >= 34;
+	if ( $ganz ) {
 		$neu['spiele'] = $liste;
 	}
 	// Vor dem ersten Spieltag gibt es noch keine Tabelle, der Spielplan gilt trotzdem.
-	if ( count( $liste ) >= 34 && ( $gut_tabelle || ! array_filter( array_column( $liste, 'tore' ) ) ) ) {
+	if ( $ganz && ( $gut_tabelle || ! array_filter( array_column( $liste, 'tore' ) ) ) ) {
 		$neu['stand'] = time();
 		$neu['liga']  = $bl;
 	}
@@ -329,10 +331,38 @@ function dct_platz( $d ) {
 }
 
 /**
- * Vor dem ersten Spieltag stehen alle bei null, dann sagt ein Tabellenplatz nichts.
+ * Vor Gladbachs erstem Ligaspiel stehen fast alle bei null, dann sagt ein Tabellenplatz nichts.
  */
 function dct_tabelle_da( $d ) {
-	return dct_platz( $d ) && array_sum( array_column( $d['tabelle'], 'spiele' ) );
+	$platz = dct_platz( $d );
+	return $platz && $d['tabelle'][ $platz - 1 ]['spiele'];
+}
+
+/**
+ * Gladbachs Platz am Ende der Saison. Solange noch gespielt wird: 0.
+ */
+function dct_saison_fertig( $d ) {
+	$platz = dct_tabelle_da( $d ) ? dct_platz( $d ) : 0;
+	return $platz && 34 <= $d['tabelle'][ $platz - 1 ]['spiele'] ? $platz : 0;
+}
+
+/**
+ * Nach dem letzten Spieltag, bis der neue Spielplan da ist: Platz, Punkte und Bilanz der Saison.
+ */
+function dct_saison_fazit( $d ) {
+	$platz = dct_saison_fertig( $d );
+	if ( ! $platz ) {
+		return '';
+	}
+	$wir    = $d['tabelle'][ $platz - 1 ];
+	$bilanz = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $d['spiele'], fn( $s ) => $s['tore'] && ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
+	$erste  = ( $d['liga'] ?? 'bl1' ) === 'bl1';
+	$folge  = $erste ? ( array( 16 => 'Das heißt Relegation.', 17 => 'Das heißt zweite Liga.', 18 => 'Das heißt zweite Liga.' )[ $platz ] ?? '' ) : '';
+	$weg    = $erste ? dct_seite_url( 'prognose' ) : '';
+	return '<div class="spiel__naechstes"><h2 class="rubrik">Saison ' . esc_html( dct_zeit_name( $d['jahr'] ) ) . '</h2>'
+		. '<p class="spiel__paarung">' . esc_html( 'Gladbach ' . ( 1 === $platz && $erste ? 'ist Meister' : 'wird ' . dct_platz_wort( $platz ) ) ) . '</p>'
+		. '<p class="spiel__zeit"><b>' . esc_html( dct_menge( $wir['punkte'], 'Punkt', 'Punkte' ) ) . '</b><br>' . esc_html( dct_menge( $bilanz['S'], 'Sieg', 'Siege' ) . ', ' . $bilanz['U'] . ' Unentschieden, ' . dct_menge( $bilanz['N'], 'Niederlage', 'Niederlagen' ) ) . ( $folge ? '<br>' . esc_html( $folge ) : '' ) . '</p>'
+		. ( $weg ? '<p><a class="pfeil" href="' . esc_url( $weg ) . '">Wie die Abstiegsgefahr schwankte</a></p>' : '' ) . '</div>';
 }
 
 function dct_spiel_wort( $zeit ) {
@@ -381,7 +411,7 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = tr
  */
 function dct_danach( $d, $n ) {
 	$html    = '';
-	$plaetze = array_column( $d['tabelle'] ?? array(), 'name' );
+	$plaetze = dct_tabelle_da( $d ) ? array_column( $d['tabelle'], 'name' ) : array();
 	foreach ( array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => ! $s['tore'] && $s['zeit'] > max( time(), $n['zeit'] ?? 0 ) ), 0, 3 ) as $s ) {
 		$url   = dct_zettel_url( $s );
 		$wer   = esc_html( dct_gegen( $s ) );
@@ -452,6 +482,7 @@ function dct_spielbereich() {
 					<?php if ( $n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
 					<?php echo ( dct_vorschau_link( $n ) ?: dct_duell_link( $n['gegner'] ) ) . ( $n['zeit'] > time() ? dct_elf_link() : '' ) . dct_tipp_link( $n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 				</div>
+			<?php else : echo dct_saison_fazit( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php endif; ?>
 			<?php if ( $gespielt ) : ?>
 				<div class="spiel__form">
@@ -463,6 +494,8 @@ function dct_spielbereich() {
 					</ol>
 					<?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>
+			<?php elseif ( $d && $n && dct_danach( $d, $n ) ) : ?>
+				<div class="spiel__form spiel__form--bald"><?php echo dct_danach( $d, $n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 			<?php endif; ?>
 			<?php if ( $platz ) : ?>
 				<div class="spiel__tabelle">
@@ -471,7 +504,7 @@ function dct_spielbereich() {
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>
-				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>">Alle Spiele und die ganze Tabelle</a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo $gespielt ? ( count( $gespielt ) < 5 ? 'Bei den bisherigen Ligaspielen' : 'Bei den letzten fünf Ligaspielen' ) . ' stehen Gladbachs Tore vorn. ' : ''; ?><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
+				<p class="spiel__fuss klein"><?php if ( $seite ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $seite ) ); ?>"><?php echo $platz ? 'Alle Spiele und die ganze Tabelle' : 'Alle Spiele der Saison'; ?></a><?php endif; ?><?php echo dct_live_spiel() ? '' : dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><span><?php echo $gespielt ? ( count( $gespielt ) < 5 ? 'Bei den bisherigen Ligaspielen' : 'Bei den letzten fünf Ligaspielen' ) . ' stehen Gladbachs Tore vorn. ' : ''; ?><?php echo dct_saison_stand( $d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p>
 			<?php endif; ?>
 		</div>
 	</section>

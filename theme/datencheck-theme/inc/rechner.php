@@ -121,7 +121,9 @@ function dct_rechner_link() {
 function dct_rechner_hinweis( $stufe = 'h2', $art = '' ) {
 	$link = dct_rechner_link();
 	$d    = dct_saison();
-	if ( ! $link ) {
+	$p    = $link && 'text' !== $art ? dct_prognose() : null;
+	// Ist Gladbach so gut wie gerettet, braucht außerhalb der Beiträge niemand mehr zu rechnen.
+	if ( ! $link || ( $p && dct_prognose_jetzt( $p )[2] >= 99 ) ) {
 		return '';
 	}
 	$wir    = $d['tabelle'][ dct_platz( $d ) - 1 ];
