@@ -151,7 +151,7 @@ for s in (s for s in spiele if WIR in (s['h'], s['g'])):
             fehler.append(f'{wo}: Nach {vorher[0]}:{vorher[1]} folgt {jetzt[0]}:{jetzt[1]}')
         minute = t['matchMinute']
         erste = sum(jetzt) <= sum(e['pause']) if e['pause'] else (minute or 0) <= 45
-        if not minute or (minute > 50 and erste) or (minute < 46 and not erste):
+        if not minute or (minute > 60 and erste) or (minute < 46 and not erste):
             hinweise.append(f'{wo}: Minute {minute} beim {jetzt[0]}:{jetzt[1]} passt nicht zum Pausenstand')
         teil = min(2, max(0, (minute or 45) - 1) // 15) if erste else min(5, max(3, ((minute or 90) - 1) // 15))
         e['folge'].append({'minute': minute, 'wir': schritt == (1, 0), 'stand': jetzt, 'name': sauber(t['goalGetterName']), 'elfer': bool(t['isPenalty']), 'eigen': bool(t['isOwnGoal']), 'viertel': teil})

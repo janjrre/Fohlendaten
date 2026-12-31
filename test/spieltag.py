@@ -33,12 +33,13 @@ def spielzeit(tage, saat, stark=1.4):
             m = {'matchID': len(spiele) + 1, 'matchDateTimeUTC': (datetime(2001, 8, 1, 14) + timedelta(days=7 * tag)).isoformat() + 'Z', 'group': {'groupOrderID': tag}, 'matchIsFinished': tag <= tage, 'matchResults': [], 'goals': [],
                  'team1': {'teamId': h, 'shortName': ORTE[NR.index(h)], 'teamName': 'x'}, 'team2': {'teamId': g, 'shortName': ORTE[NR.index(g)], 'teamName': 'x'}}
             if tag <= tage:
-                minuten = sorted(z.sample(range(1, 91), min(9, int(z.expovariate(1 / (2 * stark))))))
+                # Bruch: Tor in der Nachspielzeit der ersten Hälfte. OpenLigaDB speichert es als 46. Minute oder später, genau wie eins gleich nach der Pause.
+                minuten = sorted(z.sample([*range(1, 91), 45.1, 45.2, 45.3, 45.4, 45.5, 45.6], min(9, int(z.expovariate(1 / (2 * stark))))))
                 stand = [0, 0]
                 for x in minuten:
                     stand[z.random() < .47] += 1
-                    m['goals'].append({'scoreTeam1': stand[0], 'scoreTeam2': stand[1], 'matchMinute': x, 'goalGetterName': f'Spieler {z.randint(1, 5)}', 'isPenalty': z.random() < .1, 'isOwnGoal': z.random() < .05})
-                pause = [max([t[f'scoreTeam{i}'] for t in m['goals'] if t['matchMinute'] <= 45] or [0]) for i in (1, 2)]
+                    m['goals'].append({'scoreTeam1': stand[0], 'scoreTeam2': stand[1], 'matchMinute': x if x == int(x) else 45 + round(x * 10) % 10, 'echt': x, 'goalGetterName': f'Spieler {z.randint(1, 5)}', 'isPenalty': z.random() < .1, 'isOwnGoal': z.random() < .05})
+                pause = [max([t[f'scoreTeam{i}'] for t in m['goals'] if t['echt'] < 46] or [0]) for i in (1, 2)]
                 m['matchResults'] = [{'resultTypeID': 2, 'pointsTeam1': stand[0], 'pointsTeam2': stand[1]}, {'resultTypeID': 1, 'pointsTeam1': pause[0], 'pointsTeam2': pause[1]}]
                 z.shuffle(m['goals'])
             spiele.append(m)
@@ -85,10 +86,10 @@ def nachzaehlen(tage, saat, stark):
         if any(t[f'scoreTeam{i}'] > t[f'scoreTeam{3 - i}'] for t in m['goals']):
             vorn, vorn_pkt = vorn + 1, vorn_pkt + p
         eigene = 0
-        for t in sorted(m['goals'], key=lambda t: t['matchMinute']):
+        for t in sorted(m['goals'], key=lambda t: t['echt']):
             wir = t[f'scoreTeam{i}'] > eigene
             eigene = t[f'scoreTeam{i}']
-            viertel[(t['matchMinute'] - 1) // 15][0 if wir else 1] += 1
+            viertel[2 if 45 < t['echt'] < 46 else (t['echt'] - 1) // 15][0 if wir else 1] += 1
     bericht = da['bericht.md']
     pruefe(f'{wo}: Punkte', f'**{pkt} Punkt' in bericht)
     pruefe(f'{wo}: Führungen', f'In {vorn} von {len(unsere)} Spielen lag Gladbach irgendwann vorn und holte daraus {vorn_pkt} Punkt' in bericht and f'Verspielt nach Führung: {3 * vorn - vorn_pkt} Punkte' in bericht)
