@@ -45,6 +45,9 @@ function dct_werkzeuge() {
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
 		'begriffe'        => array( 'Begriffe erklärt', 'Was Expected Goals und Co. bedeuten', 'begriff lexikon glossar statistik', 'dunkel' ),
 	);
+	if ( ! dct_spieler_daten()['spieler'] ) {
+		unset( $alle['spieler'], $alle['vergleich'] ); // Ohne Zahlen wären beide Seiten leer.
+	}
 	foreach ( $alle as $slug => $w ) {
 		$seite = get_page_by_path( $slug );
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {

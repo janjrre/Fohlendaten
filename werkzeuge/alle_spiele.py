@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Gladbachs Ligaspiele seit 1965/66 mit Datum, Ergebnis, Torschützen und Tabellenplatz.
 
-Quellen: RSSSF (1965/66 bis 2004/05), football-data.co.uk (1999/2000, 2001/02, 2005/06 bis 2007/08),
-OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv) und der Vereinsspielplan des DFB.
+Quellen: RSSSF (1965/66 bis 2007/08), OpenLigaDB (ab 2008/09). Zum Gegenprüfen: engsoccerdata (germany.csv) und der Vereinsspielplan des DFB.
 
 Aufruf: alle_spiele.py quellordner zielordner
 """
@@ -12,7 +11,15 @@ from rsssf_berichtigt import berichtigt
 Q, ZIEL = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 MON = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
 LIGA2 = {1999, 2000, 2007}
-FD = {1999: 'fd_9900', 2000: 'fd_0001', 2001: 'fd_0102', 2005: 'fd_0506', 2006: 'fd_0607', 2007: 'fd_0708'}
+# In diesen Jahren kürzt RSSSF die Namen so, dass die Regeln in namen() nicht reichen.
+FEST = {j: dict(p.split('=') for p in s.split('|')) for j, s in {
+    1999: 'Oberhausen=Rot-Weiss Oberhausen|Offenbacher Kickers=Kickers Offenbach|Fortuna Koeln=Fortuna Koln|Koeln=1. FC Koln|Nuernberg=1. FC Nurnberg|Greuther Fuerth=SpVgg Greuther Furth|Borussia Moenchengladbach=Bor. Monchengladbach',
+    2000: 'Alemannia=Alemannia Aachen|Stuttgarter K=Stuttgarter Kickers|RW Oberhausen=Rot-Weiss Oberhausen|Ahlen=Rot Weiss Ahlen|Greuther Fürth=SpVgg Greuther Furth|MSV=MSV Duisburg',
+    2001: '1860=TSV 1860 Munchen|Köln=1. FC Koln|Energie=Energie Cottbus|HSV=Hamburger SV|Werder=Werder Bremen|Borussia D=Borussia Dortmund|Hansa=Hansa Rostock',
+    2005: 'Borussia M=Bor. Monchengladbach|Duisburg=MSV Duisburg|Hamburg=Hamburger SV|Werder=Werder Bremen|Arminia B=Arminia Bielefeld|Borussia D=Borussia Dortmund|Eintracht F=Eintracht Frankfurt|Köln=1. FC Koln',
+    2006: 'Borussia M=Bor. Monchengladbach|Hamburg=Hamburger SV|Werder=Werder Bremen|Arminia B=Arminia Bielefeld|Borussia D=Borussia Dortmund|Eintracht F=Eintracht Frankfurt|Eintrcaht F=Eintracht Frankfurt|Energie=Energie Cottbus|Alemannia=Alemannia Aachen',
+    2007: 'KAI=1. FC Kaiserslautern|Borussia M=Bor. Monchengladbach|Köln=1. FC Koln|Alemannia=Alemannia Aachen|CZ Jena=Carl Zeiss Jena|Wehen=SV Wehen Wiesbaden|Erzgebirge=Erzgebirge Aue|Greuther Fürth=SpVgg Greuther Furth|Kickers O=Kickers Offenbach|1860 München=1860 Munchen',
+}.items()}
 WIR = 'Bor. Monchengladbach'
 # Hier nennen die beiden Quellen verschiedene Tage. Es gilt der Termin im Vereinsspielplan des DFB (datencenter.dfb.de).
 DFB = {
@@ -30,7 +37,10 @@ DFB = {
     (1984, 'H', 'Eintracht Braunschweig'): '1984-10-11', (1984, 'A', '1. FC Koln'): '1984-11-13', (1984, 'H', 'Bayern Munchen'): '1984-12-11',
     (1986, 'A', 'FC 08 Homburg'): '1987-05-02', (1989, 'H', '1. FC Nurnberg'): '1990-03-09', (1991, 'A', '1. FC Nurnberg'): '1992-04-18',
     (1998, 'H', 'SC Freiburg'): '1998-11-22', (1999, 'A', '1. FC Nurnberg'): '2000-05-26', (2004, 'A', 'Arminia Bielefeld'): '2004-08-08',
+    (2007, 'A', 'VfL Osnabruck'): '2008-02-24',  # so in der zweiten Liste und im Saisonartikel der italienischen Wikipedia
 }
+# Hier steht bei RSSSF nur der erste Tag jeder Runde. Den Tag des Spiels nennt die zweite Liste.
+NUR_RUNDE = {1999}
 SP = re.compile(r'^\s{0,3}(\S.*?)(?:\s+|(?<=[a-z])(?=1\d))(\d{1,2})\s*[-:]\s*(\d{1,2})\s+(\S.*)$')
 DAT = re.compile(r'\[\s*(' + '|'.join(MON) + r')[a-z]*\.?\s+(\d+)')
 
@@ -132,26 +142,11 @@ def main():
         zwei = z2[jahr]; lang = sorted({h for h, _ in zwei})
         soll, sp = rsssf(jahr)
         eigen, klammer, runden = {}, {}, collections.defaultdict(list)
-        if jahr not in FD:
-            m = namen({t for p in sp for t in p[2:4]}, lang)
-            for r, d, h, a, x, y, kl in sp:
-                k = (m[h], m[a]); eigen[k] = (d, x, y); klammer[k] = kl; runden[r].append(k)
-                if k not in zwei: zwei[k] = (d, x, y); bericht['nur RSSSF'] += 1
-                if zwei[k][1:] != (x, y): schief.append((jahr, k, (x, y), zwei[k][1:])); eigen[k] = (d,) + zwei[k][1:]
-        else:
-            f = FD[jahr]
-            zeilen = [r for r in csv.DictReader(open(Q / f'{f}.csv', encoding='latin1')) if r.get('FTHG')]
-            fn = {t for r in zeilen for t in (r['HomeTeam'], r['AwayTeam'])}; paar = {}
-            for r in zeilen:
-                d = datetime.datetime.strptime(r['Date'], '%d/%m/%y').date(); paar[(r['HomeTeam'], r['AwayTeam'])] = (d, int(r['FTHG']), int(r['FTAG']))
-            m = {}
-            for n in fn:  # Zuordnung über die eigenen Ergebnisse: Heimspielreihe nach Datum
-                reihe = sorted((d, x, y) for (h, a), (d, x, y) in paar.items() if h == n)
-                best = max(lang, key=lambda t: len(set(reihe) & {v for (h, a), v in zwei.items() if h == t})); m[n] = best
-            if len(set(m.values())) != 18: raise SystemExit(f'{jahr}: Zuordnung unklar')
-            for (h, a), v in paar.items():
-                eigen[(m[h], m[a])] = v
-                if zwei[(m[h], m[a])][1:] != v[1:]: schief.append((jahr, h, a, v[1:], zwei[(m[h], m[a])][1:]))
+        fest = FEST.get(jahr, {}); m = fest | namen({t for p in sp for t in p[2:4]} - set(fest), lang)
+        for r, d, h, a, x, y, kl in sp:
+            k = (m[h], m[a]); eigen[k] = (d, x, y); klammer[k] = kl; runden[r].append(k)
+            if k not in zwei: zwei[k] = (d, x, y); bericht['nur RSSSF'] += 1
+            if zwei[k][1:] != (x, y): schief.append((jahr, k, (x, y), zwei[k][1:])); eigen[k] = (d,) + zwei[k][1:]
         fehlt = set(zwei) - set(eigen); bericht['fehlt'] += len(fehlt)
         for k in fehlt: schief.append((jahr, k, 'fehlt in der ersten Quelle')); eigen[k] = zwei[k]
         # Datum: stimmen beide überein, ist es sicher. Sonst entscheidet der Rest des Spieltags.
@@ -159,6 +154,7 @@ def main():
         for k, (d, x, y) in eigen.items():
             d2 = zwei[k][0]; bericht['spiele'] += 1
             if d == d2: continue
+            if jahr in NUR_RUNDE: gut[k] = (d2, x, y); continue
             bericht['datum anders'] += 1
             rest = [zwei[q][0].toordinal() for q in runden.get(runde_von.get(k), []) if q != k and eigen[q][0] == zwei[q][0]]
             mitte = statistics.median(rest) if len(rest) >= 3 else None

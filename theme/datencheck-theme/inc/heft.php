@@ -238,7 +238,7 @@ function dct_heft_rueckseite( $s ) {
 				. '<p class="heft__loesung">' . esc_html( 'Es war ' . dct_zeit_name( $jahr ) . ', am Ende ' . ( 1 === $z['platz'] ? 'Meister' : 'Platz ' . $z['platz'] ) . '.' ) . '</p>';
 		}
 	}
-	return $html . '<p class="heft__adresse">fohlendaten.de</p><p class="heft__klein">Unabhängiger Fanblog, nicht verbunden mit Borussia Mönchengladbach. Daten: OpenLigaDB (ODbL 1.0), RSSSF, Wikipedia, football-data.co.uk, borussia.de (Kader), eigene Rechnung. Stand: ' . esc_html( wp_date( 'j. F Y', min( time(), dct_saison_stand_zeit() ) ) ) . '.</p>';
+	return $html . '<p class="heft__adresse">fohlendaten.de</p><p class="heft__klein">Unabhängiger Fanblog, nicht verbunden mit Borussia Mönchengladbach. Daten: OpenLigaDB (ODbL 1.0), RSSSF, Wikipedia, borussia.de (Kader), eigene Rechnung. Stand: ' . esc_html( wp_date( 'j. F Y', min( time(), dct_saison_stand_zeit() ) ) ) . '.</p>';
 }
 
 /**

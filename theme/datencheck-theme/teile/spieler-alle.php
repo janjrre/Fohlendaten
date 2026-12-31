@@ -20,6 +20,7 @@ $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $
 		<?php if ( $dct_vor ) : ?><div class="titelkopf__satz"><?php echo wp_kses_post( $dct_vor ); ?></div><?php endif; ?>
 		<?php if ( $dct_dann ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_dann ); ?>">Zwei Spieler vergleichen</a></p><?php endif; ?>
 	</header>
+	<?php if ( ! $dct_alle ) : ?><p class="profis__leer">Die Zahlen zum Kader werden gerade neu ausgezählt. Bald stehen hier wieder alle Spieler.</p><?php else : ?>
 	<section class="profis__liste" aria-label="Alle Spieler">
 		<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="teil" aria-pressed="true">Position</button><button type="button" data-sort="min" aria-pressed="false">Minuten</button><?php if ( $dct_noten ) : ?><button type="button" data-sort="note" aria-pressed="false">Note</button><?php else : ?><button type="button" data-sort="tore" aria-pressed="false">Tore</button><?php endif; ?><button type="button" data-sort="alter" aria-pressed="false">Alter</button><button type="button" data-sort="vertrag" aria-pressed="false">Vertrag</button></p>
 		<?php if ( $dct_wie ) : ?><p class="klein">Jede Säule ist ein Ligaspiel, links das erste der Saison. Voll heißt 90 Minuten, ein Punkt heißt Tor. Darüber steht, wie das Spiel ausging<?php echo count( dct_spieler_liga() ) > 20 ? ', auf schmalen Bildschirmen als Balken: hoch für Sieg, halb für Remis, flach für Niederlage' : ''; ?>.</p><?php endif; ?>
@@ -38,4 +39,5 @@ $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $
 		<?php if ( $dct_daten['dazu'] ) : ?><p class="klein"><?php echo esc_html( $dct_daten['dazu'] ); ?></p><?php endif; ?>
 		<p class="klein"><?php echo dct_spieler_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
+	<?php endif; ?>
 </main>

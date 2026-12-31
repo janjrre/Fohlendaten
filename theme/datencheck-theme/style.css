@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.71.0
+Version: 4.71.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3611,7 +3611,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profi__liste summary { min-height: 2.75rem; padding: .5rem 0 .5rem 1.375rem; text-indent: -1.375rem; text-wrap: balance; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
 .profi__liste ol { margin: .5rem 0 1.5rem; } .profi__liste .klein { margin-top: 1rem; font-weight: 400; }
 
-.profis__liste { padding: 2rem var(--seite) 1rem; }
+.profis__liste { padding: 2rem var(--seite) 1rem; } .profis__leer { max-width: 40rem; padding: 2.5rem var(--seite) 4rem; font-size: var(--t4); line-height: 1.5; }
 .profis__liste .trainer__sort button { flex: 0 1 auto; padding: 0 clamp(.35rem, 12vw - 2.35rem, 1rem); } @media (max-width: 29.99rem) { .profis__liste .trainer__sort button { flex-grow: 1; } } .profis__liste h2 { font-size: var(--g4); } .profis__liste > .klein { margin-top: 1rem; }
 .profis__liste [data-hinweis] { margin-top: 1rem; }
 .profis__liste ol { margin-top: .75rem; border-bottom: 1px solid var(--linie); list-style: none; }

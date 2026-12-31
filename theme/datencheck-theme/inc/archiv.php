@@ -23,11 +23,11 @@ function dct_archiv() {
  */
 function dct_archiv_quelle() {
 	$seite = get_page_by_path( 'bildnachweise' );
-	return $seite && 'publish' === get_post_status( $seite ) ? 'Ergebnisse: RSSSF, <span class="fest">football-data.co.uk</span> und OpenLigaDB, abgeglichen mit dem DFB. <a href="' . esc_url( get_permalink( $seite ) ) . '#zahlen">Alle&nbsp;Quellen und Verfasser</a>.' : dct_archiv_quelle_lang();
+	return $seite && 'publish' === get_post_status( $seite ) ? 'Ergebnisse: RSSSF und OpenLigaDB, abgeglichen mit dem DFB. <a href="' . esc_url( get_permalink( $seite ) ) . '#zahlen">Alle&nbsp;Quellen und Verfasser</a>.' : dct_archiv_quelle_lang();
 }
 
 function dct_archiv_quelle_lang() {
-	return 'Ergebnisse: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Lars Kubusch, Roberto di Maggio, Anthony Zea), <a href="https://www.football-data.co.uk/" rel="noopener">football-data.co.uk</a> und ab 2008/09 <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Spieltage abgeglichen mit dem <a href="https://datencenter.dfb.de/" rel="noopener">DFB</a>.';
+	return 'Ergebnisse: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (Gwidon Naskrent, Frank Ballesteros, Daniel Dalence Garcia, Ken Butler, Karel Stokkermans, Pierre Winkler, Lars Kubusch, Roberto di Maggio, Anthony Zea) und ab 2008/09 <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Spieltage abgeglichen mit dem <a href="https://datencenter.dfb.de/" rel="noopener">DFB</a>.';
 }
 
 /**
