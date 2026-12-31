@@ -931,11 +931,26 @@ foreach ( array(
 	'<p>Vorher. [NACH DEM SPIEL: nie zugemacht</p><p>Nachher.</p>' => '<p>Vorher. </p><p>Nachher.</p>',
 	'<p>Unser Anbieter ist [E-MAIL-ANBIETER].</p>' => '<p>Unser Anbieter ist.</p>',
 	'[ÜBERSICHT ERGÄNZEN] Der Rest' => 'Der Rest',
+	'<p>Verein: [Mitteilung zur Verpflichtung, Link am Tag der Bestätigung einsetzen]. Größe: Spielerseite.</p>' => '<p>Größe: Spielerseite.</p>',
 	'<p>[SID] Erst das, dann das. [1]</p>' => null,
+	'<p>„Wir [die Mannschaft] müssen das prüfen“, sagte er.</p>' => null,
 	'<p>Im Rückspiel [UEFA-Cup-Finale] sagte er: „Wir […] waren gut [sic].“ [Anm. d. Red.]</p>' => null,
 	'<p>[DFB-Pokal: Die Gegner nach dem Finale]</p>' => null,
 ) as $vor => $soll ) {
 	$pruefe( 'Merkzettel: ' . wp_strip_all_tags( $vor ), dct_ohne_offene( $vor ), $soll ?? $vor );
+}
+// Farben der Diagramme: Was Gladbach schadet, ist nie grün
+if ( WP_Block_Type_Registry::get_instance()->is_registered( 'dcw/diagramm' ) ) {
+	foreach ( array(
+		array( true, 'Verlorene Punkte nach der 75. Minute', '', "Gladbach; 13\nAugsburg; 8", 'Gladbach', '' ),
+		array( true, 'Nur zwei Starts waren schlechter', 'Gladbachs meiste Gegentore nach 14 Spielen', "2010/11; 40\n2026/27; 36\n1993/94; 20", '2026/27', '' ),
+		array( true, 'Beide verspielen spät Punkte', '', "Augsburg; 29; 21\nGladbach; 19; 6", '', 'Nach 75 Minuten; Am Ende' ),
+		array( false, 'Gegentore pro Spiel', '', "Spieltag 1 bis 4; 4,0\nSpieltag 5 bis 14; 2,0", 'Spieltag 5 bis 14', '' ),
+		array( false, 'Gladbach liegt vor Dortmund', 'Punkte pro Spiel', "Gladbach; 1,13\nDortmund; 0,94", 'Gladbach', '' ),
+	) as list( $soll, $titel, $unter, $daten, $hervor, $reihen ) ) {
+		$probe = render_block( array( 'blockName' => 'dcw/diagramm', 'attrs' => array( 'titel' => $titel, 'unterzeile' => $unter, 'daten' => $daten, 'hervorheben' => $hervor, 'reihen' => $reihen ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+		$pruefe( 'Diagrammfarbe: ' . $titel, str_contains( $probe, 'ist-gegen' ), $soll );
+	}
 }
 // Titel über einer Tabelle, aus der eine Grafik wird
 $titel_probe = apply_filters( 'the_content', '<p class="tabellentitel"><strong>Eins</strong></p><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table></figure><p>Text</p><p class="tabellentitel"><strong>Zwei</strong></p>' . "\n" . '<div class="einschub einschub--tabelle"><ul></ul></div>' );

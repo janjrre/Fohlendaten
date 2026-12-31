@@ -20,7 +20,14 @@ add_action( 'init', function () {
  * Steht das für etwas, das Gladbach schadet? Grün heißt überall „gut für Gladbach“, Gegentore sind deshalb nie grün.
  */
 function dct_ist_schlecht( $text ) {
-	return (bool) preg_match( '/gegentor|kassier|ausgespielt/iu', (string) $text );
+	return dct_ist_verlust( $text ) || preg_match( '/gegentor|kassier|ausgespielt/iu', (string) $text );
+}
+
+/**
+ * Verspielte Punkte sind immer schlecht, egal ob die Zahl groß oder klein ist.
+ */
+function dct_ist_verlust( $text ) {
+	return (bool) preg_match( '/verloren\p{L}* punkte|punkte\p{L}* verlor|verspiel|verschenk/iu', (string) $text );
 }
 
 /**
@@ -49,7 +56,8 @@ function dct_diagramm_besser( $a ) {
 add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	$a       = $block['attrs'];
 	$klassen = preg_match( '/\bis-style-[\w-]+/', $a['className'] ?? '', $m ) ? array( $m[0] ) : array();
-	if ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || ( dct_ist_schlecht( $a['titel'] ?? '' ) && ! dct_diagramm_besser( $a ) ) ) {
+	$worum   = ( $a['titel'] ?? '' ) . ' ' . ( $a['unterzeile'] ?? '' );
+	if ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || dct_ist_verlust( $a['titel'] ?? '' ) || ( dct_ist_schlecht( $worum ) && ! dct_diagramm_besser( $a ) ) ) {
 		$klassen[] = 'ist-gegen';
 	}
 	if ( $klassen ) {

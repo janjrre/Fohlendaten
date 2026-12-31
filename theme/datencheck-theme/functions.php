@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.76.0' );
+define( 'DCT_VERSION', '4.76.1' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -268,8 +268,10 @@ add_filter( 'the_content', function ( $inhalt ) {
 		return $inhalt;
 	}
 	return preg_replace_callback( '#<p(?: class="wp-block-paragraph")?>((?:(?!</p>).)*)</p>(?=\s*(?:<section class="dcw-box dcw-quellen"|$))#s', function ( $m ) {
-		if ( str_contains( $m[1], 'in die Kommentare' ) ) {
-			return str_replace( 'in die Kommentare', '<a href="#kommentare">in die Kommentare</a>', $m[0] );
+		// „Schreib in die Kommentare“ und „Erzähl es in den Kommentaren“.
+		$neu = preg_replace( '/\bin (?:die Kommentare|den Kommentaren)\b/u', '<a href="#kommentare">$0</a>', $m[0], -1, $zahl );
+		if ( $zahl ) {
+			return $neu;
 		}
 		return str_ends_with( rtrim( wp_strip_all_tags( $m[1] ) ), '?' ) ? substr( $m[0], 0, -4 ) . ' <a href="#kommentare">Schreib es in die Kommentare.</a></p>' : $m[0];
 	}, $inhalt, 1 );
