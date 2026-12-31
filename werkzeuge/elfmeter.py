@@ -27,6 +27,8 @@ WIE = {
     ("20120321", "Dante"): "drüber", ("20120321", "Nordtveit"): "gehalten",
     # Sport1, Spielbericht vom 25. April 2017
     ("20170425", "Christensen"): "gehalten", ("20170425", "Sow"): "gehalten",
+    # srf.ch, „Gladbachs Final-Traum geplatzt“, 25. April 2017
+    ("20170425", "Varela"): "gehalten",
 }
 # Ein Satz zu Spielen, bei denen die Schützen mehr erzählen als das Ergebnis.
 SATZ = {
