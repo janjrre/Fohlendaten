@@ -886,6 +886,7 @@ for ( const s of liste( 'POKAL' ) ) {
 	const p = await seite( { viewport: { width: 1280, height: 900 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
 	const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( `.jahre__karte ${ q }` ).textContent.trim(); return [ t( '[data-jahr]' ), t( '[data-dfb]' ), t( '[data-wett]' ), t( '[data-europa]' ), document.querySelector( '.jahre input' ).getAttribute( 'aria-valuetext' ) ]; } );
+	melde( await p.evaluate( () => [ ...document.querySelectorAll( '.endspiele li' ) ].every( ( li ) => li.innerText.includes( li.matches( '.ist-titel' ) ? 'Gewonnen' : 'Verloren' ) ) ), `${ s }: Bei jedem Endspiel steht, wie es ausging, nicht nur als Farbe` );
 	const vor = await lies();
 	await p.focus( '.jahre input' );
 	await p.keyboard.press( 'ArrowRight' );
