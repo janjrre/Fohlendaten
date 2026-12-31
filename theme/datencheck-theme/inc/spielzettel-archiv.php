@@ -382,7 +382,17 @@ function dct_zettel_quelle_lang() {
  * Darf der Spielzettel in den Index? Danach richten sich das Robots-Feld und die Sitemap.
  */
 function dct_zettel_im_index( $z ) {
-	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) );
+	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) && ! ( ( $z['sicher'] ?? true ) && in_array( wp_date( 'Y-m-d', $z['zeit'] ), dct_zettel_geschichten_geplant(), true ) ) );
+}
+
+/**
+ * Tage aller Geschichten aus der Kull, auch der geplanten und der Entwürfe. Sonst nähme Google die Spielseite auf und müsste sie
+ * wieder streichen, sobald die Geschichte erscheint.
+ */
+function dct_zettel_geschichten_geplant() {
+	static $tage = null;
+	$tage ??= array_filter( array_map( fn( $id ) => dct_feld( $id, 'tag' ), get_posts( array( 'post_status' => array( 'publish', 'future', 'draft' ), 'category_name' => 'kull', 'numberposts' => 200, 'fields' => 'ids' ) ) ) );
+	return $tage;
 }
 
 /** Der Beitrag, der genau von diesem Spiel erzählt, sonst null. */
@@ -406,13 +416,15 @@ function dct_zettel_grosse() {
 
 /**
  * Titel für die Trefferliste, höchstens 62 Zeichen: mit Runde, wenn sie passt, sonst nur mit dem Wettbewerb.
+ * „Landesmeister“ allein versteht kaum jemand, gesucht wird nach dem Europapokal.
  */
 function dct_zettel_kurztitel( $z ) {
 	$spiel = dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z );
 	$zeit  = ' ' . dct_zeit_name( $z['jahr'] );
 	$nochmal = empty( $z['nochmal'] ) ? '' : ', Wiederholung';
-	$wett  = dct_zettel_wett( $z );
-	foreach ( array( $spiel . $nochmal . ', ' . dct_zettel_runde( $z ) . $zeit, $spiel . $nochmal . ( $wett ? ', ' . $wett : '' ) . $zeit, $spiel . $nochmal . $zeit ) as $titel ) {
+	$kurz  = fn( $w ) => preg_replace( '/^(Landesmeister|Pokalsieger)\b/', 'Europapokal', $w );
+	$wett  = $kurz( dct_zettel_wett( $z ) );
+	foreach ( array( $spiel . $nochmal . ', ' . $kurz( dct_zettel_runde( $z ) ) . $zeit, $spiel . $nochmal . ( $wett ? ', ' . $wett : '' ) . $zeit, $spiel . $nochmal . $zeit ) as $titel ) {
 		if ( mb_strlen( $titel ) <= 62 ) {
 			break;
 		}

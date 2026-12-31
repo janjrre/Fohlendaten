@@ -442,8 +442,14 @@ foreach ( dct_alle_spiele() as $s ) {
 $pruefe( 'Spielzettel seit 1965: Torschützen wie im Spielarchiv', $anders, array() );
 $kopf = array_map( 'dct_zettel_kurztitel', $alte );
 $pruefe( 'Spielzettel seit 1965: Titel höchstens 62 Zeichen und jeder nur einmal', array( array_filter( $kopf, fn( $t ) => mb_strlen( $t ) > 62 ), count( array_unique( $kopf ) ) ), array( array(), count( $alte ) ) );
+$pruefe( 'Spielzettel seit 1965: Im Suchtitel steht Europapokal', array( array_filter( $kopf, fn( $t ) => preg_match( '/Landesmeister|Pokalsieger/', $t ) ), in_array( 'Gladbach gegen Inter Mailand 7:1, Europapokal 1971/72', $kopf, true ) ), array( array(), true ) );
 $pruefe( 'Spielzettel seit 1965: Beschreibungen mit 120 bis 155 Zeichen, Vereinsname und Jahr', array_map( $nenne, array_filter( $alte, fn( $z ) => ( $b = dct_zettel_beschreibung( $z ) ) && ( mb_strlen( $b ) < 120 || mb_strlen( $b ) > 155 || ! str_contains( $b, 'Borussia Mönchengladbach' ) || ! str_contains( $b, wp_date( 'Y', $z['zeit'] ) ) ) ) ), array() );
 $pruefe( 'Spielzettel seit 1965: jeder hat eine Überschrift', array_map( $nenne, array_filter( $alte, fn( $z ) => mb_strlen( dct_zettel_titel( $z ) ) < 3 ) ), array() );
+$plan = array( wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf', 'post_category' => array( get_category_by_slug( 'kull' )->term_id ) ) ) );
+update_post_meta( $plan[0], 'fd_tag', '1985-11-27' );
+$real = array_values( array_filter( $alte, fn( $z ) => '19851127' === wp_date( 'Ymd', $z['zeit'] ) ) )[0];
+$pruefe( 'Große Spiele: Eine geplante Geschichte hält das Spiel aus dem Index, noch ohne Link', array( dct_zettel_im_index( $real ), dct_zettel_geschichte( $real ), in_array( dct_zettel_url( $real, 1985 ), dct_zettel_grosse(), true ) ), array( false, null, false ) );
+wp_delete_post( $plan[0], true );
 $im   = array_values( array_map( fn( $z ) => dct_zettel_url( $z, $z['jahr'] ), array_filter( $alte, 'dct_zettel_im_index' ) ) );
 $groß = dct_zettel_grosse();
 sort( $im );
