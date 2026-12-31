@@ -60,7 +60,7 @@ def gross(w):
 def person(roh):
     """(voller Name, Nachname) aus „Josef 'Jupp' Heynckes“, „RAFFAEL Caetano de Araújo“, „H-G.Bruns“ oder „van Lent“."""
     n = re.sub(r'\s+', ' ', roh.replace('\u200b', '')).strip(' ,.;')
-    n = re.sub(r"[‘’`´]", "'", n)
+    n = re.sub(r"[‘’`´]", "'", n).replace('H-G. ', 'H-G.')
     fest = NAME.get(re.sub(r'[“”"]', '', n).lower()) or NAME.get(n.lower())
     # Künstlername in Anführungszeichen am Anfang oder Ende, Spitzname in der Mitte
     m = re.search(r"(?:^|\s)[“\"'](?=\w)([^“”\"]+?)[”\"'](?=\s|$)", n)
@@ -94,8 +94,21 @@ def person(roh):
     return n, fest or NAME.get(nach.lower(), nach)
 
 
+# Die Quellen schreiben manche Namen mal so, mal so. Es gilt die Schreibweise der neueren Spielzettel und des Spielarchivs.
+GLEICH = {'Ašanin': 'Asanin', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Svěrkoš': 'Sverkos', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
+    'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer'}
+
+# RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
+PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich Karasyov': 'Sergei Karasev', 'Pavel Nikolayevich Kazakov': 'Pavel Kazakov', 'Vladislav Yuryevich Bezborodov': 'Vladislav Bezborodov',
+    'Yevhen Anatoliyovich Aranovskiy': 'Yevhen Aranovskiy', 'Yuriy Sergeyevich Savchenko': 'Yuriy Savchenko', 'Antonio Miguel Mateu Lahoz': 'Antonio Mateu Lahoz', 'Artur Manuel Ribeiro Soares Dias': 'Artur Soares Dias',
+    'Craig Alexander Thomson': 'Craig Thomson', 'Danny Desmond Makkelie': 'Danny Makkelie', 'David F T Syme': 'David Syme', 'Duarte Nuno Pereira Gomes': 'Duarte Gomes', 'Jorge Emanuel Monteiro Coroado': 'Jorge Coroado',
+    'Manuel Jorge Neves Moreira Sousa': 'Jorge Sousa', 'Pedro Proença Oliveira Alves Garcia': 'Pedro Proença', 'Rene H J Temmink': 'René Temmink', 'Robert Charles Paul Wurtz': 'Robert Wurtz',
+    'Stuart Steven Attwell': 'Stuart Attwell', 'Ulf Helmer Johan Eriksson': 'Ulf Eriksson', 'William John Gow': 'William Gow', 'Pablo Augusto Sánchez Ibáñez': 'Pablo Sánchez Ibáñez', 'Marijan Raus': 'Marijan Rauš',
+    'Emilio Carlos Guruceta Muro': 'Emilio Guruceta Muro'}
+
+
 def schoen(s):
-    return s.replace("'", '’')
+    return GLEICH.get(s, s).replace("'", '’')
 
 
 # ---------- RSSSF: Ligaspiele ----------
@@ -289,7 +302,7 @@ def europa_eigen():
             if z.isdigit() and int(z) > 999:
                 d['z'] = int(z)
             if q('Referee'):
-                d['s'] = leute(q('Referee'))
+                d['s'] = PFIFF.get(leute(q('Referee')), leute(q('Referee')))
             a = aufstellung(auf[1]) if auf else None
             if a:
                 d['a'] = a
@@ -353,7 +366,10 @@ def wikitag(s):
 
 def wikitore(s, heim):
     aus = []
-    for z in re.split(r'\n|<br ?/?>', re.sub(r'<!--.*?-->|<ref[^>/]*/>|<ref.*?</ref>', '', s, flags=re.S)):
+    for z in re.split(r'\n|<[bh]r ?/?>', re.sub(r'<!--.*?-->|<ref[^>/]*/>|<ref.*?</ref>', '', s, flags=re.S)):
+        # „{{goal|87}} [[Bradley]] (P)“: Hier steht der Elfmeter hinter dem Namen.
+        dahinter = re.search(r'\((P|OG)\)\s*$', z)
+        z = z[:dahinter.start()] if dahinter else z
         g = re.search(r'\{\{\s*[Gg]oal\s*\|(.*?)\}\}', z)
         name = klar(re.sub(r'\{\{.*?\}\}|\d.*$', '', re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', z))).strip(' *,(){}') if z.strip() else ''
         if g:
@@ -362,7 +378,7 @@ def wikitore(s, heim):
                 q = re.fullmatch(r"(\d{1,3})(?:\s*\+\s*(\d*))?['’]?", x)
                 if q:
                     a = t[i + 1] if i + 1 < len(t) and not t[i + 1][:1].isdigit() else ''
-                    aus.append((int(q[1]) + int(q[2] or 0), int(q[1]) <= 45, heim, 'o' if re.search(r'o\.?g|own', a) else 'p' if 'pen' in a else '', name))
+                    aus.append((int(q[1]) + int(q[2] or 0), int(q[1]) <= 45, heim, {'P': 'p', 'OG': 'o'}[dahinter[1]] if dahinter else 'o' if re.search(r'o\.?g|own', a) else 'p' if 'pen' in a else '', name))
         else:
             for q in re.finditer(r"(\d{1,3})(?:\+(\d+))?['’](?:\s*\(?(pen|o\.g|og|own)[^)]*\)?)?", z):
                 aus.append((int(q[1]) + int(q[2] or 0), int(q[1]) <= 45, heim, {'pen': 'p', None: ''}.get(q[3], 'o'), name))
@@ -589,6 +605,15 @@ def main():
                     melden['Minuten weichen um mehr als vier ab'].append((tag or s['roh'], s['gegner'], wahl['quelle'] + ': ' + kurz(fertig), y.get('f', y['quelle']) + ': ' + kurz(y['t'])))
                 else:
                     verglichen[art, 'gleich'] += 1
+            # Kennt die erste Quelle einen Schützen nicht („?“), hilft die zweite, sonst bleibt der Name leer.
+            for i, x in enumerate(fertig):
+                if x[4] == '?':
+                    da = [r for y in gut[1:] for r in y['t'] if r[2] == x[2] and abs(r[0] - x[0]) < 4 and r[4] and r[4] != '?']
+                    fertig[i] = x[:4] + (schoen(person(da[0][4])[1]) if da else '',)
+                    if da:
+                        d['w'] = next(y['f'][3:].replace('_', ' ') for y in gut[1:] if da[0] in y['t'] and 'f' in y)
+                    else:
+                        melden['Torschütze fehlt'].append((tag, s['gegner'], x))
             for a, b in zip(fertig, fertig[1:]):
                 if a[0] == b[0] and a[1] == b[1] and a[2] != b[2]:
                     melden['Zwei Teams in derselben Minute'].append((tag, s['gegner'], a, b))

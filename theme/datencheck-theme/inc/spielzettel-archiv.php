@@ -17,7 +17,14 @@ const DCT_ZETTEL_ALS_GAST = array( 19770525, 19840531, 19920523 );
  * Große Spiele vor 2026, die bei Suchmaschinen erscheinen dürfen. Alle anderen alten Spielzettel sind für Leser da: Tausende ähnliche Seiten
  * würden die Beiträge verdecken. Fehlt die Torfolge oder gibt es zu dem Tag eine eigene Geschichte, bleibt auch von diesen Spielen die Seite weg.
  */
-const DCT_ZETTEL_GROSS = array();
+const DCT_ZETTEL_GROSS = array(
+	19650814, 19670107, 19671104,
+	19700430, 19701021, 19701104, 19710605, 19711020, 19711103, 19730411, 19730510, 19730523, 19730623, 19750521, 19750614, 19760303, 19760317, 19760612, 19770406, 19770420, 19770521, 19770525, 19780329, 19780412, 19780429, 19790424, 19790509, 19790523,
+	19800319, 19800422, 19800507, 19800521, 19840501, 19840531, 19841011, 19841107, 19851127, 19851211, 19870422,
+	19920407, 19920523, 19950624, 19951014, 19960910, 19960925, 19981030, 19981107,
+	20110423, 20110514, 20110519, 20110525, 20110807, 20120120, 20120321, 20130214, 20130221, 20150322, 20150523, 20151125, 20151205, 20151208, 20160824, 20161101, 20170216, 20170223, 20170309, 20170316, 20170425, 20191207, 20191212,
+	20200311, 20200627, 20201021, 20201027, 20201103, 20201209, 20210108, 20210224, 20211027, 20230218, 20240312,
+);
 
 /** Die Relegation 2011 zählt weder zur Liga noch zum Pokal. Aufgebaut wie dct_pokal(). */
 function dct_relegation() {
@@ -370,7 +377,7 @@ function dct_zettel_quelle( $z ) {
  * Darf der Spielzettel in den Index? Danach richten sich das Robots-Feld und die Sitemap.
  */
 function dct_zettel_im_index( $z ) {
-	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && $z['lauf'] && ! dct_zettel_geschichte( $z ) );
+	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) );
 }
 
 /** Der Beitrag, der genau von diesem Spiel erzählt, sonst null. */
@@ -414,7 +421,7 @@ function dct_zettel_kurztitel( $z ) {
 function dct_zettel_beschreibung( $z ) {
 	$spiel = str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' ' . dct_zettel_stand( $z ) . ( $z['sicher'] ?? true ? ' am ' : ' im ' ) . dct_zettel_tag( $z, 'j. F Y' );
 	$titel = str_replace( "\u{a0}", ' ', dct_zettel_titel( $z ) ) . '. ';
-	$voll  = $z['lauf'] ? array( ': alle Tore, wer wann vorn lag und was es bedeutet.', ': alle Tore und wer wann vorn lag.', ': alle Tore.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': das Ergebnis und was es bedeutet.', ': das Ergebnis.' );
+	$voll  = $z['lauf'] ? array( ': alle Tore, wer wann vorn lag und ' . ( $z['pokal'] ? 'wie es weiterging.' : 'die Tabelle danach.' ), ': alle Tore und wer wann vorn lag.', ': alle Tore.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': das Ergebnis und was es bedeutet.', ': das Ergebnis.' );
 	$voll  = $z['pokal'] && ! $z['lauf'] ? array( ': das Ergebnis, der Weg durch den Wettbewerb und alle Duelle.', $voll[1], $voll[2] ) : $voll;
 	$beste = '';
 	foreach ( array( $titel . $spiel, $spiel ) as $anfang ) {

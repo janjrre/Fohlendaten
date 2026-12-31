@@ -161,6 +161,9 @@ function dct_zettel_satz( $z ) {
 	if ( ! empty( $z['hinweis'] ) ) {
 		return 'nicht gewertet' === $z['hinweis'] ? "Ein $wir:$die, das nicht zählte" : "Mit $wir:$die " . $z['hinweis'];
 	}
+	if ( $lage && $weiter > 0 && 'Finale' === $z['runde'] && '' === $z['zusatz'] ) {
+		return "$wir:$die, Gladbach holt den " . dct_pokal_name( dct_zettel_wett( $z ) );
+	}
 	if ( null === $z['lauf'] ) {
 		return $sieg > 0 ? "Gladbach gewinnt $wir:$die" : ( $sieg ? "Gladbach verliert $wir:$die" : "$wir:$die" . ( $z['pokal'] ? '' : ', ein Punkt' ) );
 	}
@@ -738,9 +741,12 @@ function dct_zettel_fakten( $z ) {
 
 	// Wie oft es dieses Ergebnis gab.
 	$gleich  = array_filter( $bisher, fn( $s ) => $s['tore'] === $wir && $s['gegen'] === $die );
-	$liste[] = $gleich
-		? array( (string) ( count( $gleich ) + 1 ), "Mal $wir:$die aus Gladbacher Sicht", ( $alt ? 'In der Liga von 1965 bis zu diesem Tag. Davor zuletzt ' : 'In der Liga seit 1965. Davor zuletzt ' ) . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
-		: array( '1.', "Mal $wir:$die", $alt ? 'Das hatte es aus Gladbacher Sicht in der Liga seit 1965 noch nie gegeben.' : 'Das gab es aus Gladbacher Sicht in der Liga seit 1965 noch nie.' );
+	// In den ersten Wochen in der Bundesliga war jedes Ergebnis neu.
+	if ( $gleich || count( $bisher ) > 67 ) {
+		$liste[] = $gleich
+			? array( (string) ( count( $gleich ) + 1 ), "Mal $wir:$die aus Gladbacher Sicht", ( $alt ? 'In der Liga von 1965 bis zu diesem Tag. Davor zuletzt ' : 'In der Liga seit 1965. Davor zuletzt ' ) . $am( end( $gleich ) ) . ', ' . $gegen( end( $gleich ) ) . '.' )
+			: array( '1.', "Mal $wir:$die", $alt ? 'Das hatte es aus Gladbacher Sicht in der Liga seit 1965 noch nie gegeben.' : 'Das gab es aus Gladbacher Sicht in der Liga seit 1965 noch nie.' );
+	}
 
 	// Die auffälligste Serie, die mit diesem Spiel weiterläuft.
 	$alle = array_reverse( array_merge( $bisher, array( $dies ) ) );
@@ -859,7 +865,7 @@ function dct_minuten_kopf( $jahr ) {
 	}
 	$alle = array_keys( dct_minuten_jahre( 1965 ) );
 	$rang = array_search( (int) $jahr, $alle, true );
-	$satz = 'Je Spiel lag Gladbach ' . round( $m['schnitt'] ) . ' Minuten vorn.' . ( false === $rang ? '' : ' In dieser Wertung ist das Platz ' . ( $rang + 1 ) . ' von ' . count( $alle ) . ' Spielzeiten seit 1965, deren Torminuten bekannt sind.' );
+	$satz = 'Je Spiel lag Gladbach ' . round( $m['schnitt'] ) . ' Minuten vorn.' . ( false === $rang ? '' : ' In dieser Wertung liegt die Saison auf Platz ' . ( $rang + 1 ) . ' von ' . count( $alle ) . '. Gezählt sind die Spielzeiten seit 1965, deren Torminuten bekannt sind.' );
 	return '<div class="zeit__minuten">' . dct_minuten_legende( $m['summe'] ) . '<p>' . esc_html( $satz . ( $m['fehlt'] ? ' Gerechnet ohne ' . dct_menge( $m['fehlt'], 'Spiel', 'Spiele' ) . ', zu ' . ( 1 === $m['fehlt'] ? 'dem' : 'denen' ) . ' die Torminuten fehlen.' : '' ) ) . '</p><p class="unterzeile">Unter jedem Spiel sein Verlauf vom Anpfiff bis zum Abpfiff: Über der Linie lag Gladbach vorn, darunter hinten.</p></div>';
 }
 
