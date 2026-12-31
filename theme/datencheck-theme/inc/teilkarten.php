@@ -589,7 +589,7 @@ function dct_tb_vergleich( $kurz = '' ) {
 				dct_tb_text( $bild, $n, 'titel', $px, $i ? 1170 : 630, 66, $i ? '#0a1210' : '#00803c', $i ? 'rechts' : 'links' );
 			}
 			foreach ( $werte as $i => $w ) {
-				$y    = 96 + $i * 86;
+				$y    = 96 + ( 6 - count( $werte ) ) * 43 + $i * 86;
 				$hoch = max( 0.0001, (float) $w[1], (float) $w[2] );
 				dct_tb_text( $bild, str_replace( "\u{ad}", '', $w[0] ), 'text', 21, 900, $y + 22, '#4b5a52', 'mitte' );
 				foreach ( array( 1, 2 ) as $k ) {

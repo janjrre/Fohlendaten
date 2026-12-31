@@ -300,7 +300,7 @@ function dct_spieler_spitze() {
 
 /** Was es zu jedem Profi gibt, für Karten und Kacheln. */
 function dct_spieler_was() {
-	return dct_spieler_hat( 'werte' ) ? 'Zahlen, Stärken und Schwächen' : 'jedem Einsatz, Toren und Vorlagen';
+	return dct_spieler_hat( 'werte' ) ? 'Zahlen, Stärken und Schwächen' : 'allen Einsätzen, Toren und Vorlagen';
 }
 
 /**
@@ -735,7 +735,8 @@ function dct_spieler_zeilen( $a, $b ) {
 	if ( 'tw' !== $a['gruppe'] || 'tw' !== $b['gruppe'] ) {
 		$saison[] = array( 'Tore', $a['t'], $b['t'], (string) $a['t'], (string) $b['t'], 0 );
 		$saison[] = array( 'Vorlagen', $a['v'], $b['v'], (string) $a['v'], (string) $b['v'], 0 );
-	} elseif ( null !== $a['zunull'] && null !== $b['zunull'] ) {
+	} elseif ( null !== $a['zunull'] && null !== $b['zunull'] && $a['auf'] && $b['auf'] ) {
+		$saison[] = array( 'Gegentore', $a['auf'][1], $b['auf'][1], (string) $a['auf'][1], (string) $b['auf'][1], 0 );
 		$saison[] = array( 'Spiele ohne Gegentor', $a['zunull'], $b['zunull'], (string) $a['zunull'], (string) $b['zunull'], 0 );
 	}
 	if ( $a['note'] && $b['note'] ) {
@@ -746,7 +747,7 @@ function dct_spieler_zeilen( $a, $b ) {
 	// Was die Mannschaft schaffte, solange einer der beiden spielte, und die Bundesliga im Ganzen.
 	$mit = array_filter( array( dct_spieler_mit( $a )[0] ?? array(), dct_spieler_mit( $b )[0] ?? array() ) );
 	if ( 2 === count( $mit ) && min( $a['min'], $b['min'] ) >= DCT_SPIELER_AB ) {
-		foreach ( array( 1 => 'Tore für Gladbach', 2 => 'Gegentore' ) as $i => $name ) {
+		foreach ( array( 1 => 'Tore der Mannschaft', 2 => 'Gegentore' ) as $i => $name ) {
 			$x = $mit[0][ $i ] / $mit[0][0] * 90;
 			$y = $mit[1][ $i ] / $mit[1][0] * 90;
 
@@ -846,8 +847,11 @@ function dct_spieler_weit( $zeilen ) {
 	if ( ! $aus && ! dct_spieler_gewertet( $zeilen ) ) {
 		foreach ( $zeilen as $titel => $liste ) {
 			foreach ( $liste as $z ) {
-				$z[0]  = 'Alle Jahre in der Bundesliga' === $titel ? 'Bundesliga' . strtolower( $z[0] ) . ' gesamt' : ( 'Mit ihnen auf dem Platz' === $titel ? $z[0] . ' je 90 Minuten' : $z[0] );
-				$aus[] = $z;
+				// Ohne die Überschrift darüber sähen die Tore der Mannschaft aus wie eigene.
+				if ( 'Mit ihnen auf dem Platz' !== $titel ) {
+					$z[0]  = 'Die Saison' === $titel ? $z[0] : 'Bundesliga' . strtolower( $z[0] ) . ' insgesamt';
+					$aus[] = $z;
+				}
 			}
 		}
 		return array_values( array_filter( $aus, fn( $z ) => $z[1] || $z[2] ) );
