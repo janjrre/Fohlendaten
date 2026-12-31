@@ -39,11 +39,12 @@ foreach ( $dct_album as $dct_f ) {
 	</section>
 	<?php endforeach; ?>
 	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content album__text"><?php the_content(); ?></div><?php endif; ?>
-	<dialog class="gross" aria-label="Foto in groß" aria-describedby="gross-was">
-		<div class="gross__oben"><span></span><button type="button" data-zu>Schließen</button></div>
-		<div class="gross__bild"><img alt=""></div>
-		<div class="gross__text"><div class="gross__was" id="gross-was" aria-live="polite"></div><p class="gross__ort"><a class="pfeil" href="#"></a></p></div>
+	<dialog class="gross" aria-label="Foto in groß" aria-describedby="gross-nr gross-foto gross-text">
+		<div class="gross__oben"><span id="gross-nr"></span><button type="button" data-zu>Schließen</button></div>
+		<div class="gross__bild"><img id="gross-foto" alt=""></div>
+		<div class="gross__text"><div class="gross__was"></div><p class="gross__ort"><a class="pfeil" href="#"></a></p></div>
 		<div class="gross__knoepfe"><button type="button" data-weg="-1">Zurück</button><button type="button" data-weg="1" autofocus>Weiter</button></div>
+		<p class="screen-reader-text" role="status"></p>
 	</dialog>
 </main>
 <?php

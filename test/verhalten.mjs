@@ -1178,6 +1178,15 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 	await geladen();
 	const d = await lage();
 	melde( a.auf && a.nr === 1 && c.nr === 2 && d.nr === 1 && [ a, c, d ].every( ( x ) => x.bild && x.text && x.passt ), `${ s } ${ width }: Foto wird groß, weiter und zurück mit Taste und Knopf` + ( a.nr === 1 && c.nr === 2 && d.nr === 1 ? '' : JSON.stringify( [ a, c, d ] ) ) );
+	const sagt = await p.evaluate( () => { const f = document.querySelector( '.gross' ), t = f.getAttribute( 'aria-describedby' ).split( ' ' ).map( ( x ) => document.getElementById( x ) ); return [ f.querySelector( '[role="status"]' ).textContent, t.every( Boolean ) ? t[ 0 ].textContent + '. ' + t[ 1 ].alt + ' ' + t[ 2 ].textContent : '' ]; } );
+	melde( sagt[ 0 ].startsWith( '2 von ' ) && sagt[ 0 ] === sagt[ 1 ], `${ s } ${ width }: Beim Blättern werden Stelle, Bild und Text angesagt` + ( sagt[ 0 ] === sagt[ 1 ] ? '' : JSON.stringify( sagt ) ) );
+	if ( width < 400 ) {
+		// So groß ist das Fenster am Computer bei vierfacher Vergrößerung.
+		await p.setViewportSize( { width: 320, height: 256 } );
+		const eng = await p.evaluate( () => { const f = document.querySelector( '.gross' ), r = ( q ) => f.querySelector( q ).getBoundingClientRect(), i = r( 'img' ), k = r( '[data-weg="1"]' ); return { bild: Math.round( i.width ) + 'x' + Math.round( i.height ), quer: f.scrollWidth, knopf: k.top >= 0 && k.bottom <= innerHeight && k.right <= innerWidth, rollt: f.scrollHeight > f.clientHeight }; } );
+		melde( eng.bild === '320x154' && eng.quer <= 320 && eng.knopf && eng.rollt, `${ s }: Stark vergrößert bleibt das Foto groß, der Rest rollt (${ Object.values( eng ).join( ', ' ) })` );
+		await p.setViewportSize( { width, height } );
+	}
 	await p.keyboard.press( 'ArrowRight' );
 	await p.click( '.gross [data-zu]' );
 	await p.waitForFunction( () => ! location.hash );
