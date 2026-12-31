@@ -1182,9 +1182,19 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 	melde( sagt[ 0 ].startsWith( '2 von ' ) && sagt[ 0 ] === sagt[ 1 ], `${ s } ${ width }: Beim Blättern werden Stelle, Bild und Text angesagt` + ( sagt[ 0 ] === sagt[ 1 ] ? '' : JSON.stringify( sagt ) ) );
 	if ( width < 400 ) {
 		// So groß ist das Fenster am Computer bei vierfacher Vergrößerung.
+		await p.keyboard.press( 'Escape' );
+		await p.waitForFunction( () => ! location.hash );
 		await p.setViewportSize( { width: 320, height: 256 } );
-		const eng = await p.evaluate( () => { const f = document.querySelector( '.gross' ), r = ( q ) => f.querySelector( q ).getBoundingClientRect(), i = r( 'img' ), k = r( '[data-weg="1"]' ); return { bild: Math.round( i.width ) + 'x' + Math.round( i.height ), quer: f.scrollWidth, knopf: k.top >= 0 && k.bottom <= innerHeight && k.right <= innerWidth, rollt: f.scrollHeight > f.clientHeight }; } );
-		melde( eng.bild === '320x154' && eng.quer <= 320 && eng.knopf && eng.rollt, `${ s }: Stark vergrößert bleibt das Foto groß, der Rest rollt (${ Object.values( eng ).join( ', ' ) })` );
+		await p.locator( '.album__fotos figure > a' ).nth( 1 ).press( 'Enter' );
+		await p.waitForTimeout( 300 );
+		const eng = await p.evaluate( () => { const f = document.querySelector( '.gross' ), r = ( q ) => f.querySelector( q ).getBoundingClientRect(), i = r( 'img' ), k = r( '[data-weg="1"]' ); return { bild: Math.round( i.width ) + 'x' + Math.round( i.height ), quer: f.scrollWidth, knopf: k.top >= 0 && k.bottom <= innerHeight && k.right <= innerWidth, rollt: f.scrollHeight > f.clientHeight, oben: f.scrollTop }; } );
+		melde( eng.bild === '320x154' && eng.quer <= 320 && eng.knopf && eng.rollt && 0 === eng.oben, `${ s }: Stark vergrößert bleibt das Foto groß, der Rest rollt (${ Object.values( eng ).join( ', ' ) })` );
+		const verdeckt = [];
+		for ( let i = 0; i < 8; i++ ) {
+			await p.keyboard.press( 'Tab' );
+			verdeckt.push( await p.evaluate( () => { const a = document.activeElement; return a.matches( '.gross__text a' ) && a.getBoundingClientRect().bottom > document.querySelector( '.gross__knoepfe' ).getBoundingClientRect().top ? a.textContent : ''; } ) );
+		}
+		melde( ! verdeckt.some( Boolean ), `${ s }: Stark vergrößert verdecken die Knöpfe keinen Link mit Fokus` + verdeckt.filter( Boolean ).map( ( x ) => ` (${ x })` ).join( '' ) );
 		await p.setViewportSize( { width, height } );
 	}
 	await p.keyboard.press( 'ArrowRight' );
