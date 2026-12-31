@@ -84,6 +84,8 @@ const pruefe = () => {
 		let da = document.elementFromPoint( x, y );
 		// In einer Reihe zum Wischen zählt, ob der Link nach dem Hinwischen zu treffen ist. Safari 15 maß ihn einmal halb am Rand.
 		if ( da && da !== e && da.contains( e ) ) {
+			// Safari 15 rückt danach noch auf das nächste Foto ein. Ohne Einrasten stimmt die gemessene Stelle.
+			da.style.scrollSnapType = 'none';
 			e.scrollIntoView( { block: 'center', inline: 'center' } );
 			r = e.getClientRects()[ 0 ];
 			x = r.left + r.width / 2;
