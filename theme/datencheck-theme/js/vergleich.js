@@ -1,15 +1,21 @@
-/* Spielervergleich: neue Auswahl lädt sofort, das Ergebnis gibt es als Bild zum Teilen. */
+/* Spielervergleich: neue Auswahl lädt sofort, mit der Tastatur erst auf Knopfdruck, das Ergebnis gibt es als Bild zum Teilen. */
 ( () => {
 	const form = document.querySelector( '.zweikampf form' );
 	if ( ! form ) return;
 	const [ a, b ] = form.querySelectorAll( 'select' );
-	let zuletzt = [ a.value, b.value ];
+	let zuletzt = [ a.value, b.value ], zeiger = false;
+	// Zweimal derselbe heißt: Die beiden tauschen die Seiten.
+	const tausche = () => { if ( a.value === b.value ) { if ( a.value === zuletzt[ 1 ] ) b.value = zuletzt[ 0 ]; else a.value = zuletzt[ 1 ]; } };
+	// Mit Maus und Finger lädt die Auswahl sofort. Mit den Pfeiltasten springt sie von Name zu Name, da käme man nie bis zum dritten. Dann erscheint der Knopf.
+	const mitKnopf = () => { zeiger = false; form.classList.remove( 'ist-flink' ); };
 	form.classList.add( 'ist-flink' );
+	form.addEventListener( 'pointerdown', () => { zeiger = true; } );
+	form.addEventListener( 'keydown', mitKnopf );
+	form.addEventListener( 'keyup', mitKnopf );
+	form.addEventListener( 'submit', tausche );
 	form.addEventListener( 'change', () => {
-		// Zweimal derselbe heißt: Die beiden tauschen die Seiten.
-		if ( a.value === b.value ) { if ( a.value === zuletzt[ 1 ] ) b.value = zuletzt[ 0 ]; else a.value = zuletzt[ 1 ]; }
-		zuletzt = [ a.value, b.value ];
-		form.requestSubmit ? form.requestSubmit() : form.submit();
+		if ( ! zeiger ) { mitKnopf(); return; }
+		if ( form.requestSubmit ) form.requestSubmit(); else { tausche(); form.submit(); }
 	} );
 	// Nach „Zurück“ zeigt mancher Browser die alte Auswahl über den neuen Zahlen.
 	addEventListener( 'pageshow', () => { form.reset(); zuletzt = [ a.value, b.value ]; } );

@@ -2193,7 +2193,7 @@ mark.offen { padding: 0 .25rem; }
 .partie__spiele > div { min-width: 0; padding-right: .75rem; }
 .partie h4 { font: 700 var(--t3)/1.2 var(--text); letter-spacing: 0; } .partie h4 b { display: inline-block; margin-right: .35rem; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; }
 .partie h4 span { display: inline-block; }
-.partie__spiele p { margin-top: .2rem; font-size: var(--t2); line-height: 1.35; color: var(--leise); }
+.partie__spiele p { margin-top: .2rem; font-size: var(--t2); line-height: 1.35; color: var(--leise); overflow-wrap: anywhere; }
 .partie__spiele ol { max-width: 22rem; margin-top: .5rem; list-style: none; font-size: var(--t2); line-height: 1.35; }
 .partie__spiele li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .35rem; padding-block: .2rem; border-top: 1px solid var(--strich); font-variant-numeric: tabular-nums; }
 .partie__spiele li i { font-style: normal; color: var(--leise); } .partie__spiele small { font-size: var(--t1); color: var(--leise); }
@@ -3120,7 +3120,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 }
 @media (forced-colors: active) {
 	/* Knöpfe ohne Rand sähen aus wie Text, weiße Regler auf weißem Grund wären weg. Der Text über den Säulen bekommt seinen Grund zurück, sonst steht der Fokusrahmen auf Schwarz. */
-	.knopf, .reise__lauf button, .abpfiff__tafel button, .torzeit__uhr button { border: 1px solid ButtonText; }
+	.knopf, .reise__lauf button, .karte__wahl button, .abpfiff__tafel button, .torzeit__uhr button { border: 1px solid ButtonText; }
 	[data-schritt][data-schritt][aria-disabled="true"] { border-color: GrayText; color: GrayText; }
 	.torzeit__anzeige { background: Canvas content-box; }
 	.raetsel__leiste input:focus-visible, .abpfiff__feld:has(input:focus-visible), .zeiten__raster :focus-visible, .endspiele li:has(a:focus-visible), .ergebnisse button:focus-visible { outline-color: Highlight !important; }
@@ -3138,7 +3138,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.trainer__legende, .trainer__liste svg, .balken { background: #fff; color: #000; } .gegen__balken, .gegen__feld { background: var(--schwarz); color: #fff; }
 	.lauf__bild, .jahre__bild { background: var(--flaeche); color: #fff; }
 	.damals__bild .verlauf__feld { background: #fff; color: #000; }
-	.archiv__filter input:checked + span, .tipps :checked + span, .damals__kurz [aria-pressed="true"], .tabellenwahl [aria-pressed="true"], .halten li [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+	.archiv__filter input:checked + span, .tipps :checked + span, .damals__kurz [aria-pressed="true"], .tabellenwahl [aria-pressed="true"], .trainer__sort [aria-pressed="true"], .halten li [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 	.verlauf:not(.verlauf--damals) path { stroke: CanvasText; }
 	.skala { forced-color-adjust: none; background: linear-gradient(CanvasText, CanvasText) 0 50% / 100% 2px no-repeat; }
 	:is(.skala, .namen__mitte)::before { border-color: CanvasText; }
@@ -3178,7 +3178,12 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	:is(.abpfiff__feld, .lage__linie) .ist-danach, :is(.abpfiff__feld, .lage__linie) .ist-danach path { stroke: GrayText; stroke-dasharray: 3 5; }
 	:is(.abpfiff__feld .lauf__zeiger, .lage__linie i), .abpfiff__feld .lauf__zeiger::after { forced-color-adjust: none; background: Highlight; }
 	.torzeit__saeulen { background: var(--schwarz); } .torzeit__zeiger, .torzeit__zeiger::after { background: Highlight; } .torzeit__bild:has(input:focus-visible) .torzeit__zeiger::after { outline-color: CanvasText; }
-	.spieltag__tabelle th i::before { background: CanvasText; }
+	.spieltag__tabelle th i::before, .hanteln .ist-top > div::before, .kopf__live.ist-live::before { background: CanvasText; }
+	/* Hinter jede Schrift legt der Browser hier eine Fläche. Bei sehr großen Zahlen reicht sie über die Zeile davor, deshalb kommt die nach vorn. */
+	.blatt__kalender > :first-child, .abschnitt--gestrichen > p:not(.riesig) { position: relative; z-index: 1; }
+	.riesig span::after { background: Highlight; } .weg100__opta::before { forced-color-adjust: none; outline: 1px solid CanvasText; }
+	/* Der gezeichnete Pfeil im Auswahlfeld wäre je nach Grund unsichtbar, der vom Browser passt immer. */
+	:is(.archiv__filter, .damals__wahl, .jedes__wahl, .deine__was, .reise__wahl, .zweikampf) select { appearance: auto; padding-right: .5rem; background-image: none; }
 	.reise__mond text { fill: CanvasText; } .reise__mond circle { fill: CanvasText; }
 }
 @media print {
@@ -3433,7 +3438,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 19.9em) { .tipp__team { grid-template-columns: minmax(0, 1fr); gap: 0; } .tipp__team span { grid-template-columns: 1fr 1.6em 1fr; } }
 /* Bis das Skript die Tipps gelesen hat, bleibt weg, was es gleich ändert oder verschiebt. Kommt es nicht, erscheint alles nach zwei Sekunden. */
 @media (scripting: enabled) { .tipp:not(.ist-bereit) :is(.tipp__stand, .tipp__fuss, .tipp__team input, .tipp__zettel > :not(h2, .tipp__tafel)) { visibility: hidden; animation: tipp-da 0s 2s forwards; } } @keyframes tipp-da { to { visibility: visible; } }
-@media (forced-colors: active) { .tipp__team, .tipp__mein, .tipp__tabelle td b { border: 1px solid; } .tipp__leiste :is(span, i), .tipp__legende span::before { forced-color-adjust: none; } }
+/* Auch hier liegen die Zeilen neben den großen Zahlen vorn, sonst deckt deren Fläche sie zu. */
+@media (forced-colors: active) { .tipp__stand :is(h2, dt) { position: relative; z-index: 1; } .tipp__team, .tipp__mein, .tipp__tabelle td b { border: 1px solid; } .tipp__leiste :is(span, i), .tipp__legende span::before { forced-color-adjust: none; } }
 @media print { .tipp :is(.tipp__knoepfe, .tipp__mehr, .tipp__verwalten, [data-um]) { display: none; } .tipp__kopf { background: none; color: #000; } }
 
 /* ---------- Spieler ---------- */
@@ -3540,7 +3546,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profis__teil { margin-top: 2rem; } .profis__liste .profis__teil h2 { margin: 0; }
 .profis__spiele { container-type: inline-size; display: flex; margin: .75rem 0 0 3.75rem; font: 700 var(--t1)/1.4rem var(--text); text-align: center; } .profis__spiele[hidden] { display: none; }
 .profis__spiele span { flex: 1; min-width: 0; padding-right: calc(10% / var(--n)); background: var(--gruen) content-box; color: #fff; } .profis__spiele .ist-u { background-color: var(--remis); color: #000; } .profis__spiele .ist-n { background-color: var(--schwarz); }
-.profis__spiele span { font-size: min(var(--t1), 80cqw / var(--n)); } .profis__spiele.ist-eng span { height: .5rem; font-size: 0; }
+.profis__spiele span { font-size: min(var(--t1), 80cqw / var(--n)); }
+/* Ab dem 21. Spieltag ist auf dem Handy kein Platz mehr für die Buchstaben. Dann zeigt die Höhe, wie es ausging. */
+@container (max-width: 30rem) { .profis__spiele.ist-eng span { align-self: flex-end; height: 1rem; font-size: 0; } .profis__spiele.ist-eng .ist-u { height: .55rem; } .profis__spiele.ist-eng .ist-n { height: .2rem; } }
 :is(.profis, .zweikampf) .zeiten__fuss :is(p, .klein) { color: var(--grau); }
 
 .zweikampf__kopf form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; max-width: 44rem; margin-top: 1.25rem; }
@@ -3571,7 +3579,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 19.5rem) {
 	:is(.messwerte, .gegenueber, .stationen) :is(tr, tbody, thead, caption) { display: block; } :is(.messwerte, .gegenueber) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; border-top: 1px solid var(--linie); }
 	:is(.messwerte, .gegenueber) tbody :is(th, td) { padding: .15rem 0; border: 0; } :is(.messwerte, .gegenueber) tbody th { grid-column: 1 / -1; width: auto; padding-top: .5rem; text-align: left; -webkit-hyphens: auto; hyphens: auto; } .messwerte tbody td:last-child { width: auto; }
-	.messwerte thead { display: none; }
+	.zweikampf__kopf form { grid-template-columns: minmax(0, 1fr); }
 	.gegenueber tbody th { order: -1; text-align: center; } .gegenueber tbody td { padding-bottom: .5rem; } .gegenueber tbody td:first-child { margin-right: 2px; text-align: left; } .gegenueber tbody td:last-child { margin-left: 2px; text-align: right; }
 	.gegenueber thead tr { display: flex; justify-content: space-between; } .gegenueber thead th:nth-child(2) { width: auto; }
 	.stationen tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .5rem 0; border-bottom: 1px solid var(--linie); } .stationen :is(th, td):nth-child(n) { padding: 0; border: 0; text-align: left; } .stationen :is(th, td):nth-child(-n + 2) { grid-column: 1 / -1; }
@@ -3604,6 +3612,16 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zweikampf__spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); align-items: start; gap: 0 4rem; } .zweikampf__spalten .gegenueber thead th:nth-child(2) { width: 12rem; }
 	.zweikampf__spalten.ist-drei > div { display: contents; } .ist-drei > :first-child > :last-child { grid-area: 1 / 2 / span 2; } .ist-drei > :last-child > table { grid-column: 1; }
 	.zweikampf__werte { padding-top: 3rem; } .gegenueber td i { height: 1rem; } .gegenueber td b { font-size: var(--g3); }
+}
+/* Kontrastmodus: Säulen und Balken bleiben stehen, in den Farben des Systems. Die Fläche hinter der Rückennummer darf „Alle Spieler“ nicht zudecken. */
+@media (forced-colors: active) {
+	:is(.einsatz, .messwerte, .gegenueber, .profis__liste) i, :is(.einsatz, .profis__liste) u, .einsatz .ist-offen, .messwerte i::after { forced-color-adjust: none; }
+	.einsatz i, .messwerte i::after, .gegenueber td:nth-child(n) i { background: CanvasText; }
+	.profis__liste i { background: linear-gradient(GrayText, GrayText) bottom / 100% 1px no-repeat; } .profis__liste i path { fill: CanvasText; } .profis__liste u { border-color: CanvasText; background: Canvas; }
+	.einsatz .ist-bank i { background: GrayText; } .einsatz .ist-offen { background: repeating-linear-gradient(0deg, transparent 0 5px, GrayText 5px 6px); }
+	.einsatz u { border-color: Canvas; } .einsatz .ist-tor { background: Canvas; }
+	.messwerte i[class] { background: linear-gradient(90deg, CanvasText var(--p), transparent 0); outline: 1px solid CanvasText; }
+	.profi__kopf .blaettern { position: relative; z-index: 1; }
 }
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
@@ -3639,5 +3657,5 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zehner :is(i, u), .geruecht__gruende li::before, .geruecht__gruende li::after, .leiter__legende span::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .geruecht__kopf, .geruecht__gruende li, .belege li, .stufen > div { break-inside: avoid; }
 }
 @media (forced-colors: active) {
-	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } .zehner i, .geruecht__gruende li::before, .geruecht__gruende li::after { background: CanvasText; } .zehner u { outline: 1px solid GrayText; }
+	.leiter__kommt a, .leiter__legende .ist-kommt::before { forced-color-adjust: none; } .leiter__kommt a:focus-visible { outline-color: Highlight; } .zehner i, .geruecht__gruende [class] li::before, .geruecht__gruende [class] li::after { background: CanvasText; } .zehner u { outline: 1px solid GrayText; }
 }

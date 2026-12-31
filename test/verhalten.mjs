@@ -536,7 +536,9 @@ for ( const s of liste( 'TIPP' ) ) {
 		const plus = p.locator( '[data-um="1"]' ), feld = p.locator( '.tipp__team input' );
 		await plus.first().click(); await plus.first().click(); await plus.last().click(); await p.locator( '[data-um="-1"]' ).last().click(); await plus.last().click();
 		const davor = [ await ort( p ), await feld.first().inputValue(), await feld.last().inputValue(), await sieht( p, '[data-steht]' ), await p.locator( 'main' ).innerText() ];
+		const ansage = await p.locator( '[data-ansage][role="status"]' ).textContent();
 		await p.click( '[data-abgabe] button' );
+		melde( ansage === `${ ( await p.locator( '.tipp__team label b' ).last().textContent() ) }: 1`, `${ s } ${ w }: Plus und Minus sagen den neuen Stand an (${ ansage })` );
 		melde( davor[ 0 ] === null && davor[ 1 ] + davor[ 2 ] === '21' && ! davor[ 3 ] && ! /Rechnung tippt 1:2/.test( davor[ 4 ] ) && ( await ort( p ) )?.length === 5 && await text( p, '[data-antwort]' ) === 'Dein Tipp steht: 2:1. Die Rechnung tippt 1:2.' && await p.evaluate( () => document.activeElement.matches( '[data-steht]' ) ), `${ s } ${ w }: Erst „Tipp abgeben“ speichert, erst dann zeigt die Rechnung ihren Tipp` );
 		await p.reload( { waitUntil: 'load' } );
 		const wieder = await feld.first().inputValue() + await feld.last().inputValue() + await text( p, '.tipp__liste [aria-current] .tipp__mein' );
@@ -1087,16 +1089,30 @@ for ( const s of liste( 'ZWEI' ) ) {
 	const wer = () => p.evaluate( () => [ ...document.querySelectorAll( '.zweikampf select' ) ].map( ( w ) => w.value ).join() + '|' + [ ...document.querySelectorAll( '.zweikampf__namen a' ) ].map( ( a ) => a.href.split( '/' ).at( -2 ) ).join() );
 	const [ a, b1 ] = ( await wer() ).split( '|' )[ 0 ].split( ',' );
 	const dritter = await p.evaluate( ( da ) => [ ...document.querySelectorAll( '#w-b option' ) ].map( ( o ) => o.value ).find( ( w ) => ! da.includes( w ) ), [ a, b1 ] );
-	await Promise.all( [ p.waitForURL( ( u ) => u.search.includes( dritter ) ), p.selectOption( '#w-b', dritter ) ] );
+	// Wer mit Maus oder Finger auswählt, hat das Feld vorher berührt.
+	const tippe = async ( feld, wert ) => { await p.dispatchEvent( feld, 'pointerdown' ); await p.selectOption( feld, wert ); };
+	await Promise.all( [ p.waitForURL( ( u ) => u.search.includes( dritter ) ), tippe( '#w-b', dritter ) ] );
 	await p.waitForLoadState( 'load' );
 	melde( await wer() === `${ a },${ dritter }|${ a },${ dritter }`, `${ s }: Eine neue Auswahl lädt sofort (${ dritter })` );
-	await Promise.all( [ p.waitForURL( ( u ) => u.searchParams.get( 'a' ) === dritter ), p.selectOption( '#w-a', dritter ) ] );
+	await Promise.all( [ p.waitForURL( ( u ) => u.searchParams.get( 'a' ) === dritter ), tippe( '#w-a', dritter ) ] );
 	await p.waitForLoadState( 'load' );
 	melde( await wer() === `${ dritter },${ a }|${ dritter },${ a }`, `${ s }: Zweimal derselbe tauscht die Seiten` );
 	await p.goBack( { waitUntil: 'load' } );
 	await p.waitForTimeout( 100 );
 	const w = ( await wer() ).split( '|' );
 	melde( w[ 0 ] === w[ 1 ], `${ s }: Nach „Zurück“ passen Auswahl und Zahlen zusammen (${ w[ 0 ] })` );
+	// Mit der Tastatur geht es Name für Name weiter. Erst der Knopf lädt, und er ist mit der Tabtaste der nächste nach den Feldern.
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const ohne = await p.locator( '.zweikampf form .knopf' ).isVisible(), alt = p.url();
+	await p.focus( '#w-b' );
+	for ( let i = 0; i < 3; i++ ) { await p.keyboard.press( 'Shift' ); await p.evaluate( ( i ) => { const w = document.querySelector( '#w-b' ); w.selectedIndex = ( w.selectedIndex + 1 ) % w.options.length; w.dispatchEvent( new Event( 'change', { bubbles: true } ) ); }, i ); }
+	await p.waitForTimeout( 300 );
+	const ziel = await p.evaluate( () => [ ...document.querySelectorAll( '.zweikampf select' ) ].map( ( f ) => f.value ).join() ), blieb = p.url() === alt && await p.evaluate( () => document.activeElement.id === 'w-b' );
+	await p.focus( '.zweikampf form .knopf' );
+	await Promise.all( [ p.waitForURL( ( u ) => u.href !== alt ), p.keyboard.press( 'Enter' ) ] );
+	await p.waitForLoadState( 'load' );
+	const titel = await p.title(), namen = await p.evaluate( () => [ ...document.querySelectorAll( '.zweikampf select' ) ].map( ( f ) => f.selectedOptions[ 0 ].textContent ).join( ' und ' ) );
+	melde( ! ohne && blieb && ( await wer() ).split( '|' )[ 0 ] === ziel && titel.startsWith( `${ namen } im Vergleich` ), `${ s }: Mit der Tastatur lädt erst der Knopf, beide Namen stehen im Titel (${ titel })` );
 	await p.close();
 }
 // Bild zum Teilen: Karte in 1080 mal 1350, Link kopieren, Fenster schließen und Fokus zurück. Mit Teilen-Menü geht die Datei dorthin.

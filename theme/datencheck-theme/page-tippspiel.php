@@ -33,6 +33,7 @@ while ( have_posts() ) :
 					</div>
 					<?php endforeach; ?>
 				</fieldset>
+				<span class="screen-reader-text" role="status" data-ansage></span>
 				<p class="tipp__knoepfe" data-abgabe><button class="knopf" disabled>Tipp abgeben</button></p>
 				<div class="tipp__steht" data-steht role="group" aria-labelledby="t-antwort" tabindex="-1" hidden>
 					<p data-antwort id="t-antwort"></p>

@@ -45,6 +45,43 @@ for ( const colorScheme of art === 'webkit' ? [] : [ 'light', 'dark' ] ) {
 		( await p.evaluate( blass ) ).forEach( ( x ) => melde( 'Kontrastmodus', colorScheme, s, x ) );
 	}
 }
+// Im Kontrastmodus darf keine Säule, kein Balken und kein Zeichen verschwinden, und was gewählt ist, muss anders aussehen als der Rest. Verläufe auf Fotos sind nur Zierde.
+const formen = () => {
+	const zahlen = ( s ) => { const m = s.match( /[\d.]+/g ) || [ 0, 0, 0, 0 ]; return [ m.slice( 0, 3 ).join(), +( m[ 3 ] ?? 1 ) ]; }, zeigt = ( e ) => e.checkVisibility( { visibilityProperty: true, opacityProperty: true } );
+	const grund = ( e ) => { for ( ; e; e = e.parentElement ) { const c = zahlen( getComputedStyle( e ).backgroundColor ); if ( c[ 1 ] > .95 ) return c[ 0 ]; } return '255,255,255'; };
+	const ort = ( e ) => { const w = []; for ( ; e !== document.body; e = e.parentElement ) w.unshift( [ ...e.parentElement.children ].indexOf( e ) ); return w.join( '/' ); };
+	const klasse = ( e ) => { const k = e.closest( '[class]:not([class=""])' ); return `${ k?.getAttribute( 'class' ) } ${ k === e ? '' : e.tagName.toLowerCase() }`.trim(); };
+	const gemalt = {}, gleich = new Set();
+	for ( const e of document.querySelectorAll( 'body *' ) ) {
+		if ( e.closest( 'svg, script, style, noscript, .screen-reader-text, .tore, [class*="foto"], .aufmacher__bild, .quizseite__bild' ) || ! zeigt( e ) ) continue;
+		const r = e.getBoundingClientRect();
+		for ( const teil of [ '', '::before', '::after' ] ) {
+			const k = getComputedStyle( e, teil || null );
+			if ( teil ? k.content !== '""' || k.display === 'none' : e.textContent.trim() || r.width < 2 || r.height < 2 || e.matches( 'img, input, video, dialog' ) || e.querySelector( 'img, svg, input' ) ) continue;
+			const unten = grund( teil ? e : e.parentElement ), [ farbe, deckt ] = zahlen( k.backgroundColor );
+			gemalt[ ort( e ) + teil ] = [ klasse( e ) + teil, deckt > .1 && farbe !== unten || k.backgroundImage !== 'none' || k.outlineStyle !== 'none' && parseFloat( k.outlineWidth ) > 0 || [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( x ) => parseFloat( k[ `border${ x }Width` ] ) && zahlen( k[ `border${ x }Color` ] )[ 1 ] > .1 && zahlen( k[ `border${ x }Color` ] )[ 0 ] !== unten ) ];
+		}
+	}
+	const bild = ( e ) => [ e, ...e.children ].map( ( x ) => [ null, '::before', '::after' ].map( ( teil ) => { const k = getComputedStyle( x, teil ); return teil && k.content === 'none' ? '' : [ k.color, k.backgroundColor, k.backgroundImage, k.borderTopWidth, k.borderBottomWidth, k.borderBottomColor, k.outlineStyle, k.textDecorationLine, k.fontWeight, teil && k.content ].join(); } ).join( '|' ) ).join( '\n' );
+	for ( const e of document.querySelectorAll( '[aria-pressed="true"], [aria-selected="true"], input:checked' ) ) {
+		const feld = e.matches( 'input' ), da = feld ? e.nextElementSibling : e, art = e.hasAttribute( 'aria-pressed' ) ? 'aria-pressed' : 'aria-selected';
+		const daneben = [ ...e.closest( 'ul, ol, [role="group"], fieldset, p, div' ).querySelectorAll( feld ? 'input:not(:checked) + *' : `[${ art }="false"]` ) ].find( zeigt );
+		if ( da && daneben && zeigt( da ) && bild( da ) === bild( daneben ) ) gleich.add( `${ klasse( da ) } „${ da.textContent.trim().slice( 0, 30 ) }“` );
+	}
+	return { gemalt, gleich: [ ...gleich ] };
+};
+if ( art === 'chromium' ) {
+	const p = await auf( b, { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' } );
+	for ( const s of seiten ) {
+		await p.emulateMedia( { forcedColors: 'none' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const vorher = await p.evaluate( formen );
+		await p.emulateMedia( { forcedColors: 'active' } );
+		const nachher = await p.evaluate( formen );
+		new Set( Object.entries( vorher.gemalt ).filter( ( [ ort, [ , da ] ] ) => da && nachher.gemalt[ ort ]?.[ 1 ] === false ).map( ( [ , [ name ] ] ) => name ) ).forEach( ( x ) => melde( 'Kontrastmodus', s, `verschwindet: ${ x }` ) );
+		nachher.gleich.filter( ( x ) => ! vorher.gleich.includes( x ) ).forEach( ( x ) => melde( 'Kontrastmodus', s, `gewählt sieht aus wie nicht gewählt: ${ x }` ) );
+	}
+}
 // Der Fokusrahmen muss auf seinem Grund zu sehen sein. Er sitzt am Element selbst, an einem Kasten darum oder am Text daneben.
 const rahmen = () => {
 	const zahlen = ( s ) => s.match( /[\d.]+/g ).map( Number ), hell = ( s ) => { const [ r, g, b ] = zahlen( s ).map( ( x ) => ( x /= 255, x <= .04045 ? x / 12.92 : ( ( x + .055 ) / 1.055 ) ** 2.4 ) ); return .2126 * r + .7152 * g + .0722 * b; };
