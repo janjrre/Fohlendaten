@@ -102,6 +102,13 @@ const pruefe = () => {
 	zu.forEach( ( e ) => { e.open = true; } );
 	const leer = document.scrollingElement.scrollHeight - Math.max( innerHeight, fuss ? fuss.getBoundingClientRect().bottom + scrollY : Infinity );
 	if ( leer > 2 ) o.push( 'Hinter der Fußzeile kommen noch ' + Math.round( leer ) + ' Pixel' );
+	// Safari 18 rechnet Prozenthöhen im Raster anders: Das Foto lag dort über der eigenen Bildzeile.
+	for ( const f of document.querySelectorAll( 'figure' ) ) {
+		const i = f.querySelector( 'img' ), c = f.querySelector( 'figcaption' );
+		if ( ! i || ! c || ! i.checkVisibility() || ! c.checkVisibility() ) continue;
+		const a = i.getBoundingClientRect(), b = c.getBoundingClientRect();
+		if ( a.height && b.height && a.bottom > b.top + 2 && a.top < b.bottom - 2 && a.right > b.left + 2 && a.left < b.right - 2 ) o.push( 'Foto liegt über der Bildzeile: ' + c.textContent.trim().slice( 0, 40 ) );
+	}
 	zu.forEach( ( e ) => { e.open = false; } );
 	// Die Zahl am längsten Balken darf nicht über den Rand ragen.
 	for ( const w of document.querySelectorAll( '.dcw-diagramm__wert' ) ) if ( w.checkVisibility() && w.getBoundingClientRect().right - parseFloat( getComputedStyle( w ).paddingRight ) > w.closest( '.dcw-diagramm' ).getBoundingClientRect().right + 1 ) o.push( 'Zahl am Balken abgeschnitten: ' + w.textContent.trim() );
