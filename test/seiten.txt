@@ -1,0 +1,90 @@
+# Diese Seiten der Testwebsite prüfen die Läufe auf GitHub, eine je Zeile. Neue Seite: hier eintragen, sonst nirgends.
+# Mit „ alt“ dahinter gehört sie auch zu den Läufen mit älteren Browsern und älteren iPhones.
+# Alle Seiten auf einmal liest test/rundgang.mjs. Hier stehen die, bei denen sich das Ansehen lohnt.
+/ alt
+/saison/ alt
+/transfers/ alt
+/rettungsrechner/ alt
+/quiz/ alt
+/geburtstag/ alt
+/spielarchiv/ alt
+/jedes-spiel/ alt
+/minute-fuer-minute/ alt
+/torjaeger/ alt
+/gladbacher/ alt
+/gladbacher/jupp-heynckes/ alt
+/gladbacher/uwe-kamps/ alt
+/ueberraschungen/ alt
+/zu-hause/ alt
+/saisonschal/ alt
+/saisonschal/1970-71/ alt
+/torjaeger/guenter-netzer/
+/auswaerts/ alt
+/deine-spiele/ alt
+/tippspiel/ alt
+/tippspiel/?tipps=1 alt
+/geschichte/ alt
+/fotos/ alt
+/stadionheft/ alt
+/grosse-abende/ alt
+/spielzeiten/ alt
+/spielzeiten/1970-71/ alt
+/spielzeiten/2006-07/
+/spielzeiten/1974-75/
+/spielzeiten/2001-02/
+/saison/1970-71/gladbach-bremen/
+/saison/1971-72/europa-gladbach-inter-mailand/ alt
+/saison/1983-84/pokal-bayern-gladbach/ alt
+/saison/2000-01/gladbach-mannheim/
+/saison/1970-71/europa-everton-gladbach/
+/saison/2010-11/gladbach-koeln/ alt
+/gladbacher/lothar-matthaeus/
+/pokal/ alt
+/abpfiff/ alt
+/prognose/ alt
+/spieltag/ alt
+/spieltag/13/ alt
+/spieltag/20/ alt
+/trainer/ alt
+/trainer/hennes-weisweiler/ alt
+/trainer/hans-meyer/
+/trainer/alexander-blessin/
+/duelle/ alt
+/duelle/bayern/ alt
+/duelle/st-pauli/
+/duelle/wuppertal/
+/spieler/ alt
+/spieler/anton-ast/
+/spieler/dirk-dorn/ alt
+/spieler/maximilian-langenhorst-beispielmann/
+/spieler/otto-olive/
+/spieler/gerd-ginster/
+/vergleich/ alt
+/vergleich/?a=sven-schwarzerle&b=emil-eiche
+/raetsel/ alt
+/deine-elf/ alt
+/begriffe/
+/category/datencheck/
+/category/vorbericht/
+/category/gegner/
+/category/kull/ alt
+/category/fans/ alt
+/fans-trommel/ alt
+/fans-reise/
+/zweikaempfe/ alt
+/chancen/ alt
+/vorbericht/ alt
+/ohne-bild/
+/kull-2004/
+/kull-1978/
+/kull-1973/ alt
+/kull-1971/
+/kull-1971-herbst/
+/kull-1970/
+/kull-1919/ alt
+/ueber/ alt
+/bildnachweise/
+/stoebern/ alt
+/?s=gladbach alt
+/?s=favre+1971
+/gibtsnicht/ alt

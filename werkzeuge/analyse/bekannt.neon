@@ -1,0 +1,73 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access property \$name on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../../plugin/datencheck-werkzeuge/inc/ki.php
+
+		-
+			message: '#^Action callback returns bool but should not return anything\.$#'
+			identifier: phpstanWP.hookCallback.actionReturnValue
+			count: 1
+			path: ../../theme/datencheck-theme/inc/album.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(array\{name\: mixed, nach\: mixed, kurz\: mixed, zeiten\: list, aushilfe\: list\}\)\: bool\)\|null, Closure\(mixed\)\: list given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../theme/datencheck-theme/inc/bank.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''deine\-elf'' \(''deine\-elf'', ''deine\-elf''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../theme/datencheck-theme/inc/bausteine.php
+
+		-
+			message: '#^Cannot access property \$term_id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../../theme/datencheck-theme/inc/bausteine.php
+
+		-
+			message: '#^Binary operation "\*" between non\-empty\-string and 100\|float results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: ../../theme/datencheck-theme/inc/bloecke.php
+
+		-
+			message: '#^Variable \$j might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../theme/datencheck-theme/inc/chronik.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: ../../theme/datencheck-theme/inc/torjaeger.php
+
+		-
+			message: '#^Offset ''im DFB\-Pokal''\|''im Europapokal''\|''in der Relegation'' does not exist on array\{\}\|array\{0\?\: non\-empty\-list\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: ../../theme/datencheck-theme/inc/torseite.php
+
+		-
+			message: '#^Call to function unset\(\) contains undefined variable \$e\.$#'
+			identifier: unset.variable
+			count: 1
+			path: ../../theme/datencheck-theme/inc/transfers.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: ../../theme/datencheck-theme/inc/transfers.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(mixed\)\: bool\)\|null, Closure\(mixed\)\: array\<int\<0, max\>, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../theme/datencheck-theme/page-vergleich.php

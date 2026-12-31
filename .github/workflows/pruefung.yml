@@ -1,0 +1,65 @@
+# Schneller Prüflauf nach jedem Push, auf jedem Zweig. Braucht keinen Browser und keinen Zugang zur echten Website.
+# Wie die Seiten auf den Geräten aussehen, prüfen „Geräte“, „iPhone und iPad“ und „Ältere Browser“.
+name: Schnellprüfung
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schnell-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code und Datenschutz
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Die ganze Geschichte, aber ohne alte Dateiinhalte. Nur so lassen sich die Absender der neuen Commits ansehen.
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - name: Steht etwas Privates im öffentlichen Repository?
+        env:
+          VORHER: ${{ github.event.before }}
+        run: |
+          ab=origin/main
+          if [ "$GITHUB_REF_NAME" = main ]; then ab="$VORHER"; fi
+          git cat-file -e "$ab^{commit}" 2> /dev/null || ab=
+          python3 -I test/oeffentlich.py ${ab:+"$ab"}
+      - name: Codeanalyse
+        if: always()
+        run: werkzeuge/analyse/analyse.sh "$RUNNER_TEMP/analyse"
+      - name: Diese Abläufe hier
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -color
+
+  website:
+    name: Rundgang ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - uses: ./.github/actions/testwebsite
+      - name: Rechnungen im Theme
+        if: startsWith(matrix.teil, '1/')
+        run: php test/theme.php "$WEBSITE"
+      - name: Fotos und ihre Angaben
+        if: always() && startsWith(matrix.teil, '1/')
+        run: python3 -I test/fotos.py "$WEBSITE/wp-content/plugins/fohlendaten-fotos/bilder"
+      - name: Jede Seite lesen, jedem Link folgen
+        if: always()
+        run: TEIL=${{ matrix.teil }} node test/rundgang.mjs
+      - name: PHP-Meldungen
+        if: always()
+        run: test/meldungen.sh

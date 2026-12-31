@@ -1,0 +1,37 @@
+# Regeln der Codeanalyse, aufgerufen von werkzeuge/analyse/analyse.sh.
+# Gesucht werden Fehler, die erst beim Besucher auffallen: unbekannte Funktionen und Variablen, falsche Argumente, Zugriff auf etwas, das es nicht gibt.
+parameters:
+	level: 5
+	paths:
+		- ../../theme/datencheck-theme
+		- ../../plugin
+	bootstrapFiles:
+		- konstanten.php
+	phpVersion:
+		min: 80100
+		max: 80400
+	treatPhpDocTypesAsCertain: false
+	# Wer eine bekannte Stelle verbessert, soll hier nichts nachtragen müssen.
+	reportUnmatchedIgnoredErrors: false
+	ignoreErrors:
+		# Vorsicht im Code ist kein Fehler: doppelte Prüfungen und Vergleiche, deren Ausgang die Analyse schon zu kennen glaubt.
+		- identifier: booleanAnd.leftAlwaysTrue
+		- identifier: booleanAnd.leftAlwaysFalse
+		- identifier: booleanAnd.rightAlwaysTrue
+		- identifier: booleanAnd.rightAlwaysFalse
+		- identifier: booleanAnd.alwaysFalse
+		- identifier: booleanAnd.alwaysTrue
+		- identifier: booleanNot.alwaysTrue
+		- identifier: booleanNot.alwaysFalse
+		- identifier: identical.alwaysTrue
+		- identifier: identical.alwaysFalse
+		- identifier: notIdentical.alwaysTrue
+		- identifier: notIdentical.alwaysFalse
+		- identifier: function.alreadyNarrowedType
+		- identifier: nullCoalesce.offset
+		- identifier: closure.unusedUse
+		- identifier: argument.unresolvableType
+		# WordPress reicht $args an jede Datei in teile/ weiter, siehe get_template_part().
+		-
+			message: '#^Variable \$args might not be defined\.$#'
+			path: ../../theme/datencheck-theme/teile/*
