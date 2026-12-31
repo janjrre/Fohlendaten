@@ -468,6 +468,69 @@ foreach ( array(
 		$pruefe( 'Spielzettel-Titel, ' . ( $heim ? 'Heim' : 'auswärts' ) . ": $name", str_replace( "\u{a0}", ' ', dct_zettel_titel( $z + array( 'heim' => $heim, 'tore' => $e, 'zusatz' => '', 'pokal' => false ) ) ), $soll );
 	}
 }
+// Tippspiel: Punkte, der Tipp der Rechnung und was ein Tipp nach dem Anpfiff noch ändern darf.
+$punkte = array();
+foreach ( array( '2:1 2:1', '2:1 3:2', '2:1 1:0', '2:1 3:0', '1:1 1:1', '1:1 2:2', '0:0 1:1', '2:1 1:1', '1:1 2:1', '1:2 2:1', '0:2 1:3', '0:2 0:1', '0:0 0:0' ) as $z ) {
+	$punkte[] = dct_tipp_punkte( ...array_map( fn( $x ) => array_map( 'intval', explode( ':', $x ) ), explode( ' ', $z ) ) );
+}
+$pruefe( 'Tippspiel: vier Punkte genau, drei für die Differenz, zwei für den Ausgang, beim Remis nie drei', $punkte, array( 4, 3, 3, 2, 4, 2, 2, 0, 0, 0, 3, 2, 4 ) );
+$beste = array();
+foreach ( array( array( 1.4, 1.4 ), array( 2.6, 0.7 ), array( 0.7, 2.6 ), array( 1.9, 1.1 ) ) as list( $h, $g ) ) {
+	// Zweite Rechnung über die Anteile statt über alle Ergebnisse: Ausgang mal zwei, dazu Differenz und genaues Ergebnis.
+	$p     = dct_tore_verteilt( $h );
+	$q     = dct_tore_verteilt( $g );
+	$diff  = array();
+	$werte = array();
+	foreach ( $p as $i => $x ) {
+		foreach ( $q as $j => $y ) {
+			$diff[ $i - $j ] = ( $diff[ $i - $j ] ?? 0 ) + $x * $y;
+		}
+	}
+	for ( $i = 0; $i < 7; $i++ ) {
+		for ( $j = 0; $j < 7; $j++ ) {
+			$werte["$i:$j"] = 2 * array_sum( array_filter( $diff, fn( $k ) => ( $k <=> 0 ) === ( $i <=> $j ), ARRAY_FILTER_USE_KEY ) ) + ( $i === $j ? 2 : 1 ) * $p[ $i ] * $q[ $j ] + ( $i === $j ? 0 : $diff[ $i - $j ] );
+		}
+	}
+	$beste[] = array( implode( ':', dct_tipp_rechnung( $h, $g ) ), array_search( max( $werte ), $werte, true ) );
+}
+$pruefe( 'Tippspiel: Die Rechnung tippt das Ergebnis mit den meisten Punkten, auch nach einer zweiten Rechnung', array_filter( $beste, fn( $b ) => $b[0] !== $b[1] ), array() );
+$lauf = fn( $stand ) => array( array( 0, 0, 0, 0, 0, $stand ) );
+$pruefe( 'Tippspiel: Nach einem Elfmeterschießen gilt der Stand davor', array( dct_tipp_ende( array( 'tore' => array( 5, 4 ), 'zusatz' => 'n. E.', 'lauf' => $lauf( '1:1' ) ) ), dct_tipp_ende( array( 'tore' => array( 3, 4 ), 'zusatz' => 'n. E.', 'lauf' => array() ) ), dct_tipp_ende( array( 'tore' => array( 3, 4 ), 'zusatz' => 'n. E.' ) ), dct_tipp_ende( array( 'tore' => array( 2, 1 ), 'zusatz' => 'n. V.', 'lauf' => $lauf( '2:1' ) ) ) ), array( array( 1, 1 ), array( 0, 0 ), null, array( 2, 1 ) ) );
+$saison = get_option( 'dct_saison' );
+$tipps  = get_option( 'dct_tipps' );
+delete_option( 'dct_tipps' );
+$offen = array_filter( $saison['spiele'], fn( $s ) => ! $s['tore'] && $s['zeit'] > time() );
+$da    = dct_tipp_spiele();
+// In den erfundenen Daten passen Spielplan und Liga nicht überall zusammen. Ein Tipp der Rechnung fehlt genau dort.
+$paare = array_map( fn( $r ) => "$r[0]-$r[1]", dct_prognose()['rest'] );
+$ohne  = array_filter( $offen, fn( $s ) => ! in_array( $s['heim'] ? DCT_VEREIN . '-' . $s['gegner_id'] : $s['gegner_id'] . '-' . DCT_VEREIN, $paare, true ) );
+$pruefe( 'Tippspiel: Beim Start stehen genau die offenen Spiele da, mit Tipp der Rechnung, wo die Prognose das Spiel kennt', array( count( $da ), count( array_filter( $da, fn( $s ) => ! $s['rechnung'] ) ), count( $ohne ) < count( $offen ) ), array( count( $offen ), count( $ohne ), true ) );
+dct_tipp_sichern();
+$erste = array_key_first( array_filter( $da, fn( $s ) => $s['rechnung'] ) );
+$i     = array_search( $da[ $erste ]['zeit'], array_column( $saison['spiele'], 'zeit' ), true );
+$fest  = get_option( 'dct_tipps' );
+$fest[ $erste ]['rechnung'] = array( 6, 6 );
+update_option( 'dct_tipps', $fest );
+$pruefe( 'Tippspiel: Vor dem Anpfiff rechnet die Rechnung neu', dct_tipp_spiele( true )[ $erste ]['rechnung'] === array( 6, 6 ), false );
+$danach = $saison;
+$danach['spiele'][ $i ]['zeit'] = time() - 60;
+update_option( 'dct_saison', $danach );
+$lief = dct_tipp_spiele( true )[ $erste ];
+$danach['spiele'][ $i ]['tore'] = array( 1, 0 );
+update_option( 'dct_saison', $danach );
+$aus = dct_tipp_spiele( true )[ $erste ];
+$pruefe( 'Tippspiel: Mit dem Anpfiff steht ihr Tipp fest, danach kommt das Ergebnis dazu', array( $lief['rechnung'], $lief['tore'], $aus['rechnung'], $aus['tore'] ), array( array( 6, 6 ), null, array( 6, 6 ), array( 1, 0 ) ) );
+dct_tipp_sichern();
+unset( $danach['spiele'][ $i ] );
+$danach['spiele'] = array_values( $danach['spiele'] );
+$danach['jahr']  += 1;
+update_option( 'dct_saison', $danach );
+$naechste = dct_tipp_spiele( true );
+$pruefe( 'Tippspiel: In der neuen Saison bleiben die Ergebnisse der alten, die Nummern fangen bei hundert an', array( $naechste[ $erste ]['tore'] ?? null, count( array_filter( array_keys( $naechste ), fn( $n ) => $n > 100 ) ) > 0, dct_tipp_kurz( 134 ), dct_tipp_nr( array( 'nummer' => 34, 'pokal' => false ), 2027 ), dct_tipp_nr( array( 'nummer' => 2, 'pokal' => true ), 2026 ) ), array( array( 1, 0 ), true, '03q', 134, 52 ) );
+update_option( 'dct_saison', $saison );
+false === $tipps ? delete_option( 'dct_tipps' ) : update_option( 'dct_tipps', $tipps );
+$probe = dct_tipp_probe();
+$pruefe( 'Tippspiel: Die Zahlen aus der Probe sind da', array( $probe['spiele'], $probe['bis'] - $probe['von'] + 1, $probe['rechnung'] > $probe['immer'] ), array( 510, 15, true ) );
 // Auswärts: Jede Fahrt der fertigen Spielzeiten hat einen Ort auf der Karte, die Entfernungen stimmen mit einer zweiten Rechnung überein.
 $dein = array_column( dct_dein_alle(), null, 'tag' );
 $pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );

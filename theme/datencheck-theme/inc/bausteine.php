@@ -500,6 +500,8 @@ function dct_wege_dazu() {
 		'geburtstag'     => 'Gladbach an deinem Geburtstag',
 		'deine-spiele'   => "Deine Spiele: Wo\u{a0}warst du dabei?",
 		'raetsel'        => 'Rätsel des Tages: Welche Saison?',
+		'deine-elf'      => 'Stell deine Elf auf',
+		'tippspiel'      => 'Tippspiel: Wie geht es aus?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
 	);
 	$dazu  = array(
@@ -520,6 +522,7 @@ function dct_wege_dazu() {
 		'rettungsrechner' => array( 'prognose', 'abpfiff', 'saison' ),
 		'saison'          => array( 'spieltag', 'abpfiff', 'spielzeiten' ),
 		'spielzeiten'     => array( 'geschichte', 'trainer', 'duelle' ),
+		'tippspiel'       => array( 'prognose', 'deine-elf', 'raetsel' ),
 		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
 	);
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
@@ -538,7 +541,7 @@ function dct_weiter_ausprobieren( $post ) {
 	$wege  = $kull ? dct_spielzeit_weg( $post ) : array();
 	$links = $kull
 		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
-		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Alle Auswärtsfahrten auf der Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen', 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) );
+		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Alle Auswärtsfahrten auf der Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => 'Reicht das noch? Selbst rechnen' ) + ( dct_tipp_seite() ? array( 'tippspiel' => 'Tipp das ' . ( dct_elf_gegen() ? 'Spiel ' . dct_elf_gegen() : 'nächste Spiel' ) ) : array( 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) ) );
 	foreach ( $links as $slug => $text ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}
@@ -724,7 +727,7 @@ function dct_extralinks() {
 	}
 	$html = '';
 	foreach ( dct_werkzeuge() as $w ) {
-		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'deine-elf', 'raetsel' ), true ) ) {
+		if ( in_array( $w['slug'], array( 'prognose', 'spieltag', 'tippspiel', 'deine-elf', 'raetsel' ), true ) ) {
 			$html .= '<li><a href="' . esc_url( $w['url'] ) . '"' . ( is_page( $w['id'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $w['name'] ) . '</a></li>';
 		}
 	}
