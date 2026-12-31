@@ -945,6 +945,7 @@ if ( WP_Block_Type_Registry::get_instance()->is_registered( 'dcw/diagramm' ) ) {
 		array( true, 'Verlorene Punkte nach der 75. Minute', '', "Gladbach; 13\nAugsburg; 8", 'Gladbach', '' ),
 		array( true, 'Nur zwei Starts waren schlechter', 'Gladbachs meiste Gegentore nach 14 Spielen', "2010/11; 40\n2026/27; 36\n1993/94; 20", '2026/27', '' ),
 		array( true, 'Beide verspielen spät Punkte', '', "Augsburg; 29; 21\nGladbach; 19; 6", '', 'Nach 75 Minuten; Am Ende' ),
+		array( false, 'Gewonnene und verlorene Punkte nach der 75. Minute', 'Punkte am Ende minus Punkte nach 75 Minuten', "Mainz; 7\nGladbach; -13", 'Gladbach', '' ),
 		array( false, 'Gegentore pro Spiel', '', "Spieltag 1 bis 4; 4,0\nSpieltag 5 bis 14; 2,0", 'Spieltag 5 bis 14', '' ),
 		array( false, 'Gladbach liegt vor Dortmund', 'Punkte pro Spiel', "Gladbach; 1,13\nDortmund; 0,94", 'Gladbach', '' ),
 	) as list( $soll, $titel, $unter, $daten, $hervor, $reihen ) ) {
@@ -1227,5 +1228,18 @@ ob_start();
 do_action( 'wp_head' );
 preg_match_all( '#rel="preload" href="[^"]*/(fonts/[^"]+)"#', ob_get_clean(), $vorab );
 $pruefe( 'Schriften: Jede Datei ist da, vorgeladen wird genau die Adresse aus style.css', array( count( $schrift[1] ), array_filter( $schrift[1], fn( $d ) => ! is_readable( get_template_directory() . "/$d" ) ), count( $vorab[1] ), array_filter( $vorab[1], fn( $a ) => ! str_contains( $css, "url($a)" ) ) ), array( 8, array(), 2, array() ) );
+// Klappt ein Kommentar nicht, steht der Grund auf einer eigenen Seite und der Text noch im Formular. Das Häkchen fürs Merken setzt nur der Leser.
+$t_offen = get_posts( array( 'numberposts' => 1, 'post_status' => 'publish', 'comment_status' => 'open' ) );
+if ( $t_offen ) {
+	$t_fehler = function ( $stand, $dazu = array() ) use ( $t_offen ) {
+		$_POST = wp_slash( array( 'comment_post_ID' => (string) $t_offen[0]->ID, 'comment' => 'Eins </textarea><b>zwei</b> & „drei“', 'author' => 'Käthe "K" Test', 'email' => 'falsch' ) + $dazu );
+		ob_start();
+		dct_kommentar_fehler( '<p><strong>Fehler:</strong> Bitte gib eine gültige E-Mail-Adresse ein.</p>', '', array( 'response' => $stand, 'exit' => false ) );
+		return ob_get_clean();
+	};
+	$t_seite = $t_fehler( 200 );
+	$pruefe( 'Kommentarfehler: Grund ohne „Fehler:“, Text und Name wieder im Formular, kein Häkchen', array( str_contains( $t_seite, '<p class="auftakt__vor">Bitte gib eine' ), str_contains( $t_seite, 'Eins &lt;/textarea&gt;&lt;b&gt;zwei&lt;/b&gt; &amp; „drei“</textarea>' ), str_contains( $t_seite, 'value="Käthe &quot;K&quot; Test"' ), (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_seite ) ), array( true, true, true, false ) );
+	$pruefe( 'Kommentarfehler: Mit eigenem Häkchen bleibt es gesetzt, beim doppelten Kommentar gibt es kein Formular', array( (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_fehler( 200, array( 'wp-comment-cookies-consent' => 'yes' ) ) ), str_contains( $t_fehler( 409 ), '<textarea' ) ), array( true, false ) );
+}
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

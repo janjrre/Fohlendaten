@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.76.1
+Version: 4.76.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -651,6 +651,8 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm.ist-gegen .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken--1, .dcw-diagramm .dcw-diagramm__zeile.ist-markiert .dcw-diagramm__balken.ist-negativ, .dcw-diagramm.is-style-abstieg .dcw-diagramm__zeile:not(.ist-markiert) .dcw-diagramm__balken--1 { background: var(--schwarz); }
 .dcw-diagramm--null .dcw-diagramm__spur::before { border-left: 2px solid var(--schwarz); }
 .dcw-diagramm.is-style-gegner .dcw-diagramm__balken--1, .is-style-gegner .dcw-diagramm__schluessel--1::before { background: var(--schwarz); }
+/* Ist beim Gegner eine Zeile hervorgehoben, treten die anderen zurück. */
+.dcw-diagramm.is-style-gegner:has(.ist-markiert):not(.dcw-diagramm--zwei) .dcw-diagramm__zeile:not(.ist-markiert) .dcw-diagramm__balken--1 { background: var(--balken); }
 .dcw-diagramm.is-style-zweite-gruen .dcw-diagramm__balken--1, .is-style-zweite-gruen .dcw-diagramm__schluessel--1::before { background: var(--balken); }
 .dcw-diagramm.is-style-zweite-gruen .dcw-diagramm__balken--2, .is-style-zweite-gruen .dcw-diagramm__schluessel--2::before { background: var(--gruen); }
 .dcw-diagramm.is-style-zweite-gruen.ist-gegen .dcw-diagramm__balken--2, .is-style-zweite-gruen.ist-gegen .dcw-diagramm__schluessel--2::before { background: var(--schwarz); }
@@ -990,6 +992,9 @@ mark.offen { padding: 0 .25rem; }
 .liste > .ueberschrift { margin-bottom: 1.5rem; }
 .titelkopf .suche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .titelkopf .suche input { border-color: #fff; color: var(--schwarz); }
+.fehlt .auftakt .knopf { margin-top: 1.5rem; }
+/* Auf der Fehlerseite steht das Formular unter dem Kopf, nicht neben dem Inhaltsverzeichnis eines Beitrags. */
+main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--seite) 4rem; } main.fehlt > .kommentare > * { max-width: 41rem; }
 .fehlt__neu { margin-top: 3rem; }
 .fehlt__neu .ueberschrift { margin-bottom: 1rem; }
 .menue .suche input { border-color: #fff; color: var(--schwarz); }

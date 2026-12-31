@@ -24,10 +24,10 @@ function dct_ist_schlecht( $text ) {
 }
 
 /**
- * Verspielte Punkte sind immer schlecht, egal ob die Zahl groß oder klein ist.
+ * Verspielte Punkte sind immer schlecht, egal ob die Zahl groß oder klein ist. „Gewonnene und verlorene Punkte“ zeigen beides, da entscheidet das Vorzeichen.
  */
 function dct_ist_verlust( $text ) {
-	return (bool) preg_match( '/verloren\p{L}* punkte|punkte\p{L}* verlor|verspiel|verschenk/iu', (string) $text );
+	return ! preg_match( '/gew[ao]nn|geholt/iu', (string) $text ) && preg_match( '/verloren\p{L}* punkte|punkte\p{L}* verlor|verspiel|verschenk/iu', (string) $text );
 }
 
 /**

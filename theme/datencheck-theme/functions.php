@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.76.1' );
+define( 'DCT_VERSION', '4.76.2' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -72,6 +72,7 @@ require get_template_directory() . '/inc/spielkasten.php';
 require get_template_directory() . '/inc/quiz.php';
 require get_template_directory() . '/inc/bloecke.php';
 require get_template_directory() . '/inc/tabellen.php';
+require get_template_directory() . '/inc/kommentar-fehler.php';
 require get_template_directory() . '/inc/vorschau.php';
 require get_template_directory() . '/inc/hinweisseite.php';
 
@@ -268,8 +269,8 @@ add_filter( 'the_content', function ( $inhalt ) {
 		return $inhalt;
 	}
 	return preg_replace_callback( '#<p(?: class="wp-block-paragraph")?>((?:(?!</p>).)*)</p>(?=\s*(?:<section class="dcw-box dcw-quellen"|$))#s', function ( $m ) {
-		// „Schreib in die Kommentare“ und „Erzähl es in den Kommentaren“.
-		$neu = preg_replace( '/\bin (?:die Kommentare|den Kommentaren)\b/u', '<a href="#kommentare">$0</a>', $m[0], -1, $zahl );
+		// „Schreib in die Kommentare“, „Erzähl es in den Kommentaren“, „Schreib uns“.
+		$neu = preg_replace( '/\b(?:in die Kommentare|in den Kommentaren|Schreib uns(?! in))\b/u', '<a href="#kommentare">$0</a>', $m[0], -1, $zahl );
 		if ( $zahl ) {
 			return $neu;
 		}
