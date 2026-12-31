@@ -271,9 +271,8 @@ function dcw_nl_ausgabe_seite() {
 	$alle = dcw_nl_kandidaten( $a );
 	foreach ( $alle as list( $p, $hindernis ) ) {
 		$titel = dcw_seo_text( get_the_title( $p ) );
-		$aus   = $hindernis !== '' ? ' disabled' : '';
-		echo '<tr><td><input type="checkbox" name="dcw_nl[beitraege][]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . '"' . ( in_array( $p->ID, $gewaehlt, true ) ? ' checked' : '' ) . $aus . '></td>'
-			. '<td><input type="radio" name="dcw_nl[erster]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . ' nach oben"' . ( ( $gewaehlt[0] ?? 0 ) === $p->ID ? ' checked' : '' ) . $aus . '></td>'
+		echo '<tr><td><input type="checkbox" name="dcw_nl[beitraege][]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . '"' . ( in_array( $p->ID, $gewaehlt, true ) ? ' checked' : '' ) . disabled( $hindernis !== '', true, false ) . '></td>'
+			. '<td><input type="radio" name="dcw_nl[erster]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . ' nach oben"' . ( ( $gewaehlt[0] ?? 0 ) === $p->ID ? ' checked' : '' ) . disabled( $hindernis !== '', true, false ) . '></td>'
 			. '<td><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $titel ) . '</a>' . ( $hindernis !== '' ? '<br><strong>Kommt nicht hinein: ' . esc_html( $hindernis ) . '</strong>' : '' ) . '</td><td>' . esc_html( get_the_date( 'j. F', $p ) ) . '</td></tr>';
 	}
 	echo ( $alle ? '' : '<tr><td colspan="4">Seit diesem Tag ist kein Beitrag erschienen.</td></tr>' ) . '</tbody></table></td></tr>';
