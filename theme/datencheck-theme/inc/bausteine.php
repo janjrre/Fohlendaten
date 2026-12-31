@@ -739,7 +739,7 @@ function dct_fotozeile( $beitraege ) {
  * Newsletter-Formular, aber nur, wenn der Versand eingerichtet ist.
  */
 function dct_newsletter_bereit() {
-	return function_exists( 'dcw_nl_formular' ) && dcw_nl_schluessel() !== '' && (int) dcw_nl_einstellungen()['liste'] > 0 && (int) dcw_nl_einstellungen()['vorlage'] > 0;
+	return function_exists( 'dcw_nl_bereit' ) && dcw_nl_bereit();
 }
 
 /* ---------- Marke und Menüs ---------- */

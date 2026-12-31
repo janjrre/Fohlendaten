@@ -12,7 +12,12 @@ defined( 'ABSPATH' ) || exit;
  * Einwilligungstexts und gekürzter IP in einer eigenen Tabelle festgehalten (Art. 7 DSGVO).
  * Den API-Schlüssel kann man statt im Formular auch in der wp-config.php hinterlegen:
  * define( 'DCW_BREVO_KEY', '…' );
+ *
+ * Wie die Mails aussehen, steht in newsletter-mail.php. Die Wochenausgabe baut newsletter-ausgabe.php.
  */
+require_once __DIR__ . '/newsletter-mail.php';
+require_once __DIR__ . '/newsletter-einrichten.php';
+require_once __DIR__ . '/newsletter-ausgabe.php';
 
 // Bei jeder Änderung am Einwilligungstext die Version erhöhen.
 define( 'DCW_NL_TEXT_VERSION', '1' );
@@ -86,6 +91,7 @@ function dcw_nl_einstellungen() {
 		'api_key'     => '',
 		'liste'       => '',
 		'vorlage'     => '',
+		'absender'    => '',
 		'danke_url'   => '',
 		'datenschutz' => '',
 		'anhaengen'   => '1',
@@ -114,6 +120,8 @@ function dcw_nl_bereinigen( $w ) {
 		'api_key'     => $key !== '' ? $key : $alt['api_key'],
 		'liste'       => (string) absint( $w['liste'] ?? 0 ),
 		'vorlage'     => (string) absint( $w['vorlage'] ?? 0 ),
+		// Steht nicht im Formular, das setzt nur newsletter-einrichten.php.
+		'absender'    => (string) absint( $w['absender'] ?? $alt['absender'] ),
 		'danke_url'   => esc_url_raw( $w['danke_url'] ?? '' ),
 		'datenschutz' => esc_url_raw( $w['datenschutz'] ?? '' ),
 		'anhaengen'   => empty( $w['anhaengen'] ) ? '0' : '1',
@@ -126,6 +134,8 @@ function dcw_nl_seite() {
 	?>
 	<div class="wrap">
 		<h1>Newsletter (Brevo)</h1>
+		<?php dcw_nl_einrichten_zeigen(); ?>
+		<h2>Einstellungen</h2>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'dcw_newsletter' ); ?>
 			<table class="form-table" role="presentation">
@@ -136,7 +146,7 @@ function dcw_nl_seite() {
 				<tr><th><label for="dcw-vorlage">ID der Double-Opt-in-Vorlage</label></th>
 					<td><input id="dcw-vorlage" type="number" name="dcw_newsletter[vorlage]" value="<?php echo esc_attr( $d['vorlage'] ); ?>"></td></tr>
 				<tr><th><label for="dcw-danke">Seite nach der Bestätigung</label></th>
-					<td><input id="dcw-danke" type="url" class="regular-text" name="dcw_newsletter[danke_url]" value="<?php echo esc_attr( $d['danke_url'] ); ?>"></td></tr>
+					<td><input id="dcw-danke" type="url" class="regular-text" name="dcw_newsletter[danke_url]" value="<?php echo esc_attr( $d['danke_url'] ); ?>" placeholder="<?php echo esc_attr( dcw_nl_danke_url() ); ?>"></td></tr>
 				<tr><th><label for="dcw-ds">Link zur Datenschutzerklärung</label></th>
 					<td><input id="dcw-ds" type="url" class="regular-text" name="dcw_newsletter[datenschutz]" value="<?php echo esc_attr( $d['datenschutz'] ?: get_privacy_policy_url() ); ?>"></td></tr>
 				<tr><th>Messung bei Brevo</th>
@@ -172,10 +182,15 @@ function dcw_nl_seite() {
 	<?php
 }
 
-/** Ist alles eingerichtet, damit eine Anmeldung funktioniert? */
+/** Ist alles eingerichtet, damit eine Anmeldung funktioniert, und steht auf der Datenschutzseite, was dabei passiert? */
 function dcw_nl_bereit() {
 	$d = dcw_nl_einstellungen();
-	return dcw_nl_schluessel() !== '' && $d['liste'] && $d['vorlage'] && $d['pixel'] === '1';
+	return dcw_nl_schluessel() !== '' && $d['liste'] && $d['vorlage'] && $d['pixel'] === '1' && dcw_nl_datenschutz_steht();
+}
+
+/** Wohin der Link in der Bestätigungsmail führt: auf die Startseite, dort steht dann „Du bist dabei“. */
+function dcw_nl_danke_url() {
+	return add_query_arg( 'newsletter', 'dabei', home_url( '/' ) );
 }
 
 function dcw_nl_formular() {
@@ -191,6 +206,7 @@ function dcw_nl_formular() {
 	$meldungen = array(
 		'ok'     => 'Fast geschafft: Bitte bestätige die Anmeldung über den Link in der Mail, die gerade unterwegs ist.',
 		'fehler' => 'Das hat nicht geklappt. Bitte prüfe die Adresse und versuche es noch einmal.',
+		'dabei'  => 'Du bist dabei. Der Newsletter kommt immer mittwochs.',
 		'voll'   => 'Zu viele Versuche in kurzer Zeit. Bitte versuche es später noch einmal.',
 	);
 
@@ -210,7 +226,7 @@ function dcw_nl_formular() {
 			<div class="dcw-hp" aria-hidden="true"><label>Website <input type="text" name="dcw_website" tabindex="-1" autocomplete="off"></label></div>
 			<label class="screen-reader-text" for="dcw-nl-mail">E-Mail-Adresse</label>
 			<div class="dcw-newsletter__zeile">
-				<input id="dcw-nl-mail" type="email" name="dcw_email" required placeholder="deine@adresse.de" autocomplete="email">
+				<input id="dcw-nl-mail" type="email" name="dcw_email" required placeholder="name@beispiel.de" autocomplete="email">
 			</div>
 			<label class="dcw-newsletter__einwilligung">
 				<input type="checkbox" name="dcw_einwilligung" value="1" required>
@@ -291,7 +307,7 @@ function dcw_nl_verarbeiten() {
 			'email'          => $email,
 			'includeListIds' => array( (int) $d['liste'] ),
 			'templateId'     => (int) $d['vorlage'],
-			'redirectionUrl' => $d['danke_url'] ?: home_url( '/' ),
+			'redirectionUrl' => $d['danke_url'] ?: dcw_nl_danke_url(),
 			// Keine Messung von Öffnungen und Klicks, dafür gibt es keine Einwilligung.
 			'contactPixelTrackingConsent' => false,
 		) ),
