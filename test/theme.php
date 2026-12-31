@@ -469,6 +469,25 @@ $kopf = array_map( 'dct_zettel_kurztitel', $alte );
 $pruefe( 'Spielzettel seit 1965: Titel höchstens 62 Zeichen und jeder nur einmal', array( array_filter( $kopf, fn( $t ) => mb_strlen( $t ) > 62 ), count( array_unique( $kopf ) ) ), array( array(), count( $alte ) ) );
 $pruefe( 'Spielzettel seit 1965: Im Suchtitel steht Europapokal', array( array_filter( $kopf, fn( $t ) => preg_match( '/Landesmeister|Pokalsieger/', $t ) ), in_array( 'Gladbach gegen Inter Mailand 7:1, Europapokal 1971/72', $kopf, true ) ), array( array(), true ) );
 $pruefe( 'Spielzettel seit 1965: Beschreibungen mit 120 bis 155 Zeichen, Vereinsname und Jahr', array_map( $nenne, array_filter( $alte, fn( $z ) => ( $b = dct_zettel_beschreibung( $z ) ) && ( mb_strlen( $b ) < 120 || mb_strlen( $b ) > 155 || ! str_contains( $b, 'Borussia Mönchengladbach' ) || ! str_contains( $b, wp_date( 'Y', $z['zeit'] ) ) ) ) ), array() );
+$wort = array_map( fn( $z ) => str_replace( array( "\u{a0}", "\u{2060}" ), array( ' ', '' ), html_entity_decode( wp_strip_all_tags( dct_zettel_bericht( $z ) ), ENT_QUOTES, 'UTF-8' ) ), $alte );
+$pruefe( 'Spielberichte: zu jedem Spiel einer, keiner doppelt', array( count( array_filter( $wort ) ), count( array_unique( $wort ) ) ), array( count( $alte ), count( $alte ) ) );
+$pruefe( 'Spielberichte: So viele Tore, wie das Ergebnis sagt', array_map( $nenne, array_filter( $alte, fn( $z ) => $z['lauf'] && preg_match_all( '/\d+\.(\+\d+)?(?=[,) ])/', implode( ' ', array_map( fn( $n ) => strrchr( $n, '(' ), array_merge( ...dct_zettel_schuetzen( $z, true ), ...dct_zettel_schuetzen( $z, false ) ) ) ) ) !== array_sum( $z['tore'] ) ) ), array() );
+$satz = fn( $tag ) => $wort[ array_key_first( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) ) ];
+$pruefe( 'Spielberichte im Wortlaut', array_map( $satz, array( 20151205, 19860412, 19780429, 19730623, 19710403, 20110525, 19700307 ) ), array(
+	'Borussia Mönchengladbach gewann am 5. Dezember 2015 in der Bundesliga zu Hause 3:1 gegen Bayern. Für Gladbach trafen Wendt (54.), Stindl (66.) und Johnson (68.), für Bayern traf Ribéry (81.). Das Rückspiel am 30. April 2016 endete 1:1. Nach dem 15. Spieltag stand Gladbach auf Platz 3, am Ende der Saison 2015/16 auf Platz 4.',
+	'Borussia Mönchengladbach verlor am 12. April 1986 in der Bundesliga auswärts 1:3 gegen Leverkusen. Für Gladbach traf Rahn (74.), für Leverkusen trafen Zechel (32.) und Waas (56.), dazu kam ein Eigentor von Winkhold (28.). Zur Pause lag Gladbach 0:2 zurück. Das Hinspiel am 9. November 1985 war 2:2 ausgegangen. Nach dem 31. Spieltag stand Gladbach auf Platz 3, am Ende der Saison 1985/86 auf Platz 4.',
+	'Borussia Mönchengladbach gewann am 29. April 1978 in der Bundesliga zu Hause 12:0 gegen Dortmund. Für Gladbach trafen Heynckes (1., 12., 32., 59., 77.), Nielsen (13., 61.), Del’Haye (22., 66.), Wimmer (38.), Lienen (87.) und Kulik (90.). Zur Pause führte Gladbach 6:0. Das Hinspiel am 3. Dezember 1977 war 3:3 ausgegangen. Es war das letzte Ligaspiel der Saison 1977/78. Gladbach beendete sie auf Platz 2.',
+	'Borussia Mönchengladbach gewann am 23. Juni 1973 im Finale des DFB-Pokals in Düsseldorf 2:1 nach Verlängerung gegen Köln. Für Gladbach trafen Wimmer (24.) und Netzer (94.), für Köln traf Neumann (40.). Zur Pause stand es 1:1.',
+	'Das Bundesligaspiel zwischen Borussia Mönchengladbach und Bremen am 3. April 1971 wurde nach dem Pfostenbruch mit 0:2 gewertet. Das Hinspiel am 7. Oktober 1970 war 1:1 ausgegangen. Danach stand Gladbach auf Platz 1, am Ende der Saison 1970/71 war die Mannschaft Deutscher Meister.',
+	'Borussia Mönchengladbach spielte am 25. Mai 2011 im Rückspiel der Relegation auswärts 1:1 gegen Bochum. Für Gladbach traf Reus (72.), für Bochum zählte ein Eigentor von Nordtveit (24.). Zur Pause lag Gladbach 0:1 zurück.',
+	'Borussia Mönchengladbach gewann am 7. März 1970 in der Bundesliga auswärts 1:0 gegen Duisburg. Für Gladbach traf le Fevre (17.). Das Hinspiel hatte Gladbach am 15. Oktober 1969 mit 4:1 gewonnen. Danach stand Gladbach auf Platz 1, am Ende der Saison 1969/70 war die Mannschaft Deutscher Meister.',
+) );
+$such = fn( $tag ) => str_replace( "\u{a0}", ' ', dct_zettel_beschreibung( array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0] ) );
+$pruefe( 'Beschreibungen: Zwischenstände, sonst Minuten, sonst nur Namen, Heimteam zuerst', array_map( $such, array( 20151205, 20020309, 19701107 ) ), array(
+	'Borussia Mönchengladbach gegen Bayern 3:1 am 5. Dezember 2015. Tore: 1:0 Wendt (54.), 2:0 Stindl (66.), 3:0 Johnson (68.), 3:1 Ribéry (81.). Mit Tabelle.',
+	'Dortmund gegen Borussia Mönchengladbach 3:1 am 9. März 2002. Tore: Amoroso (63. per Elfmeter), Koller (77.), Eigentor Nielsen (10.); Eigentor Dede (48.).',
+	'Hertha gegen Borussia Mönchengladbach 4:2 am 7. November 1970. Tore: Weber, Steffenhagen, Horr, Varga; Laumen, Heynckes. Dazu: Verlauf und Tabelle.',
+) );
 $pruefe( 'Spielzettel seit 1965: jeder hat eine Überschrift', array_map( $nenne, array_filter( $alte, fn( $z ) => mb_strlen( dct_zettel_titel( $z ) ) < 3 ) ), array() );
 $plan = array( wp_insert_post( array( 'post_status' => 'draft', 'post_title' => 'Entwurf', 'post_category' => array( get_category_by_slug( 'kull' )->term_id ) ) ) );
 update_post_meta( $plan[0], 'fd_tag', '1985-11-27' );
@@ -783,6 +802,13 @@ $nachweis = function ( $text ) {
 	return $ist;
 };
 $pruefe( 'Bildnachweis: „Foto:“ hält kurze Namen fest, lange dürfen in die nächste Zeile', array_map( $nachweis, array( 'Foto: Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto: imago', 'Foto: -beispieler, CC BY 4.0' ) ), array( 'Foto:_Anna Beispiel', 'Foto: Vincenzo.togni, Ausschnitt', 'Foto:_imago', "Foto:_-\u{2060}beispieler, CC_BY_4.0" ) );
+$rechte = function ( $text ) {
+	$id = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Der Platz &amp; die Kurve', 'post_excerpt' => $text ), 'probe.jpg' );
+	$ist = dct_bildrechte( $id );
+	wp_delete_attachment( $id, true );
+	return $ist ? array( $ist['caption'], $ist['creditText'], implode( ' ', $ist['creator'] ), $ist['license'] ?? '', $ist['acquireLicensePage'] ?? '' ) : null;
+};
+$pruefe( 'Bildrechte: Fotograf, Archiv, Lizenz und Quelle für die Bildersuche', array_map( $rechte, array( 'Foto: © Anna Beispiel / Anefo, Stadtarchiv 12.3, <a href="https://example.org/lizenz" rel="license">CC BY 4.0</a>, Ausschnitt, <a href="https://example.org/satz">Datensatz</a>, <a href="https://example.org/?a=1&amp;b=2">Quelle</a>', 'Foto: Geobasis NRW, gemeinfrei, Ausschnitt, <a href="https://example.org/">Quelle</a>', 'Eigene Grafik von Fohlendaten.' ) ), array( array( 'Der Platz & die Kurve', 'Anna Beispiel / Anefo, Stadtarchiv 12.3', 'Person Anna Beispiel', 'https://example.org/lizenz', 'https://example.org/?a=1&b=2' ), array( 'Der Platz & die Kurve', 'Geobasis NRW', 'Organization Geobasis NRW', '', 'https://example.org/' ), null ) );
 $zitat = fn( $html, $ort ) => preg_replace( array( '#<figure class="zitat-gross".*?</figure>#s', '/\s+/' ), array( '[Zitat]', '' ), dct_zitat_setzen( $html, 'So ist das', 'Wer', $ort ) );
 $pruefe( 'Großes Zitat: vor dem gewünschten Absatz, aber nie direkt unter einer Zwischenüberschrift', array( $zitat( "<p>Eins.</p>\n<p>Zwei.</p>\n<p>„So ist das.“</p>", 'Zwei' ), $zitat( "<h2>Titel</h2>\n<p>Eins.</p>\n<p>„So ist das.“</p>", 'Eins' ), $zitat( '<p>Eins.</p>', 'Eins' ) ), array( '<p>Eins.</p>[Zitat]<p>Zwei.</p><p>„Soistdas.“</p>', '<h2>Titel</h2><p>Eins.</p>[Zitat]<p>„Soistdas.“</p>', '<p>Eins.</p>' ) );
 // Zwei Bausteine mit demselben Klassennamen verstellen sich gegenseitig, ohne dass es bei der Arbeit am zweiten auffällt.

@@ -431,21 +431,3 @@ function dct_zettel_kurztitel( $z ) {
 	}
 	return $titel;
 }
-
-/**
- * Beschreibung mit 120 bis 155 Zeichen, soweit es geht: Überschrift, Paarung mit vollem Vereinsnamen, Tag und was auf der Seite steht.
- */
-function dct_zettel_beschreibung( $z ) {
-	$spiel = str_replace( 'Gladbach', 'Borussia Mönchengladbach', dct_zettel_paarung( $z ) ) . ' ' . dct_zettel_stand( $z ) . ( $z['sicher'] ?? true ? ' am ' : ' im ' ) . dct_zettel_tag( $z, 'j. F Y' );
-	$titel = str_replace( "\u{a0}", ' ', dct_zettel_titel( $z ) ) . '. ';
-	$voll  = $z['lauf'] ? array( ': alle Tore, wer wann vorn lag und ' . ( $z['pokal'] ? 'wie es weiterging.' : 'die Tabelle danach.' ), ': alle Tore und wer wann vorn lag.', ': alle Tore.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': das Ergebnis und was es bedeutet.', ': das Ergebnis.' );
-	$voll  = $z['pokal'] && ! $z['lauf'] ? array( ': das Ergebnis, der Weg durch den Wettbewerb und alle Duelle.', $voll[1], $voll[2] ) : $voll;
-	$beste = '';
-	foreach ( array( $titel . $spiel, $spiel ) as $anfang ) {
-		foreach ( $voll as $ende ) {
-			$n     = mb_strlen( $anfang . $ende );
-			$beste = $n <= 155 && $n > mb_strlen( $beste ) ? $anfang . $ende : $beste;
-		}
-	}
-	return '' !== $beste ? $beste : $spiel . '.';
-}
