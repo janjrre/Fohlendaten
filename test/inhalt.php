@@ -231,7 +231,7 @@ foreach ( array(
 	$ueber  .= 10 === $n ? '' : $h2( $name ) . $p( $absatz[ $n % 4 ] . ' <a href="https://example.org/">Eine erfundene Meldung</a> gab es dazu auch.' );
 }
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spieler', 'post_title' => 'Gladbachs Kader', 'post_content' => wp_slash( $ueber ) ) );
-update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'spiele' => $partie, 'spieler' => $kader ) ) ) );
+update_post_meta( $seite, 'fd_spieler', wp_slash( "Erfundene Zahlen\n" . wp_json_encode( array( 'saison' => '2026/27', 'stand' => end( $partie )[0], 'spieltag' => 14, 'dazu' => 'Veit Vogelbeere aus der U23 steht nicht in der Liste.', 'spiele' => $partie, 'spieler' => $kader ) ) ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'vergleich', 'post_title' => 'Spielervergleich' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'raetsel', 'post_title' => 'Welche Saison war das?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stoebern', 'post_title' => 'Zum Stöbern' ) );

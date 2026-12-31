@@ -135,7 +135,7 @@ $dct_pass     = array_filter( array(
 	<section class="profi__liste archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
 		<?php if ( null !== $dct_wahl ) : ?>
 		<details>
-			<summary><?php echo esc_html( 'Alle ' . count( $dct_daten['spiele'] ) . ' Pflichtspiele der Saison als Liste' ); ?></summary>
+			<summary><?php echo esc_html( 'Alle ' . count( $dct_daten['spiele'] ) . ' Pflichtspiele als Liste' ); ?></summary>
 			<ol reversed><?php foreach ( array_reverse( $dct_daten['spiele'], true ) as $dct_i => $dct_g ) : $dct_u = dct_spieler_zettel( $dct_g ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( array( 'tore' => (int) $dct_g[3], 'gegen' => (int) $dct_g[4] ) ) ); ?>" id="p-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_g[3] . ':' . (int) $dct_g[4]; ?></b><p><?php echo esc_html( ( $dct_g[2] ? 'zu Hause gegen ' : 'auswärts gegen ' ) . dct_gegner_den( dct_spieler_gegner( $dct_g[1] ) ) ); ?><small><?php echo esc_html( wp_date( 'j. F', dct_spieler_zeit( $dct_g[0] ) ) . ( $dct_g[5] ? ', DFB-Pokal' : '' ) . ': ' . dct_spieler_einsatz( $dct_s['spiele'][ $dct_i ] ?? null ) ); ?></small><?php if ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
 		</details>
 		<?php endif; ?>

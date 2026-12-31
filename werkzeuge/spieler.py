@@ -22,6 +22,7 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from decimal import ROUND_HALF_UP, Decimal
 
 GLADBACH, LIGA, POKAL = 9788, 54, 209
 KOPF = {"User-Agent": "Mozilla/5.0", "Accept-Language": "de"}
@@ -89,8 +90,9 @@ def saison(name):
 
 
 def zahl(wert, stellen=0):
-    wert = float(wert)
-    return round(wert, stellen) if stellen else int(round(wert))
+    """Rundet ab der 5 auf, wie FotMob. round() macht aus 62,5 eine 62."""
+    wert = Decimal(str(wert)).quantize(Decimal(1).scaleb(-stellen), rounding=ROUND_HALF_UP)
+    return float(wert) if stellen else int(wert)
 
 
 def werte(daten, namen):
@@ -148,6 +150,14 @@ def main():
     folge = sorted(spiele, key=lambda i: spiele[i][0])
     ligaspiele = sum(1 for i in folge if not spiele[i][5])
 
+    # Elf Spieler zu je 90 Minuten, abzüglich der Zeit nach einem Platzverweis. Fehlt etwas, hat jemand gespielt, der nicht in kader.json steht.
+    fremd = {k["spiel"]: k for k in kader.get("ausserhalb", [])}
+    for i in folge:
+        dabei = [m for daten in seiten.values() for m in daten.get("recentMatches") or [] if m["id"] == i and m["minutesPlayed"]]
+        fehlt = 990 - sum(m["minutesPlayed"] + (90 - m["minutesPlayed"] if m.get("redCards") else 0) for m in dabei) - fremd.get(i, {}).get("minuten", 0)
+        if abs(fehlt) > 2:
+            hinweise.append(f"{spiele[i][0]} gegen {spiele[i][1]}: {fehlt} Minuten fehlen (Spiel {i}). Spielte jemand von außerhalb des Kaders? Dann gehört er in kader.json unter „ausserhalb“")
+
     aus, gruppen = [], {}
     for s in kader["spieler"]:
         name, daten = s["name"], seiten[s["id"]]
@@ -196,7 +206,7 @@ def main():
             mehr = sum(k.get(was, 0) for k in plus.values())
             if mehr and kurz in zahlen:
                 # Der Rang von FotMob gilt für die falsche Zahl. Mit einem Tor mehr stimmt er erst recht, mit einem weniger nicht mehr.
-                zahlen[kurz] = [z(lang), round(z(lang) * 90 / z("minutes"), 2), zahlen[kurz][2] if mehr > 0 else None]
+                zahlen[kurz] = [z(lang), zahl(z(lang) * 90 / z("minutes"), 2), zahlen[kurz][2] if mehr > 0 else None]
         if andere:
             gruppen.setdefault(s["gruppe"], set()).add(andere)
         ende = ((daten.get("contractEnd") or {}).get("utcTime") or "")[:10]
@@ -210,7 +220,7 @@ def main():
             "geboren": p["birthday"], "groesse": p["height"] or s.get("groesse") or 0, "fuss": {"left": "links", "right": "rechts", "both": "beidfüßig"}.get(fuss, ""), "land": ", ".join(c["name"] for c in p["countries"]),
             "seit": s["seit"], "vertrag": s["vertrag"], "leihe": s.get("leihe", ""), "vereine": s.get("vereine") or [v.strip() for v in (p["recent_clubs"] or "").split(",") if v.strip()], "quelle": s.get("quelle", ""),
             "sp": z("appearances"), "st": z("appearances") - z("substituted_in"), "min": z("minutes"), "t": z("goals"), "v": z("assists"), "gelb": z("yellow_cards"), "rot": z("red_cards") + z("yellow_red_cards"),
-            "note": haupt.get("rating") if len(noten) else None, "km": round((amtlich.get("distance_covered_m") or 0) / 1000, 1), "tempo": round(amtlich.get("max_speed_kmh") or 0, 1),
+            "note": haupt.get("rating") if len(noten) else None, "km": zahl((amtlich.get("distance_covered_m") or 0) / 1000, 1), "tempo": zahl(amtlich.get("max_speed_kmh") or 0, 1),
             "hinweis": " ".join(k["hinweis"] for k in plus.values() if k.get("hinweis")), "andere": andere, "werte": zahlen, "spiele": reihe, "jahre": davor,
         })
     for g, n in gruppen.items():
@@ -222,7 +232,7 @@ def main():
         raise SystemExit("Nichts geschrieben.")
     with open(ziel, "w", encoding="utf-8") as datei:
         datei.write("Fohlendaten, Zahlen für die Spielerseiten, geschrieben von werkzeuge/spieler.py\n")
-        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "spiele": [spiele[i] for i in folge], "spieler": aus}, datei, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"saison": kader["saison"], "stand": spiele[folge[-1]][0], "spieltag": ligaspiele, "dazu": " ".join(k["satz"] for k in kader.get("ausserhalb", []) if k.get("satz")), "spiele": [spiele[i] for i in folge], "spieler": aus}, datei, ensure_ascii=False, separators=(",", ":"))
     print(f"{ziel}: {os.path.getsize(ziel) // 1024} KB")
 
 
