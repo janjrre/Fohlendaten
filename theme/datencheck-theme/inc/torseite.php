@@ -279,7 +279,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 		return $wert;
 	}
 	$n    = $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'];
-	$text = 'Jedes Tor von ' . $s['name'] . ' für Borussia Mönchengladbach mit Gegner, Datum und Minute: ' . ( $n > $s['liga'] ? $s['liga'] . ' in der Bundesliga, ' . $n . ' in allen Pflichtspielen.' : $s['liga'] . ' in der Bundesliga.' );
+	$text = 'Jedes Tor von ' . $s['name'] . ' für Borussia Mönchengladbach mit Gegner, Datum und Minute: ' . ( $n > $s['liga'] ? $s['liga'] . ' in der Bundesliga, ' . $n . ' in allen Pflichtspielen.' : $s['liga'] . ' in der Bundesliga. Mit Zwischenstand und Endstand.' );
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 

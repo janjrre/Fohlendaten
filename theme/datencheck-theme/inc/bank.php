@@ -413,12 +413,19 @@ function dct_bank_foto( $b ) {
 
 /* ---------- Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links ---------- */
 
+/** „56 Ligaspiele, davon 34 in der 2. Liga, 21 Siege, 0,59 Punkte je Bundesligaspiel.“ Der Schnitt gilt nur für die Bundesliga. */
+function dct_bank_beschreibung( $b ) {
+	$spiele = array_merge( ...array_column( $b['zeiten'], 'spiele' ) );
+	$siege  = count( array_filter( $spiele, fn( $s ) => 3 === $s['punkte'] ) );
+	$zweite = count( array_filter( $spiele, fn( $s ) => 2 === $s['liga'] ) );
+	return $b['name'] . ' als Trainer von Borussia Mönchengladbach: ' . count( $spiele ) . ' Ligaspiele, ' . ( $zweite ? "davon $zweite in der 2. Liga, " : '' ) . dct_menge( $siege, 'Sieg', 'Siege' ) . ', ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . ' Punkte je Bundesligaspiel. ' . ( $zweite ? 'Alle Ergebnisse.' : 'Jedes Ergebnis, alle Torschützen.' );
+}
 function dct_bank_kopf() {
 	return is_page( 'trainer' ) && ! is_404() ? dct_bank_gewaehlt() : array();
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$b = $post && 'trainer' === $post->post_name ? dct_bank_kopf() : array();
-	return $b ? $b['name'] . ' als Trainer von Gladbach' : $titel;
+	return $b ? $b['name'] . ' als Gladbach-Trainer: Bilanz und Ergebnisse' : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$b = 'trainer' === $post->post_name ? dct_bank_kopf() : array();
@@ -435,9 +442,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	if ( ! $b ) {
 		return $wert;
 	}
-	$spiele = array_merge( ...array_column( $b['zeiten'], 'spiele' ) );
-	$siege  = count( array_filter( $spiele, fn( $s ) => 3 === $s['punkte'] ) );
-	$text   = $b['name'] . ' als Trainer von Borussia Mönchengladbach: ' . count( $spiele ) . ' Ligaspiele, ' . dct_menge( $siege, 'Sieg', 'Siege' ) . ', ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . ' Punkte je Bundesligaspiel. Jedes Ergebnis, alle Torschützen.';
+	$text = dct_bank_beschreibung( $b );
 	return $einzeln ? $text : array( $text );
 }, 10, 4 );
 add_filter( 'dcw_seo_graph', function ( $graph ) {

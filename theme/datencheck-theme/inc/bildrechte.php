@@ -34,17 +34,40 @@ function dct_bildrechte( $id ) {
 }
 
 /**
- * Google will die Angaben auf jeder Seite, auf der das Foto steht. Unterseiten wie ein Spielzettel zeigen die Fotos ihrer Seite nicht.
+ * Das große Foto der Seite, die gerade zu sehen ist, 0 ohne. Unterseiten zeigen nicht das Foto ihrer Seite, sondern eins vom Torjäger oder Trainer.
+ */
+function dct_seitenfoto( $post ) {
+	if ( '' === dct_tb_unterseite() ) {
+		return (int) ( dct_foto( $post )[0] ?? 0 );
+	}
+	$torjaeger = dct_torseite_kopf();
+	$trainer   = dct_bank_kopf();
+	return (int) ( $torjaeger ? dct_torseite_foto( $torjaeger ) : ( $trainer ? dct_bank_foto( $trainer ) : 0 ) );
+}
+
+/**
+ * Google will die Angaben auf jeder Seite, auf der das Foto steht. Als Hauptbild einer Seite zählt ihr Foto, nicht die Karte mit Text zum Teilen.
  */
 add_filter( 'dcw_seo_graph', function ( $graph, $post = null ) {
-	if ( ! $post instanceof WP_Post || ! is_singular() || '' !== dct_tb_unterseite() || post_password_required( $post ) ) {
+	if ( ! $post instanceof WP_Post || ! is_singular() || post_password_required( $post ) ) {
 		return $graph;
 	}
+	$foto  = dct_seitenfoto( $post );
+	$unter = '' !== dct_tb_unterseite();
 	$album = is_page( 'fotos' );
-	foreach ( $album ? $graph : array() as $i => $teil ) {
-		if ( 'WebPage' === ( $teil['@type'] ?? '' ) ) {
+	foreach ( is_page() ? $graph : array() as $i => $teil ) {
+		if ( ! str_ends_with( $teil['@id'] ?? '', '#seite' ) ) {
+			continue;
+		}
+		if ( $album ) {
 			$graph[ $i ]['@type'] = 'ImageGallery';
 		}
+		if ( $foto ) {
+			$graph[ $i ]['primaryImageOfPage'] = array( '@type' => 'ImageObject', 'url' => wp_get_attachment_image_url( $foto, 'dct-teilen-16x9' ) );
+		} elseif ( $unter ) {
+			unset( $graph[ $i ]['primaryImageOfPage'] );
+		}
 	}
-	return array_merge( $graph, array_values( array_filter( array_map( 'dct_bildrechte', $album ? array_column( dct_album(), 'id' ) : dct_fotos( $post ) ) ) ) );
-}, 10, 2 );
+	$fotos = $album ? array_column( dct_album(), 'id' ) : ( $unter ? array_filter( array( $foto ) ) : dct_fotos( $post ) );
+	return array_merge( $graph, array_values( array_filter( array_map( 'dct_bildrechte', $fotos ) ) ) );
+}, 20, 2 );

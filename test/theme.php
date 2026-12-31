@@ -957,6 +957,7 @@ $pruefe( 'Überraschungen: Teilen-Bild da', (bool) dct_tb_ueberraschungen(), tru
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );
 $pruefe( 'Trainerseiten: 27 oder mehr, jede Adresse ohne Umlaut, Ziege und Lichte haben keine', array( count( $t_bank ) > 26, array_filter( array_keys( $t_bank ), fn( $k ) => ! preg_match( '/^[a-z-]+$/', $k ) ), isset( $t_bank['christian-ziege'] ) || isset( $t_bank['jan-moritz-lichte'] ), isset( $t_bank['gerd-vom-bruch'], $t_bank['adi-huetter'] ) ), array( true, array(), false, true ) );
+$pruefe( 'Trainerseiten: Suchtitel bis 62 Zeichen, Beschreibung mit 120 bis 155, die 2. Liga steht dabei', array( array_filter( $t_bank, fn( $b ) => mb_strlen( $b['name'] . ' als Gladbach-Trainer: Bilanz und Ergebnisse' ) > 62 ), array_filter( array_map( 'dct_bank_beschreibung', $t_bank ), fn( $t ) => mb_strlen( $t ) < 120 || mb_strlen( $t ) > 155 ), dct_bank_beschreibung( $t_bank['jos-luhukay'] ) ), array( array(), array(), 'Jos Luhukay als Trainer von Borussia Mönchengladbach: 56 Ligaspiele, davon 34 in der 2. Liga, 21 Siege, 0,59 Punkte je Bundesligaspiel. Alle Ergebnisse.' ) );
 $pruefe( 'Trainerseiten: Bilanz, Saisons und Treppe passen zusammen', array_keys( array_filter( $t_je, function ( $d ) {
 	$je = array();
 	foreach ( $d['spiele'] as $s ) {
