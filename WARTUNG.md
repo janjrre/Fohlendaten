@@ -39,6 +39,14 @@ werkzeuge/saisonende.sh quellordner
 
 Der Befehl lädt die beendete Spielzeit von OpenLigaDB und football-data.co.uk und rechnet Spielarchiv, Tabellen, Spielzettel, Punkte je Spieltag und die Proben der Prognose neu. Er bricht ab, wenn sich zwei Quellen widersprechen. Der Quellordner ist 27 MB groß und liegt nicht hier, weil die Seiten von RSSSF nicht uns gehören. Mit den Dateien von Dezember 2026 kommt genau das heraus, was im Theme liegt.
 
+Die Dateien in `daten/spiele/` gehören nicht dazu und bleiben, wie sie sind. In ihnen stehen Torfolge, Aufstellung, Zuschauer und Schiedsrichter zu den Ligaspielen bis 2008/09 und zu allen Spielen im DFB-Pokal und Europapokal. Neu gebaut werden sie nur, wenn eine Quelle dazukommt oder ein Fehler auffällt:
+
+```bash
+python3 werkzeuge/spielseiten.py quellordner theme/datencheck-theme/daten bericht.txt
+```
+
+Der Quellordner dafür liegt als `quellen-spielseiten.zip` bei den Projektdateien. Im Bericht stehen alle Spiele, bei denen sich zwei Quellen widersprechen oder etwas fehlt. Hat RSSSF einen Torschützen dem falschen Team zugeschrieben, kommt die richtige Zeile in `werkzeuge/rsssf_berichtigt.py`. Welche alten Spiele bei Google stehen dürfen, legt `DCT_ZETTEL_GROSS` in `inc/spielzettel-archiv.php` fest.
+
 Danach von Hand:
 
 - Neue Vereine brauchen einen Kurznamen und ihre Nummer in `werkzeuge/spielnamen.py`.

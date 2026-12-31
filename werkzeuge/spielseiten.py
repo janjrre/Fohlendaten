@@ -95,7 +95,7 @@ def person(roh):
 
 
 # Die Quellen schreiben manche Namen mal so, mal so. Es gilt die Schreibweise der neueren Spielzettel und des Spielarchivs.
-GLEICH = {'Ašanin': 'Asanin', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Svěrkoš': 'Sverkos', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
+GLEICH = {'Ašanin': 'Asanin', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
     'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
@@ -105,6 +105,11 @@ PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich K
     'Manuel Jorge Neves Moreira Sousa': 'Jorge Sousa', 'Pedro Proença Oliveira Alves Garcia': 'Pedro Proença', 'Rene H J Temmink': 'René Temmink', 'Robert Charles Paul Wurtz': 'Robert Wurtz',
     'Stuart Steven Attwell': 'Stuart Attwell', 'Ulf Helmer Johan Eriksson': 'Ulf Eriksson', 'William John Gow': 'William Gow', 'Pablo Augusto Sánchez Ibáñez': 'Pablo Sánchez Ibáñez', 'Marijan Raus': 'Marijan Rauš',
     'Emilio Carlos Guruceta Muro': 'Emilio Guruceta Muro'}
+
+# Zum letzten Spiel am Bökelberg gibt es einen Beitrag mit den Minuten vom DFB. Beide Seiten sollen dasselbe sagen.
+MINUTE = {(20040522, 22): 21, (20040522, 35): 34}
+# Wie in spiele_ausgabe.py: Beim 12:0 schreibt RSSSF das 5:0 Nielsen zu, der DFB Heynckes.
+SCHUETZE = {(19780429, 32): 'Heynckes'}
 
 
 def schoen(s):
@@ -594,7 +599,7 @@ def main():
             fertig = []
             for x, n in zip(wahl['t'], namen):
                 name = re.sub(r'\.(?=\S)', '. ', n[0]) if len(doppelt[(x[2], n[1])]) > 1 and '.' in n[0] else n[1]
-                fertig.append((x[0], x[1], x[2], x[3], schoen(name)))
+                fertig.append((MINUTE.get((tag, x[0]), x[0]), x[1], x[2], x[3], SCHUETZE.get((tag, x[0])) or schoen(name)))
             for y in gut[1:]:
                 verglichen[art] += 1
                 a = sorted((x[2], schlicht(x[4])) for x in fertig); b = sorted((x[2], schlicht(person(x[4])[1])) for x in y['t'])

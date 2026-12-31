@@ -371,6 +371,11 @@ function dct_zettel_quelle( $z ) {
 	return ( $von ? "Torfolge: $von. " : '' ) . ( ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? "Aufstellung: $rsssf$autor. " : '' ) . ( $z['pokal'] ? dct_pokal_quelle() : dct_archiv_quelle() );
 }
 
+/** Für die Seite „Bildnachweise“: woher die Spielzettel vor dem Start des Blogs ihre Tore haben. */
+function dct_zettel_quelle_lang() {
+	return 'Torfolgen, Aufstellungen und Zuschauer früherer Spiele: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a> (in der Liga die oben Genannten, Manuel Schmidt und Marcel Haisma, im Europapokal Matthias Arnhold, Marcel Haisma und Antonio Zea), <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> (Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>, der Artikel steht auf dem Spielzettel) und <a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>.';
+}
+
 /* ---------- Suchmaschinen ---------- */
 
 /**
