@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -1216,6 +1216,39 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 	await p.keyboard.press( 'Escape' );
 	await p.waitForFunction( () => ! location.hash );
 	melde( h.auf && h.nr === 2 && 'Weiter' === knopf && ! ( await lage() ).auf, `${ s } ${ width }: Ein Link auf ein Foto öffnet es gleich` );
+	await p.close();
+}
+// Stadionheft: blättern, sparsam, drucken. Der Druckbogen ist genau ein Blatt A4, jede Seite liegt richtig herum und nichts ragt heraus.
+for ( const s of liste( 'HEFT' ) ) for ( const [ width, height ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+	const p = await seite( { viewport: { width, height } } );
+	await p.addInitScript( () => { window.print = () => { window.gedruckt = ( window.gedruckt || 0 ) + 1; }; } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const [ zurueck, weiter ] = [ p.locator( '.heft [data-weg="-1"]' ), p.locator( '.heft [data-weg="1"]' ) ];
+	const anfang = [ await zurueck.isDisabled(), await weiter.isDisabled() ];
+	let n = 0;
+	while ( n < 9 && ! await weiter.isDisabled() ) {
+		await weiter.click();
+		await p.waitForTimeout( 700 );
+		n++;
+	}
+	const ende = await p.evaluate( () => { const r = document.querySelector( '.heft__platz.ist-8' ).getBoundingClientRect(); return r.right <= innerWidth && r.left >= 0; } );
+	melde( anfang[ 0 ] && ! anfang[ 1 ] && ende && ! await zurueck.isDisabled() && n <= ( width < 640 ? 7 : 4 ), `${ s } ${ width }: Mit „Weiter“ kommt man bis zur letzten Seite (${ n }-mal)` );
+	const farbe = () => p.evaluate( () => getComputedStyle( document.querySelector( '.heft__seite--titel' ) ).backgroundColor );
+	const bunt = await farbe();
+	await p.click( '.heft__sparen label' );
+	const weiss = await farbe();
+	await p.click( '.heft__sparen label' );
+	await p.click( '[data-drucken]' );
+	melde( bunt === 'rgb(0, 128, 60)' && weiss === 'rgb(255, 255, 255)' && await farbe() === bunt && 1 === await p.evaluate( () => window.gedruckt ), `${ s } ${ width }: Sparsam wird der Grund weiß, der Knopf druckt` );
+	await p.emulateMedia( { media: 'print' } );
+	await p.setViewportSize( { width: 794, height: 1123 } );
+	const bogen = await p.evaluate( () => [ ...document.querySelectorAll( '.heft__seite' ) ].map( ( e ) => { const r = e.getBoundingClientRect(), h = e.querySelector( 'h2' ).getBoundingClientRect(); return { ort: Math.round( ( r.top + r.height / 2 ) / 280.6 - .5 ) + ( r.left + r.width / 2 > 397 ? 'r' : 'l' ), quer: r.width > r.height, mitte: Math.abs( ( h.left + h.width / 2 ) - 397 ) < 200, ueber: Math.max( e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth ) }; } ) );
+	const rest = await p.evaluate( () => document.documentElement.scrollHeight );
+	melde( bogen.map( ( x ) => x.ort ).join( ' ' ) === '3l 3r 2r 1r 0r 0l 1l 2l' && bogen.every( ( x ) => x.quer && x.mitte && x.ueber < 4 ) && rest <= 1124, `${ s }: Der Druckbogen ist ein Blatt, alle acht Seiten liegen richtig und passen` + ( bogen.every( ( x ) => x.ueber < 4 ) && rest <= 1124 ? '' : JSON.stringify( [ rest, bogen ] ) ) );
+	if ( art === 'chromium' && width > 999 ) {
+		const pdf = ( await p.pdf( { preferCSSPageSize: true, printBackground: true } ) ).toString( 'latin1' );
+		melde( ( pdf.match( /\/Type\s*\/Page\b/g ) || [] ).length === 1 && /MediaBox\s*\[\s*0 0 59[45][.\d]* 84[12]/.test( pdf ), `${ s }: Als PDF ist es genau eine Seite A4 hochkant` );
+	}
 	await p.close();
 }
 await b.close();

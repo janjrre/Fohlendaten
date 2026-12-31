@@ -17,6 +17,7 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 - **Fotos:** nur mit freier Lizenz, unverändert bis auf den Ausschnitt, immer mit Jahr und Anlass in der Unterschrift und vollem Nachweis in der Beschriftung. Die Größe kommt aus `dct_foto_sizes( $form )`.
 - **Speicher im Browser:** nur „Deine Spiele“ (`fd-spiele`), das Rätsel (`fd-raetsel`) und das Tippspiel (`fd-tipps`). Wer etwas Neues speichert, ändert zuerst die Datenschutzerklärung.
 - **Alte Browser:** `cqw`, `:has()` und Raster in Überschriften brauchen Ersatz, die Blöcke stehen am Ende von `style.css`. Listen von Selektoren mit `:has()` fallen in Firefox bis 120 ganz aus.
+- **Stadionheft:** `/stadionheft/` füllt sich vor jedem Spiel selbst. Jedes Maß hängt an `--e`, gedruckt ist das ein Millimeter. Das Blatt liegt hochkant, weil Safari das Querformat aus dem CSS nicht kennt. Was dazukommt, muss auf 74 mal 105 Millimeter passen, `test/verhalten.mjs` (`HEFT`) misst das nach.
 - **Kontrastmodus von Windows:** Flächen verlieren dort ihre Farbe, Balken brauchen deshalb eine Linie. `test/lesbarkeit.mjs` meldet, wo sie fehlt.
 
 ## Felder

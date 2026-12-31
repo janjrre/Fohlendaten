@@ -514,6 +514,7 @@ function dct_wege_dazu() {
 		'deine-elf'      => 'Stell deine Elf auf',
 		'tippspiel'      => 'Tippspiel: Wie geht es aus?',
 		'quiz'           => 'Quiz: Kennst du die Kull?',
+		'stadionheft'    => 'Stadionheft zum Drucken und Falten',
 	);
 	$dazu  = array(
 		'auswaerts'       => array( 'deine-spiele', 'duelle', 'pokal' ),
@@ -535,7 +536,8 @@ function dct_wege_dazu() {
 		'saison'          => array( 'spieltag', 'spieler', 'abpfiff', 'spielzeiten' ),
 		'spieler'         => array( 'deine-elf', 'transfers', 'saison' ),
 		'spielzeiten'     => array( 'geschichte', 'trainer', 'duelle' ),
-		'tippspiel'       => array( 'prognose', 'deine-elf', 'raetsel' ),
+		'stadionheft'     => array( 'deine-elf', 'tippspiel', 'deine-spiele' ),
+		'tippspiel'       => array( 'stadionheft', 'prognose', 'deine-elf', 'raetsel' ),
 		'trainer'         => array( 'spielzeiten', 'duelle', 'pokal' ),
 		'vergleich'       => array( 'spieler', 'deine-elf', 'prognose' ),
 	);

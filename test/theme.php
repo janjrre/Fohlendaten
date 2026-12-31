@@ -877,6 +877,19 @@ $pruefe( 'Kommentare: „Antworten“ steht nur unter freigegebenen', array( $an
 $pruefe( 'Fotos: Die letzte Kachel einer ungeraden Reihe geht über die ganze Breite', array( dct_kachel_form( 1, 7 ), dct_kachel_form( 5, 6 ), dct_kachel_form( 6, 7 ), dct_kachel_form( 3, 4 ), dct_kachel_form( 2, 4 ) ), array( 'mittel', 'mittel-breit', 'mittel', 'halb-breit', 'halb' ) );
 $pruefe( 'Fotos: Handys mit dreifacher Dichte bekommen Dateien für die doppelte', array( str_starts_with( dct_foto_sizes( 'text' ), '(max-width:639px) and (min-resolution:2.1dppx) 63vw, ' ), dct_foto_sizes( 'klein' ), dct_foto_sizes( 'voll' ) ), array( true, '(min-width:900px) 22rem, 10rem', '100vw' ) );
 $pruefe( 'Fotos: Ein Panorama wird im Rahmen vergrößert und bekommt eine größere Datei', array( dct_foto_sizes( 'mittel-breit', 2 ), dct_foto_sizes( 'klein', 1 ), dct_foto_sizes( 'klein', .5 ) ), array( '(max-width:639px) and (min-resolution:2.1dppx) 126vw, (min-width:900px) 48rem, (min-width:640px) 100vw, 200vw', '(min-width:900px) 22rem, 10rem', '(min-width:900px) 22rem, 10rem' ) );
+// Stadionheft: acht Seiten für jedes Spiel, das kommen kann, auch gegen Vereine, gegen die Gladbach noch nie gespielt hat.
+$heft = function ( $dazu ) {
+	$s = $dazu + array( 'id' => 1, 'zeit' => time() + DAY_IN_SECONDS, 'pokal' => 0, 'nummer' => 15, 'runde' => '15. Spieltag', 'heim' => 1, 'gegner' => 'Bayern', 'gegner_id' => 40, 'tore' => null, 'offen' => false, 'zusatz' => '' );
+	return array( $s, dct_heft_seiten( $s ) );
+};
+$h_alle = array_map( $heft, array( array(), array( 'heim' => 0, 'gegner' => 'Köln', 'gegner_id' => 65 ), array( 'pokal' => 1, 'runde' => '2. Runde', 'heim' => 0, 'gegner' => 'Teutonia Ottensen', 'gegner_id' => 1 ) ) );
+$pruefe( 'Stadionheft: Acht Seiten, jede mit Überschrift', array_map( fn( $h ) => array( count( $h[1] ), count( array_filter( $h[1], fn( $x ) => 1 === substr_count( $x[1], '<h2' ) && strlen( wp_strip_all_tags( $x[1] ) ) > 20 ) ) ), $h_alle ), array_fill( 0, 3, array( 8, 8 ) ) );
+$h_damals = dct_heft_damals( $h_alle[0][0], dct_heft_duelle( $h_alle[0][0] ) );
+$pruefe( 'Stadionheft: Der höchste Heimsieg gegen Bayern ist das 5:0 im Pokal 2021, mit Torschützen und dem Hinweis auf 1974', array( $h_damals['tore'], $h_damals['gegen'], wp_date( 'j.n.Y', $h_damals['datum'] ), str_contains( $h_alle[0][1][4][1], 'Embolo' ), (bool) preg_match( '/Genauso hoch: 18\.\s*Mai\s*1974/u', $h_alle[0][1][4][1] ) ), array( 5, 0, '27.10.2021', true, true ) );
+$h_zahl = count( dct_heft_duelle( $h_alle[0][0] ) );
+preg_match_all( '#<b>(\d+)</b> (Sieg|Remis|Niederlage)#', $h_alle[0][1][3][1], $m );
+$pruefe( 'Stadionheft: So viele Kästchen wie Spiele, und die Bilanz geht auf', array( $h_zahl > 100, substr_count( $h_alle[0][1][3][1], '<i class="ist-' ), array_sum( $m[1] ) ), array( true, $h_zahl, $h_zahl ) );
+$pruefe( 'Stadionheft: Im Pokal stehen statt der Chancen die fünf Endspiele, beim ersten Duell ist Platz für die Karte', array( substr_count( $h_alle[2][1][2][1], '<li' ), str_contains( $h_alle[2][1][4][1], 'heft__karte' ), str_contains( $h_alle[2][1][3][1], 'Zum ersten Mal' ) ), array( 5, true, true ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );

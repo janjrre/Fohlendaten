@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.51.0
+Version: 4.52.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3745,6 +3745,104 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (hover: hover) { .elferliste summary:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 /* Bei stark vergrößerter Schrift steht der Ball über dem Namen, in der Liste rutschen Bälle und Ergebnis unter den Gegner. */
 @media (max-width: 18rem) { .elfertafel.elfertafel td i { float: none; display: block; margin: 0 0 .25rem; } .elfertafel.elfertafel td.ist-wir i { margin-left: auto; } .elfertafel td span { max-width: 100%; -webkit-hyphens: auto; hyphens: auto; } .elferliste summary, .elferliste > ol > li > p { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; } .elferliste :is(summary, li > p) > :is(.elferliste__jahr, .elferliste__wer) { grid-column: 1 / -1; } }
+
+/* Stadionheft: acht Seiten A7. Auf dem Bildschirm liegen sie nebeneinander, gedruckt so gedreht auf einem Blatt A4, dass nach dem Falten jede richtig steht.
+   Alles misst in --e. Auf Papier ist das ein Millimeter. */
+.heft__bogen { --e: min(calc((100vw - 2 * var(--rand) - 1.5rem) / 74.25), .36rem); --gross: calc(9 * var(--e)); --text-m: max(calc(3.1 * var(--e)), .875rem); --text-k: max(calc(2.6 * var(--e)), .8125rem); --text-s: max(calc(2.5 * var(--e)), .75rem); --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); }
+.heft__oben { padding-bottom: 1.5rem; }
+.heft__drucken { margin-top: 1.5rem; }
+.heft__rat { max-width: 34em; margin-top: .5rem; font-size: var(--t2); line-height: 1.45; color: var(--d-leise); }
+.heft__sparen { margin-top: .5rem; } .heft__sparen label { display: flex; gap: .75rem; align-items: center; width: -webkit-max-content; width: max-content; max-width: 100%; min-height: 2.75rem; font-weight: 600; line-height: 1.3; cursor: pointer; } .heft__sparen input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--gruen-hell); }
+.heft__schau { padding-bottom: 2.5rem; background: var(--schwarz); color: #fff; }
+.heft__rolle { position: relative; overflow-x: auto; overflow-y: hidden; padding-block: .75rem 1.25rem; scroll-snap-type: x proximity; scroll-padding-inline: var(--seite); scrollbar-color: var(--d-remis) transparent; }
+.heft__rolle:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.heft__bogen { display: flex; width: -webkit-max-content; width: max-content; padding-inline: var(--seite); list-style: none; }
+.heft__platz { flex: none; width: calc(74.25 * var(--e)); margin-right: .75rem; scroll-snap-align: start; } .heft__platz:last-child { margin-right: 0; }
+.heft__seite { display: flex; flex-direction: column; height: 100%; min-height: calc(105 * var(--e)); padding: calc(6 * var(--e)); background: #fff; color: var(--schwarz); font-size: var(--text-m); line-height: 1.35; }
+.heft__seite h2 { font-size: var(--gross); line-height: .92; text-wrap: balance; }
+.heft__seite h3 { font: 700 var(--text-m)/1.2 var(--text); }
+.heft__klein { font-size: var(--text-k); line-height: 1.35; color: var(--grau); } .heft__satz { margin-top: calc(3 * var(--e)); }
+.heft__blaettern { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem var(--seite) 0; }
+.heft__blaettern button { min-width: 7rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--d-remis); background: none; color: #fff; font: 600 var(--t3)/1.2 var(--text); cursor: pointer; } .heft__blaettern button:disabled { border-color: #4c5952; color: var(--d-remis); cursor: default; }
+@media (hover: hover) { .heft__blaettern button:not(:disabled):hover { background: #fff; color: #000; } }
+.heft__blaettern button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* 1: Titel */
+.heft__seite--titel { background: var(--gruen); color: #fff; }
+.heft__marke { display: flex; justify-content: space-between; gap: .5em; font: 900 calc(5.2 * var(--e))/1 var(--titel); } .heft__marke span { font-weight: 500; }
+.heft__seite--titel h2 { margin-top: calc(4.5 * var(--e)); line-height: .82; } .heft__seite--titel h2 span { display: block; width: -webkit-max-content; width: max-content; max-width: 100%; font-size: min(24 * var(--e), var(--e) * 62 / var(--z) / .42); overflow-wrap: anywhere; }
+.heft__seite--titel h2 small { display: block; margin: calc(1.6 * var(--e)) 0 calc(1.2 * var(--e)); font: 500 calc(5.2 * var(--e))/1 var(--titel); }
+.heft__wann { margin-top: calc(3.5 * var(--e)); font-weight: 600; }
+.heft__nummer { display: flex; align-items: baseline; gap: calc(3 * var(--e)); margin-top: auto; font: 900 calc(8 * var(--e))/.8 var(--titel); } .heft__nummer b { font-size: calc(29 * var(--e)); line-height: .74; } .heft__nummer small { font-size: inherit; }
+/* 2: Tabelle und die letzten Spiele */
+.heft__tabelle, .heft__vergleich { width: 100%; margin-top: calc(3 * var(--e)); border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.heft__tabelle :is(th, td) { padding: calc(.8 * var(--e)) calc(1 * var(--e)); border: 0; border-bottom: 1px solid var(--linie); background: none; color: inherit; font-size: inherit; font-weight: 400; text-align: right; } .heft__tabelle :is(th:nth-child(2), th[scope="row"], td:first-child, th:first-child) { text-align: left; }
+.heft__tabelle thead th { padding-top: 0; font-size: var(--text-k); color: var(--grau); } .heft__tabelle abbr { text-decoration: none; }
+.heft__tabelle .ist-wir > * { background: var(--gruen); color: #fff; font-weight: 700; } .heft__tabelle .ist-die > * { font-weight: 700; } .heft__tabelle .ist-luecke > * { border-top: calc(.8 * var(--e)) solid var(--schwarz); }
+.heft__form { margin-top: calc(3.4 * var(--e)); } .heft__form h3 small { font-size: var(--text-k); font-weight: 400; color: var(--grau); } .heft__form ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(.8 * var(--e)); margin-top: calc(1 * var(--e)); list-style: none; }
+.heft__form b { display: grid; place-items: center; height: calc(8.4 * var(--e)); border: calc(.35 * var(--e)) solid var(--f); background: var(--f); color: var(--w, #fff); font: 900 calc(5.4 * var(--e))/1 var(--titel); font-variant-numeric: tabular-nums; }
+.heft__form small { display: block; overflow: hidden; margin-top: calc(.6 * var(--e)); font-size: var(--text-s); font-stretch: 77%; line-height: 1.15; }
+.heft__form .ist-s { --f: var(--schwarz); } .heft__form .ist-u { --f: var(--remis); --w: #000; } .heft__form .ist-n { --f: var(--schwarz); } .heft__form .ist-n b { background: #fff; color: var(--schwarz); }
+.heft__form.ist-wir .ist-s { --f: var(--gruen); } .heft__form.ist-wir .ist-n b { background: var(--schwarz); color: #fff; }
+/* 3: Chancen */
+.heft .chancen { gap: calc(.6 * var(--e)); margin-top: calc(3 * var(--e)); } .heft .chancen li { padding-block: calc(1.8 * var(--e)); text-indent: calc(1.4 * var(--e)); } .heft .chancen b { padding-right: calc(1.4 * var(--e)); font-size: calc(8 * var(--e)); } .heft .chancen__namen { gap: .2em .8em; margin-top: calc(1.4 * var(--e)) !important; font-size: var(--text-k); }
+.heft__vergleich { margin-top: calc(3 * var(--e)); } .heft__vergleich :is(th, td) { width: 19%; padding: calc(.75 * var(--e)) 0; border: 0; border-bottom: 1px solid var(--linie); background: none; color: inherit; font-size: inherit; font-weight: 400; text-align: left; vertical-align: middle; } .heft__vergleich :is(td, thead th):last-child { text-align: right; } .heft__vergleich th:nth-child(2) { width: 62%; padding-inline: calc(1 * var(--e)); font-size: var(--text-k); line-height: 1.2; text-align: center; } .heft__vergleich thead th { padding-top: 0; font-weight: 700; }
+.heft__vergleich td { font: 500 calc(5 * var(--e))/.9 var(--titel); } .heft__vergleich .ist-besser { font-weight: 900; } .heft__vergleich .ist-wir { color: var(--gruen); }
+.heft__seite--chancen > .heft__satz { margin-top: auto; padding-top: calc(2 * var(--e)); }
+.heft__finale { display: grid; margin-top: calc(4 * var(--e)); list-style: none; } .heft__finale li { display: flex; gap: calc(3 * var(--e)); align-items: center; padding: calc(1.6 * var(--e)) 0; border-top: 1px solid var(--linie); line-height: 1.25; } .heft__finale b { flex: 0 0 calc(17 * var(--e)); font: 900 calc(8.6 * var(--e))/1 var(--titel); font-variant-numeric: tabular-nums; } .heft__finale .ist-s b { color: var(--gruen); }
+/* 4: alle Duelle */
+.heft__bilanz { display: flex; flex-wrap: wrap; gap: 0 .9em; margin: calc(3 * var(--e)) 0; list-style: none; font-size: var(--text-k); } .heft__bilanz li::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .35em; background: var(--f); }
+:is(.heft__bilanz, .heft__duelle) .ist-s { --f: var(--gruen); } :is(.heft__bilanz, .heft__duelle) .ist-u { --f: var(--remis); } :is(.heft__bilanz, .heft__duelle) .ist-n { --f: var(--schwarz); }
+.heft__duelle { display: grid; grid-template-columns: repeat(var(--s), minmax(0, 1fr)); gap: calc(.7 * var(--e)); margin-top: auto; } .heft__duelle i { background: var(--f); aspect-ratio: 1; }
+.heft__jahre { display: flex; justify-content: space-between; gap: .5em; margin-top: calc(2 * var(--e)); margin-bottom: auto; } .heft__jahre span:not(:nth-child(2)) { font-weight: 700; color: var(--schwarz); } .heft__jahre span:nth-child(2) { text-align: center; }
+/* 5: das schönste Duell */
+.heft__seite--damals { background: var(--schwarz); color: #fff; } .heft__stand { margin-top: calc(5.5 * var(--e)); font: 900 calc(var(--e) * 126 / var(--z))/.74 var(--titel); letter-spacing: -.01em; color: var(--gruen-hell); font-variant-numeric: tabular-nums; } .heft__stand + .heft__satz { margin-top: calc(5.5 * var(--e)); } .heft__seite--damals .ist-unten { margin-top: auto; padding-top: calc(3 * var(--e)); border-top: 1px solid var(--d-linie); }
+.heft__karte { flex: 1; margin-top: calc(4 * var(--e)); border: calc(.4 * var(--e)) dashed var(--gruen-hell); } .ist-sparsam .heft__karte { border-color: var(--gruen); }
+/* 6: die eigene Elf */
+.heft__feld { position: relative; flex: 1 0 calc(46 * var(--e)); margin-top: calc(2.5 * var(--e)); border: calc(.4 * var(--e)) solid var(--gruen); background: linear-gradient(var(--gruen) 0 0) 50% 100% / 44% calc(9 * var(--e)) no-repeat, radial-gradient(circle at 50% 0, transparent calc(8 * var(--e)), var(--gruen) calc(8.1 * var(--e)) calc(8.4 * var(--e)), transparent calc(8.5 * var(--e))); }
+.heft__feld::before { content: ""; position: absolute; bottom: 0; left: calc(28% + .4 * var(--e)); width: calc(44% - .8 * var(--e)); height: calc(8.6 * var(--e)); background: #fff; }
+.heft__feld i { position: absolute; width: calc(8.6 * var(--e)); height: calc(8.6 * var(--e)); margin: calc(-4.3 * var(--e)); border: calc(.4 * var(--e)) solid var(--schwarz); border-radius: 50%; background: #fff; }
+.heft__kader { columns: 3; column-gap: calc(2 * var(--e)); margin-top: calc(2.5 * var(--e)); list-style: none; font-size: var(--text-s); font-stretch: 85%; line-height: 1.25; } .heft__kader li { display: flex; gap: .4em; break-inside: avoid; } .heft__kader b { flex: 0 0 1.25em; text-align: right; font-variant-numeric: tabular-nums; }
+/* 7: zum Mitschreiben */
+.heft__tipp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(3 * var(--e)); margin-top: calc(3 * var(--e)); list-style: none; } .heft__tipp li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: calc(.8 * var(--e)); align-items: center; } .heft__tipp span { grid-column: 1 / -1; font-size: var(--text-k); } .heft__tipp i { height: calc(9 * var(--e)); border: calc(.35 * var(--e)) solid var(--schwarz); }
+.heft__seite--zettel > div { display: flex; flex: 1; flex-direction: column; } .heft__kopf { display: grid; grid-template-columns: calc(12 * var(--e)) minmax(0, 1fr) calc(12 * var(--e)); margin-top: calc(4 * var(--e)); font-size: var(--text-k); font-weight: 700; } .heft__kopf--striche, .heft__striche li { grid-template-columns: calc(17 * var(--e)) repeat(2, minmax(0, 1fr)); }
+.heft__zeilen { display: flex; flex: 1; flex-direction: column; } .heft__zeilen i { flex: 1 0 calc(5.4 * var(--e)); border-bottom: 1px solid var(--schwarz); }
+.heft__striche { list-style: none; font-size: var(--text-k); } .heft__striche li { display: grid; align-items: end; height: calc(7 * var(--e)); padding-bottom: calc(.8 * var(--e)); border-bottom: 1px solid var(--schwarz); background: linear-gradient(var(--schwarz) 0 0) calc(17 * var(--e) + (100% - 17 * var(--e)) / 2) 0 / 1px 100% no-repeat; }
+/* 8: Rückseite */
+.heft__seite--rueck { background: var(--gruen); color: #fff; } .heft__linie { height: calc(27 * var(--e)); margin-top: calc(3 * var(--e)); border-block: 1px solid rgb(255 255 255 / .5); } .heft__linie svg { display: block; width: 100%; height: 100%; overflow: visible; } .heft__linie path { fill: none; stroke: #fff; stroke-width: calc(.9 * var(--e)); vector-effect: non-scaling-stroke; }
+.heft__loesung { margin-top: calc(2 * var(--e)); font-size: var(--text-k); transform: rotate(180deg); text-align: left; } .heft__adresse { margin-top: auto; padding-top: calc(4 * var(--e)); font: 900 calc(8 * var(--e))/1 var(--titel); } .heft__seite--rueck .heft__klein { margin-top: calc(1.5 * var(--e)); color: inherit; }
+/* Sparsam: weißer Grund, das Grün steckt in der Schrift. */
+.ist-sparsam :is(.heft__seite--titel, .heft__seite--damals, .heft__seite--rueck) { background: #fff; color: var(--schwarz); } .ist-sparsam :is(.heft__seite--titel h2 span, .heft__nummer, .heft__stand, .heft__adresse) { color: var(--gruen); } .ist-sparsam .heft__linie { border-color: var(--linie); } .ist-sparsam .heft__linie path { stroke: var(--gruen); } .ist-sparsam .heft__seite--damals .heft__satz { border-color: var(--linie); }
+/* Falten */
+.heft__falten { padding: 3rem var(--seite) 3.5rem; } .heft__falten ol { display: grid; gap: 2rem 1.5rem; margin-top: 1.5rem; list-style: none; counter-reset: schritt; } .heft__falten li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.25rem; grid-template-rows: auto 1fr; counter-increment: schritt; }
+.heft__falten svg { grid-row: 1 / 3; width: 100%; background: var(--hell); } .heft__falten h3 { font-size: var(--g2); line-height: 1; } .heft__falten h3::before { content: counter(schritt) ". "; color: var(--gruen); } .heft__falten li p { margin-top: .4rem; line-height: 1.4; -webkit-hyphens: auto; hyphens: auto; }
+.heft__falten :is(.papier, .falz, .schnitt, .kante, .pfeile, .schere *) { fill: none; stroke: var(--schwarz); stroke-width: 2; } .heft__falten .papier { fill: #fff; } .heft__falten .papier--gruen { fill: var(--gruen); } .heft__falten .falz { stroke: #8d9a92; stroke-width: 1.5; stroke-dasharray: 3 3; } .heft__falten .falz--weiss { stroke: #fff; stroke-width: 2.5; stroke-dasharray: none; } .heft__falten .schnitt { stroke: var(--gruen); stroke-width: 3; stroke-dasharray: 6 4; } .heft__falten .kante { stroke-width: 3; } .heft__falten .pfeile { stroke: var(--gruen); stroke-width: 2.5; }
+@media (min-width: 40rem) { .heft__falten ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {
+	.heft__oben { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 3rem; align-items: end; } .heft__drucken { margin: 0; }
+	.heft__platz { margin-right: 2.5rem; } .heft__platz:is(.ist-2, .ist-4, .ist-6) { margin-right: 0; } .heft__platz:is(.ist-3, .ist-5, .ist-7) { scroll-snap-align: none; } .heft__platz:is(.ist-2, .ist-4, .ist-6) .heft__seite { box-shadow: inset -1px 0 #c5cec8; }
+	.heft__falten ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } .heft__falten li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; } .heft__falten svg { grid-row: auto; margin-bottom: 1rem; }
+}
+@media (forced-colors: active) { .heft__seite { border: 1px solid CanvasText; } .heft :is(.heft__duelle i, .heft__form b, .heft__tabelle .ist-wir > *), .heft__bilanz li::before { forced-color-adjust: none; } .heft__duelle i, .heft__bilanz li::before { outline: 1px solid CanvasText; } .heft :is(.heft__linie path, .heft__falten svg *) { stroke: CanvasText; } .heft__falten svg { border: 1px solid CanvasText; background: none; } .heft__falten svg .papier { fill: Canvas; } }
+/* Sehr große Schrift: Was auf Papier nebeneinander steht, darf umbrechen. */
+@media screen and (max-width: 18rem) {
+	.heft__tabelle :is(th, td):nth-child(3), .heft__form h3 small { display: none; } .heft__form ol { grid-template-columns: minmax(0, 1fr); } .heft__form li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .5rem; align-items: center; } .heft__form b { height: auto; padding: .3rem 0; font-size: 1.1rem; } .heft__form small { margin: 0; font-size: var(--text-k); }
+	.heft__vergleich :is(thead tr, tbody tr) { display: flex; flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid var(--linie); } .heft__vergleich.heft__vergleich :is(th, td) { width: auto; padding: .2rem 0; border: 0; } .heft__vergleich thead th:nth-child(2) { display: none; } .heft__vergleich tbody th { order: -1; flex: 0 0 100%; text-align: left; } .heft__vergleich td { font-size: 1.25rem; }
+	.heft__jahre { flex-wrap: wrap; } .heft__jahre span:nth-child(2) { order: 1; flex: 0 0 100%; text-align: left; } .heft__feld { flex: none; height: calc(75 * var(--e)); }
+	.heft__tipp { grid-template-columns: minmax(0, 1fr); } .heft__kopf { display: flex; flex-wrap: wrap; gap: 0 1em; } .heft__striche li { display: block; height: auto; padding-top: 1em; background: none; }
+	.heft__falten li { display: block; } .heft__falten svg { margin-bottom: .75rem; }
+}
+@media screen and (max-width: 23.99rem) { .heft__kader { columns: 2; } .heft__form small { -webkit-hyphens: auto; hyphens: auto; } } @media screen and (max-width: 18rem) { .heft__kader { columns: auto; } }
+@media print {
+	body > :not(.heft), .heft > :not(.heft__schau), .heft__blaettern { display: none !important; }
+	body { display: block; min-height: 0; } .heft { display: block; } .heft__schau, .heft__rolle { overflow: visible; padding: 0; background: none; }
+	.heft__bogen { --e: 1mm; --text-m: 3.1mm; --text-k: 2.6mm; --text-s: 2.5mm; position: relative; display: grid; grid-template: repeat(4, 74.25mm) / repeat(2, 105mm); width: 210mm; height: 296.9mm; padding: 0; overflow: hidden; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+	.heft .chancen .ist-s { background: var(--gruen) !important; } .heft .chancen .ist-u { background: var(--remis) !important; } .heft .chancen .ist-n { border: 0; background: var(--schwarz) !important; } .heft .chancen :is(.ist-s, .ist-n) b { color: #fff !important; }
+	.heft__platz.heft__platz { position: relative; width: auto; margin: 0; break-inside: avoid; } .heft__platz.heft__platz .heft__seite { position: absolute; top: 50%; left: 50%; width: 74.25mm; height: 105mm; min-height: 0; overflow: hidden; box-shadow: none; transform: translate(-50%, -50%) rotate(var(--dreh)); }
+	.heft__platz:is(.ist-6, .ist-7, .ist-8, .ist-1) { --dreh: 90deg; grid-column: 1; } .heft__platz:is(.ist-5, .ist-4, .ist-3, .ist-2) { --dreh: -90deg; grid-column: 2; } .heft__platz:is(.ist-6, .ist-5) { grid-row: 1; } .heft__platz:is(.ist-7, .ist-4) { grid-row: 2; } .heft__platz:is(.ist-8, .ist-3) { grid-row: 3; } .heft__platz:is(.ist-1, .ist-2) { grid-row: 4; }
+	.heft__kopf--striche span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+	/* Hier wird geschnitten: in der Mitte, vom ersten bis zum letzten Viertel. */
+	.heft__bogen::after { content: ""; position: absolute; top: 74.25mm; left: calc(105mm - .1mm); height: 148.5mm; border-left: .2mm dashed #7d8a82; }
+}
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

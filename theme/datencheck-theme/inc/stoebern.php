@@ -36,6 +36,7 @@ function dct_werkzeuge() {
 		'deine-spiele'    => array( 'Deine Spiele', 'Bei welchen warst du im Stadion?', 'stadion besuch stadionbesuch dabei dauerkarte heimspiele bilanz gesehen groundhopping meine', 'dunkel' ),
 		'geburtstag'      => array( 'Dein Geburtstag', 'Wo stand Gladbach, als du geboren wurdest?', 'geburt geboren', 'gruen' ),
 		'deine-elf'       => array( 'Deine Elf', 'Wen würdest du aufstellen?', 'elf aufstellung formation startelf kader taktik', 'gruen' ),
+		'stadionheft'     => array( 'Das Stadionheft', 'Das nächste Spiel auf einem Blatt A4, zum Drucken und Falten', 'stadionheft heft programmheft drucken ausdrucken falten papier basteln pdf vorschau mitschreiben', 'gruen' ),
 		'raetsel'         => array( 'Rätsel des Tages', 'Jeden Tag eine Saison erraten', 'raetsel erraten', 'gruen' ),
 		'tippspiel'       => array( 'Tippspiel', 'Jedes Spiel von Gladbach tippen, gegen unsere Rechnung', 'tipp tipps tippen tippspiel tipprunde kicktipp ergebnis vorhersage naechstes punkte', 'gruen' ),
 		'quiz'            => array( 'Quiz zur Kull', 'Wie gut kennst du die alten Geschichten?', 'quiz', 'gruen' ),
@@ -63,6 +64,8 @@ function dct_werkzeug_bild( $slug ) {
 	switch ( $slug ) {
 		case 'jedes-spiel':
 			return dct_feld_silhouette();
+		case 'stadionheft':
+			return dct_heft_kachel();
 		case 'minute-fuer-minute':
 			return dct_minuten_silhouette();
 		case 'geschichte':
@@ -286,6 +289,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'tippspiel':
 			$n = dct_naechstes_spiel();
 			return $n ? 'Wie geht das Spiel ' . dct_gegen( $n ) . ' aus? Tipp mit und schau, ob du besser liegst als unsere Rechnung.' : $w['text'];
+		case 'stadionheft':
+			$n = dct_heft_spiel();
+			return $n ? 'Das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $n ) ) . ' auf einem Blatt A4. Drucken, einmal schneiden, falten, mitnehmen.' : $w['text'] . '.';
 		case 'raetsel':
 			return 'Eine Kurve, ein Jahr. Erkennst du die Saison?';
 		case 'begriffe':

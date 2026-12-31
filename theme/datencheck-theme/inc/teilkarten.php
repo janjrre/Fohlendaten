@@ -445,3 +445,45 @@ function dct_tb_vergleich( $kurz = '' ) {
 		'name'   => '' === $kurz ? 'vergleich' : 'vergleich-' . str_replace( '~', '-', $kurz ),
 	);
 }
+
+/** Stadionheft: der Titel des Hefts, dahinter schaut die nächste Seite hervor. */
+function dct_tb_stadionheft() {
+	$s = dct_heft_spiel();
+	if ( ! $s ) {
+		return null;
+	}
+	$teams = $s['heim'] ? array( 'Gladbach', $s['gegner'] ) : array( $s['gegner'], 'Gladbach' );
+	return array(
+		'titel'  => 'Das Stadionheft',
+		'rubrik' => 'Zum Drucken und Falten',
+		'jahr'   => '',
+		'fuss'   => 'Acht kleine Seiten auf einem Blatt A4: Tabelle, Chancen, alle Duelle und Platz für deine Elf',
+		'rechts' => function ( $bild ) use ( $teams, $s ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#f0f3ef' );
+			dct_tb_flaeche( $bild, 762, 72, 358, 506, '#b7c1ba' );
+			dct_tb_flaeche( $bild, 744, 62, 358, 506, '#ffffff' );
+			dct_tb_flaeche( $bild, 700, 52, 358, 506, '#00803c' );
+			$y = 100;
+			foreach ( $teams as $i => $wer ) {
+				$px = 112;
+				while ( dct_tb_breite( $wer, 'titel', $px ) > 302 && $px > 30 ) {
+					$px -= 2;
+				}
+				$y += $px * .82;
+				dct_tb_text( $bild, $wer, 'titel', $px, 728, $y, '#ffffff' );
+				if ( ! $i ) {
+					dct_tb_text( $bild, 'gegen', 'fett', 20, 729, $y + 38, '#ffffff' );
+					$y += 52;
+				}
+			}
+			if ( $s['pokal'] ) {
+				dct_tb_text( $bild, 'DFB-Pokal', 'titel', 58, 728, 526, '#ffffff' );
+				return;
+			}
+			$zahl = (int) $s['nummer'] . '.';
+			dct_tb_text( $bild, $zahl, 'titel', 176, 724, 526, '#ffffff' );
+			dct_tb_text( $bild, 'Spieltag', 'titel', 42, 740 + dct_tb_breite( $zahl, 'titel', 176 ), 526, '#ffffff' );
+		},
+		'spur'   => array( $teams, $s['zeit'], $s['nummer'] ),
+	);
+}

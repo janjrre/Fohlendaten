@@ -45,7 +45,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<div class="zettel__chancen">
 			<h2 class="rubrik"><?php echo $dct_vor ? 'Chancen in Prozent' : 'So standen die Chancen vor dem Anpfiff'; ?></h2>
 			<?php echo dct_chancen_html( $dct_c['chancen'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Wörter ?>
-			<?php $dct_tipp = dct_tipp_link( $dct_z['zeit'] ); ?>
+			<?php $dct_tipp = dct_tipp_link( $dct_z['zeit'] ) . dct_heft_link( $dct_z['zeit'] ); ?>
 			<?php if ( $dct_vor && ( $dct_beitrag || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag ? '<p><a class="pfeil" href="' . esc_url( $dct_beitrag ) . '">Zum Vorbericht</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
 		</div>
 		<?php endif; ?>

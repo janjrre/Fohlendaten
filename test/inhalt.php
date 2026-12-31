@@ -172,6 +172,7 @@ foreach ( array( 40 => 'Der erfundene Platz im Jahr 1919, von oben gezeichnet.',
 	wp_update_post( array( 'ID' => get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'title' => "Platzhalter $nr: gezeichnetes Spielfeld", 'numberposts' => 1 ) )[0]->ID, 'post_title' => $titel ) );
 }
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'fotos', 'post_title' => 'Gladbach in Bildern' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'stadionheft', 'post_title' => 'Das Stadionheft' ) );
 // Spieler: alle Namen und Zahlen nach fester Regel erfunden. Viel, wenig und gar nicht gespielt, ein langer Name, einer ohne Text, einer nur im Pokal dabei, einer im November gegangen
 $orte   = array( 'Nordstadt', 'Südheim', 'Ostberg', 'Westfeld', 'Hafenstadt', 'Seedorf', 'Waldhausen', 'Neukirchen', 'Altendorf', 'Bergheim', 'Talstadt', 'Flusshausen', 'Brückenau', 'Steinfeld', 'Heidenau', 'Langenhorst', 'Kleinau' );
 $partie = array();

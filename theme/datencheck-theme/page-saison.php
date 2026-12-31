@@ -65,7 +65,7 @@ while ( have_posts() ) :
 						<p><?php echo esc_html( wp_date( 'l, j. F, G:i', $dct_n['zeit'] ) . "\u{a0}Uhr, " . $dct_n['ort'] ); ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<?php if ( $dct_n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>">Zum Vorbericht</a></p><?php endif; ?>
-						<?php echo dct_vorschau_link( $dct_n ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+						<?php echo dct_vorschau_link( $dct_n ) . dct_heft_link( $dct_n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 						<?php if ( dct_spieltag_link() ) : ?><p class="saison__spieltag"><?php echo dct_spieltag_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 					</div>
 				<?php endif; ?>
