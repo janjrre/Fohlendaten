@@ -234,10 +234,10 @@ function dct_torseite_wege( $s ) {
 	$bank  = dct_seite_url( 'trainer' );
 	foreach ( $bank ? dct_trainer_amtszeiten() : array() as $a ) {
 		if ( $a['name'] === $s['name'] && count( $a['spiele'] ) > 1 ) {
-			$wege[] = array( $bank . '#t-' . $a['nr'], 'Als Trainer in Gladbach, ' . $a['zeit'] );
+			$wege[ $a['name'] ] = array( dct_bank_url( $a['name'] ), 'Als Trainer in Gladbach, ' . ( isset( $wege[ $a['name'] ] ) ? substr( strstr( $wege[ $a['name'] ][1], ', ' ), 2 ) . ' und ' : '' ) . $a['zeit'] );
 		}
 	}
-	return $wege;
+	return array_values( $wege );
 }
 
 /** Was js/torseite.js braucht: tore (x, y, Spiel, Zwischenstand, Zeit), spiele (Text, Adresse). */

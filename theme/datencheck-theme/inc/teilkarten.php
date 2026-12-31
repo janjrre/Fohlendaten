@@ -246,6 +246,47 @@ function dct_tb_torseite( $kurz ) {
 	);
 }
 
+/** Ein Trainer: jedes Ligaspiel als Stufe. */
+function dct_tb_bank( $kurz ) {
+	$b = dct_bank_alle()[ $kurz ] ?? null;
+	if ( ! $b ) {
+		return null;
+	}
+	$d = dct_bank( $b );
+	return array(
+		'titel'  => $b['name'],
+		'rubrik' => 'Trainer in ' . count( $d['spiele'] ) . ' Ligaspielen von Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Jeder Sieg ist eine Stufe nach oben, jede Niederlage eine nach unten. ' . number_format( dct_bank_schnitt( $b ), 2, ',', '' ) . " Punkte je\u{a0}Bundesligaspiel",
+		'rechts' => function ( $bild ) use ( $d ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$hoehe = $d['oben'] - $d['unten'] + 1;
+			$h     = min( 540 / $hoehe, 60 );
+			$b     = min( 520 / $d['breit'], 60 );
+			$oben  = 315 - $h * $hoehe / 2;
+			$links = 900 - $b * $d['breit'] / 2;
+			$fug   = count( $d['spiele'] ) > 90 ? 0 : 2;
+			$null  = $oben + ( $d['oben'] + .5 ) * $h;
+			foreach ( $d['spiele'] as $s ) {
+				if ( $s['stand'] ) {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, min( $null, $null - $s['stand'] * $h ), $b + 1, abs( $s['stand'] ) * $h, $s['stand'] > 0 ? '#0f3524' : '#202c27' );
+				}
+			}
+			dct_tb_flaeche( $bild, $links, $oben + ( $d['oben'] + .5 ) * $h - 1, $b * $d['breit'], 2, '#ffffff' );
+			foreach ( $d['spiele'] as $s ) {
+				$y = $oben + ( $d['oben'] + .5 - max( $s['stand'], $s['davor'] ) ) * $h;
+				if ( 'u' === $s['art'] ) {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y - 3, max( 2.5, $b - $fug ), 6, '#93a098' );
+				} else {
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y, max( 2.5, $b - $fug ), max( 6, $h - $fug ), 's' === $s['art'] ? '#46c983' : '#566a5f' );
+				}
+			}
+		},
+		'spur'   => array_column( $d['spiele'], 'stand' ),
+		'name'   => 'trainer-' . $kurz,
+	);
+}
+
 /** „Große Abende“: der Abend von Florenz 2017 als Kurve, unter der Linie liegt Gladbach hinten. */
 function dct_tb_abende() {
 	$da = dct_abende_florenz();

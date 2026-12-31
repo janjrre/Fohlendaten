@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.55.1
+Version: 4.56.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1637,7 +1637,7 @@ mark.offen { padding: 0 .25rem; }
 .trainer__liste > li:target { scroll-margin-top: 1rem; border-top: 3px solid var(--gruen); }
 .trainer__folge:not(:empty) { margin-block: .75rem 1rem; color: var(--grau); }
 .trainer__wer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .75rem; }
-.trainer__wer h3 { font-size: var(--g3); }
+.trainer__wer h3 { font-size: var(--g3); } .trainer__wer h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 .trainer__wer h3 + p { margin-top: .25rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
 .trainer__zahl { text-align: right; }
 .trainer__zahl b { display: block; font: 900 var(--g4)/.8 var(--titel); font-variant-numeric: tabular-nums; }
@@ -3167,7 +3167,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.verlauf:not(.verlauf--damals) path { stroke: CanvasText; }
 	.skala { forced-color-adjust: none; background: linear-gradient(CanvasText, CanvasText) 0 50% / 100% 2px no-repeat; }
 	:is(.skala, .namen__mitte)::before { border-color: CanvasText; }
-	:is(.skala i, .kurve-punkt, .reihen span::before) { outline: 2px solid CanvasText; }
+	.skala i, .kurve-punkt, .reihen span::before { outline: 2px solid CanvasText; }
 	.spiel__form > ol > li > b, .spiele i b { background: Canvas; color: CanvasText; border-color: CanvasText; }
 	.spiel__form .ist-s > b { background: var(--gruen); color: #fff; }
 
@@ -3584,7 +3584,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 :is(.profis, .zweikampf) .zeiten__fuss :is(p, .klein) { color: var(--grau); }
 
 .zweikampf__kopf form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; max-width: 44rem; margin-top: 1.25rem; }
-.zweikampf select { width: 100%; min-height: 3rem; padding: 0 2rem 0 .75rem; border: 2px solid #fff; border-radius: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a1210' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .75rem center / .8rem; color: var(--schwarz); appearance: none; font: 600 1rem/1.2 var(--text); text-overflow: ellipsis; }
+.zweikampf select { width: 100%; min-height: 3rem; padding: .7rem 2rem .7rem .75rem; border: 2px solid #fff; border-radius: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a1210' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .75rem center / .8rem; color: var(--schwarz); appearance: none; font: 600 1rem/1.2 var(--text); text-overflow: ellipsis; }
 .zweikampf__kopf .knopf { grid-column: 1 / -1; justify-self: start; } .zweikampf .ist-flink .knopf { display: none; }
 .zweikampf__werte { padding: 1.5rem var(--seite) 2.5rem; }
 .zweikampf__namen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -3866,7 +3866,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .torjaeger__auswahl button { flex: none; width: 3rem; min-height: 3rem; padding: 0 0 .15em; border: 0; background: #fff; color: var(--schwarz); font: 700 1.6rem/1 var(--text); }
 .torjaeger__auswahl [aria-disabled="true"] { background: #757a78; cursor: default; }
 @media (hover: hover) { .torjaeger__auswahl button:not([aria-disabled="true"]):hover { background: var(--gruen-hell); } }
-.torjaeger__auswahl select { width: 100%; min-height: 3rem; padding: 0 2rem 0 .75rem; border: 0; border-radius: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a1210' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right .8rem center / .75rem no-repeat; color: var(--schwarz); font: 700 var(--t3)/1.2 var(--text); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+.torjaeger__auswahl select { width: 100%; min-height: 3rem; padding: .85rem 2rem .85rem .75rem; border: 0; border-radius: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230a1210' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right .8rem center / .75rem no-repeat; color: var(--schwarz); font: 700 var(--t3)/1.2 var(--text); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
 .torjaeger__feld { margin-top: 2rem; }
 .torjaeger__bild { position: relative; }
 .torjaeger__saeulen { display: grid; grid-template-columns: repeat(var(--anzahl), minmax(0, 1fr)); gap: 1px; align-items: end; }
@@ -4041,6 +4041,68 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 18em) { .saisontore i { grid-column: 1 / -1; } }
 @media (forced-colors: active) { .saisontore i { --leer: Canvas; forced-color-adjust: none; } }
 @media print { .saisontore { padding-inline: 0; } .saisontore i::before, .saisontore i::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .saisontore li { break-inside: avoid; } }
+
+/* ---------- Alle Treppen auf „Alle Trainer“ ---------- */
+.treppen { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); border-top: 1px solid var(--d-linie); }
+.treppen h2 { font-size: var(--g6); } .treppen__text p { max-width: 36em; margin-top: .75rem; color: var(--d-text); line-height: 1.5; }
+.treppen__wer { min-height: 13.5rem; } .treppen__kopf b { font: 900 var(--g4)/1.1 var(--titel); color: var(--gruen-hell); } .treppen__wer [data-satz] { min-height: 5.4em; max-width: 36em; margin-block: .35rem .5rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); } .treppen__wer .pfeil { color: #fff; }
+.treppen__bild { display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem; gap: 0 .5rem; font-size: var(--t2); font-variant-numeric: tabular-nums; }
+.treppen__feld { grid-area: 1 / 1; position: relative; height: 21rem; cursor: crosshair; touch-action: pan-y; } .treppen__feld svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.treppen__alle, .treppen__eine { fill: none; stroke: var(--d-nieder); stroke-width: 1.5px; vector-effect: non-scaling-stroke; } .treppen__eine { stroke: var(--gruen-hell); stroke-width: 3.5px; stroke-linejoin: round; }
+.treppen__name { position: absolute; top: var(--y); left: var(--x); padding-bottom: .3rem; transform: translate(-100%, -100%); font-weight: 600; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 3px var(--schwarz), 0 0 3px var(--schwarz), 0 0 6px var(--schwarz); pointer-events: none; } .treppen__name.ist-neben { padding: 0 0 0 .5rem; transform: translateY(-50%); } .treppen__name.ist-wahl { z-index: 1; font-weight: 700; color: var(--gruen-hell); } .treppen__name.ist-weg { visibility: hidden; }
+.treppen__achse { grid-area: 2 / 1; position: relative; height: 1.5rem; margin-top: .5rem; color: var(--d-text); } .treppen__achse span { position: absolute; left: var(--x); white-space: nowrap; transform: translateX(-50%); } .treppen__achse span:first-child { transform: none; }
+@media (min-width: 60rem) { .treppen { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; padding-block: 3rem; } .treppen__bild { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 3rem; } .treppen__feld { height: 32rem; } .treppen__wer { min-height: 0; } }
+@media (max-width: 18em) { .treppen__bild { grid-template-columns: minmax(0, 1fr) 2rem; } .treppen__achse span:not(:first-child) { display: none; } }
+@media (forced-colors: active) { .treppen__feld { forced-color-adjust: none; background: #0a1210; color: #fff; } }
+@media print { .treppen { padding-inline: 0; background: none; } .treppen__name { text-shadow: none; } .treppen :is(h2, p, b, span, a, .treppen__kopf b) { color: #000; } .treppen__eine { stroke: var(--gruen); } .treppen__alle { stroke: #93a098; } }
+
+/* ---------- Ein Trainer ---------- */
+/* Kopf, Anzeigetafel, Fakten und Schützen sehen aus wie bei den Torjägern. Hier steht nur, was anders ist. */
+.bank__weg { --s: var(--gruen-hell); --u: var(--d-remis); --n: var(--d-nieder); }
+.bank .torseite__tafel div b { font-size: var(--t4); }
+.bank .torseite__zahl span { padding-top: .5rem; }
+/* Gegner, Nummer und Tag haben festen Platz, lange Namen laufen schmaler. Sonst rutschte das Bild unter dem Finger weg. */
+.bank .torseite__tafel :is(b, [data-nr]) { display: block; } .bank .torseite__tafel b { white-space: nowrap; } .bank .torseite__tafel .ist-lang { font-stretch: 75%; }
+@media (max-width: 59.99rem) {
+	.bank .torseite__tafel { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .9rem; } .bank .torseite__tafel h2 { grid-area: 1 / 1 / 2 / 3; } .bank .torseite__schritt { grid-area: 1 / 3; } .bank .torseite__stand { grid-area: 2 / 1; min-width: 1.6em; } .bank .torseite__tafel div { display: contents; } .bank .torseite__tafel div p { grid-column: 1 / -1; line-height: 1.35; } .bank .torseite__tafel div p:first-child { grid-area: 2 / 2 / 3 / 4; align-self: center; } .bank .torseite__tafel :is(h2, .torseite__schritt) { margin-bottom: .9rem; }
+	.bank .torseite__tafel [data-danach] { min-height: 2.7em; margin-top: .75rem; }
+}
+@media (min-width: 40rem) and (max-width: 59.99rem) { .bank .torseite__tafel [data-danach] { min-height: 0; } }
+@media (max-width: 22.4rem) { .bank .torseite__tafel div b { font-size: var(--t3); } }
+.bank__bild { display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem; gap: 0 .5rem; max-width: calc(var(--spalten) * 3.5rem + 2.9rem); margin-top: 2.25rem; font-size: var(--t2); font-variant-numeric: tabular-nums; }
+.bank__feld { grid-area: 1 / 1; position: relative; height: min(19rem, var(--stufen) * 2.6rem); cursor: crosshair; touch-action: pan-y; }
+.bank__feld svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bank__feld .ist-s { fill: var(--gruen-hell); } .bank__feld .ist-u { fill: var(--d-remis); } .bank__feld .ist-n { fill: var(--d-nieder); }
+.bank__linie, .bank__null { fill: none; stroke: #26362e; stroke-width: 1px; vector-effect: non-scaling-stroke; } .bank__null { stroke: #fff; }
+.bank__zweite { fill: #17231d; } .bank__berg { fill: #0f3524; } .bank__tal { fill: #202c27; }
+.bank__feld .ist-lang :is(.ist-s, .ist-u, .ist-n) { stroke-width: 1.5px; vector-effect: non-scaling-stroke; } .bank__feld .ist-lang .ist-s { stroke: var(--gruen-hell); } .bank__feld .ist-lang .ist-u { stroke: var(--d-remis); } .bank__feld .ist-lang .ist-n { stroke: var(--d-nieder); }
+.bank__marken { grid-area: 1 / 2; position: relative; color: var(--d-text); } .bank__marken span { position: absolute; top: var(--y); left: 0; transform: translateY(-50%); white-space: nowrap; }
+.bank__jahre { grid-area: 2 / 1; position: relative; height: 1.5rem; margin-top: .5rem; color: var(--d-text); font-stretch: 75%; } .bank__jahre span { position: absolute; left: var(--x); white-space: nowrap; } .bank__jahre .ist-breit { display: none; }
+.bank__titel { position: absolute; top: var(--y); left: var(--x); padding: 0 .8rem .55rem 0; transform: translate(-100%, -100%); font-weight: 700; line-height: 1.2; pointer-events: none; } .bank__titel::after { content: ""; position: absolute; right: -.4rem; bottom: -.4rem; width: .8rem; height: .8rem; border-radius: 50%; background: #fff; }
+.bank__titel.ist-links { padding: 0 0 .55rem .8rem; transform: translateY(-100%); } .bank__titel.ist-links::after { right: auto; left: -.4rem; }
+.bank__legende { margin-top: .75rem; } .bank__legende li { white-space: nowrap; } .bank__legende .ist-titel::before { border-radius: 50%; background: #fff; } .bank__legende .ist-liga2::before { background: #17231d; box-shadow: inset 0 0 0 1px var(--d-nieder); }
+.bank__verlauf { max-width: 36em; margin-top: 1rem; font-size: var(--t3); line-height: 1.5; }
+.bank .torseite__gegner li > span { justify-self: start; padding-block: .2rem; }
+.bank__gross .bank__tore { max-width: 44em; line-height: 1.5; } .bank__gross ol { height: 1.25rem; } .bank__gross .pfeil { margin-top: .75rem; }
+.bank__saisons table { width: 100%; border-collapse: collapse; line-height: 1.35; font-variant-numeric: tabular-nums; } .bank__saisons abbr { text-decoration: none; }
+.bank__saisons :is(th, td) { padding: .65rem 0 .65rem .75rem; border-bottom: 1px solid var(--linie); text-align: right; vertical-align: baseline; } .bank__saisons :is(th, td):first-child { padding-left: 0; text-align: left; }
+.bank__saisons thead th { border-bottom: 3px solid var(--schwarz); font-size: var(--t2); font-weight: 600; color: var(--grau); } .bank__saisons tbody th { font-weight: 600; } .bank__saisons small { display: block; font-size: var(--t2); font-weight: 400; color: var(--grau); }
+.bank__saisons td b { font: 900 var(--g1)/1 var(--titel); } .bank__lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bank__saisons { position: relative; }
+@media (min-width: 40rem) {
+	.bank__bild { grid-template-columns: minmax(0, 1fr) 3rem; } .bank__feld { height: min(25rem, var(--stufen) * 2.6rem); } .bank__jahre { font-stretch: 100%; } .bank__jahre .ist-breit { display: block; }
+	.bank__saisons small { display: inline; margin-left: .5rem; } .bank__lang { position: static; width: auto; height: auto; clip-path: none; } .bank__kurz { display: none; } .bank__saisons :is(th, td):not(:first-child) { width: 12%; }
+}
+@media (min-width: 60rem) { .bank__feld { height: min(29rem, var(--stufen) * 2.6rem); } }
+@media (max-width: 18em) {
+	.bank .torseite__tafel { grid-template-columns: minmax(0, 1fr) auto; } .bank .torseite__tafel :is(h2, div p, div p:first-child) { grid-area: auto; grid-column: 1 / -1; } .bank .torseite__tafel h2 { grid-row: 1; } .bank .torseite__stand { grid-area: 2 / 1; } .bank .torseite__schritt { grid-area: 2 / 2; margin-bottom: .5rem; } .bank .torseite__tafel b, .bank__legende li { white-space: normal; } .bank .ueberschrift { font-size: min(var(--g4), 10.5vw); }
+}
+@media (max-width: 18em) { .bank__bild { grid-template-columns: minmax(0, 1fr) 2rem; } .bank__jahre span:not(:first-child) { display: none; } .bank__saisons table { font-size: var(--t2); } .bank .bank__saisons :is(th, td) { padding-left: .3rem; } .bank .bank__saisons :is(th, td):first-child { padding-left: 0; } .bank .bank__saisons :is(th, td):nth-child(5) { display: none; } }
+@media (forced-colors: active) { .bank__feld, .bank__legende li::before { forced-color-adjust: none; } .bank__feld { background: #0a1210; color: #fff; } .bank .bank__legende li::before { outline: 1px solid CanvasText; } }
+@media print {
+	.bank .bank__weg { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); } .bank__feld .ist-s { fill: var(--gruen); } .bank__feld .ist-u { fill: var(--remis); } .bank__feld .ist-n { fill: var(--schwarz); } .bank__linie { stroke: #dfe5e1; } .bank__null { stroke: #000; } .bank__zweite, .bank .bank__legende .ist-liga2::before { fill: #eef2ef; background: #eef2ef; } .bank__berg { fill: #d9ebe0; } .bank__tal { fill: #dfe3e1; } .bank .torseite__tafel > :not(h2) { display: none; }
+	.bank :is(.bank__marken, .bank__jahre, .bank__titel, .bank__legende, .bank__verlauf) { color: #000; } .bank__titel::after, .bank .bank__legende .ist-titel::before { background: #fff; box-shadow: inset 0 0 0 3px #000; } .bank__legende li::before, .bank__titel::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

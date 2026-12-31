@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -766,7 +766,56 @@ for ( const s of liste( 'TRAINER' ) ) {
 	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ), `${ s }: Zurück nach Zeit` );
 	await p.goto( BASIS + s + '#t-23', { waitUntil: 'load' } );
 	melde( await p.evaluate( () => document.querySelector( ':target h3' )?.textContent ) === 'Lucien Favre', `${ s }: Anker trifft Lucien Favre` );
+	// Das Bild mit allen Linien: Auswahlfeld, Pfeile, Maus und Text zeigen immer denselben Trainer.
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const daten = await p.evaluate( () => JSON.parse( document.getElementById( 't-daten' ).textContent ) );
+	const zeigt = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.treppen ' + q ).textContent.trim(); return { i: document.querySelector( '[data-wahl]' ).selectedIndex, ganz: t( '[data-name]' ), am: t( '.ist-wahl' ), satz: t( '[data-satz]' ), weg: document.querySelector( '[data-weg]' ).pathname, hoch: document.querySelector( '.treppen' ).offsetHeight, zug: document.querySelector( '.treppen__eine' ).getAttribute( 'd' ).replace( /^M0 \d+/, '' ).replace( /l1-1/g, 's' ).replace( /h1/g, 'u' ).replace( /l1 1/g, 'n' ) }; } );
+	const richtig = ( z, i ) => z.i === i && z.ganz === daten[ i ][ 2 ] && z.am === daten[ i ][ 1 ] && z.zug === daten[ i ][ 3 ] && z.satz.replace( /\u00a0/g, ' ' ) === daten[ i ][ 4 ].replace( /\u00a0/g, ' ' ) && daten[ i ][ 5 ].endsWith( z.weg );
+	const start = await zeigt();
+	await p.click( '.treppen [data-schritt="1"]' );
+	const naechster = await zeigt();
+	await p.selectOption( '[data-wahl]', { index: daten.length - 1 } );
+	const letzter = await zeigt();
+	melde( richtig( start, start.i ) && start.ganz === 'Lucien Favre' && richtig( naechster, start.i + 1 ) && richtig( letzter, daten.length - 1 ) && start.hoch === letzter.hoch && await p.getAttribute( '.treppen [data-schritt="1"]', 'aria-disabled' ) === 'true', `${ s }: Alle Linien, vom Start ${ start.ganz } bis ${ letzter.ganz }, ohne dass etwas verrutscht` );
+	const feld = p.locator( '.treppen__feld' );
+	await feld.scrollIntoViewIfNeeded();
+	const kasten = await feld.boundingBox();
+	await p.mouse.move( kasten.x + kasten.width - 2, kasten.y + 4 );
+	melde( richtig( await zeigt(), 0 ), `${ s }: Unter der Maus erscheint Weisweiler` );
+	await p.click( '.treppen [data-weg]' );
+	await p.waitForURL( /\/trainer\/hennes-weisweiler\/$/ );
+	melde( ( await p.locator( 'h1' ).textContent() ).replace( /\s+/g, ' ' ).trim() === 'Hennes Weisweiler', `${ s }: Von dort geht es zu seiner Seite` );
 	await p.close();
+}
+// Ein Trainer: Bild, Knöpfe und Text zeigen immer dasselbe Spiel, nichts springt.
+for ( const s of liste( 'BANK' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const spiele = await p.evaluate( () => JSON.parse( document.getElementById( 'b-daten' ).textContent ) );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.bank ' + q ).textContent.trim().replace( /\u00a0/g, ' ' ), k = document.querySelector( '.torseite__wahl' ).getBoundingClientRect(), f = document.querySelector( '[data-feld]' ).getBoundingClientRect(); return { stand: t( '[data-stand]' ), wer: t( '[data-wer]' ), nr: t( '[data-nr]' ), danach: t( '[data-danach]' ), weg: document.querySelector( '[data-zettel]' ).href, oben: Math.round( f.top + scrollY ), x: ( k.left + k.width / 2 - f.left ) / f.width, y: ( k.top + k.height / 2 - f.top ) / f.height }; } );
+		const passt = ( a, i ) => a.nr === `Spiel ${ i + 1 } von ${ spiele.length }` && a.stand === spiele[ i ][ 2 ] && a.wer === spiele[ i ][ 3 ].replace( /\u00a0/g, ' ' ) && a.danach === spiele[ i ][ 4 ].replace( /\u00a0/g, ' ' ) && a.weg === spiele[ i ][ 5 ] && Math.abs( a.x * 100 - spiele[ i ][ 0 ] ) < 1 && Math.abs( a.y * 100 - spiele[ i ][ 1 ] ) < 1;
+		const anfang = await lies();
+		await p.click( '[data-schritt="1"]' );
+		await p.click( '[data-schritt="1"]' );
+		const drei = await lies();
+		await p.focus( '[data-schritt="-1"]' );
+		for ( let i = 0; i < 3; i++ ) await p.keyboard.press( 'Enter' );
+		melde( passt( anfang, 0 ) && passt( drei, 2 ) && passt( await lies(), 0 ) && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' && document.activeElement.getAttribute( 'aria-disabled' ) === 'true' ), `${ s } ${ w }: Die Knöpfe gehen von Spiel zu Spiel, vor dem ersten ist Schluss und der Fokus bleibt` );
+		melde( await p.waitForFunction( () => /^Spiel 1, \d+:\d+ .+ Danach /.test( document.querySelector( '.torseite__tafel [role="status"]' ).textContent.replace( /\u00a0/g, ' ' ) ), null, { timeout: 3000 } ).then( () => true, () => false ), `${ s } ${ w }: Das Spiel wird angesagt` );
+		const feld = p.locator( '[data-feld]' ), oben = new Set();
+		await feld.scrollIntoViewIfNeeded();
+		const k = await feld.boundingBox();
+		for ( let i = 0; i <= 40; i++ ) { await p.mouse.move( k.x + 1 + i / 40 * ( k.width - 2 ), k.y + k.height / 2 ); oben.add( ( await lies() ).oben ); }
+		await p.mouse.move( k.x + spiele.at( -1 )[ 0 ] / 100 * k.width, k.y + k.height / 2 );
+		const ende = await lies();
+		melde( ( passt( ende, spiele.length - 1 ) || passt( ende, spiele.length - 2 ) ) && oben.size === 1 && /\/saison\/\d{4}-\d\d\/[a-z0-9-]+\/$/.test( ende.weg ), `${ s } ${ w }: Unter der Maus erscheint rechts außen ${ ende.stand } ${ ende.wer }, das Bild bleibt stehen` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( ! await ohne.locator( '[data-schritt]' ).first().isVisible() && await ohne.locator( '[data-feld] svg' ).isVisible() && await ohne.locator( '.bank__saisons tbody tr' ).count() > 0, `${ s }: Ohne JavaScript bleiben Bild und Tabelle, ohne tote Knöpfe` );
+	await ohne.close();
 }
 // Gladbach gegen alle: sortieren, zum Gegner, Ergebnis antippen, und die Kästchen ergeben zusammen die Bilanz.
 // Pokal: Der Regler zeigt jede Spielzeit, ein Link aus der Suche klappt den Gegner auf.

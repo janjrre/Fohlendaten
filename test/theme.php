@@ -924,6 +924,27 @@ $pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Li
 } ), array() );
 $t_kopf = fn( $jahr ) => preg_match( '#<h2[^>]*>([^<]+)</h2>#', str_replace( "\u{a0}", ' ', dct_saisontore_html( dct_spielzeit( $jahr ) ) ), $m ) ? $m[1] : '';
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
+// Jeder Trainer mit mehr als einem Ligaspiel hat eine eigene Seite. Die Treppe endet bei Siegen minus Niederlagen, und kein Tor fehlt.
+$t_bank = dct_bank_alle();
+$t_je   = array_map( 'dct_bank', $t_bank );
+$pruefe( 'Trainerseiten: 27 oder mehr, jede Adresse ohne Umlaut, Ziege und Lichte haben keine', array( count( $t_bank ) > 26, array_filter( array_keys( $t_bank ), fn( $k ) => ! preg_match( '/^[a-z-]+$/', $k ) ), isset( $t_bank['christian-ziege'] ) || isset( $t_bank['jan-moritz-lichte'] ), isset( $t_bank['gerd-vom-bruch'], $t_bank['adi-huetter'] ) ), array( true, array(), false, true ) );
+$pruefe( 'Trainerseiten: Bilanz, Saisons und Treppe passen zusammen', array_keys( array_filter( $t_je, function ( $d ) {
+	$je = array();
+	foreach ( $d['spiele'] as $s ) {
+		$je[ $s['zeit'] ] = $s['stand'];
+	}
+	return array_sum( $d['bilanz'] ) !== count( $d['spiele'] ) || array_sum( $je ) !== $d['bilanz'][0] - $d['bilanz'][2] || array_sum( array_column( dct_bank_saisons( $d ), 'spiele' ) ) !== count( $d['spiele'] );
+} ) ), array() );
+$pruefe( 'Trainerseiten: So viele Tore wie in den Spielen, dazu das eine aus dem Spiel mit dem Pfostenbruch und zwei in der Relegation 2011', array_filter( array_map( function ( $b, $d ) use ( $t_alt, $t_jetzt ) {
+	$spiele = array_filter( array_merge( $d['spiele'], dct_bank_pokal( $b ) ), fn( $s ) => $s['saison'] < $t_jetzt );
+	return count( array_filter( $t_alt, fn( $t ) => dct_bank_seins( $b, $t['zeit'] ) ) ) - array_sum( array_column( $spiele, 'tore' ) );
+}, $t_bank, $t_je ) ), array( 0 => 1, array_search( 'lucien-favre', array_keys( $t_bank ), true ) => 2 ) );
+$t_w = $t_je['hennes-weisweiler'];
+$pruefe( 'Trainerseiten: Weisweiler mit vier Titeljahren, 11:0 und 0:7', array( $t_w['bilanz'], $t_w['oben'], array_keys( $t_w['titel'] ), $t_w['hoch']['tore'] . ':' . $t_w['hoch']['gegen'], $t_w['tief']['tore'] . ':' . $t_w['tief']['gegen'], array_slice( $t_w['torschuetzen'], 0, 2 ) ), array( array( 169, 85, 86 ), 83, array( 1970, 1971, 1973, 1975 ), '11:0', '0:7', array( 'Heynckes' => 201, 'Laumen' => 112 ) ) );
+$t_sp = fn( $kurz ) => array_column( dct_bank_fakten( $t_bank[ $kurz ], $t_je[ $kurz ] ), 1, 0 );
+$pruefe( 'Trainerseiten: Fakten zu Favre und Meyer', array( $t_sp( 'lucien-favre' )['Übernommen'], $t_sp( 'lucien-favre' )['Relegation'], $t_sp( 'hans-meyer' )['Abgegeben 2009'], str_replace( "\u{a0}", ' ', dct_bank_verlauf( $t_bank['hans-meyer'], $t_je['hans-meyer'] ) ) ), array( "Auf Platz\u{a0}18 nach 22 Spielen", '2011: 1:0 gegen Bochum und 1:1 bei Bochum', "Auf Platz\u{a0}15 am Ende der Saison 2008/09", 'Im Juli 2001 hatte Gladbach unter Meyer 21 Siege mehr als Niederlagen, am Ende seiner ersten Zeit noch zehn. Beim zweiten Mal hatte Gladbach am Ende sechs Niederlagen mehr als Siege.' ) );
+$t_tr = dct_bank_treppen();
+$pruefe( 'Alle Trainer: Jede Linie endet, wo Siege minus Niederlagen liegen, seit 1987 kam Favre am höchsten', array( array_filter( $t_tr['liste'], fn( $t ) => $t['ende'] !== $t['bilanz'][0] - $t['bilanz'][2] || $t['n'] !== array_sum( $t['bilanz'] ) ), $t_tr['wahl']['nach'], $t_tr['wahl']['hoch'], array_column( $t_tr['lang'], 'nach' ) ), array( array(), 'Favre', 31, array( 'Krauss', 'Meyer', 'Favre' ) ) );
 // Eine Schrift, die im Kopf vorgeladen wird und in style.css anders heißt, lädt der Browser doppelt.
 $css = file_get_contents( get_template_directory() . '/style.css' );
 preg_match_all( '#url\((fonts/[^?)]+\.woff2)\?v=\d+\)#', $css, $schrift );

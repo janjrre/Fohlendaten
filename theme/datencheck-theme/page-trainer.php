@@ -4,6 +4,12 @@
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
+if ( dct_bank_gewaehlt() ) {
+	the_post();
+	get_template_part( 'teile/bank', null, array( 'trainer' => dct_bank_gewaehlt() ) );
+	get_footer();
+	return;
+}
 $dct_alle    = dct_trainer_amtszeiten();
 $dct_wechsel = dct_trainer_wechsel();
 $dct_punkte  = fn( $n ) => number_format( $n, 2, ',', '' );
@@ -16,17 +22,19 @@ while ( have_posts() ) :
 			<div class="trainer__text">
 				<h1><?php the_title(); ?></h1>
 				<p class="titelkopf__fazit"><?php echo esc_html( 'Von 1965 bis 1987 kam Borussia Mönchengladbach mit drei Trainern aus. Seitdem hat der Verein ' . dct_mal( count( $dct_alle ) - 3 ) . ' gewechselt.' ); ?></p>
-				<p class="titelkopf__satz">Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
+				<p class="titelkopf__satz">Alle, die länger als ein Spiel blieben, haben hier eine eigene Seite.</p>
 			</div>
 			<?php if ( $dct_foto ) : ?>
 				<figure class="trainer__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb-breit', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
 			<?php endif; ?>
 		</header>
+		<?php echo dct_bank_treppen_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<section class="trainer__zeiten" aria-labelledby="t-zeiten">
 			<div class="trainer__leiste">
 				<h2 class="ueberschrift" id="t-zeiten"><?php echo esc_html( count( $dct_alle ) . ' Amtszeiten' ); ?></h2>
 				<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="zeit" aria-pressed="true">Nach Zeit</button><button type="button" data-sort="punkte" aria-pressed="false">Nach Punkten</button></p>
 			</div>
+			<p class="unterzeile">Jedes Kästchen ist ein Ligaspiel, jede Zeile eine Spielzeit. Wer mitten in der Saison kam, fängt weiter rechts an.</p>
 			<p class="trainer__folge" role="status"></p>
 			<ul class="trainer__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li><li class="ist-s ist-zweite">in der zweiten Liga</li><li class="ist-zahl"><b>1,74</b> Punkte je Spiel</li></ul>
 			<ol class="trainer__liste">
@@ -37,7 +45,7 @@ while ( have_posts() ) :
 					?>
 					<li id="t-<?php echo (int) $dct_a['nr']; ?>" data-punkte="<?php echo esc_attr( $dct_a['schnitt'] ?? -1 ); ?>">
 						<div class="trainer__wer">
-							<div><h3><?php echo esc_html( $dct_a['name'] ); ?></h3><p><?php echo esc_html( $dct_a['zeit'] ); ?></p></div>
+							<div><h3><?php echo dct_bank_link( $dct_a['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3><p><?php echo esc_html( $dct_a['zeit'] ); ?></p></div>
 							<p class="trainer__zahl"><b><?php echo esc_html( null === $dct_a['schnitt'] ? $dct_eins['tore'] . ':' . $dct_eins['gegen'] : $dct_punkte( $dct_a['schnitt'] ) ); ?></b><small<?php echo null === $dct_a['schnitt'] ? '' : ' class="screen-reader-text"'; ?>><?php echo esc_html( null === $dct_a['schnitt'] ? dct_gegen( $dct_eins ) : 'Punkte je Spiel' ); ?></small></p>
 						</div>
 						<?php echo dct_trainer_bild( $dct_a['spiele'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?>
