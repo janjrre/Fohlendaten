@@ -2457,7 +2457,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber .hilfe { fill: none; stroke: var(--strich); stroke-width: 1; opacity: .4; vector-effect: non-scaling-stroke; }
 .stoeber .linie { fill: none; stroke: var(--strich); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .stoeber .dick { stroke-width: 5; } .stoeber .ist-dunkel { stroke: var(--schwarz); } .stoeber .duenn { stroke: rgb(255 255 255 / .5); stroke-width: 1.5; }
 .stoeber circle:is(.ist-s, .ist-weiss) { stroke: var(--schwarz); stroke-width: .7; } .stoeber .kante { stroke: var(--schwarz); stroke-width: 2; } .stoeber .rahmen { fill: none; stroke: var(--d-remis); } .stoeber .haken { fill: none; stroke: var(--schwarz); stroke-width: 3; }
-.stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; }
+.stoeber text { font: 900 58px/1 var(--titel); text-anchor: middle; fill: var(--schwarz); } .stoeber--dunkel text { fill: #fff; } .stoeber--gruen .rahmen { stroke: #7fc09c; } .stoeber .klein { font: 700 var(--t1)/1 var(--text); fill: #fff; } .stoeber .gross { font-size: 104px; } .stoeber .stand { font-size: var(--t4); fill: var(--schwarz); } .stoeber .stand.ist-weiss { fill: #fff; } .stoeber .stand--gross { font-size: 38px; }
 .stoebern > .entry-content, .stoebern > .suche { margin: 2rem var(--seite) 3rem; }
 .stoebern--reihe .stoeber:nth-child(odd) { padding-left: var(--seite); }
 .stoebern--reihe { padding-top: 3rem; background: #fff; } .stoebern--reihe > :is(h2, p) { margin-inline: var(--seite); } .stoebern--reihe > h2 { margin-bottom: 1rem; } .stoebern--reihe > p { margin-block: 1rem 2rem; }
@@ -3381,7 +3381,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 40rem) { .tipp__fakten { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } } @media (min-width: 45rem) { .tipp__liste { columns: 2; column-gap: 2.5rem; border: 0; } }
 @media (min-width: 60rem) {
 	.tipp__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2.25rem clamp(2.5rem, 6vw, 6rem); padding-block: 3rem; } .tipp__kopf > :is(header, .tipp__fremd) { grid-column: 1 / -1; }
-	.tipp__kopf > header { display: grid; grid-template-columns: auto minmax(0, 32em); gap: 3rem; align-items: center; justify-content: space-between; } .tipp__kopf .titelkopf__satz { margin: 0; }
+	.tipp__kopf > header { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 1rem clamp(2.5rem, 6vw, 6rem); align-items: end; } .tipp__kopf .titelkopf__satz { margin: 0; }
 	.tipp__stand { padding: 0; border: 0; } .tipp__plan, .tipp__bilanz { padding-top: 3.5rem; } .tipp__plan { padding-bottom: 3.5rem; } .tipp__fuss { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; padding-block: 3.5rem; } .tipp__fuss > :is(.klein, .entry-content) { grid-column: 1 / -1; } .tipp__leiste span { grid-template-rows: 6.5rem 6.5rem; }
 }
 @media (min-width: 75rem) { .tipp__liste { columns: 3; } }

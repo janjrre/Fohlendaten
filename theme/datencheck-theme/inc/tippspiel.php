@@ -228,6 +228,6 @@ function dct_tipp_link( $zeit ) {
  * Kachel zum Stöbern: die Anzeigetafel mit einem Tipp.
  */
 function dct_tipp_kachel() {
-	return '<rect class="ist-s" x="0" y="3" width="112" height="41"/><rect class="ist-s" x="115" y="3" width="45" height="41"/><rect class="ist-weiss" x="0" y="47" width="112" height="41"/><rect class="ist-weiss" x="115" y="47" width="45" height="41"/>'
-		. '<rect class="ist-schwarz" x="10" y="20" width="62" height="7"/><rect class="ist-schwarz" x="10" y="64" width="46" height="7"/><text x="137.500" y="35" class="stand">2</text><text x="137.500" y="79" class="stand">1</text>';
+	return '<rect class="ist-weiss" x="0" y="1" width="110" height="43"/><rect class="ist-weiss" x="113" y="1" width="47" height="43"/><rect class="ist-schwarz" x="0" y="47" width="110" height="43"/><rect class="ist-schwarz" x="113" y="47" width="47" height="43"/>'
+		. '<rect class="ist-schwarz" x="11" y="18.500" width="62" height="8"/><rect class="ist-weiss" x="11" y="64.500" width="46" height="8"/><text x="136.500" y="36" class="stand stand--gross">2</text><text x="136.500" y="82" class="stand stand--gross ist-weiss">1</text>';
 }
