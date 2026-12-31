@@ -100,7 +100,7 @@ def zahlen():
     # Die Website holt jede Stunde neu. Kurz nach einem Spiel darf sie hinterherhinken.
     if any(timedelta(0) < jetzt - anpfiff(m) < timedelta(hours=5) for m in liga):
         hinweise.append('Gerade wird gespielt oder wurde eben noch, die Tabelle ist deshalb nicht verglichen.')
-    elif tabelle and tabelle[0]['matches']:
+    elif any(x['teamInfoId'] == GLADBACH for x in tabelle) and tabelle[0]['matches']:
         s, t, _, _ = hol(WEB + '/saison/')
         zeilen = [[lesbar(z).strip() for z in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', r)] for r in re.findall(r'(?s)<tr[^>]*>(.*?)</tr>', (re.search(r'(?s)<table class="tabelle[^>]*>.*?</table>', t) or [''])[0])]
         zeilen = [z for z in zeilen if len(z) == 6 and z[0].isdigit()]
@@ -125,6 +125,9 @@ def zahlen():
         if falsch:
             hinweise.append('Bei OpenLigaDB passt die Tabelle nicht zu den Ergebnissen (oder es gab einen Punktabzug): ' + ', '.join(falsch))
     # Spielplan: Anstoß, Gegner und Ergebnisse im Kalender zum Abonnieren.
+    unser = [m for m in liga + pokal if GLADBACH in (m['team1']['teamId'], m['team2']['teamId'])]
+    if not unser:
+        return hinweise.append('OpenLigaDB hat noch keine Spiele von Gladbach für diese Spielzeit. Spielt Gladbach in der 2. Bundesliga, muss dieser Check „bl2“ lernen.')
     s, t, _, _ = hol(WEB + '/spielplan.ics')
     if not pruefe('Kalender', s == 200 and 'BEGIN:VEVENT' in t, f'antwortet mit {s} oder ist leer'):
         return
@@ -135,7 +138,6 @@ def zahlen():
         erg = re.search(r'Ergebnis: (\d+:\d+)', e)
         if nr:
             dort[int(nr[1])] = (datetime.strptime(zeit[1], '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc) if zeit else None, erg[1] if erg else None)
-    unser = [m for m in liga + pokal if GLADBACH in (m['team1']['teamId'], m['team2']['teamId'])]
     fehlt = [m for m in unser if m['matchID'] not in dort]
     pruefe('Alle Spiele im Kalender', not fehlt, f'{len(fehlt)} von {len(unser)} fehlen')
     for m in unser:

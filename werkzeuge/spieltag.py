@@ -100,6 +100,9 @@ warten = [s for s in offen if s['tag'] in begonnen and s['zeit'] < heute + timed
 if not spiele:
     print('Die Spielzeit hat noch nicht begonnen.')
     sys.exit()
+if WIR not in name:
+    print('### Gladbach fehlt im Spielplan der Bundesliga\n\nSpielt Gladbach in der 2. Bundesliga, muss dieses Skript „bl2“ lernen.')
+    sys.exit(1)
 if warten and not aus:
     print(f"Der {max(s['tag'] for s in warten)}. Spieltag läuft noch, {mal(len(warten), 'Spiel fehlt', 'Spiele fehlen')}. Gerechnet wird danach.")
     sys.exit()
