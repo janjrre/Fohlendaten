@@ -1,0 +1,94 @@
+name: Zahlen zum Spieltag
+
+# Rechnet nach jedem Spieltag Gladbachs Zahlen neu, prüft sie gegen und legt Bericht, Tabellen und Grafiken in den Zweig „zahlen“.
+# Dort liegen auch die Auszählungen seit 1965 zum Herunterladen. Auf der Website ändert sich dadurch nichts.
+# Mitten in einem Spieltag und ohne neues Ergebnis passiert nichts. Widersprechen sich die Zahlen, steht es unter „Issues“.
+
+on:
+  schedule:
+    - cron: '43 21 * * *'
+    - cron: '23 5 * * *'
+  push:
+    paths:
+      - .github/workflows/spieltag.yml
+      - werkzeuge/spieltag.py
+      - werkzeuge/offene_daten.py
+      - test/spieltag.py
+      - theme/datencheck-theme/daten/alle-spiele.json
+      - theme/datencheck-theme/daten/spielzeiten.json
+      - theme/datencheck-theme/daten/tabellen.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spieltag-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rechnen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      ergebnis: ${{ steps.zahlen.outputs.ergebnis }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Rechnung an erfundenen Spielzeiten prüfen
+        run: python3 -I test/spieltag.py
+      - name: Zahlen rechnen
+        id: zahlen
+        run: |
+          mkdir -p zahlen
+          ergebnis=schlecht
+          if python3 -I werkzeuge/spieltag.py zahlen > meldung.md; then
+            # Mitten im Spieltag wird nichts gerechnet, dann gibt es auch nichts zu melden.
+            if grep -q 'Alles gegengeprüft' meldung.md; then ergebnis=gut; else ergebnis=nichts; fi
+          fi
+          cat meldung.md
+          python3 -I werkzeuge/offene_daten.py zahlen
+          { cat meldung.md; echo; cat zahlen/*/bericht.md 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"
+          cp meldung.md zahlen/meldung.md
+          echo "ergebnis=$ergebnis" >> "$GITHUB_OUTPUT"
+      - name: Grafiken als PNG
+        run: |
+          shopt -s nullglob
+          for svg in zahlen/*/*.svg; do
+            google-chrome --headless=new --no-sandbox --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,800 --virtual-time-budget=3000 \
+              --screenshot="$PWD/${svg%.svg}.png" "file://$PWD/$svg" 2>/dev/null
+            [ "$(stat -c %s "${svg%.svg}.png")" -gt 20000 ]
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: zahlen
+          path: zahlen/
+
+  ablegen:
+    needs: rechnen
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ERGEBNIS: ${{ needs.rechnen.outputs.ergebnis }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: zahlen
+          path: neu
+      - name: In den Zweig „zahlen“ legen, wenn sich etwas geändert hat
+        run: |
+          mv neu/meldung.md meldung.md
+          text=$(sed -n 's/^\(Gladbach nach .*\)\. Alles gegengeprüft.*/\1/p' meldung.md)
+          werkzeuge/ablegen.sh neu zahlen "${text:-Auszählungen seit 1965}"
+      - name: Melden oder Entwarnung geben
+        if: env.ERGEBNIS != 'nichts'
+        run: werkzeuge/melden.sh 'Die Zahlen zum Spieltag widersprechen sich' meldung.md "$ERGEBNIS"
+      - name: Ergebnis
+        run: '[ "$ERGEBNIS" != schlecht ]'
