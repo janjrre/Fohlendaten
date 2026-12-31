@@ -199,7 +199,7 @@ function dct_zettel_schuetze( $z, $t ) {
 }
 
 /**
- * Gladbachs Torschützen in einem Spiel aus dem Archiv: „Netzer (8.), Heynckes (20., 83. per Elfmeter)“. Zwischen 1999 und 2009 und im Pokal
+ * Gladbachs Torschützen in einem Spiel aus dem Archiv: „Netzer (8.), Heynckes (20., 83. per Elfmeter)“. Im Pokal
  * kennt das Archiv sie nicht, dann kommen sie vom Spielzettel. Leer, wenn sie auch dort fehlen.
  */
 function dct_archiv_wer( $s ) {

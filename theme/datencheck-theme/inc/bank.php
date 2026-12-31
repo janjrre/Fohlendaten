@@ -52,6 +52,11 @@ function dct_bank_link( $name ) {
 	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name );
 }
 
+/** „Gladbachs Trainer Hennes Weisweiler“ zu einem Spieltag, der Name mit Link. */
+function dct_bank_am( $zeit ) {
+	return 'Gladbachs Trainer ' . dct_bank_link( dct_trainer_liste()[ dct_trainer_am( (int) wp_date( 'Ymd', $zeit ) ) ][0] );
+}
+
 add_action( 'wp', function () {
 	if ( is_page( 'trainer' ) && null === dct_bank_gewaehlt() ) {
 		global $wp_query;

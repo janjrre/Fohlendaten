@@ -12,7 +12,7 @@
 
 	// Zeile: [ Datum (minus = unsicher), heim, Gegner, Tore, Gegentore, Torschützen ]
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => { spiele = d.spiele.map( ( s ) => [ s[ 0 ], s[ 1 ], d.gegner[ s[ 2 ] ], s[ 3 ], s[ 4 ], s[ 5 ] ] ).concat( extra.laufend ).sort( ( a, b ) => Math.abs( b[ 0 ] ) - Math.abs( a[ 0 ] ) ); } ).catch( ( e ) => { laden = null; throw e; } );
-	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+/g, ( z ) => z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
+	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+(\+\d+)?/g, ( z, plus ) => plus ? z.replace( '+', '.+' ) : z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
 	const feld = ( s ) => `${ Math.min( 8, s[ 3 ] ) }:${ Math.min( 7, s[ 4 ] ) }`, ort = () => orte.find( ( o ) => o.checked ).value;
 	// Jedes Spiel hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
 	const zettel = ( s ) => {

@@ -32,7 +32,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo esc_html( dct_zettel_wort( $dct_z )[1] ); ?></p><?php endif; ?>
 			<p class="spieltag__tafel"><?php foreach ( $dct_z['heim'] ? array( 'Gladbach', $dct_z['gegner'] ) : array( $dct_z['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?> <b><?php echo (int) $dct_z['tore'][ $dct_i ]; ?></b></span> <?php endforeach; ?></p>
 			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo ! empty( $dct_z['elfer'] ) ? esc_html( str_replace( ' i. E.', ' im Elfmeterschießen', dct_zettel_stand( $dct_z ) ) ) : ( 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung' ); ?></p><?php endif; ?>
-			<?php if ( $dct_rahmen ) : ?><p class="zettel__zusatz"><?php echo esc_html( $dct_rahmen ); ?></p><?php endif; ?>
+			<p class="zettel__zusatz"><?php echo ( $dct_rahmen ? esc_html( $dct_rahmen ) . ', ' : '' ) . dct_bank_am( $dct_z['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 			<?php if ( $dct_story || $dct_abend ) : ?><div class="zettel__wege"><?php if ( $dct_story ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_story ) ); ?>"><?php echo esc_html( 'Die Geschichte dazu: ' . dct_kurztitel( $dct_story ) ); ?></a></p><?php endif; ?><?php if ( $dct_abend ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_abend ); ?>">Einer der großen Abende</a></p><?php endif; ?></div><?php endif; ?>
 			<?php echo dct_tipp_link( $dct_z['zeit'] ) . dct_dabei( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
@@ -80,7 +80,6 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<section class="zettel__elf" aria-labelledby="z-elf">
 			<h2 class="ueberschrift" id="z-elf">So spielte Gladbach</h2>
 			<p><?php echo esc_html( $dct_z['elf'][0] ); ?></p>
-			<?php if ( $dct_z['elf'][1] ) : ?><p class="unterzeile"><?php echo esc_html( 'Trainer: ' . $dct_z['elf'][1] ); ?></p><?php endif; ?>
 		</section>
 		<?php endif; ?>
 	</div>

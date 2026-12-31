@@ -504,6 +504,9 @@ foreach ( dct_alle_spiele() as $s ) {
 	}
 }
 $pruefe( 'Spielzettel seit 1965: Torschützen wie im Spielarchiv', $anders, array() );
+$pruefe( 'Spielzettel seit 1965: Trainer wie in den Aufstellungen', array_values( array_filter( array_map( fn( $z ) => empty( $z['elf'][1] ) || str_contains( wp_strip_all_tags( dct_bank_am( $z['zeit'] ) ), $z['elf'][1] ) ? '' : $nenne( $z ), $alte ) ) ), array() );
+$pruefe( 'Spielarchiv: Zu jedem Spiel mit Toren stehen alle Torschützen', array_map( fn( $s ) => wp_date( 'j.n.Y', $s['datum'] ) . ' ' . $s['schuetzen'], array_values( array_filter( dct_alle_spiele(), fn( $s ) => $s['tore'] && ( $s['schuetzen'] ? preg_match( '/\d/', $s['schuetzen'] ) : empty( $s['laeuft'] ) ) && preg_match_all( '/\d+(\+\d+)?/', $s['schuetzen'] ) !== $s['tore'] ) ) ), array() );
+$pruefe( 'Spielarchiv: Minuten in der Nachspielzeit', dct_archiv_tore( 'Heynckes 1, 12 E; Kulik 45+2, 94' ), 'Heynckes (1., 12. per Elfmeter), Kulik (45.+2, 90.+4)' );
 $kopf = array_map( 'dct_zettel_kurztitel', $alte );
 $pruefe( 'Spielzettel seit 1965: Titel höchstens 62 Zeichen und jeder nur einmal', array( array_filter( $kopf, fn( $t ) => mb_strlen( $t ) > 62 ), count( array_unique( $kopf ) ) ), array( array(), count( $alte ) ) );
 $pruefe( 'Spielzettel seit 1965: Im Suchtitel steht Europapokal', array( array_filter( $kopf, fn( $t ) => preg_match( '/Landesmeister|Pokalsieger/', $t ) ), in_array( 'Gladbach gegen Inter Mailand 7:1, Europapokal 1971/72', $kopf, true ) ), array( array(), true ) );

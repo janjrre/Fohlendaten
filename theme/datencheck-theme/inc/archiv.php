@@ -96,10 +96,10 @@ function dct_archiv_verein( $name ) {
 }
 
 /**
- * „Heynckes 1, 12 E; Kulik 94“ wird „Heynckes (1., 12. per Elfmeter), Kulik (90.+4)“.
+ * „Heynckes 1, 12 E; Kulik 45+2, 94“ wird „Heynckes (1., 12. per Elfmeter), Kulik (45.+2, 90.+4)“.
  */
 function dct_archiv_tore( $text ) {
-	return implode( ', ', array_map( fn( $t ) => preg_replace_callback( '/^(\D+?) (\d.*)$/u', fn( $m ) => $m[1] . ' (' . str_replace( ' E', ' per Elfmeter', preg_replace_callback( '/\d+/', fn( $z ) => $z[0] > 90 ? '90.+' . ( $z[0] - 90 ) : $z[0] . '.', $m[2] ) ) . ')', $t ), array_filter( explode( '; ', $text ) ) ) );
+	return implode( ', ', array_map( fn( $t ) => preg_replace_callback( '/^(\D+?) (\d.*)$/u', fn( $m ) => $m[1] . ' (' . str_replace( ' E', ' per Elfmeter', preg_replace_callback( '/(\d+)(\+\d+)?/', fn( $z ) => isset( $z[2] ) ? $z[1] . '.' . $z[2] : ( $z[1] > 90 ? '90.+' . ( $z[1] - 90 ) : $z[1] . '.' ), $m[2] ) ) . ')', $t ), array_filter( explode( '; ', $text ) ) ) );
 }
 
 /**

@@ -211,7 +211,7 @@ function dct_feld_extra() {
 		}
 	}
 	return array(
-		'laufend' => array_values( array_map( fn( $s ) => array( $tag( $s ), (int) $s['heim'], $s['gegner'], $s['tore'], $s['gegen'] ), array_filter( dct_alle_spiele(), fn( $s ) => ! empty( $s['laeuft'] ) ) ) ),
+		'laufend' => array_values( array_map( fn( $s ) => array( $tag( $s ), (int) $s['heim'], $s['gegner'], $s['tore'], $s['gegen'], $s['schuetzen'] ), array_filter( dct_alle_spiele(), fn( $s ) => ! empty( $s['laeuft'] ) ) ) ),
 		'zettel'  => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '',
 		'storys'  => (object) $storys,
 		'trainer' => $trainer,

@@ -14,7 +14,7 @@ $dct_stelle = fn( $jahr ) => $jahr - $dct_umfang[0];
 $dct_storys = array();
 $dct_spiele = array_merge( dct_ligaspiele( dct_saison() ), dct_ligaspiele( dct_saison(), false ) );
 $dct_start  = $dct_letzte && $dct_letzte['neu'] && $dct_spiele ? (int) wp_date( 'Ymd', $dct_spiele[0]['zeit'] ) : 99999999;
-$dct_neu    = 99999999 === $dct_start ? array() : array_map( fn( $s ) => array( (int) wp_date( 'Ymd', $s['zeit'] ), (int) $s['heim'], $s['gegner'], $s['tore'][ $s['heim'] ? 0 : 1 ], $s['tore'][ $s['heim'] ? 1 : 0 ] ), dct_ligaspiele( dct_saison() ) );
+$dct_neu    = 99999999 === $dct_start ? array() : array_map( fn( $s ) => array( (int) wp_date( 'Ymd', $s['zeit'] ), (int) $s['heim'], $s['gegner'], $s['tore'][ $s['heim'] ? 0 : 1 ], $s['tore'][ $s['heim'] ? 1 : 0 ], dct_laufende_schuetzen( $s ) ), dct_ligaspiele( dct_saison() ) );
 foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 	foreach ( $dct_g as $dct_p ) {
 		$dct_storys[ $dct_p[1] - ( (int) $dct_t < 700 ? 1 : 0 ) ][] = array( dct_kurztitel( $dct_p[0] ), get_permalink( $dct_p[0] ) );

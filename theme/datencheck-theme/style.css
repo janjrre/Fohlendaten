@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.58.0
+Version: 4.59.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1709,8 +1709,9 @@ mark.offen { padding: 0 .25rem; }
 .jedes__jahr.ist-weg { visibility: hidden; }
 .jedes__fahne { position: absolute; padding: 0 .3rem; background: var(--schwarz); font: 900 var(--g2)/1 var(--titel); transform: translate(1rem, -50%); pointer-events: none; }
 .jedes__fahne.ist-links { transform: translate(calc(-100% - 1rem), -50%); }
-.jedes__zeile { display: flow-root; min-height: 3rem; margin-left: var(--spalte); padding-top: .25rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); }
+.jedes__zeile { display: flow-root; min-height: 4.1rem; margin-left: var(--spalte); padding-top: .25rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); }
 .jedes__zeile b { font: 900 1.25em/1 var(--titel); color: #fff; }
+.jedes__zeile small { display: block; overflow: hidden; font-size: inherit; text-overflow: ellipsis; white-space: nowrap; color: var(--d-leise); }
 .jedes__zeile a { display: inline-block; padding-block: .5rem; margin-block: -.5rem; font-weight: 700; color: #fff; }
 .jedes__schritt { min-height: 46vh; min-height: 46svh; padding-block: 1.5rem 2.5rem; }
 .jedes__schritt h2 { font-size: var(--g4); }
@@ -1916,6 +1917,7 @@ mark.offen { padding: 0 .25rem; }
 	.jedes__kopf { min-height: calc(92vh - 3.75rem); min-height: calc(92svh - 3.75rem); padding-top: 3rem; }
 	.jedes h1 { font-size: var(--g6); }
 	.jedes__bild { grid-column: 2; grid-row: 1 / span 2; align-self: start; top: calc(var(--leiste) + 3.75rem) !important; margin: 0; padding: 1rem 0 0; border: 0; }
+	.jedes__zeile { min-height: 3rem; }
 	.jedes__feld { height: calc(100vh - 11rem); height: calc(100svh - 11rem); max-height: 52rem; }
 	.jedes__schritte { grid-column: 1; padding-bottom: 12vh; }
 	.jedes__schritt { min-height: 78vh; min-height: 78svh; padding-top: 0; }

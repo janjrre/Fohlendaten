@@ -204,10 +204,26 @@ function dct_duell_liste( $name ) {
 }
 
 /**
+ * Gladbachs Tore in einem Spiel der laufenden Saison, geschrieben wie im Archiv: „Kleindienst 50; Tietz 18, 45+2 E“. Leer, solange die
+ * Torfolge nicht zum Ergebnis passt.
+ */
+function dct_laufende_schuetzen( $s ) {
+	$tore = array_filter( $s['lauf'] ?? array(), fn( $t ) => $t[2] === $s['heim'] );
+	if ( count( $tore ) !== $s['tore'][ $s['heim'] ? 0 : 1 ] ) {
+		return '';
+	}
+	$aus = array();
+	foreach ( $tore as $t ) {
+		$aus[ 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $s, $t ) ][] = ( $t[1] && $t[0] > 45 ? '45+' . ( $t[0] - 45 ) : $t[0] ) . ( 'Elfmeter' === $t[4] ? ' E' : '' );
+	}
+	return implode( '; ', array_map( fn( $name, $minuten ) => $name . ' ' . implode( ', ', $minuten ), array_keys( $aus ), $aus ) );
+}
+
+/**
  * Ein Spiel der laufenden Saison im Format des Archivs.
  */
 function dct_laufendes_spiel( $s ) {
-	return array( 'datum' => $s['zeit'], 'heim' => $s['heim'], 'gegner' => $s['gegner'], 'tore' => $s['tore'][ $s['heim'] ? 0 : 1 ], 'gegen' => $s['tore'][ $s['heim'] ? 1 : 0 ], 'schuetzen' => '', 'sicher' => true );
+	return array( 'datum' => $s['zeit'], 'heim' => $s['heim'], 'gegner' => $s['gegner'], 'tore' => $s['tore'][ $s['heim'] ? 0 : 1 ], 'gegen' => $s['tore'][ $s['heim'] ? 1 : 0 ], 'schuetzen' => dct_laufende_schuetzen( $s ), 'sicher' => true );
 }
 
 function dct_duelle( $name, $stufe = 'h2' ) {

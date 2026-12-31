@@ -142,6 +142,8 @@
 		return `${ extra.zettel }${ s.jahr }-${ String( ( s.jahr + 1 ) % 100 ).padStart( 2, '0' ) }/${ s.heim ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
 	};
 	const satz = ( s ) => `${ s.heim ? 'zu Hause' : 'auswärts' } gegen ${ den( s.gegner ) }, ${ s.tag % 100 }.\u00a0${ MONATE[ Math.floor( s.tag / 100 ) % 100 - 1 ] }\u00a0${ Math.floor( s.tag / 10000 ) }`;
+	/* „Heynckes 1, 12 E; Kulik 94“ wird „Tore: Heynckes 2, Kulik“. */
+	const wer = ( t ) => ! /\d/.test( t ) ? t[ 0 ].toUpperCase() + t.slice( 1 ) : 'Tore: ' + t.split( '; ' ).map( ( x ) => { const [ , n, m ] = x.match( /^(\D+?) (\d.*)$/ ), z = m.split( ', ' ).length; return z > 1 ? `${ n }\u00a0${ z }` : n; } ).join( ', ' );
 	const nenne = ( i, fest ) => {
 		if ( i < 0 ) return;
 		const s = spiele[ i ], story = extra.storys[ s.tag ], weg = story ? story[ 1 ] : zettel( s );
@@ -151,6 +153,7 @@
 		offen = false;
 		zeile.replaceChildren( el( 'b', '', `${ s.tore }:${ s.gegen }` ), ' ' + satz( s ) + '. ' );
 		if ( weg ) { const a = el( 'a', '', story ? 'Die Geschichte dazu' : 'Zum Spiel' ); a.href = weg; zeile.append( a ); }
+		if ( s.wer ) zeile.append( ' ', el( 'small', '', wer( s.wer ) ) );
 		bild.setAttribute( 'aria-valuenow', i + 1 );
 		bild.setAttribute( 'aria-valuetext', `${ s.tore }:${ s.gegen } ${ satz( s ) }` );
 		if ( ! lauf ) male();

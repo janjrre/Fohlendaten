@@ -22,7 +22,7 @@ foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 		$dct_storys[ $dct_p[1] . $dct_t ] = $dct_p[0];
 	}
 }
-$dct_neu   = array_values( array_map( fn( $s ) => array( (int) wp_date( 'Ymd', $s['datum'] ), (int) $s['heim'], $s['gegner'], $s['tore'], $s['gegen'] ), array_filter( $dct_alle, fn( $s ) => ! empty( $s['laeuft'] ) ) ) );
+$dct_neu   = array_values( array_map( fn( $s ) => array( (int) wp_date( 'Ymd', $s['datum'] ), (int) $s['heim'], $s['gegner'], $s['tore'], $s['gegen'], $s['schuetzen'] ), array_filter( $dct_alle, fn( $s ) => ! empty( $s['laeuft'] ) ) ) );
 $dct_hoch  = $dct_alle;
 usort( $dct_hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
 $dct_tief  = array_reverse( $dct_hoch );
@@ -67,7 +67,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="extreme">
 			<?php foreach ( array( 'Die höchsten Siege' => $dct_hoch, 'Die höchsten Niederlagen' => $dct_tief ) as $dct_name => $dct_l ) : ?>
-			<div><h2 class="ueberschrift"><?php echo esc_html( $dct_name ); ?></h2><ol><?php foreach ( array_slice( $dct_l, 0, $dct_l === $dct_hoch ? 6 : 5 ) as $dct_s ) : $dct_p = $dct_storys[ gmdate( 'Ymd', $dct_s['datum'] ) ] ?? null; ?><li class="ist-<?php echo $dct_s['tore'] > $dct_s['gegen'] ? 's' : 'n'; ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo esc_html( ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $dct_s['gegner'] ) ); ?><small><?php echo esc_html( wp_date( $dct_s['sicher'] ? 'j. F Y' : 'F Y', $dct_s['datum'] ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol></div>
+			<div><h2 class="ueberschrift"><?php echo esc_html( $dct_name ); ?></h2><ol><?php foreach ( array_slice( $dct_l, 0, $dct_l === $dct_hoch ? 6 : 5 ) as $dct_s ) : $dct_p = $dct_storys[ gmdate( 'Ymd', $dct_s['datum'] ) ] ?? null; $dct_z = dct_zettel_am( $dct_s['datum'] ); $dct_wer = ( $dct_s['heim'] ? 'zu Hause' : 'auswärts' ) . ' gegen ' . dct_gegner_den( $dct_s['gegner'] ); ?><li class="ist-<?php echo $dct_s['tore'] > $dct_s['gegen'] ? 's' : 'n'; ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><p><?php echo $dct_z ? '<a href="' . esc_url( $dct_z ) . '">' . esc_html( $dct_wer ) . '</a>' : esc_html( $dct_wer ); ?><small><?php echo esc_html( wp_date( $dct_s['sicher'] ? 'j. F Y' : 'F Y', $dct_s['datum'] ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol></div>
 			<?php endforeach; ?>
 		</section>
 		<?php if ( count( $dct_bilanz ) > 9 ) : ?>
@@ -80,7 +80,7 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Zwischen 1999 und 2009 und bei einzelnen anderen Spielen fehlen hier die Torschützen. Soweit sie bekannt sind, stehen sie auf dem Spielzettel. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
+			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
 			<?php echo dct_wege( array( array( dct_zufall_url(), 'Irgendein Spiel seit 1965', 'nofollow' ), array( dct_spielzeiten_seite() ? get_permalink( dct_spielzeiten_seite() ) : '', 'Alle Spielzeiten seit 1965' ), array( dct_geburtstag_link(), 'Gladbach an deinem Geburtstag' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<script type="application/json" id="a-extra"><?php echo wp_json_encode( array( 'laufend' => $dct_neu, 'zettel' => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '', 'storys' => (object) array_map( fn( $p ) => array( dct_kurztitel( $p ), get_permalink( $p ) ), $dct_storys ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>

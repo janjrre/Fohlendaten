@@ -1,7 +1,7 @@
 <?php
 /**
  * Seite „Minute für Minute“: jedes Ligator, dessen Minute überliefert ist, nach der Spielminute sortiert.
- * Bis 2009 kommen die Minuten aus dem Spielarchiv, wo es sie nicht kennt und seit 2009 aus den Spielzetteln.
+ * Bis 2009 kommen die Minuten aus dem Spielarchiv, seit 2009 aus den Spielzetteln.
  */
 defined( 'ABSPATH' ) || exit;
 

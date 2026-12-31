@@ -93,7 +93,7 @@ while ( have_posts() ) :
 					<?php endforeach; ?>
 				</tbody></table></div>
 			</details>
-			<p class="klein"><?php echo esc_html( 'Bundesliga und zweite Liga seit 1965. Gladbach schoss dort ' . $dct_zahl( $dct_um[0] ) . ' Tore, bei ' . $dct_zahl( $dct_um[1] ) . ' kennen wir die Minute. Die meisten anderen fielen 2000/01 und 2007/08 in der zweiten Liga. Nachspielzeit zählt zur 45. und zur 90. Minute. Andere Quellen zählen manche Tore eine Minute früher oder später.' ); ?></p>
+			<p class="klein"><?php echo esc_html( 'Bundesliga und zweite Liga seit 1965. Gladbach schoss dort ' . $dct_zahl( $dct_um[0] ) . ' Tore, ' . ( $dct_um[0] === $dct_um[1] ? 'zu allen' : 'bei ' . $dct_zahl( $dct_um[1] ) ) . ' kennen wir die Minute. Nachspielzeit zählt zur 45. und zur 90. Minute. Andere Quellen zählen manche Tore eine Minute früher oder später.' ); ?></p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>
 		<script type="application/json" id="m-daten"><?php echo wp_json_encode( array_diff_key( $dct_daten, array( 'kurz' => 0 ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
