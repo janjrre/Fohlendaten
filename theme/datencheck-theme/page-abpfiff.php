@@ -49,7 +49,7 @@ while ( have_posts() ) :
 					<i class="lauf__zeiger" aria-hidden="true"></i>
 					<input type="range" min="1" max="<?php echo (int) DCT_ABPFIFF; ?>" value="<?php echo (int) $dct_m; ?>" aria-label="Minute" autocomplete="off" class="mit-js">
 				</div>
-				<p class="abpfiff__achse" aria-hidden="true"><?php foreach ( array( 15, 30, 45, 60, 75, 90 ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"><?php echo 45 === $dct_x ? 'Pause' : (int) $dct_x; ?></span><?php endforeach; ?></p>
+				<p class="abpfiff__achse" aria-hidden="true"><?php foreach ( array( 15, 30, 45, 60, 75, 90 ) as $dct_x ) : ?><span style="--x:<?php echo (int) $dct_x; ?>"><?php echo 45 === $dct_x ? 'Halbzeit' : (int) $dct_x; ?></span><?php endforeach; ?></p>
 				<p class="abpfiff__knopf"><button type="button" class="mit-js" data-bild>Als Bild teilen</button></p>
 			</section>
 		</div>

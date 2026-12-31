@@ -197,7 +197,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		}
 		$html .= '</ul></details>';
 	}
-	return $html . ( $link ? '<p class="blatt__link"><a class="pfeil" href="' . esc_url( $link ) . '">Wo stand Gladbach, als du geboren wurdest?</a></p>' : '' ) . '</div></section>';
+	return $html . ( $link ? '<p class="blatt__link"><a class="pfeil" href="' . esc_url( $link ) . '">Und an deinem Geburtstag?</a></p>' : '' ) . '</div></section>';
 }
 
 function dct_geburtstag_link() {

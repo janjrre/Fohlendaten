@@ -47,7 +47,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 	<section class="torseite__tore bank__weg" aria-labelledby="b-weg">
 		<div class="torseite__tafel">
 			<h2 id="b-weg"><?php echo esc_html( 'Alle ' . $dct_n . ' Ligaspiele' ); ?></h2>
-			<p class="torseite__schritt mit-js"><button type="button" data-schritt="-1" aria-label="Ein Spiel zurück" aria-disabled="true">‹</button><button type="button" data-schritt="1" aria-label="Ein Spiel weiter">›</button></p>
+			<p class="torseite__schritt mit-js"><button type="button" data-schritt="-1" aria-label="Ein Spiel zurück" aria-disabled="true"><i class="winkel winkel--links"></i></button><button type="button" data-schritt="1" aria-label="Ein Spiel weiter"><i class="winkel"></i></button></p>
 			<p class="torseite__stand" data-stand><?php echo (int) $dct_erst['tore'] . ':' . (int) $dct_erst['gegen']; ?></p>
 			<div>
 				<p><b data-wer<?php echo mb_strlen( dct_gegen( $dct_erst ) ) > 20 ? ' class="ist-lang"' : ''; ?>><?php echo esc_html( dct_gegen( $dct_erst ) ); ?></b> <span data-nr><?php echo esc_html( 'Spiel 1 von ' . $dct_n ); ?></span></p>
@@ -115,7 +115,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 	</section>
 	<?php if ( $dct_dazu || $dct_wege ) : ?>
 	<section class="torseite__dazu" aria-labelledby="b-dazu">
-		<h2 class="ueberschrift" id="b-dazu"><?php echo esc_html( 'Mehr über ' . $dct_nach ); ?></h2>
+		<h2 class="ueberschrift" id="b-dazu"><?php echo esc_html( 'Wo ' . $dct_nach . ' im Blog vorkommt' ); ?></h2>
 		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
 		<?php dct_fotozeile( $dct_dazu ); ?>
 		<?php echo dct_wege( $dct_wege ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

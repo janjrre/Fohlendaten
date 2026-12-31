@@ -368,7 +368,7 @@ function dct_spieltag_html( $d ) {
 	$jetzt = $d['laeuft'] && ! dct_live_still( $d );
 	$html  = '<div class="spieltag__kopf">';
 	if ( $w ) {
-		$wie   = $w['laeuft'] ? dct_live_lage( $w['zeit'], $w ) : ( $w['fertig'] && $w['zeit'] > time() - DAY_IN_SECONDS ? 'Abgepfiffen' : '' );
+		$wie   = $w['laeuft'] ? dct_live_lage( $w['zeit'], $w ) : ( $w['fertig'] && $w['zeit'] > time() - DAY_IN_SECONDS ? 'Abgepfiffen' : ( ! empty( $d['kommt'] ) && empty( $d['offen'] ) ? 'Gladbachs Spiel' : '' ) ); // Bei den kommenden steht der Termin schon im Satz darüber.
 		$html .= '<section class="spieltag__wir" aria-labelledby="s-wir"><h2 class="rubrik' . ( in_array( $wie, array( 'Läuft gerade', 'Halbzeit' ), true ) ? ' ist-live' : '' ) . '" id="s-wir">' . esc_html( $wie ? $wie : ( empty( $d['offen'] ) ? ucfirst( dct_spieltag_zeit( $w['zeit'] ) ) : 'Um den ' . wp_date( 'j. F', $w['zeit'] ) ) ) . '</h2>'
 			. '<p class="spieltag__tafel">' . implode( '', array_map( fn( $i, $wer ) => '<span' . ( $w['daheim'] === ! $i ? ' class="ist-wir"' : '' ) . '>' . esc_html( $wer ) . ( $w['stand'] ? ' <b>' . (int) $w['stand'][ $i ] . '</b>' : '' ) . '</span> ', array( 0, 1 ), array( $w['heim'], $w['gast'] ) ) ) . '</p>';
 		$html .= $w['laeuft'] || $w['fertig'] ? dct_live_lauf( $w, array( 'tore' => array_map( fn( $t ) => array( 'wir' => $t['wir'] === $w['daheim'] ) + $t, $w['tore'] ) ) + $w ) : '';

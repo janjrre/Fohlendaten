@@ -19,10 +19,10 @@ $dct_schal = get_category_by_slug( 'fans' );
 $dct_fans  = array_slice( array_values( array_filter( $dct_schal ? dct_fans_beitraege() : array(), fn( $p ) => ! $dct_oben || $p->ID !== $dct_oben->ID ) ), 0, 3 );
 $dct_neu   = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => array_merge( $dct_ohne, $dct_schal ? array( $dct_schal->term_id ) : array() ), 'post__not_in' => $dct_oben ? array( $dct_oben->ID ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 
-$dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 7, 'category' => $dct_kat->term_id ) ) : array();
-if ( $dct_oben ) {
-	$dct_kull = array_values( array_filter( $dct_kull, fn( $p ) => $p->ID !== $dct_oben->ID ) );
-}
+$dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 9, 'category' => $dct_kat->term_id ) ) : array();
+// Was schon ganz oben oder im Kalenderblatt steht, kommt nicht noch einmal als Kachel.
+$dct_blatt = dct_tag_finden()['geschichte'][0] ?? null;
+$dct_kull  = array_slice( array_values( array_filter( $dct_kull, fn( $p ) => ( ! $dct_oben || $p->ID !== $dct_oben->ID ) && ( ! $dct_blatt || $p->ID !== $dct_blatt->ID ) ) ), 0, 7 );
 // Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste. Die anderen stehen in der Reihenfolge der Jahre.
 usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_feld( $a, 'gross' ) !== '' ) );
 $dct_rest = array_slice( $dct_kull, 1 );

@@ -46,7 +46,7 @@ while ( have_posts() ) :
 					<p data-satz><?php echo esc_html( dct_torjaeger_satz( $dct_s ) ); ?></p>
 					<p><a class="pfeil" data-weg href="<?php echo esc_url( dct_torseite_url( $dct_s['wer'] ) ); ?>">Alle <span data-gesamt><?php echo (int) ( $dct_s['liga'] + $dct_s['zweite'] + $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] ); ?></span> Tore<span class="screen-reader-text" data-von><?php echo esc_html( ' von ' . $dct_s['name'] ); ?></span></a></p>
 				</div>
-				<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Einen Platz nach oben">‹</button><label><span class="screen-reader-text">Spieler</span><select data-spieler></select></label><button type="button" data-schritt="1" aria-label="Einen Platz nach unten">›</button></p>
+				<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Einen Platz nach oben"><i class="winkel winkel--links"></i></button><label><span class="screen-reader-text">Spieler</span><select data-spieler></select></label><button type="button" data-schritt="1" aria-label="Einen Platz nach unten"><i class="winkel"></i></button></p>
 			</section>
 			<section class="torjaeger__feld" aria-labelledby="t-saison" style="--i:<?php echo (int) array_search( $dct_jahr, $dct_jahre, true ); ?>;--anzahl:<?php echo count( $dct_jahre ); ?>">
 				<div class="torjaeger__bild">
@@ -65,7 +65,7 @@ while ( have_posts() ) :
 		</div>
 		<section class="torjaeger__liste" aria-labelledby="t-liste">
 			<h2 class="ueberschrift" id="t-liste"><?php echo esc_html( $dct_alle['Heynckes']['liga'] > 2 * array_values( $dct_alle )[1]['liga'] ? 'Heynckes traf doppelt so oft wie der Zweite' : 'Die Rangliste' ); ?></h2>
-			<p class="unterzeile">Tore in der Bundesliga. Die Streifen reichen von 1965 bis heute, je höher, desto mehr Tore in der Saison.</p>
+			<p class="unterzeile">Tore in der Bundesliga. Die Streifen reichen von 1965 bis heute, je höher, desto mehr Tore in der Saison. Hinter dem Namen stehen die Jahre vom ersten bis zum letzten Tor.</p>
 			<p class="torjaeger__jahre" aria-hidden="true"><span style="--anzahl:<?php echo count( $dct_jahre ); ?>"><?php echo wp_kses( $dct_achse, array( 'span' => array( 'style' => array() ) ) ); ?></span></p>
 			<ol><?php foreach ( array_slice( $dct_gross, 0, 20 ) as $dct_x ) { echo dct_torjaeger_zeile( $dct_x, $dct_jahre, $dct_hoch, $dct_kader ); } // phpcs:ignore WordPress.Security.EscapeOutput,Squiz.ControlStructures.ControlSignature -- in der Funktion escaped ?></ol>
 			<details>
@@ -74,11 +74,12 @@ while ( have_posts() ) :
 			</details>
 		</section>
 		<div class="torjaeger__pokale">
+			<?php $dct_pokale = array( 'europa' => dct_torjaeger_wettbewerb( 'europa', 8 ), 'pokal' => dct_torjaeger_wettbewerb( 'pokal', 8 ) ); // Beide Listen stehen nebeneinander, also gilt für beide dasselbe Maß. ?>
 			<?php foreach ( array( 'europa' => 'Im Europapokal', 'pokal' => 'Im DFB-Pokal' ) as $dct_w => $dct_titel ) : ?>
-				<?php $dct_l = dct_torjaeger_wettbewerb( $dct_w, 8 ); ?>
+				<?php $dct_l = $dct_pokale[ $dct_w ]; ?>
 			<section aria-labelledby="t-<?php echo esc_attr( $dct_w ); ?>">
 				<h2 class="ueberschrift" id="t-<?php echo esc_attr( $dct_w ); ?>"><?php echo esc_html( $dct_titel ); ?></h2>
-				<ol style="--hoch:<?php echo (int) max( $dct_l ); ?>"><?php foreach ( $dct_l as $dct_wer => $dct_n ) : ?><li style="--n:<?php echo (int) $dct_n; ?>"><b><?php echo (int) $dct_n; ?></b> <span data-wer="<?php echo esc_attr( $dct_alle[ $dct_wer ]['kurz'] ); ?>"><?php echo dct_torseite_link( $dct_alle[ $dct_wer ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
+				<ol style="--hoch:<?php echo (int) max( array_merge( ...array_values( array_map( 'array_values', $dct_pokale ) ) ) ); ?>"><?php foreach ( $dct_l as $dct_wer => $dct_n ) : ?><li style="--n:<?php echo (int) $dct_n; ?>"><b><?php echo (int) $dct_n; ?></b> <span data-wer="<?php echo esc_attr( $dct_alle[ $dct_wer ]['kurz'] ); ?>"><?php echo dct_torseite_link( $dct_alle[ $dct_wer ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
 			</section>
 			<?php endforeach; ?>
 		</div>

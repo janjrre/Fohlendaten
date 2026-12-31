@@ -24,7 +24,6 @@ ZEILEN=0 schritt 'Punkte vor 2008'       python3 -I "$w/frueher.py" "$q/punkte-j
 schritt 'Probe der Prognose (dauert)'    php "$w/prognose.php" "$q/liga"
 schritt 'Alle Bundesligaspiele'          python3 "$w/chancen.py" "$q" "$aus"
 schritt 'Chancen vor jedem Spiel'        php "$w/chancen.php" "$aus/liga.json"
-schritt 'Probe der Siegchancen'          php "$w/spielprobe.php" "$q/liga"
 ZEILEN=0 schritt 'Probe des Tippspiels'  php "$w/tippprobe.php" "$q/liga"
 cp "$aus/gladbach-ligaspiele.csv" "$q/"
 echo "== Geändert:"; git status --short -- "$daten" || true

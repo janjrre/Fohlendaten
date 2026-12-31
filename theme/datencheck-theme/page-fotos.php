@@ -21,6 +21,9 @@ foreach ( $dct_album as $dct_f ) {
 		<?php endif; ?>
 	</header>
 	<?php foreach ( $dct_zehner as $dct_z => $dct_l ) : $dct_t = dct_album_taten( $dct_z ); ?>
+		<?php for ( $dct_leer = ( $dct_davor ?? $dct_z ) + 10; $dct_leer < $dct_z; $dct_leer += 10 ) : ?>
+	<section class="album__zeit album__zeit--leer" aria-labelledby="t-<?php echo (int) $dct_leer; ?>"><div class="album__wann"><h2 id="t-<?php echo (int) $dct_leer; ?>"><?php echo (int) $dct_leer; ?>er</h2></div><p>Aus diesen Jahren haben wir noch kein Foto gefunden, das wir zeigen dürfen.</p></section>
+		<?php endfor; $dct_davor = $dct_z; ?>
 	<section class="album__zeit" id="ab-<?php echo (int) $dct_z; ?>" aria-labelledby="t-<?php echo (int) $dct_z; ?>">
 		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php if ( $dct_t ) : ?><ul><?php foreach ( $dct_t as $dct_w ) : ?><li<?php echo str_starts_with( $dct_w, 'Ab' ) ? ' class="ist-abstieg"' : ''; ?>><?php echo esc_html( $dct_w ); ?></li><?php endforeach; ?></ul><?php endif; ?></div>
 		<ul class="album__fotos<?php echo count( $dct_l ) < 3 ? ' album__fotos--wenig' : ''; ?>">
@@ -32,7 +35,7 @@ foreach ( $dct_album as $dct_f ) {
 				?>
 			<li id="foto-<?php echo (int) $dct_f['id']; ?>" style="--v:<?php echo esc_attr( $dct_v ); ?>"><figure>
 				<a href="<?php echo esc_url( wp_get_attachment_image_url( $dct_f['id'], 'full' ) ); ?>" data-ort="<?php echo esc_url( get_permalink( $dct_f['ort'] ) ); ?>" data-titel="<?php echo esc_attr( wp_strip_all_tags( get_the_title( $dct_f['ort'] ) ) ); ?>"><?php echo wp_get_attachment_image( $dct_f['id'], '2048x2048', false, ( $dct_f === $dct_album[0] ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'sizes' => '(max-width:639px) and (min-resolution:2.1dppx) ' . ( 1 === count( $dct_l ) ? '63vw, (max-width:639px) 100vw, ' : round( $dct_v * 9 ) . 'rem, (max-width:639px) ' . round( $dct_v * 13.5 ) . 'rem, ' ) . round( $dct_v * 17 ) . 'rem' ) ); ?></a>
-				<figcaption><b aria-hidden="true"><?php echo (int) intdiv( $dct_f['tag'], 10000 ); ?></b> <?php echo dct_unterschrift( $dct_f['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
+				<figcaption><?php echo dct_unterschrift( $dct_f['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
 			</figure></li>
 			<?php endforeach; ?>
 		</ul>

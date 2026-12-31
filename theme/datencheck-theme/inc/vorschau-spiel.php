@@ -233,16 +233,16 @@ function dct_vorschau_form( $id, $l ) {
 }
 
 /**
- * Wie oft Mannschaften mit so einer Siegchance dann gewonnen haben, aus daten/spiel-probe.json: ein Satz.
+ * Wie oft Mannschaften mit so einer Siegchance dann gewonnen haben, aus derselben Prüfung wie auf „Überraschungen“: ein Satz.
  */
 function dct_vorschau_probe( $anteil ) {
-	$d = wp_json_file_decode( get_template_directory() . '/daten/spiel-probe.json', array( 'associative' => true ) );
-	$k = min( 14, (int) floor( $anteil * 20 ) );
+	$d = dct_chancen_datei();
+	$k = (int) floor( $anteil * 10 );
 	$s = $d['stufen'][ $k ] ?? null;
 	if ( ! $s || $s[0] < 100 ) {
 		return '';
 	}
-	return 'Geprüft an ' . number_format( $d['spiele'], 0, ',', '.' ) . ' Ligaspielen seit ' . dct_zeit_name( $d['von'] ) . ': Von den Mannschaften mit ' . ( $k > 13 ? '70 oder mehr' : $k * 5 . ' bis ' . ( $k * 5 + 5 ) ) . ' Prozent Siegchance gewannen ' . (int) round( 100 * $s[2] / $s[0] ) . ' von 100.';
+	return 'Geprüft an ' . number_format( $d['liga'], 0, ',', '.' ) . ' Bundesligaspielen seit 1965: Von den Mannschaften mit ' . ( $k ? $k * 10 . ' bis ' . ( $k * 10 + 9 ) : 'weniger als 10' ) . ' Prozent Siegchance gewannen ' . (int) round( 100 * $s[2] / $s[0] ) . ' von 100.';
 }
 
 /**

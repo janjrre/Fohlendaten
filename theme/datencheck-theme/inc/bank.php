@@ -285,7 +285,8 @@ function dct_bank_fakten( $b, $d ) {
 			$aus[] = array( 'Die ersten fünf Spiele' . $jahr, dct_menge( $w[1], 'Punkt', 'Punkte' ) . ', in den fünf davor ' . ( array( 'keiner', 'einer' )[ $w[0] ] ?? $w[0] ) );
 		}
 	}
-	$punkte = fn( $heim ) => array_column( array_filter( $d['spiele'], fn( $s ) => (bool) $s['heim'] === $heim ), 'punkte' );
+	$oben   = array_filter( $d['spiele'], fn( $s ) => 1 === $s['liga'] ) ?: $d['spiele'];
+	$punkte = fn( $heim ) => array_column( array_filter( $oben, fn( $s ) => (bool) $s['heim'] === $heim ), 'punkte' );
 	$je     = fn( $p ) => number_format( array_sum( $p ) / max( 1, count( $p ) ), 2, ',', '' );
 	$gut    = dct_bank_serie( $d['spiele'], fn( $s ) => 'n' !== $s['art'] );
 	$mies   = dct_bank_serie( $d['spiele'], fn( $s ) => 's' !== $s['art'] );
@@ -299,7 +300,7 @@ function dct_bank_fakten( $b, $d ) {
 		array( dct_bank_vor_65( $b ) ? 'Das erste Bundesligaspiel' : 'Das erste Spiel', dct_bank_spiel( $erst ) ),
 		array( $amt ? 'Zuletzt' : 'Das letzte Spiel', dct_bank_spiel( $letzt ) ),
 	), $aus, array(
-		array( 'Daheim und auswärts', $je( $punkte( true ) ) . ' Punkte je Heimspiel, ' . $je( $punkte( false ) ) . ' auswärts' ),
+		array( 'Daheim und auswärts', $je( $punkte( true ) ) . ' Punkte je Heimspiel' . ( $zweite && $zweite < count( $d['spiele'] ) ? ' in der Bundesliga, ' : ', ' ) . $je( $punkte( false ) ) . ' auswärts' ),
 		$chance ? array( 'Geholt und erwartet', $chance ) : null,
 		$gut[0] > 3 ? array( 'Am längsten ungeschlagen', $gut[0] . ' Ligaspiele, ' . dct_zeitspanne( $gut[1], $gut[2] ) ) : null,
 		$mies[0] > 3 ? array( 'Am längsten ohne Sieg', $mies[0] . ' Ligaspiele, ' . dct_zeitspanne( $mies[1], $mies[2] ) ) : null,
@@ -405,9 +406,9 @@ function dct_bank_daten( $d ) {
 	}, $d['spiele'] );
 }
 
-/** „14. August 1965. Danach 1 Sieg, 0 Remis, 0 Niederlagen“ */
+/** „14. August 1965. Bilanz bis hierhin: 1 Sieg, 0 Remis, 0 Niederlagen“ */
 function dct_bank_danach( $s ) {
-	return wp_date( 'j. F Y', $s['datum'] ) . '. Danach ' . dct_menge( $s['bis'][0], 'Sieg', 'Siege' ) . ', ' . $s['bis'][1] . ' Remis, ' . dct_menge( $s['bis'][2], 'Niederlage', 'Niederlagen' );
+	return wp_date( 'j. F Y', $s['datum'] ) . '. Bilanz bis hierhin: ' . dct_menge( $s['bis'][0], 'Sieg', 'Siege' ) . ', ' . $s['bis'][1] . ' Remis, ' . dct_menge( $s['bis'][2], 'Niederlage', 'Niederlagen' );
 }
 
 /** Der ganze Spielzettel zu einem Spiel, mit der Torfolge. Null, wenn er fehlt. */
@@ -587,7 +588,7 @@ function dct_bank_treppen_html() {
 	return '<section class="treppen" aria-labelledby="t-treppen"><div class="treppen__text"><h2 id="t-treppen">' . esc_html( 'Seit 1987 kam keiner höher als ' . $w['nach'] ) . '</h2>'
 		. '<p>' . esc_html( 'Hier fangen alle bei null an. Ein Sieg geht eine Stufe hoch, eine Niederlage eine Stufe runter. Weisweiler, Lattek und Heynckes hatten Zeit.' . ( $lang ? ' Danach ' . ( 1 === count( $d['lang'] ) ? 'kam nur noch ' : 'kamen nur noch ' ) . $lang . ' auf mehr als 100 Ligaspiele am Stück.' : '' ) ) . '</p></div>'
 		. '<div class="treppen__wer"><p class="treppen__kopf"><b data-name>' . esc_html( $w['name'] ) . '</b></p><p data-satz>' . esc_html( dct_bank_treppe_satz( $w ) ) . '</p><p><a class="pfeil" data-weg href="' . esc_url( $w['url'] ) . '">Jedes Spiel unter <span data-wen>' . esc_html( $w['nach'] ) . '</span></a></p>'
-		. '<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Ein Trainer früher">‹</button><label><span class="screen-reader-text">Trainer</span><select data-wahl autocomplete="off">' . $felder . '</select></label><button type="button" data-schritt="1" aria-label="Ein Trainer später">›</button></p><p class="screen-reader-text" role="status" data-ansage></p></div>'
+		. '<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Ein Trainer früher"><i class="winkel winkel--links"></i></button><label><span class="screen-reader-text">Trainer</span><select data-wahl autocomplete="off">' . $felder . '</select></label><button type="button" data-schritt="1" aria-label="Ein Trainer später"><i class="winkel"></i></button></p><p class="screen-reader-text" role="status" data-ansage></p></div>'
 		. '<div class="treppen__bild" aria-hidden="true"><p class="bank__marken">' . $marken . '</p><div class="treppen__feld" data-oben="' . $d['oben'] . '" data-hoehe="' . $hoehe . '" data-breit="' . $d['breit'] . '"><svg viewBox="0 0 ' . $d['breit'] . ' ' . $hoehe . '" preserveAspectRatio="none" focusable="false"><path class="bank__linie" d="' . $gitter . '"/><path class="bank__null" d="M0 ' . $d['oben'] . 'H' . $d['breit'] . '"/><path class="treppen__alle" d="' . $alle . '"/><path class="treppen__eine" d="' . dct_bank_linie( $w, $d['oben'] ) . '"/></svg>' . $namen
 		. '<span class="treppen__name ist-wahl' . ( $w['n'] < .75 * $d['breit'] ? ' ist-neben' : '' ) . '" style="' . $ort( $w ) . '">' . esc_html( $w['nach'] ) . '</span></div><p class="treppen__achse"><span style="--x:0%">Spiel 1</span>' . $achse . '</p></div>'
 		. '<script type="application/json" id="t-daten">' . wp_json_encode( $daten, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script></section>';

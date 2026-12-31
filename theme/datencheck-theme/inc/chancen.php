@@ -250,17 +250,24 @@ function dct_chancen_daten( $saeulen, $zeigen = 4 ) {
 /**
  * Jede Saison eine Säule nach oben oder unten: Punkte mehr oder weniger, als zu erwarten waren.
  */
-function dct_chancen_bild( $saisons ) {
-	$jahre = array_keys( $saisons );
+function dct_chancen_bild( $saisons, $offen = array() ) {
+	$jahre = array_keys( $saisons + $offen );
 	$von   = min( $jahre );
 	$n     = max( $jahre ) - $von + 1;
 	$weg   = array_map( fn( $z ) => $z[2] - $z[1], $saisons );
-	$hoch  = max( array_map( 'abs', $weg ) );
-	$pfad  = array( '', '' );
-	foreach ( $weg as $jahr => $w ) {
+	$jetzt = array_map( fn( $z ) => $z[2] - $z[1], $offen );
+	$hoch  = max( array_map( 'abs', $weg + $jetzt ) );
+	$saeule = function ( $jahr, $w ) use ( $von, $hoch ) {
 		$h = round( abs( $w ) / $hoch * 100, 1 );
-
-		$pfad[ $w > 0 ? 0 : 1 ] .= 'M' . ( ( $jahr - $von ) * 10 + 1 ) . ' 100v' . ( $w > 0 ? -$h : $h ) . 'h8V100z';
+		return 'M' . ( ( $jahr - $von ) * 10 + 1 ) . ' 100v' . ( $w > 0 ? -$h : $h ) . 'h8V100z';
+	};
+	$pfad  = array( '', '' );
+	$dazu  = '';
+	foreach ( $weg as $jahr => $w ) {
+		$pfad[ $w > 0 ? 0 : 1 ] .= $saeule( $jahr, $w );
+	}
+	foreach ( $jetzt as $jahr => $w ) {
+		$dazu .= '<path class="ist-offen ' . ( $w > 0 ? 'ist-s' : 'ist-n' ) . '" d="' . $saeule( $jahr, $w ) . '"/>';
 	}
 	$oben  = array_keys( $weg, max( $weg ), true )[0];
 	$unten = array_keys( $weg, min( $weg ), true )[0];
@@ -269,7 +276,7 @@ function dct_chancen_bild( $saisons ) {
 	for ( $jahr = $von; $jahr <= max( $jahre ); $jahr++ ) {
 		$achse .= 0 === $jahr % 10 ? '<span style="--x:' . round( ( $jahr - $von + .5 ) / $n * 100, 2 ) . '%">' . (int) $jahr . '</span>' : '';
 	}
-	return '<div class="ueber" aria-hidden="true"><div class="ueber__feld"><svg viewBox="0 0 ' . ( 10 * $n ) . ' 200" preserveAspectRatio="none" focusable="false"><path class="ist-s" d="' . $pfad[0] . '"/><path class="ist-n" d="' . $pfad[1] . '"/></svg>' . $marke( $oben, 'ist-oben' ) . $marke( $unten, 'ist-unten' ) . '</div><p class="ueber__jahre">' . $achse . '</p></div>';
+	return '<div class="ueber" aria-hidden="true"><div class="ueber__feld"><svg viewBox="0 0 ' . ( 10 * $n ) . ' 200" preserveAspectRatio="none" focusable="false"><path class="ist-s" d="' . $pfad[0] . '"/><path class="ist-n" d="' . $pfad[1] . '"/>' . $dazu . '</svg>' . $marke( $oben, 'ist-oben' ) . $marke( $unten, 'ist-unten' ) . '</div><p class="ueber__jahre">' . $achse . '</p></div>';
 }
 
 /** Die Säulen als Kachel auf „Stöbern“: hell die Siege, grau die Remis, dunkel die Niederlagen. */

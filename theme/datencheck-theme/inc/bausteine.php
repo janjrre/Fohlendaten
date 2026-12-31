@@ -439,7 +439,7 @@ function dct_zeile( $post, $ebene = 'h2', $text = false, $form = 'klein' ) {
 			<<?php echo $ebene; // phpcs:ignore ?> class="zeile__titel"><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
 			<p class="zeile__vor<?php echo $text ? ' zeile__vor--immer' : ''; ?>"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 			<p class="meta"><?php echo dct_metasatz( $post, false ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
-			<?php echo 'spitze' === $form ? dct_kachel_bildzeile( $post, 'zeile__bildzeile' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo 'spitze' === $form || is_page( array( 'trainer', 'torjaeger' ) ) ? dct_kachel_bildzeile( $post, 'zeile__bildzeile' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<div class="zeile__bild"><?php echo dct_bild( $post, $form ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 	</article>
@@ -603,11 +603,13 @@ function dct_grosstitel( $post ) {
  * Kachel für eine Geschichte: Foto, Jahr, Titel.
  */
 function dct_kachel( $post, $gross = false, $ebene = 'h3', $form = 'mittel', $eilig = false ) {
+	$bild = dct_bild( $post, $gross ? 'gross' : $form, $eilig );
+	$jahr = dct_jahr( $post );
 	?>
 	<article class="kachel<?php echo $gross ? ' kachel--gross' : ''; ?>">
-		<div class="kachel__bild"><?php echo dct_bild( $post, $gross ? 'gross' : $form, $eilig ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="kachel__bild"><?php echo $bild; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<div class="kachel__text">
-			<?php if ( dct_jahr( $post ) !== '' ) : ?><p class="kachel__jahr"><?php echo esc_html( $gross ? dct_jahr( $post ) : dct_jahr_genau( $post ) ); ?></p><?php endif; ?>
+			<?php if ( '' !== $jahr && ! str_contains( $bild, '>' . $jahr . '</span>' ) ) : // Steht das Jahr schon groß auf der Fläche, dann nicht noch einmal. ?><p class="kachel__jahr"><?php echo esc_html( $gross ? $jahr : dct_jahr_genau( $post ) ); ?></p><?php endif; ?>
 			<<?php echo $ebene; // phpcs:ignore ?>><a href="<?php echo esc_url( get_permalink( $post ) ); ?>"><?php echo esc_html( dct_kurztitel( $post ) ); ?></a></<?php echo $ebene; // phpcs:ignore ?>>
 			<p class="kachel__vor"><?php echo esc_html( dct_kurztext( $post ) ); ?></p>
 			<?php echo dct_kachel_bildzeile( $post ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -757,7 +759,8 @@ function dct_hauptlinks( $ort = 'menue' ) {
 			continue;
 		}
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
-			$drin  = 'stoebern' === $slug && is_page( array_column( dct_werkzeuge(), 'id' ) );
+			// Spieltage sind Teil der Saison, auch wenn „Stöbern“ auf sie zeigt.
+			$drin  = 'saison' === $slug ? is_page( 'spieltag' ) : 'stoebern' === $slug && ! is_page( 'spieltag' ) && is_page( array_column( dct_werkzeuge(), 'id' ) );
 			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '"' . ( is_page( $seite->ID ) ? ' aria-current="page"' : ( $drin ? ' aria-current="true"' : '' ) ) . '>' . esc_html( $name ) . '</a></li>';
 		}
 	}

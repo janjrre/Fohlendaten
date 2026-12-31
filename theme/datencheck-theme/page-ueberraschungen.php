@@ -27,6 +27,7 @@ while ( have_posts() ) :
 			$dct_oben    = array_keys( $dct_weg, max( $dct_weg ), true )[0];
 			$dct_unten   = array_keys( $dct_weg, min( $dct_weg ), true )[0];
 			$dct_jetzt   = array_filter( array_diff_key( $dct_saisons, $dct_voll ), fn( $z ) => $z[0] > 4 );
+			$dct_offen   = array_slice( $dct_jetzt, -1, 1, true );
 			$dct_jetzt   = end( $dct_jetzt );
 			$dct_stufen  = array_filter( dct_chancen_datei()['stufen'], fn( $s ) => $s[0] > 99 );
 			$dct_je100   = fn( $s, $i ) => (int) round( 100 * $s[ $i ] / $s[0] );
@@ -46,7 +47,7 @@ while ( have_posts() ) :
 		<section class="chance__feld" aria-labelledby="c-feld" style="--i:<?php echo (int) $dct_stelle[ $dct_wahl ]; ?>;--anzahl:<?php echo count( $dct_saeulen ); ?>">
 			<div class="chance__tafel">
 				<h2 id="c-feld"><b data-zahl><?php echo (int) $dct_wahl; ?></b> <span>Prozent Siegchance</span></h2>
-				<p class="chance__knoepfe mit-js"><button type="button" data-schritt="-1" aria-label="Kleinere Chance">‹</button><button type="button" data-schritt="1" aria-label="Größere Chance">›</button></p>
+				<p class="chance__knoepfe mit-js"><button type="button" data-schritt="-1" aria-label="Kleinere Chance"><i class="winkel winkel--links"></i></button><button type="button" data-schritt="1" aria-label="Größere Chance"><i class="winkel"></i></button></p>
 				<div class="chance__wer">
 					<p data-satz><?php echo esc_html( dct_chancen_satz( $dct_saeulen[ $dct_wahl ] ) ); ?></p>
 					<h3 data-trotz><?php echo esc_html( dct_chancen_trotz( $dct_wahl ) ); ?></h3>
@@ -78,8 +79,8 @@ while ( have_posts() ) :
 		</div>
 		<section class="chance__saisons" aria-labelledby="c-saisons">
 			<h2 class="ueberschrift" id="c-saisons"><?php echo esc_html( dct_zeit_name( $dct_oben ) . ' holte Gladbach ' . round( $dct_weg[ $dct_oben ] ) . ' Punkte mehr als erwartet' ); ?></h2>
-			<p class="unterzeile">Punkte über und unter der Erwartung, jede Saison in der Bundesliga eine Säule. Ein Sieg zählt überall drei Punkte.</p>
-			<?php echo dct_chancen_bild( $dct_voll ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<p class="unterzeile">Punkte über und unter der Erwartung, jede Saison in der Bundesliga eine Säule. Ein Sieg zählt überall drei Punkte. In den Lücken spielte Gladbach in der 2.&nbsp;Liga<?php echo $dct_offen ? ', die umrandete Säule ist diese Saison' : ''; ?>.</p>
+			<?php echo dct_chancen_bild( $dct_voll, $dct_offen ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<p class="chance__text"><?php echo wp_kses( $dct_link( $dct_unten ) . ' waren es ' . round( -$dct_weg[ $dct_unten ] ) . ' weniger, so weit lag Gladbach in keiner anderen Saison darunter. ' . ( $dct_jetzt ? 'In dieser Saison hat Gladbach nach ' . $dct_jetzt[0] . ' Spielen ' . dct_menge( $dct_jetzt[2], 'Punkt', 'Punkte' ) . ', zu erwarten waren ' . round( $dct_jetzt[1] ) . '. ' : '' ) . 'Die Rechnung lernt mit: Wer lange gut spielt, von dem erwartet sie auch mehr.', array( 'a' => array( 'href' => array() ) ) ); ?></p>
 			<details>
 				<summary>Jede Saison als Tabelle</summary>
@@ -92,7 +93,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="chance__probe" aria-labelledby="c-probe">
 			<div>
-				<h2 class="ueberschrift" id="c-probe"><?php echo esc_html( 'Aus ' . $dct_je100( $dct_probe, 1 ) . ' Prozent wurden ' . $dct_je100( $dct_probe, 2 ) . ' von 100' ); ?></h2>
+				<h2 class="ueberschrift" id="c-probe"><?php echo esc_html( 'Bei ' . $dct_je100( $dct_probe, 1 ) . ' Prozent Chance gewannen ' . $dct_je100( $dct_probe, 2 ) . ' von 100' ); ?></h2>
 				<p><?php echo esc_html( 'So gut trifft die Rechnung. Geprüft haben wir sie an allen ' . $dct_zahl( dct_chancen_datei()['liga'] ) . ' Bundesligaspielen von 1965 bis zum Sommer ' . ( 1 + max( array_keys( dct_chancen_datei()['spiele'] ) ) ) . ', auch an denen ohne Gladbach.' ); ?></p>
 			</div>
 			<ol><?php foreach ( $dct_stufen as $dct_k => $dct_s ) : ?><li style="--ist:<?php echo (int) $dct_je100( $dct_s, 2 ); ?>;--soll:<?php echo (int) $dct_je100( $dct_s, 1 ); ?>"><span><?php echo esc_html( ( $dct_k ? $dct_k * 10 . ' bis ' . ( $dct_k * 10 + 9 ) : 'unter 10' ) . "\u{a0}%" ); ?></span><i aria-hidden="true"></i><b><span class="screen-reader-text">Siege von 100: </span><?php echo (int) $dct_je100( $dct_s, 2 ); ?></b></li><?php endforeach; ?></ol>

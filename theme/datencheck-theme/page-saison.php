@@ -20,7 +20,7 @@ $dct_n        = dct_naechstes_spiel();
 $dct_platz    = dct_tabelle_da( $dct_d ) ? dct_platz( $dct_d ) : 0;
 $dct_wir      = $dct_platz ? $dct_d['tabelle'][ $dct_platz - 1 ] : null;
 $dct_wir      = $dct_wir && $dct_wir['spiele'] ? $dct_wir : null;
-$dct_duelle   = $dct_n ? dct_duelle( $dct_n['gegner'] ) : '';
+$dct_duelle   = $dct_n && ! dct_vorschau_link( $dct_n, false ) ? dct_duelle( $dct_n['gegner'] ) : ''; // Sonst stehen die Duelle schon auf der Seite zum Spiel.
 $dct_bilanz   = array_count_values( array_map( fn( $s ) => dct_ausgang( $s )[0], array_filter( $dct_gespielt, fn( $s ) => ! $s['pokal'] ) ) ) + array( 'S' => 0, 'U' => 0, 'N' => 0 );
 
 $dct_reihe = function ( $s, $offen ) {
@@ -44,7 +44,7 @@ while ( have_posts() ) :
 	<main id="main" class="saison">
 		<header class="saison__kopf">
 			<div class="saison__innen">
-				<?php if ( $dct_wir ) : ?><p class="saison__platz<?php echo $dct_platz > 15 ? ' ist-unten' : ''; ?>" aria-hidden="true"><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
+				<?php if ( $dct_wir ) : ?><p class="saison__platz<?php echo $dct_platz > 15 ? ' ist-unten' : ''; ?>" aria-hidden="true"><small>Tabellenplatz</small><?php echo (int) $dct_platz; ?>.</p><?php endif; ?>
 				<div class="saison__text">
 					<h1><?php the_title(); ?><?php if ( $dct_d ) : ?> <span><?php echo esc_html( $dct_d['jahr'] . '/' . substr( (string) ( $dct_d['jahr'] + 1 ), 2 ) ); ?></span><?php endif; ?></h1>
 					<?php if ( $dct_wir ) : ?>
@@ -63,7 +63,7 @@ while ( have_posts() ) :
 						<?php ob_start(); ?>
 						<h2 class="rubrik"><?php echo esc_html( dct_spiel_wort( $dct_n['zeit'] ) ); ?></h2>
 						<p class="spiel__paarung"><?php echo esc_html( $dct_n['heim'] ); ?> <span>gegen</span> <?php echo esc_html( $dct_n['gast'] ); ?></p>
-						<p><?php echo esc_html( ucfirst( dct_spieltag_zeit( $dct_n['zeit'] ) ) . ', ' . $dct_n['ort'] ); ?><?php echo dct_fernsehen_naechstes( $dct_n ) ? '<br>' . esc_html( dct_fernsehen_naechstes( $dct_n ) ) : ''; ?></p>
+						<p><?php echo esc_html( ucfirst( dct_spieltag_zeit( $dct_n['zeit'] ) ) . ', ' . preg_replace( '/^(im|in|am|auf) /u', "$1\u{a0}", $dct_n['ort'] ) ); ?><?php echo dct_fernsehen_naechstes( $dct_n ) ? '<br>' . esc_html( dct_fernsehen_naechstes( $dct_n ) ) : ''; ?></p>
 						<?php echo dct_live_huelle( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped ?>
 						<?php if ( $dct_n['link'] ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_n['link'] ); ?>"><?php echo esc_html( $dct_n['wort'] ); ?></a></p><?php endif; ?>
 						<?php echo dct_vorschau_link( $dct_n ) . dct_heft_link( $dct_n['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
@@ -107,11 +107,11 @@ while ( have_posts() ) :
 			</div>
 			<?php
 			$dct_profil = array_column( dct_profil_zeiten(), null, 'jahr' )[ $dct_d['jahr'] ] ?? null;
+			echo dct_prognose_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo $dct_profil ? dct_saisontore_html( $dct_profil ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo dct_saison_minuten( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo dct_saisonvergleich( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
-			echo dct_prognose_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			?>
 			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Offene Termine stehen hier, sobald die DFL sie festlegt.</p>
 		<?php else : ?>

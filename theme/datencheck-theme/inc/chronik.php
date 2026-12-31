@@ -219,13 +219,13 @@ function dct_chronik_kurve() {
 		$y     = dct_chronik_x( $z );
 		$pfad .= ( $i ? 'L' : 'M' ) . "$x $y";
 		if ( $z['titel'] || $z['laeuft'] ) {
-			$dazu .= '<i class="' . ( in_array( 'Meister', $z['titel'], true ) ? 'ist-meister' : ( $z['titel'] ? 'ist-pokal' : 'ist-jetzt' ) ) . '" style="--x:' . $x . '%;--y:' . $y . '%"></i>';
+			$dazu .= '<i class="' . trim( ( in_array( 'Meister', $z['titel'], true ) ? 'ist-meister ' : '' ) . ( array_diff( $z['titel'], array( 'Meister' ) ) ? 'ist-pokal' : '' ) . ( $z['titel'] ? '' : 'ist-jetzt' ) ) . '" style="--x:' . $x . '%;--y:' . $y . '%"></i>';
 		}
 		if ( 0 === ( $z['jahr'] + 1 ) % 10 ) {
 			$dazu .= '<span' . ( ( $z['jahr'] + 1 ) % 20 ? '' : ' class="ist-zwischen"' ) . ' style="--x:' . $x . '%">' . ( $z['jahr'] + 1 ) . '</span>';
 		}
 	}
-	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path d="' . $pfad . '"/></svg>' . $dazu . '<b style="--y:0%">1.</b><b style="--y:76%">18.</b><b class="ist-zwei" style="--y:93%">2. Liga</b></div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li></ul>';
+	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path d="' . $pfad . '"/></svg>' . $dazu . '<b style="--y:0%">1.</b><b style="--y:76%">18.</b><b class="ist-zwei" style="--y:93%">2. Liga</b></div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li>' . ( end( $zeiten )['laeuft'] ? '<li class="ist-jetzt">Heute</li>' : '' ) . '</ul><p class="chronik__dazu">Die Linie beginnt 1965 mit der Bundesliga. Den ersten Pokalsieg gab es schon 1960.</p>';
 }
 
 /**

@@ -474,7 +474,7 @@ function dct_abend( $d ) {
 	return '<div class="abend"><div class="abend__spiel"><h2 class="rubrik">' . ( $tag === $heute ? 'Abgepfiffen' : 'Gestern' ) . '</h2>'
 		. '<p class="spiel__paarung">' . esc_html( $wer[0] ) . ' <b class="live__stand ist-' . array( 'hinten', 'gleich', 'vorn' )[ $lage + 1 ] . '">' . esc_html( dct_zettel_stand( $z ) ) . '</b> ' . esc_html( $wer[1] ) . '</p>'
 		. '<p class="abend__wort">' . esc_html( dct_zettel_titel( $z ) ) . '</p><p><a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a></p></div>'
-		. ( null === $z['lauf'] ? '' : '<div class="abend__lauf">' . dct_streifen( dct_zettel_tore( $z ), $z['dauer'] ) . '<p class="abend__achse" aria-hidden="true"><span>Anpfiff</span><span style="left:' . round( 45 / ( $z['dauer'] + 3 ) * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p>'
+		. ( null === $z['lauf'] ? '' : '<div class="abend__lauf">' . dct_streifen( dct_zettel_tore( $z ), $z['dauer'] ) . '<p class="abend__achse" aria-hidden="true"><span>Anpfiff</span><span style="left:' . round( 45 / ( $z['dauer'] + 3 ) * 100, 1 ) . '%">Halbzeit</span><span>Abpfiff</span></p>'
 			. '<p class="abend__minuten" aria-hidden="true">' . implode( ' ', array_map( fn( $k, $m ) => '<span class="ist-' . $k . '">' . $m . ( array_key_first( $lang ) === $k ? ' ' . ( 1 === $m ? 'Minute' : 'Minuten' ) : '' ) . ' ' . $k . '</span>', array_keys( $lang ), $lang ) ) . $ende . '</p>'
 			. ( $tore ? '<p class="klein">' . preg_replace( '/\(\d+\.(\+\d+)?[),]/', '<span class="fest">$0</span>', esc_html( implode( ', ', $tore ) ) ) . '</p>' : '' ) . '</div>' ) . '</div>';
 }

@@ -803,7 +803,7 @@ for ( const s of liste( 'BANK' ) ) {
 		await p.focus( '[data-schritt="-1"]' );
 		for ( let i = 0; i < 3; i++ ) await p.keyboard.press( 'Enter' );
 		melde( passt( anfang, 0 ) && passt( drei, 2 ) && passt( await lies(), 0 ) && await p.evaluate( () => document.activeElement.dataset.schritt === '-1' && document.activeElement.getAttribute( 'aria-disabled' ) === 'true' ), `${ s } ${ w }: Die Knöpfe gehen von Spiel zu Spiel, vor dem ersten ist Schluss und der Fokus bleibt` );
-		melde( await p.waitForFunction( () => /^Spiel 1, \d+:\d+ .+ Danach /.test( document.querySelector( '.torseite__tafel [role="status"]' ).textContent.replace( /\u00a0/g, ' ' ) ), null, { timeout: 3000 } ).then( () => true, () => false ), `${ s } ${ w }: Das Spiel wird angesagt` );
+		melde( await p.waitForFunction( () => /^Spiel 1, \d+:\d+ .+ Bilanz bis hierhin: /.test( document.querySelector( '.torseite__tafel [role="status"]' ).textContent.replace( /\u00a0/g, ' ' ) ), null, { timeout: 3000 } ).then( () => true, () => false ), `${ s } ${ w }: Das Spiel wird angesagt` );
 		const feld = p.locator( '[data-feld]' ), oben = new Set();
 		await feld.scrollIntoViewIfNeeded();
 		const k = await feld.boundingBox();

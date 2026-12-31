@@ -137,7 +137,7 @@ function dct_live_lauf( $s, $l ) {
 	}
 	$jetzt = empty( $l['fertig'] ) ? dct_live_minute( $l + $s, $tore ) : 93;
 	return '<div class="live__lauf' . ( empty( $l['fertig'] ) ? '' : ' ist-aus' ) . '" aria-hidden="true" style="--x:' . round( $jetzt / 93, 3 ) . '"><span class="ausschlag">' . dct_ausschlag( $tore ) . '</span>'
-		. '<p class="abend__achse"><span>Anpfiff</span><span style="left:' . round( 45 / 93 * 100, 1 ) . '%">Pause</span><span>Abpfiff</span></p></div>';
+		. '<p class="abend__achse"><span>Anpfiff</span><span style="left:' . round( 45 / 93 * 100, 1 ) . '%">Halbzeit</span><span>Abpfiff</span></p></div>';
 }
 
 /**
