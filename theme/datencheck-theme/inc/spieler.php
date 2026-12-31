@@ -655,6 +655,11 @@ function dct_spieler_paar_bild() {
 function dct_spieler_kopf() {
 	return is_page( 'spieler' ) && ! is_404() ? dct_spieler_gewaehlt() : array();
 }
+// Im Vergleich stehen beide Namen oben im Browser. Nach jeder neuen Auswahl liest ein Vorleseprogramm als Erstes diesen Titel.
+add_filter( 'document_title_parts', function ( $teile ) {
+	$paar = is_page( 'vergleich' ) && ! is_404() && isset( $_GET['a'], $_GET['b'] ) ? dct_spieler_zwei() : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur Öffentliches
+	return 2 === count( $paar ) ? array( 'title' => $paar[0]['name'] . ' und ' . $paar[1]['name'] . ' im Vergleich' ) + $teile : $teile;
+}, 21 );
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$s = $post && 'spieler' === $post->post_name ? dct_spieler_kopf() : array();
 	// Wie in der Beschreibung: Stärken zeigt die Seite erst ab genug Spielzeit.
