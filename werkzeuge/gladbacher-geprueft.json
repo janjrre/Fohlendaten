@@ -1243,6 +1243,14 @@
   "vereine": {
    "ganz": [
     [
+     "Panthère Sportive",
+     1989,
+     1990,
+     null,
+     null,
+     0
+    ],
+    [
      "MSV Duisburg",
      1995,
      1998,
@@ -5957,6 +5965,14 @@
   "vereine": {
    "ganz": [
     [
+     "SpVgg Herten",
+     1965,
+     1967,
+     null,
+     null,
+     0
+    ],
+    [
      "FC Schalke 04",
      1967,
      1971,
@@ -5970,6 +5986,14 @@
      1981,
      36,
      2,
+     0
+    ],
+    [
+     "1. FC Recklinghausen",
+     1981,
+     1982,
+     null,
+     null,
      0
     ]
    ]
@@ -6739,6 +6763,14 @@
   "vereine": {
    "ganz": [
     [
+     "SpVgg Bayreuth",
+     1973,
+     1976,
+     86,
+     15,
+     0
+    ],
+    [
      "Tennis Borussia Berlin",
      1977,
      1978,
@@ -6752,6 +6784,14 @@
      1984,
      171,
      26,
+     0
+    ],
+    [
+     "SpVgg Bayreuth",
+     1984,
+     1985,
+     23,
+     6,
      0
     ]
    ]
@@ -10971,6 +11011,14 @@
      0
     ],
     [
+     "Beerschot AC",
+     1984,
+     1985,
+     null,
+     null,
+     1
+    ],
+    [
      "TSV 1860 München",
      1986,
      1988,
@@ -13110,6 +13158,22 @@
      2009,
      20,
      1,
+     0
+    ],
+    [
+     "TSG Thannhausen",
+     2010,
+     2010,
+     9,
+     2,
+     0
+    ],
+    [
+     "FC Pipinsried",
+     2010,
+     2011,
+     17,
+     2,
      0
     ]
    ]
