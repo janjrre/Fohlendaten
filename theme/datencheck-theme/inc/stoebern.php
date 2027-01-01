@@ -30,6 +30,7 @@ function dct_werkzeuge() {
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele titel deutschland schweiz', 'dunkel' ),
 		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
+		'jahrhundertelf'  => array( 'Die Jahrhundertelf', 'Die Elf der Fans von 2000, und wer sonst noch gewählt wurde', 'jahrhundertelf jahrhundert elf jahrhundertmannschaft traumelf beste spieler legende legenden wahl gewaehlt fussballer des jahres torschuetzenkoenig torschuetzenkoenige goldener ball ballon dor weltfussballer hall of fame auszeichnung ehrung mannschaft des jahres', 'dunkel' ),
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
@@ -77,7 +78,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'fotos',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
 		),
@@ -184,6 +185,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_turniere_silhouette();
 		case 'rekorde':
 			return dct_rekord_silhouette();
+		case 'jahrhundertelf':
+			return dct_jelf_silhouette();
 		case 'tore-des-monats':
 			return dct_monatstor_silhouette();
 		case 'ueberraschungen':
@@ -394,6 +397,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'rekorde':
 			$s = dct_rekord_hoechster();
 			return $s ? 'Vom ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' bis zu den Spielen, die schon verloren waren und dann doch nicht.' : $w['text'] . '.';
+		case 'jahrhundertelf':
+			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Wen würdest du tauschen?';
 		case 'tore-des-monats':
 			$n = dct_monatstore();
 			return $n ? dct_mal( count( $n ), true ) . ' wählten die Zuschauer der Sportschau ein Tor von Gladbach. Allein 1973 waren es ' . dct_zahlwort( count( array_filter( $n, fn( $t ) => 1973 === (int) $t['monat'] ) ) ) . '.' : $w['text'] . '.';

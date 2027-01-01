@@ -81,6 +81,8 @@ for id, f in fotos.items():
                 if muss:
                     melde(f'Datei -{endung}.webp fehlt')
                 continue
+            if not muss and endung == '160':
+                melde('Porträt liegt da, aber „g“ fehlt in fotos.json')
             m = masse(pfad)
             if not m:
                 melde(f'-{endung}.webp ist kein WebP')

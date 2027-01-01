@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, JELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -1297,6 +1297,56 @@ for ( const s of liste( 'ELF' ) ) {
 	await p.click( '[data-bild]' );
 	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
 	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).split( ',' ).length === 12, `${ s }: Bild zum Teilen mit allen Namen` );
+	await p.close();
+}
+// Jahrhundertelf: einen Spieler suchen und tauschen, Zeit eingrenzen, Formation wechseln, Link, zurück auf 2000, Bild.
+for ( const s of liste( 'JELF' ) ) {
+	const p = await seite( { viewport: { width: 320, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = () => p.evaluate( () => ( { titel: document.querySelector( '[data-titel]' ).textContent, namen: [ ...document.querySelectorAll( '[data-leute] a' ) ].map( ( a ) => a.textContent ), feld: [ ...document.querySelectorAll( '.jelf__feld b' ) ].map( ( b ) => b.textContent ), neu: document.querySelectorAll( '.jelf__feld .ist-neu' ).length, anker: location.hash, wahl: document.querySelector( '.jelf__wahl' ).checkVisibility(), da: document.activeElement.dataset.platz, zurueck: document.querySelector( '[data-zurueck]' ).checkVisibility() } ) );
+	const erst = await lies();
+	melde( erst.titel === 'Gewählt im Jahr 2000' && erst.feld.length === 11 && erst.namen.includes( 'Berti Vogts' ) && ! erst.anker && ! erst.neu && ! erst.wahl && ! erst.zurueck, `${ s }: Am Anfang steht die Elf von 2000` );
+	await p.click( '[data-platz="4"]' );
+	const auf = await p.evaluate( () => ( { frage: document.activeElement.textContent, wer: document.querySelector( '.jelf__wer' ).textContent, leute: [ ...document.querySelectorAll( '.jelf__leute small' ) ].map( ( e ) => e.textContent ), oben: document.querySelector( '#je-wahl' ).getBoundingClientRect().top } ) );
+	melde( auf.frage === 'Wer spielt in der Abwehr?' && /Vogts/.test( auf.wer ) && auf.leute.length === 12 && ! auf.leute.some( ( l ) => /Sturm|Mittelfeld|Tor,/.test( l ) ), `${ s }: Ein Tipp auf Vogts zeigt zwölf Verteidiger (${ auf.leute[ 0 ] })` );
+	await p.click( '[data-mehr]' );
+	const alle = await p.locator( '[data-nimm]' ).count();
+	await p.click( '[data-zeit]:nth-child(2)' );
+	const frueh = await p.evaluate( () => [ ...document.querySelectorAll( '.jelf__leute small' ) ].map( ( e ) => e.textContent ) );
+	melde( alle > 60 && frueh.length && frueh.length < alle, `${ s }: „Alle zeigen“ und die Zeit wirken (${ alle } Verteidiger, ${ await p.textContent( '[data-zeit]:nth-child(2)' ) }: ${ frueh.length } gezeigt)` );
+	await p.keyboard.press( 'Escape' );
+	const weg = await lies();
+	await p.click( '[data-platz="4"]' );
+	await p.click( '[data-zeit]:nth-child(1)' );
+	await p.fill( '#je-suche', 'jantschke' );
+	await p.click( '[data-nimm]' );
+	const einer = await lies();
+	melde( ! weg.wahl && weg.da === '4' && weg.titel === erst.titel && einer.titel === 'Deine Jahrhundertelf' && einer.feld[ 4 ] === 'Jantschke' && einer.neu === 1 && einer.da === '4' && /^#4-4-2_/.test( einer.anker ) && einer.zurueck, `${ s }: Escape lässt alles stehen, die Suche tauscht einen (${ einer.feld.join( ', ' ) })` );
+	const eng = [];
+	for ( const f of await p.evaluate( () => [ ...document.querySelectorAll( '[data-formation]' ) ].map( ( k ) => k.dataset.formation ).reverse() ) ) {
+		await p.click( `[data-formation="${ f }"]` );
+		await p.waitForTimeout( 600 );
+		const n = await lies(), eck = await p.evaluate( () => {
+			const r = [ ...document.querySelectorAll( '.jelf__feld li' ) ].flatMap( ( li, i ) => [ ...li.querySelectorAll( 'i, .gesicht, b' ) ].map( ( e ) => [ i, e.getBoundingClientRect() ] ) ), f = document.querySelector( '.jelf__feld' ).getBoundingClientRect();
+			return r.filter( ( [ i, a ] ) => a.left < f.left - 1 || a.right > f.right + 1 || a.bottom > f.bottom + 1 || a.top < f.top - 1 || r.some( ( [ j, c ] ) => i < j && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1 ) ).length;
+		} );
+		if ( eck || n.feld[ 0 ] !== 'Kleff' || new Set( n.feld ).size !== 11 ) eng.push( `${ f }: ${ eck } ${ n.feld }` );
+	}
+	melde( ! eng.length, `${ s }: In jeder Formation stehen alle elf, Kleff im Tor, nichts überdeckt sich ${ eng.join( '; ' ) }` );
+	const vor = await lies();
+	await p.reload( { waitUntil: 'load' } );
+	const nach = await lies(), q = await seite( { viewport: { width: 390, height: 844 } } );
+	await q.goto( BASIS + s + vor.anker, { waitUntil: 'load' } );
+	const fremd = await q.evaluate( () => [ document.querySelector( '[data-titel]' ).textContent, document.querySelector( '[data-summe]' ).textContent ] );
+	await q.click( '[data-zurueck]' );
+	melde( nach.feld.join() === vor.feld.join() && nach.titel === 'Deine Jahrhundertelf' && fremd[ 0 ] === 'Diese Elf hat dir jemand geschickt' && /^Einer ist anders/.test( fremd[ 1 ] ) && await q.textContent( '[data-titel]' ) === 'Gewählt im Jahr 2000' && ! await q.evaluate( () => location.hash ), `${ s }: Neu laden behält die Elf, ein Link gehört jemand anderem, „zurück“ holt das Jahr 2000` );
+	await q.goto( BASIS + s + '#4-4-2_aa.bb', { waitUntil: 'load' } );
+	melde( await q.textContent( '[data-titel]' ) === 'Gewählt im Jahr 2000', `${ s }: Ein kaputter Link zeigt die Elf von 2000` );
+	await q.close();
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).split( ',' ).length === 12, `${ s }: Bild zum Teilen mit allen Namen` );
+	if ( process.env.JELFBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.JELFBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
 	await p.close();
 }
 // Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.

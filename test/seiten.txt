@@ -16,6 +16,7 @@
 /wm-und-em/ alt
 /rekorde/ alt
 /tore-des-monats/ alt
+/jahrhundertelf/ alt
 /gladbacher/ alt
 /gladbacher/jupp-heynckes/ alt
 /gladbacher/uwe-kamps/ alt

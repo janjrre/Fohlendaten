@@ -388,6 +388,37 @@ function dct_tb_monatstor() {
 }
 
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
+function dct_tb_jahrhundertelf() {
+	$elf = array_values( array_filter( array_map( fn( $id ) => dct_gladbacher()[ $id ] ?? null, dct_jelf() ) ) );
+	if ( 11 !== count( $elf ) ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die Jahrhundertelf',
+		'rubrik' => 'Gewählt im Jahr 2000',
+		'jahr'   => '',
+		'fuss'   => "Gladbachs beste Elf aus hundert Jahren. Auf der\u{a0}Seite kannst du sie umstellen",
+		'rechts' => function ( $bild ) use ( $elf ) {
+			$f = DCT_TB_FEIN;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			foreach ( array( array( 612, 0, 3, 618 ), array( 1185, 0, 3, 618 ), array( 612, 615, 576, 3 ), array( 612, 196, 576, 3 ), array( 732, 500, 336, 3 ), array( 732, 500, 3, 115 ), array( 1065, 500, 3, 115 ) ) as $l ) {
+				dct_tb_flaeche( $bild, $l[0], $l[1], $l[2], $l[3], '#66b38a' );
+			}
+			foreach ( dct_jelf_formationen()['4-4-2'] as $i => $p ) {
+				$x = 600 + 30 + $p[1] / 100 * 540;
+				$y = 14 + $p[2] / 100 * 600;
+				$t = dct_gladbacher_nach( $elf[ $i ] );
+				$b = dct_tb_breite( $t, 'titel', 30 ) + 18;
+				$x = max( 600 + $b / 2 + 18, min( 1200 - $b / 2 - 18, $x ) );
+				imagefilledellipse( $bild, (int) round( $x * $f ), (int) round( $y * $f ), 30 * $f, 30 * $f, dct_tb_farbe( $bild, '#ffffff' ) );
+				dct_tb_flaeche( $bild, $x - $b / 2, $y + 24, $b, 38, '#0a1210' );
+				dct_tb_text( $bild, $t, 'titel', 30, $x, $y + 53, '#ffffff', 'mitte' );
+			}
+		},
+		'spur'   => array_column( $elf, 'id' ),
+	);
+}
+
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );
 	$erst    = dct_chancen_liste( 's', 1 )[0] ?? null;

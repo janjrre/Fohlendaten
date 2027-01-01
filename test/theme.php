@@ -1392,6 +1392,20 @@ $pruefe( 'Tore des Monats: 22 gegen Gladbach, jedes mit Spiel', array( count( dc
 $t_mf = array_merge( ...array_map( 'array_values', array_values( dct_monatstor_felder() ) ) );
 $pruefe( 'Tore des Monats: Im Kalender steht jedes einmal', array( substr_count( dct_monatstor_kalender(), 'ist-wir' ) + substr_count( dct_monatstor_kalender(), 'ist-jahr' ), substr_count( dct_monatstor_kalender(), 'ist-gegen' ), count( $t_mf ) % 12 ), array( 36, 22, 0 ) );
 $pruefe( 'Tore des Monats: auf der Seite des Spiels und im Steckbrief', array( wp_strip_all_tags( dct_monatstor_spiel( strtotime( '1971-10-23 14:30 UTC' ) ) ), wp_strip_all_tags( dct_monatstor_spiel( strtotime( '1974-02-02 14:30 UTC' ) ) ), dct_monatstor_spiel( strtotime( '1978-04-29 14:30 UTC' ) ), dct_monatstor_pass( 'allan-simonsen' ), dct_monatstor_pass( 'lothar-matthaeus' ) ), array( '', 'Ein Tor von Klaus Fichtel wurde zum Tor des Monats gewählt.', '', 'September und Oktober 1977', 'viermal für andere Mannschaften' ) );
+// Jahrhundertelf und Auszeichnungen
+$t_js = array_flip( array_filter( dct_gladbacher_schuetzen() ) );
+$t_jt = array();
+foreach ( dct_ehren_tore() as $t ) {
+	$n      = count( array_filter( dct_tor_liste(), fn( $x ) => $x['wer'] === ( $t_js[ $t[1] ] ?? '-' ) && $x['saison'] === $t[2] && ( 'liga' === $t[5] ? 'liga' === $x['wo'] : 'europa' === $x['wo'] && $x['wett'] === $t[0] ) ) );
+	$t_jt[] = $n - $t[3];
+}
+$pruefe( 'Jahrhundertelf: Die Tore der elf Torschützenkönige stehen so auch im Archiv', $t_jt, array_fill( 0, 11, 0 ) );
+$t_je = dct_gladbacher();
+$pruefe( 'Jahrhundertelf: Jeder Geehrte hat eine Seite', array_diff( array_merge( dct_jelf(), array_column( dct_ehren_tore(), 1 ), array_column( dct_ehren_wahlen(), 1 ), array_column( dct_ehren_ball(), 1 ) ), array_keys( $t_je ) ), array() );
+$pruefe( 'Jahrhundertelf: Wer geehrt wurde, war in dem Jahr in Gladbach', array_filter( array_merge( dct_ehren_wahlen(), dct_ehren_ball() ), fn( $w ) => ! array_filter( $t_je[ $w[1] ]['z'], fn( $z ) => $z[0] <= $w[0] && ( null === $z[1] || $z[1] >= $w[0] ) ) ), array() );
+$t_jn = dct_jelf_auswahl();
+$pruefe( 'Jahrhundertelf: Jeder Gladbacher mit bekannter Position steht zur Auswahl, jeder mit eigenem Schlüssel', array( count( $t_jn['leute'] ), count( array_unique( array_column( $t_jn['leute'], 0 ) ) ), count( array_intersect( array_map( fn( $id ) => dct_jelf_schluessel( $t_je[ $id ] ), dct_jelf() ), array_column( $t_jn['leute'], 0 ) ) ) ), array( count( array_filter( $t_je, fn( $e ) => $e['p'] && $e['z'] ) ), count( array_filter( $t_je, fn( $e ) => $e['p'] && $e['z'] ) ), 11 ) );
+$pruefe( 'Jahrhundertelf: Netzer traf 1971/72 17-mal, Reus 2011/12 18-mal', array_map( fn( $w ) => count( array_filter( dct_tor_liste(), fn( $x ) => 'liga' === $x['wo'] && $x['wer'] === ( $t_js[ $w[0] ] ?? '-' ) && $x['saison'] === $w[1] ) ), array( array( 'guenter-netzer', 1971 ), array( 'marco-reus', 2011 ) ) ), array( 17, 18 ) );
 $pruefe( 'WM und EM: David Degen hat nicht die EM 2008 seines Zwillingsbruders, Konoplia die von 2024', array( dct_gladbacher()['david-degen']['t'], dct_gladbacher()['yukhym-konoplia']['t'] ), array( array( 'WM 2006' ), array( 'EM 2024' ) ) );
 $pruefe( 'Vor 1965: Ditgens und Pohl stiegen 1950 auf, Sottong 1951 ab', array_map( 'dct_vorzeit_trainer', array( 1949, 1950, 1963 ) ), array( array( 'Heinz Ditgens und Paul Pohl' ), array( 'Werner Sottong' ), array( 'Fritz Langner', 'Hennes Weisweiler' ) ) );
 $t_vz = dct_vorzeit();
