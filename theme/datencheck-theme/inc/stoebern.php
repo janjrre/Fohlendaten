@@ -139,11 +139,12 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 	get_search_form( array( 'aria_label' => 'Im Archiv suchen', 'frage' => 'Spieler, Gegner oder Saison suchen' ) );
 	$beispiel = fn( $wort ) => '<a href="' . esc_url( add_query_arg( 's', rawurlencode( $wort ), home_url( '/' ) ) ) . '" rel="nofollow">' . esc_html( $wort ) . '</a>';
 	$suche    = ob_get_clean() . '<p class="halle__beispiele">Etwa ' . $beispiel( 'Netzer' ) . ', ' . $beispiel( '1976/77' ) . ' oder ' . $beispiel( 'Inter Mailand' ) . '</p>';
-	$fuss  = '';
+	$fuss = '';
 	if ( $wand ) {
 		ob_start();
 		dct_fotozeile_zu( $gross );
-		$fuss = '<div class="halle__fuss">' . ob_get_clean() . '</div>';
+		$album = dct_seite_url( 'sammelalbum' );
+		$fuss  = '<div class="halle__fuss">' . ( $album ? '<p><a class="pfeil" href="' . esc_url( $album ) . '">Alle Gesichter im Sammelalbum</a></p>' : '' ) . ob_get_clean() . '</div>';
 	}
 	$name = 'h1' === $ebene ? esc_html( get_the_title( $seite ) ) : '<a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a>';
 	return '<section class="halle" aria-labelledby="halle-titel"><div class="halle__oben"><' . $ebene . ' id="halle-titel">' . $name . '</' . $ebene . '><div><p>Wer hier spielte, wie es ausging und wo Gladbach am Ende stand: Hier kannst du alles nachschlagen. Und es kommt laufend etwas dazu.</p>' . $suche . '</div></div>'

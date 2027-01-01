@@ -244,6 +244,8 @@ function dct_lager_zum_spiel( $z ) {
 	// Aus vielen Orten gibt es kein freies Foto. Dann zeigt die Seite einen Spieler aus dem Kader dieser Saison, zuletzt Gladbachs Stadion.
 	$orte = array_merge( $orte, $z['heim'] ? array() : array_map( fn( $o ) => array( $o[0], 40, dct_lager_zuhause( $o[0] ) ), $dort( 'Gladbach' ) ) );
 	$kader = array_filter( dct_gladbacher(), fn( $e ) => in_array( $z['jahr'], $e['j'], true ) );
+	// Gibt es von dieser Saison ein Mannschaftsfoto, ist ein Einzelner, der nicht getroffen hat, die schlechtere Wahl.
+	$alle  = isset( dct_lager()[ 'mannschaft-' . $z['jahr'] ] ) ? 16 : 0;
 	// In seiner ersten Saison kam mancher erst im Winter, in seiner letzten ging mancher schon dann.
 	$da    = fn( $e ) => ( in_array( $z['jahr'] - 1, $e['j'], true ) || $tag >= ( $z['jahr'] + 1 ) * 10000 + 201 ) && ( in_array( $z['jahr'] + 1, $e['j'], true ) || $z['jahr'] >= dct_spielzeit_von( dct_tag() ) || $tag < ( $z['jahr'] + 1 ) * 10000 );
 	foreach ( dct_lager() as $k => $f ) {
@@ -258,10 +260,10 @@ function dct_lager_zum_spiel( $z ) {
 		if ( $f['wir'] && ! $f['gast'] && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 3 ) && $fern < 3 && ( count( $f['wer'] ) > 8 ? $fremde * 4 <= count( $f['wer'] ) : ! $fremde ) ) {
 			// Der leere Bökelberg passt nicht zum Spiel in Rostock, da ist das Stadion dort besser.
 			// Ein Spieler allein ist noch nicht die Mannschaft, er wechselt sich mit Stadion, Trainer und Kader ab. Das Mannschaftsfoto auch, sonst hätte jedes Spiel der Saison dasselbe.
-			$dazu( $k, ( count( $f['wer'] ) === 1 || str_starts_with( $k, 'mannschaft-' ) ? 88 : 96 ) - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), 'So sah Gladbach in diesen Jahren aus.' );
+			$dazu( $k, ( count( $f['wer'] ) === 1 || str_starts_with( $k, 'mannschaft-' ) ? 88 : 96 ) - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), str_starts_with( $k, 'mannschaft-' ) ? 'Das ist die Mannschaft dieser Saison.' : 'So sah Gladbach in diesen Jahren aus.' );
 		}
 		if ( 1 === $dabei && ! $fremde && 'spieler' === $f['art'] && $fern < 16 && $da( $kader[ $f['wer'][0] ] ) && dct_lager_nennt( $f, $kader[ $f['wer'][0] ] ) ) {
-			$dazu( $k, 78 - 1.5 * $fern - ( $f['wir'] ? 0 : 6 ), dct_satzanfang( dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) ) . ' gehörte in dieser Saison zum Kader.' );
+			$dazu( $k, 78 - 1.5 * $fern - ( $f['wir'] ? 0 : 6 ) - $alle, dct_satzanfang( dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) ) . ' gehörte in dieser Saison zum Kader.' );
 		}
 		if ( $trainer && $trainer === $f['tr'] && $fern < 12 ) {
 			$dazu( $k, 78 - 3 * $fern, $trainer . ( $z['zeit'] > time() ? ' ist' : ' war an diesem Tag' ) . ' Gladbachs Trainer.' );

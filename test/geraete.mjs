@@ -206,7 +206,9 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 				if ( BILDER && s === '/' ) await p.screenshot( { path: `${ BILDER }/${ art }-menue-${ b }x${ h }.png` } );
 				await menue.click();
 			}
-			if ( BILDER ) await p.screenshot( { path: `${ BILDER }/${ art }-${ s.replace( /\W+/g, '-' ).replace( /^-|-$/g, '' ) || 'start' }-${ b }x${ h }.png`, fullPage: process.env.GANZ === '1' } );
+			// Firefox und Safari nehmen höchstens 32.767 Pixel Höhe auf, das Sammelalbum ist am Handy länger.
+			const lang = BILDER && process.env.GANZ === '1' ? await p.evaluate( () => document.documentElement.scrollHeight ) : 0;
+			if ( BILDER ) await p.screenshot( { path: `${ BILDER }/${ art }-${ s.replace( /\W+/g, '-' ).replace( /^-|-$/g, '' ) || 'start' }-${ b }x${ h }.png`, fullPage: lang > 0, ...( lang > 30000 ? { clip: { x: 0, y: 0, width: b, height: 30000 } } : {} ) } );
 			// Druckregeln einer Seite dürfen die anderen nicht leeren.
 			wo = 'Druck';
 			await p.emulateMedia( { media: 'print' } );

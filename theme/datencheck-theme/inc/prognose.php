@@ -478,7 +478,7 @@ function dct_prognose_hinweis( $stufe = 'h2', $art = '' ) {
 	$spiele = dct_prognose_wann( $p );
 	return '<section class="hinweis' . ( $art ? " hinweis--$art" : '' ) . '"><div class="hinweis__innen"><div><' . $stufe . ' class="ueberschrift"><a href="' . esc_url( $link ) . '">Steigt Gladbach ab?</a></' . $stufe . '>'
 		. '<p>' . esc_html( 'In ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . ' von 100 Fällen geht es direkt runter, in ' . $teile[1] . ' in die Relegation, zwei Entscheidungsspiele gegen den Dritten der 2. Liga. Das ist der Stand ' . $spiele . ', wenn man den Rest der Saison ' . number_format( DCT_LAEUFE, 0, ',', '.' ) . "-mal" . ' durchspielt.' ) . '</p>'
-		. '<p class="hinweis__wege"><a class="knopf" href="' . esc_url( $link ) . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></div><figure>' . ( count( $p['verlauf'] ) > 1 ? dct_weg100( $p['verlauf'] ) . '<figcaption>In 100 Fällen, vor der Saison und nach jedem Spieltag</figcaption>' : dct_prognose_bild( $teile ) ) . '</figure></div></section>';
+		. '<p class="hinweis__wege"><a class="knopf" href="' . esc_url( $link ) . '">Für wen du halten musst</a>' . ( $rechne ? '<a class="pfeil" href="' . esc_url( $rechne ) . '">Restprogramm tippen</a>' : '' ) . '</p></div><figure>' . ( count( $p['verlauf'] ) > 1 ? dct_weg100( $p['verlauf'] ) . '<figcaption>In 100 Fällen, vor der Saison und nach jedem Spieltag' . ( dct_hundert( end( $p['verlauf'] )[0] ) === dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) ? '' : ', zuletzt nach dem ' . array_key_last( $p['verlauf'] ) . '.' ) . '</figcaption>' : dct_prognose_bild( $teile ) ) . '</figure></div></section>';
 }
 
 /**

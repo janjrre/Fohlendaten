@@ -52,9 +52,11 @@ while ( have_posts() ) :
 			$dct_erster = reset( $dct_verlauf );
 			$dct_start  = array_key_first( $dct_verlauf );
 			$dct_andere = dct_prognose_vergleich( $dct_p );
+			// Mitten im Spieltag steht oben schon die neue Zahl, die Kurve endet aber beim letzten ganzen Spieltag.
+			$dct_bis    = dct_hundert( end( $dct_verlauf )[0] ) === dct_hundert( $dct_wir['ab'] ) ? 'jetzt' : 'nach dem ' . array_key_last( $dct_verlauf ) . '. Spieltag';
 			?>
 		<section class="weg100" aria-labelledby="p-weg">
-			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( ( 0 === $dct_start ? 'Vor der Saison ' : 'Nach dem ' . $dct_start . '. Spieltag ' ) . dct_hundert( $dct_erster[0] ) . ' von 100, jetzt ' . dct_hundert( end( $dct_verlauf )[0] ) ); ?></h2>
+			<h2 class="ueberschrift" id="p-weg"><?php echo esc_html( ( 0 === $dct_start ? 'Vor der Saison ' : 'Nach dem ' . $dct_start . '. Spieltag ' ) . dct_hundert( $dct_erster[0] ) . ' von 100, ' . $dct_bis . ' ' . dct_hundert( end( $dct_verlauf )[0] ) ); ?></h2>
 			<p class="unterzeile">Wie oft Gladbach direkt absteigt, vor der Saison und nach jedem Spieltag</p>
 			<?php echo dct_weg100( $dct_verlauf ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<?php if ( $dct_andere ) : ?>
