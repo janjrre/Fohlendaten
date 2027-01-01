@@ -207,10 +207,20 @@ function dct_mannschaft_punkte( $jahr ) {
 	return '<div class="altersband" aria-hidden="true"><p>So alt war der Kader im Schnitt in jeder Spielzeit</p><div>' . $html . '<b>' . $oben . '</b><b>' . $unten . '</b></div><p><span>' . dct_zeit_name( $erst ) . '</span><span>' . dct_zeit_name( array_key_last( $alle ) ) . '</span></p></div>';
 }
 
+/** Wie ein Verein damals hieß: Bierhoff ging 1990 zu Austria Salzburg, nicht zu Red Bull. In den Daten steht immer der heutige Name. */
+function dct_verein_damals( $verein, $jahr ) {
+	$alt = array( 'KFC Uerdingen 05' => array( 1995, 'Bayer 05 Uerdingen' ), 'FC Red Bull Salzburg' => array( 2005, 'Austria Salzburg' ), 'Rot Weiss Ahlen' => array( 2006, 'LR Ahlen' ) )[ $verein ] ?? null;
+	return $alt && $jahr && $jahr < $alt[0] ? $alt[1] : $verein;
+}
+
 /** Der Verein vor oder nach einer Gladbacher Zeit, ohne zweite Mannschaften. Wer nur geliehen war, kam von seinem Verein und ging dorthin zurück. Zurück kommt array( Verein, Jahr, geliehen ), fehlt der Verein in den Daten, ist er leer. */
 function dct_mannschaft_verein( $e, $jahr, $neu ) {
 	$zeit  = array_filter( $e['z'], fn( $z ) => in_array( $neu ? $z[0] : $z[1], array( $jahr, $jahr + 1 ), true ) );
 	$z     = $neu ? reset( $zeit ) : end( $zeit );
+	$von   = $z && isset( $e['lv'] ) && $e['lv'][1] === $z[0] && ( $neu || $e['lv'][3] ) ? $e['lv'][0] : '';
+	if ( $von || ( $neu && $z && isset( $e['kam'][ $z[0] ] ) ) ) {
+		return array( $von ? $von : $e['kam'][ $z[0] ], $z[ $neu ? 0 : 1 ], (bool) $von ); // Von Hand geprüft, wo die Stationen allein in die Irre führen.
+	}
 	$alle  = array_filter( $z ? $e['v'] : array(), fn( $v ) => ! $v[5] && ! str_ends_with( $v[0], ' II' ) && ! str_contains( $v[0], 'Mönchengladbach' ) );
 	$leihe = array_filter( $alle, fn( $v ) => $v[1] < $z[0] && $v[2] && $z[1] && $v[2] > $z[1] );
 	$da    = $leihe ? $leihe : array_filter( $alle, fn( $v ) => $neu ? $v[1] < $z[0] && ( ! $v[2] || $v[2] >= $z[0] - 1 ) : $v[1] >= $z[1] && $v[1] <= $z[1] + 1 );
@@ -246,7 +256,7 @@ function dct_mannschaft_wechsel_html( $jahr ) {
 		}
 		$html .= '<div><h3>' . ( $i ? 'Danach weg' : 'Neu im Kader' ) . '</h3>';
 		if ( $mit ) {
-			$html .= '<ul role="list">' . implode( '', array_map( fn( $x ) => '<li><p>' . dct_gladbacher_link( $x[0] ) . '</p><span><span class="screen-reader-text">' . ( $i ? 'zu: ' : 'von: ' ) . '</span>' . esc_html( $x[1] . ( $x[3] ? ( $i ? ', Leihe zu Ende' : ', geliehen' ) : '' ) ) . '</span></li>', $mit ) ) . '</ul>';
+			$html .= '<ul role="list">' . implode( '', array_map( fn( $x ) => '<li><p>' . dct_gladbacher_link( $x[0] ) . '</p><span><span class="screen-reader-text">' . ( $i ? 'zu: ' : 'von: ' ) . '</span>' . esc_html( dct_verein_damals( $x[1], $x[2] ) . ( $x[3] ? ( $i ? ', Leihe zu Ende' : ', geliehen' ) : '' ) ) . '</span></li>', $mit ) ) . '</ul>';
 		}
 		$html .= $haus ? '<p class="saisonkader__ohne">Aus dem eigenen Verein: ' . $wer( $haus ) . '.</p>' : '';
 		$html .= $rest ? '<p class="saisonkader__ohne">' . ( $mit || $haus ? 'Außerdem ' : '' ) . $wer( $rest ) . '.</p>' : '';

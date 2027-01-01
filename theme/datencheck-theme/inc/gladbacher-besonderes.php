@@ -66,6 +66,10 @@ function dct_gladbacher_laender( $e ) {
 /** Die Station direkt vor der ersten oder nach der letzten Gladbacher Zeit, ohne zweite Mannschaften und Leihen. */
 function dct_gladbacher_nebenan( $e, $wo ) {
 	$grenze = 'vor' === $wo ? $e['z'][0][0] ?? null : ( $e['z'] ? end( $e['z'] )[1] : null );
+	$hand   = 'vor' === $wo ? ( isset( $e['lv'] ) && $e['lv'][1] === $grenze ? $e['lv'][0] : ( $e['kam'][ $grenze ] ?? '' ) ) : '';
+	if ( $hand ) {
+		return array( $hand, $grenze, $grenze );
+	}
 	$da     = array_filter( $grenze ? $e['v'] : array(), fn( $v ) => ! $v[5] && ! str_ends_with( $v[0], ' II' ) && ( 'vor' === $wo ? $v[2] && abs( $v[2] - $grenze ) < 2 && $v[1] < $grenze : abs( $v[1] - $grenze ) < 2 && $v[1] >= $grenze ) );
 	return $da ? ( 'vor' === $wo ? end( $da ) : reset( $da ) ) : null;
 }
@@ -304,9 +308,9 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	}
 	foreach ( array( 'nach' => 'Nächster Verein', 'vor' => 'Verein davor' ) as $k => $wo ) {
 		$v = dct_gladbacher_nebenan( $e, $k );
-		$w = $v ? $l[ $k ][ $v[0] ] : array();
+		$w = $v ? $l[ $k ][ $v[0] ] : array(); // Gezählt wird unter dem heutigen Namen, da steht der von damals.
 		if ( count( $w ) > 1 && count( $w ) < 10 ) {
-			$rein( 52 - count( $w ), 'weg', $v[0], $wo . '. Denselben Weg ' . ( 2 === count( $w ) ? 'nahm ' : 'nahmen ' ) . dct_gladbacher_namen( $w, $id, 3 ) . '.' );
+			$rein( 52 - count( $w ), 'weg', dct_verein_damals( $v[0], $v[ 'vor' === $k ? 2 : 1 ] ), $wo . '. Denselben Weg ' . ( 2 === count( $w ) ? 'nahm ' : 'nahmen ' ) . dct_gladbacher_namen( $w, $id, 3 ) . '.' );
 		}
 	}
 	$alt = 10 === strlen( $e['g'] ) && $erst > 1964 ? $erst - (int) substr( $e['g'], 0, 4 ) : 0;
@@ -334,7 +338,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		}
 	}
 	// Wer im Winter ging, war im Frühjahr derselben Saison nicht mehr da. Und wer zweimal Trainer war, zählt einmal.
-	$mit_ihm = fn( $x ) => in_array( $x['saison'], $e['j'], true ) && ( ! $e['z'] || array_filter( $e['z'], fn( $z ) => (int) wp_date( 'Y', $x['datum'] ) >= $z[0] && ( ! $z[1] || (int) wp_date( 'Y', $x['datum'] ) <= $z[1] ) ) );
+	$mit_ihm = fn( $x ) => in_array( $x['saison'], $e['j'], true ) && ( ! $e['z'] || dct_gladbacher_war_da( $e, $x ) );
 	$bank    = array_unique( array_map( fn( $x ) => dct_trainer_liste()[ $x['trainer'] ][0], array_filter( dct_trainer_spiele(), $mit_ihm ) ) );
 	if ( count( $bank ) > 5 ) {
 		$rein( 42 + 2 * count( $bank ), 'bank', dct_menge( count( $bank ), 'Trainer', 'Trainer' ), 'So viele saßen in Gladbach auf der Bank, als er im Kader stand.' );

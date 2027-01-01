@@ -105,7 +105,7 @@ function dct_wechsel_zurueck() {
 					continue;
 				}
 				$leihe = $leihe || $v[5];
-				$wo[]  = $v[0];
+				$wo[]  = dct_verein_damals( $v[0], $v[1] );
 			}
 		}
 		if ( ! $leihe ) {

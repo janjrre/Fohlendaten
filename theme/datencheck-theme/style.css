@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.91.1
+Version: 4.91.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2866,7 +2866,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .fuss__bild figcaption { padding: .5rem var(--seite) 0; color: var(--d-leise); }
 .fuss__bild b { font-weight: 400; color: #fff; }
 .fuss__innen { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 2rem; }
-.fuss__blog { display: grid; gap: .75rem; align-content: start; max-width: 26rem; }
+.fuss__blog { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-content: start; max-width: 26rem; } @media (max-width: 47.99rem) { .fuss__blog .marke { font-size: min(2rem, 18vw); } }
 .fuss .klein { color: var(--d-leise); }
 .fuss ul { list-style: none; columns: 2 8.5rem; } /* „Cookie-Einstellungen“ soll in die halbe Breite passen. Enger nur so weit wie nötig. */ @media (max-width: 24.99rem) { .fuss li :is(a, button) { font-stretch: 97%; } } @media (max-width: 24.1rem) { .fuss li :is(a, button) { font-stretch: 93%; } } @media (max-width: 23.4rem) { .fuss li :is(a, button) { font-stretch: 90%; } } @media (max-width: 22.49rem) { .fuss li :is(a, button) { font-stretch: 86%; } }
 .fuss nav :is(a, button) { display: inline-flex; align-items: center; min-height: 2.75rem; text-align: left; }
@@ -4706,7 +4706,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__dazu { max-width: 38rem; margin-top: 2.25rem; } .mann__dazu.hat-hochbild { max-width: 20rem; } .mann__dazu.ist-klein { max-width: 22rem; } .mann__dazu img { display: block; width: 100%; height: auto; }
 .mann__dazu figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; } .mann__dazu small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
 .mann__hinweis { max-width: 38rem; margin-top: 2rem; padding: 1.1rem 1.25rem 1.25rem; border-left: 6px solid var(--gruen); background: var(--hell); line-height: 1.6; }
-.mann__hinweis a { padding-block: .45rem; font-weight: 700; white-space: nowrap; }
+.mann__hinweis a { display: inline-block; max-width: 100%; padding-block: .45rem; font-weight: 700; overflow-wrap: anywhere; }
 /* Am Rechner steht das zweite Foto rechts unter den Listen und bleibt beim Lesen stehen, am Handy mitten in der Geschichte. */
 .mann__dazu--rand { display: none; }
 @media (min-width: 60rem) {
@@ -4891,7 +4891,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 75rem) { .kommen__muenchen ol { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 .rueckkehr { margin-top: 1.25rem; } .rueckkehr__achse { display: none; position: relative; height: 1.5rem; font-size: var(--t2); color: var(--grau); } .rueckkehr__achse span { position: absolute; top: 0; transform: translateX(-50%); }
 .rueckkehr li { display: grid; gap: .6rem .85rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--linie); } .rueckkehr .hat-gesicht { grid-template-columns: 3.25rem minmax(0, 1fr); } .rueckkehr .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
-.rueckkehr li p:first-child { font-weight: 600; } .rueckkehr .klein { margin-top: .1rem; line-height: 1.4; }
+.rueckkehr li p:first-child { font-weight: 600; } .rueckkehr .klein { margin-top: .1rem; line-height: 1.4; } .rueckkehr .klein .fest { display: inline-block; max-width: 100%; white-space: normal; }
 .rueckkehr__zeit { position: relative; grid-column: 1 / -1; height: 1rem; } .rueckkehr__zeit s { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--gegen); } .rueckkehr__zeit i { position: absolute; top: 0; height: 100%; background: var(--gruen); }
 @media (min-width: 60rem) { .rueckkehr li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 2rem; padding: 0; } .rueckkehr .hat-gesicht { grid-template-columns: 3.25rem minmax(0, calc((100% - 2rem) * 5 / 12 - 5.25rem)) minmax(0, 1fr); } .rueckkehr li > div:not(.rueckkehr__zeit), .rueckkehr .gesicht { margin: .7rem 0; } .rueckkehr__zeit { grid-column: auto; align-self: stretch; height: auto; background: repeating-linear-gradient(to right, transparent 0 var(--ab), var(--linie) var(--ab) calc(var(--ab) + 1px), transparent calc(var(--ab) + 1px) var(--schritt)); } .rueckkehr__zeit i { top: calc(50% - .6rem); height: 1.2rem; } .rueckkehr__achse { display: block; margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } }
 .umbruch { margin-top: 1.5rem; } .umbruch svg { display: block; width: 100%; height: 15rem; } .umbruch path { fill: var(--gruen); } .umbruch .ist-ging { fill: var(--gegen); } .umbruch p { position: relative; height: 1.5rem; margin-top: .4rem; font-size: var(--t2); color: var(--grau); } .umbruch p span { position: absolute; transform: translateX(-50%); }

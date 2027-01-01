@@ -337,16 +337,32 @@ function dct_gladbacher_geburtsliste() {
 
 /* ---------- Saison für Saison ---------- */
 
+/** War er bei diesem Spiel (ein Eintrag aus dct_trainer_spiele()) schon und noch in Gladbach? Bekannt sind nur die Kalenderjahre. */
+function dct_gladbacher_war_da( $e, $spiel ) {
+	$jahr = (int) wp_date( 'Y', $spiel['datum'] );
+	foreach ( $e['z'] as $z ) {
+		if ( $jahr >= $z[0] && ( ! $z[1] || $jahr <= $z[1] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /**
  * Seine Spielzeiten, zusammengefasst nach dem Trainer am ersten Spieltag: array( Trainer, Spielzeiten ), je Spielzeit jahr, platz, liga, was (Titel,
  * Aufstieg, Abstieg), art (gut, schlecht oder leer), tore und dann (wer im Lauf der Saison übernahm). Vor 1965 kennt das Archiv nichts, diese Jahre fehlen.
  */
 function dct_gladbacher_jahre( $e, $tore = array() ) {
-	$profil  = array_column( dct_profil_zeiten(), null, 'jahr' );
-	$trainer = array();
+	$profil = array_column( dct_profil_zeiten(), null, 'jahr' );
+	$alle   = array();
+	$mit    = array();
 	foreach ( dct_trainer_spiele() as $s ) {
-		$trainer[ $s['saison'] ][ $s['trainer'] ] = dct_trainer_liste()[ $s['trainer'] ][0];
+		$alle[ $s['saison'] ][ $s['trainer'] ] = dct_trainer_liste()[ $s['trainer'] ][0];
+		if ( dct_gladbacher_war_da( $e, $s ) ) {
+			$mit[ $s['saison'] ][ $s['trainer'] ] = dct_trainer_liste()[ $s['trainer'] ][0];
+		}
 	}
+	$trainer = $mit + $alle; // Wer im Winter kam, hatte den Trainer aus dem Herbst nicht mehr. Wer im Winter ging, den aus dem Frühjahr nicht.
 	$aus = array();
 	foreach ( $e['j'] as $jahr ) {
 		$z = $profil[ $jahr ] ?? null;
@@ -414,10 +430,10 @@ function dct_gladbacher_gegen_uns( $tag, $minute, $stand ) {
 
 /** Alle Stationen mit Jahr, Gladbach dazwischen: verein, von, bis, sp, t, leihe, wir. */
 function dct_gladbacher_laufbahn( $e ) {
-	$aus = array_map( fn( $v ) => array( 'verein' => $v[0], 'von' => $v[1], 'bis' => $v[2], 'sp' => $v[3], 't' => $v[4], 'leihe' => (bool) $v[5], 'wir' => false ), $e['v'] );
+	$aus = array_map( fn( $v ) => array( 'verein' => dct_verein_damals( $v[0], $v[1] ), 'von' => $v[1], 'bis' => $v[2], 'sp' => $v[3], 't' => $v[4], 'leihe' => (bool) $v[5], 'wir' => false ), $e['v'] );
 	foreach ( $e['z'] as $i => $z ) {
 		// Die Zahlen gelten für alle Gladbacher Jahre zusammen und stehen deshalb nur bei einer einzigen Zeit in der Zeile.
-		$aus[] = array( 'verein' => 'Gladbach', 'von' => $z[0], 'bis' => $z[1], 'sp' => count( $e['z'] ) > 1 ? null : $e['sp'], 't' => count( $e['z'] ) > 1 ? null : $e['to'], 'leihe' => false, 'wir' => true );
+		$aus[] = array( 'verein' => 'Gladbach', 'von' => $z[0], 'bis' => $z[1], 'sp' => count( $e['z'] ) > 1 ? null : $e['sp'], 't' => count( $e['z'] ) > 1 ? null : $e['to'], 'leihe' => isset( $e['lv'] ) && $e['lv'][1] === $z[0], 'wir' => true );
 	}
 	usort( $aus, fn( $a, $b ) => array( $a['von'], $a['bis'] ?? 9999 ) <=> array( $b['von'], $b['bis'] ?? 9999 ) );
 	return $aus;

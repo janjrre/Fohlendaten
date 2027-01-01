@@ -239,7 +239,9 @@ def bauen(ordner, schuetzen):
         if f.get('nein'):
             continue
         name = f.get('name', name)
-        i = kurz(name)
+        if kurz(name) != i:
+            i = kurz(name)
+            f = {**f, **fest.get(i, {})}
         liste = []
         for (team, von, bis), x in wege.get(wd, {}).items():
             liste.append([namen.get(team, ''), von, bis, zahl(x.get('spiele')), zahl(x.get('tore')), 1 if 'leihe' in x else 0, team, spanne(x)])
@@ -351,7 +353,7 @@ def bauen(ordner, schuetzen):
             continue
         j = sorted(map(int, s['saisons'])) if s['saisons'] else []
         i = kurz(f.get('name', s['name']))
-        aus[i] = {'n': f.get('name', s['name']), 'wd': f.get('wikidata', ''), 'w': f.get('wiki', ''), 'pg': f.get('genau', ''), 'x': f.get('gestorben', ''), 'e': f.get('nationalelf', []), 'titel': f.get('titel', ''), 'g': f.get('geboren', ''), 'o': f.get('ort', ''), 'h': zahl(f.get('groesse')), 'l': [], 'p': f.get('position', ''), 'z': f.get('zeit') or ([[j[0], j[-1] + 1]] if j else []), 'v': [], 'wer': s['wer']}
+        aus[i] = {'n': f.get('name', s['name']), 'wd': f.get('wikidata', ''), 'w': f.get('wiki', ''), 'pg': f.get('genau', ''), 'x': f.get('gestorben', ''), 'e': f.get('nationalelf', []), 'titel': f.get('titel', ''), 'g': f.get('geboren', ''), 'o': f.get('ort', ''), 'h': zahl(f.get('groesse')), 'l': [], 'p': f.get('position', ''), 'z': f.get('zeit') or ([[j[0], j[-1] + 1]] if j else []), 'v': berichtigt([], f.get('vereine', {}), s['name']), 'wer': s['wer']}
         for k in ('bundesliga', 'zweite', 'vor1965'):
             if k in f:
                 aus[i][k[:2]] = f[k]
@@ -367,6 +369,13 @@ def bauen(ordner, schuetzen):
             e['uk'] = 1  # Die Quellen widersprechen sich bei den Spielzeiten, dann sagt die Seite nicht „nur“.
         if f.get('ausgeliehen'):
             e['a'] = f['ausgeliehen']
+        # „lv“: geliehen von [Verein, von, bis, ging danach dorthin zurück]. „kam“: der Verein davor, wenn die Stationen in die Irre führen.
+        for kurzname, feld in (('lv', 'geliehen_von'), ('kam', 'kam')):
+            if f.get(feld):
+                e[kurzname] = f[feld]
+        # Ein Name je Verein, den von damals setzt das Theme ein (dct_verein_damals).
+        for v in e.get('v') or []:
+            v[0] = {'Bayer 05 Uerdingen': 'KFC Uerdingen 05', 'LR Ahlen': 'Rot Weiss Ahlen', 'SV Austria Salzburg': 'FC Red Bull Salzburg'}.get(v[0], v[0])
     aus = {i: {k: v for k, v in e.items() if v not in (None, '', [])} for i, e in sorted(aus.items(), key=lambda x: (x[1]['z'][0][0] if x[1]['z'] else 9999, x[0]))}
     daten = {'stand': datetime.date.today().isoformat(), 'quelle': 'Wikidata (CC0)', 'leute': aus}
     with open(ZIEL, 'w', encoding='utf-8') as f:

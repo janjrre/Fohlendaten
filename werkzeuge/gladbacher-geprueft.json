@@ -197,7 +197,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Bayer 04 Leverkusen",
+   2026,
+   2026,
+   1
+  ]
  },
  "alexander-baumjohann": {
   "position": "Mittelfeld",
@@ -418,7 +424,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "HJK Helsinki",
+   2012,
+   2013,
+   0
+  ]
  },
  "alexander-voigt": {
   "position": "Abwehr",
@@ -1375,6 +1387,9 @@
      0
     ]
    ]
+  },
+  "kam": {
+   "2010": "Fortuna Düsseldorf"
   }
  },
  "bekim-kastrati": {
@@ -2726,7 +2741,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Bayer 04 Leverkusen",
+   2013,
+   2015,
+   1
+  ]
  },
  "claus-reitmaier": {
   "position": "Tor",
@@ -2955,7 +2976,13 @@
      1
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Slavia Prag",
+   2026,
+   null,
+   1
+  ]
  },
  "damian-mori": {
   "position": "Sturm",
@@ -6173,7 +6200,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "TSG 1899 Hoffenheim",
+   2025,
+   2026,
+   1
+  ]
  },
  "hartwig-bleidick": {
   "position": "Abwehr",
@@ -10832,7 +10865,13 @@
      1
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Tottenham Hotspur",
+   2026,
+   2026,
+   1
+  ]
  },
  "krisztian-lisztes": {
   "position": "Mittelfeld",
@@ -12782,6 +12821,14 @@
      0
     ],
     [
+     "SC Fortuna Köln",
+     2002,
+     2003,
+     16,
+     8,
+     0
+    ],
+    [
      "Fortuna Düsseldorf",
      2004,
      2007,
@@ -13992,7 +14039,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "FC Red Bull Salzburg",
+   2016,
+   2016,
+   1
+  ]
  },
  "martin-max": {
   "position": "Sturm",
@@ -14913,7 +14966,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Leeds United",
+   2023,
+   2024,
+   1
+  ]
  },
  "mehdi-ben-slimane": {
   "position": "Sturm",
@@ -15165,7 +15224,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "FC Schalke 04",
+   2006,
+   2007,
+   1
+  ]
  },
  "michael-fink": {
   "position": "Mittelfeld",
@@ -15284,7 +15349,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Beşiktaş Istanbul",
+   2011,
+   2011,
+   1
+  ]
  },
  "michael-frontzeck": {
   "position": "Abwehr",
@@ -17015,7 +17086,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Como 1907",
+   2026,
+   null,
+   1
+  ]
  },
  "niels-oude-kamphuis": {
   "position": "Mittelfeld",
@@ -18738,7 +18815,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "West Ham United",
+   2017,
+   2018,
+   1
+  ]
  },
  "rene-klingbeil": {
   "nein": "spielte nur für die Amateure, die 52 Ligaspiele bei Wikidata gehören zur zweiten Mannschaft"
@@ -22263,6 +22346,12 @@
   "wiki": "Tomislav_Mari%C4%87",
   "saisons": [
    2003
+  ],
+  "geliehen_von": [
+   "VfL Wolfsburg",
+   2004,
+   2004,
+   1
   ]
  },
  "toni-polster": {
@@ -22506,6 +22595,14 @@
      1959,
      46,
      24,
+     0
+    ],
+    [
+     "Arminia Bielefeld",
+     1964,
+     1966,
+     66,
+     31,
      0
     ]
    ]
@@ -23772,7 +23869,13 @@
      0
     ]
    ]
-  }
+  },
+  "geliehen_von": [
+   "Como 1907",
+   2025,
+   2026,
+   1
+  ]
  },
  "yukhym-konoplia": {
   "vereine": {
