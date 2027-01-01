@@ -8,7 +8,7 @@ Hier steht deshalb nie etwas, das nicht auch auf der Website selbst zu sehen wä
 Vor dem Start am 6. Januar 2027 prüft er nur die Hinweisseite und dass dahinter nichts zu sehen ist.
 Zum Ausprobieren davor: VORSCHAU=… in der Umgebung, nie in einer Datei hier.
 """
-import html, http.cookiejar, json, os, re, socket, ssl, sys, time, urllib.error, urllib.request
+import html, http.cookiejar, json, os, re, socket, ssl, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from xml.etree import ElementTree
@@ -26,7 +26,7 @@ jetzt = datetime.now(timezone.utc)
 TEST = 'WEB' in os.environ or bool(VORSCHAU)
 offen = jetzt >= START + timedelta(minutes=30) or TEST
 
-fehler, hinweise, gut = [], [], []
+fehler, hinweise, stoerungen, gut = [], [], [], []
 
 
 class Stehenbleiben(urllib.request.HTTPRedirectHandler):
@@ -55,6 +55,12 @@ def hol(url, oeffner=folgt, versuche=3, erlaubt=(200,), frisch=False):
             aus = 0, type(e).__name__, {}, time.time() - t
         if aus[0] in erlaubt:
             break
+        # Wer hat abgelehnt: WordPress, Apache oder die Schutzfunktion von IONOS? Das steht in den Kopfzeilen. Nie die ganze Adresse, sie könnte den Vorschaulink enthalten.
+        if versuche > 1 and (aus[0] in (0, 403, 429) or aus[0] >= 500):
+            ziel = urllib.parse.urlsplit(url)
+            zeilen = [f'{k}: {v[:80]}' for k, v in aus[2].items() if re.match(r'(?i)(server|date|via|retry-after|content-type|x-ws-.*)$', k)]
+            ueberschrift = re.search(r'(?is)<title>(.{1,100}?)</title>', aus[1]) if aus[0] else None
+            stoerungen.append(f"{ziel.netloc}{ziel.path} antwortet mit {aus[0] or aus[1]}" + (f' („{lesbar(ueberschrift[1]).strip()}“)' if ueberschrift else '') + f", Versuch {n + 1} von {versuche}" + (f". `{' · '.join(zeilen)}`" if zeilen else ''))
     return aus
 
 
@@ -207,7 +213,7 @@ if not KURZ and 'WEB' not in os.environ:
     verschlossen()
 
 print(f'**Stand {jetzt.astimezone(BERLIN):%d.%m.%Y, %H:%M} Uhr**' + ('' if offen else ' (vor dem Start)') + '\n')
-for titel, liste in (('Das stimmt nicht', fehler), ('Hinweise', hinweise), ('In Ordnung', gut)):
+for titel, liste in (('Das stimmt nicht', fehler), ('Hinweise', hinweise), ('Störungen beim Abruf', stoerungen), ('In Ordnung', gut)):
     if liste:
         print(f'### {titel}\n\n' + '\n'.join('- ' + x for x in liste) + '\n')
 sys.exit(bool(fehler))
