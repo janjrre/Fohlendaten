@@ -87,6 +87,12 @@ function dct_amt_jahre( $von, $bis ) {
 	return ( $zeit( dct_amt_tag( $bis ) ) - $zeit( dct_amt_tag( $von ) ) ) / DAY_IN_SECONDS / 365.25;
 }
 
+/** Nur die Jahre, die erste Amtszeit zuerst: „1991 bis 1992 und 1992 bis 1998“, „seit 2025“. */
+function dct_amt_nur_jahre( $e ) {
+	$jahr = fn( $tag ) => $tag < 10000 ? $tag : intdiv( $tag, 10000 );
+	return dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? $jahr( $z[0] ) . ' bis ' . $jahr( $z[1] ) : 'seit ' . $jahr( $z[0] ), array_reverse( $e['zeit'] ) ) );
+}
+
 /** „25. April 1962 bis 17. Juli 1992“, „1957 bis 1961“, „seit 19. März 2024“. */
 function dct_amt_zeit( $paar ) {
 	$sag = fn( $t ) => DCT_AMT_ETWA[ $t ] ?? ( $t < 10000 ? (string) $t : wp_date( 'j. F Y', gmmktime( 12, 0, 0, intdiv( $t, 100 ) % 100, $t % 100, intdiv( $t, 10000 ) ) ) );

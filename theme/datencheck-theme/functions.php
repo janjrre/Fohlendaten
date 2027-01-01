@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.116.0' );
+define( 'DCT_VERSION', '4.117.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';

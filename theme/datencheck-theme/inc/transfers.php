@@ -205,6 +205,11 @@ function dct_transfers_verlauf( $e ) {
 	return '<div class="geruecht__verlauf"><h4>Unsere Einschätzung bisher</h4><ol>' . $html . '</ol></div>';
 }
 
+/** Der Spieler aus unserem Kader, um den es geht, sonst null. Zugänge haben hier noch keine Seite. */
+function dct_transfers_unser( $e ) {
+	return 'geht' === $e['richtung'] ? current( array_filter( dct_spieler_alle(), fn( $s ) => $s['name'] === $e['name'] && dct_spieler_url( $s['id'] ) ) ) ?: null : null;
+}
+
 /**
  * Ein Eintrag mit Einschätzung, Gründen und Quellen. Offen stehen sie nur bei „fast sicher“ und „wahrscheinlich“, sonst wird die Seite am Handy endlos.
  */
@@ -223,7 +228,11 @@ function dct_transfers_eintrag( $e ) {
 		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke ist-fest">Bestätigt</span></p>';
 	}
 	$beitrag = $e['beitrag'] ? get_page_by_path( $e['beitrag'], OBJECT, 'post' ) : null;
-	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . ( $klein ? ' ist-klein' : '' ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf"><h3>' . esc_html( $e['name'] ) . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
+	// Wer bei uns spielt, steht mit Porträt da und führt zu seinem Profil.
+	$s    = dct_transfers_unser( $e );
+	$name = $s ? '<a href="' . esc_url( dct_spieler_url( $s['id'] ) ) . '">' . esc_html( $e['name'] ) . '</a>' : esc_html( $e['name'] );
+	$bild = $s ? dct_suche_gesicht( dct_lager_gesicht( dct_spieler_gladbacher( $s['id'] ) ), dct_spieler_nachname( $s ) ) : '';
+	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . ( $klein ? ' ist-klein' : '' ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf' . ( $bild ? ' hat-gesicht' : '' ) . '">' . $bild . '<h3>' . $name . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
 		. ( $e['worum'] ? '<p>' . implode( '</p><p>', array_map( 'esc_html', $e['worum'] ) ) . '</p>' : '' )
 		. ( $beitrag && 'publish' === get_post_status( $beitrag ) ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $beitrag ) ) . '">' . esc_html( get_the_title( $beitrag ) ) . '</a></p>' : '' )
 		. $belege . '</div></article>';

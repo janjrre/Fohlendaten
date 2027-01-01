@@ -396,7 +396,7 @@ function dct_pokal_gegnerliste( $gegner, $vor ) {
 		$punkte = '';
 		$spiele = '';
 		foreach ( $liste as $s ) {
-			$art     = esc_attr( dct_duell_art( $s ) );
+			$art     = $s['zaehlt'] ? esc_attr( dct_duell_art( $s ) ) : 'weg';
 			$zusatz  = $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' );
 			$punkte .= '<i class="ist-' . $art . '"></i>';
 			$url     = dct_pokal_zettel_url( $s );

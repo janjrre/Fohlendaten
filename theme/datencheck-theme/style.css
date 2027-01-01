@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.116.0
+Version: 4.117.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1651,7 +1651,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 @media (min-width: 24.3rem) { .wechsel__liste li > p:first-child { white-space: nowrap; } }
 @media (max-width: 22.4rem) {
 	.trainer .wechsel__liste li { grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem; font-size: var(--t1); }
-	.elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); }
+	.elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); font-stretch: 88%; }
 	.elfmeter span { font-size: var(--t1); }
 	.elfmeter ol > li { padding-inline: .45rem .2rem; }
 }
@@ -2494,10 +2494,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .pokale__fuss { padding: 2rem var(--seite) 3rem; } .pokale__fuss p { max-width: 46em; }
 .europaweit details { scroll-margin-top: 5rem; }
 .europaweit details[open] summary b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.duellpunkte { display: flex; gap: 3px; } .duellpunkte i { width: .95rem; height: .95rem; background: var(--remis); } .duellpunkte .ist-s { background: var(--gruen); } .duellpunkte .ist-n { background: var(--schwarz); }
+.duellpunkte { display: flex; gap: 3px; } .duellpunkte i { width: .95rem; height: .95rem; background: var(--remis); } .duellpunkte .ist-s { background: var(--gruen); } .duellpunkte .ist-n { background: var(--schwarz); } .duellpunkte .ist-weg { border: 2px solid var(--remis); background: none; }
 .europaweit ol { padding: .25rem 0 1rem; list-style: none; }
 .europaweit ol li { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; padding: .3rem 0; } .europaweit ol a { color: inherit; } .europaweit ol a::after { content: ""; position: absolute; inset: 0; } .europaweit ol li:has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: -1px; } .europaweit ol a:focus-visible { outline: 0; }
-.europaweit ol b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .europaweit ol .ist-s b { color: var(--gruen); }
+.europaweit ol b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .europaweit ol .ist-s b { color: var(--gruen); } .europaweit ol .ist-weg b { text-decoration: line-through; text-decoration-thickness: 2px; }
 .europaweit ol p { line-height: 1.35; } .europaweit small { display: block; font-size: var(--t2); color: var(--grau); }
 @media (min-width: 40rem) {
 	.jahrfuerjahr li { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 1fr); } .jahrfuerjahr li p span { display: block; }
@@ -2743,6 +2743,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zettel__kopf.hat-schal { grid-template-rows: auto auto 1fr; } .hat-schal .zettel__spiel { grid-area: 2 / 1 / span 2; } .hat-schal .zettel__schal { grid-area: 2 / 2; align-self: start; padding-top: .3rem; } .zettel__schal .strick__quer svg { height: 5rem; } .hat-schal :is(.spieltag__werte, .zettel__pokal) { grid-area: 3 / 2; }
 	/* Mit Foto stehen Platz und Punkte links unter dem Ergebnis, sonst bliebe dort eine leere Fläche. */
 	.zettel__kopf.hat-bild { grid-template-rows: auto auto 1fr; } .hat-bild :is(.zettel__spiel, .spieltag__werte, .zettel__pokal) { grid-column: 1; align-self: start; } .hat-bild .zettel__foto { grid-area: 2 / 2 / span 2; align-self: start; }
+	/* Vor dem Anpfiff steht rechts das Stadion, so hoch wie der Text daneben. Die Chancen gehen darunter über die ganze Breite. */
+	.zettel__kopf.hat-ort { align-items: start; } .hat-ort .zettel__spiel { grid-area: 2 / 1; } .hat-ort .zettel__foto { grid-area: 2 / 2; display: grid; grid-template-rows: minmax(15rem, 1fr) auto; align-self: stretch; max-height: 34rem; } .hat-ort .zettel__foto img { height: 0; min-height: 100%; aspect-ratio: auto; }
+	.hat-ort .zettel__chancen { grid-area: 3 / 1 / auto / -1; } .hat-ort .spieltag__tafel { margin-bottom: 0; }
 	.zettel__bilder li { flex-basis: calc(var(--v) * 15rem); }
 	.zettel__bilder .in-reihen li { --a: var(--ta); --l: var(--tl); flex: none; width: calc((100% - var(--l) * .75rem - .5px) * var(--a)); max-width: none; }
 	@media (min-width: 75rem) { .zettel__bilder .in-reihen li { --a: var(--ba); --l: var(--bl); } }
@@ -2806,7 +2809,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Lange Aufklapper: Die zweite Zeile steht unter dem Text, nicht unter dem Pfeil. */
 :is(.jahrfuerjahr, .hanteln, .rechner__liste, .elf, .raetsel__loesung, .europaweit__alle, .pfeife__mehr, .sammel__wer, .wiege__team) > summary, .gegen__alle summary, :is(.jahrfuerjahr, .hanteln, .rechner__liste, .elf, .vompunkt__fuss, .vompunkt__liste, .wiege__fuss, .nation__fuss, .ausger__fuss, .ausger__paar, .frauen__fuss, .chance__saisons, .rekord__kipp, .saison__bald, .torjaeger__fuss, .torjaeger__liste, .torzeit__fuss) details > summary { padding-left: 1.375rem; text-indent: -1.375rem; }
 .elf details .elf__leute { margin-top: .25rem; }
-.elf__fertig p { margin: .5rem 0 1rem; }
+.elf__fertig p { margin: .5rem 0 1rem; } .elf__luecke { margin-bottom: .75rem; padding: .6rem .75rem; border-left: 4px solid var(--gruen-hell); background: rgb(255 255 255 / .1); }
 .elf__fertig > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; }
 .elf__fertig .knopf { flex: 1 0 100%; justify-content: center; }
 .elf__fertig button:not(.knopf) { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
@@ -2824,7 +2827,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 23rem) { .elf .elf__feld ol > li { left: clamp(2.1rem, var(--x), 100% - 2.1rem); width: 4.2rem; } .elf__feld { --ball: 2.2rem; } .elf__feld i { font-size: var(--g1); } .elf__feld b { font-size: var(--t2); } .elf__leute button { padding-inline: .35rem; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .elf .elf__feld ol > li { transition: none; } }
 @media (max-width: 19rem) { .elf__leute { grid-template-columns: minmax(0, 1fr); } .elf__feld { --ball: 1.9rem; } .elf__feld i { font-size: var(--t4); } .elf__feld b { font-size: var(--t1); } }
-@media (max-height: 30rem) and (min-width: 40rem) { .elf__kopf h1 { font-size: var(--g4); } .elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); } }
+@media (max-height: 30rem) and (min-width: 40rem) { .elf__feld { --ball: 2rem; } .elf__feld b { font-size: var(--t2); line-height: 1; } .elf__feld button { gap: .15rem; } .elf .elf__feld ol > li { translate: -50% -1rem; } .elf .elf__feld .hat-bild i { top: calc(var(--ball) - .9rem); left: calc(50% + var(--ball) * .3); min-width: 1.1rem; height: 1.1rem; padding-inline: .15rem; font-size: var(--t2); } .elf__kopf h1 { font-size: var(--g4); } .elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); } }
 /* Ab dem Tablet richtet sich das Feld nach der Höhe, damit Feld und Namen zusammen auf den Bildschirm passen. */
 @media (min-width: 40rem) {
 	.elf__feld { --h: clamp(26rem, 56svh, 46rem); height: var(--h); aspect-ratio: auto; }
@@ -3420,6 +3423,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .geruecht h3 { font-size: var(--g4); }
 .geruecht h4 { margin-bottom: .5rem; font-size: var(--g1); }
 .geruecht__wer { margin-top: .35rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
+.geruecht__kopf.hat-gesicht { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); align-content: start; column-gap: .9rem; } .geruecht__kopf .gesicht { grid-row: span 2; width: 3.75rem; height: 3.75rem; object-fit: cover; } .geruecht__kopf .gesicht--ohne { font-size: var(--g3); } .geruecht__kopf.hat-gesicht > :is(h3, p) { grid-column: 2; } .geruecht__kopf.hat-gesicht h3 { align-self: end; } .geruecht h3 a { display: inline; color: inherit; }
+@media (max-width: 18em) { .geruecht__kopf.hat-gesicht { grid-template-columns: minmax(0, 1fr); } .geruecht__kopf .gesicht { display: none; } .geruecht__kopf.hat-gesicht > :is(h3, p) { grid-column: 1; } }
+@media print { .geruecht__kopf.hat-gesicht { display: block; } .geruecht__kopf .gesicht--ohne, .transfers__bilder { display: none; } :is(.geruecht__kopf, .geruechte__kopf, .geruecht summary, .geruecht h4) { break-after: avoid; } :is(.geruecht summary, .geruecht__gruende) { break-inside: avoid; } }
 .geruecht__stufe { display: grid; justify-items: start; gap: .35rem; margin-top: .75rem; }
 .geruecht__marke { padding: .15rem .45rem; border: 1.5px solid var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.3; }
 .geruecht__marke.ist-fest { border-color: var(--gruen); background: var(--gruen); color: #fff; }
@@ -4708,7 +4714,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .geburt__leute dd a { padding-block: .5rem .125rem; color: #fff; font-size: var(--g1); font-weight: 700; line-height: 1.2; }
 
 /* Fotos aus dem Lager: Archivbild auf einem Spielzettel und auf der Seite eines Gladbachers ohne eigenes Foto */
-.zettel__foto--archiv b { color: #fff; }
+.zettel__foto--archiv b { color: #fff; } .hat-ort .zettel__foto img { aspect-ratio: 16 / 9; object-position: 50% 50%; }
 @media (min-width: 22.41rem) { .uhr li > span:not(.gesicht) { min-width: 6.5rem; } }
 @media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; gap: .5rem; } .uhr li:has(> .gesicht) > span:not(.gesicht) { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
 @media (min-width: 22.41rem) { .uhr.uhr--weit li b { min-width: 3.6rem; } } @media (min-width: 18.01em) and (max-width: 22.4rem) { .uhr.uhr--weit li b { min-width: 3.3rem; padding-inline: .3rem; } }

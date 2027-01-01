@@ -55,27 +55,34 @@ function dct_vorschlag_zeilen() {
 	}
 	foreach ( dct_spielzeit_jahre() as $jahr ) {
 		$z = dct_spielzeit( $jahr ) ?? dct_vorzeit_spielzeit( $jahr );
-		$rein( 's', dct_zeit_name( $jahr ), $z ? ucfirst( dct_spielzeit_rang( $z ) ) : 'Kader und Spiele', dct_spielzeit_url( $jahr ), 300 + $jahr - 1949, 'saison spielzeit ' . substr( (string) $jahr, 2 ) . ' ' . ( $jahr + 1 ), '', $z['platz'] ?? '' );
+		// „Meisterschaft“, „UEFA-Cup“ und „Abstieg“ führen zu den Spielzeiten, in denen es so kam.
+		$wort = implode( ' ', $z['titel'] ?? array() );
+		$wort = ( str_contains( $wort, 'Meister' ) ? 'meisterschaft titel ' : '' ) . $wort . ( empty( $z['ab'] ) ? '' : ' abstieg' ) . ( empty( $z['auf'] ) ? '' : ' aufstieg' );
+		$rein( 's', dct_zeit_name( $jahr ), $z ? ucfirst( dct_spielzeit_rang( $z ) ) : 'Kader und Spiele', dct_spielzeit_url( $jahr ), 300 + $jahr - 1949, trim( 'saison spielzeit ' . substr( (string) $jahr, 2 ) . ' ' . ( $jahr + 1 ) . ' ' . $wort ), '', $z['platz'] ?? '' );
 	}
 	$jahr = (int) ( dct_saison()['jahr'] ?? 0 );
 	if ( $jahr ) {
 		$rein( 's', dct_zeit_name( $jahr ), 'Die laufende Saison: Tabelle, Ergebnisse und Termine', dct_seite_url( 'saison' ), 900, 'saison spielzeit tabelle spielplan termine ergebnisse naechstes naechste spiel spiele kalender ' . substr( (string) $jahr, 2 ) . ' ' . ( $jahr + 1 ), '', dct_saison()['platz'] ?? '' );
 	}
 	foreach ( array_merge( dct_werkzeuge(), dct_suche_fest() ) as $w ) {
-		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], str_contains( $w['url'], '/category/' ) ? 560 : 500, $w['worte'] );
+		// „Präsident“ und „Trainer“ meinen zuerst die Seite, in deren Namen das Wort steht.
+		$heisst = array_filter( explode( ' ', $w['worte'] ), fn( $wort ) => strlen( $wort ) > 4 && str_contains( '-' . dct_duell_kurz( $w['name'] ), '-' . $wort ) );
+		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], str_contains( $w['url'], '/category/' ) ? 560 : 500, implode( ';', array_merge( array( $w['worte'] . ( 'geschichte' === ( $w['slug'] ?? '' ) ? ' borussia gladbach moenchengladbach verein' : '' ) ), $heisst ) ) );
+	}
+	foreach ( dct_begriffe() as $b ) {
+		$rein( 'p', $b['name'], 'Begriff, kurz erklärt', get_permalink( dct_seite( 'begriffe' ) ) . '#' . $b['id'], 40, implode( ';', $b['worte'] ) );
 	}
 	// Wer auch für Gladbach gespielt hat, steht schon oben.
 	$amt = dct_seite_url( 'praesidenten-und-manager' );
 	foreach ( $amt ? array( 'Präsident' => dct_amt_praesidenten(), 'Manager' => dct_amt_manager() ) : array() as $was => $liste ) {
 		foreach ( array_filter( $liste, fn( $e ) => ! isset( dct_gladbacher()[ $e['wer'] ] ) ) as $e ) {
-			$jahr = fn( $tag ) => $tag < 10000 ? $tag : intdiv( $tag, 10000 );
-			$rein( 't', $e['name'], $was . ', ' . dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? $jahr( $z[0] ) . ' bis ' . $jahr( $z[1] ) : 'seit ' . $jahr( $z[0] ), array_reverse( $e['zeit'] ) ) ), $amt . '#' . dct_amt_anker( $e['name'] ), 60, strtolower( remove_accents( $was ) ), $foto( dct_lager_gesicht_trainer_foto( $e['name'], $jahr( $e['zeit'][0][0] ) ) ) );
+			$rein( 't', $e['name'], $was . ', ' . dct_amt_nur_jahre( $e ), $amt . '#' . dct_amt_anker( $e['name'] ), 60, dct_duell_kurz( $was ), $foto( dct_lager_gesicht_trainer_foto( $e['name'], (int) substr( (string) $e['zeit'][0][0], 0, 4 ) ) ) );
 		}
 	}
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $i => $p ) {
 		$f = dct_foto( $p );
-		// Aus dem Anreißer zählen die langen Hauptwörter, so führt „Büchsenwurf“ zum Beitrag.
-		preg_match_all( '/\p{Lu}\p{L}{5,}/u', html_entity_decode( wp_strip_all_tags( $p->post_excerpt ), ENT_QUOTES, 'UTF-8' ), $worte );
+		// Aus Anreißer und Suchbeschreibung zählen die langen Hauptwörter, so führt „Büchsenwurf“ zum Beitrag.
+		preg_match_all( '/\p{Lu}\p{L}{5,}|\b(?:U\d\d|xG)\b/u', html_entity_decode( wp_strip_all_tags( $p->post_excerpt . ' ' . get_post_meta( $p->ID, 'dcw_titel', true ) . ' ' . get_post_meta( $p->ID, 'dcw_beschreibung', true ) ), ENT_QUOTES, 'UTF-8' ), $worte );
 		$rein( 'b', html_entity_decode( wp_strip_all_tags( get_the_title( $p ) ), ENT_QUOTES, 'UTF-8' ), 'Beitrag vom ' . wp_date( 'j. F Y', (int) get_post_timestamp( $p ) ), get_permalink( $p ), 200 - $i, implode( ' ', array_unique( array_diff( $worte[0], array( 'Gladbach', 'Gladbachs', 'Gladbacher', 'Mönchengladbach', 'Borussia' ) ) ) ), $f ? ( is_int( $f[0] ) ? wp_get_attachment_image_url( $f[0], 'thumbnail' ) : dct_lager_url( dct_lager()[ $f[0] ], '640' ) ) : '' );
 	}
 	return $aus;

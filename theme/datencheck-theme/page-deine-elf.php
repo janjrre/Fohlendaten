@@ -46,6 +46,7 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 				<div><button type="button" class="knopf" data-bild>Als Bild teilen</button><button type="button" data-link>Link kopieren</button><button type="button" data-neu>Neu anfangen</button><span role="status"></span></div>
 			</section>
 			<section class="elf__wahl" aria-labelledby="elf-wer">
+				<p class="elf__luecke" data-luecke hidden></p>
 				<h2 id="elf-wer" tabindex="-1"></h2>
 				<p class="elf__doch"><button type="button" data-doch hidden>Doch niemanden tauschen</button><button type="button" data-zurueck hidden>Letzte Elf zurückholen</button></p>
 				<ul class="elf__leute" data-passend></ul>

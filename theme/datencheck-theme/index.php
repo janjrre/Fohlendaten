@@ -51,8 +51,8 @@ $dct_rubrik = is_category() && ( have_posts() || ( is_category( array( 'vorberic
 		$dct_meint = is_search() && empty( $dct_treffer ) ? dct_suche_meintest( $dct_suche ) : '';
 		if ( '' !== $dct_meint ) {
 			echo '<p class="vor">Meintest du <a href="' . esc_url( get_search_link( $dct_meint ) ) . '">' . esc_html( $dct_meint ) . '</a>?</p>';
-		} else {
-			echo '<p class="vor">' . ( is_search() ? ( empty( $dct_treffer ) ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Datum wie „7. Januar 1967“ oder ein Ergebnis wie „12:0“.' : 'Einen Beitrag dazu gibt es noch nicht.' ) : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
+		} elseif ( empty( $dct_treffer ) ) {
+			echo '<p class="vor">' . ( is_search() ? 'Dazu haben wir nichts gefunden. Vielleicht hilft ein einzelner Name, ein Datum wie „7. Januar 1967“ oder ein Ergebnis wie „12:0“.' : 'Hier gibt es noch nichts zu lesen.' ) . '</p>';
 		}
 		if ( ! is_search() ) {
 			get_search_form();

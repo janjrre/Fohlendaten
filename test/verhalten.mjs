@@ -1448,6 +1448,21 @@ for ( const s of liste( 'ELF' ) ) {
 	const kam = await q.textContent( '#elf-steht' );
 	await q.click( '[data-neu]' );
 	melde( kam === 'Diese Elf hat dir jemand geschickt' && await q.textContent( '#elf-wer' ) === 'Wer spielt im Tor?' && await p.textContent( '#elf-steht' ) === 'Deine Elf steht', `${ s }: Eine Elf aus einem Link gehört jemand anderem` );
+	// Im Winter geht oft jemand: Dann sagt die Seite, dass die Elf geschickt wurde und wer fehlt.
+	await q.goto( BASIS + s + '?weg' + link.replace( /_(\d+)\./, '_998.' ), { waitUntil: 'load' } );
+	const luecke = await q.textContent( '[data-luecke]' ), wen = await q.textContent( '#elf-wer' );
+	await q.click( '[data-passend] li:not(:has(small)) button' );
+	melde( /geschickt\. Einer davon ist nicht mehr im Kader/.test( luecke ) && wen === 'Wer spielt im Tor?' && ! await q.isVisible( '[data-luecke]' ) && await q.textContent( '#elf-steht' ) === 'Deine Elf steht', `${ s }: Fehlt in einer geschickten Elf jemand, steht das dabei (${ luecke })` );
+	// Quer auf dem Handy liegen fünf Reihen eng übereinander.
+	await q.setViewportSize( { width: 844, height: 390 } );
+	const quer = [];
+	for ( const f of await q.evaluate( () => [ ...document.querySelectorAll( '[data-formation]' ) ].map( ( k ) => k.dataset.formation ) ) ) {
+		await q.click( `[data-formation="${ f }"]` );
+		await q.waitForTimeout( 600 );
+		const n = await q.evaluate( () => { const r = [ ...document.querySelectorAll( '.elf__feld li' ) ].map( ( li ) => [ li.querySelector( 'b' ).getBoundingClientRect(), ( li.querySelector( 'img:not([hidden])' ) || li.querySelector( 'i' ) ).getBoundingClientRect() ] ); return r.filter( ( [ a ], i ) => r.some( ( [ , c ], j ) => i !== j && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1 ) ).length; } );
+		if ( n ) quer.push( `${ f }: ${ n }` );
+	}
+	melde( ! quer.length, `${ s }: Im Querformat verdeckt kein Name den Kopf eines anderen ${ quer.join( '; ' ) }` );
 	await q.close();
 	await p.click( '[data-bild]' );
 	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );

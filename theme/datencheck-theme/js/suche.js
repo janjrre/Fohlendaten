@@ -23,15 +23,19 @@
 		liste = d.zeilen.map( ( [ art, name, zusatz, url, bild, mehr, gewicht, zahl ] ) => {
 			const w = worte( name );
 			/* „eng“ ist der Name ohne Lücken, von jedem Wort an: So finden „terstegen“ und „Del Haye“ ihr Ziel. */
-			return { art, name, zusatz, url, bild, zahl, w, mehr: worte( mehr ), ganz: [ name, ...mehr.split( ';' ) ].map( eben ), eng: w.map( ( _, i ) => w.slice( i ).map( ( x ) => x.kurz ).join( '' ) ), anteil: 90 * gewicht / ( gewicht + 150 ) };
+			const namen = [ name, ...mehr.split( ';' ) ].map( eben );
+			/* „Eintracht“ ist auch der Anfang von „SG Eintracht Frankfurt“: Bei Vereinen zählt jeder Name von jedem Wort an. */
+			return { art, name, zusatz, url, bild, zahl, w, mehr: worte( mehr ), ganz: art === 'v' ? namen.flatMap( ( n ) => n.split( ' ' ).map( ( _, i, t ) => t.slice( i ).join( ' ' ) ) ) : namen, eng: w.map( ( _, i ) => w.slice( i ).map( ( x ) => x.kurz ).join( '' ) ), anteil: 90 * gewicht / ( gewicht + 150 ) };
 		} );
 	} ).catch( () => { wartet = null; } );
 	const wert = ( z, q, ganz ) => {
 		let summe = 0;
+		/* „Borussia“ allein meint hier niemand anderen als Gladbach. */
+		if ( z.art === 'v' && ganz.length > 4 && 'borussia'.startsWith( ganz ) ) return 0;
 		for ( const teil of q ) {
 			let best = 0;
 			z.w.forEach( ( w, i ) => { if ( faengt( w, teil ) ) best = Math.max( best, ( i === z.w.length - 1 ? 5 : i ? 3 : 4 ) + 2 * gleich( w, teil ) ); } );
-			if ( ! best ) z.mehr.forEach( ( w ) => { if ( faengt( w, teil ) ) best = Math.max( best, gleich( w, teil ) ? 3.5 : 1 ); } );
+			if ( ! best ) z.mehr.forEach( ( w ) => { if ( faengt( w, teil ) ) { const voll = z.art === 'v' && w.kurz.length > 4; best = Math.max( best, gleich( w, teil ) ? ( voll ? 6 : 3.5 ) : voll ? 3 : 1 ); } } );
 			if ( ! best ) { const eng = q.map( ( t ) => t.kurz ).join( '' ); return eng.length > 4 && z.eng.some( ( t ) => t.startsWith( eng ) ) ? 250 + z.anteil : 0; }
 			summe += best;
 		}

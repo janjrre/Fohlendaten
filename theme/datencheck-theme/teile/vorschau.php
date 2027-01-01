@@ -23,6 +23,7 @@ $dct_satz  = $dct_wort[1] ? $dct_wort[1] : ( $dct_z['pokal'] ? '' : dct_vorschau
 $dct_beitrag = $dct_vor ? dct_naechstes_spiel() : null;
 $dct_beitrag = $dct_beitrag && $dct_beitrag['zeit'] === $dct_z['zeit'] ? array( $dct_beitrag['link'], $dct_beitrag['wort'] ) : ( $dct_vor ? dct_vorbericht( $dct_z['gegner'], $dct_z['zeit'] ) : array( '', '' ) );
 $dct_h1    = $dct_vor ? ( $dct_wort[0] ? $dct_wort[0] : dct_vorschau_titel( $dct_z ) ) : ( $dct_lauf ? dct_live_titel( $dct_z, dct_live( $dct_z ) ) : dct_zettel_paarung( $dct_z ) );
+$dct_ort   = $dct_z['offen'] ? null : dct_vorschau_ort_foto( $dct_z );
 ob_start();
 ?>
 <p class="spieltag__tafel"><?php foreach ( $dct_teams as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?></span> <?php endforeach; ?></p>
@@ -32,7 +33,7 @@ $dct_tafel = ob_get_clean();
 $dct_tafel = $dct_c ? $dct_tafel : '';
 ?>
 <main id="main" class="zettel zettel--vor">
-	<header class="zettel__kopf">
+	<header class="zettel__kopf<?php echo $dct_ort ? ' hat-ort' : ''; ?>">
 		<?php echo dct_zettel_blaettern( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ( $dct_z['offen'] ? ', angesetzt für ' : ', ' ) . wp_date( 'l, j. F, G:i', $dct_z['zeit'] ) . "\u{a0}Uhr, " . dct_spielort( $dct_z ) ); ?></p>
@@ -51,6 +52,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<?php echo dct_spielbild( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php endif; ?>
+		<?php echo $dct_ort ? dct_lager_figur( $dct_ort, 'zettel__foto zettel__foto--archiv', $dct_vor ? 'Hier wird gespielt.' : 'Hier spielen sie.', '', 'halb-breit', true ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</header>
 	<?php if ( $dct_form || $dct_vgl ) : ?>
 	<div class="zettel__raster">

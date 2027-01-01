@@ -111,6 +111,28 @@ function dct_vorschau_titel( $s ) {
 	return $c ? ( $c['chancen'][0] > 50 ? "Gladbach gewinnt zu {$c['chancen'][0]}\u{a0}Prozent" : "{$c['chancen'][0]}\u{a0}Prozent Siegchance gegen " . $s['gegner'] ) : dct_zettel_paarung( $s );
 }
 
+/** Fotos vom Borussia-Park für die Spiele dort: abends unter Flutlicht, am Tag bei Licht. Von Spieltag zu Spieltag ein anderes. */
+const DCT_VORSCHAU_PARK = array(
+	'abend' => array( 'park2012-hsv', 'park2005-flutlicht', 'park2006-abend', 'park2013-lazio' ),
+	'tag'   => array( 'park2021-luftbild', 'park2006-dortmund', 'park2019-luftbild', 'park2004-hsv' ),
+);
+
+/** Das Stadion, in dem das nächste Spiel stattfindet: array( Kürzel, '' ) für dct_lager_figur() oder null. Auswärts ist es das neueste Foto. */
+function dct_vorschau_ort_foto( $z ) {
+	$tag   = dct_tag( $z['zeit'] );
+	$dahin = dct_lager_stadien()['neutral'][ $tag ] ?? '';
+	if ( $z['heim'] && ! $dahin ) {
+		$liste = DCT_VORSCHAU_PARK[ (int) wp_date( 'G', $z['zeit'] ) > 16 ? 'abend' : 'tag' ];
+		$k     = $liste[ (int) $z['nummer'] % count( $liste ) ];
+		return isset( dct_lager()[ $k ] ) ? array( $k, '' ) : null;
+	}
+	$orte = array_filter( dct_lager_stadien()[ dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] ] ?? array(), fn( $o ) => 2100 === $o[2] );
+	$orte = $dahin ? array( $dahin ) : array_column( $orte, 0 );
+	$da   = array_filter( dct_lager(), fn( $f ) => $f['wo'] && in_array( $f['wo'], $orte, true ) && $f['b'] >= 900 && $f['b'] > $f['h'] );
+	uasort( $da, fn( $a, $b ) => strcmp( $b['tag'], $a['tag'] ) );
+	return $da ? array( (string) array_key_first( $da ), '' ) : null;
+}
+
 /**
  * Was auf der Seite steht, für Titel und Link: „Chancen, Form und Vergleich“, im Pokal weniger.
  */

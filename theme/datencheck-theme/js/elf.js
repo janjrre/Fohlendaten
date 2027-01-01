@@ -6,7 +6,7 @@
 	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ), bild: li.dataset.kopf || '' } ] ) );
 	if ( leute.size < 11 ) return;
 	const knoepfe = $$( '[data-formation]' ), feld = $( '.elf__feld ol' ), wahl = $( '.elf__wahl' ), fertig = $( '.elf__fertig' ), wer = $( '#elf-wer' ), mehr = $( 'details' );
-	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '', vorhin = null;
+	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fehlt = 0, fuer = '', vorhin = null;
 	const plaene = {};
 
 	const plaetze = () => d.formationen[ form ], wort = ( i ) => {
@@ -21,10 +21,11 @@
 	const lesen = () => {
 		const m = decodeURIComponent( location.hash ).match( /^#([\d-]+)_([\d.]+)(?:_(.+))?$/ );
 		if ( ! m || ! d.formationen[ m[ 1 ] ] ) return false;
-		const da = new Set();
+		const da = new Set(), nummern = m[ 2 ].split( '.' ).map( Number );
+		fehlt = nummern.filter( ( n ) => n && ! leute.has( n ) ).length;
 		fuer = d.alle.includes( m[ 3 ] ) ? m[ 3 ] : '';
 		form = m[ 1 ];
-		elf = Array.from( { length: 11 }, ( _, i ) => { const n = +( m[ 2 ].split( '.' )[ i ] || 0 ), gut = leute.has( n ) && ! da.has( n ); da.add( n ); return gut ? n : 0; } );
+		elf = Array.from( { length: 11 }, ( _, i ) => { const n = nummern[ i ] || 0, gut = leute.has( n ) && ! da.has( n ); da.add( n ); return gut ? n : 0; } );
 		return elf.some( Boolean );
 	};
 	const anker = () => elf.some( Boolean ) ? `#${ form }_${ elf.join( '.' ) }${ d.gegner ? '_' + encodeURIComponent( d.gegner ) : '' }` : '';
@@ -65,6 +66,8 @@
 		$( '[data-neu]' ).classList.toggle( 'knopf', fremd );
 		$$( '.elf__fertig :is([data-bild], [data-link])' ).forEach( ( k ) => { k.hidden = fremd; } );
 		wahl.hidden = platz < 0;
+		$( '[data-luecke]' ).hidden = ! fehlt;
+		$( '[data-luecke]' ).textContent = fehlt ? `Diese Elf hat dir jemand geschickt. ${ [ '', 'Einer', 'Zwei', 'Drei' ][ fehlt ] || fehlt } davon ${ fehlt === 1 ? 'ist' : 'sind' } nicht mehr im Kader.` : '';
 		if ( platz < 0 ) return;
 		// Wer schon auf einem anderen Platz steht, kommt ans Ende.
 		const weg = ( [ p ] ) => elf.includes( p.nr ) && elf[ platz ] !== p.nr;
@@ -76,7 +79,7 @@
 		$( 'summary' ).textContent = `Jemand anderes (${ rest.length })`;
 		mehr.open = rest.some( ( [ p ] ) => p.nr === elf[ platz ] );
 	};
-	const neu = () => { fremd = false; zeichne(); auswahl(); merken(); };
+	const neu = () => { fremd = false; fehlt = 0; zeichne(); auswahl(); merken(); };
 	const zeigen = ( ziel ) => {
 		ziel.focus( { preventScroll: true } );
 		const r = ziel.parentElement.getBoundingClientRect();
@@ -160,7 +163,7 @@
 		if ( ! ging ) meldung.textContent = 'Das Bild ließ sich in deinem Browser nicht erstellen. Der Link funktioniert.';
 	};
 
-	const start = () => { const da = lesen(); fremd = da && voll() && ! history.state?.eigen; platz = da && voll() ? -1 : Math.max( 0, elf.indexOf( 0 ) ); zeichne(); auswahl(); };
+	const start = () => { fehlt = 0; const da = lesen(); if ( history.state?.eigen ) fehlt = 0; fremd = da && voll() && ! history.state?.eigen; platz = da && voll() ? -1 : Math.max( 0, elf.indexOf( 0 ) ); zeichne(); auswahl(); };
 	addEventListener( 'hashchange', start );
 	start();
 	$$( '.elf__tafel, .elf__seite, [data-hinweis]' ).forEach( ( t ) => { t.hidden = false; } );

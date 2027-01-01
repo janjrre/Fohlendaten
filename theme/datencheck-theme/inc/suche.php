@@ -52,8 +52,12 @@ function dct_suche_treffer( $frage ) {
 	// „Stindl Bayern“ will die Tore aus diesen Spielen sehen. Und „Gerd Müller“ traf nie neben Thomas.
 	$dort = DCT_SUCHE_MUELLER[ $q ] ?? array( array_column( $wer, 'verein' ), 1965, 9999 );
 	$dort = array_diff( explode( '-', $q ), ...array_map( fn( $v ) => explode( '-', dct_duell_kurz( $v ) ), $dort[0] ) ) ? $dort : array();
-	$tore  = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $fremd ? null : $gemeint, $dort );
-	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser || $wer ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $knipser || $wer ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	// „Rouven Schröder“ ist der Manager. Dann zählen weder andere Schröders noch ein Schiedsrichter mit dem Namen.
+	$amt    = dct_suche_amt( $q );
+	$chef   = array_filter( $amt, fn( $t ) => $t[4] );
+	$pfeifen = $chef ? array() : $pfeifen;
+	$tore  = $chef || $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $fremd ? null : $gemeint, $dort );
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser || $wer || $amt ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $amt, $knipser || $wer || $amt ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -208,6 +212,13 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 	}
 	foreach ( $wahl ? array() : DCT_SUCHE_VEREINE as $name => $voll ) {
 		if ( isset( $vereine[ $name ] ) && array_filter( $voll, fn( $v ) => str_contains( "-$q-", '-' . dct_duell_kurz( $v ) . '-' ) ) ) {
+			$wahl[ $name ] = true;
+		}
+	}
+	// „Eintracht“, „Dynamo“ und „Fortuna“ hießen mehrere. „Borussia“ allein meint niemand anderen als Gladbach, und „Köln“ nicht auch Fortuna Köln.
+	$heisst = in_array( $q, array_merge( array( 'borussia', 'berlin', 'muenchen' ), array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( $vereine ) ) ), true );
+	foreach ( strlen( $q ) > 4 && ! $heisst ? DCT_SUCHE_VEREINE : array() as $name => $voll ) {
+		if ( isset( $vereine[ $name ] ) && array_filter( $voll, fn( $v ) => str_contains( '-' . dct_duell_kurz( $v ) . '-', "-$q-" ) ) ) {
 			$wahl[ $name ] = true;
 		}
 	}
@@ -394,6 +405,24 @@ function dct_suche_geruechte( $hat, $q, $gemeint ) {
 	}, array_slice( array_values( $wer ), 0, 3 ) );
 }
 
+/** Präsidenten und Manager, die nie für Gladbach spielten, nach ihrem Nachnamen. Der letzte Wert sagt, ob der ganze Name dasteht. */
+function dct_suche_amt( $q ) {
+	$seite = dct_seite_url( 'praesidenten-und-manager' );
+	$aus   = array();
+	foreach ( $seite ? array( 'Präsident' => dct_amt_praesidenten(), 'Manager' => dct_amt_manager() ) : array() as $was => $liste ) {
+		foreach ( array_filter( $liste, fn( $e ) => ! isset( dct_gladbacher()[ $e['wer'] ] ) ) as $e ) {
+			$name = dct_duell_kurz( $e['name'] );
+			$letz = dct_duell_kurz( substr( strrchr( $e['name'], ' ' ), 1 ) );
+			$ganz = str_contains( "-$q-", "-$name-" ) || str_ends_with( $q, "-$letz" ) && dct_vertippt( strtok( $q, '-' ), strtok( $name, '-' ) ) < 3;
+			if ( $ganz || $letz === $q ) {
+				$bild  = dct_lager_gesicht_trainer( $e['name'], (int) substr( (string) $e['zeit'][0][0], 0, 4 ) );
+				$aus[] = array( $was, $e['name'], ucfirst( dct_amt_nur_jahre( $e ) ), $seite . '#' . dct_amt_anker( $e['name'] ), $ganz, 'bild' => dct_suche_gesicht( $bild, $e['name'] ) );
+			}
+		}
+	}
+	return array_filter( $aus, fn( $t ) => $t[4] ) ? array_values( array_filter( $aus, fn( $t ) => $t[4] ) ) : $aus;
+}
+
 function dct_suche_trainer( $hat ) {
 	$seite = dct_seite( 'trainer' );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) ) {
@@ -522,7 +551,7 @@ const DCT_SUCHE_VEREINE = array(
 );
 
 /** Spitznamen, mit denen jemand nach einem Gladbacher sucht: Kürzel => Spitzname. */
-const DCT_SUCHE_RUFNAMEN = array( 'herbert-wimmer' => 'Hacki', 'karl-del-haye' => 'Calle', 'stefan-effenberg' => 'Effe', 'karlheinz-pflipsen' => 'Kalla', 'lothar-matthaeus' => 'Loddar', 'oliver-neuville' => 'Olli', 'patrick-herrmann' => 'Flaco', 'raul-bobadilla' => 'Boba', 'wolfgang-kleff' => 'Otto' );
+const DCT_SUCHE_RUFNAMEN = array( 'allan-simonsen' => 'Alan', 'herbert-wimmer' => 'Hacki', 'karl-del-haye' => 'Calle', 'stefan-effenberg' => 'Effe', 'karlheinz-pflipsen' => 'Kalla', 'lothar-matthaeus' => 'Loddar', 'oliver-neuville' => 'Olli', 'patrick-herrmann' => 'Flaco', 'raul-bobadilla' => 'Boba', 'wolfgang-kleff' => 'Otto' );
 
 /** Wo die Gegner aus dem Europapokal zu Hause sind, wenn es nicht im Namen steht. */
 const DCT_SUCHE_STADT = array( 'Benfica' => 'lissabon', 'Juventus' => 'turin', 'Feyenoord' => 'rotterdam', 'Fenerbahçe' => 'istanbul', 'Başakşehir' => 'istanbul', 'Celtic' => 'glasgow', 'AC Mailand' => 'milan', 'Barcelona' => 'barca' );
