@@ -145,7 +145,7 @@
   "position": "Sturm",
   "genau": "Mittelstürmer",
   "geboren": "2006-01-06",
-  "ort": "Alberti (Argentinien)",
+  "ort": "Alberti",
   "name": "Alejo Sarco",
   "groesse": 179,
   "zeit": [
@@ -6665,7 +6665,8 @@
    20
   ],
   "wiki": "Helmut_Fendel",
-  "geboren": "1937-07-27"
+  "geboren": "1937-07-27",
+  "ort": "Köln"
  },
  "helmut-kremers": {
   "position": "Abwehr",
@@ -7782,7 +7783,8 @@
   "bundesliga": [
    4,
    0
-  ]
+  ],
+  "ort": "Warschau"
  },
  "jan-olschowsky": {
   "position": "Tor",
@@ -10089,7 +10091,8 @@
    47
   ],
   "wiki": "Karl-Heinz_M%C3%BClhausen",
-  "geboren": "1937-06-18"
+  "geboren": "1937-06-18",
+  "ort": "Mönchengladbach"
  },
  "karlheinz-pflipsen": {
   "position": "Mittelfeld",
@@ -10386,7 +10389,8 @@
      0
     ]
    ]
-  }
+  },
+  "ort": "London"
  },
  "kevin-diks": {
   "wikidata": "Q17602824",
@@ -10664,7 +10668,8 @@
     null
    ]
   ],
-  "wiki": "Klaus-Dieter_Sieloff"
+  "wiki": "Klaus-Dieter_Sieloff",
+  "ort": "Tilsit"
  },
  "klaus-hopfstock": {
   "position": "Abwehr",
@@ -11988,7 +11993,8 @@
     null
    ]
   ],
-  "wiki": "Macchambes_Younga-Mouhani"
+  "wiki": "Macchambes_Younga-Mouhani",
+  "ort": "Loubomo"
  },
  "mahmoud-dahoud": {
   "position": "Mittelfeld",
@@ -15620,7 +15626,8 @@
      0
     ]
    ]
-  }
+  },
+  "ort": "Ludwigshafen am Rhein"
  },
  "michael-spies": {
   "position": "Mittelfeld",
@@ -16428,7 +16435,8 @@
      0
     ]
    ]
-  }
+  },
+  "ort": "Tromsø"
  },
  "morten-skoubo": {
   "position": "Sturm",
@@ -20048,7 +20056,8 @@
      0
     ]
    ]
-  }
+  },
+  "ort": "Hvidovre"
  },
  "semir-telalovic": {
   "wikidata": "Q116445064",
@@ -20953,7 +20962,8 @@
      0
     ]
    ]
-  }
+  },
+  "ort": "Abidjan"
  },
  "steven-jacobs": {
   "nein": "nur Jugend und zweite Mannschaft"
@@ -22869,7 +22879,8 @@
    1986,
    1987,
    1988
-  ]
+  ],
+  "ort": "Mannheim"
  },
  "vaclav-sverkos": {
   "position": "Sturm",

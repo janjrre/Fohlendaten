@@ -81,7 +81,7 @@
 	knopf.addEventListener( 'click', () => {
 		const o = leute.get( da.wer ), seine = von( da.wer ), n = seine.filter( ( s ) => ! s.fehl ).length, v = seine.length - n;
 		window.dctBild( {
-			ueber: o.dataset.name, zahl: String( n ), satz: `Elfmeter verwandelt${ v ? `, ${ v } verschossen` : '' }`, datei: `gladbach-elfmeter-${ da.wer }`,
+			ueber: o.dataset.name, zahl: String( n ), satz: `Elfmeter für Gladbach verwandelt${ v ? `, ${ v } verschossen` : '' }`, datei: `gladbach-elfmeter-${ da.wer }`,
 			text: `${ o.dataset.name } hat für Gladbach ${ n } Elfmeter verwandelt${ v ? ` und ${ v } verschossen` : '' }.`,
 			grafikHoehe: 420,
 			grafik: ( c, b, h, f ) => {

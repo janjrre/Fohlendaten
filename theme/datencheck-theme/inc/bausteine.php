@@ -559,6 +559,7 @@ function dct_wege_dazu() {
 		'rekorde'        => 'Gladbachs Rekorde seit 1965',
 		'schiedsrichter' => 'Alle Schiedsrichter von 1965 bis 2008',
 		'elfmeter'       => 'Alle Elfmeter seit 1965',
+		'geburtsorte'    => 'Wo Gladbachs Spieler geboren sind',
 		'tore-des-monats' => 'Alle Tore des Monats seit 1971',
 		'jahrhundertelf' => 'Die Jahrhundertelf zum Umstellen',
 		'praesidenten-und-manager' => 'Präsidenten, Manager und was auf der Brust stand',
@@ -572,7 +573,7 @@ function dct_wege_dazu() {
 		'stadionheft'    => 'Stadionheft zum Drucken und Falten',
 	);
 	$dazu  = array(
-		'auswaerts'       => array( 'zu-hause', 'deine-spiele', 'duelle' ),
+		'auswaerts'       => array( 'zu-hause', 'geburtsorte', 'deine-spiele', 'duelle' ),
 		'abpfiff'         => array( 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
 		'begriffe'        => array( 'spieler', 'vergleich', 'abpfiff', 'prognose' ),
 		'deine-elf'       => array( 'jahrhundertelf', 'spieler', 'vergleich', 'transfers', 'saison' ),
@@ -580,6 +581,7 @@ function dct_wege_dazu() {
 		'duelle'          => array( 'auswaerts', 'spielzeiten', 'trainer' ),
 		'geburtstag'      => array( 'saisonschal', 'deine-spiele', 'spielzeiten' ),
 		'elfmeter'        => array( 'torjaeger', 'pokal', 'rekorde', 'minute-fuer-minute' ),
+		'geburtsorte'     => array( 'gladbacher', 'kamen-und-gingen', 'wm-und-em', 'auswaerts' ),
 		'fotos'           => array( 'gladbacher', 'zu-hause', 'geschichte', 'grosse-abende', 'quiz' ),
 		'geschichte'      => array( 'fotos', 'gladbacher', 'praesidenten-und-manager', 'spielzeiten', 'jedes-spiel', 'quiz' ),
 		'gladbacher'      => array( 'torjaeger', 'jahrhundertelf', 'wm-und-em', 'kamen-und-gingen', 'juengste-torschuetzen', 'trainer', 'fotos', 'spieler' ),
@@ -587,7 +589,7 @@ function dct_wege_dazu() {
 		'jahrhundertelf'  => array( 'tore-des-monats', 'gladbacher', 'torjaeger', 'wm-und-em' ),
 		'jedes-spiel'     => array( 'rekorde', 'zu-hause', 'saisonschal', 'deine-spiele', 'minute-fuer-minute' ),
 		'juengste-torschuetzen' => array( 'torjaeger', 'gladbacher', 'spielzeiten' ),
-		'kamen-und-gingen' => array( 'gladbacher', 'transfers', 'wm-und-em', 'spielzeiten' ),
+		'kamen-und-gingen' => array( 'gladbacher', 'geburtsorte', 'transfers', 'wm-und-em', 'spielzeiten' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'elfmeter', 'juengste-torschuetzen', 'abpfiff' ),
 		'pokal'           => array( 'grosse-abende', 'elfmeter', 'rekorde', 'torjaeger' ),
 		'praesidenten-und-manager' => array( 'trainer', 'schiedsrichter', 'kamen-und-gingen', 'spielzeiten', 'geschichte' ),

@@ -450,6 +450,46 @@ function dct_tb_monatstor() {
 	);
 }
 
+/** „Die Geburtsorte“: die Karte mit Mönchengladbach in der Mitte, grün die Mannschaft von heute. */
+function dct_tb_wiege() {
+	$liste = dct_wiege_liste();
+	if ( count( $liste ) < 50 ) {
+		return null;
+	}
+	$jahr  = dct_wiege_start()[0];
+	$stadt = count( array_filter( $liste, fn( $e ) => 0 === $e['km'] ) );
+	return array(
+		'titel'  => 'Die Geburtsorte',
+		'rubrik' => count( $liste ) . ' Gladbacher auf einer Karte',
+		'jahr'   => '',
+		'fuss'   => 'In der Mitte liegt Mönchengladbach. Grün die Mannschaft von ' . dct_zeit_name( $jahr ),
+		'rechts' => function ( $bild ) use ( $liste, $jahr ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$k     = .62;
+			$x0    = 905;
+			$y0    = 300;
+			$kreis = fn( $x, $y, $d, $f ) => imagefilledellipse( $bild, (int) round( $x * DCT_TB_FEIN ), (int) round( $y * DCT_TB_FEIN ), (int) round( $d * DCT_TB_FEIN ), (int) round( $d * DCT_TB_FEIN ), dct_tb_farbe( $bild, $f ) );
+			foreach ( array( 10000, 1000, 100, 10 ) as $i => $km ) {
+				$r = 2 * $k * dct_wiege_ring( $km );
+				$kreis( $x0, $y0, $r + 3, '#33443b' );
+				$kreis( $x0, $y0, $r, array( '#101b17', '#14211c', '#182721', '#1d2e27' )[ $i ] );
+			}
+			$hell = array_filter( $liste, fn( $e ) => in_array( $jahr, $e['j'], true ) );
+			foreach ( array_diff_key( $liste, $hell ) as $e ) {
+				$kreis( $x0 + $k * $e['x'], $y0 + $k * $e['y'], 7, '#5d7166' );
+			}
+			imagesetthickness( $bild, (int) DCT_TB_FEIN );
+			foreach ( $hell as $e ) {
+				imageline( $bild, (int) ( $x0 * DCT_TB_FEIN ), (int) ( $y0 * DCT_TB_FEIN ), (int) round( ( $x0 + $k * $e['x'] ) * DCT_TB_FEIN ), (int) round( ( $y0 + $k * $e['y'] ) * DCT_TB_FEIN ), dct_tb_farbe( $bild, '#2a6b49' ) );
+			}
+			foreach ( $hell as $e ) {
+				$kreis( $x0 + $k * $e['x'], $y0 + $k * $e['y'], 12, '#46c983' );
+			}
+		},
+		'spur'   => array( count( $liste ), $jahr, $stadt ),
+	);
+}
+
 /** „Vom Punkt“: das Tor mit allen Elfmetern, grün die des besten Schützen. */
 function dct_tb_vompunkt() {
 	$liste = dct_vompunkt_liste();

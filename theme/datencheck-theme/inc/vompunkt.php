@@ -149,7 +149,7 @@ function dct_vompunkt_achse() {
 function dct_vompunkt_text( $e ) {
 	return array(
 		$e['min'],
-		$e['drin'] ? 'Das ' . $e['zum'] : ( $e['doch'] ? 'Verschossen und in derselben Minute doch getroffen' : 'Verschossen' ),
+		$e['drin'] ? 'Das ' . $e['zum'] : ( $e['doch'] ? 'Verschossen, dann doch getroffen' : 'Verschossen' ),
 		$e['tore'] . ':' . $e['gegen'] . ' ' . dct_vompunkt_wo( $e ),
 		dct_tor_url( $e ),
 		wp_date( 'j. F Y', $e['zeit'] ) . ( $e['wett'] ? ', ' . dct_pokal_name( $e['wett'] ) : ( 'zweite' === $e['wo'] ? ', 2. Liga' : '' ) ),
@@ -171,13 +171,12 @@ function dct_vompunkt_start() {
 	return (int) $erst;
 }
 
-/** Ab der 88. Minute verwandelt und danach stand es unentschieden oder Gladbach lag mit einem Tor vorn, und dabei blieb es: Ohne den Elfmeter wäre es anders ausgegangen. */
+/** Ab der 88. Minute verwandelt, und ohne dieses Tor hätte Gladbach verloren oder nur unentschieden gespielt. Gerechnet wird mit dem Endstand, denn danach kann noch etwas fallen. */
 function dct_vompunkt_entscheidend( $e ) {
 	if ( ! $e['drin'] || $e['bei'] < 88 ) {
 		return false;
 	}
-	list( $wir, $sie ) = array_map( 'intval', explode( ':', $e['zum'] ) );
-	return $wir === $sie ? $e['tore'] === $e['gegen'] : 1 === $wir - $sie && $e['tore'] > $e['gegen'];
+	return ( $e['tore'] <=> $e['gegen'] ) !== ( $e['tore'] - 1 <=> $e['gegen'] );
 }
 
 /** Die Bälle eines Schützen der Reihe nach. */
@@ -187,7 +186,7 @@ function dct_vompunkt_reihe( $folge ) {
 
 /** Eine Zeile der Rangliste. */
 function dct_vompunkt_zeile( $s ) {
-	return '<li data-wer="' . esc_attr( $s['kurz'] ) . '"><b>' . (int) $s['n'] . '</b><div><h3>' . dct_torseite_link( $s ) . ' <small>' . esc_html( ( $s['von'] === $s['bis'] ? $s['von'] : $s['von'] . ' bis ' . $s['bis'] ) . ( $s['v'] ? ', ' . $s['v'] . ' verschossen' : '' ) ) . '</small></h3>' . dct_vompunkt_reihe( $s['folge'] ) . '</div></li>';
+	return '<li data-wer="' . esc_attr( $s['kurz'] ) . '"><b>' . (int) $s['n'] . '</b><div><h3>' . dct_torseite_link( $s ) . ' <small>' . esc_html( ( $s['von'] === $s['bis'] ? $s['von'] : $s['von'] . "\u{a0}bis\u{a0}" . $s['bis'] ) . ( $s['v'] ? ', ' . $s['v'] . ' verschossen' : '' ) . ( $s['bis'] > 1999 ? ', Fehlschüsse ' . ( $s['von'] < 1999 ? 'ab 1999 ' : '' ) . 'nicht bekannt' : '' ) ) . '</small></h3>' . dct_vompunkt_reihe( $s['folge'] ) . '</div></li>';
 }
 
 /** Elfmeter in der Liga je Spielzeit: Jahr => array( für Gladbach, gegen Gladbach ). */
@@ -234,6 +233,7 @@ function dct_vompunkt_dazu() {
 	return array(
 		19791107 => 'Ohne Anlauf: Nickel schob seine Elfmeter aus dem Stand ins Eck.',
 		20191207 => 'Manuel Neuer war mit den Fingern fast dran.',
+		20201215 => 'Es war das 2:3. Fünf Minuten danach traf Stindl noch einmal, diesmal aus dem Spiel.',
 		20230819 => 'Gladbach lag 3:4 hinten, da holte Yvandro Borges Sanches ihn heraus.',
 		20260228 => 'Herausgeholt hatte ihn Hugo Bolin.',
 	);
@@ -246,8 +246,8 @@ function dct_vompunkt_erzaehlt() {
 		'allan-simonsen'      => array( 'Statt Hannes', 'Im Finale des UEFA-Cups 1979 sollte eigentlich Wilfried Hannes schießen. Der hatte elf Tage vorher verschossen. Simonsen trat an, und das 1:0 gegen Roter Stern Belgrad reichte zum Titel.' ),
 		'ioan-lupescu'        => array( 'Sechs von sieben', 'Sieben Bundesligatore schoss er für Gladbach, sechs davon vom Punkt. Das letzte war im Mai 1998 das 1:1 gegen Rostock, eine Woche vor der Rettung.' ),
 		'thorben-marx'        => array( 'Der Vertreter', 'Als sich Filip Daems verletzte, übernahm er: in Fürth, beim FC Bayern und gegen Lazio Rom, sechs Minuten vor Schluss.' ),
-		'andreas-christensen' => array( 'Nein, danke', 'Im Februar 2016 hatte er gegen Bremen schon zweimal getroffen, als es Elfmeter gab. Die Fans riefen nach ihm. Er wollte nicht und überließ den Ball Raffael, der immer schoss.' ),
-		'ramy-bensebaini'     => array( 'Alle sieben', 'Sieben Elfmeter schoss er in der Bundesliga für Gladbach, alle sieben gingen hinein. Gegen die Bayern hatte er vergessen, dass er an der Reihe war. Der Torwart musste ihn daran erinnern.' ),
+		'andreas-christensen' => array( 'Nein, danke', 'Im Februar 2016 hatte er gegen Bremen schon zweimal getroffen, als es Elfmeter gab. Die Fans riefen nach ihm. Er wollte nicht und überließ den Ball Raffael. Für den war es der erste verwandelte Elfmeter in Gladbach.' ),
+		'ramy-bensebaini'     => array( 'Alle sieben', 'Sieben Elfmeter schoss er in der Bundesliga für Gladbach, alle sieben gingen hinein. Gegen die Bayern hatte er vergessen, dass er an der Reihe war. Der Ersatztorwart Tobias Sippel musste ihn daran erinnern.' ),
 	);
 }
 

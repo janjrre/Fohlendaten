@@ -175,7 +175,7 @@ $dct_pass     = array_filter( array(
 	<section class="profi__pass" aria-labelledby="p-pass">
 		<div>
 			<h2 class="ueberschrift" id="p-pass">Steckbrief</h2>
-			<dl><?php foreach ( $dct_pass as $dct_k => $dct_w ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
+			<dl><?php foreach ( $dct_pass as $dct_k => $dct_w ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ) . ( 'Geboren' === $dct_k ? dct_wiege_verweis( dct_spieler_gladbacher( $dct_s['id'] ) ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
 		</div>
 		<?php if ( $dct_s['jahre'] ) : ?>
 		<div>

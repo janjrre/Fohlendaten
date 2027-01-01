@@ -27,4 +27,4 @@ schritt 'Chancen vor jedem Spiel'        php "$w/chancen.php" "$aus/liga.json"
 ZEILEN=0 schritt 'Probe des Tippspiels'  php "$w/tippprobe.php" "$q/liga"
 cp "$aus/gladbach-ligaspiele.csv" "$q/"
 echo "== Geändert:"; git status --short -- "$daten" || true
-echo 'Danach: php -d memory_limit=768M werkzeuge/vompunkt.php website und werkzeuge/pfeifen.php website, php test/theme.php website, die Seiten Spielzeiten, Spielarchiv, Trainer, Überraschungen und Jedes Spiel ansehen, Version hochzählen.'
+echo 'Danach: php -d memory_limit=768M werkzeuge/vompunkt.php website und werkzeuge/pfeifen.php website, für neue Spieler die Orte in werkzeuge/geburtsorte.json und dann python3 werkzeuge/geburtsorte.py, php test/theme.php website, die Seiten Spielzeiten, Spielarchiv, Trainer, Überraschungen und Jedes Spiel ansehen, Version hochzählen.'

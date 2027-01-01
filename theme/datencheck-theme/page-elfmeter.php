@@ -89,12 +89,14 @@ while ( have_posts() ) :
 			<figure><?php echo dct_foto_html( 'jupp-heynckes-1973', '(min-width:60rem) 60vw, 100vw', '40% 55%' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( 'jupp-heynckes-1973' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure>
 			<?php endif; ?>
 			<div>
-				<h2 class="ueberschrift" id="v-fehlen">Drei, die im Bild oben fehlen</h2>
-				<p>Wer im Pokal oder in Europa verschoss, steht in unserer Quelle nicht. Von diesen drei Elfmetern wissen wir trotzdem.</p>
+				<h2 class="ueberschrift" id="v-fehlen">Fünf, die im Bild oben fehlen</h2>
+				<p>Wer im Pokal oder in Europa verschoss, steht in unserer Quelle nicht. Von einigen wissen wir trotzdem, zum Beispiel von diesen.</p>
 				<ol>
 					<li><h3>Berlin, 1. Dezember 1971</h3><p>Das 7:1 gegen Inter Mailand zählte nicht, es wurde neu gespielt. Früh gab es Elfmeter, Klaus-Dieter Sieloff schoss, Ivano Bordon hielt. Es blieb beim <?php echo $dct_zettel( strtotime( '1971-12-01 12:00 UTC' ), '0:0' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>, und Gladbach war draußen.</p></li>
 					<li><h3>Enschede, 25. April 1973</h3><p>Halbfinale im UEFA-Cup. Torwart Piet Schrijvers hält, der Fotograf sitzt hinter dem Netz. Gladbach <?php echo $dct_zettel( strtotime( '1973-04-25 12:00 UTC' ), 'gewann trotzdem 2:1' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> und stand im Finale.</p></li>
 					<li><h3>Düsseldorf, 23. Juni 1973</h3><p>Pokalfinale gegen Köln, es steht 1:1. Jupp Heynckes wird gefoult, schießt selbst und scheitert am Torwart. In der Verlängerung wechselte sich Günter Netzer ein und <?php echo $dct_zettel( strtotime( '1973-06-23 12:00 UTC' ), 'schoss das 2:1' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p></li>
+					<li><h3>Mönchengladbach, 14. Februar 2013</h3><p>Drei Elfmeter an einem Abend gegen Lazio Rom. Martin Stranzl verwandelt den ersten, den zweiten hält Federico Marchetti. Den dritten schießt Thorben Marx, und am Ende <?php echo $dct_zettel( strtotime( '2013-02-14 12:00 UTC' ), 'steht es 3:3' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p></li>
+					<li><h3>Mönchengladbach, 30. September 2015</h3><p>Das erste Heimspiel in der Champions League. Raffael scheitert früh an Joe Hart, und Manchester City <?php echo $dct_zettel( strtotime( '2015-09-30 12:00 UTC' ), 'gewinnt noch 2:1' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p></li>
 				</ol>
 			</div>
 		</section>
@@ -120,6 +122,7 @@ while ( have_posts() ) :
 				<div>
 					<p><?php echo esc_html( 'Am meisten waren es ' . dct_torjaeger_zeit( $dct_meist ) . ' mit ' . dct_zahlwort( $dct_jahre[ $dct_meist ][0] ) . ' Treffern. Am längsten wartete Gladbach nach dem ' . $dct_tag( $dct_pause[0] ) . ': Erst am ' . $dct_tag( $dct_pause[1] ) . ' ging wieder einer hinein.' ); ?></p>
 					<p><?php echo esc_html( 'Bis 1999 wissen wir auch, wer verschoss, und da steht es ' . $dct_fehl . ' zu ' . $dct_ihre . '. Weil Gladbach mehr Elfmeter bekam, ist die Quote trotzdem besser: ' . array_sum( array_column( $dct_bis, 0 ) ) . ' von ' . ( array_sum( array_column( $dct_bis, 0 ) ) + $dct_fehl ) . ' waren drin, bei den Gegnern ' . array_sum( array_column( $dct_bis, 1 ) ) . ' von ' . ( array_sum( array_column( $dct_bis, 1 ) ) + $dct_ihre ) . '.' ); ?></p>
+					<?php $dct_65 = get_page_by_path( 'kull-1965', OBJECT, 'post' ); if ( $dct_65 && 'publish' === get_post_status( $dct_65 ) ) : // phpcs:ignore Generic.Formatting.DisallowMultipleStatements ?><p>Fünf Elfmeter in einem einzigen Spiel gab es im September 1965 am Bökelberg, drei für Gladbach und zwei für Dortmund. <a href="<?php echo esc_url( get_permalink( $dct_65 ) ); ?>">Wie das kam, steht hier</a>.</p><?php endif; ?>
 					<p>Elfmeterschießen zählen hier nicht mit. <?php echo dct_seite_url( 'pokal' ) ? 'Die stehen alle bei <a href="' . esc_url( dct_seite_url( 'pokal' ) ) . '">Pokal und Europa</a>.' : ''; ?></p>
 				</div>
 				<?php if ( isset( dct_lager()['kiel1963-dresbach'] ) ) : ?><figure><?php echo dct_foto_html( 'kiel1963-dresbach', '(min-width:60rem) 40vw, 100vw' ) . '<figcaption>' . dct_unterschrift( 'kiel1963-dresbach' ) . '</figcaption>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figure><?php endif; ?>

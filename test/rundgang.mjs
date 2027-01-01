@@ -15,8 +15,8 @@ const merkmal = ( marke, name ) => { const m = marke.match( new RegExp( `\\s${ n
 const AUSSEN = /^\/(wp-admin|wp-login\.php|wp-json|wp-comments-post\.php|xmlrpc\.php|wp-content|wp-includes|feed|comments)(\/|$)|\/feed\/?$|\.(xml|txt|ics)$/;
 // Kommen hier zufällige oder vom Tag abhängige Seiten heraus, zählt nur, dass sie antworten.
 const ZUFALL = /^\/(saison|gladbacher)\/zufall\/?$/;
-// Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“ oder ein Spiel im Tippspiel.
-const ZUSTAND = /=|^(top|spiel-\d+|\d+_.*)$/;
+// Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“, eine Minute oder ein Spiel im Tippspiel.
+const ZUSTAND = /=|^(top|spiel-\d+|\d+(_.*)?)$/;
 
 const seiten = new Map(), dateien = new Map(), anker = [], funde = new Map(), titel = new Map(), warten = [];
 const fund = ( art, text ) => { if ( ! funde.has( art ) ) funde.set( art, new Set() ); funde.get( art ).add( text ); };
@@ -62,6 +62,12 @@ async function lies( weg ) {
 	if ( ! /<\/html>\s*$/.test( html ) ) fund( 'Seite bricht ab', weg );
 
 	s.ids = new Set( [ ...html.matchAll( /\sid=(?:"([^"]+)"|'([^']+)')/g ) ].map( m => klar( m[ 1 ] ?? m[ 2 ] ) ) );
+	// Auf „Vom Punkt“ springt „#milder“ oder „#milder-3“ zu einem Schützen. Gültig ist, wen es in der Auswahl gibt.
+	const schuetzen = html.match( /<select data-schuetze[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
+	s.wahl = new Set( [ ...schuetzen.matchAll( /<option value="([^"]+)"/g ) ].map( m => klar( m[ 1 ] ) ) );
+	// Auf „Die Geburtsorte“ ist es ein Spieler der Karte oder ein Jahr.
+	const karte = html.match( /id="w-daten">([\s\S]*?)<\/script>/ )?.[ 1 ];
+	if ( karte ) for ( const [ wer, , , , , , , , jahre ] of JSON.parse( karte ).leute ) [ wer, ...jahre ].forEach( ( w ) => s.wahl.add( String( w ) ) );
 	// Alles ohne Skripte und Stile, denn dort sind „null“ und „undefined“ erlaubt.
 	const sicht = html.replace( /<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ' ).replace( /<!--[\s\S]*?-->/g, ' ' );
 	for ( const m of sicht.matchAll( /<a\b[^>]*>/gi ) ) {
@@ -128,7 +134,7 @@ await new Promise( ( fertig, schief ) => {
 
 for ( const [ weg, id, von ] of anker ) {
 	const s = seiten.get( weg );
-	if ( s?.ids && ! s.ids.has( id ) && ! ZUSTAND.test( id ) ) fund( 'Sprungziel fehlt', `${ weg }#${ id } (auf ${ von })` );
+	if ( s?.ids && ! s.ids.has( id ) && ! s.wahl.has( id.replace( /-\d+$/, '' ) ) && ! ZUSTAND.test( id ) ) fund( 'Sprungziel fehlt', `${ weg }#${ id } (auf ${ von })` );
 }
 const liste = [ ...dateien ];
 await Promise.all( Array.from( { length: 8 }, async () => {

@@ -17,6 +17,7 @@
 /rekorde/ alt
 /tore-des-monats/ alt
 /elfmeter/ alt
+/geburtsorte/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
 /schiedsrichter/ alt

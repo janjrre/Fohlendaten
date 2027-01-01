@@ -452,6 +452,41 @@ for ( const s of liste( 'MINUTEN' ) ) {
 	await ohne.close();
 }
 // Vom Punkt: Tipp auf einen Ball, Auswahl, Knöpfe und Adresse zeigen immer denselben Elfmeter, und es leuchten genau die Bälle des Schützen.
+for ( const s of liste( 'WIEGE' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForFunction( () => document.querySelector( '.wiege__team' ).open === ( innerWidth > 639 ) );
+		const lies = () => p.evaluate( () => { const q = ( x ) => document.querySelector( '.wiege ' + x ), t = ( x ) => q( x ).textContent.replace( /\u00a0/g, ' ' ).replace( /[\u00ad\u2060]/g, '' ).trim(), zahl = ( x ) => ( q( x ).getAttribute( 'd' ).match( /M/g ) || [] ).length; return { saison: t( '[data-saison]' ), satz: t( '[data-satz]' ), name: t( '[data-name]' ), ort: t( '[data-ort]' ), weg: t( '[data-weg]' ), hell: zahl( '.wiege__punkte.ist-hell' ), strahlen: zahl( '.wiege__strahlen' ), liste: q( '[data-liste]' ).children.length, team: parseInt( t( '[data-team]' ), 10 ), da: [ ...document.querySelectorAll( '.wiege [data-liste] .ist-da' ) ].map( ( l ) => l.dataset.wer ).join(), x: +q( '.wiege__da' ).getAttribute( 'cx' ), y: +q( '.wiege__da' ).getAttribute( 'cy' ), hash: location.hash }; } );
+		const heil = ( a ) => a.hell === a.liste && a.hell === a.team && a.strahlen === a.hell && a.hell > 10;
+		const jetzt = await lies(), bis = +await p.getAttribute( '.wiege__regler input', 'max' );
+		melde( heil( jetzt ) && jetzt.saison.startsWith( String( bis ) ) && jetzt.hash === '', `${ s } ${ w }: Am Anfang leuchtet die Mannschaft von heute` );
+		await p.focus( '.wiege__regler input' );
+		await p.keyboard.press( 'Home' );
+		const erste = await lies();
+		melde( heil( erste ) && erste.saison === '1965/66' && erste.satz !== jetzt.satz && erste.hash === '#1965' && await p.getAttribute( '[data-schritt="-1"]', 'aria-disabled' ) === 'true', `${ s } ${ w }: Der Regler geht mit der Tastatur bis 1965 zurück` );
+		await p.focus( '[data-schritt="1"]' );
+		for ( let i = 0; i < 5; i++ ) await p.keyboard.press( 'Enter' );
+		const siebzig = await lies();
+		melde( heil( siebzig ) && siebzig.saison === '1970/71' && siebzig.name === 'Klaus-Dieter Sieloff' && siebzig.ort.startsWith( 'Tilsit, heute Sowetsk' ) && siebzig.da === 'klaus-dieter-sieloff' && await p.evaluate( () => document.activeElement.dataset.schritt === '1' ), `${ s } ${ w }: Die Knöpfe gehen Saison für Saison, gezeigt wird, wer am weitesten weg geboren ist` );
+		/* Ein Tipp auf den Punkt von Craig Moore, der 1970 noch gar nicht dabei war. */
+		const ort = await p.evaluate( () => { const k = document.querySelector( '.wiege__karte' ); k.parentElement.scrollIntoView( { block: 'center' } ); const m = JSON.parse( document.getElementById( 'w-daten' ).textContent ).leute.find( ( l ) => l[ 0 ] === 'craig-moore' ), n = k.getScreenCTM(); return [ n.a * m[ 4 ] + n.e, n.d * m[ 5 ] + n.f, m[ 4 ], m[ 5 ] ]; } );
+		await p.mouse.click( ort[ 0 ], ort[ 1 ] );
+		const moore = await lies();
+		melde( moore.name === 'Craig Moore' && moore.ort === 'Sydney, Australien' && moore.weg.startsWith( '16.600 Kilometer' ) && moore.x === ort[ 2 ] && moore.y === ort[ 3 ] && moore.saison === '1970/71' && moore.hash === '#craig-moore', `${ s } ${ w }: Ein Tipp auf einen Punkt zeigt den Spieler, die Saison bleibt` );
+		await p.waitForFunction( () => document.querySelector( '.wiege [data-ansage]' ).textContent.startsWith( 'Craig Moore, geboren in Sydney' ), null, { timeout: 3000 } ).then( () => true, () => false ).then( ( gesagt ) => melde( gesagt, `${ s } ${ w }: Die Auswahl wird angesagt` ) );
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + '#allan-simonsen', { waitUntil: 'load' } );
+		const allan = await lies();
+		melde( heil( allan ) && allan.name === 'Allan Simonsen' && allan.da === 'allan-simonsen' && /^197\d/.test( allan.saison ) && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Die Adresse führt zum Spieler und in seine Zeit, gespeichert wird nichts` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '[data-liste] li' ).first().isVisible() && await ohne.locator( '.wiege__fuss tbody tr' ).count() > 450 && ! await ohne.locator( '.wiege__regler' ).isVisible(), `${ s }: Ohne JavaScript bleiben Karte, Liste und Tabellen, ohne tote Regler` );
+	await ohne.close();
+}
+
 for ( const s of liste( 'PUNKT' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
