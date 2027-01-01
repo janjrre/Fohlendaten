@@ -8,7 +8,8 @@ on:
     branches: [neues-design]
     paths: ['theme/**', 'plugin/**', 'test/**', '.github/workflows/iphone.yml', '.github/actions/**']
   schedule:
-    - cron: '37 1 * * *'
+    # GitHub lässt Termine aus. Gab es in dieser Nacht schon einen Lauf, hört der nächste gleich wieder auf.
+    - cron: '37 1,3,5 * * *'
   workflow_dispatch:
     inputs:
       umfang:
@@ -29,6 +30,9 @@ jobs:
     name: Geräte auswählen
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       geraete: ${{ steps.plan.outputs.geraete }}
     steps:
@@ -37,9 +41,15 @@ jobs:
       - id: plan
         env:
           UMFANG: ${{ github.event_name == 'push' && 'auswahl' || inputs.umfang || 'alles' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Nachts nur, wenn sich seit gestern etwas geändert hat.
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git log -1 --since='25 hours ago' --format=%h -- theme plugin test)" ]; then echo 'Seit gestern hat sich nichts geändert.'; exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            seit=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            schon=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/iphone.yml/runs?event=schedule&created=%3E%3D$seit&per_page=20" --jq "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID and (.status != \"completed\" or .conclusion == \"success\" or .conclusion == \"failure\"))] | length")
+            if [ "$schon" -gt 0 ]; then echo 'In dieser Nacht lief die Prüfung schon.'; exit 0; fi
+          fi
           plan="$(node test/iphone_plan.mjs "$UMFANG" "$GITHUB_RUN_NUMBER")"
           echo "$plan"
           echo "geraete=$plan" >> "$GITHUB_OUTPUT"

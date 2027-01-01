@@ -6,8 +6,9 @@ name: Zahlen zum Spieltag
 
 on:
   schedule:
-    - cron: '43 21 * * *'
-    - cron: '23 5 * * *'
+    # GitHub lässt Termine aus. Ein Lauf ohne neues Ergebnis ändert nichts, deshalb lieber ein paar mehr.
+    - cron: '43 21,23 * * *'
+    - cron: '23 1,5,7 * * *'
   push:
     paths:
       - .github/workflows/spieltag.yml
