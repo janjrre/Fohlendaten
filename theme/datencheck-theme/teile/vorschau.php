@@ -39,7 +39,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ( $dct_z['offen'] ? ', angesetzt für ' : ', ' ) . wp_date( 'l, j. F, G:i', $dct_z['zeit'] ) . "\u{a0}Uhr, " . dct_spielort( $dct_z ) ); ?></p>
 			<?php if ( dct_fernsehen( $dct_z ) && ( $dct_vor || $dct_lauf ) ) : ?><p class="zettel__sender"><?php echo esc_html( dct_fernsehen( $dct_z ) ); ?></p><?php endif; ?>
 			<h1<?php echo $dct_erst ? ' data-live-titel' : ''; ?>><?php echo esc_html( $dct_h1 ); ?></h1>
-			<?php if ( $dct_vor && $dct_satz ) : ?><p class="zettel__satz"><?php echo esc_html( $dct_satz ); ?></p><?php endif; ?>
+			<?php if ( $dct_vor && $dct_satz ) : ?><p class="zettel__satz"><?php echo dct_mit_spielen( $dct_satz ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 			<?php if ( ! $dct_vor && ! $dct_lauf ) : ?><p class="zettel__satz"><?php echo $dct_z['offen'] ? 'Bis heute ohne Ergebnis, also verlegt oder in der Quelle noch nicht eingetragen.' : 'Das Ergebnis kommt, sobald es in der Quelle steht.'; ?></p><?php endif; ?>
 			<?php echo $dct_erst ? dct_live_huelle( $dct_tafel ) : $dct_tafel; // phpcs:ignore WordPress.Security.EscapeOutput -- oben und in der Funktion escaped ?>
 		</div>

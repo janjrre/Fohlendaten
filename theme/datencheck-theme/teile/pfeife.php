@@ -32,7 +32,7 @@ $dct_nach   = array( $dct_abc[ $dct_nr - 1 ] ?? null, $dct_abc[ $dct_nr + 1 ] ??
 	<?php if ( $dct_fakten ) : ?>
 	<section class="pfeife__fakten">
 		<h2 class="ueberschrift">In Zahlen</h2>
-		<dl><?php foreach ( $dct_fakten as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
+		<dl><?php foreach ( $dct_fakten as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo dct_mit_spielen( $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
 		<?php if ( null !== $dct_p['mehr'] ) : ?><p class="pfeife__klein">„Als sonst“ heißt: verglichen mit dem, was Gladbach in denselben Jahren zu Hause oder auswärts im Schnitt holte. Dass <a href="<?php echo esc_url( dct_seite_url( 'schiedsrichter' ) . '#p-glueck' ); ?>">solche Unterschiede Zufall sind</a>, haben wir nachgerechnet.</p><?php endif; ?>
 	</section>
 	<?php endif; ?>

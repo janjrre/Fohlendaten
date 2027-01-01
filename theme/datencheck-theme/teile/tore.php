@@ -46,7 +46,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 	<div class="torseite__mitte">
 		<section class="torseite__fakten" aria-labelledby="s-fakten">
 			<h2 class="ueberschrift" id="s-fakten">Was an den Toren auffällt</h2>
-			<dl><?php foreach ( dct_torseite_fakten( $dct_s, $dct_d ) as $dct_z ) : ?><div><dt><?php echo esc_html( $dct_z[0] ); ?></dt><dd><?php echo empty( $dct_z[2] ) ? esc_html( $dct_z[1] ) : '<a href="' . esc_url( $dct_z[2] ) . '">' . esc_html( $dct_z[1] ) . '</a>'; ?></dd></div><?php endforeach; ?></dl>
+			<dl><?php foreach ( dct_torseite_fakten( $dct_s, $dct_d ) as $dct_z ) : ?><div><dt><?php echo esc_html( $dct_z[0] ); ?></dt><dd><?php echo empty( $dct_z[2] ) ? dct_mit_spielen( $dct_z[1] ) : '<a href="' . esc_url( $dct_z[2] ) . '">' . esc_html( $dct_z[1] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
 		</section>
 		<?php if ( count( $dct_vorn ) > 1 ) : ?>
 		<section class="torseite__gegner" aria-labelledby="s-gegner">

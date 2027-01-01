@@ -33,7 +33,7 @@ const pruefe = async () => {
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
 	for ( const e of document.querySelectorAll( 'a,button,summary,input' ) ) {
 		const r = e.getBoundingClientRect();
-		if ( r.width && ! e.matches( '[aria-hidden="true"][tabindex="-1"]' ) && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,tbody th,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
+		if ( r.width && ! e.matches( '[aria-hidden="true"][tabindex="-1"]' ) && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,tbody th,.im-satz,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
 	}
 	for ( const b of document.images ) {
 		const r = b.getBoundingClientRect();

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.125.0
+Version: 4.126.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1070,6 +1070,10 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .blatt summary::-webkit-details-marker, .geburt__seit summary::-webkit-details-marker { display: none; }
 .blatt li, .geburt__seit li { padding: .25rem 0; border-top: 1px solid var(--d-linie); list-style: none; font-variant-numeric: tabular-nums; }
 .blatt__link { margin-top: .75rem; }
+
+/* Ein Spiel, das mitten im Satz steht, führt zu seinem Spielzettel. */
+a.im-satz { padding-block: .3em; color: inherit; text-decoration: underline; text-decoration-color: var(--gruen); text-decoration-thickness: from-font; text-underline-offset: .18em; }
+:is(.zettel__satz, .kapitel__zahl) a.im-satz { text-decoration-color: currentColor; }
 
 
 /* Fachbegriffe */
@@ -4118,7 +4122,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .torseite__wenn { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); padding: 2.5rem var(--seite) 0; } .torseite__wenn .gegen__balken .ist-s { color: #fff; }
 .torseite__mitte { display: grid; gap: 2.5rem 4rem; padding: 2.5rem var(--seite) 2.75rem; }
 .torseite__mitte figure img { display: block; width: 100%; height: auto; } .torseite__mitte figcaption { margin-top: .5rem; font-size: var(--t2); line-height: 1.4; color: var(--grau); }
-.torseite__fakten dl { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .torseite__fakten dl div { padding: .7rem 0; border-bottom: 1px solid var(--linie); line-height: 1.4; } .torseite__fakten dt { font-weight: 700; } .torseite__fakten dd { margin: 0; } .torseite__fakten dd a { display: inline-block; margin-block: -.75rem; padding-block: .75rem; color: inherit; text-decoration: underline; text-underline-offset: .18em; text-decoration-color: var(--gruen); }
+.torseite__fakten dl { margin-top: 1rem; border-top: 3px solid var(--schwarz); } .torseite__fakten dl div { padding: .7rem 0; border-bottom: 1px solid var(--linie); line-height: 1.4; } .torseite__fakten dt { font-weight: 700; } .torseite__fakten dd { margin: 0; } .torseite__fakten dd a:not(.im-satz) { display: inline-block; margin-block: -.75rem; padding-block: .75rem; color: inherit; text-decoration: underline; text-underline-offset: .18em; text-decoration-color: var(--gruen); }
 .torseite__gegner ol { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; }
 .torseite__gegner li { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr); align-items: center; padding: .6rem 0 .7rem; border-bottom: 1px solid var(--linie); font-weight: 700; }
 .torseite__gegner b { grid-row: span 2; font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .torseite__gegner a { justify-self: start; padding-block: .2rem; }

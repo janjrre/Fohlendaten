@@ -63,7 +63,7 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 		<?php endif; ?>
 	</section>
 	<?php if ( $dct_n > 2 ) : ?>
-	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_duell_auffaellig( $dct_spiele ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo esc_html( $dct_a[2] ); ?></span></p></li><?php endforeach; ?></ul></section>
+	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_duell_auffaellig( $dct_spiele ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo dct_mit_spielen( $dct_a[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php endif; ?>
 	<?php if ( $dct_dazu ) : ?>
 	<section class="gegen__dazu" aria-labelledby="d-dazu">

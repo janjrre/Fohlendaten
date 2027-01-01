@@ -76,7 +76,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 		<?php if ( $dct_foto ) : ?><figure><?php echo dct_foto_html( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 		<section class="torseite__fakten" aria-labelledby="b-fakten">
 			<h2 class="ueberschrift" id="b-fakten">Was auffällt</h2>
-			<dl><?php foreach ( dct_bank_fakten( $dct_b, $dct_d ) as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
+			<dl><?php foreach ( dct_bank_fakten( $dct_b, $dct_d ) as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo dct_mit_spielen( $dct_w ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
 		</section>
 		<?php if ( count( $dct_vorn ) > 1 ) : ?>
 		<?php $dct_ges = array_filter( array_map( 'dct_lager_gesicht_wer', array_keys( $dct_vorn ) ) ); ?>
@@ -91,7 +91,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 	<section class="torseite__gross bank__gross" aria-labelledby="b-gross">
 		<h2 id="b-gross"><?php echo esc_html( $dct_jetzt ? 'Der höchste Sieg bisher' : 'Der höchste Sieg' ); ?></h2>
 		<p><b><?php echo (int) $dct_hoch['tore'] . ':' . (int) $dct_hoch['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_hoch ) . ', ' . wp_date( 'j. F Y', $dct_hoch['datum'] ) . ( empty( $dct_hoch['wett'] ) ? '' : ', ' . $dct_hoch['wett'] ) ); ?></span></p>
-		<?php if ( $dct_d['hoch_auch'] ) : ?><p><?php echo esc_html( 'Genauso hoch: ' . implode( '; ', array_map( 'dct_bank_spiel', $dct_d['hoch_auch'] ) ) ); ?></p><?php endif; ?>
+		<?php if ( $dct_d['hoch_auch'] ) : ?><p><?php echo dct_mit_spielen( 'Genauso hoch: ' . implode( '; ', array_map( 'dct_bank_spiel', $dct_d['hoch_auch'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 		<?php if ( $dct_tore ) : ?>
 			<ol style="--dauer:<?php echo (int) $dct_z['dauer']; ?>" aria-hidden="true"><?php foreach ( $dct_tore as $dct_t ) : ?><li style="--m:<?php echo (int) min( $dct_t[0], $dct_z['dauer'] ); ?>"></li><?php endforeach; ?></ol>
 			<p class="bank__tore"><?php echo esc_html( implode( ', ', array_map( fn( $t ) => str_replace( ' ', "\u{a0}", dct_zettel_minute( $t, $dct_z['dauer'] ) . ' ' . ( 'Eigentor' === $t[4] ? 'Eigentor ' : '' ) . dct_zettel_schuetze( $dct_z, $t ) ), $dct_tore ) ) ); ?></p>

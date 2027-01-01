@@ -202,7 +202,7 @@ function dct_chronik_bild( $k ) {
 	if ( $k['foto'] ) {
 		return '<figure class="kapitel__bild' . ( str_contains( dct_foto_format( $k['foto'] ), 'hoch' ) ? ' kapitel__bild--hoch' : '' ) . ( '' === $k['dazu'] ? ' kapitel__bild--ganz' : '' ) . '">' . dct_foto_html( $k['foto'], 'kapitel', $k['dazu'] ) . '<figcaption>' . dct_unterschrift( $k['foto'] ) . '</figcaption></figure>';
 	}
-	return '' !== $k['zahl'] ? '<p class="kapitel__zahl"><b>' . esc_html( $k['zahl'] ) . '</b>' . ( '' !== $k['dazu'] ? ' <span>' . esc_html( $k['dazu'] ) . '</span>' : '' ) . '</p>' : '';
+	return '' !== $k['zahl'] ? '<p class="kapitel__zahl"><b>' . esc_html( $k['zahl'] ) . '</b>' . ( '' !== $k['dazu'] ? ' <span>' . dct_mit_spielen( $k['dazu'] ) . '</span>' : '' ) . '</p>' : '';
 }
 
 /**

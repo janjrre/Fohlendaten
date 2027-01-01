@@ -180,6 +180,12 @@ function dct_tag_finden( $heute = null ) {
 	return $beste;
 }
 
+/** Ein Spiel vom Kalenderblatt, verlinkt mit seinem Spielzettel. */
+function dct_tag_link( $s, $text ) {
+	$url = dct_zettel_am( $s['datum'], isset( $s['wett'] ) );
+	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text );
+}
+
 /**
  * Kalenderblatt für die Startseite und die Seite „Aus der Kull“.
  */
@@ -201,7 +207,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 	if ( $g ) {
 		$html .= '<' . $stufe . ' id="blatt-titel"><a href="' . esc_url( get_permalink( $g[0] ) ) . '">' . esc_html( dct_kurztitel( $g[0] ) ) . '</a></' . $stufe . '><p>' . esc_html( dct_kurztext( $g[0] ) ) . '</p>';
 	} else {
-		$html .= '<' . $stufe . ' id="blatt-titel">' . esc_html( $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
+		$html .= '<' . $stufe . ' id="blatt-titel">' . dct_tag_link( $s, $s['tore'] . ':' . $s['gegen'] . ' gegen ' . $s['gegner'] ) . '</' . $stufe . '>'
 			. '<p>' . esc_html( ( isset( $s['wett'] ) ? ucfirst( dct_pokal_wo( $s ) ) . ' ' . dct_pokal_im( $s['wett'] ) . ', ' . $s['runde'] : ( $s['heim'] ? 'Zu Hause' : 'Auswärts' ) ) ) . '<span class="screen-reader-text">, am ' . esc_html( $datum . ' ' . $jahr ) . '</span>.' . esc_html( $s['schuetzen'] ? ' ' . ( preg_match( '/\d/', $s['schuetzen'] ) ? 'Gladbachs Tore: ' . dct_archiv_tore( $s['schuetzen'] ) : mb_strtoupper( mb_substr( $s['schuetzen'], 0, 1 ) ) . mb_substr( $s['schuetzen'], 1 ) ) . '.' : '' ) . '</p>';
 	}
 	$rest = $g ? array_filter( $f['spiele'], fn( $r ) => (int) gmdate( 'Y', $r['datum'] ) !== $jahr ) : array_slice( $f['spiele'], 1 );
@@ -209,7 +215,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		usort( $rest, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
 		$html .= '<details><summary>' . esc_html( ( 1 === count( $rest ) ? 'Noch ein Spiel am ' : dct_zahlwort( count( $rest ), true ) . ' weitere am ' ) . $datum ) . '</summary><ul>';
 		foreach ( $rest as $r ) {
-			$html .= '<li><b>' . esc_html( gmdate( 'Y', $r['datum'] ) ) . '</b> ' . esc_html( dct_archiv_satz( $r ) ) . '</li>';
+			$html .= '<li><b>' . esc_html( gmdate( 'Y', $r['datum'] ) ) . '</b> ' . dct_tag_link( $r, dct_archiv_satz( $r ) ) . '</li>';
 		}
 		$html .= '</ul></details>';
 	}

@@ -538,6 +538,27 @@ function dct_zettel_am( $datum, $pokal = false ) {
 }
 
 /**
+ * Verlinkt jedes Spiel, das in einem Satz mit seinem Tag steht, mit seinem Spielzettel: „5:0 gegen Tasmania Berlin, 21. August 1965“,
+ * „1:1 am 11. März 1978“. Ein Tag ohne Spiel bleibt Text. $jahre: Nur Spiele aus diesen Spielzeiten zählen. Kommt escaped zurück.
+ */
+function dct_mit_spielen( $text, $jahre = null ) {
+	$monate = array( 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' );
+	return preg_replace_callback(
+		'/(?:\d+:\d+[\s\x{a0}]am[\s\x{a0}]|(?:\d+:\d+[\s\x{a0}])?\b(?:gegen|beim?|auf|zu[\s\x{a0}]Hause|auswärts)\b(?:[\s\x{a0}](?:den|die|der|von|[\d\p{Lu}][^\s,;:!?]*)){0,5}(?:,|[\s\x{a0}]am)[\s\x{a0}])?(\d{1,2})\.[\s\x{a0}](' . implode( '|', $monate ) . ')[\s\x{a0}](\d{4})/u',
+		function ( $m ) use ( $monate, $jahre ) {
+			$zeit = gmmktime( 12, 0, 0, array_search( $m[2], $monate, true ) + 1, (int) $m[1], (int) $m[3] );
+			if ( null !== $jahre && ! in_array( dct_spielzeit_von( dct_tag( $zeit ) ), $jahre, true ) ) {
+				return $m[0];
+			}
+			$url = dct_zettel_am( $zeit );
+			$url = $url ? $url : dct_zettel_am( $zeit, true );
+			return $url ? '<a class="im-satz" href="' . esc_url( $url ) . '">' . $m[0] . '</a>' : $m[0];
+		},
+		esc_html( $text )
+	);
+}
+
+/**
  * Alle Spiele zum Blättern, die gespielten und die nächsten.
  */
 function dct_zettel_kette( $jahr ) {
