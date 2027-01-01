@@ -31,7 +31,7 @@ while ( have_posts() ) :
 			</div>
 			<div class="rekord__hoch">
 				<p class="rekord__riesig"><?php echo (int) $dct_hoch['tore'] . ':' . (int) $dct_hoch['gegen']; ?></p>
-				<p class="rekord__dazu"><?php echo esc_html( wp_date( 'j. F Y', $dct_hoch['datum'] ) . ' ' . dct_gegen( $dct_hoch ) . '.' . ( $dct_ist78 ? ' Höher hat in der Bundesliga nie jemand gewonnen. Meister wurde trotzdem Köln, es fehlten drei Tore.' : ' Höher hat Gladbach in der Liga nie gewonnen.' ) ); ?><?php if ( $dct_link ) : ?> <a href="<?php echo esc_url( $dct_link ); ?>">Zum Spiel</a><?php endif; ?></p>
+				<p class="rekord__dazu"><?php echo esc_html( wp_date( 'j. F Y', $dct_hoch['datum'] ) . ' ' . dct_gegen( $dct_hoch ) . '.' . ( $dct_ist78 ? ' Höher hat in der Bundesliga nie jemand gewonnen. Meister wurde trotzdem Köln, es fehlten drei Tore.' : ' Höher hat Gladbach in der Liga nie gewonnen.' ) ); ?><?php if ( $dct_link ) : ?> <a href="<?php echo esc_url( $dct_link ); ?>">Zum&nbsp;Spiel</a><?php endif; ?></p>
 				<?php if ( $dct_danach ) : ?><ul class="rekord__danach" aria-label="Die nächsthöchsten Heimsiege"><?php echo '<li>' . implode( '</li><li>', $dct_danach ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul><?php endif; ?>
 				<?php echo dct_rekord_treppe( $dct_hoch ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			</div>

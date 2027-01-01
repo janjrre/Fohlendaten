@@ -419,6 +419,40 @@ function dct_tb_jahrhundertelf() {
 	);
 }
 
+function dct_tb_amt() {
+	$namen = array( 'erdgas', 'Datsun', 'Tuborg', 'Diebels', 'Belinea', 'Kyocera', 'Postbank', 'flatex', 'Reuter' );
+	return array(
+		'titel'  => 'Präsidenten und Manager',
+		'rubrik' => 'Und was auf der Brust stand',
+		'jahr'   => '',
+		'fuss'   => "Zehn Präsidenten, neun Manager und zwölf Trikots seit\u{a0}1948",
+		'rechts' => function ( $bild ) use ( $namen ) {
+			$f = DCT_TB_FEIN;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			foreach ( $namen as $i => $w ) {
+				$x = 612 + $i % 3 * 194;
+				$y = 14 + intdiv( $i, 3 ) * 204;
+				foreach ( range( 0, 48 ) as $n ) {
+					dct_tb_flaeche( $bild, $x - 12 + $n * 4.05, $y + 6 + 10 * sin( $n / 48 * M_PI ), 2 === $i % 3 && 48 === $n ? 18 : 4.3, 2.5, '#ffffff' );
+				}
+				$form = array();
+				foreach ( array( 42, 11, 20, 20, 3, 47, 21, 59, 29, 48, 29, 112, 91, 112, 91, 48, 99, 59, 117, 47, 100, 20, 78, 11, 72, 16, 60, 18, 48, 16 ) as $n => $wert ) {
+					$form[] = (int) round( ( ( $n % 2 ? $y : $x ) + $wert * 1.5 ) * $f );
+				}
+				imagefilledpolygon( $bild, $form, dct_tb_farbe( $bild, '#ffffff' ) );
+				dct_tb_flaeche( $bild, $x + 50, $y + 6, 8, 20, '#0a1210' );
+				dct_tb_flaeche( $bild, $x + 122, $y + 6, 8, 20, '#0a1210' );
+				$px = 34;
+				while ( $px > 16 && dct_tb_breite( $w, 'titel', $px ) > 84 ) {
+					--$px;
+				}
+				dct_tb_text( $bild, $w, 'titel', $px, $x + 90, $y + 102, '#0a1210', 'mitte' );
+			}
+		},
+		'spur'   => $namen,
+	);
+}
+
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );
 	$erst    = dct_chancen_liste( 's', 1 )[0] ?? null;

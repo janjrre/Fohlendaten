@@ -20,7 +20,7 @@ function dct_jelf_formationen() {
 	return array(
 		'4-4-2' => array_merge( $tor, $vier, $reihe( 'Mittelfeld', 41, 12, 37, 63, 88 ), $reihe( 'Sturm', 13, 32, 68 ) ),
 		'4-3-3' => array_merge( $tor, $vier, $reihe( 'Mittelfeld', 41, 24, 50, 76 ), $reihe( 'Sturm', 14, 15, 50, 85 ) ),
-		'3-5-2' => array_merge( $tor, $drei, $reihe( 'Mittelfeld', 41, 11, 31, 50, 69, 89 ), $reihe( 'Sturm', 13, 32, 68 ) ),
+		'3-5-2' => array_merge( $tor, $drei, array( array( 'Mittelfeld', 11, 35 ), array( 'Mittelfeld', 31, 41 ), array( 'Mittelfeld', 50, 47 ), array( 'Mittelfeld', 69, 41 ), array( 'Mittelfeld', 89, 35 ) ), $reihe( 'Sturm', 13, 32, 68 ) ),
 		'3-4-3' => array_merge( $tor, $drei, $reihe( 'Mittelfeld', 41, 12, 37, 63, 88 ), $reihe( 'Sturm', 14, 15, 50, 85 ) ),
 	);
 }
@@ -150,7 +150,7 @@ function dct_ehren_tore() {
 	);
 }
 
-/** Gewählte Fußballer: array( Jahr, Spieler, wozu, kurze Fassung für den Steckbrief, Satz ). */
+/** Gewählte Fußballer: array( Jahr, Spieler, wozu, kurze Fassung für den Steckbrief, Satz, weitere Jahre davor ). */
 function dct_ehren_wahlen() {
 	return array(
 		array( 1971, 'berti-vogts', '', 'Fußballer des Jahres', 'Der erste Gladbacher. Gerade war die zweite Meisterschaft in Folge geschafft, das hatte in der Bundesliga noch keiner.' ),
@@ -164,7 +164,7 @@ function dct_ehren_wahlen() {
 		array( 2003, 'joerg-stiel', 'Schweiz', 'bester Schweizer im Ausland', '' ),
 		array( 2005, 'kasey-keller', 'USA', 'Fußballer des Jahres in den USA', '' ),
 		array( 2012, 'marco-reus', '', 'Fußballer des Jahres', 'Für seine dritte und letzte Saison in Gladbach, mit 18 Toren. Danach wechselte er nach Dortmund.' ),
-		array( 2021, 'yann-sommer', 'Schweiz', 'bester Spieler der Schweizer Nationalelf', '' ),
+		array( 2021, 'yann-sommer', 'Schweiz', 'bester Spieler der Schweizer Nationalelf', '', array( 2016, 2018 ) ),
 	);
 }
 
@@ -185,7 +185,7 @@ function dct_ehren_ball() {
 		array( 1977, 'allan-simonsen', 74, 1 ),
 		array( 1977, 'berti-vogts', 5, 0 ),
 		array( 1977, 'rainer-bonhof', 2, 0 ),
-		array( 1978, 'allan-simonsen', 10, 0 ),
+		array( 1978, 'allan-simonsen', 10, 8 ),
 		array( 1993, 'martin-dahlin', 1, 0 ),
 		array( 1994, 'martin-dahlin', 1, 0 ),
 	);
@@ -196,10 +196,10 @@ function dct_ehren_ruhm() {
 	return array(
 		array( '2018', 'guenter-netzer', '', 'In der Gründungself' ),
 		array( '2018', 'lothar-matthaeus', '', 'In der Gründungself, Gladbacher von 1979 bis 1984' ),
-		array( '2020', 'berti-vogts', '', 'Mit Ballack, Fischer, Möller und Völler' ),
-		array( '2021', '', 'Udo Lattek', 'Als Trainer, in Gladbach von 1975 bis 1979' ),
-		array( '2024', 'jupp-heynckes', '', 'Als Spieler, in Gladbach war er später auch Trainer' ),
-		array( '2026', '', 'Hennes Weisweiler', 'Als Trainer, aufgenommen im November 2026' ),
+		array( '2020', 'berti-vogts', '', 'Aufgenommen 2020, zusammen mit Ballack, Fischer, Möller und Völler' ),
+		array( '2021', '', 'Udo Lattek', 'Aufgenommen 2021 als Trainer, in Gladbach von 1975 bis 1979' ),
+		array( '2024', 'jupp-heynckes', '', 'Aufgenommen 2024, in Gladbach war er Spieler und später Trainer' ),
+		array( '2026', '', 'Hennes Weisweiler', 'Aufgenommen im November 2026 als Trainer' ),
 	);
 }
 
@@ -209,7 +209,7 @@ function dct_ehren_pass( $id ) {
 	$je  = array();
 	foreach ( dct_ehren_wahlen() as $w ) {
 		if ( $id === $w[1] ) {
-			$je[ ucfirst( $w[3] ) ][] = $w[0];
+			$je[ ucfirst( $w[3] ) ] = array_merge( $je[ ucfirst( $w[3] ) ] ?? array(), $w[5] ?? array(), array( $w[0] ) );
 		}
 	}
 	foreach ( dct_ehren_tore() as $t ) {
@@ -231,7 +231,7 @@ function dct_ehren_tor_zeile( $t ) {
 	$e   = dct_gladbacher()[ $t[1] ];
 	$wo  = 'Bundesliga' === $t[0] ? '' : dct_pokal_name( $t[0] );
 	$url = dct_spielzeit_url( $t[2] );
-	return '<li><b>' . (int) $t[3] . '</b><div><h4>' . dct_gladbacher_link( $e ) . '</h4><p>' . esc_html( $wo ? $wo . ', ' : '' ) . '<a href="' . esc_url( $url ) . '">' . esc_html( dct_zeit_name( $t[2] ) ) . '</a>' . esc_html( $t[4] ? ', zusammen ' . $t[4] : '' ) . '</p><p class="ehren__punkte" aria-hidden="true">' . str_repeat( '<i></i>', (int) $t[3] ) . '</p></div></li>';
+	return '<li><b>' . (int) $t[3] . '</b><div><h4>' . dct_gladbacher_link( $e ) . '</h4><p>' . esc_html( $wo ? $wo . ', ' : '' ) . '<a href="' . esc_url( $url ) . '">' . esc_html( dct_zeit_name( $t[2] ) ) . '</a>' . esc_html( $t[4] ? ', zusammen ' . $t[4] : '' ) . '</p><p class="ehren__punkte' . ( $t[3] > 12 ? '' : ' ist-kurz' ) . '" aria-hidden="true">' . str_repeat( '<i></i>', (int) $t[3] ) . '</p></div></li>';
 }
 
 /** Ein Fußballer des Jahres. */
@@ -239,7 +239,7 @@ function dct_ehren_wahl_zeile( $w, $h = 'h3' ) {
 	$e    = dct_gladbacher()[ $w[1] ];
 	$g    = dct_lager_gesicht( $w[1] );
 	$satz = $w[4] ? $w[4] : ucfirst( $w[3] ) . '. ' . dct_jelf_bilanz( $e );
-	return '<li' . ( $w[4] ? '' : ' class="ist-klein"' ) . '>' . ( $g ? $g : '<span class="ehren__ohne" aria-hidden="true">' . esc_html( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) . '</span>' ) . '<div><p class="ehren__jahr">' . (int) $w[0] . '</p><' . $h . '>' . dct_gladbacher_link( $e ) . '</' . $h . '><p>' . esc_html( $satz ) . '</p></div></li>';
+	return '<li' . ( $w[4] ? '' : ' class="ist-klein"' ) . '>' . ( $g ? $g : '<span class="ehren__ohne" aria-hidden="true">' . esc_html( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) . '</span>' ) . '<div><p class="ehren__jahr">' . esc_html( dct_aufzaehlung( array_merge( $w[5] ?? array(), array( $w[0] ) ) ) ) . '</p><' . $h . '>' . dct_gladbacher_link( $e ) . '</' . $h . '><p>' . esc_html( $satz ) . '</p></div></li>';
 }
 
 /** „In Gladbach 1991 bis 1996, 106 Ligaspiele, 50 Tore.“ */

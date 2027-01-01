@@ -49,7 +49,7 @@ while ( have_posts() ) :
 			<div>
 				<h2 class="ueberschrift">Wer am häufigsten gewann</h2>
 				<ul class="monatstor__balken"><?php foreach ( $dct_rang as $dct_r ) : ?><li<?php echo $dct_r[2] ? ' class="ist-wir"' : ''; ?>><span><?php echo esc_html( $dct_r[0] ); ?></span><b><?php echo (int) $dct_r[1]; ?></b><i aria-hidden="true" style="--w:<?php echo esc_attr( round( $dct_r[1] / max( 1, $dct_rang[0][1] ), 3 ) ); ?>"></i></li><?php endforeach; ?></ul>
-				<p class="klein"><?php echo esc_html( 'Nur Vereine. Die Nationalmannschaft kommt auf ' . ( array_column( $dct_roh['meiste'], 1, 0 )['Deutschland'] ?? 0 ) . '.' ); ?></p>
+				<p class="klein"><?php echo esc_html( 'Nur Vereine, und von denen nur die erste Mannschaft der Männer. Die Nationalmannschaften der Männer und Frauen kommen zusammen auf ' . ( array_column( $dct_roh['meiste'], 1, 0 )['Deutschland'] ?? 0 ) . '.' ); ?></p>
 			</div>
 		</section>
 		<section class="monatstor__gegen" aria-labelledby="m-gegen">

@@ -27,6 +27,7 @@ function dct_werkzeuge() {
 		'juengste-torschuetzen' => array( 'So jung waren die Fohlen', 'Jedes Tor nach dem Alter des Schützen, vom Jüngsten bis zum Ältesten', 'jung juengste juengster aelteste aeltester alter teenager fohlen talent talente nachwuchs torschuetze altersschnitt durchschnittsalter', 'dunkel' ),
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
+		'praesidenten-und-manager' => array( 'Präsidenten und Manager', 'Wer den Verein geführt hat, und was auf der Brust stand', 'praesident praesidenten vorstand manager sportdirektor sportchef geschaeftsfuehrer boss chef verein fuehrung sponsor sponsoren hauptsponsor trikot trikots trikotsponsor werbung ausruester puma beyer grashoff koenigs bonhof eberl ruessmann ruhrgas erdgas datsun tuborg trigema diebels belinea jever kyocera postbank flatex reuter', 'dunkel' ),
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele titel deutschland schweiz', 'dunkel' ),
 		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
@@ -78,7 +79,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'fotos',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
 		),
@@ -181,6 +182,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_fohlen_silhouette();
 		case 'kamen-und-gingen':
 			return dct_wechsel_silhouette();
+		case 'praesidenten-und-manager':
+			return dct_amt_silhouette();
 		case 'wm-und-em':
 			return dct_turniere_silhouette();
 		case 'rekorde':
@@ -397,6 +400,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'rekorde':
 			$s = dct_rekord_hoechster();
 			return $s ? 'Vom ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' bis zu den Spielen, die schon verloren waren und dann doch nicht.' : $w['text'] . '.';
+		case 'praesidenten-und-manager':
+			return 'Zehn Präsidenten, neun Manager, zwölf Trikots: Seit 1949 liegt alles übereinander wie in einem Bohrkern.';
 		case 'jahrhundertelf':
 			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Wen würdest du tauschen?';
 		case 'tore-des-monats':

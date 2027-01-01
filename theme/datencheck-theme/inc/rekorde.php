@@ -250,8 +250,9 @@ function dct_rekord_pokal() {
 		$tor = array_values( dct_torjaeger() );
 		usort( $tor, fn( $a, $b ) => array( $b[ $wo ], $b['liga'] ) <=> array( $a[ $wo ], $a['liga'] ) );
 		if ( count( $tor ) > 3 && $tor[2][ $wo ] ) {
-			$id    = dct_gladbacher_schuetzen()[ $tor[0]['wer'] ] ?? '';
-			$aus[] = array( $tor[0][ $wo ], $titel, $tor[0]['name'] . ', dahinter ' . $tor[1]['name'] . ( $tor[1][ $wo ] === $tor[2][ $wo ] ? ' und ' . $tor[2]['name'] . ' mit je ' : ' mit ' . $tor[1][ $wo ] . ' und ' . $tor[2]['name'] . ' mit ' ) . $tor[2][ $wo ], $id ? dct_gladbacher_url( $id ) : '' );
+			$id     = dct_gladbacher_schuetzen()[ $tor[0]['wer'] ] ?? '';
+			$zweite = array_column( array_filter( array_slice( $tor, 1 ), fn( $t ) => $t[ $wo ] === $tor[1][ $wo ] ), 'name' );
+			$aus[]  = array( $tor[0][ $wo ], $titel, $tor[0]['name'] . ', dahinter ' . ( count( $zweite ) > 1 ? dct_aufzaehlung( $zweite ) . ' mit je ' . $tor[1][ $wo ] : $tor[1]['name'] . ' mit ' . $tor[1][ $wo ] . ' und ' . $tor[2]['name'] . ' mit ' . $tor[2][ $wo ] ), $id ? dct_gladbacher_url( $id ) : '' );
 		}
 	}
 	$heim = array_filter( dct_rekord_spiele()[0], fn( $s ) => $s['heim'] && ! $s['neutral'] && $s['leute'] );

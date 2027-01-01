@@ -26,7 +26,7 @@ while ( have_posts() ) :
 			<script type="application/json"><?php echo wp_json_encode( $dct_daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON, spitze Klammern sind umgeschrieben ?></script>
 			<header class="jelf__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz">Als der Verein im Jahr 2000 hundert wurde, wählten die Fans ihre beste Elf. Reus, Sommer und Stindl kamen erst danach.<span class="mit-js"> Wen würdest du tauschen?</span></p>
+				<p class="titelkopf__satz">Als der Verein im Jahr 2000 hundert wurde, wählten die Fans ihre beste Elf. Reus, Sommer und Stindl kamen erst danach.<span class="mit-js"> Wen würdest du tauschen? Tipp ihn an.</span></p>
 			</header>
 			<div class="jelf__tafel">
 				<div class="jelf__formation mit-js" role="group" aria-label="Formation"><?php foreach ( array_keys( dct_jelf_formationen() ) as $dct_f ) : ?><button type="button" data-formation="<?php echo esc_attr( $dct_f ); ?>" aria-pressed="<?php echo '4-4-2' === $dct_f ? 'true' : 'false'; ?>"><?php echo esc_html( $dct_f ); ?></button><?php endforeach; ?></div>
@@ -50,11 +50,11 @@ while ( have_posts() ) :
 				<section class="jelf__wahl" aria-labelledby="je-wahl" hidden>
 					<h2 id="je-wahl" tabindex="-1"></h2>
 					<p class="jelf__wer"></p>
+					<p class="jelf__doch"><button type="button" data-doch>Doch niemanden tauschen</button></p>
 					<div class="jelf__suche"><label for="je-suche">Name suchen</label><input type="search" id="je-suche" autocomplete="off" autocapitalize="words" spellcheck="false"></div>
 					<div class="jelf__zeiten" role="group" aria-label="Zeit"><button type="button" data-zeit="" aria-pressed="true">Alle</button><button type="button" data-zeit="0-1979" aria-pressed="false">bis 1979</button><button type="button" data-zeit="1980-1999" aria-pressed="false">1980 bis 1999</button><button type="button" data-zeit="2000-9999" aria-pressed="false">seit 2000</button></div>
 					<ul class="jelf__leute"></ul>
 					<p class="jelf__mehr"><button type="button" data-mehr></button></p>
-					<p class="jelf__doch"><button type="button" data-doch>Doch niemanden tauschen</button></p>
 				</section>
 			</div>
 		</div>

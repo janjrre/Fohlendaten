@@ -37,7 +37,7 @@
 		punkte.forEach( ( li, i ) => {
 			const [ teil, x, y ] = plaetze()[ i ], p = leute.get( elf[ i ] ), k = li.firstChild;
 			li.style.cssText = `--x:${ x }%;--y:${ y }%`;
-			li.className = ( i === platz ? 'ist-dran' : '' ) + ( d.wahl.includes( p.id ) ? '' : ' ist-neu' );
+			li.className = ( i === platz ? 'ist-dran' : '' ) + ( d.wahl.includes( p.id ) ? '' : ' ist-neu' ) + ( plaetze().filter( ( q ) => Math.abs( q[ 2 ] - y ) < 13 ).length > 4 ? ' ist-eng' : '' );
 			if ( k.dataset.wer !== p.id ) {
 				k.innerHTML = `${ gesicht( p ) }<b aria-hidden="true">${ p.kurz }</b><span class="screen-reader-text"></span>`;
 				k.dataset.wer = p.id;
@@ -60,12 +60,12 @@
 		const teil = plaetze()[ platz ][ 0 ], p = leute.get( elf[ platz ] ), frage = ohne( suche.value.trim() ), [ von, bis ] = zeit ? zeit.split( '-' ).map( Number ) : [ 0, 9999 ];
 		$( '#je-wahl' ).textContent = FRAGE[ teil ];
 		$( '.jelf__wer' ).innerHTML = `Bisher <a href="${ p.url }">${ p.name }</a>, ${ zahlen( p ) }.`;
-		$$( '[data-zeit]' ).forEach( ( k ) => k.setAttribute( 'aria-pressed', k.dataset.zeit === zeit ) );
-		const da = [ ...leute.values() ].filter( ( q ) => ! elf.includes( q.id ) && ( frage ? q.suche.includes( frage ) : q.teil === teil ) && q.von <= bis && q.bis >= von );
+		$$( '[data-zeit]' ).forEach( ( k ) => k.setAttribute( 'aria-pressed', k.dataset.zeit === ( frage ? '' : zeit ) ) );
+		const da = [ ...leute.values() ].filter( ( q ) => ! elf.includes( q.id ) && ( frage ? q.suche.includes( frage ) : q.teil === teil && q.von <= bis && q.bis >= von ) ), schon = frage && elf.map( ( id ) => leute.get( id ) ).find( ( q ) => q.suche.includes( frage ) );
 		// Bei der Suche zuerst, wer auf den Platz passt, und wessen Nachname so anfängt.
 		if ( frage ) da.sort( ( a, b ) => ( b.teil === teil ) - ( a.teil === teil ) || b.suche.split( ' ' ).some( ( w ) => w.startsWith( frage ) ) - a.suche.split( ' ' ).some( ( w ) => w.startsWith( frage ) ) || b.spiele - a.spiele );
 		const viele = alle ? da : da.slice( 0, MEHR );
-		$( '.jelf__leute' ).innerHTML = viele.map( ( q ) => `<li><button type="button" data-nimm="${ q.id }">${ gesicht( q ) }<span>${ q.name }<small>${ q.teil === teil ? '' : `${ q.teil }, ` }${ zahlen( q ) }</small></span></button></li>` ).join( '' ) || '<li class="jelf__keiner">Keinen gefunden.</li>';
+		$( '.jelf__leute' ).innerHTML = viele.map( ( q ) => `<li><button type="button" data-nimm="${ q.id }">${ gesicht( q ) }<span>${ q.name }<small>${ q.teil === teil ? '' : `${ q.teil }, ` }${ zahlen( q ) }</small></span></button></li>` ).join( '' ) || `<li class="jelf__keiner">${ schon ? `${ schon.name } steht schon in deiner Elf.` : 'Keinen gefunden.' }</li>`;
 		$( '[data-mehr]' ).textContent = `Alle ${ da.length } zeigen`;
 		$( '.jelf__mehr' ).hidden = viele.length === da.length;
 	};
@@ -113,7 +113,7 @@
 		} else if ( k.dataset.formation && k.dataset.formation !== form ) {
 			umstellen( k.dataset.formation ); fremd = false; platz = -1;
 			zeichne(); auswahl(); merken();
-		} else if ( 'zeit' in k.dataset ) { zeit = k.dataset.zeit; alle = false; auswahl(); }
+		} else if ( 'zeit' in k.dataset ) { zeit = k.dataset.zeit; suche.value = ''; alle = false; auswahl(); }
 		else if ( 'mehr' in k.dataset ) { const n = $$( '[data-nimm]' ).length; alle = true; auswahl(); $$( '[data-nimm]' )[ n ]?.focus(); }
 		else if ( 'doch' in k.dataset ) zu();
 		else if ( 'zurueck' in k.dataset ) { form = START; elf = [ ...d.wahl ]; fremd = false; zeichne(); merken(); $( '#je-liste' ).focus( { preventScroll: true } ); }

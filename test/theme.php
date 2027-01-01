@@ -1406,6 +1406,27 @@ $pruefe( 'Jahrhundertelf: Wer geehrt wurde, war in dem Jahr in Gladbach', array_
 $t_jn = dct_jelf_auswahl();
 $pruefe( 'Jahrhundertelf: Jeder Gladbacher mit bekannter Position steht zur Auswahl, jeder mit eigenem Schlüssel', array( count( $t_jn['leute'] ), count( array_unique( array_column( $t_jn['leute'], 0 ) ) ), count( array_intersect( array_map( fn( $id ) => dct_jelf_schluessel( $t_je[ $id ] ), dct_jelf() ), array_column( $t_jn['leute'], 0 ) ) ) ), array( count( array_filter( $t_je, fn( $e ) => $e['p'] && $e['z'] ) ), count( array_filter( $t_je, fn( $e ) => $e['p'] && $e['z'] ) ), 11 ) );
 $pruefe( 'Jahrhundertelf: Netzer traf 1971/72 17-mal, Reus 2011/12 18-mal', array_map( fn( $w ) => count( array_filter( dct_tor_liste(), fn( $x ) => 'liga' === $x['wo'] && $x['wer'] === ( $t_js[ $w[0] ] ?? '-' ) && $x['saison'] === $w[1] ) ), array( array( 'guenter-netzer', 1971 ), array( 'marco-reus', 2011 ) ) ), array( 17, 18 ) );
+$pruefe( 'Jahrhundertelf: Sommer wurde dreimal gewählt, Simonsen war 1978 Achter', array( str_contains( dct_ehren_pass( 'yann-sommer' ), 'Nationalelf 2016, 2018 und 2021' ), array_values( array_filter( dct_ehren_ball(), fn( $b ) => 1978 === $b[0] ) )[0][3] ), array( true, 8 ) );
+// Präsidenten und Manager
+$t_ap = dct_amt_praesidenten();
+$t_am = dct_amt_manager();
+$pruefe( 'Präsidenten und Manager: zehn, neun und zwölf', array( count( $t_ap ), count( $t_am ), count( dct_amt_brust() ) ), array( 10, 9, 12 ) );
+$t_al = function ( $paare ) {
+	usort( $paare, fn( $a, $b ) => dct_amt_tag( $a[0] ) <=> dct_amt_tag( $b[0] ) );
+	$aus = array();
+	foreach ( $paare as $i => $z ) {
+		if ( $z[1] && dct_amt_tag( $z[1] ) < dct_amt_tag( $z[0] ) || $i && dct_amt_tag( $z[0] ) < dct_amt_tag( $paare[ $i - 1 ][1] ) ) {
+			$aus[] = $z;
+		}
+	}
+	return $aus;
+};
+$pruefe( 'Präsidenten und Manager: Keine zwei Amtszeiten überschneiden sich', array( $t_al( array_merge( ...array_column( $t_ap, 'zeit' ) ) ), $t_al( array_merge( ...array_column( $t_am, 'zeit' ) ) ), $t_al( array_map( fn( $b ) => array( $b['von'], $b['bis'] ), dct_amt_brust() ) ) ), array( array(), array(), array() ) );
+$t_at = array_filter( array_map( fn( $e ) => preg_match_all( '/\d{4}/', implode( ' ', array_diff_key( dct_amt_erfolge( $e['zeit'] ), array( 'Aufstieg' => 1, 'Abstieg' => 1 ) ) ) ), array_column( $t_ap, null, 'name' ) ) );
+$pruefe( 'Präsidenten: acht Titel unter Beyer, einer unter Drygalsky und einer unter Wernecke', $t_at, array( 'Karl-Heinz Drygalsky' => 1, 'Helmut Beyer' => 8, 'Paul Wernecke' => 1 ) );
+$t_ah = dct_amt_kern_html() . implode( '', array_map( 'dct_amt_eintrag', array_merge( $t_ap, $t_am ) ) );
+preg_match_all( '/href="#([^"]+)"/', $t_ah, $t_aa );
+$pruefe( 'Präsidenten und Manager: Jeder Name im Bohrkern führt zu einem Eintrag, nur Walterscheidt und Schulten waren zu kurz da', array( count( array_unique( $t_aa[1] ) ), array_filter( array_unique( $t_aa[1] ), fn( $a ) => 1 !== substr_count( $t_ah, 'id="' . $a . '"' ) ) ), array( 17, array() ) );
 $pruefe( 'WM und EM: David Degen hat nicht die EM 2008 seines Zwillingsbruders, Konoplia die von 2024', array( dct_gladbacher()['david-degen']['t'], dct_gladbacher()['yukhym-konoplia']['t'] ), array( array( 'WM 2006' ), array( 'EM 2024' ) ) );
 $pruefe( 'Vor 1965: Ditgens und Pohl stiegen 1950 auf, Sottong 1951 ab', array_map( 'dct_vorzeit_trainer', array( 1949, 1950, 1963 ) ), array( array( 'Heinz Ditgens und Paul Pohl' ), array( 'Werner Sottong' ), array( 'Fritz Langner', 'Hennes Weisweiler' ) ) );
 $t_vz = dct_vorzeit();

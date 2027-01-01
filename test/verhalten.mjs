@@ -1317,8 +1317,11 @@ for ( const s of liste( 'JELF' ) ) {
 	await p.keyboard.press( 'Escape' );
 	const weg = await lies();
 	await p.click( '[data-platz="4"]' );
-	await p.click( '[data-zeit]:nth-child(1)' );
-	await p.fill( '#je-suche', 'jantschke' );
+	await p.fill( '#je-suche', 'netzer' );
+	const schon = await p.textContent( '.jelf__leute' );
+	await p.fill( '#je-suche', 'xyz' );
+	melde( schon === 'Günter Netzer steht schon in deiner Elf.' && await p.textContent( '.jelf__leute' ) === 'Keinen gefunden.', `${ s }: Wer schon in der Elf steht, wird bei der Suche genannt` );
+	await p.fill( '#je-suche', 'jantschke' ); // Hinten ist noch „bis 1979“ gewählt, die Suche geht trotzdem durch alle Jahre.
 	await p.click( '[data-nimm]' );
 	const einer = await lies();
 	melde( ! weg.wahl && weg.da === '4' && weg.titel === erst.titel && einer.titel === 'Deine Jahrhundertelf' && einer.feld[ 4 ] === 'Jantschke' && einer.neu === 1 && einer.da === '4' && /^#4-4-2_/.test( einer.anker ) && einer.zurueck, `${ s }: Escape lässt alles stehen, die Suche tauscht einen (${ einer.feld.join( ', ' ) })` );
