@@ -96,7 +96,7 @@
 			grafikHoehe: 380,
 			grafik: ( c, b, h, f ) => saeulen.forEach( ( s, i ) => {
 				const alle = tore( i ), n = l.saisons[ d.jahre[ i ] ] || 0, x = Math.round( i * b / saeulen.length ), w = Math.round( ( i + 1 ) * b / saeulen.length ) - x - 3, k = h / hoch;
-				c.fillStyle = '#566a5f'; c.fillRect( x, h - alle * k, w, ( alle - n ) * k );
+				c.fillStyle = '#55655c'; c.fillRect( x, h - alle * k, w, ( alle - n ) * k );
 				c.fillStyle = s.classList.contains( 'ist-zweite' ) ? '#00803c' : f.GRUEN; c.fillRect( x, h - n * k, w, n * k );
 			} ),
 		} );

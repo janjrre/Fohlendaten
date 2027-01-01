@@ -363,6 +363,14 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		}
 	}
 
+	// Neben einer langen Geschichte zählt nur, was wirklich etwas über ihn sagt. Ein geteilter Vorname oder Geburtstag ist dort Beiwerk, und wo es um
+	// Krankheit, Sucht oder Tod geht, stört jede Kuriosität.
+	if ( ! empty( dct_gladbacher_texte()[ $id ]['hinweis'] ) ) {
+		return array();
+	}
+	if ( dct_gladbacher_gross( $id ) ) {
+		$aus = array_filter( $aus, fn( $x ) => $x['p'] > ( 'bank' === $x['art'] ? 61 : 49 ) && ! in_array( $x['art'], array( 'name', 'hoch' ), true ) );
+	}
 	usort( $aus, fn( $a, $b ) => $b['p'] <=> $a['p'] );
 	$da = array();
 	return array_slice( array_values( array_filter( $aus, function ( $x ) use ( &$da ) {

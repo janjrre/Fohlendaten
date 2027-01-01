@@ -66,7 +66,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 	</header>
 	<?php if ( count( $dct_bahn ) > 1 ) : ?>
 	<section class="mann__bahn" aria-labelledby="m-bahn">
-		<h2 id="m-bahn">Vor Gladbach, in Gladbach und danach</h2>
+		<h2 id="m-bahn">Vor Gladbach, in&nbsp;Gladbach und danach</h2>
 		<ol style="--teile:<?php echo count( $dct_marken ); ?>">
 			<?php foreach ( $dct_bahn as $dct_b ) : $dct_ende = $dct_b['bis'] ?? ( $dct_b['wir'] ? $dct_bis : min( $dct_bis, $dct_b['von'] + 1 ) ); $dct_w = max( 1.5, $dct_x( $dct_ende ) - $dct_x( $dct_b['von'] ) ); ?>
 			<li<?php echo $dct_b['wir'] ? ' class="ist-wir"' : ''; ?>><p><b><?php echo esc_html( $dct_b['verein'] ); ?></b> <span><?php echo esc_html( ( null === $dct_b['bis'] ? 'ab ' . $dct_b['von'] : ( $dct_b['bis'] === $dct_b['von'] ? $dct_b['von'] : $dct_b['von'] . ' bis ' . $dct_b['bis'] ) ) . ( $dct_b['leihe'] ? ', Leihe' : '' ) ); ?></span></p><i style="--x:<?php echo esc_attr( min( 100 - $dct_w, $dct_x( $dct_b['von'] ) ) ); ?>%;--w:<?php echo esc_attr( $dct_w ); ?>%" aria-hidden="true"></i><small><?php echo esc_html( null === $dct_b['sp'] ? '' : dct_menge( $dct_b['sp'], 'Spiel', 'Spiele' ) . ( $dct_b['t'] ? ', ' . dct_menge( $dct_b['t'], 'Tor', 'Tore' ) : '' ) ); ?></small></li>

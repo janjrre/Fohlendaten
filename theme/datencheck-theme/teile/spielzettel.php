@@ -19,7 +19,8 @@ $dct_abend  = $dct_alt ? dct_abende_zu( $dct_z ) : '';
 $dct_rahmen = $dct_fertig ? dct_zettel_rahmen( $dct_z ) : '';
 $dct_elfer  = ! empty( $dct_z['elfer'] ) ? dct_elfer( $dct_z['zeit'] ) : null;
 $dct_lage   = $dct_fertig ? dct_zettel_lage( $dct_z ) : null;
-$dct_bericht = dct_zettel_bericht( $dct_z );
+// Steht oben schon in eigenen Worten, wie es war, erzählt es unten niemand noch einmal.
+$dct_bericht = dct_zettel_wort( $dct_z )[1] || $dct_story ? '' : dct_zettel_bericht( $dct_z );
 $dct_dazu   = $dct_story ? array_filter( $dct_dazu, fn( $p ) => $p->ID !== $dct_story->ID ) : $dct_dazu;
 $dct_fotos  = dct_zettel_fotos( $dct_z );
 $dct_album  = dct_album_seite();

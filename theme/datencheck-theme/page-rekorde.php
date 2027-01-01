@@ -54,7 +54,7 @@ while ( have_posts() ) :
 			<?php if ( $dct_dreh && $dct_weg ) : ?>
 		<section class="rekord__kipp" aria-labelledby="r-dreh">
 			<h2 class="ueberschrift" id="r-dreh">Schon verloren, dann doch nicht</h2>
-			<p class="unterzeile"><?php echo esc_html( dct_mal( count( $dct_dreh ), true ) . ' lag Gladbach zwei Tore zurück und gewann noch, oder drei zurück und holte einen Punkt. Über der Linie führt Gladbach, darunter der Gegner.' ); ?></p>
+			<p class="unterzeile"><?php echo esc_html( dct_mal( count( $dct_dreh ), true ) . ' lag Gladbach zwei Tore zurück und gewann noch, oder drei zurück und holte einen Punkt. Links ist Anpfiff, rechts Abpfiff, über der Linie führt Gladbach, darunter der Gegner.' ); ?></p>
 			<?php echo dct_rekord_karten( $dct_dreh, 'tief' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<h2 class="ueberschrift">Schon gewonnen, dann doch nicht</h2>
 			<p class="unterzeile"><?php echo esc_html( count( $dct_weg ) === count( $dct_dreh ) ? 'Umgekehrt kam es genauso oft vor.' : 'Umgekehrt kam es ' . dct_mal( count( $dct_weg ) ) . ' vor.' ); ?></p>

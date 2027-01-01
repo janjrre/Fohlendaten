@@ -829,7 +829,7 @@ function dct_hauptwege() {
 			'vorbericht' => $rubrik( 'vorbericht', 'Vorberichte' ),
 			'gegner'     => $rubrik( 'gegner', 'Gegner' ),
 			'transfers'  => $seite( 'transfers', 'Transfers' ),
-			'saison'     => $seite( 'saison', 'Saison', dct_im_regal( 'saison' ) && ! is_page( 'transfers' ) ),
+			'saison'     => $seite( 'saison', 'Saison', ( dct_im_regal( 'saison' ) && ! is_page( 'transfers' ) ) || is_page( 'tippspiel' ) ),
 			'spieler'    => dct_spieler_daten()['spieler'] ? $seite( 'spieler', 'Kader' ) : null,
 			'tippspiel'  => $seite( 'tippspiel', 'Tippspiel' ),
 			'fans'       => $rubrik( 'fans', 'Fans' ),
@@ -840,7 +840,7 @@ function dct_hauptwege() {
 			'jedes-spiel' => $seite( 'jedes-spiel', 'Jedes Spiel' ),
 			'spielzeiten' => $seite( 'spielzeiten', 'Spielzeiten' ),
 			'trainer'     => $seite( 'trainer', 'Trainer' ),
-			'archiv'      => $seite( $slug, 'Archiv', dct_im_regal( 'archiv', 'raten' ) ),
+			'archiv'      => $seite( $slug, 'Archiv', dct_im_regal( 'archiv', 'raten' ) && ! is_page( 'tippspiel' ) ),
 		) ),
 		'blog'    => array_filter( array( 'ueber' => $seite( 'ueber', 'Über den Blog' ) ) ),
 	);

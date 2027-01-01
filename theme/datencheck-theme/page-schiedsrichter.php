@@ -35,7 +35,7 @@ while ( have_posts() ) :
 				<h2 id="p-erster"><?php echo dct_pfeife_link( $dct_erst['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h2>
 				<p><?php echo esc_html( $dct_erst['zahl'] . ' Spiele, mehr als jeder andere. Der Zahnarzt aus Kaiserslautern war dreimal Weltschiedsrichter des Jahres. Gladbach gewann mit ihm erst beim achten Mal.' ); ?></p>
 				<?php echo dct_pfeife_karte( $dct_erst ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-				<ul class="pfeife__legende"><li class="ist-s">Sieg für Gladbach</li><li class="ist-u">Unentschieden</li><li class="ist-n">Niederlage</li></ul>
+				<ul class="pfeife__legende"><li class="ist-s">Sieg für Gladbach</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 			</section>
 		</header>
 		<section class="pfeife__glueck" aria-labelledby="p-glueck">

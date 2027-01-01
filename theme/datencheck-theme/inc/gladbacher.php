@@ -84,13 +84,14 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
 	// Ein Satz aus der Geschichte steht noch einmal groß: array( in welchem Absatz er vorkommt, der Satz ). Er steht vor diesem Absatz und seiner
-	// Zwischenüberschrift, damit man ihn nicht zweimal hintereinander liest. Vorgelesen wird er nur an seiner Stelle im Text.
-	list( $stelle, $zitat ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '' );
+	// Zwischenüberschrift, damit man ihn nicht zweimal hintereinander liest. Vorgelesen wird er nur an seiner Stelle im Text. Hat ihn ein anderer gesagt,
+	// steht dessen Name als drittes dabei.
+	list( $stelle, $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
 	$absatz = array_values( array_diff( array_keys( (array) $t['text'] ), $teile ) );
 	$davor  = $zitat ? $absatz[ $stelle - 1 ] ?? -1 : -1;
 	$davor  = in_array( $davor - 1, $teile, true ) && ! ( $foto && $davor - 1 === $mitte ) ? $davor - 1 : $davor;
 	foreach ( (array) $t['text'] as $i => $a ) {
-		$html .= ( $i === $davor ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“</p>' : '' ) . ( $i === $mitte && $foto ? $foto : '' )
+		$html .= ( $i === $davor ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' : '' ) . ( $i === $mitte && $foto ? $foto : '' )
 			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : '<p>' . esc_html( $a ) . '</p>' );
 	}
 	$html .= empty( $t['hinweis'] ) ? '' : dct_gladbacher_hinweis( $t['hinweis'] );
@@ -131,8 +132,58 @@ function dct_gladbacher_grosse() {
 	return $da;
 }
 
-/** Vier davon für heute, lieber im Trikot von Gladbach, solange die Auswahl groß genug bleibt. Morgen sind es andere. */
+/** Die schönsten Fotos für die großen Plätze, erst die von früher, dann die neueren: Kürzel => Foto | Ausschnitt. */
+const DCT_GLADBACHER_VORN = array(
+	array(
+		'lothar-matthaeus' => 'dillenburg-matthaeus-1981 | 50% 5%',
+		'wolfgang-kleff'   => 'wolfgang-kleff-1975 | 22% 50%',
+		'jupp-heynckes'    => 'jupp-heynckes-1975 | 50% 12%',
+		'frank-mill'       => 'dillenburg-mill-zweikampf | 42% 50%',
+		'volker-danner'    => 'danner1967 | 42% 50%',
+		'berti-vogts'      => 'enschede1975-pokal | 50% 55%',
+	),
+	array(
+		'juan-arango'     => 'juan-arango-2010 | 50% 5%',
+		'alassane-plea'   => 'alassane-plea-2022 | 50% 10%',
+		'max-kruse'       => 'max-kruse-2015 | 50% 20%',
+		'ramy-bensebaini' => 'ramy-bensebaini-2022 | 50% 5%',
+		'granit-xhaka'    => 'granit-xhaka-training | 50% 5%',
+		'marco-reus'      => 'marco-reus-2009 | 50% 5%',
+		'ibrahima-traore' => 'ibrahima-traore-2015 | 50% 5%',
+		'roel-brouwers'   => 'roel-brouwers-2015 | 50% 10%',
+		'jonas-hofmann'   => 'jonas-hofmann-2022 | 50% 5%',
+		'jordan-beyer'    => 'jordan-beyer-2022 | 50% 10%',
+		'thorben-marx'    => 'thorben-marx-2009 | 50% 5%',
+	),
+);
+
+/** Der Ausschnitt zu einem dieser Fotos, leer bei allen anderen. */
+function dct_gladbacher_blick( $foto ) {
+	foreach ( DCT_GLADBACHER_VORN as $liste ) {
+		foreach ( $liste as $zeile ) {
+			if ( str_starts_with( $zeile, $foto . ' |' ) ) {
+				return trim( substr( strrchr( $zeile, '|' ), 1 ) );
+			}
+		}
+	}
+	return '';
+}
+
+/** Zwei oder vier große Seiten für heute, abwechselnd einer von früher und ein neuerer. Morgen sind es andere. */
 function dct_gladbacher_heute( $anzahl = 4 ) {
+	$z    = (int) wp_date( 'z' ) + ( $anzahl > 2 ? 2 : 0 );
+	$wahl = array();
+	foreach ( DCT_GLADBACHER_VORN as $liste ) {
+		$liste = array_filter( array_map( fn( $f ) => strtok( $f, ' ' ), $liste ), fn( $k, $id ) => isset( dct_lager()[ $k ] ) && dct_gladbacher_gross( $id ) && dct_gladbacher_url( $id ), ARRAY_FILTER_USE_BOTH );
+		$n     = count( $liste );
+		for ( $i = 0; $i < $anzahl / 2 && $n >= $anzahl; $i++ ) {
+			$wahl[ $i ][] = array_slice( $liste, ( $z + $i ) % $n, 1, true );
+		}
+	}
+	$wahl = array_merge( array(), ...array_merge( array(), ...$wahl ) );
+	if ( count( $wahl ) === $anzahl ) {
+		return $wahl;
+	}
 	$da  = dct_gladbacher_grosse();
 	$wir = array_filter( $da, fn( $k ) => dct_lager()[ $k ]['wir'] );
 	$da  = count( $wir ) > $anzahl ? $wir : $da;
@@ -168,7 +219,7 @@ function dct_gladbacher_seine_zeit( $e, $wahl ) {
 function dct_gladbacher_karten( $wahl ) {
 	$html = '';
 	foreach ( $wahl as $id => $k ) {
-		$html .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 18rem, 50vw' ) . '<b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <span>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</span></a></li>';
+		$html .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 18rem, 50vw', dct_gladbacher_blick( $k ) ) . '<b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <span>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</span></a></li>';
 	}
 	return '<ul class="erzaehlt">' . $html . '</ul>';
 }

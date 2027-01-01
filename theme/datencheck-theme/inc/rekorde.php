@@ -317,7 +317,7 @@ function dct_rekord_treppe( $s ) {
 	foreach ( $tore as $i => $t ) {
 		$wer .= '<li style="--x:' . round( $t[0] / .93, 2 ) . '%;--y:' . round( 100 * ( $i + 1 ) / count( $tore ), 2 ) . '%"><b>' . $t[0] . '.</b> ' . esc_html( $t[1] ) . '</li>';
 	}
-	return $tore ? '<div class="rekord__treppe"><svg ' . dct_rekord_stufen( $tore ) . '<ol>' . $wer . '</ol></div>' : '';
+	return $tore ? '<div class="rekord__treppe"><svg ' . dct_rekord_stufen( $tore ) . '<p class="rekord__achse" aria-hidden="true"><span>Anpfiff</span> <span>Abpfiff</span></p><ol>' . $wer . '</ol></div>' : '';
 }
 
 /** Fürs Archiv: die Treppe im Kleinen. */

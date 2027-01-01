@@ -36,7 +36,7 @@ function dct_werkzeuge() {
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
 		'elfmeter'        => array( 'Vom Punkt', 'Alle Elfmeter seit 1965 in einem Tor', 'elfmeter elfer strafstoss strafstoesse elfmeterpunkt elfmeterschuetze elfmeterschuetzen punkt verschossen verwandelt', 'dunkel' ),
 		'geburtsorte'     => array( 'Die Geburtsorte', 'Jeder Gladbacher auf einer Karte, in deren Mitte Mönchengladbach liegt', 'geburtsort geburtsorte geboren herkunft heimat woher land laender ausland nationalitaet karte weltkarte stadt stadtkind einheimisch', 'dunkel' ),
-		'frauen'          => array( 'Die Frauen', '23 Spielzeiten, vier Ligen, zweimal Bundesliga und dazwischen kaum ein Jahr Ruhe', 'frauen frauenfussball fussballerinnen damen frauenmannschaft frauen-bundesliga grenzlandstadion spielerin spielerinnen maedchen juniorinnen', 'dunkel' ),
+		'frauen'          => array( 'Die Frauen', '23 Spielzeiten, vier Ligen, zweimal Bundesliga und dazwischen kaum ein Jahr Ruhe', 'frauen frauenfussball fussballerinnen damen frauenmannschaft frauen-bundesliga grenzlandstadion spielerin spielerinnen maedchen juniorinnen torschuetzenkoenigin sabbah tichelkamp giesen frehse spengler cameron bellinghoven bogenschuetz zielinski', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
@@ -130,13 +130,14 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 	$gesichter = $gross ? dct_archiv_gesichter( 56, array_keys( $gross ) ) : array();
 	$wand     = '';
 	foreach ( count( $gesichter ) > 55 ? $gross : array() as $id => $k ) {
-		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw' ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
+		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw', dct_gladbacher_blick( $k ) ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
 	}
 	// Die kleinen Gesichter sind zum Antippen da. Wer mit der Tastatur kommt, nimmt die Zahl darunter und findet dort alle Namen.
 	$wand = $wand ? '<div class="halle__wand"><ul role="list">' . $wand . '</ul>' . implode( '', array_map( fn( $id, $bild ) => '<a href="' . esc_url( dct_gladbacher_url( $id ) ) . '" title="' . esc_attr( dct_gladbacher()[ $id ]['n'] ) . '" tabindex="-1" aria-hidden="true">' . $bild . '</a>', array_keys( $gesichter ), $gesichter ) ) . '</div>' : '';
 	ob_start();
-	get_search_form( array( 'aria_label' => 'Im Archiv suchen' ) );
-	$suche = ob_get_clean();
+	get_search_form( array( 'aria_label' => 'Im Archiv suchen', 'frage' => 'Spieler, Gegner oder Saison suchen' ) );
+	$beispiel = fn( $wort ) => '<a href="' . esc_url( add_query_arg( 's', rawurlencode( $wort ), home_url( '/' ) ) ) . '" rel="nofollow">' . esc_html( $wort ) . '</a>';
+	$suche    = ob_get_clean() . '<p class="halle__beispiele">Etwa ' . $beispiel( 'Netzer' ) . ', ' . $beispiel( '1976/77' ) . ' oder ' . $beispiel( 'Inter Mailand' ) . '</p>';
 	$fuss  = '';
 	if ( $wand ) {
 		ob_start();

@@ -21,19 +21,22 @@ while ( have_posts() ) :
 			$dct_zuletzt = $dct_z[ $dct_jetzt['jahr'] - 1 ]['platz'];
 			$dct_hoch    = $dct_z[2008]['tore'];
 			$dct_tief    = $dct_z[2018]['tore'];
+			$dct_pause   = dct_frauen_pause();
+			$dct_bild    = isset( dct_lager()['frauen-grenzlandstadion-2013'] ) ? 'frauen-grenzlandstadion-2013' : 'borussia-park-frauen-2011';
+			$dct_wer     = dct_frauen_gesichter();
 			?>
 		<div class="frauen__kopf">
 			<header>
 				<div>
 					<h1><?php the_title(); ?></h1>
-					<p class="titelkopf__satz">Seit 1995 spielen bei Gladbach auch Frauen. Angefangen haben sie in der Kreisliga, zweimal waren sie in der Bundesliga. Gerade stehen sie in der zweiten Liga <a href="#f-jetzt"><?php echo esc_html( 'auf Platz ' . dct_zahlwort( $dct_platz ) ); ?></a>.</p>
+					<p class="titelkopf__satz">Seit 1995 spielen bei Gladbach auch Frauen. Angefangen haben sie in der Kreisliga, zweimal waren sie in der Bundesliga. <?php echo 2 === $dct_pause ? 'Zur Winterpause standen sie' : 'Gerade stehen sie'; ?> in der zweiten Liga <a href="#f-jetzt"><?php echo esc_html( 'auf Platz ' . dct_zahlwort( $dct_platz ) ); ?></a>.</p>
 				</div>
-				<?php if ( isset( dct_lager()['borussia-park-frauen-2011'] ) ) : ?><figure><?php echo dct_foto_html( 'borussia-park-frauen-2011', 'halb' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( 'borussia-park-frauen-2011' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
+				<?php if ( isset( dct_lager()[ $dct_bild ] ) ) : ?><figure><?php echo dct_foto_html( $dct_bild, 'halb' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( $dct_bild ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 			</header>
 			<p class="frauen__vorn">Jedes Kästchen ist eine Saison, die Zahl darin der Platz am Ende.</p>
 			<?php echo dct_frauen_treppe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			<ul class="frauen__legende" aria-hidden="true"><li><i class="ist-auf"></i>danach aufgestiegen</li><li><i class="ist-ab"></i>danach abgestiegen</li><li><i class="ist-offen"></i>läuft noch</li></ul>
-			<p class="frauen__satz"><?php echo esc_html( ucfirst( dct_mal( $dct_wechsel ) ) . ' in ' . count( $dct_z ) . ' Jahren ging es eine Liga rauf oder runter.' ); ?> 2012 stieg Gladbach ab, weil Würzburg mit gleich vielen Punkten um ein Tor besser war. 2016 stieg Gladbach als Zweiter auf, denn Meister Hoffenheim II durfte nicht. Und als die Saison 2019/20 wegen Corona abgebrochen wurde, kam der Vierte nach oben. Gladbach war Fünfter.</p>
+			<p class="frauen__satz"><?php echo esc_html( ucfirst( dct_mal( $dct_wechsel ) ) . ' in ' . count( $dct_z ) . ' Jahren ging es eine Liga rauf oder runter.' ); ?> 2012 stieg Gladbach ab, weil Würzburg mit gleich vielen Punkten um ein Tor besser war. 2016 stieg Gladbach als Zweiter auf, denn Meister Hoffenheim II durfte nicht: Die erste Mannschaft spielte schon in der Bundesliga. Und als die Saison 2019/20 wegen Corona abgebrochen wurde, standen auf Platz zwei und drei wieder zweite Mannschaften. Also stieg der Vierte auf, Meppen. Gladbach war Fünfter, mit einem Punkt weniger.</p>
 		</div>
 		<section class="frauen__tage" aria-labelledby="f-tage">
 			<h2 class="ueberschrift" id="f-tage">Fünf Geschichten</h2>
@@ -43,14 +46,11 @@ while ( have_posts() ) :
 					$dct_f = dct_lager()[ $dct_t[6] ] ?? null;
 					?>
 				<li>
-					<p class="frauen__zahl"><?php echo esc_html( $dct_t[1] ); ?> <small><?php echo esc_html( $dct_t[2] ); ?></small></p>
+					<p class="frauen__wann"><?php echo esc_html( $dct_t[0] ); ?> <span class="frauen__zahl"><b><?php echo esc_html( $dct_t[1] ); ?></b> <?php echo esc_html( $dct_t[2] ); ?></span></p>
 					<div>
-						<p class="frauen__wann"><?php echo esc_html( $dct_t[0] ); ?></p>
 						<h3><?php echo esc_html( $dct_t[3] ); ?></h3>
-					</div>
-					<div>
 						<p><?php echo esc_html( $dct_t[4] ); ?></p>
-						<p class="klein">Quelle: <a href="<?php echo esc_url( $dct_t[5][1] ); ?>"><?php echo esc_html( $dct_t[5][0] ); ?></a></p>
+						<p class="klein"><?php echo count( $dct_t[5] ) > 1 ? 'Quellen: ' : 'Quelle: '; ?><?php foreach ( $dct_t[5] as $dct_i => $dct_q ) : ?><?php echo $dct_i ? ', ' : ''; ?><a href="<?php echo esc_url( $dct_q[1] ); ?>"><?php echo esc_html( $dct_q[0] ); ?></a><?php endforeach; ?></p>
 						<?php if ( $dct_f ) : ?><figure><?php echo dct_foto_html( $dct_t[6], 'mittel' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( $dct_t[6] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 					</div>
 				</li>
@@ -70,6 +70,17 @@ while ( have_posts() ) :
 				</div>
 			</div>
 		</section>
+		<?php if ( count( $dct_wer ) > 2 ) : ?>
+		<section class="frauen__wer" aria-labelledby="f-wer">
+			<h2 class="ueberschrift" id="f-wer">Richtige Spielerin, falsches Trikot</h2>
+			<p class="unterzeile">Ein freies Foto aus einem Gladbacher Spiel haben wir nicht gefunden. Deshalb tragen hier alle etwas anderes.</p>
+			<ul>
+				<?php foreach ( $dct_wer as $dct_f => $dct_aus ) : ?>
+				<li><figure><?php echo dct_foto_html( $dct_f, 'mittel', $dct_aus ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( $dct_f ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure></li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
+		<?php endif; ?>
 		<section class="frauen__tore" aria-labelledby="f-tore">
 			<h2 class="ueberschrift" id="f-tore"><?php echo esc_html( implode( ':', $dct_hoch ) . ' und ' . implode( ':', $dct_tief ) ); ?></h2>
 			<p class="unterzeile">Jeder Punkt ist ein Tor. Zwischen den beiden Spielzeiten liegen zehn Jahre und drei Ligen.</p>
@@ -79,11 +90,11 @@ while ( have_posts() ) :
 			</div>
 		</section>
 		<section class="frauen__jetzt" aria-labelledby="f-jetzt">
-			<h2 class="ueberschrift" id="f-jetzt"><?php echo esc_html( 'Platz ' . $dct_platz . ' zur Winterpause' ); ?></h2>
+			<h2 class="ueberschrift" id="f-jetzt"><?php echo esc_html( 'Platz ' . $dct_platz . ( $dct_pause ? ' zur Winterpause' : ' nach ' . $dct_wir[1] . ' Spielen' ) ); ?></h2>
 			<p class="unterzeile"><?php echo esc_html( '2. Bundesliga ' . dct_zeit_name( $dct_jetzt['jahr'] ) . ", Stand\u{a0}" . wp_date( 'j. F Y', strtotime( $dct_d['stand'] . ' 12:00' ) ) ); ?></p>
 			<div class="frauen__stand">
 				<div>
-					<p><?php echo esc_html( 'Nach ' . $dct_wir[1] . ' von 26 Spielen steht Gladbach ' . ( 1 === abs( $dct_zuletzt - $dct_platz ) ? 'einen Platz' : dct_zahlwort( abs( $dct_zuletzt - $dct_platz ) ) . ' Plätze' ) . ( $dct_platz < $dct_zuletzt ? ' besser' : ' schlechter' ) . ' als am Ende der vorigen Saison. Nach oben, auf Platz zwei, fehlen ' . ( $dct_jetzt['tabelle'][1][7] - $dct_wir[7] ) . ' Punkte.' ); ?> Trainer ist seit dem Sommer 2022 Jonas Spengler. Am 31. Januar geht es weiter.</p>
+					<p><?php echo esc_html( 'Nach ' . $dct_wir[1] . ' von 26 Spielen ' . ( 2 === $dct_pause ? 'stand' : 'steht' ) . ' Gladbach ' . ( 1 === abs( $dct_zuletzt - $dct_platz ) ? 'einen Platz' : dct_zahlwort( abs( $dct_zuletzt - $dct_platz ) ) . ' Plätze' ) . ( $dct_platz < $dct_zuletzt ? ' besser' : ' schlechter' ) . ' als am Ende der vorigen Saison. Die ersten beiden steigen auf, bis dahin ' . ( 2 === $dct_pause ? 'fehlten' : 'fehlen' ) . ' ' . ( $dct_jetzt['tabelle'][1][7] - $dct_wir[7] ) . ' Punkte. Trainer ist seit dem Sommer 2022 Jonas Spengler.' . ( $dct_pause ? ( 1 === $dct_pause ? ' Weiter geht es am ' : ' Weiter ging es am ' ) . wp_date( 'j. F', strtotime( $dct_jetzt['weiter'] . ' 12:00' ) ) . '.' : '' ) ); ?></p>
 					<div class="rolle"><table class="tabelle frauen__liga"><thead><tr><th scope="col"><span class="screen-reader-text">Platz</span></th><th scope="col">Mannschaft</th><th scope="col"><span aria-hidden="true">Sp.</span><span class="screen-reader-text">Spiele</span></th><th scope="col">Tore</th><th scope="col">Punkte</th></tr></thead><tbody>
 						<?php foreach ( $dct_jetzt['tabelle'] as $dct_i => $dct_t ) : ?>
 						<tr<?php echo 'Gladbach' === $dct_t[0] ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) $dct_i + 1; ?></td><th scope="row"><?php echo esc_html( $dct_t[0] ); ?></th><td><?php echo (int) $dct_t[1]; ?></td><td><?php echo esc_html( $dct_t[5] . ':' . $dct_t[6] ); ?></td><td><?php echo (int) $dct_t[7]; ?></td></tr>

@@ -64,7 +64,7 @@ function dct_frauen_treppe() {
 	}
 	$jetzt = dct_frauen_daten()['jetzt'] ?? null;
 	if ( $jetzt ) {
-		$html .= '<li style="--i:' . ( ++$i ) . ';--l:2" class="ist-offen"><small>' . dct_frauen_kurz( $jetzt['jahr'] ) . '</small><b><span class="screen-reader-text">2. Bundesliga, zur Winterpause Platz </span>' . dct_frauen_platz( $jetzt['tabelle'] ) . '</b></li>';
+		$html .= '<li style="--i:' . ( ++$i ) . ';--l:2" class="ist-offen"><small>' . dct_frauen_kurz( $jetzt['jahr'] ) . '</small><b><span class="screen-reader-text">2. Bundesliga, ' . ( dct_frauen_pause() ? 'zur Winterpause' : 'bisher' ) . ' Platz </span>' . dct_frauen_platz( $jetzt['tabelle'] ) . '</b></li>';
 	}
 	return $html . '</ol></div>';
 }
@@ -116,13 +116,37 @@ function dct_frauen_punkte( $tore ) {
 
 /** Große Tage. Jeder Eintrag: wann, große Zahl, was sie zählt, Überschrift, Text, Quelle, Foto aus dem Lager (falls es da ist). */
 function dct_frauen_tage() {
+	$dfb = fn( $pfad, $name = 'DFB' ) => array( $name, 'https://www.dfb.de/news/' . $pfad );
 	return array(
-		array( '2020/21', '11', 'Tore', 'Torschützenkönigin und abgestiegen', 'Sarah Abu Sabbah schießt elf Tore, so viele wie sonst niemand in der Staffel Nord. Die ganze Mannschaft kommt auf 22. Gladbach wird trotzdem nur Sechster und muss gegen Hoffenheims zweite Mannschaft um die Liga spielen. 0:1, 1:2, abgestiegen.', array( 'Wikipedia', 'https://de.wikipedia.org/wiki/2._Frauen-Bundesliga_2020/21' ), 'frauen-abu-sabbah' ),
-		array( '11. Juni 2023', '9.000', 'Zuschauer', 'Aufstieg im großen Stadion', 'So viele hatten Gladbachs Frauen noch nie. Im Aufstiegsspiel gegen Elversberg schlägt Tichelkamp nach vier Minuten einen Freistoß von der Seitenlinie vors Tor, als Flanke gedacht, und der Ball ist drin. 2:1, eine Woche später noch ein 3:1. Drei der fünf Tore schießt Sarah Schmitz. Sie ist Polizistin und hatte wegen der Schichten schon einmal aufgehört.', array( 'DFB', 'https://www.dfb.de/news/detail/gladbach-aufstiegsheldin-schmitz-mit-fussball-fast-abgeschlossen-252675/' ), 'frauen-schmitz' ),
-		array( '25. Mai 2024', '80.+1', 'Minute', 'Mit dem schwächeren Fuß zum Titel', 'Die B-Juniorinnen stehen im Endspiel um die deutsche Meisterschaft. Gegen Hoffenheim steht es 0:0, die Nachspielzeit läuft, und alle rechnen mit der Verlängerung. Da schießt Mia Giesen aus 20 Metern. Sie habe es „einfach mal mit meinem schwächeren linken Fuß probiert“, sagt sie danach.', array( 'DFB', 'https://www.dfb.de/news/detail/siegtorschuetzin-giesen-darauf-haben-wir-die-gesamte-saison-hingearbeitet-261748' ), 'frauen-giesen' ),
-		array( '8. September 2024', '18', 'Elfmeter', 'Elfmeter bis zum Umfallen', 'Im Pokal ist der 1. FC Köln da, eine Liga höher. Nach der Verlängerung steht es 1:1, nach 18 Elfmetern 8:7. Den letzten hält Jil Frehse, 20 Jahre alt. Am nächsten Morgen hat sie ihren ersten richtigen Arbeitstag bei der Polizei. Gladbach schlägt auch noch Essen und kommt bis ins Viertelfinale.', array( 'DFB', 'https://www.dfb.de/news/detail/gladbachs-elfmeterheldin-frehse-am-ende-ist-es-ein-nervenspiel-264246' ), 'frauen-frehse' ),
-		array( '27. September 2026', '74.', 'Minute', 'Eine halbe Stunde lang besser als Bayern', 'Wieder im Borussia-Park, wieder Pokal, 6.608 Zuschauer. Mia Giesen köpft an die Latte, mit der letzten Aktion vor der Pause trifft Luca Graf. Bis zur 74. Minute führt der Zweitligist gegen den FC Bayern. Dann kommen zwei Ecken, beide macht Vanessa Gilles rein, 1:2.', array( 'FC Bayern', 'https://fcbayern.com/frauen/de/news/spielberichte/2026/09/spielbericht-borussia-moenchengladbach-fc-bayern-frauen' ), 'frauen-bayern-2026' ),
+		array( '2020/21', '11', 'Tore', 'Torschützenkönigin und abgestiegen', 'Sarah Abu Sabbah schießt elf Tore, so viele wie sonst niemand in der Staffel Nord. Die ganze Mannschaft kommt auf 22. Gladbach wird trotzdem nur Sechster und muss gegen Hoffenheims zweite Mannschaft um die Liga spielen. 0:1, 1:2, abgestiegen.', array( array( 'Wikipedia', 'https://de.wikipedia.org/wiki/2._Frauen-Bundesliga_2020/21' ) ), 'frauen-abu-sabbah' ),
+		array( '11. Juni 2023', '9.000', 'Zuschauer', 'Eigentlich eine Flanke', 'So viele hatten Gladbachs Frauen noch nie. Im Borussia-Park schlägt Emily Tichelkamp gegen Elversberg nach vier Minuten einen Freistoß von der Seitenlinie vors Tor, als Flanke gedacht, und der Ball ist drin. 2:1. Eine Woche später gewinnt Gladbach in Göttelborn 3:1 und ist zurück in der zweiten Liga. Drei der fünf Tore schießt Sarah Schmitz. Sie ist Polizistin und hatte wegen der Schichten schon einmal aufgehört.', array( $dfb( 'detail/aufstiegsspiele-hsv-auf-kurs-gladbach-knapp-vorne-252353/', 'DFB zum Spiel' ), $dfb( 'detail/gladbach-aufstiegsheldin-schmitz-mit-fussball-fast-abgeschlossen-252675/', 'DFB über Sarah Schmitz' ) ), 'frauen-schmitz' ),
+		array( '25. Mai 2024', '80.+1', 'Minute', 'Mit dem schwächeren Fuß zum Titel', 'Die B-Juniorinnen stehen im Endspiel um die deutsche Meisterschaft. Gegen Hoffenheim steht es 0:0, die Nachspielzeit läuft, und alle rechnen mit der Verlängerung. Da schießt Mia Giesen, 15 Jahre alt, aus 20 Metern. Sie habe es „einfach mal mit meinem schwächeren linken Fuß probiert“, sagt sie danach.', array( $dfb( 'detail/last-minute-sieg-gladbach-feiert-erste-meisterschaft-261731/', 'DFB zum Endspiel' ), $dfb( 'detail/siegtorschuetzin-giesen-darauf-haben-wir-die-gesamte-saison-hingearbeitet-261748', 'DFB im Gespräch mit Mia Giesen' ) ), 'frauen-giesen' ),
+		array( '8. September 2024', '18', 'Elfmeter', 'Elfmeter bis zum Umfallen', 'Im Pokal kommt Bundesligist Köln ins Grenzlandstadion. Nach der Verlängerung steht es 1:1, nach 18 Elfmetern 8:7. Den letzten hält Jil Frehse, 20 Jahre alt. Am nächsten Morgen hat sie ihren ersten richtigen Arbeitstag bei der Polizei. Gladbach schlägt auch noch Essen und kommt bis ins Viertelfinale.', array( $dfb( 'detail/gladbachs-elfmeterheldin-frehse-am-ende-ist-es-ein-nervenspiel-264246', 'DFB über Jil Frehse' ), $dfb( 'bremen-wolfsburg-und-moenchengladbach-erreichen-viertelfinale', 'DFB zum Achtelfinale' ) ), 'frauen-frehse' ),
+		array( '27. September 2026', '74.', 'Minute', 'Eine halbe Stunde vorn gegen Bayern', 'Wieder Pokal, diesmal im Borussia-Park, 6.608 Zuschauer. Mia Giesen, inzwischen in der ersten Mannschaft, köpft an die Latte, und mit der letzten Aktion vor der Pause trifft Luca Graf. Bis zur 74. Minute führt der Zweitligist gegen den FC Bayern. Dann kommen zwei Ecken, beide macht Vanessa Gilles rein, 1:2.', array( array( 'FC Bayern', 'https://fcbayern.com/frauen/de/news/spielberichte/2026/09/spielbericht-borussia-moenchengladbach-fc-bayern-frauen' ) ), 'frauen-bayern-2026' ),
 	);
+}
+
+/**
+ * Spielerinnen, von denen es ein freies Foto gibt: Kürzel im Fotolager => Bildausschnitt.
+ */
+function dct_frauen_gesichter() {
+	return array_intersect_key(
+		array(
+			'frauen-tiffany-cameron-2018'        => '50% 30%',
+			'frauen-madeline-gier-2018'          => '55% 30%',
+			'frauen-christina-bellinghoven-2011' => '50% 12%',
+			'frauen-vanessa-fuerst-2017'         => '50% 22%',
+			'frauen-madita-giehl-2014'           => '42% 30%',
+			'frauen-yvonne-zielinski-2018'       => '52% 30%',
+		),
+		dct_lager()
+	);
+}
+
+/** Steht in den Daten, wann es nach der Winterpause weitergeht, zählt die Tabelle als Stand zur Winterpause: 1 vor diesem Tag, 2 danach, sonst 0. */
+function dct_frauen_pause() {
+	$weiter = dct_frauen_daten()['jetzt']['weiter'] ?? '';
+	return $weiter ? ( wp_date( 'Y-m-d' ) < $weiter ? 1 : 2 ) : 0;
 }
 
 /** Kleine Treppe für die Kachel im Archiv und auf der Startseite. */

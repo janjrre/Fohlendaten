@@ -23,7 +23,7 @@ foreach ( $dct_fertig as $dct_i => $dct_z ) {
 	<section class="vorzeit" id="vorher" aria-labelledby="z-vorher">
 		<h2 class="ueberschrift" id="z-vorher">Davor: viermal rauf, zweimal runter</h2>
 		<p>Bis zum Aufstieg 1965 spielte Borussia im Westen. Die Oberliga war bis 1963 die höchste Klasse, in Deutschland gab es fünf davon. Jedes Kästchen ist ein Ligaspiel.</p>
-		<ul class="vorzeit__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Unentschieden</li><li class="ist-n">Niederlage</li></ul>
+		<ul class="vorzeit__legende" aria-hidden="true"><li class="ist-s">Sieg</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul>
 		<?php echo dct_vorzeit_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<p class="klein">Abschlusstabellen: RSSSF, Gerd Heuser und Andreas Werner. Von den drei Spielzeiten in der 2. Liga West nennt Wikipedia Platz, Tore und Punkte, aber keine Siege. In den ersten beiden davon gab es zwei Gruppen. Bei gleichen Punkten zählte damals der Torquotient.</p>
 	</section>

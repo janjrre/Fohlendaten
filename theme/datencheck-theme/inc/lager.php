@@ -162,10 +162,10 @@ function dct_lager_portraets() {
 	return $aus;
 }
 
-/** „Wer die kleinen Porträts aufgenommen hat …“ für Listen mit Porträts. */
+/** „Manche der kleinen Porträts sind erst Jahre …“ für Listen mit Porträts. */
 function dct_lager_portraet_satz() {
 	$seite = dct_lager() ? dct_seite( 'bildnachweise' ) : null;
-	return $seite ? ' Wer die kleinen Porträts aufgenommen hat, steht bei den <a href="' . esc_url( get_permalink( $seite ) . '#portraets' ) . '">Bildnachweisen</a>.' : '';
+	return $seite ? ' Manche der kleinen Porträts sind erst Jahre nach der Zeit in Gladbach entstanden. Wann und von wem, steht bei den <a href="' . esc_url( get_permalink( $seite ) . '#portraets' ) . '">Bildnachweisen</a>.' : '';
 }
 
 /** Fotos fürs Album „Gladbach in Bildern“: die mit „al“, wenn sie dort nicht schon aus der Mediathek stehen. */

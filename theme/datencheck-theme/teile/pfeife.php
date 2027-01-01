@@ -19,7 +19,7 @@ $dct_nach   = array( $dct_abc[ $dct_nr - 1 ] ?? null, $dct_abc[ $dct_nr + 1 ] ??
 		</div>
 		<section class="pfeife__erster" aria-label="Alle Ergebnisse">
 			<?php echo dct_pfeife_karte( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-			<?php if ( count( $dct_p['spiele'] ) > 1 ) : ?><ul class="pfeife__legende"><li class="ist-s">Sieg für Gladbach</li><li class="ist-u">Unentschieden</li><li class="ist-n">Niederlage</li></ul><?php endif; ?>
+			<?php if ( count( $dct_p['spiele'] ) > 1 ) : ?><ul class="pfeife__legende"><li class="ist-s">Sieg für Gladbach</li><li class="ist-u">Remis</li><li class="ist-n">Niederlage</li></ul><?php endif; ?>
 		</section>
 	</header>
 	<?php if ( $dct_g ) : ?>

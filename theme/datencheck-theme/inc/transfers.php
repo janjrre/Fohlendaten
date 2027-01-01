@@ -217,8 +217,8 @@ function dct_transfers_eintrag( $e ) {
 		$belege = '<details><summary>' . ( $gruende ? 'Gründe und Quellen' : 'Quellen' ) . '<span class="screen-reader-text"> zu ' . esc_html( $e['name'] ) . '</span></summary><div>' . $belege . '</div></details>';
 	}
 	$stufe   = '';
-	if ( 'gerücht' === $e['art'] ) {
-		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke">Gerücht</span> <b>' . esc_html( DCT_STUFEN[ $e['stufe'] ][0] ) . '</b>' . dct_transfers_balken( $e['stufe'] ) . '</p>';
+	if ( 'gerücht' === $e['art'] && ! $klein ) {
+		$stufe = '<p class="geruecht__stufe"><b>' . esc_html( DCT_STUFEN[ $e['stufe'] ][0] ) . '</b>' . dct_transfers_balken( $e['stufe'] ) . '</p>';
 	} elseif ( 'bestätigt' === $e['art'] ) {
 		$stufe = '<p class="geruecht__stufe"><span class="geruecht__marke ist-fest">Bestätigt</span></p>';
 	}
@@ -227,6 +227,22 @@ function dct_transfers_eintrag( $e ) {
 		. ( $e['worum'] ? '<p>' . implode( '</p><p>', array_map( 'esc_html', $e['worum'] ) ) . '</p>' : '' )
 		. ( $beitrag && 'publish' === get_post_status( $beitrag ) ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $beitrag ) ) . '">' . esc_html( get_the_title( $beitrag ) ) . '</a></p>' : '' )
 		. $belege . '</div></article>';
+}
+
+/**
+ * Die Gerüchte einer Richtung, das sicherste zuerst. Was unwahrscheinlich ist, steht danach knapp beisammen, die Stufe nur einmal darüber.
+ */
+function dct_transfers_eintraege( $liste ) {
+	$html = '';
+	$rest = '';
+	foreach ( $liste as $e ) {
+		if ( 'gerücht' === $e['art'] && 1 === $e['stufe'] ) {
+			$rest .= dct_transfers_eintrag( $e );
+		} else {
+			$html .= dct_transfers_eintrag( $e );
+		}
+	}
+	return $html . ( $rest ? '<div class="geruecht--' . esc_attr( $liste[0]['richtung'] ) . '"><p class="geruecht__rest"><b>' . esc_html( DCT_STUFEN[1][0] ) . '</b>' . dct_transfers_balken( 1 ) . '<span>Hier klappt ' . esc_html( DCT_STUFEN[1][1] ) . ' Wechseln.</span></p>' . $rest . '</div>' : '' );
 }
 
 /**

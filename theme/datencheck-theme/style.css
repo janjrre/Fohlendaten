@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.102.0
+Version: 4.103.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -40,7 +40,7 @@ Text Domain:  datencheck
 	--streifen-q: linear-gradient(var(--streifen)); --streifen-h: linear-gradient(90deg, var(--streifen));
 	--leiste: 0px; --grund: #fff; --gegen: #8d9a92; --balken: #b7c1ba;
 	/* Remis auf hellem Grund; auf dunklem Grund: Text, leiser Text, Linie, Remis, Niederlage */
-	--remis: #b7c1ba; --d-text: #dbe3de; --d-leise: #aebab3; --d-linie: rgb(255 255 255 / .24); --d-remis: #93a098; --d-nieder: #566a5f;
+	--remis: #b7c1ba; --d-text: #dbe3de; --d-leise: #aebab3; --d-linie: rgb(255 255 255 / .24); --d-remis: #c3cdc6; --d-nieder: #55655c;
 	/* Namen, die das Plugin erwartet */
 	--dc-gruen: var(--gruen); --dc-text: var(--schwarz); --dc-grau: var(--grau); --dc-flaeche: var(--hell); --dc-linie: var(--linie); --dc-schrift-ui: var(--text); --dc-breite-seite: none;
 }
@@ -940,6 +940,8 @@ mark.offen { padding: 0 .25rem; }
 .grenze__legende li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .45rem; background: var(--d-nieder); vertical-align: -.05rem; }
 .grenze__legende .ist-drin::before { background: var(--gruen-hell); }
 .grenze__legende .ist-relegation::before { background: var(--d-remis); }
+/* Vor dem ersten Tipp steht noch nichts fest: alle Kästchen gleich, die Legende lässt nur ihren Platz frei. */
+.rechner__innen:not(.ist-getippt) .grenze i { background: var(--d-remis); } .rechner__innen:not(.ist-getippt) .grenze__legende { visibility: hidden; }
 
 .rechner__tafel { display: contents; }
 .rechner__stand, .rechner__frueher { background: var(--schwarz); color: #fff; }
@@ -1567,7 +1569,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .probe > p { max-width: 30em; margin-top: .75rem; } .probe h3 { margin-top: 1.5rem; font: 700 var(--t3)/1.35 var(--text); letter-spacing: 0; }
 .probe ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.4rem, 1fr)); gap: 3px; margin-top: .5rem; list-style: none; }
 .probe li { display: flex; align-items: center; gap: .5rem; padding: .5rem .5rem; background: var(--schwarz); color: #fff; line-height: 1.2; font-weight: 600; } .probe li b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; }
-.probe small { display: block; white-space: nowrap; font-size: var(--t1); font-weight: 400; } .probe .ist-drin li { background: var(--gruen); }
+.probe small { display: block; white-space: nowrap; font-size: var(--t1); font-weight: 400; } .probe .ist-drin li { background: var(--remis); color: var(--schwarz); }
 .prognose__weg { padding: 2rem var(--seite) 3rem; background: var(--hell); } .prognose__weg > div > p { max-width: 40em; margin-top: .75rem; } .prognose__weg .pokale__text { margin-inline: 0; } .titelkopf + .prognose__weg .wege { margin-top: 0; }
 @media (max-width: 22.99rem) { .prognose__feld { grid-template-columns: minmax(0, 1fr) 5.8rem; } .hanteln li { grid-template-columns: 7.1rem minmax(0, 1fr); } .hanteln small span { display: none; } }
 @media (min-width: 40rem) {
@@ -2638,7 +2640,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__kopf :is(.rubrik, .live__tore .ist-wir b) { color: var(--gruen-hell); } .zettel__kopf .klein { color: var(--leise); }
 .zettel__kopf h1 { margin: .25rem 0 1.5rem; font-size: var(--g6); line-height: 1; text-wrap: balance; }
 .zettel__satz { max-width: 34em; margin: -.5rem 0 1.4rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); text-wrap: pretty; }
-.zettel__wege { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .5rem; }
+.zettel__wege { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .5rem; } .zettel__los { flex: 1 0 100%; margin-block: .5rem .75rem; }
 .fuehrung__fehlt { font-size: var(--t2); color: var(--grau); }
 .zettel__zusatz, .zettel__pokal { margin-top: .5rem; color: var(--leise); }
 .zettel__pokal { font-size: var(--t4); }
@@ -3416,7 +3418,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .geruecht h3 { font-size: var(--g4); }
 .geruecht h4 { margin-bottom: .5rem; font-size: var(--g1); }
 .geruecht__wer { margin-top: .35rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
-.geruecht__stufe { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; margin-top: .75rem; }
+.geruecht__stufe { display: grid; justify-items: start; gap: .35rem; margin-top: .75rem; }
 .geruecht__stufe b { font: 900 var(--g3)/1 var(--titel); }
 .geruecht__marke { padding: .15rem .45rem; border: 1.5px solid var(--schwarz); font-size: var(--t2); font-weight: 600; line-height: 1.3; }
 .geruecht__marke.ist-fest { border-color: var(--gruen); background: var(--gruen); color: #fff; }
@@ -3443,9 +3445,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Unwahrscheinliches und Erledigtes nimmt weniger Platz ein. */
 :is(.transfers__weg .geruecht, .geruecht.ist-klein) { border-top-width: 1px; }
 .transfers__weg .geruecht h3 { font-size: var(--g2); }
-.geruecht.ist-klein { row-gap: .75rem; margin-top: .5rem; padding-bottom: 1rem; }
+.geruecht.ist-klein { row-gap: .5rem; margin-top: .25rem; padding: .85rem 0 .5rem; }
 .geruecht.ist-klein h3 { font-size: var(--g3); }
-.geruecht.ist-klein .geruecht__stufe b { font-size: var(--g2); }
+.geruecht.ist-klein .geruecht__wer { margin-top: .2rem; } .geruecht.ist-klein details { margin-top: 0; }
+.geruecht__rest { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 3px solid var(--schwarz); } .geruecht__rest b { font: 900 var(--g4)/1 var(--titel); } .geruecht__rest span:last-child { font-size: var(--t2); color: var(--grau); } .geruecht__rest + .geruecht { margin-top: 1rem; }
 .geruecht summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 .geruecht details { margin-top: .25rem; }
 .geruecht details > div { padding: .5rem 0 .75rem; } .geruecht details > div > * + :is(div, h4) { margin-top: 1.25rem; }
@@ -3689,7 +3692,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .gegenueber tbody :is(th, td) { padding: .55rem 0; border-top: 1px solid var(--linie); vertical-align: middle; } .gegenueber td:first-child { text-align: right; }
 .gegenueber tbody th { padding-inline: .5rem; font-size: var(--t2); font-weight: 400; line-height: 1.2; text-align: center; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; } .gegenueber th small { display: block; font-size: var(--t1); color: var(--grau); }
 .gegenueber td b { display: block; font: 500 var(--g2)/1 var(--titel); } .gegenueber .ist-besser b { font-weight: 900; } 
-.gegenueber td i { display: block; width: var(--w); height: .7rem; margin-top: .3rem; background: var(--gruen); } .gegenueber td:first-child i { margin-left: auto; } .gegenueber td:last-child i { background: var(--schwarz); }
+.gegenueber td i { display: block; width: var(--w); height: .7rem; margin-top: .3rem; background: var(--gruen); } .gegenueber td:first-child i { margin-left: auto; } .gegenueber td:last-child i { background: var(--gegen); }
 .zweikampf [data-bild] { margin-top: 2rem; }
 .zweikampf__paare { padding: 0 var(--seite) .5rem; } .zweikampf__paare .wege { margin-top: 1rem; }
 
@@ -4157,7 +4160,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 18em) { .treppen__bild { grid-template-columns: minmax(0, 1fr) 2rem; } .treppen__achse span:not(:first-child) { display: none; } }
 /* Namen und Jahre ragen über den Rand des Bildes. Der dunkle Grund reicht deshalb etwas weiter. */
 @media (forced-colors: active) { .treppen__feld { forced-color-adjust: none; background: #0a1210; box-shadow: 0 -1.5rem 0 #0a1210, 0 .4rem 0 #0a1210; color: #fff; } }
-@media print { .treppen { padding-inline: 0; background: none; } .treppen__name { text-shadow: none; } .treppen :is(h2, p, b, span, a, .treppen__kopf b) { color: #000; } .treppen__eine { stroke: var(--gruen); } .treppen__alle { stroke: #93a098; } }
+@media print { .treppen { padding-inline: 0; background: none; } .treppen__name { text-shadow: none; } .treppen :is(h2, p, b, span, a, .treppen__kopf b) { color: #000; } .treppen__eine { stroke: var(--gruen); } .treppen__alle { stroke: #c3cdc6; } }
 
 /* ---------- Ein Trainer ---------- */
 /* Kopf, Anzeigetafel, Fakten und Schützen sehen aus wie bei den Torjägern. Hier steht nur, was anders ist. */
@@ -4657,7 +4660,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.wand, .wand__zeit a, .wand__zeit :is(.ist-1, .ist-2) a, .wand .titelkopf__satz, .wand .wand__quelle, .mann__kopf, .mann__bahn, .mann__bahn :is(small, li span), .mann__kopf figcaption { background: none; color: #000; } .wand__zeit, .mann__jahre li { break-inside: avoid; } .wand__wahl, .wand__zufall { display: none; }
 	.mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .mann__bahn i { background: #e4e8e5; } .mann__bahn .ist-wir i::before { background: var(--gruen); } .mann__kopf figure img { width: auto; max-width: 100%; max-height: 8cm; } .mann__kopf figure { break-inside: avoid; }
 }
-@media (forced-colors: active) { .mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { forced-color-adjust: none; } .mann :is(h1, .mann__zahlen b) { color: CanvasText; } .mann :is(h1, .mann__zahlen b, .mann__eins b, .mann__eigen b, .mann__zitat) { forced-color-adjust: none; color: CanvasText !important; } .wand__wahl button { border: 1px solid ButtonText; } .wand__wahl [aria-pressed="true"] { background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .mann :is(.mann__bahn i, .mann__bahn i::before, .mann__jahre li p i) { forced-color-adjust: none; } .mann :is(h1, .mann__zahlen b) { color: CanvasText; } .mann :is(h1, .mann__zahlen b, .mann__eins b, .mann__eigen b, .mann__zitat, .mann__zitat small) { forced-color-adjust: none; color: CanvasText !important; } .wand__wahl button { border: 1px solid ButtonText; } .wand__wahl [aria-pressed="true"] { background: Highlight; color: HighlightText; } }
 
 /* Geburtstage der Gladbacher: im Kalenderblatt und auf der Seite „Geburtstag“ */
 .blatt__geboren { padding-top: .5rem; border-top: 1px solid var(--d-linie); line-height: 1.7; }
@@ -4702,7 +4705,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 /* ---------- Große Seite eines Gladbachers: Zwischenüberschriften, zweites Foto und der Hinweiskasten ---------- */
 .wand__lang { padding: .75rem var(--seite) 2rem; } .wand__lang h2 { font: 900 var(--g3)/1 var(--titel); } .mann__weiter { padding: 3rem var(--seite) 0; }
 .erzaehlt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; margin-top: 1rem; list-style: none; } .erzaehlt a { display: block; color: inherit; text-decoration: none; }
-.erzaehlt img { display: block; width: 100%; max-width: none !important; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; } .erzaehlt b { display: block; margin-top: .7rem; font: 900 var(--g2)/1.05 var(--titel); } .erzaehlt span { display: block; margin-top: .35rem; line-height: 1.4; }
+.erzaehlt img { display: block; width: 100%; max-width: none !important; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: var(--ausschnitt, 50% 12%); } .erzaehlt b { display: block; margin-top: .7rem; font: 900 var(--g2)/1.05 var(--titel); } .erzaehlt span { display: block; margin-top: .35rem; line-height: 1.4; }
 .wand__lang :is(.erzaehlt span, .bildtext) { color: var(--d-text); } .wand__lang .bildtext a { color: #fff; } @media (hover: hover) { .erzaehlt a:hover b { text-decoration: underline; text-underline-offset: .15em; } }
 @media (max-width: 24rem) { .erzaehlt span { -webkit-hyphens: auto; hyphens: auto; } } @media (min-width: 60rem) { .erzaehlt { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
 .wand__regel { max-width: 46em; margin-top: .75rem; line-height: 1.5; color: var(--d-text); }
@@ -4710,7 +4713,8 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__dazu { max-width: 38rem; margin-top: 2.25rem; } .mann__dazu.hat-hochbild { max-width: 20rem; } .mann__dazu.ist-klein { max-width: 22rem; } .mann__dazu img { display: block; width: 100%; height: auto; }
 .mann__dazu figcaption { padding-top: .6rem; font-size: var(--t2); line-height: 1.45; } .mann__dazu small { display: block; margin-top: .25rem; font-size: var(--t1); color: var(--grau); }
 .mann__hinweis { max-width: 38rem; margin-top: 2rem; padding: 1.1rem 1.25rem 1.25rem; border-left: 6px solid var(--gruen); background: var(--hell); line-height: 1.6; }
-.mann__hinweis a { display: inline-block; max-width: 100%; padding-block: .45rem; font-weight: 700; overflow-wrap: anywhere; }
+.mann__zitat small { display: block; margin-top: .6rem; font: 400 var(--t2)/1.4 var(--text); letter-spacing: 0; color: var(--grau); }
+.mann__hinweis a { display: inline-block; max-width: 100%; margin-block: -.45rem; padding-block: .45rem; font-weight: 700; overflow-wrap: anywhere; }
 /* Am Rechner steht das zweite Foto rechts unter den Listen und bleibt beim Lesen stehen, am Handy mitten in der Geschichte. */
 .mann__dazu--rand { display: none; }
 @media (min-width: 60rem) {
@@ -4725,13 +4729,13 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .halle__oben { display: grid; gap: 1.25rem; padding: 2.5rem var(--seite) 1.75rem; }
 .halle__oben :is(h1, h2) { font: 900 min(17.5vw, 9.5rem)/.86 var(--titel); letter-spacing: -.01em; -webkit-hyphens: manual; hyphens: manual; } .halle__oben h2 a { display: inline; text-decoration: none; }
 @media (hover: hover) { .halle__oben h2 a:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .08em; } }
-.halle__oben p { max-width: 30em; font-size: var(--t4); line-height: 1.5; } .halle .suche { margin-top: 1.25rem; } .halle .suche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.halle__oben p { max-width: 30em; font-size: var(--t4); line-height: 1.5; } .halle .suche { margin-top: 1.25rem; } .halle__oben .halle__beispiele { margin-top: .25rem; font-size: var(--t3); } .halle__beispiele a { display: inline-block; margin-block: -.6rem; padding-block: .6rem; color: inherit; }
 .halle .suche input { border-color: #fff; } .halle .suche button { background: var(--schwarz); }
 .halle__wand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; overflow: hidden; background: var(--gruen); } .halle__wand ul { display: contents; list-style: none; }
 .halle__wand > a { display: block; aspect-ratio: 1; background: var(--schwarz); } .halle__wand > a:nth-of-type(n + 13) { display: none; }
 .halle__wand img { display: block; width: 100%; max-width: none !important; height: 100%; object-fit: cover; }
 .halle__wand li { position: relative; grid-column: 1 / span 3; grid-row: 2; aspect-ratio: 3/4; min-height: 0; background: var(--schwarz); } .halle__wand li + li { grid-column: 4 / span 3; }
-.halle__wand li a { position: absolute; inset: 0; display: block; text-decoration: none; } .halle__wand li img { object-position: 50% 12%; }
+.halle__wand li a { position: absolute; inset: 0; display: block; text-decoration: none; } .halle__wand li img { object-position: var(--ausschnitt, 50% 12%); }
 .halle__wand li span { position: absolute; right: 1.25rem; bottom: 0; left: 0; padding: .6rem .75rem .55rem; background: var(--schwarz); } .halle__wand li b { display: block; font: 900 var(--g1)/1.05 var(--titel); } .halle__wand li small { display: none; margin-top: .3rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); }
 @media (hover: hover) { .halle__wand li a:hover b { text-decoration: underline; text-underline-offset: .12em; } .halle__wand > a:hover { outline: 4px solid #fff; outline-offset: -4px; } .halle__wand > a:hover img { opacity: .75; } }
 .halle__zahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem var(--seite) 1.5rem; list-style: none; }
@@ -5008,7 +5012,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .rekord h1 { font-size: var(--g7); } .rekord__kopf .titelkopf__satz { max-width: 30em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
 .rekord__hoch { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--d-linie); }
 .rekord__riesig { font: 900 min(38vw, 17rem)/.78 var(--titel); white-space: nowrap; letter-spacing: -.02em; color: var(--gruen-hell); } .rekord__dazu { max-width: 32em; margin-top: 1.25rem; line-height: 1.5; color: var(--d-text); } .rekord :is(.rekord__dazu, .rekord__danach) a { color: inherit; }
-.rekord__treppe { position: relative; margin-top: 1.75rem; } .rekord__treppe svg { display: block; width: 100%; height: 11rem; } .rekord__treppe path { fill: var(--gruen); }
+.rekord__treppe { position: relative; margin-top: 1.75rem; } .rekord__treppe svg { display: block; width: 100%; height: 11rem; } .rekord__treppe path { fill: var(--gruen); } .rekord__achse { display: flex; justify-content: space-between; margin-top: .4rem; font-size: var(--t2); line-height: 1.2; color: var(--d-leise); }
 .rekord__treppe ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: .2rem 1rem; margin-top: 1rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--d-text); } .rekord__treppe b { display: inline-block; min-width: 1.8em; font-variant-numeric: tabular-nums; color: #fff; }
 .rekord > :is(.rekord__tage, .rekord__kipp, .rekord__jahre, .rekord__leute, .rekord__fuss) { padding: 2.75rem var(--seite) 3rem; } .rekord > section > .unterzeile { max-width: 46em; }
 .rekord :is(ol, ul) { list-style: none; } .rekord__zahl { display: block; font: 900 var(--g7)/.85 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen); } .rekord .ist-schwach .rekord__zahl { color: var(--schwarz); } .rekord .ist-remis .rekord__zahl { color: #6f7d75; }
@@ -5016,7 +5020,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .rekord h3 { font: 700 var(--t4)/1.25 var(--text); } .rekord h3 + p { margin-top: .25rem; } .rekord li p { line-height: 1.45; text-wrap: pretty; } .rekord li p a { color: inherit; }
 .rekord__tage ul, .rekord__leute ul { font-size: var(--t3); line-height: 1.4; color: var(--grau); } :is(.rekord__tage ul, .rekord__leute ul, .rekord__danach) li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: .3rem 0; } .rekord__tage ul b, .rekord__leute ul b { font-variant-numeric: tabular-nums; color: var(--schwarz); } .rekord__tage ul a, .rekord__leute ul a { color: inherit; } .rekord .ist-ganz { grid-column: 1 / -1; } .rekord__danach { margin-top: 1rem; font-size: var(--t3); line-height: 1.4; color: var(--d-text); } .rekord__danach b { font-variant-numeric: tabular-nums; color: #fff; }
 .rekord__kipp { background: var(--hell); } .rekord__kipp ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 1.75rem 1rem; margin-top: 1.5rem; } .rekord__kipp > * + h2 { margin-top: 3rem; } .rekord__kipp details { margin-top: .9rem; } .rekord__kipp summary { padding: .7rem 0; }
-.rekord__verlauf { display: block; width: 100%; height: 4.5rem; background: #fff; } .rekord__verlauf .ist-vorn { fill: var(--gruen); } .rekord__verlauf .ist-hinten { fill: var(--schwarz); } .rekord__klein path { fill: var(--gruen); } .rekord__null { fill: none; stroke: #93a098; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rekord__verlauf { display: block; width: 100%; height: 4.5rem; background: #fff; } .rekord__verlauf .ist-vorn { fill: var(--gruen); } .rekord__verlauf .ist-hinten { fill: var(--schwarz); } .rekord__klein path { fill: var(--gruen); } .rekord__null { fill: none; stroke: #c3cdc6; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rekord__kipp li p { margin-top: .6rem; line-height: 1.3; } .rekord__kipp li b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .rekord__kipp li a { font-weight: 600; } .rekord__kipp li small { display: block; margin-top: .2rem; font-size: var(--t2); line-height: 1.35; color: var(--grau); }
 .rekord__jahre > ol { display: grid; gap: 2.5rem 3rem; margin-top: 1.75rem; } .rekord__jahre > ol > li { display: grid; gap: .9rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
 .rekord__saeulen > div { display: flex; align-items: flex-end; gap: 1px; height: 6rem; border-bottom: 1px solid var(--linie); } .rekord__saeulen i { flex: 1 1 0; min-width: 0; height: calc(var(--w) * 100%); background: #cfd6d1; } .rekord__saeulen .ist-hoch { background: var(--gruen); } .rekord__saeulen .ist-tief { background: var(--schwarz); }
@@ -5029,7 +5033,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (min-width: 60rem) {
 	.rekord__kopf { padding: 3rem var(--seite) 3.5rem; } .rekord__titel { display: grid; grid-template-columns: auto minmax(0, 27em); gap: 4rem; align-items: center; justify-content: space-between; } .rekord__kopf .titelkopf__satz { margin: 0; }
 	.rekord__hoch { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 2rem; align-items: end; margin-top: 3rem; padding-top: 2.5rem; } .rekord :is(.rekord__dazu, .rekord__danach) { grid-column: 1; max-width: 24em; } .rekord__treppe { grid-area: 1 / 2 / span 3; margin: 0 0 0 7rem; } .rekord__treppe svg { height: 28rem; }
-	.rekord__treppe ol { position: absolute; inset: 0; display: block; margin: 0; } .rekord__treppe b { min-width: 0; } .rekord__treppe li { position: absolute; right: calc(100% - var(--x)); bottom: var(--y); padding: 0 .5rem .2rem 0; line-height: 1.1; white-space: nowrap; }
+	.rekord__treppe ol { position: absolute; inset: 0 0 auto; display: block; height: 28rem; margin: 0; } .rekord__treppe b { min-width: 0; } .rekord__treppe li { position: absolute; right: calc(100% - var(--x)); bottom: var(--y); padding: 0 .5rem .2rem 0; line-height: 1.1; white-space: nowrap; }
 	.rekord > :is(.rekord__tage, .rekord__kipp, .rekord__jahre, .rekord__leute, .rekord__fuss) { padding-block: 4rem; } .rekord__tage > ol > li { grid-template-columns: 15rem minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: start; padding: 2rem 0; } .rekord__tage > ol > li > ul { grid-column: 3; margin-top: -.3rem; } .rekord__tage .rekord__zahl { font-size: var(--g8); }
 	:is(.rekord__jahre, .rekord__leute) > ol { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
 }
@@ -5273,11 +5277,12 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .frauen__treppe ol { margin-top: .5rem; border-top: 1px solid var(--d-linie); } .frauen__treppe li { display: grid; grid-template-columns: 3.6rem repeat(4, minmax(0, 1fr)); align-items: center; border-bottom: 1px solid var(--d-linie); } .frauen__treppe small { font-size: var(--t2); font-variant-numeric: tabular-nums; color: var(--d-leise); }
 .frauen__treppe b { grid-column: calc(6 - var(--l)); display: grid; place-items: center; min-height: 2.1rem; background: var(--bg); color: var(--fg); font: 900 var(--t4)/1 var(--titel); font-variant-numeric: tabular-nums; } .frauen__treppe li { --bg: #2c3f36; --fg: #fff; } .frauen__treppe .ist-auf { --bg: var(--gruen-hell); --fg: var(--schwarz); } .frauen__treppe .ist-ab { --bg: #fff; --fg: var(--schwarz); } .frauen__treppe .ist-offen { --bg: var(--schwarz); } .frauen__legende .ist-auf { background: var(--gruen-hell); } .frauen__legende .ist-ab { background: #fff; } .frauen__treppe .ist-offen b, .frauen__legende .ist-offen { box-shadow: inset 0 0 0 2px var(--d-remis); }
 .frauen__legende { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 1rem; font-size: var(--t2); color: var(--d-text); } .frauen__legende li { display: flex; gap: .5rem; align-items: center; } .frauen__legende i { flex: none; width: .9rem; height: .9rem; } .frauen__satz { max-width: 36em; margin-top: 1.5rem; line-height: 1.55; color: var(--d-text); }
-.frauen__tage li { padding: 1.5rem 0 1.75rem; border-top: 1px solid var(--linie); } .frauen__tage ul { margin-top: 1.5rem; } .frauen__zahl { font: 900 var(--g6)/.95 var(--titel); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--gruen); } .frauen__zahl small { font: 700 var(--t3)/1 var(--text); } .frauen__wann { margin-top: .75rem; font-size: var(--t2); color: var(--grau); } .frauen__tage h3 { font: 900 var(--g2)/1.1 var(--titel); } .frauen__tage li > div + div { margin-top: .6rem; } .frauen__tage .klein { margin-top: .6rem; } .frauen__tage figure { margin-top: 1.25rem; }
+.frauen__tage li { padding: 1.5rem 0 1.75rem; border-top: 1px solid var(--linie); } .frauen__tage ul { margin-top: 1.5rem; } .frauen__wann { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; justify-content: space-between; font-size: var(--t2); color: var(--grau); } .frauen__zahl { font-weight: 700; color: var(--gruen); } .frauen__zahl b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .frauen__tage h3 { margin-top: .5rem; font: 900 var(--g4)/1.05 var(--titel); text-wrap: balance; } .frauen__tage h3 + p { margin-top: .75rem; } .frauen__tage .klein { margin-top: .75rem; } .frauen__tage figure { margin-top: 1.25rem; }
 .frauen__tage p:not([class]) { max-width: 36em; line-height: 1.55; } .frauen .klein a { text-decoration: underline; }
 .frauen__oben { background: var(--hell); } .frauen__tafeln, .frauen__stand, .frauen__tore > div { grid-template-columns: minmax(0, 1fr); } .frauen__tafeln { display: grid; gap: 2.5rem 3rem; margin-top: 1.5rem; } .frauen__dazu p { max-width: 34em; line-height: 1.55; } .frauen__dazu p + p { margin-top: 1rem; } .frauen__dazu figure { max-width: 30rem; margin-top: 1.5rem; }
 .frauen__tafel { width: 100%; border-collapse: collapse; } .frauen__tafel caption { padding-bottom: .5rem; font: 900 var(--g1)/1.1 var(--titel); text-align: left; } .frauen__tafel :is(th, td) { padding: .3rem 0; border-top: 1px solid #ccd4ce; font-weight: 400; text-align: left; } .frauen__tafel thead :is(th, td) { padding-block: .2rem; border: 0; font-size: var(--t1); color: var(--grau); } .frauen__tafel :is(th, td):not(:first-child) { width: 4.4rem; text-align: center; } .frauen__tafel tbody th { padding-right: .75rem; }
 .frauen__tafel b { display: block; width: 3.6rem; margin: 0 auto; padding: .3rem 0; font-weight: 700; font-variant-numeric: tabular-nums; } .frauen__tafel .ist-s { background: var(--gruen); color: #fff; } .frauen__tafel .ist-u { background: var(--remis); color: var(--schwarz); } .frauen__tafel .ist-n { background: var(--schwarz); color: #fff; } .frauen__tafel .ist-offen { color: var(--grau); }
+.frauen__wer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; margin-top: 1.75rem; } .frauen .frauen__wer img { aspect-ratio: 1; }
 .frauen__tore { background: var(--schwarz); color: #fff; } .frauen__tore .unterzeile { color: var(--d-leise); } .frauen__tore > div { display: grid; gap: 2.5rem 4rem; margin-top: 1.75rem; } .frauen__tore h3 { font: 700 var(--t3)/1.3 var(--text); } .frauen__punkte { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: 1rem; } .frauen__punkte i { width: 1rem; height: 1rem; border-radius: 50%; background: var(--gruen-hell); } .frauen__punkte .ist-n { background: var(--d-nieder); } .frauen__punkte + p { margin-top: .9rem; font-size: var(--t2); color: var(--d-text); }
 .frauen__stand { display: grid; gap: 2.5rem 4rem; margin-top: 1.25rem; } .frauen__stand p { max-width: 36em; line-height: 1.55; } .frauen__stand .rolle { margin-top: 1.25rem; } .frauen > .frauen__fuss { padding-top: 0; } .frauen summary { min-height: 2.75rem; padding: .75rem 0; font-weight: 700; } .frauen__fuss .klein { max-width: 46em; margin-top: 1rem; }
 .frauen__klein rect { fill: #ffffff47; } .frauen__klein .ist-auf { fill: var(--gruen-hell); }
@@ -5288,11 +5293,11 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.frauen__treppe { --h: 4.4rem; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); margin-top: 1.5rem; border-bottom: 1px solid var(--d-linie); background: repeating-linear-gradient(to bottom, var(--d-linie) 0 1px, transparent 1px var(--h)); }
 	.frauen__ligen { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, var(--h)); gap: 0; padding: 0; font-size: var(--t2); font-stretch: 90%; } .frauen__ligen span { grid-column: 1; grid-row: var(--l); align-self: center; }
 	.frauen__treppe ol { display: grid; grid-template-columns: repeat(var(--anzahl), minmax(0, 1fr)); grid-template-rows: repeat(4, var(--h)); column-gap: 2px; margin: 0; border: 0; } .frauen__treppe li { grid-column: var(--i); grid-row: var(--l); display: flex; flex-direction: column-reverse; border: 0; background: var(--bg); } .frauen__treppe b { width: 100%; flex: 1; min-height: 0; padding-bottom: 1.15rem; font-size: var(--g1); } .frauen__treppe small { position: relative; z-index: 1; height: 0; margin-top: 0; transform: translateY(-1.4rem); font-size: var(--t1); line-height: 1.2; font-stretch: 78%; text-align: center; color: inherit; } .frauen__treppe li { align-items: stretch; color: var(--fg); } .frauen__treppe b { background: none; }
-	.frauen__tage li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 7fr) minmax(0, 11fr); gap: 2.5rem; padding: 2rem 0; } .frauen__zahl small { display: block; margin-top: .4rem; } .frauen__wann { margin-top: 0; } .frauen__tage h3 { margin-top: .25rem; } .frauen__tage li > div + div { margin-top: 0; }
+	.frauen__tage li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem; padding: 2rem 0; } .frauen__wann { display: block; padding-top: .35rem; } .frauen__zahl { display: block; margin-top: .6rem; font-size: var(--t3); } .frauen__zahl b { display: block; margin-bottom: .2rem; font-size: var(--g5); } .frauen__tage h3 { margin-top: 0; } .frauen__wer ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 	.frauen__tafeln { grid-template-columns: repeat(3, minmax(0, 1fr)); } .frauen__dazu { grid-column: auto; padding-top: 2.2rem; } .frauen__tore > div, .frauen__stand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 60rem) and (max-width: 74.99rem) { .frauen__treppe small span { display: none; } }
-@media (max-width: 18em) { .frauen__ligen { padding-left: 0; grid-template-columns: minmax(0, 1fr); } .frauen__ligen span { grid-column: 1; grid-row: auto; } .frauen__treppe li { grid-template-columns: 4.5em repeat(4, minmax(0, 1fr)); } .frauen__tafel { font-stretch: 84%; } .frauen__tafel :is(th, td):not(:first-child) { width: 3.1rem; } .frauen__tafel b { width: 2.9rem; } .frauen__tafel tbody th { padding-right: .3rem; } }
+@media (max-width: 18em) { .frauen__wer ul { grid-template-columns: minmax(0, 1fr); } .frauen__ligen { padding-left: 0; grid-template-columns: minmax(0, 1fr); } .frauen__ligen span { grid-column: 1; grid-row: auto; } .frauen__treppe li { grid-template-columns: 4.5em repeat(4, minmax(0, 1fr)); } .frauen__tafel { font-stretch: 84%; } .frauen__tafel :is(th, td):not(:first-child) { width: 3.1rem; } .frauen__tafel b { width: 2.9rem; } .frauen__tafel tbody th { padding-right: .3rem; } }
 @media (forced-colors: active) { .frauen :is(.frauen__treppe b, .frauen__legende i, .frauen__tafel b, .frauen__punkte i) { forced-color-adjust: none; } .frauen__treppe b { outline: 1px solid CanvasText; outline-offset: -1px; } .frauen__legende i { outline: 1px solid CanvasText; outline-offset: -1px; } .frauen__tafel .ist-offen { color: CanvasText; } .frauen__tafel .ist-n, .frauen__punkte .ist-n { outline: 1px solid CanvasText; outline-offset: -1px; } @media (min-width: 60rem) { .frauen__treppe li { forced-color-adjust: none; } } }
 @media print { .frauen > :is(div, section) { padding: 1rem 0 0 !important; background: none !important; } .frauen :is(h1, h2, h3, p, span, a, li, small, summary) { color: #000 !important; } .frauen :is(.frauen__treppe b, .frauen__legende i, .frauen__tafel b, .frauen__punkte i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .frauen__treppe li { --bg: #ccd4ce; --fg: #000; } .frauen__treppe .ist-offen { --bg: #fff; } .frauen__treppe .ist-ab b, .frauen__legende .ist-ab { box-shadow: inset 0 0 0 2px #000; } .frauen :is(li, tr, figure) { break-inside: avoid; } .frauen .unterzeile { break-after: avoid; } }
 

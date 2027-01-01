@@ -90,6 +90,10 @@ python3 werkzeuge/pokal.py 2027 DFB-Pokal "1. Runde" 2027-08-14 auswärts Muster
 
 Ein neuer Gegner fehlt auf der Karte „Auswärts“, bis `werkzeuge/landkarte.py` neu gelaufen ist. Heißt der Verein anders als sein Ort, kommt der Ort dort in `STADT`.
 
+## Die Frauen
+
+Die zweite Liga der Frauen gibt es bei OpenLigaDB nicht, deshalb rechnet die Seite nichts nach. In `daten/frauen.json` stehen die Saison von jetzt unter `jetzt` (Tabelle, Spiele, Tag unter `stand`) und jede frühere als Zeile in `spielzeiten`. Steht unter `jetzt` ein `weiter`, liest sich die Seite bis zu diesem Tag als Winterpause, danach steht dort „zur Winterpause“ und die Zahlen gelten als die vom Winter. Also nach dem ersten Spiel im neuen Jahr Tabelle und Spiele erneuern und `weiter` löschen, im Juni die Saison nach `spielzeiten` übernehmen.
+
 ## Einmal im Juni
 
 ```bash

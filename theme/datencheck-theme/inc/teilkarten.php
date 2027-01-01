@@ -5,7 +5,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Grün gewonnen, Grau unentschieden, Dunkel verloren, wie auf den Seiten: Fläche und Schrift. */
-const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#93a098', '#0a1210' ), 'n' => array( '#566a5f', '#ffffff' ) );
+const DCT_TB_AUSGANG = array( 's' => array( '#46c983', '#0a1210' ), 'u' => array( '#c3cdc6', '#0a1210' ), 'n' => array( '#55655c', '#ffffff' ) );
 
 /**
  * Ergebnisse als Kästchen, so groß wie möglich. Jedes Spiel ist array( Ausgang, Text ) oder null für ein offenes.
@@ -181,7 +181,7 @@ function dct_tb_trainer() {
 				$x = 632;
 				foreach ( $b as $k => $n ) {
 					$breit = $n / $lang * 536;
-					dct_tb_flaeche( $bild, $x, 30 + $i * $h, $breit, $h - 3, array( '#46c983', '#93a098', '#566a5f' )[ $k ] );
+					dct_tb_flaeche( $bild, $x, 30 + $i * $h, $breit, $h - 3, array( '#46c983', '#c3cdc6', '#55655c' )[ $k ] );
 					$x += $breit;
 				}
 			}
@@ -324,7 +324,7 @@ function dct_tb_fohlen() {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
 			foreach ( $punkte as $p ) {
 				$r = (int) round( ( $p[2] ? 10 : 5.5 ) * $f );
-				imagefilledellipse( $bild, (int) round( ( 634 + ( $p[0] - $ab ) / $weit * 530 ) * $f ), (int) round( ( 34 + ( 36 - $p[1] ) / 19.2 * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, $p[2] ? '#00803c' : '#93a098' ) );
+				imagefilledellipse( $bild, (int) round( ( 634 + ( $p[0] - $ab ) / $weit * 530 ) * $f ), (int) round( ( 34 + ( 36 - $p[1] ) / 19.2 * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, $p[2] ? '#00803c' : '#c3cdc6' ) );
 			}
 		},
 		'spur'   => array( count( $punkte ), $erster[0]['id'] ),
@@ -354,7 +354,7 @@ function dct_tb_wechsel() {
 					dct_tb_flaeche( $bild, 632 + $i * $b, $m - ( $n + 1 ) * $h, $b - 1.6, $h - 3, '#00803c' );
 				}
 				for ( $n = 0; $n < $z[1]; $n++ ) {
-					dct_tb_flaeche( $bild, 632 + $i * $b, $m + 6 + $n * $h, $b - 1.6, $h - 3, '#93a098' );
+					dct_tb_flaeche( $bild, 632 + $i * $b, $m + 6 + $n * $h, $b - 1.6, $h - 3, '#c3cdc6' );
 				}
 			}
 		},
@@ -460,7 +460,7 @@ function dct_tb_frauen() {
 		'titel'  => 'Die Frauen',
 		'rubrik' => count( $z ) . ' Spielzeiten, vier Ligen',
 		'jahr'   => '',
-		'fuss'   => 'Jedes Kästchen ist eine Saison. Grün: danach aufgestiegen',
+		'fuss'   => 'Ein Kästchen je Saison. Grün: aufgestiegen, weiß: abgestiegen',
 		'rechts' => function ( $bild ) use ( $z ) {
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
 			$b = 384 / count( $z );
@@ -473,7 +473,7 @@ function dct_tb_frauen() {
 				dct_tb_flaeche( $bild, (int) round( 782 + $b * $i++ ), 75 + 120 * ( $s['liga'] - 1 ), (int) round( $b - 3 ), 120, $s['dann'] > 0 ? '#46c983' : ( $s['dann'] < 0 ? '#ffffff' : '#3a5046' ) );
 			}
 		},
-		'spur'   => array( count( $z ) ),
+		'spur'   => array( count( $z ), 2 ),
 	);
 }
 
@@ -752,7 +752,7 @@ function dct_tb_zu_hause() {
 				foreach ( $spiele as $k => $s ) {
 					$t    = ( $k - ( $n - 1 ) / 2 ) / ( $n / 2 );
 					$hoch = $h * array( 's' => .76, 'u' => .5, 'n' => .24 )[ $s['art'] ];
-					dct_tb_flaeche( $bild, 900 + ( $k - ( $n - 1 ) / 2 ) * $b - $b * .38, 612 - $i * $h - 14 * ( 1 - $t * $t ) - $hoch, $b * .76, $hoch, array( 's' => '#46c983', 'u' => '#93a098', 'n' => '#566a5f' )[ $s['art'] ] );
+					dct_tb_flaeche( $bild, 900 + ( $k - ( $n - 1 ) / 2 ) * $b - $b * .38, 612 - $i * $h - 14 * ( 1 - $t * $t ) - $hoch, $b * .76, $hoch, array( 's' => '#46c983', 'u' => '#c3cdc6', 'n' => '#55655c' )[ $s['art'] ] );
 				}
 			}
 		},
@@ -780,7 +780,7 @@ function dct_tb_gladbacher_alle() {
 			$h = 570 / count( $band );
 			foreach ( $band as $i => $x ) {
 				$ist = $x[0] === $wer;
-				dct_tb_flaeche( $bild, 630 + ( $x[1] - $von ) / $jahre * 540, 30 + $i * $h - ( $ist ? 2 : 0 ), max( 4, ( $x[2] + 1 - $x[1] ) / $jahre * 540 - 1 ), $ist ? $h + 4 : max( 1, $h - .5 ), $ist ? '#00803c' : '#93a098' );
+				dct_tb_flaeche( $bild, 630 + ( $x[1] - $von ) / $jahre * 540, 30 + $i * $h - ( $ist ? 2 : 0 ), max( 4, ( $x[2] + 1 - $x[1] ) / $jahre * 540 - 1 ), $ist ? $h + 4 : max( 1, $h - .5 ), $ist ? '#00803c' : '#c3cdc6' );
 			}
 		},
 		'spur'   => array( count( $band ), $wer ),
@@ -881,9 +881,9 @@ function dct_tb_bank( $kurz ) {
 			foreach ( $d['spiele'] as $s ) {
 				$y = $oben + ( $d['oben'] + .5 - max( $s['stand'], $s['davor'] ) ) * $h;
 				if ( 'u' === $s['art'] ) {
-					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y - 3, max( 2.5, $b - $fug ), 6, '#93a098' );
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y - 3, max( 2.5, $b - $fug ), 6, '#c3cdc6' );
 				} else {
-					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y, max( 2.5, $b - $fug ), max( 6, $h - $fug ), 's' === $s['art'] ? '#46c983' : '#566a5f' );
+					dct_tb_flaeche( $bild, $links + $s['x'] * $b, $y, max( 2.5, $b - $fug ), max( 6, $h - $fug ), 's' === $s['art'] ? '#46c983' : '#55655c' );
 				}
 			}
 		},
@@ -1003,7 +1003,7 @@ function dct_tb_auswaerts() {
 				$d = (int) round( 2 * ( 3 + 1.7 * sqrt( count( $o['spiele'] ) ) ) * $f );
 				$n = $b[0] < $b[2];
 				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d + 2 * $f, $d + 2 * $f, dct_tb_farbe( $bild, $n ? '#a9b8b0' : '#0a1210' ) );
-				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d, $d, dct_tb_farbe( $bild, $n ? '#566a5f' : ( $b[0] > $b[2] ? '#46c983' : '#93a098' ) ) );
+				imagefilledellipse( $bild, $x( $o['x'] ), $y( $o['y'] ), $d, $d, dct_tb_farbe( $bild, $n ? '#55655c' : ( $b[0] > $b[2] ? '#46c983' : '#c3cdc6' ) ) );
 			}
 			imagefilledellipse( $bild, $x( 0 ), $y( 0 ), 15 * $f, 15 * $f, dct_tb_farbe( $bild, '#ffffff' ) );
 		},
@@ -1198,7 +1198,7 @@ function dct_tb_pfeife_felder( $spiele ) {
 		$feld   = min( 240, 548 / max( $breit, $hoch ) );
 		$links  = 900 - $feld * $breit / 2;
 		$oben   = 315 - $feld * $hoch / 2;
-		$farbe  = array( 's' => array( '#00803c', '#ffffff' ), 'u' => array( '#93a098', '#0a1210' ), 'n' => array( '#566a5f', '#ffffff' ), 'x' => array( '#202c27', '#ffffff' ) );
+		$farbe  = array( 's' => array( '#00803c', '#ffffff' ), 'u' => array( '#c3cdc6', '#0a1210' ), 'n' => array( '#55655c', '#ffffff' ), 'x' => array( '#202c27', '#ffffff' ) );
 		foreach ( $spiele as $i => $s ) {
 			$x = $links + $i % $breit * $feld;
 			$y = $oben + intdiv( $i, $breit ) * $feld;

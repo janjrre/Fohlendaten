@@ -47,7 +47,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 			<h2 class="rubrik"><?php echo $dct_vor ? 'Chancen in Prozent' : 'So standen die Chancen vor dem Anpfiff'; ?></h2>
 			<?php echo dct_chancen_html( $dct_c['chancen'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Wörter ?>
 			<?php $dct_tipp = dct_tipp_link( $dct_z['zeit'] ) . dct_heft_link( $dct_z['zeit'] ); ?>
-			<?php if ( $dct_vor && ( $dct_beitrag[0] || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag[0] ? '<p><a class="pfeil" href="' . esc_url( $dct_beitrag[0] ) . '">' . esc_html( $dct_beitrag[1] ) . '</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
+			<?php if ( $dct_vor && ( $dct_beitrag[0] || dct_elf_link() || $dct_tipp ) ) : ?><div class="zettel__wege"><?php echo ( $dct_beitrag[0] ? '<p class="zettel__los"><a class="knopf" href="' . esc_url( $dct_beitrag[0] ) . '">' . esc_html( $dct_beitrag[1] ) . '</a></p>' : '' ) . $dct_tipp . dct_elf_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- beides escaped ?></div><?php endif; ?>
 			<?php echo dct_spielbild( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php endif; ?>
@@ -57,7 +57,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 		<?php if ( $dct_form ) : ?>
 		<section class="vor__form" aria-labelledby="v-form">
 			<h2 class="ueberschrift" id="v-form"><?php echo $dct_knapp ? 'Die bisherigen Ligaspiele' : 'Die letzten fünf Ligaspiele'; ?></h2>
-			<?php if ( str_contains( implode( $dct_form ), '"ausschlag"' ) ) : ?><p class="unterzeile">Jede Zeile ist ein Spiel vom Anpfiff bis zum Abpfiff. Je höher der Balken, desto klarer die Führung oder der Rückstand.</p><?php endif; ?>
+			<?php if ( str_contains( implode( $dct_form ), '"ausschlag"' ) ) : ?><p class="unterzeile">Jede Zeile ist ein Spiel vom Anpfiff bis zum Abpfiff, H zu Hause, A auswärts. Oben liegt die Führung, unten der Rückstand. Je dicker der Balken, desto klarer.</p><?php endif; ?>
 			<?php foreach ( $dct_form as $dct_wer => $dct_html ) : ?>
 			<h3<?php echo 'Gladbach' === $dct_wer ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?><?php echo str_contains( $dct_html, '"ausschlag"' ) ? '<span aria-hidden="true"><i class="ist-vorn"></i>vorn <i class="ist-hinten"></i>hinten</span>' : ''; ?></h3>
 				<?php echo $dct_html; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>

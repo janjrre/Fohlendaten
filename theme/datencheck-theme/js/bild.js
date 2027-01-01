@@ -1,6 +1,6 @@
 /* Bild zum Teilen: zeichnet das Ergebnis im Browser auf eine Karte und zeigt sie zum Teilen oder Speichern. Hochgeladen wird nichts. */
 window.dctBild = ( () => {
-	const B = 1080, H = 1350, L = 132, BREIT = B - L - 72, WEISS = '#fff', SCHWARZ = '#0a1210', GRUEN = '#46c983', MATT = '#aebab3', DUMPF = '#566a5f', GRAU = '#93a098';
+	const B = 1080, H = 1350, L = 132, BREIT = B - L - 72, WEISS = '#fff', SCHWARZ = '#0a1210', GRUEN = '#46c983', MATT = '#aebab3', DUMPF = '#55655c', GRAU = '#c3cdc6';
 	const adresse = () => ( document.querySelector( 'link[rel="canonical"]' )?.href || location.origin + location.pathname );
 
 	/* Bricht den Text so um, dass die Zeilen ähnlich lang werden. */

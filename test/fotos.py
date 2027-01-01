@@ -55,7 +55,7 @@ for id, f in fotos.items():
         melde('Bildzeile endet mit Punkt, den setzt das Theme')
     if f.get('a') and f.get('a') == f.get('t'):
         melde('Bildbeschreibung wiederholt nur die Bildzeile')
-    if f.get('art', 'spieler') not in ('spieler', 'spiel', 'stadion', 'fans', 'trainer'):
+    if f.get('art', 'spieler') not in ('spieler', 'spiel', 'stadion', 'fans', 'trainer', 'frauen'):
         melde(f'unbekannte Art „{f["art"]}“')
     tag = str(f.get('tag', ''))
     if tag:

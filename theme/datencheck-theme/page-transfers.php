@@ -36,7 +36,8 @@ while ( have_posts() ) :
 			<?php if ( $dct_liste ) : ?>
 				<section class="transfers__teil" aria-labelledby="t-<?php echo esc_attr( $dct_id ); ?>">
 					<h2 class="ueberschrift" id="t-<?php echo esc_attr( $dct_id ); ?>"><?php echo esc_html( $dct_titel ); ?></h2>
-					<?php echo implode( '', array_map( 'dct_transfers_eintrag', $dct_liste ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+					<?php if ( 'bestaetigt' !== $dct_id ) : ?><p class="unterzeile"><?php echo esc_html( ( count( $dct_liste ) > 1 ? 'Alles Gerüchte' : 'Ein Gerücht' ) . ', bis ein Verein den Wechsel meldet.' . ( count( $dct_liste ) > 1 ? ' Das wahrscheinlichste steht oben.' : '' ) ); ?></p><?php endif; ?>
+					<?php echo dct_transfers_eintraege( $dct_liste ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</section>
 			<?php endif; ?>
 		<?php endforeach; ?>

@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Gezeichnet wird doppelt so groß und dann verkleinert, sonst hätten die Buchstaben Treppen.
 const DCT_TB_FEIN  = 2;
-const DCT_TB_STAND = 2;
+const DCT_TB_STAND = 3;
 
 function dct_tb_moeglich() {
 	return function_exists( 'imagettftext' ) && function_exists( 'imagecreatetruecolor' ) && function_exists( 'imagejpeg' );
