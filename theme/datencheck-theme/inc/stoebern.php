@@ -30,6 +30,7 @@ function dct_werkzeuge() {
 		'praesidenten-und-manager' => array( 'Präsidenten und Manager', 'Wer den Verein geführt hat, und was auf der Brust stand', 'praesident praesidenten vorstand manager sportdirektor sportchef geschaeftsfuehrer boss chef verein fuehrung sponsor sponsoren hauptsponsor trikot trikots trikotsponsor werbung ausruester puma beyer grashoff koenigs bonhof eberl ruessmann ruhrgas erdgas datsun tuborg trigema diebels belinea jever kyocera postbank flatex reuter', 'dunkel' ),
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele titel deutschland schweiz', 'dunkel' ),
+		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
 		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
 		'jahrhundertelf'  => array( 'Die Jahrhundertelf', 'Die Elf der Fans von 2000, und wer sonst noch gewählt wurde', 'jahrhundertelf jahrhundert elf jahrhundertmannschaft traumelf beste spieler legende legenden wahl gewaehlt fussballer des jahres torschuetzenkoenig torschuetzenkoenige goldener ball ballon dor weltfussballer hall of fame auszeichnung ehrung mannschaft des jahres', 'dunkel' ),
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
@@ -79,7 +80,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'fotos',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
 		),
@@ -184,6 +185,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_wechsel_silhouette();
 		case 'praesidenten-und-manager':
 			return dct_amt_silhouette();
+		case 'schiedsrichter':
+			return dct_pfeife_silhouette();
 		case 'wm-und-em':
 			return dct_turniere_silhouette();
 		case 'rekorde':
@@ -400,6 +403,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'rekorde':
 			$s = dct_rekord_hoechster();
 			return $s ? 'Vom ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' bis zu den Spielen, die schon verloren waren und dann doch nicht.' : $w['text'] . '.';
+		case 'schiedsrichter':
+			return 'Markus Merk pfiff 34-mal, und nur acht davon gewann Gladbach. Lag das an ihm? Wir haben 10.000-mal nachgerechnet.';
 		case 'praesidenten-und-manager':
 			return 'Zehn Präsidenten, neun Manager, zwölf Trikots: Seit 1949 liegt alles übereinander wie in einem Bohrkern.';
 		case 'jahrhundertelf':

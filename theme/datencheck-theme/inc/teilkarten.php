@@ -127,6 +127,69 @@ function dct_tb_spielzeit( $kurz ) {
 	);
 }
 
+/** „Alle Spielzeiten“: eine kleine Tabellenkurve je Spielzeit seit 1965, die Meisterjahre auf Weiß. */
+function dct_tb_spielzeiten() {
+	$zeiten = array_values( array_filter( dct_profil_zeiten(), fn( $z ) => ! $z['laeuft'] && ! $z['neu'] ) );
+	if ( count( $zeiten ) < 10 ) {
+		return null;
+	}
+	return array(
+		'titel'  => get_the_title( dct_spielzeiten_seite() ),
+		'rubrik' => 'Zu jeder gibt es Spiele, Tabelle und Kader',
+		'jahr'   => '',
+		'fuss'   => "Gladbachs Weg durch die Tabelle in jeder Saison seit\u{a0}1965. Weiß\u{a0}hinterlegt sind die Meisterjahre",
+		'rechts' => function ( $bild ) use ( $zeiten ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$breit = (int) ceil( sqrt( count( $zeiten ) * .8 ) );
+			$hoch  = (int) ceil( count( $zeiten ) / $breit );
+			$b     = 552 / $breit;
+			$h     = 582 / $hoch;
+			foreach ( $zeiten as $i => $z ) {
+				$voll = dct_spielzeit( $z['jahr'] );
+				if ( ! $voll || ! $voll['plaetze'] ) {
+					continue;
+				}
+				$x       = 624 + $i % $breit * $b;
+				$y       = 24 + intdiv( $i, $breit ) * $h;
+				$meister = in_array( 'Meister', $z['titel'], true );
+				dct_tb_flaeche( $bild, $x + 3, $y + 3, $b - 6, $h - 6, $meister ? '#ffffff' : '#006b32' );
+				dct_tb_linie( $bild, array_values( $voll['plaetze'] ), (int) $voll['vereine'], array( $x + 11, $y + 11, $b - 22, $h - 22 ), 4, $meister ? '#00803c' : '#ffffff' );
+			}
+		},
+		'spur'   => array( count( $zeiten ), end( $zeiten )['jahr'] ),
+	);
+}
+
+/** „Alle Trainer“: ein Balken je Amtszeit seit 1965, so lang wie ihre Ligaspiele: vorn die Siege, hinten die Niederlagen. */
+function dct_tb_trainer() {
+	$zeiten = dct_trainer_amtszeiten();
+	if ( count( $zeiten ) < 10 ) {
+		return null;
+	}
+	$bilanz = array_column( $zeiten, 'bilanz' );
+	$lang   = max( array_map( 'array_sum', $bilanz ) );
+	$wer    = array_values( array_filter( $zeiten, fn( $z ) => $lang === array_sum( $z['bilanz'] ) ) )[0]['name'];
+	return array(
+		'titel'  => get_the_title( dct_trainer_seite() ),
+		'rubrik' => 'Jeder mit eigener Seite und allen Spielen',
+		'jahr'   => '',
+		'fuss'   => "Jeder Balken eine Amtszeit seit\u{a0}1965: grün\u{a0}Siege, grau\u{a0}Remis, dunkel\u{a0}Niederlagen. Am längsten blieb " . str_replace( ' ', "\u{a0}", $wer ),
+		'rechts' => function ( $bild ) use ( $bilanz, $lang ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$h = 570 / count( $bilanz );
+			foreach ( $bilanz as $i => $b ) {
+				$x = 632;
+				foreach ( $b as $k => $n ) {
+					$breit = $n / $lang * 536;
+					dct_tb_flaeche( $bild, $x, 30 + $i * $h, $breit, $h - 3, array( '#46c983', '#93a098', '#566a5f' )[ $k ] );
+					$x += $breit;
+				}
+			}
+		},
+		'spur'   => $bilanz,
+	);
+}
+
 /** „Jedes Spiel“: jede Zeile eine Spielzeit, links die Siege, rechts die Niederlagen. */
 function dct_tb_jedes_spiel() {
 	$jahre = dct_feld_jahre();
@@ -1015,5 +1078,59 @@ function dct_tb_stadionheft() {
 			dct_tb_text( $bild, 'Spieltag', 'titel', 42, 740 + dct_tb_breite( $zahl, 'titel', 176 ), 526, '#ffffff' );
 		},
 		'spur'   => array( $teams, $s['zeit'], $s['nummer'] ),
+	);
+}
+
+/** Die Karte eines Schiedsrichters: jedes Spiel ein Feld in seiner Farbe, mit dem Ergebnis. */
+function dct_tb_pfeife_felder( $spiele ) {
+	return function ( $bild ) use ( $spiele ) {
+		dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+		$zahl   = count( $spiele );
+		$breit  = min( $zahl, max( 1, (int) ceil( sqrt( $zahl ) ) ) );
+		$hoch   = (int) ceil( $zahl / $breit );
+		$feld   = min( 240, 548 / max( $breit, $hoch ) );
+		$links  = 900 - $feld * $breit / 2;
+		$oben   = 315 - $feld * $hoch / 2;
+		$farbe  = array( 's' => array( '#00803c', '#ffffff' ), 'u' => array( '#93a098', '#0a1210' ), 'n' => array( '#566a5f', '#ffffff' ), 'x' => array( '#202c27', '#ffffff' ) );
+		foreach ( $spiele as $i => $s ) {
+			$x = $links + $i % $breit * $feld;
+			$y = $oben + intdiv( $i, $breit ) * $feld;
+			dct_tb_flaeche( $bild, $x + 2, $y + 2, $feld - 4, $feld - 4, $farbe[ $s['art'] ][0] );
+			dct_tb_text( $bild, $s['tore'] . ':' . $s['gegen'], 'titel', $feld * .42, $x + $feld / 2, $y + $feld * .64, $farbe[ $s['art'] ][1], 'mitte' );
+		}
+	};
+}
+
+/** Die Seite „Die Schiedsrichter“: die Karte mit den meisten Spielen. */
+function dct_tb_pfeifen() {
+	$viele = dct_pfeife_viele();
+	if ( ! $viele ) {
+		return null;
+	}
+	$p = $viele[0];
+	return array(
+		'titel'  => 'Die Schiedsrichter',
+		'rubrik' => count( dct_pfeife_daten()['wer'] ) . ' Namen von 1965 bis 2008',
+		'jahr'   => '',
+		'fuss'   => $p['name'] . ' war ' . $p['zahl'] . '-mal da, öfter als jeder andere. ' . dct_mal( $p['s'], true ) . " gewann\u{a0}Gladbach",
+		'rechts' => dct_tb_pfeife_felder( $p['spiele'] ),
+		'spur'   => array( $p['kurz'], $p['zahl'], $p['s'] ),
+	);
+}
+
+/** Ein einzelner Schiedsrichter. */
+function dct_tb_pfeife( $kurz ) {
+	$p = dct_pfeife( $kurz );
+	if ( ! $p ) {
+		return null;
+	}
+	$s = $p['spiele'][0];
+	return array(
+		'titel'  => $p['name'],
+		'rubrik' => 1 === count( $p['spiele'] ) ? 'Schiedsrichter in einem Spiel von Gladbach' : 'Schiedsrichter in ' . $p['zahl'] . ' Spielen von Gladbach',
+		'jahr'   => '',
+		'fuss'   => 1 === count( $p['spiele'] ) ? ucfirst( dct_gegen( $s ) ) . ', ' . wp_date( 'j. F Y', $s['zeit'] ) : dct_pfeife_bilanz( $p ) . ', ' . dct_pfeife_jahre( $p ),
+		'rechts' => dct_tb_pfeife_felder( $p['spiele'] ),
+		'spur'   => array( $p['kurz'], $p['zahl'], $p['s'], $p['n'] ),
 	);
 }

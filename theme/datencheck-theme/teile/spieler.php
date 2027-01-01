@@ -49,7 +49,7 @@ if ( $dct_tw ) {
 }
 $dct_zahlen[] = $dct_s['note'] ? array( dct_spieler_zahl( $dct_s['note'], 2 ), 'Note' ) : null;
 $dct_pass     = array_filter( array(
-	'Geboren'              => $dct_s['geboren'] ? wp_date( 'j. F Y', dct_spieler_zeit( $dct_s['geboren'] ) ) : '',
+	'Geboren'              => $dct_s['geboren'] ? wp_date( 'j. F Y', dct_spieler_zeit( $dct_s['geboren'] ) ) . rtrim( ' in ' . ( dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ]['o'] ?? '' ), ' in' ) : '',
 	'Nationalität'         => $dct_s['land'],
 	'Größe'                => $dct_s['groesse'] ? dct_spieler_zahl( $dct_s['groesse'] / 100, 2 ) . ' Meter' : '',
 	'Starker Fuß'          => $dct_s['fuss'],

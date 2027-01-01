@@ -22,13 +22,14 @@ function dct_suche_treffer( $frage ) {
 	$nach    = dct_suche_nachnamen( $q );
 	$nur     = $nach === $q ? $hat : fn( $wort ) => str_contains( "-$nach-", "-$wort-" );
 	$trainer = dct_suche_trainer( $hat );
+	$pfeifen = dct_suche_pfeife( $hat, $nach === $q );
 	$knipser = dct_suche_gladbacher( $hat, array_diff( explode( '-', $q ), explode( '-', $nach ) ) );
 	// Bei „Mainz 2020“ ist der Verein gemeint, nicht der Torschütze Mainz.
 	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
 	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
 	$tore = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ) );
 	$wer  = array_merge( dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat, $frage ) );
-	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $genau, dct_suche_spieler( $q, $hat ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $trainer, $knipser, $tore, dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $genau, dct_suche_spieler( $q, $hat ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $trainer, $knipser, $tore, $pfeifen, dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -282,6 +283,17 @@ function dct_suche_besonders( $q ) {
 	$aus = array();
 	foreach ( array( '3. April 1971' => array( 'pfosten', 'pfostenbruch', 'torpfosten', 'spielabbruch' ), '11. September 1993' => array( 'kahn', 'kastanie', 'kastanienwurf', 'annulliert', 'wiederholungsspiel' ) ) as $tag => $worte ) {
 		$aus = array_merge( $aus, array_intersect( explode( '-', $q ), $worte ) ? dct_suche_tag( $tag ) : array() );
+	}
+	return $aus;
+}
+
+/** Schiedsrichter nach ihrem Nachnamen, mit Vornamen in der Frage nur nach dem ganzen Namen. Die mit den meisten Spielen zuerst. */
+function dct_suche_pfeife( $hat, $nachname ) {
+	$aus = array();
+	foreach ( dct_seite_url( 'schiedsrichter' ) ? dct_pfeife_daten()['wer'] : array() as $kurz => $p ) {
+		if ( count( $aus ) < 3 && ( $hat( $kurz ) || $nachname && $hat( dct_duell_kurz( dct_pfeife( $kurz )['nach'] ) ) ) ) {
+			$aus[] = array( 'Schiedsrichter', $p['n'], dct_pfeife_jahre( dct_pfeife( $kurz ) ) . ', ' . dct_menge( count( $p['s'] ), 'Spiel', 'Spiele' ) . ' von Gladbach', dct_pfeife_url( $kurz ) );
+		}
 	}
 	return $aus;
 }

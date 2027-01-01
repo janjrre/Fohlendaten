@@ -557,6 +557,7 @@ function dct_wege_dazu() {
 		'kamen-und-gingen' => 'Woher sie kamen, wohin sie gingen',
 		'wm-und-em'      => 'Gladbacher bei WM und EM',
 		'rekorde'        => 'Gladbachs Rekorde seit 1965',
+		'schiedsrichter' => 'Alle Schiedsrichter von 1965 bis 2008',
 		'tore-des-monats' => 'Alle Tore des Monats seit 1971',
 		'jahrhundertelf' => 'Die Jahrhundertelf zum Umstellen',
 		'praesidenten-und-manager' => 'Präsidenten, Manager und was auf der Brust stand',
@@ -587,11 +588,12 @@ function dct_wege_dazu() {
 		'kamen-und-gingen' => array( 'gladbacher', 'transfers', 'wm-und-em', 'spielzeiten' ),
 		'minute-fuer-minute' => array( 'torjaeger', 'juengste-torschuetzen', 'abpfiff', 'jedes-spiel' ),
 		'pokal'           => array( 'grosse-abende', 'rekorde', 'torjaeger', 'auswaerts' ),
-		'praesidenten-und-manager' => array( 'trainer', 'kamen-und-gingen', 'spielzeiten', 'geschichte' ),
+		'praesidenten-und-manager' => array( 'trainer', 'schiedsrichter', 'kamen-und-gingen', 'spielzeiten', 'geschichte' ),
 		'quiz'            => array( 'geschichte', 'geburtstag', 'fotos', 'raetsel' ),
 		'raetsel'         => array( 'quiz', 'spielzeiten', 'geburtstag' ),
 		'rettungsrechner' => array( 'abpfiff', 'ueberraschungen', 'duelle', 'prognose' ),
 		'saison'          => array( 'spieler', 'abpfiff', 'spielzeiten', 'spieltag' ),
+		'schiedsrichter'  => array( 'trainer', 'ueberraschungen', 'duelle', 'praesidenten-und-manager' ),
 		'rekorde'         => array( 'tore-des-monats', 'ueberraschungen', 'torjaeger', 'grosse-abende', 'spielarchiv' ),
 		'saisonschal'     => array( 'spielzeiten', 'jedes-spiel', 'stadionheft' ),
 		'spieler'         => array( 'transfers', 'gladbacher', 'torjaeger', 'minute-fuer-minute', 'deine-elf' ),
@@ -601,7 +603,7 @@ function dct_wege_dazu() {
 		'torjaeger'       => array( 'juengste-torschuetzen', 'tore-des-monats', 'gladbacher', 'rekorde', 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
 		'tore-des-monats' => array( 'torjaeger', 'jahrhundertelf', 'rekorde', 'grosse-abende', 'minute-fuer-minute' ),
 		'trainer'         => array( 'praesidenten-und-manager', 'gladbacher', 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),
-		'ueberraschungen' => array( 'rekorde', 'grosse-abende', 'trainer', 'duelle' ),
+		'ueberraschungen' => array( 'rekorde', 'schiedsrichter', 'grosse-abende', 'trainer', 'duelle' ),
 		'vergleich'       => array( 'spieler', 'transfers', 'torjaeger', 'deine-elf' ),
 		'wm-und-em'       => array( 'gladbacher', 'jahrhundertelf', 'grosse-abende', 'kamen-und-gingen' ),
 		'zu-hause'        => array( 'auswaerts', 'jedes-spiel', 'deine-spiele', 'fotos' ),
@@ -612,7 +614,7 @@ function dct_wege_dazu() {
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
 	$z     = 'saison' === $slug ? dct_zettel_gewaehlt() : null;
 	$slug  = $z ? ( $z['tore'] ? 'spiel' : 'vorschau' ) : $slug;
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'schiedsrichter' === $slug && dct_pfeife_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );

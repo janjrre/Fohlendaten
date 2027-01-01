@@ -140,6 +140,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'tore-des-monats', 'post_title' => 'Tore des Monats' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jahrhundertelf', 'post_title' => 'Die Jahrhundertelf' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'praesidenten-und-manager', 'post_title' => 'Präsidenten und Manager' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'schiedsrichter', 'post_title' => 'Die Schiedsrichter' ) );
 $seite = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'gladbacher', 'post_title' => 'Alle Gladbacher' ) );
 update_post_meta( $seite, 'fd_gladbacher', wp_slash( wp_json_encode( array( 'jupp-heynckes' => array( 'satz' => 'Ein erfundener Satz über einen Stürmer, der hier nur die Zeilen füllt.', 'text' => array( $absatz[0], $absatz[1], $absatz[2] ), 'quellen' => array( array( 'Eine erfundene Quelle', 'https://example.org/' ), array( 'Noch eine Quelle mit etwas längerem Namen', 'https://example.org/zwei/' ) ) ), 'uwe-kamps' => array( 'satz' => 'Noch ein erfundener Satz.', 'text' => array( $absatz[3] ), 'quellen' => array( array( 'Eine erfundene Quelle', 'https://example.org/' ) ) ) ), JSON_UNESCAPED_UNICODE ) ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'zu-hause', 'post_title' => 'Zu Hause' ) );
@@ -321,7 +322,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 <p>Stand: 1. Januar 2027</p>
 <p>Quelle: Erfunden</p>' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'duelle', 'post_title' => 'Gladbach gegen alle' ) );
-wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'trainer', 'post_title' => 'Alle Trainer seit 1965' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'trainer', 'post_title' => 'Alle Trainer seit 1946' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielzeiten', 'post_title' => 'Alle Spielzeiten seit 1904' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geburtstag', 'post_title' => 'Wo stand Gladbach, als du geboren wurdest?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'begriffe', 'post_title' => 'Begriffe', 'post_content' => '<!-- wp:paragraph --><p>Erfundene Erklärungen.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class="wp-block-heading">Ein Abschnitt</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>Testwert (xT)</strong> ist ein erfundener Wert zwischen 0 und 1, der in den Beiträgen einmal vorkommt.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Große Probe</strong> sagt man, wenn viele Spiele hinter einer Zahl stehen.</p><!-- /wp:paragraph -->' ) );

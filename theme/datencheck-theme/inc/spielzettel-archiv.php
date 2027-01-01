@@ -340,11 +340,15 @@ function dct_zettel_pokalfakten( $z ) {
 }
 
 /**
- * Zuschauer und Schiedsrichter in einer Zeile, soweit bekannt.
+ * Zuschauer und Schiedsrichter in einer Zeile, soweit bekannt. Der Name führt zu seinen anderen Gladbach-Spielen, der Text ist escaped.
  */
 function dct_zettel_rahmen( $z ) {
 	$ort  = empty( $z['ort'] ) ? '' : 'in ' . $z['ort'];
-	$teil = array_filter( array( $ort, empty( $z['leute'] ) ? '' : number_format( $z['leute'], 0, ',', '.' ) . ' Zuschauer', empty( $z['pfiff'] ) ? '' : 'Schiedsrichter ' . $z['pfiff'] ) );
+	$teil = array_filter( array( $ort, empty( $z['leute'] ) ? '' : number_format( $z['leute'], 0, ',', '.' ) . ' Zuschauer' ) );
+	$teil = array_map( 'esc_html', $teil );
+	if ( ! empty( $z['pfiff'] ) ) {
+		$teil[] = 'Schiedsrichter ' . dct_pfeife_link( $z['pfiff'] );
+	}
 	return ucfirst( implode( ', ', $teil ) );
 }
 
@@ -403,7 +407,7 @@ function dct_zettel_quelle( $z ) {
 	$ital  = '<a href="https://it.wikipedia.org/wiki/' . rawurlencode( 'Borussia_Verein_für_Leibesübungen_1900_Mönchengladbach_' . $z['jahr'] . '-' . ( $z['jahr'] + 1 ) ) . '" rel="noopener">italienische Wikipedia</a>' . $cc;
 	$von   = array( 'R' => $rsssf . ( $z['pokal'] ? $autor : '' ), 'W' => $wiki, 'I' => $ital, 'T' => '<a href="https://github.com/dcaribou/transfermarkt-datasets" rel="noopener">transfermarkt-datasets</a>', 'A' => 'Fohlendaten, Seite „Große Abende“' )[ $z['quelle'] ?? '' ] ?? '';
 	$auch  = implode( ' und ', array_filter( array( str_contains( $z['auch'] ?? '', 'z' ) ? 'Zuschauer' : '', str_contains( $z['auch'] ?? '', 's' ) ? 'Schiedsrichter' : '' ) ) );
-	$teile = array( 'Torfolge' => $von, 'Aufstellung' => ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? $rsssf . $autor : '', $auch => $auch ? $ital : '' );
+	$teile = array( 'Torfolge' => $von, 'Aufstellung' => ! empty( $z['elf'] ) && 'R' !== $z['quelle'] ? $rsssf . $autor : '', $auch => $auch ? ( 'Jef Dorpmans' === $z['pfiff'] ? '<a href="https://de.wikipedia.org/wiki/B%C3%BCchsenwurfspiel" rel="noopener">Wikipedia</a>' . $cc : $ital ) : '' );
 	// Kommt beides aus demselben Artikel, steht er nur einmal da.
 	if ( $auch && $von === $ital ) {
 		$teile = array( 'Torfolge, ' . $auch => $ital ) + array_diff_key( $teile, array( 'Torfolge' => 1, $auch => 1 ) );

@@ -108,7 +108,10 @@ PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich K
     'Craig Alexander Thomson': 'Craig Thomson', 'Danny Desmond Makkelie': 'Danny Makkelie', 'David F T Syme': 'David Syme', 'Duarte Nuno Pereira Gomes': 'Duarte Gomes', 'Jorge Emanuel Monteiro Coroado': 'Jorge Coroado',
     'Manuel Jorge Neves Moreira Sousa': 'Jorge Sousa', 'Pedro Proença Oliveira Alves Garcia': 'Pedro Proença', 'Rene H J Temmink': 'René Temmink', 'Robert Charles Paul Wurtz': 'Robert Wurtz',
     'Stuart Steven Attwell': 'Stuart Attwell', 'Ulf Helmer Johan Eriksson': 'Ulf Eriksson', 'William John Gow': 'William Gow', 'Pablo Augusto Sánchez Ibáñez': 'Pablo Sánchez Ibáñez', 'Marijan Raus': 'Marijan Rauš',
-    'Emilio Carlos Guruceta Muro': 'Emilio Guruceta Muro'}
+    'Emilio Carlos Guruceta Muro': 'Emilio Guruceta Muro', 'Josef Krnávek': 'Josef Krňávek', 'Jozef Krňávek': 'Josef Krňávek', 'Ángel Franco Martinez': 'Ángel Franco Martínez',
+    'Prof. Dr. Wolf-Rüdiger Umbach': 'Wolf-Rüdiger Umbach', 'Laszlo Vagner': 'László Vágner', 'Milivoje Gugulovic': 'Milivoje Gugulović'}
+# Beim annullierten 7:1 gegen Inter nennt RSSSF keinen Schiedsrichter. Der Name steht bei Wikipedia im Artikel „Büchsenwurfspiel“.
+PFIFF_DAZU = {'19711020': 'Jef Dorpmans'}
 
 # Zum letzten Spiel am Bökelberg gibt es einen Beitrag mit den Minuten vom DFB. Beide Seiten sollen dasselbe sagen.
 MINUTE = {(20040522, 22): 21, (20040522, 35): 34}
@@ -729,6 +732,10 @@ def main():
             for k in ('s', 'a'):
                 if k in x and k not in d:
                     d[k] = x[k]
+        if 's' in d:
+            d['s'] = PFIFF.get(d['s'], d['s'])
+        elif str(tag) in PFIFF_DAZU:
+            d['s'] = PFIFF_DAZU[str(tag)]; d['i'] = d.get('i', '') + 's'
         d.update(mehr)
         if s.get('nr'):
             d['n'], d['g'] = s['nr'], 'Duisburg' if s['gegner'] == 'Meiderich' else s['gegner']

@@ -152,7 +152,7 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array( 'Spielzeit 1954/55', 'Spielzeit 1955/56' ), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
-	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt', 'Schiedsrichter Urs Meier' ), array( 'Trainer Hennes Weisweiler' ) ) );
 	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 5:0', 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
 }
 
@@ -1427,6 +1427,32 @@ $pruefe( 'Präsidenten: acht Titel unter Beyer, einer unter Drygalsky und einer 
 $t_ah = dct_amt_kern_html() . implode( '', array_map( 'dct_amt_eintrag', array_merge( $t_ap, $t_am ) ) );
 preg_match_all( '/href="#([^"]+)"/', $t_ah, $t_aa );
 $pruefe( 'Präsidenten und Manager: Jeder Name im Bohrkern führt zu einem Eintrag, nur Walterscheidt und Schulten waren zu kurz da', array( count( array_unique( $t_aa[1] ) ), array_filter( array_unique( $t_aa[1] ), fn( $a ) => 1 !== substr_count( $t_ah, 'id="' . $a . '"' ) ) ), array( 17, array() ) );
+// Die Schiedsrichter
+$t_pw = dct_pfeife_daten()['wer'];
+$t_pk = array();
+foreach ( $t_pw as $t_k => $t_p ) {
+	foreach ( $t_p['s'] as $t_s ) {
+		$t_pk[ $t_s[1] . '/' . $t_s[2] ] = array( $t_p['n'], $t_s[5] . ':' . $t_s[6] );
+	}
+}
+$pruefe( 'Schiedsrichter: 314 Namen, 1.735 Spiele, 49 mit mindestens zwölf', array( count( $t_pw ), count( $t_pk ), count( dct_pfeife_viele() ), array_sum( array_map( 'count', dct_pfeife_abc() ) ) ), array( 314, 1735, 49, 314 ) );
+$pruefe( 'Schiedsrichter: Der Kurzname passt zum Namen', array_filter( $t_pw, fn( $p, $k ) => dct_duell_kurz( $p['n'] ) !== $k, ARRAY_FILTER_USE_BOTH ), array() );
+$t_pf = array();
+foreach ( range( 1965, 2007 ) as $t_j ) {
+	foreach ( dct_zettel_frueher( $t_j, true ) as $t_k => $t_z ) {
+		$t_k = $t_j . '/' . $t_k;
+		if ( ( $t_z['pfiff'] ?? '' ) && array( $t_z['pfiff'], implode( ':', $t_z['tore'] ) ) !== ( $t_pk[ $t_k ] ?? null ) && array( $t_z['pfiff'], implode( ':', array_reverse( $t_z['tore'] ) ) ) !== ( $t_pk[ $t_k ] ?? null ) ) {
+			$t_pf[] = $t_k;
+		}
+	}
+}
+$pruefe( 'Schiedsrichter: Name und Ergebnis wie auf den Spielzetteln', $t_pf, array() );
+$t_pm = dct_pfeife( 'markus-merk' );
+$pruefe( 'Schiedsrichter: Merk 34-mal, 8 Siege, 9 Unentschieden, 17 Niederlagen, der erste Sieg beim achten Mal', array( $t_pm['zahl'], $t_pm['s'], $t_pm['u'], $t_pm['n'], array_search( 's', array_column( $t_pm['spiele'], 'art' ), true ) ), array( 34, 8, 9, 17, 7 ) );
+$pruefe( 'Schiedsrichter: Zu jeder der acht Geschichten gibt es das Spiel, das Pokalfinale 1973 war nicht „bei Köln“', array( substr_count( dct_pfeife_geschichten_html(), '<li>' ), str_contains( dct_pfeife_geschichten_html(), 'Gegen Köln, 23.' ), dct_pfeife( 'jef-dorpmans' )['zahl'] ), array( 8, true, 0 ) );
+$pruefe( 'Schiedsrichter: Jeder mit mindestens zwölf Spielen und jede Geschichte kommt in die Suchmaschinen, sonst keiner', count( array_filter( array_keys( $t_pw ), fn( $k ) => dct_pfeife_im_index( dct_pfeife( $k ) ) ) ), count( array_unique( array_merge( array_column( dct_pfeife_viele(), 'kurz' ), array_keys( dct_pfeife_geschichten() ) ) ) ) );
+$pruefe( 'Suche nach Schiedsrichtern', array_map( fn( $q ) => implode( ',', array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Schiedsrichter' === $t[0] ), 1 ) ), array( 'Merk', 'Markus Merk', 'Schiri Merk', 'Hans Meyer', 'van der Kroft' ) ), array( 'Markus Merk', 'Markus Merk', 'Markus Merk', '', 'Leonardus van der Kroft' ) );
+$pruefe( 'Teilen-Bilder: Trainer und Spielzeiten zeichnet das Theme, mit dem Titel der Seite', array_map( fn( $s ) => dct_tb_angaben( dct_seite( $s ) )['titel'] ?? '', array( 'trainer', 'spielzeiten' ) ), array_map( fn( $s ) => get_the_title( dct_seite( $s ) ), array( 'trainer', 'spielzeiten' ) ) );
 // Der gemeinsame Vorrat an Seiten und Rubriken muss dasselbe finden wie WordPress, auch wenn eine Seite dazukommt oder nur als Entwurf da ist.
 $t_sl = array_merge( array( 'gibt-es-nicht' ), array_slice( array_column( get_pages(), 'post_name' ), 0, 30 ) );
 $pruefe( 'Vorladen: dieselben Seiten und Rubriken wie WordPress', array( array_map( fn( $s ) => dct_seite( $s )->ID ?? 0, $t_sl ), array_map( fn( $s ) => dct_kategorie( $s )->term_id ?? 0, array( 'kull', 'fans', 'nix' ) ) ), array( array_map( fn( $s ) => get_page_by_path( $s )->ID ?? 0, $t_sl ), array_map( fn( $s ) => get_category_by_slug( $s )->term_id ?? 0, array( 'kull', 'fans', 'nix' ) ) ) );

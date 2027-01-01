@@ -18,6 +18,9 @@
 /tore-des-monats/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
+/schiedsrichter/ alt
+/schiedsrichter/markus-merk/ alt
+/schiedsrichter/jef-dorpmans/
 /gladbacher/ alt
 /gladbacher/jupp-heynckes/ alt
 /gladbacher/uwe-kamps/ alt
