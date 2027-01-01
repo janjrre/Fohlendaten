@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.91.2
+Version: 4.92.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4918,6 +4918,36 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (forced-colors: active) { .vorzeit__spiele i, .vorzeit__legende li::before { forced-color-adjust: none; } }
 @media print { .vorzeit :is(p, small, .vorzeit__platz) { color: #000 !important; } .vorzeit__spiele i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 @media (max-width: 18em) { .vorzeit__liste li { grid-template-columns: auto minmax(0, 1fr); } .vorzeit__tore { grid-area: auto / 1 / auto / -1; } }
+
+/* ---------- Spielzeiten vor der Bundesliga ---------- */
+.frueher { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; align-content: start; }
+.frueher > section > p:not([class]) { max-width: 38em; margin-top: 1rem; font-size: var(--t4); line-height: 1.6; text-wrap: pretty; }
+.frueher__elf { padding-top: 1rem; border-top: 1px solid var(--linie); line-height: 1.6; }
+.frueher .zeit__spiele .frueher__elf { font-weight: 400; line-height: 1.6; }
+.frueher__zahlen h3 { margin-top: 1.5rem; font: 900 var(--g3)/1 var(--titel); }
+.frueher__zahlen ul { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; margin-top: .5rem; list-style: none; } .frueher__zahlen li::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .45em; background: var(--f); }
+.frueher__zahlen .ist-s { --f: var(--gruen); } .frueher__zahlen .ist-u { --f: var(--remis); } .frueher__zahlen .ist-n { --f: var(--schwarz); }
+/* Immer zehn zusammen, zwei Reihen zu fünf. */
+.kaestchen { display: flex; flex-wrap: wrap; gap: .7rem .8rem; margin-top: .75rem; } .kaestchen span { display: grid; grid-template-columns: repeat(5, .8rem); grid-auto-rows: .8rem; gap: 3px; } .kaestchen i { background: var(--f); }
+@media (min-width: 40rem) { .kaestchen span { grid-template-columns: repeat(5, 1rem); grid-auto-rows: 1rem; } }
+.zeit__tabelle > p:not(.klein) { margin-top: 1rem; line-height: 1.45; }
+@media (max-width: 18em) { .menue__gruppe > ul, .erzaehlt { grid-template-columns: minmax(0, 1fr); } }
+.vorzeit__jahr a { display: inline-block; padding-block: .25rem; color: inherit; }
+.urzeit { padding: 2.5rem var(--seite) 1rem; } .urzeit > p { max-width: 42em; margin-top: .75rem; color: var(--d-text); } .urzeit > .klein { margin-top: 1.25rem; color: var(--d-leise); }
+.urzeit ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9.5rem, 15%)), 1fr)); gap: 0 1.25rem; margin-top: 1.25rem; list-style: none; }
+.urzeit li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: baseline; column-gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--d-linie); } .urzeit li b { font: 900 var(--g3)/1 var(--titel); } .urzeit .ist-erster b { color: var(--gruen-hell); }
+.urzeit li p { font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; } .urzeit small { display: block; margin-top: .1rem; font-size: var(--t2); font-stretch: 90%; font-weight: 400; -webkit-hyphens: auto; hyphens: auto; color: var(--d-leise); }
+@media (min-width: 60rem) { .zeit__auf .sind-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ist-frueher .zeit__auf b { font-size: min(var(--g5), 2.5rem); white-space: nowrap; } @media (min-width: 18.01em) and (max-width: 59.99rem) { .ist-frueher .zeit__auf li { grid-template-columns: minmax(6.6rem, max-content) minmax(0, 1fr); } } @media (min-width: 60rem) { .ist-frueher .zeit__auf b { font-size: min(var(--g5), 4rem); } }
+/* Die Punkte mit Doppelpunkt brauchen mehr Platz als heute. Auf ganz schmalen Handys rückt alles zusammen. */
+@media (max-width: 24rem) { .ist-frueher .zeit__tabelle .tabelle { font-stretch: 82%; } .ist-frueher .zeit__tabelle .tabelle :is(th, td) { padding-inline: .12rem; } }
+.vorwand { padding: 2.75rem var(--seite) 1.5rem; } .vorwand__satz { margin-top: .5rem; color: var(--grau); }
+.vorwand ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(4.6rem, 22%), 1fr)); gap: 3px; margin-top: 1.25rem; list-style: none; }
+.vorwand a { display: grid; gap: .6rem; height: 100%; padding: .75rem .6rem .6rem; background: #1a2521; color: #fff; text-decoration: none; } .vorwand b { font: 900 var(--g4)/.8 var(--titel); font-variant-numeric: tabular-nums; } .vorwand a > span { font-size: var(--t2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vorwand .ist-zweite b { color: var(--d-leise); } .vorwand [aria-current] { background: var(--gruen); } .vorwand .ist-zweite [aria-current] b { color: #fff; }
+@media (hover: hover) { .vorwand a:not([aria-current]):hover { background: #26342f; } }
+@media (min-width: 60rem) { .vorwand ol { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; } .vorwand a { padding: 1rem .9rem .8rem; } }
+@media (forced-colors: active) { .kaestchen i, .frueher__zahlen li::before { forced-color-adjust: none; outline: 1px solid CanvasText; outline-offset: -1px; } .vorwand a { border: 1px solid LinkText; } .vorwand [aria-current] { border-width: 4px; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

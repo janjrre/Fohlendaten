@@ -62,7 +62,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	<section class="endspiele" aria-labelledby="p-ende">
 		<h2 class="ueberschrift" id="p-ende"><?php echo esc_html( dct_zahlwort( count( $dct_ende ), true ) . ' Endspiele' ); ?></h2>
 		<ol>
-			<?php foreach ( $dct_ende as $dct_e ) : $dct_url = $dct_e[6] ? dct_pokal_zettel_url( $dct_e[6] ) : ''; ?>
+			<?php foreach ( $dct_ende as $dct_e ) : $dct_url = $dct_e[6] ? dct_pokal_zettel_url( $dct_e[6] ) : dct_spielzeit_url( $dct_e[0] ); ?>
 			<li class="<?php echo $dct_e[2] ? 'ist-titel' : 'ist-aus'; ?>"><b><?php echo (int) $dct_e[0]; ?></b><p><strong><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_e[1] ) . '</a>' : esc_html( $dct_e[1] ); ?></strong> <span><?php echo esc_html( ( $dct_e[2] ? 'Gewonnen, ' : 'Verloren, ' ) . $dct_e[3] ); ?></span></p></li>
 			<?php endforeach; ?>
 		</ol>
@@ -104,7 +104,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		<?php echo dct_pokal_gegnerliste( $dct_europa, 'g-' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<div class="pokale__fuss">
-		<p class="klein"><?php echo esc_html( 'Alle Spiele seit ' . $dct_ab . ' aus Gladbacher Sicht. Der erste Pokalsieg von 1960 ist nur bei den Endspielen dabei. Wo bloß der Monat steht, nennen die Quellen verschiedene Tage. „n. V.“ heißt nach Verlängerung, „i. E.“ im Elfmeterschießen. Stand es nach Hin- und Rückspiel gleich, zählten im Europapokal bis 2021 die Tore auswärts mehr.' ); ?> <?php echo dct_pokal_quelle( true ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<p class="klein"><?php echo esc_html( 'Alle Spiele seit ' . $dct_ab . ' aus Gladbacher Sicht. Der erste Pokalsieg von 1960 ist nur bei den Endspielen dabei, mehr steht auf der Seite zur Saison 1960/61. Wo bloß der Monat steht, nennen die Quellen verschiedene Tage. „n. V.“ heißt nach Verlängerung, „i. E.“ im Elfmeterschießen. Stand es nach Hin- und Rückspiel gleich, zählten im Europapokal bis 2021 die Tore auswärts mehr.' ); ?> <?php echo dct_pokal_quelle( true ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 	</div>
 </main>
 <?php

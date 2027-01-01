@@ -27,6 +27,7 @@ foreach ( $dct_fertig as $dct_i => $dct_z ) {
 		<?php echo dct_vorzeit_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<p class="klein">Abschlusstabellen: RSSSF, Gerd Heuser und Andreas Werner. Von den drei Spielzeiten in der 2. Liga West nennt Wikipedia Platz, Tore und Punkte, aber keine Siege. In den ersten beiden davon gab es zwei Gruppen. Bei gleichen Punkten zählte damals der Torquotient.</p>
 	</section>
+	<?php echo dct_urzeit_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<div class="zeiten__fuss">
 		<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 		<h2 class="ueberschrift">Woher die Zahlen kommen</h2>

@@ -150,7 +150,7 @@ $pruefe( 'Jede Formation hat elf bekannte Plätze und stimmt mit ihrem Namen üb
 $treffer = fn( $q ) => array_map( fn( $t ) => $t[0] . ' ' . $t[1], array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => ! in_array( $t[0], array( 'Begriff', 'Seite', 'Spielzettel' ), true ) ) ) );
 if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
-	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array(), array( 'Ergebnis Jedes 12:0' ), array() ) );
+	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array( 'Spielzeit 1954/55', 'Spielzeit 1955/56' ), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
 	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer', 'Trainer Hans Meyer' ), array( 'Trainer Norbert Meier', 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Torschütze Meier trifft, 5:1 bei Frankfurt', 'Torschütze Meier trifft, 1:3 gegen Frankfurt', 'Torschütze Meier trifft, 1:4 bei Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
 	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 5:0', 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
@@ -624,7 +624,7 @@ if ( dct_tb_moeglich() ) {
 	}
 	$pruefe( 'Vorschaubild: Text bleibt im linken Feld', $schwarz, 0 );
 	$fehlt = array();
-	foreach ( array( 'duelle' => array_map( 'dct_duell_kurz', array_map( 'strval', array_keys( dct_duell_vereine() ) ) ), 'spielzeiten' => array_map( fn( $z ) => $z[0] . '-' . sprintf( '%02d', ( $z[0] + 1 ) % 100 ), dct_archiv()['zeiten'] ) ) as $seite => $unter ) {
+	foreach ( array( 'duelle' => array_map( 'dct_duell_kurz', array_map( 'strval', array_keys( dct_duell_vereine() ) ) ), 'spielzeiten' => array_map( fn( $z ) => $z[0] . '-' . sprintf( '%02d', ( $z[0] + 1 ) % 100 ), array_map( fn( $j ) => array( $j ), dct_spielzeit_jahre() ) ) ) as $seite => $unter ) {
 		$p = get_page_by_path( $seite );
 		foreach ( $p && 'publish' === get_post_status( $p ) ? $unter : array() as $u ) {
 			$k       = dct_tb_angaben( $p, $u );
@@ -1355,6 +1355,25 @@ $pruefe( 'Vor 1965: 16 Spielzeiten ohne Lücke, Spiele gehen auf, der Platz pass
 $pruefe( 'Vor 1965: Punkte nach der Zwei-Punkte-Regel wie in der Abschlusstabelle', array_map( fn( $v ) => 2 * $v[4] + $v[5], array_values( $t_vb ) ), array( 25, 21, 27, 26, 26, 10, 25, 27, 31, 21, 24, 41, 52 ) );
 $pruefe( 'Vor 1965: Ohne Siege stehen die Punkte da, sie passen zum Platz', array_column( array_filter( $t_vz, fn( $v ) => ! $v[3] ), 10 ), array( '40:20', '41:15', '43:17' ) );
 $pruefe( 'Vor 1965: Die Linie hat einen grauen Teil und den Pokal von 1960', array( substr_count( dct_chronik_kurve(), 'chronik__vor' ), substr_count( dct_chronik_kurve(), 'ist-pokal' ) ), array( 1, 1 + count( array_filter( dct_profil_zeiten(), fn( $z ) => array_diff( $z['titel'], array( 'Meister' ) ) ) ) ) );
+$t_vs = array_map( 'dct_vorzeit_spielzeit', range( 1949, 1964 ) );
+$pruefe( 'Vor 1965: In jeder Tabelle steht Gladbach auf seinem Platz, mit denselben Siegen und Toren', array_values( array_filter( $t_vs, function ( $z ) {
+	$t = $z['tabelle'][ $z['platz'] - 1 ];
+	return 'Gladbach' !== $t[0] || array( $t[4], $t[5] ) !== array( $z['tore'], $z['gegen'] ) || ( $z['s'] && array( $t[1], $t[2], $t[3] ) !== array( $z['s'], $z['u'], $z['n'] ) );
+} ) ), array() );
+$pruefe( 'Vor 1965: Jede Tabelle ist sortiert und geht auf, Siege gleich Niederlagen, Tore gleich Gegentore', array_values( array_filter( $t_vs, function ( $z ) {
+	$t = $z['tabelle'];
+	$p = array_column( $t, 6 );
+	$s = $p;
+	rsort( $s );
+	return $p !== $s || ( $t[0][1] && ( array_sum( array_column( $t, 1 ) ) !== array_sum( array_column( $t, 3 ) ) || array_sum( array_column( $t, 4 ) ) !== array_sum( array_column( $t, 5 ) ) || array_filter( $t, fn( $x ) => 2 * $x[1] + $x[2] !== $x[6] ) ) );
+} ) ), array() );
+$pruefe( 'Vor 1965: Jeder Name im Text führt zu einem Gladbacher, kein Platzhalter bleibt stehen', array_values( array_filter( $t_vs, function ( $z ) {
+	$roh = implode( ' ', $z['text'] ) . ' ' . ( $z['bank'] ?? '' );
+	return preg_match( '/[\\[\\]{}|]/', wp_strip_all_tags( dct_vorzeit_text( $roh ) ) ) || preg_match_all( '/\\[/', $roh ) !== preg_match_all( '/href=\"[^\"]*gladbacher/', dct_vorzeit_text( $roh ) ) && dct_seite_url( 'gladbacher' );
+} ) ), array() );
+$pruefe( 'Vor 1965: Der Pokalsieg steht bei 1960/61, die Elf aus dem Finale hat elf Namen', array( dct_spielzeit_rang( $t_vs[11] ), count( array_intersect_key( dct_gladbacher(), array_flip( $t_vs[11]['elf'] ) ) ) ), array( "Oberliga West, Platz\u{a0}6 und Pokalsieger", 11 ) );
+$pruefe( 'Vor 1965: Auf der Spielerseite stehen auch diese Jahre, mit dem Trainer von damals', array_map( fn( $b ) => array( $b[0], array_column( $b[1], 'jahr' ) ), dct_gladbacher_jahre( dct_gladbacher()['albert-bruells'] ) ), array( array( 'Klaus Dondorf', array( 1955, 1956 ) ), array( 'Fritz Pliska', array( 1957, 1958, 1959 ) ), array( 'Bernd Oles', array( 1960, 1961 ) ) ) );
+$pruefe( 'Seit 1904: 39 Plätze, der Reihe nach, keiner doppelt', array( count( dct_urzeit() ), array_column( dct_urzeit(), 0 ) === array_unique( array_column( dct_urzeit(), 0 ) ), min( array_column( dct_urzeit(), 0 ) ), max( array_column( dct_urzeit(), 0 ) ) ), array( 39, true, 1904, 1948 ) );
 $t_sf = dct_saisonfotos();
 $t_sv = dct_saisonfoto_vorrat(); // Ohne das Foto-Plugin sind es nur wenige, dann kommt eins zwangsläufig öfter.
 $pruefe( 'Saisonfotos: keins doppelt, keins zeigt den leeren Bökelberg vor dem Abriss in einer Spielzeit davor', array( count( $t_sv ) > 300 ? array_diff_assoc( $t_sf, array_unique( $t_sf ) ) : array(), array_filter( $t_sf, fn( $k, $j ) => $j < 2003 && 'boekelberg' === $t_sv[ $k ]['wo'] && $t_sv[ $k ]['tag'] > 20040522, ARRAY_FILTER_USE_BOTH ) ), array( array(), array() ) );

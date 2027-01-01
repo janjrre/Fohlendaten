@@ -130,7 +130,7 @@ function dct_saisonfotos() {
 
 /** Das Foto einer Spielzeit mit Unterschrift. Vorn steht, ob es wirklich aus dieser Saison ist. */
 function dct_saisonfoto_html( $z ) {
-	$k = dct_saisonfotos()[ $z['jahr'] ] ?? null;
+	$k = empty( $z['alt'] ) ? dct_saisonfotos()[ $z['jahr'] ] ?? null : dct_vorzeit_foto( $z['jahr'] );
 	$f = null === $k ? null : dct_saisonfoto_vorrat()[ $k ] ?? null;
 	if ( ! $f ) {
 		return '';
@@ -265,6 +265,19 @@ function dct_mannschaft_wechsel_html( $jahr ) {
 	return $html ? '<div class="saisonkader__wechsel" id="z-wechsel">' . $html . '</div>' : '';
 }
 
+/** Die Namen als Listenpunkte nach Mannschaftsteil, wer ein Gesicht hat zuerst: array( 'Tor' => html, … ), leere Teile fehlen. $alle aus dct_mannschaft(). */
+function dct_mannschaft_gruppen( $alle ) {
+	$teile = array( 'Tor' => '', 'Abwehr' => '', 'Mittelfeld' => '', 'Sturm' => '' );
+	$bild  = fn( $x ) => dct_lager_gesicht( $x[0]['id'] );
+	usort( $alle, fn( $a, $b ) => (bool) $bild( $b ) <=> (bool) $bild( $a ) );
+	foreach ( $alle as $x ) {
+		$g    = $bild( $x );
+		$dazu = implode( ', ', array_filter( array( null === $x[1] ? '' : $x[1] . ' Jahre', $x[2] ? 'neu' : '' ) ) );
+		$teile[ $x[0]['p'] && isset( $teile[ $x[0]['p'] ] ) ? $x[0]['p'] : 'Mittelfeld' ] .= '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '>' . $g . '<p>' . dct_gladbacher_link( $x[0] ) . ( $dazu ? '<small>' . esc_html( $dazu ) . '</small>' : '' ) . '</p></li>';
+	}
+	return array_filter( $teile );
+}
+
 /** Der Abschnitt mit dem Kader: Porträts, soweit es freie gibt, das Alter und der Trainer. */
 function dct_mannschaft_html( $z ) {
 	$alle = empty( $z['neu'] ) ? dct_mannschaft( $z['jahr'] ) : array(); // Den heutigen Kader zeigt die Seite „Kader“.
@@ -275,14 +288,6 @@ function dct_mannschaft_html( $z ) {
 	usort( $alt, fn( $a, $b ) => $b[0]['g'] <=> $a[0]['g'] );
 	$jung  = $alt[0];
 	$lang  = end( $alt );
-	$teile = array( 'Tor' => '', 'Abwehr' => '', 'Mittelfeld' => '', 'Sturm' => '' );
-	$bild  = fn( $x ) => dct_lager_gesicht( $x[0]['id'] );
-	usort( $alle, fn( $a, $b ) => (bool) $bild( $b ) <=> (bool) $bild( $a ) );
-	foreach ( $alle as $x ) {
-		$g    = $bild( $x );
-		$dazu = implode( ', ', array_filter( array( null === $x[1] ? '' : $x[1] . ' Jahre', $x[2] ? 'neu' : '' ) ) );
-		$teile[ $x[0]['p'] && isset( $teile[ $x[0]['p'] ] ) ? $x[0]['p'] : 'Mittelfeld' ] .= '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '>' . $g . '<p>' . dct_gladbacher_link( $x[0] ) . ( $dazu ? '<small>' . esc_html( $dazu ) . '</small>' : '' ) . '</p></li>';
-	}
 	$bank = array();
 	foreach ( dct_trainer_spiele() as $s ) {
 		if ( $s['saison'] === $z['jahr'] ) {
@@ -290,7 +295,7 @@ function dct_mannschaft_html( $z ) {
 		}
 	}
 	$html = '';
-	foreach ( array_filter( $teile ) as $name => $liste ) {
+	foreach ( dct_mannschaft_gruppen( $alle ) as $name => $liste ) {
 		$html .= '<div><h3>' . $name . '</h3><ul role="list">' . $liste . '</ul>';
 		if ( 'Tor' === $name && $bank ) {
 			$html .= '<h3>' . ( count( $bank ) > 1 ? 'Die Trainer' : 'Trainer' ) . '</h3><ul role="list">';

@@ -214,7 +214,7 @@ function dct_chronik_kurve() {
 	$vor = array();
 	foreach ( dct_vorzeit() as $v ) {
 		if ( $v[0] < $neu ) {
-			$vor[] = array( 'jahr' => $v[0], 'liga' => 'Oberliga West' === $v[1] ? 1 : 2, 'platz' => $v[2], 'titel' => 1959 === $v[0] ? array( 'DFB-Pokal' ) : array(), 'laeuft' => false ); // Pokalsieger der Spielzeit 1959/60, das Finale war erst im Oktober 1960.
+			$vor[] = array( 'jahr' => $v[0], 'liga' => 'Oberliga West' === $v[1] ? 1 : 2, 'platz' => $v[2], 'titel' => 1960 === $v[0] ? array( 'DFB-Pokal' ) : array(), 'laeuft' => false ); // Der Pokal von 1959/60, das Finale war erst im Oktober 1960.
 		}
 	}
 	$zeiten = array_merge( $vor, $zeiten );

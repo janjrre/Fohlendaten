@@ -230,7 +230,7 @@ function dct_suche_europa( $q, $hat, $frage ) {
 function dct_suche_spielzeiten( $frage ) {
 	$jahre = array();
 	if ( preg_match( '~(?<!\d)((?:19|20)?\d\d)\s*[/–-]\s*((?:19|20)?\d\d)(?!\d)~u', $frage, $t ) ) {
-		$j     = (int) $t[1] < 100 ? (int) $t[1] + ( (int) $t[1] > 60 ? 1900 : 2000 ) : (int) $t[1];
+		$j     = (int) $t[1] < 100 ? (int) $t[1] + ( (int) $t[1] > 48 ? 1900 : 2000 ) : (int) $t[1];
 		$jahre = ( $j + 1 ) % 100 === (int) $t[2] % 100 ? array( $j ) : array();
 	} elseif ( preg_match( '~(?<!\d)((?:19|20)\d\d)(?!\d)~', $frage, $t ) ) {
 		$jahre = array( (int) $t[1] - 1, (int) $t[1] );
@@ -244,7 +244,7 @@ function dct_suche_spielzeiten( $frage ) {
 			$aus[] = array( 'Saison', dct_zeit_name( $j ), 'Die laufende Saison: Tabelle, Ergebnisse und Termine', dct_seite_url( 'saison' ) );
 			continue;
 		}
-		$z = dct_spielzeit_url( $j ) ? dct_spielzeit( $j ) : null;
+		$z = dct_spielzeit_url( $j ) ? dct_spielzeit( $j ) ?? dct_vorzeit_spielzeit( $j ) : null;
 		if ( $z ) {
 			$aus[] = array( 'Spielzeit', dct_zeit_name( $j ), ucfirst( dct_spielzeit_rang( $z ) ), dct_spielzeit_url( $j ) );
 		}

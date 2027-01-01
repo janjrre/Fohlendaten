@@ -3,7 +3,7 @@
  * Alle Spielzeiten seit 1965: eine Übersicht mit einer kleinen Tabellenkurve je Saison und eine eigene Seite für jede.
  *
  * Adressen: /spielzeiten/ und /spielzeiten/1970-71/. Die Abschlusstabellen stehen in daten/tabellen.json,
- * gebaut und mit einer zweiten Quelle verglichen von werkzeuge/tabellen.py.
+ * gebaut und mit einer zweiten Quelle verglichen von werkzeuge/tabellen.py. Die 16 Spielzeiten davor kommen aus inc/vorzeit.php.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -20,6 +20,11 @@ add_action( 'wp_loaded', function () {
 	}
 } );
 
+/** Alle Spielzeiten mit eigener Seite, ab 1949. */
+function dct_spielzeit_jahre() {
+	return array_merge( array_column( dct_vorzeit(), 0 ), array_column( dct_archiv()['zeiten'], 0 ) );
+}
+
 /**
  * Das Startjahr der aufgerufenen Spielzeit, 0 auf der Übersicht, null bei einer Adresse, die es nicht gibt.
  */
@@ -29,7 +34,7 @@ function dct_spielzeit_gewaehlt() {
 		return 0;
 	}
 	$jahr = preg_match( '/^(\d{4})-(\d{2})$/', $wert, $m ) && ( (int) $m[1] + 1 ) % 100 === (int) $m[2] ? (int) $m[1] : 0;
-	return $jahr && in_array( $jahr, array_column( dct_archiv()['zeiten'], 0 ), true ) ? $jahr : null;
+	return $jahr && in_array( $jahr, dct_spielzeit_jahre(), true ) ? $jahr : null;
 }
 
 add_action( 'wp', function ( $wp ) {
@@ -51,7 +56,7 @@ function dct_spielzeiten_seite() {
  */
 function dct_spielzeit_url( $jahr ) {
 	$seite = dct_spielzeiten_seite();
-	if ( ! $seite || ! in_array( (int) $jahr, array_column( dct_archiv()['zeiten'], 0 ), true ) ) {
+	if ( ! $seite || ! in_array( (int) $jahr, dct_spielzeit_jahre(), true ) ) {
 		return '';
 	}
 	$kurz = $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 );
@@ -119,7 +124,9 @@ function dct_plaetze( $jahr, $tage ) {
  */
 function dct_spielzeit_rang( $z ) {
 	$teile = array();
-	if ( ! in_array( 'Meister', $z['titel'], true ) ) {
+	if ( ! empty( $z['alt'] ) ) {
+		$teile[] = $z['klasse'] . ', Platz ' . $z['platz'];
+	} elseif ( ! in_array( 'Meister', $z['titel'], true ) ) {
 		$teile[] = 2 === $z['liga'] && 1 === $z['platz'] ? 'Zweitligameister' : ( 2 === $z['liga'] ? 'Zweite Liga, ' : '' ) . 'Platz ' . $z['platz'];
 	}
 	foreach ( $z['titel'] as $t ) {
@@ -351,7 +358,7 @@ function dct_spielzeit_weg( $post ) {
 /* Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links. */
 function dct_spielzeit_kopf() {
 	$jahr = is_page( 'spielzeiten' ) && ! is_404() ? dct_spielzeit_gewaehlt() : 0;
-	return $jahr ? dct_spielzeit( $jahr ) : null;
+	return $jahr ? dct_spielzeit( $jahr ) ?? dct_vorzeit_spielzeit( $jahr ) : null;
 }
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$z = $post && 'spielzeiten' === $post->post_name ? dct_spielzeit_kopf() : null;
@@ -369,7 +376,7 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 	$offen = true;
 	$z     = dct_spielzeit_kopf();
 	$offen = false;
-	$text  = $z ? 'Alle ' . count( $z['spiele'] ) . ' Spiele von Borussia Mönchengladbach ' . dct_zeit_name( $z['jahr'] ) . ( isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? ', der ganze Kader mit Trainer und die Abschlusstabelle: ' : ', die Abschlusstabelle und der Weg durch die Saison: ' ) . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' : '';
+	$text  = ! $z ? '' : ( ! empty( $z['alt'] ) ? dct_vorzeit_beschreibung( $z ) : 'Alle ' . count( $z['spiele'] ) . ' Spiele von Borussia Mönchengladbach ' . dct_zeit_name( $z['jahr'] ) . ( isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? ', der ganze Kader mit Trainer und die Abschlusstabelle: ' : ', die Abschlusstabelle und der Weg durch die Saison: ' ) . dct_menge( $z['s'], 'Sieg', 'Siege' ) . ', ' . $z['u'] . ' Remis, ' . dct_menge( $z['n'], 'Niederlage', 'Niederlagen' ) . '.' );
 	return $z ? ( $einzeln ? $text : array( $text ) ) : $wert;
 }, 10, 4 );
 
@@ -377,6 +384,6 @@ add_filter( 'get_post_metadata', function ( $wert, $id, $feld, $einzeln ) {
 add_action( 'init', function () {
 	if ( class_exists( 'WP_Sitemaps_Provider' ) ) {
 		require_once __DIR__ . '/klasse-sitemap.php';
-		wp_register_sitemap_provider( 'spielzeiten', new DCT_Sitemap( 'spielzeiten', fn() => array_map( fn( $z ) => dct_spielzeit_url( $z[0] ), dct_spielzeiten_seite() ? dct_archiv()['zeiten'] : array() ) ) );
+		wp_register_sitemap_provider( 'spielzeiten', new DCT_Sitemap( 'spielzeiten', fn() => array_map( 'dct_spielzeit_url', dct_spielzeiten_seite() ? dct_spielzeit_jahre() : array() ) ) );
 	}
 } );

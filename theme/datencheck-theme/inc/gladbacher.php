@@ -350,7 +350,8 @@ function dct_gladbacher_war_da( $e, $spiel ) {
 
 /**
  * Seine Spielzeiten, zusammengefasst nach dem Trainer am ersten Spieltag: array( Trainer, Spielzeiten ), je Spielzeit jahr, platz, liga, was (Titel,
- * Aufstieg, Abstieg), art (gut, schlecht oder leer), tore und dann (wer im Lauf der Saison übernahm). Vor 1965 kennt das Archiv nichts, diese Jahre fehlen.
+ * Aufstieg, Abstieg), art (gut, schlecht oder leer), tore und dann (wer im Lauf der Saison übernahm). Vor 1965 kommt alles aus inc/vorzeit.php, mit „klasse“
+ * statt „liga“ und ohne Tore. Vor 1949 gibt es keine Seiten, diese Jahre fehlen.
  */
 function dct_gladbacher_jahre( $e, $tore = array() ) {
 	$profil = array_column( dct_profil_zeiten(), null, 'jahr' );
@@ -365,22 +366,28 @@ function dct_gladbacher_jahre( $e, $tore = array() ) {
 	$trainer = $mit + $alle; // Wer im Winter kam, hatte den Trainer aus dem Herbst nicht mehr. Wer im Winter ging, den aus dem Frühjahr nicht.
 	$aus = array();
 	foreach ( $e['j'] as $jahr ) {
-		$z = $profil[ $jahr ] ?? null;
+		$z   = $profil[ $jahr ] ?? null;
+		$alt = $z ? null : dct_vorzeit_spielzeit( $jahr );
+		if ( $alt ) {
+			$z                = $alt + array( 'liga' => 0, 'laeuft' => false );
+			$trainer[ $jahr ] = dct_vorzeit_trainer( $jahr );
+		}
 		if ( ! $z || $z['neu'] ) {
 			continue;
 		}
 		$was = $z['titel'];
 		$art = $was ? 'gut' : '';
-		if ( isset( $profil[ $jahr + 1 ] ) && $profil[ $jahr + 1 ]['liga'] !== $z['liga'] ) {
-			$was[] = 1 === $z['liga'] ? 'Abstieg' : 'Aufstieg';
-			$art   = 1 === $z['liga'] ? 'schlecht' : 'gut';
+		if ( $alt ? $alt['auf'] || $alt['ab'] : isset( $profil[ $jahr + 1 ] ) && $profil[ $jahr + 1 ]['liga'] !== $z['liga'] ) {
+			$ab    = $alt ? $alt['ab'] : 1 === $z['liga'];
+			$was[] = $ab ? 'Abstieg' : 'Aufstieg';
+			$art   = $ab ? 'schlecht' : 'gut';
 		}
 		$wer = array_values( array_unique( $trainer[ $jahr ] ?? array() ) );
 		$erster = array_shift( $wer ) ?? '';
 		if ( ! $aus || end( $aus )[0] !== $erster ) {
 			$aus[] = array( $erster, array() );
 		}
-		$aus[ count( $aus ) - 1 ][1][] = array( 'jahr' => $jahr, 'platz' => $z['platz'], 'liga' => $z['liga'], 'laeuft' => $z['laeuft'], 'was' => $was, 'art' => $art, 'tore' => $tore[ $jahr ] ?? 0, 'dann' => $wer );
+		$aus[ count( $aus ) - 1 ][1][] = array( 'jahr' => $jahr, 'platz' => $z['platz'], 'liga' => $z['liga'], 'klasse' => $alt ? str_replace( ' West', '', $alt['klasse'] ) : ( 1 === $z['liga'] ? '' : '2. Liga' ), 'laeuft' => $z['laeuft'], 'was' => $was, 'art' => $art, 'tore' => $tore[ $jahr ] ?? 0, 'dann' => $wer );
 	}
 	return $aus;
 }

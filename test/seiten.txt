@@ -33,6 +33,9 @@
 /spielzeiten/1970-71/ alt
 /spielzeiten/2006-07/
 /spielzeiten/1974-75/
+/spielzeiten/1960-61/ alt
+/spielzeiten/1956-57/
+/spielzeiten/1964-65/
 /spielzeiten/2001-02/
 /saison/1970-71/gladbach-bremen/
 /saison/1971-72/europa-gladbach-inter-mailand/ alt

@@ -87,6 +87,23 @@ function dct_tb_duell( $kurz ) {
 /** Eine frühere Spielzeit: was herauskam und der Weg durch die Tabelle. */
 function dct_tb_spielzeit( $kurz ) {
 	$z = dct_spielzeit( (int) $kurz );
+	$f = $z ? null : dct_vorzeit_spielzeit( (int) $kurz );
+	if ( $f ) {
+		// Vor 1965 ist nur der Platz am Ende bekannt, deshalb steht er groß da.
+		return array(
+			'titel'  => $f['kopf'],
+			'rubrik' => 'Gladbach ' . dct_zeit_name( $f['jahr'] ),
+			'jahr'   => '',
+			'fuss'   => $f['klasse'] . ', ' . $f['tore'] . ':' . $f['gegen'] . ' Tore und ' . $f['punkte'] . ' Punkte',
+			'rechts' => function ( $bild ) use ( $f ) {
+				dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+				dct_tb_text( $bild, 'Platz', 'titel', 72, 900, 160, '#ffffff', 'mitte' );
+				dct_tb_text( $bild, (string) $f['platz'], 'titel', 470, 900, 510, '#ffffff', 'mitte' );
+			},
+			'spur'   => array( $f['platz'] ),
+			'name'   => 'spielzeit-' . $f['jahr'],
+		);
+	}
 	if ( ! $z || ! $z['plaetze'] ) {
 		return null;
 	}
