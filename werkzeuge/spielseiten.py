@@ -229,8 +229,11 @@ def klammer(t, h, g, tag):
 
 def beiwerk(t):
     """Verschossene Elfmeter und Platzverweise: [Minute, Gladbach?, Name]."""
+    # Drei Schützen stehen bei RSSSF unter dem falschen Verein: Mill spielte 1982 für Gladbach, Bücker 1975 für Duisburg, Reinders 1985 für Bremen.
+    for alt, neu in (('Mill (Dortmund)', "Mill (M'gladbach)"), ("Bücker (M'gladbach)", 'Bücker (Duisburg)'), ("Reinders (M'gladbach)", 'Reinders (Werder)')):
+        t = re.sub(re.escape(alt) + r'(?=\s*m/pen)', neu, t)
     aus = {}
-    e = [[int(m[1]), int('gladbach' in m[3]), schoen(person(m[2])[1])] for m in re.finditer(r"(\d{1,3})\s+([^\[\]()\d]+?)\s*\(([^()]+)\)\s*m/pen", t)]
+    e = [[int(m[1]), int('gladbach' in m[3]), schoen(person(m[2])[1])] for m in re.finditer(r"(\d{1,3})\s+([^\[\]()\d]+?)\s*\(([^()]+?)\)?\s*m/pen", t)]
     m = re.search(r'sent off:?\s*(.*)', t)
     r = [[int(q[3]), int('gladbach' in q[2]), schoen(person(q[1].strip(' ,&'))[1])] for q in re.finditer(r"([^,;()\[\]]+?)\s*\(([^(),\d]+?)[\s,.-]+(\d{1,3})\+?\)", m[1])] if m else []
     if e:

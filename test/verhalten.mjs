@@ -451,6 +451,45 @@ for ( const s of liste( 'MINUTEN' ) ) {
 	melde( await ohne.locator( '.torzeit__saeulen i' ).count() === 90 && await ohne.locator( '.torzeit__liste li' ).count() === 12 && ! await ohne.locator( '.torzeit__uhr button' ).first().isVisible() && ! await ohne.locator( '[data-mehr]' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
 	await ohne.close();
 }
+// Vom Punkt: Tipp auf einen Ball, Auswahl, Knöpfe und Adresse zeigen immer denselben Elfmeter, und es leuchten genau die Bälle des Schützen.
+for ( const s of liste( 'PUNKT' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		await p.waitForSelector( '[data-schritt][aria-disabled]' );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.vompunkt ' + q ).textContent.replace( /\u00a0/g, ' ' ).replace( /[\u00ad\u2060]/g, '' ).trim(), d = ( k ) => ( document.querySelector( `.vompunkt__${ k }.ist-wahl` ).getAttribute( 'd' ).match( /M/g ) || [] ).length; return { name: t( '[data-name]' ), zahl: +t( '[data-zahl]' ), fehl: +( t( '[data-fehl]' ).match( /\d+/ ) || [ 0 ] )[ 0 ], drin: d( 'drin' ), weg: d( 'fehl' ), wahl: document.querySelector( '[data-schuetze]' ).selectedOptions[ 0 ].text.split( ',' )[ 0 ], was: t( '[data-was]' ), min: t( '[data-min]' ), spiel: t( '[data-spiel]' ), stelle: t( '[data-stelle]' ), hash: location.hash, ring: document.querySelector( '.vompunkt__da' ).classList.contains( 'ist-fehl' ) }; } );
+		const eins = ( a, name ) => a.name === name && a.wahl === name && a.zahl === a.drin && a.fehl === a.weg && a.stelle.endsWith( `von ${ a.zahl + a.fehl }` );
+		const anfang = await lies();
+		melde( eins( anfang, 'Wilfried Hannes' ) && anfang.zahl === 33 && anfang.fehl === 7 && anfang.min === '89.' && anfang.spiel === '1:0 gegen Dortmund' && anfang.hash === '', `${ s } ${ w }: Am Anfang leuchten die 33 von Hannes, gewählt ist das 1:0 in der 89. Minute` );
+		/* Ein Tipp auf den ersten Ball unten links im Tor: Egon Milder gegen Dortmund. Darüber schwebt der erste verschossene von Netzer. */
+		const tippe = async ( x, y ) => { const o = await p.evaluate( ( [ x, y ] ) => { const t = document.querySelector( '.vompunkt__tor' ); t.parentElement.scrollIntoView( { block: 'center' } ); const n = t.getScreenCTM(); return [ n.a * x + n.e, n.d * y + n.f ]; }, [ x, y ] ); await p.mouse.click( o[ 0 ], o[ 1 ] ); };
+		await tippe( 5, 105 );
+		const milder = await lies();
+		await tippe( 5, -12 );
+		const netzer = await lies();
+		melde( eins( milder, 'Egon Milder' ) && milder.was === 'Das 1:1' && milder.spiel === '4:5 gegen Dortmund' && ! milder.ring && eins( netzer, 'Günter Netzer' ) && netzer.was === 'Verschossen' && netzer.spiel === '3:3 bei Karlsruhe' && netzer.ring && netzer.hash === '#netzer', `${ s } ${ w }: Ein Tipp auf einen Ball zeigt genau diesen Elfmeter, auch einen verschossenen` );
+		melde( await p.getAttribute( '[data-schritt="-1"]', 'aria-disabled' ) === 'true' && await p.getAttribute( '[data-schritt="1"]', 'aria-disabled' ) === 'false', `${ s } ${ w }: Vor dem ersten ist Schluss` );
+		await p.focus( '[data-schritt="1"]' );
+		await p.keyboard.press( 'Enter' );
+		const weiter = await lies();
+		melde( eins( weiter, 'Günter Netzer' ) && weiter.stelle.startsWith( '2. von' ) && weiter.hash === '#netzer-2' && await p.evaluate( () => document.activeElement.dataset.schritt === '1' ), `${ s } ${ w }: Die Knöpfe gehen seine Elfmeter entlang, der Fokus bleibt` );
+		await p.selectOption( '[data-schuetze]', 'bensebaini' );
+		const ramy = await lies();
+		await p.waitForFunction( () => document.querySelector( '.vompunkt [data-ansage]' ).textContent.startsWith( 'Ramy Bensebaini, 9 verwandelt. 1. von 9' ), null, { timeout: 3000 } ).then( () => true, () => false ).then( ( gesagt ) => melde( gesagt && eins( ramy, 'Ramy Bensebaini' ) && ramy.fehl === 0, `${ s } ${ w }: Auswahl wechselt den Schützen und sagt ihn an` ) );
+		await p.evaluate( () => { window.geteilt = null; const alt = window.dctBild; window.dctBild = ( w ) => { window.geteilt = [ w.zahl, w.text ]; return alt && null; }; } );
+		await p.click( 'button[data-bild]' );
+		await p.waitForFunction( () => window.geteilt, null, { timeout: 3000 } ).then( () => p.evaluate( () => window.geteilt.join( ' ' ) ), () => '' ).then( ( b ) => melde( /^9 /.test( b ) && b.includes( 'Bensebaini' ), `${ s } ${ w }: Der Knopf baut ein Bild zum gewählten Schützen` ) );
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + '#hannes-40', { waitUntil: 'load' } );
+		const letzter = await lies();
+		melde( eins( letzter, 'Wilfried Hannes' ) && letzter.stelle === '40. von 40' && letzter.was === 'Verschossen' && await p.evaluate( () => Object.keys( localStorage ).filter( ( k ) => k.startsWith( 'fd-' ) ).length ) === 0, `${ s } ${ w }: Die Adresse führt zum richtigen Ball, gespeichert wird nichts` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.vompunkt__liste li' ).count() > 50 && await ohne.locator( '[data-elfmeter] tbody tr' ).count() > 350 && ! await ohne.locator( '[data-schuetze]' ).isVisible() && ! await ohne.locator( '[data-schritt]' ).first().isVisible(), `${ s }: Ohne JavaScript bleiben Tor, Liste und Tabelle, ohne tote Knöpfe` );
+	await ohne.close();
+}
 // Gladbachs Torjäger: Auswahl, Knöpfe, Regler und Adresse zeigen immer denselben Spieler, die Säulen tragen genau seine Tore.
 for ( const s of liste( 'TORE' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {

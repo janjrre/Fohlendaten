@@ -16,6 +16,7 @@
 /wm-und-em/ alt
 /rekorde/ alt
 /tore-des-monats/ alt
+/elfmeter/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
 /schiedsrichter/ alt

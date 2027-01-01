@@ -450,6 +450,46 @@ function dct_tb_monatstor() {
 	);
 }
 
+/** „Vom Punkt“: das Tor mit allen Elfmetern, grün die des besten Schützen. */
+function dct_tb_vompunkt() {
+	$liste = dct_vompunkt_liste();
+	$s     = dct_vompunkt_schuetzen();
+	if ( count( $liste ) < 50 ) {
+		return null;
+	}
+	$erster = current( $s );
+	$drin   = array_sum( array_column( $s, 'n' ) );
+	return array(
+		'titel'  => 'Vom Punkt',
+		'rubrik' => $drin . ' Elfmeter seit 1965',
+		'jahr'   => '',
+		'fuss'   => 'Jeder Ball ein Elfmeter für Gladbach. Grün die ' . $erster['n'] . ' von ' . $erster['name'],
+		'rechts' => function ( $bild ) use ( $liste, $erster ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			// Das Tor ist dreimal so breit wie hoch und hätte hier kaum Platz: Gezeigt wird die linke Hälfte, rechts läuft es aus dem Bild.
+			list( $reihen, $plaetze ) = dct_vompunkt_plaetze();
+			$k  = 430 / ( 10 * $reihen );
+			$x0 = 640;
+			$y0 = 200;
+			foreach ( $liste as $i => $e ) {
+				$x = $x0 + $plaetze[ $i ][0] * $k;
+				$y = $y0 + $plaetze[ $i ][1] * $k;
+				if ( $x < 1230 && $y > -20 ) {
+					$hex = $e['wer'] === $erster['wer'] ? '#46c983' : '#4c5f55';
+					$kreis = fn( $d, $f ) => imagefilledellipse( $bild, (int) round( $x * DCT_TB_FEIN ), (int) round( $y * DCT_TB_FEIN ), (int) round( $d * $k * DCT_TB_FEIN ), (int) round( $d * $k * DCT_TB_FEIN ), dct_tb_farbe( $bild, $f ) );
+					$kreis( 7.8, $hex );
+					if ( ! $e['drin'] ) {
+						$kreis( 5, '#0a1210' );
+					}
+				}
+			}
+			dct_tb_flaeche( $bild, $x0 - 22, $y0 - 22, 20, 430 + 22, '#ffffff' );
+			dct_tb_flaeche( $bild, $x0 - 22, $y0 - 22, 600, 20, '#ffffff' );
+		},
+		'spur'   => array( count( $liste ), $drin ),
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_jahrhundertelf() {
 	$elf = array_values( array_filter( array_map( fn( $id ) => dct_gladbacher()[ $id ] ?? null, dct_jelf() ) ) );

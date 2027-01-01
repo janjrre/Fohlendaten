@@ -138,6 +138,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'wm-und-em', 'post_title' => 'Gladbacher bei WM und EM' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'rekorde', 'post_title' => 'Gladbachs Rekorde' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'tore-des-monats', 'post_title' => 'Tore des Monats' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'elfmeter', 'post_title' => 'Vom Punkt' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jahrhundertelf', 'post_title' => 'Die Jahrhundertelf' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'praesidenten-und-manager', 'post_title' => 'Präsidenten und Manager' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'schiedsrichter', 'post_title' => 'Die Schiedsrichter' ) );

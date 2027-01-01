@@ -174,7 +174,7 @@ function dct_torseite_fakten( $s, $d ) {
 		array( 'Das letzte Tor', dct_torseite_minute( $letzt ) . ', ' . dct_torseite_spiel( $letzt ) ),
 		array( 'Daheim und auswärts', $d['wo'][0] . ' zu Hause, ' . $d['wo'][1] . ' auswärts' . ( $d['wo'][2] ? ', ' . dct_zahlwort( $d['wo'][2] ) . ' auf neutralem Platz' : '' ) ),
 		$d['fuehrung'] ? array( 'Zur Führung', 1 === $d['fuehrung'] ? 'Ein Tor brachte Gladbach in Führung' : dct_zahlwort( $d['fuehrung'], true ) . ' Tore brachten Gladbach in Führung' ) : null,
-		$d['elfer'] ? array( 'Vom Punkt', $d['elfer'] . ' von ' . $n . ' Toren' ) : null,
+		$d['elfer'] ? array( 'Vom Punkt', $d['elfer'] . ' von ' . $n . ' Toren', dct_vompunkt_url( $s['wer'] ) ) : null,
 		$mehr ? array( 'Mehr als eins im Spiel', ucfirst( dct_aufzaehlung( $mehr ) ) . ' Tore' ) : null,
 		$d['serie'][0] > 2 ? array( 'Die längste Serie', 'In ' . dct_zahlwort( $d['serie'][0] ) . ' Ligaspielen nacheinander, ' . dct_zeitspanne( $d['serie'][1], $d['serie'][2] ) ) : null,
 	) ) );
