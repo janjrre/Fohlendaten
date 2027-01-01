@@ -24,6 +24,7 @@ function dct_werkzeuge() {
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
 		'gladbacher'      => array( 'Alle Gladbacher', 'Jeder, der hier spielte, mit eigener Seite', 'gladbacher spieler ehemalige alle-spieler legende legenden rekordspieler nationalspieler mannschaft namen steckbrief frueher', 'dunkel' ),
 		'torjaeger'       => array( 'Gladbachs Torjäger', 'Wer die Tore seit 1965 schoss, Saison für Saison', 'torjaeger torschuetze torschuetzen torschuetzenliste torschuetzenkoenig rekordtorschuetze meisten-tore meiste-tore rekord knipser stuermer angreifer treffer', 'dunkel' ),
+		'juengste-torschuetzen' => array( 'So jung waren die Fohlen', 'Jedes Tor nach dem Alter des Schützen, vom Jüngsten bis zum Ältesten', 'jung juengste juengster aelteste aeltester alter teenager fohlen talent talente nachwuchs torschuetze altersschnitt durchschnittsalter', 'dunkel' ),
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
@@ -72,7 +73,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'saisonschal',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'trainer', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'juengste-torschuetzen', 'trainer', 'duelle' ),
 			'Spiele'                   => array( 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'pokal', 'grosse-abende', 'fotos' ),
 		),
@@ -171,6 +172,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_gladbacher_silhouette();
 		case 'torjaeger':
 			return dct_torjaeger_silhouette();
+		case 'juengste-torschuetzen':
+			return dct_fohlen_silhouette();
 		case 'ueberraschungen':
 			return dct_chancen_silhouette();
 		case 'saisonschal':
@@ -376,6 +379,10 @@ function dct_werkzeug_fund( $w ) {
 			$e = dct_gladbacher();
 			usort( $e, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
 			return $e ? count( $e ) . ' Namen, von ' . $e[0]['n'] . ' mit ' . $e[0]['sp'] . ' Ligaspielen bis zu denen, die nur einmal ran durften. Jeder hat seine eigene Seite.' : $w['text'] . '.';
+		case 'juengste-torschuetzen':
+			$j = dct_fohlen_rang( 1 );
+			$j = reset( $j );
+			return $j ? $j[0]['n'] . ' war ' . dct_fohlen_alter( $j[0]['g'], $j[1][1] ) . ' alt, als er traf. Alle Tore nach dem Alter des Schützen.' : $w['text'] . '.';
 		case 'torjaeger':
 			$s = current( dct_torjaeger() );
 			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Wer kommt nach ihm, und wer schoss die Tore in deinem Geburtsjahr?' : $w['text'];

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.87.0
+Version: 4.88.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4780,6 +4780,64 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .saisonkader .gesicht { display: none; } }
 @media (forced-colors: active) { .altersband i { forced-color-adjust: none; background: GrayText; } .altersband .ist-hier { background: CanvasText; } }
 @media print { .altersband { display: none; } .saisonkader { padding: 1rem 0; background: none; } .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .zeit__foto { max-width: 9cm; break-inside: avoid; } .zeit__foto * { color: #000 !important; } }
+
+/* ---------- Die jüngsten Torschützen: jedes Tor ein Punkt nach dem Alter des Schützen ---------- */
+.fohlen__kopf { padding: 2rem var(--seite) 2.25rem; background: var(--schwarz); color: #fff; }
+.fohlen__kopf :focus-visible { outline-color: #fff; }
+.fohlen h1 { font-size: var(--g7); }
+.fohlen .titelkopf__satz { max-width: 30em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.fohlen__feld { display: grid; gap: 1.5rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--d-linie); }
+.fohlen__wer h2 { font-size: var(--g5); line-height: 1; color: #fff; }
+.fohlen__wer [data-satz] { min-height: 5.5em; max-width: 36em; margin-top: .6rem; line-height: 1.4; color: var(--d-text); }
+.fohlen__wer .pfeil { color: #fff; }
+.fohlen__bild { display: grid; grid-template-columns: minmax(0, 1fr) 1.75rem; gap: 0 .5rem; font-size: var(--t2); font-variant-numeric: tabular-nums; color: var(--d-text); }
+.fohlen__punkte { grid-area: 1 / 1; position: relative; height: 26rem; cursor: crosshair; touch-action: pan-y; }
+.fohlen__punkte svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fohlen__punkte path { fill: none; stroke: #6d8377; stroke-width: 2.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fohlen__punkte .ist-jung { stroke: var(--gruen-hell); stroke-width: 4px; }
+.fohlen__punkte .fohlen__gitter { stroke: var(--d-linie); stroke-width: 1px; }
+.fohlen__punkte .fohlen__eine { stroke: #fff; stroke-width: 6px; }
+.fohlen__name { position: absolute; top: var(--y); left: var(--x); z-index: 1; padding: .15rem .45rem; margin-left: .55rem; transform: translateY(-50%); background: #fff; color: var(--schwarz); font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+.fohlen__name.ist-links { margin-left: -.55rem; transform: translate(-100%, -50%); }
+.fohlen__marken { grid-area: 1 / 2; position: relative; } .fohlen__marken span { position: absolute; top: var(--y); left: 0; transform: translateY(-50%); }
+.fohlen__achse { grid-area: 2 / 1; position: relative; height: 1.4rem; margin-top: .5rem; } .fohlen__achse span { position: absolute; left: var(--x); transform: translateX(-50%); }
+.fohlen__legende { display: grid; gap: .35rem 2rem; list-style: none; font-size: var(--t2); line-height: 1.35; color: var(--d-text); }
+.fohlen__legende li { position: relative; padding-left: 1.25rem; } .fohlen__legende li::before { content: ""; position: absolute; top: .4em; left: .15rem; width: .55rem; height: .55rem; border-radius: 50%; background: #6d8377; }
+.fohlen__legende .ist-jung::before { background: var(--gruen-hell); } .fohlen__legende .ist-wahl::before { background: #fff; }
+.fohlen > :not(.fohlen__kopf) { padding: 2.75rem var(--seite) 0; }
+.fohlen__listen { display: grid; gap: 2.75rem; }
+.fohlen__listen ol, .fohlen__jahre, .fohlen__teens ol, .fohlen__kader ol { list-style: none; }
+.fohlen__listen ol { margin-top: 1rem; }
+.fohlen__listen li { display: grid; gap: 1rem; align-items: center; min-height: 6.7rem; padding: .85rem 0; border-top: 1px solid var(--linie); } .fohlen__listen .hat-gesicht { grid-template-columns: minmax(0, 1fr) 5rem; }
+.fohlen__listen .gesicht { width: 5rem; height: 5rem; object-fit: cover; }
+.fohlen__listen li p:first-child { font-weight: 600; } .fohlen__alter { font: 900 var(--g3)/1.1 var(--titel); } .fohlen__listen .klein { margin-top: .2rem; }
+.fohlen__alter-wand .unterzeile { max-width: 42em; }
+.fohlen__jahre { margin-top: 1.25rem; }
+.fohlen__jahre li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 3rem; gap: .1rem .75rem; align-items: center; min-height: 4.25rem; padding: .55rem 0; border-top: 1px solid var(--linie); }
+.fohlen__jahre b { font: 900 var(--g3)/1 var(--titel); } .fohlen__jahre .gesicht { width: 3rem; height: 3rem; object-fit: cover; }
+.fohlen__balken { display: flex; align-items: center; gap: .5rem; font-size: var(--t2); } .fohlen__balken i { flex: none; width: calc(var(--n) * (100% - 3rem)); min-width: 2px; height: 1rem; background: var(--gruen); }
+.fohlen__jahre b { grid-row: 1 / span 2; } .fohlen__balken, .fohlen__jahre p { grid-column: 2; } .fohlen__jahre .gesicht { grid-area: 1 / 3 / span 2; } .fohlen__jahre p { line-height: 1.35; } .fohlen__jahre small { font-size: var(--t2); color: var(--grau); white-space: nowrap; }
+.fohlen__teens h2 + p { max-width: 42em; margin-top: .75rem; } .fohlen__teens h3, .fohlen__kader h3 { margin-top: 1.75rem; padding-bottom: .5rem; border-bottom: 3px solid var(--schwarz); font: 900 var(--g2)/1.1 var(--titel); }
+.fohlen__teens li, .fohlen__kader li { padding: .6rem 0; border-bottom: 1px solid var(--linie); } .fohlen__teens li, .fohlen__kader li { display: grid; grid-template-columns: minmax(3.2rem, max-content) minmax(0, 1fr); gap: 0 .75rem; align-items: baseline; } .fohlen__teens li b, .fohlen__kader li b { display: inline-block; font: 900 var(--g2)/1.1 var(--titel); }
+.fohlen__kader small { font-size: var(--t2); color: var(--grau); }
+.fohlen .altersband { margin-top: 2rem; } .fohlen .altersband div { height: 11rem; } .fohlen .altersband .ist-hier { box-shadow: 0 0 0 3px #fff; }
+.fohlen > .fohlen__fuss { padding-bottom: 3rem; } .fohlen__fuss .klein { max-width: 60em; } .fohlen__fuss .klein + .klein { margin-top: .5rem; }
+.fohlen__klein path { fill: none; stroke: var(--d-nieder); stroke-width: 1.6px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .fohlen__klein .ist-da { stroke: var(--gruen-hell); stroke-width: 3px; }
+@media (min-width: 40rem) { .fohlen__punkte { height: 30rem; } .fohlen__legende { grid-template-columns: repeat(3, auto); justify-content: start; } .fohlen__teens ol, .fohlen__kader { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; } }
+@media (min-width: 60rem) {
+	.fohlen__kopf { padding-top: 3rem; } .fohlen__feld { gap: 2rem; }
+	.fohlen__wer { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 4rem; align-items: start; } .fohlen__wer > :not(.torjaeger__auswahl) { grid-column: 1; } .fohlen__wer .torjaeger__auswahl { grid-area: 1 / 2 / span 2; max-width: none; margin-top: 0; } .fohlen__wer [data-satz] { min-height: 2.8em; max-width: 46em; }
+	.fohlen__punkte { height: 38rem; } .fohlen__punkte path { stroke-width: 4px; } .fohlen__punkte .ist-jung { stroke-width: 6px; } .fohlen__punkte .fohlen__eine { stroke-width: 9px; }
+	.fohlen > :not(.fohlen__kopf) { padding-top: 4rem; }
+	.fohlen__listen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; }
+	.fohlen__jahre li { grid-template-columns: 3rem minmax(0, 7fr) minmax(0, 5fr) 3rem; min-height: 3.75rem; padding: .35rem 0; } .fohlen__jahre li > * { grid-row: 1 !important; } .fohlen__jahre p { grid-column: 3; padding-left: 2rem; } .fohlen__jahre .gesicht { grid-column: 4; } .fohlen__balken i { height: 1.5rem; }
+	.fohlen__kopf > header { display: grid; grid-template-columns: auto minmax(0, 27em); gap: 4rem; align-items: center; justify-content: space-between; } .fohlen__kopf .titelkopf__satz { margin: 0; }
+	.fohlen__schnitt.mit-foto .fohlen__oben { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: start; } .mit-foto .zeit__foto { margin-top: 1.75rem; }
+	.fohlen__teens ol { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); }
+}
+@media (max-width: 18em) { .fohlen__listen .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .fohlen__listen li { min-height: 0; } .fohlen :is(.fohlen__listen, .fohlen__jahre) .gesicht { display: none; } .fohlen__jahre li { grid-template-columns: 2rem minmax(0, 1fr); } .fohlen__achse span:nth-child(even) { display: none; } }
+@media (forced-colors: active) { :is(.fohlen__bild, .fohlen__legende, .fohlen__klein) { forced-color-adjust: none; background: #0a1210; color: #fff; } .fohlen__balken i { forced-color-adjust: none; background: CanvasText; } }
+@media print { .fohlen__kopf { padding: 0; background: none; } .fohlen__kopf :is(h1, h2, p, li, span, a) { color: #000 !important; } .fohlen__punkte { height: 9cm; } .fohlen__punkte .fohlen__eine { stroke: #000; } .fohlen__punkte .ist-jung { stroke: var(--gruen); } .fohlen__legende li::before, .fohlen__balken i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .fohlen > :not(.fohlen__kopf) { padding: 1rem 0 0; } .fohlen li { break-inside: avoid; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

@@ -14,7 +14,9 @@ THEMA = os.path.join(HIER, '..', 'theme', 'datencheck-theme')
 ZIEL = os.path.join(THEMA, 'daten', 'gladbacher.json')
 VEREIN = 'Q101959'
 # Wikidata schreibt manche Namen anders als wir.
-ALIAS = {'Raffael': 'Raffael Caetano de Araújo', 'Rudolf Gores': 'Rudi Gores', 'Igor Belanov': 'Ihor Bjelanow', 'Erik Willaarts': 'Eric Willaarts', 'Jordan Pefok': 'Jordan Siebatcheu', 'Nathan Ngoumou': "Nathan N'Goumou", 'Shmuel Rosenthal': 'Schmuel Rosenthal', 'Giovanni Reyna': 'Gio Reyna', 'Roman Neustädter': 'Roman Petrowitsch Neustädter', 'Kasper Bögelund': 'Kasper Bøgelund'}
+ALIAS = {'Raffael': 'Raffael Caetano de Araújo', 'Rudolf Gores': 'Rudi Gores', 'Igor Belanow': 'Ihor Bjelanow', 'Erik Willaarts': 'Eric Willaarts', 'Nathan Ngoumou': "Nathan N'Goumou", 'Shmuel Rosenthal': 'Schmuel Rosenthal', 'Giovanni Reyna': 'Gio Reyna', 'Roman Neustädter': 'Roman Petrowitsch Neustädter'}
+# In der geprüften Liste noch unter der alten Schreibweise der Torliste.
+UMBENANNT = {'igor-belanov': 'igor-belanow', 'jordan-pefok': 'jordan-siebatcheu', 'kasper-boegelund': 'kasper-bogelund'}
 # Beim Verein, aber nie als Spieler der ersten Mannschaft, oder ein ganz anderer Mensch mit diesem Namen.
 RAUS = {'Udo Lattek', 'André Schubert', 'Hermann Pohl'}
 MANNSCHAFT = {'Fußballtorwart': 'Tor', 'Torwart': 'Tor', 'Abwehrspieler': 'Abwehr', 'Innenverteidiger': 'Abwehr', 'Außenverteidiger': 'Abwehr', 'Libero': 'Abwehr', 'Vorstopper': 'Abwehr', 'wing half': 'Mittelfeld', 'Mittelfeldspieler': 'Mittelfeld', 'Offensives Mittelfeld': 'Mittelfeld', 'defensiver Mittelfeldspieler': 'Mittelfeld', 'linker Mittelfeldspieler': 'Mittelfeld', 'Sturm': 'Sturm', 'Mittelstürmer': 'Sturm', 'Flügelspieler': 'Sturm', 'Flügelstürmer': 'Sturm'}
@@ -71,7 +73,8 @@ def holen(ordner):
 
 def geprueft():
     pfad = os.path.join(HIER, 'gladbacher-geprueft.json')
-    return json.load(open(pfad, encoding='utf-8')) if os.path.exists(pfad) else {}
+    alle = json.load(open(pfad, encoding='utf-8')) if os.path.exists(pfad) else {}
+    return {UMBENANNT.get(i, i): f for i, f in alle.items()}
 
 
 def kurz(name):
@@ -262,6 +265,8 @@ def bauen(ordner, schuetzen):
                 zeit.append([von, bis])
         e['z'] = f.get('zeit') or [list(z) for z in dict.fromkeys(map(tuple, zeit))]
         e['j'] = [j for j in saisons([w[7] for w in hier if w[1]], e['z'], s) if j >= frueh - 1] if not f.get('zeit') else f.get('saisons') or saisons([genauer(z, hier) for z in f['zeit']], f['zeit'], s)
+        # „auch“: Spielzeiten, in denen einer nach dem Sommer nur noch kurz da war und im Pokal traf. Heynckes im Juli 1970 fehlt, das war der verspätete Pokal der Saison davor.
+        e['j'] = sorted(set(e['j']) | set(f.get('auch', [])))
         if not e['z'] and s and s['saisons']:
             j = sorted(map(int, s['saisons']))
             e['z'] = [[j[0], j[-1] + 1]]

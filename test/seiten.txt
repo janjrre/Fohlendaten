@@ -11,6 +11,7 @@
 /jedes-spiel/ alt
 /minute-fuer-minute/ alt
 /torjaeger/ alt
+/juengste-torschuetzen/ alt
 /gladbacher/ alt
 /gladbacher/jupp-heynckes/ alt
 /gladbacher/uwe-kamps/ alt

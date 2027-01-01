@@ -1290,8 +1290,7 @@
     null,
     null
    ]
-  ],
-  "wiki": "Daiki_Hashioka"
+  ]
  },
  "damian-mori": {
   "position": "Sturm",
@@ -2783,7 +2782,10 @@
    290,
    92
   ],
-  "wiki": "Hans-J%C3%B6rg_Criens"
+  "wiki": "Hans-J%C3%B6rg_Criens",
+  "auch": [
+   1993
+  ]
  },
  "hans-juergen-offermanns": {
   "nein": "im Kader, aber ohne Einsatz in einem Pflichtspiel"
@@ -2887,7 +2889,7 @@
     null
    ]
   ],
-  "wiki": "Haris_Tabaković"
+  "wiki": "Haris_Tabakovi%C4%87"
  },
  "hartwig-bleidick": {
   "position": "Abwehr",
@@ -3298,7 +3300,10 @@
    25,
    2
   ],
-  "wiki": "Herbert_Heidenreich"
+  "wiki": "Herbert_Heidenreich",
+  "auch": [
+   1977
+  ]
  },
  "herbert-laumen": {
   "position": "Sturm",
@@ -3535,8 +3540,7 @@
   "bundesliga": [
    23,
    3
-  ],
-  "wiki": "Hugo_Bolin"
+  ]
  },
  "huschbeck": {
   "position": "Abwehr",
@@ -3619,6 +3623,9 @@
     null,
     null
    ]
+  ],
+  "auch": [
+   1990
   ]
  },
  "igor-de-camargo": {
@@ -4215,7 +4222,10 @@
     null
    ]
   ],
-  "wiki": "Johnny_M%C3%B8lby"
+  "wiki": "Johnny_M%C3%B8lby",
+  "auch": [
+   1993
+  ]
  },
  "jonas-hofmann": {
   "position": "Mittelfeld",
@@ -4381,8 +4391,7 @@
     null,
     null
    ]
-  ],
-  "wiki": "Joshua_King_(Fußballspieler)"
+  ]
  },
  "josip-drmic": {
   "position": "Sturm",
@@ -4772,8 +4781,7 @@
   "bundesliga": [
    5,
    0
-  ],
-  "wiki": "Keanan_Bennetts"
+  ]
  },
  "kevin-diks": {
   "wikidata": "Q17602824",
@@ -4801,8 +4809,7 @@
     null,
     null
    ]
-  ],
-  "wiki": "Kevin_Diks"
+  ]
  },
  "kevin-holzweiler": {
   "nein": "nur Jugend und zweite Mannschaft"
@@ -5457,8 +5464,7 @@
   "bundesliga": [
    1,
    0
-  ],
-  "wiki": "Mandela_Egbo"
+  ]
  },
  "manfred-bergfeld": {
   "position": "Abwehr",
@@ -5882,7 +5888,10 @@
     null
    ]
   ],
-  "wiki": "Marek_Heinz"
+  "wiki": "Marek_Heinz",
+  "auch": [
+   2005
+  ]
  },
  "marinko-miletic": {
   "nein": "zwei Jahre nur in der zweiten Mannschaft"
@@ -7036,7 +7045,7 @@
    3,
    0
   ],
-  "wiki": "Nicolas_Kühn"
+  "wiki": "Nicolas_K%C3%BChn"
  },
  "niels-oude-kamphuis": {
   "position": "Mittelfeld",
@@ -7672,7 +7681,7 @@
    70,
    3
   ],
-  "wiki": "Philipp_Sander_(Fußballspieler)"
+  "wiki": "Philipp_Sander_(Fu%C3%9Fballspieler)"
  },
  "quido-lanzaat": {
   "position": "Abwehr",
@@ -8179,7 +8188,10 @@
    30,
    9
   ],
-  "wiki": "Sascha_Rösler"
+  "wiki": "Sascha_Rösler",
+  "auch": [
+   2008
+  ]
  },
  "schollbach": {
   "nein": "doppelt, gemeint ist dieter-schollbach in Teil 1"
@@ -8376,7 +8388,7 @@
     null
    ]
   ],
-  "wiki": "Shūto_Machino"
+  "wiki": "Sh%C5%ABto_Machino"
  },
  "siegfried-burkhardt": {
   "position": "Mittelfeld",
@@ -10087,7 +10099,6 @@
     null,
     null
    ]
-  ],
-  "wiki": "Zento_Uno"
+  ]
  }
 }

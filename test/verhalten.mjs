@@ -830,6 +830,30 @@ for ( const s of liste( 'TRAINER' ) ) {
 	melde( ( await p.locator( 'h1' ).textContent() ).replace( /\s+/g, ' ' ).trim() === 'Hennes Weisweiler', `${ s }: Von dort geht es zu seiner Seite` );
 	await p.close();
 }
+// Die jüngsten Torschützen: Auswahlfeld, Pfeile, Maus und Text zeigen immer denselben, nichts springt.
+for ( const s of liste( 'JUNG' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const daten = await p.evaluate( () => JSON.parse( document.getElementById( 'f-daten' ).textContent ) );
+		const lies = () => p.evaluate( () => { const t = ( q ) => document.querySelector( '.fohlen__feld ' + q ).textContent.trim().replace( /\u00a0/g, ' ' ), n = document.querySelector( '.fohlen__name' ).getBoundingClientRect(), f = document.querySelector( '.fohlen__punkte' ).getBoundingClientRect(), i = document.querySelector( '[data-wahl]' ).selectedIndex; return { i, ganz: t( '[data-name]' ), am: t( '.fohlen__name' ), satz: t( '[data-satz]' ), weg: document.querySelector( '[data-weg]' ).pathname, tore: document.querySelector( '.fohlen__eine' ).getAttribute( 'd' ) === [ ...document.querySelectorAll( '.fohlen__alle g' )[ i ].children ].map( ( x ) => x.getAttribute( 'd' ) ).join( '' ), drin: n.left >= f.left && n.right <= f.right + 1, oben: f.top + scrollY }; } );
+		const passt = ( a, i ) => a.i === i && a.ganz === daten[ i ][ 0 ] && a.am === daten[ i ][ 1 ] && a.satz === daten[ i ][ 2 ].replace( /\u00a0/g, ' ' ) && daten[ i ][ 3 ].endsWith( a.weg ) && a.tore && a.drin;
+		const start = await lies();
+		await p.click( '.fohlen__feld [data-schritt="1"]' );
+		const danach = await lies();
+		await p.selectOption( '.fohlen__feld [data-wahl]', { index: daten.length - 1 } );
+		const ende = await lies();
+		await p.selectOption( '.fohlen__feld [data-wahl]', { index: daten.findIndex( ( d ) => d[ 0 ] === 'Wael Mohya' ) } );
+		const jung = await lies();
+		melde( start.ganz === 'Lothar Matthäus' && start.tore && start.drin && passt( danach, start.i + 1 ) && passt( ende, daten.length - 1 ) && passt( jung, jung.i ) && jung.satz.includes( '17 Jahren und 65 Tagen' ) && await p.getAttribute( '.fohlen__feld [data-schritt="1"]', 'aria-disabled' ) === 'false' && ( w < 960 || start.oben === jung.oben ), `${ s } bei ${ w }: Name, Satz, Punkte und Link gehören zusammen, vom Start ${ start.ganz } bis ${ jung.ganz }` );
+		const feld = p.locator( '.fohlen__punkte' );
+		await feld.scrollIntoViewIfNeeded();
+		const k = await feld.boundingBox(), punkt = await p.evaluate( () => { const f = document.querySelector( '.fohlen__punkte' ), g = [ ...document.querySelectorAll( '[data-wahl] option' ) ].findIndex( ( o ) => o.textContent.startsWith( 'Neuville' ) ), m = [ ...document.querySelectorAll( '.fohlen__alle g' )[ g ].firstChild.getAttribute( 'd' ).matchAll( /M(\d+) (\d+)/g ) ].at( -1 ); return [ m[ 1 ] / f.dataset.breit, m[ 2 ] / f.dataset.hoehe ]; } );
+		await p.mouse.move( k.x + punkt[ 0 ] * k.width, k.y + punkt[ 1 ] * k.height );
+		melde( ( await lies() ).ganz === 'Oliver Neuville', `${ s } bei ${ w }: Unter der Maus erscheint der Schütze` );
+		await p.close();
+	}
+}
 // Ein Trainer: Bild, Knöpfe und Text zeigen immer dasselbe Spiel, nichts springt.
 for ( const s of liste( 'BANK' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
@@ -1284,7 +1308,7 @@ for ( const s of liste( 'ELF' ) ) {
 		v?.ready.then( () => { sessionStorage.weg = ( sessionStorage.weg || '' ) + ( document.getAnimations().some( ( a ) => a.effect.pseudoElement === '::view-transition-group(foto)' ) ? 'foto ' : 'nichts ' ); }, () => { sessionStorage.weg = ( sessionStorage.weg || '' ) + 'abgebrochen '; } );
 	} ) );
 	await p.goto( BASIS + '/', { waitUntil: 'load' } );
-	const link = p.locator( 'main .zeile a' ).first();
+	const link = p.locator( 'main .zeile' ).filter( { has: p.locator( 'img' ) } ).locator( 'a' ).first();
 	if ( await link.count() ) {
 		const kann = await p.evaluate( () => 'onpagereveal' in window && CSS.supports( 'view-transition-name: a' ) );
 		await link.scrollIntoViewIfNeeded();

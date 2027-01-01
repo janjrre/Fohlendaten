@@ -20,6 +20,7 @@ const DCT_SAISONFOTO = array(
 	2000 => 'max-eberl-2020',
 	2009 => 'marco-reus-2009',
 	2010 => 'igor-de-camargo-2011',
+	2013 => 'mainz-gladbach-2013',
 	2016 => 'ibrahima-traore-ball',
 	2018 => 'thorgan-hazard-wm2018',
 	2019 => 'alassane-plea-2022',

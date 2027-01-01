@@ -63,7 +63,7 @@ function dct_lager_foto( $id ) {
 function dct_lager_html( $f, $form = 'text', $ausschnitt = '', $eilig = false ) {
 	$klein = min( 640, $f['b'] );
 	// Ein kleines Foto wird höchstens anderthalbmal so breit wie seine Pixel, sonst ist es auf dem Tablet unscharf.
-	$stil  = ( $f['b'] < 700 ? 'max-width:' . (int) ( 1.34 * $f['b'] ) . 'px;' : '' ) . ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ? '--ausschnitt:' . $ausschnitt : '' );
+	$stil  = ( $f['b'] < 700 ? 'max-width:' . (int) ( ( $f['b'] < 300 ? 1 : 1.34 ) * $f['b'] ) . 'px;' : '' ) . ( preg_match( '/^\d{1,3}% \d{1,3}%$/', $ausschnitt ) ? '--ausschnitt:' . $ausschnitt : '' );
 	$satz  = dct_lager_url( $f, '640' ) . " {$klein}w" . ( $f['b'] > 640 ? ', ' . dct_lager_url( $f ) . ' ' . $f['b'] . 'w' : '' );
 	return '<img src="' . esc_url( dct_lager_url( $f ) ) . '"' . ( $f['b'] > 640 ? ' srcset="' . esc_attr( $satz ) . '" sizes="' . esc_attr( str_contains( $form, '(' ) ? $form : dct_foto_sizes( $form, 'text' === $form ? 1 : $f['b'] / max( 1, $f['h'] ) / 1.6 ) ) . '"' : '' )
 		. ' width="' . (int) $f['b'] . '" height="' . (int) $f['h'] . '" alt="' . esc_attr( $f['a'] ) . '"' . ( $stil ? ' style="' . esc_attr( $stil ) . '"' : '' )

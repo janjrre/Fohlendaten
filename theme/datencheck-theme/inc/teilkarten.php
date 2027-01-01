@@ -219,6 +219,38 @@ function dct_tb_torjaeger() {
 	);
 }
 
+/** „So jung waren die Fohlen“: jedes Tor ein Punkt nach Jahr und Alter des Schützen, hell die vor dem 20. Geburtstag. */
+function dct_tb_fohlen() {
+	$erster = current( dct_fohlen_rang( 1 ) );
+	if ( ! $erster || count( dct_fohlen() ) < 20 ) {
+		return null;
+	}
+	$punkte = array();
+	foreach ( dct_fohlen() as $s ) {
+		foreach ( $s['tore'] as $t ) {
+			$punkte[] = array( $t[3]['zeit'], $t[2] / 365.25, $t[0] < 20 );
+		}
+	}
+	usort( $punkte, fn( $a, $b ) => $a[2] <=> $b[2] );
+	return array(
+		'titel'  => 'So jung waren die Fohlen',
+		'rubrik' => 'Jedes Tor seit 1965 nach dem Alter des Schützen',
+		'jahr'   => '',
+		'fuss'   => "Jeder Punkt ist ein Tor, grün\u{a0}die der Spieler unter\u{a0}20",
+		'rechts' => function ( $bild ) use ( $punkte ) {
+			$f    = DCT_TB_FEIN;
+			$ab   = gmmktime( 0, 0, 0, 7, 1, 1965 );
+			$weit = max( array_column( $punkte, 0 ) ) - $ab;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			foreach ( $punkte as $p ) {
+				$r = (int) round( ( $p[2] ? 10 : 5.5 ) * $f );
+				imagefilledellipse( $bild, (int) round( ( 634 + ( $p[0] - $ab ) / $weit * 530 ) * $f ), (int) round( ( 34 + ( 36 - $p[1] ) / 19.2 * 562 ) * $f ), $r, $r, dct_tb_farbe( $bild, $p[2] ? '#00803c' : '#93a098' ) );
+			}
+		},
+		'spur'   => array( count( $punkte ), $erster[0]['id'] ),
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );

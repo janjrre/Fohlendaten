@@ -65,7 +65,7 @@ for jahr in fertig(Q / 'liga'):
 print('Spiele', len(spiele), 'Spielzeiten', len(saisons)); print('Hinweise', len(hin)); [print(' ', h) for h in hin[:30]]
 def schreiben(x):
     """Die Schreibweise des Themes, wie GLEICH in spielseiten.py."""
-    for alt, neu in (('Del Haye', 'Del’Haye'), ('Asanin', 'Ašanin'), ('Sopic', 'Sopić'), ('Siebatcheu', 'Pefok')): x = x.replace(alt, neu)
+    for alt, neu in (('Del Haye', 'Del’Haye'), ('Asanin', 'Ašanin'), ('Sopic', 'Sopić'), ('Pefok', 'Siebatcheu'), ('Belanov', 'Belanow'), ('Bögelund', 'Bøgelund'), ('Zé Antonio', 'Zé António')): x = x.replace(alt, neu)
     return x
 for s in spiele: s['w'] = [(SCHUETZE.get((s['d'], mi), n), mi, art) for n, mi, art in s['w']] if s['w'] else s['w']; s['x'] = schreiben(tore_text(s['w'])) if s['w'] else ''
 for s in spiele: s['x'] = HINWEIS.get(s['d'], s['x'])

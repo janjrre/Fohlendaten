@@ -48,7 +48,7 @@ NAME = {
     'le fevre': 'le Fevre', 'ulrik le fevre': 'le Fevre', 'fevre': 'le Fevre', 'del haye': 'Del’Haye', 'del': 'Del’Haye', "del'haye": 'Del’Haye', "karl del'haye": 'Del’Haye', 'j.zimmermann': 'Zimmermann',
     'ove flindt bjerg': 'Flindt', 'ove flindt': 'Flindt', 'thuram-ulien': 'Thuram', 'marcus lilian thuram-ulien': 'Thuram', 'edwin olde riekerink': 'Olde Riekerink', 'javier galdós aliñeta': 'Galdós',
     'marcelo pletsch': 'Pletsch', 'mario cléber soares “marcelinho”': 'Marcelinho', 'lars dahl elstrup': 'Elstrup', 'nando rafael': 'Rafael', 'joris van hout': 'van Hout', 'van hout': 'van Hout', 'van houdt': 'van Houdt',
-    'carlo simionato mansueto “chico”': 'Chico', 'marcelo jose bordon': 'Bordon', 'marcelo josé bordon': 'Bordon', 'zé antônio': 'Zé Antonio', 'zé antónio': 'Zé Antonio', 'alex alves': 'Alex Alves', 'kahê': 'Kahê', 'kahe': 'Kahê', 'ilkay gündogan': 'Gündoğan',
+    'carlo simionato mansueto “chico”': 'Chico', 'marcelo jose bordon': 'Bordon', 'marcelo josé bordon': 'Bordon', 'zé antônio': 'Zé António', 'zé antónio': 'Zé António', 'alex alves': 'Alex Alves', 'kahê': 'Kahê', 'kahe': 'Kahê', 'ilkay gündogan': 'Gündoğan',
     'luis fernando muriel': 'Muriel', 'morten “duncan” rasmussen': 'Rasmussen', 'vladimir ivic': 'Ivić', 'ivic': 'Ivić', 't. maric': 'Marić', 'maric': 'Marić', 'marko pantelic': 'Pantelić', 'marko babic': 'Babić', 'ciric': 'Ćirić',
     'jair da costa': 'Jair', 'arda': 'Arda Turan', 'sasa ciric': 'Ćirić', 'predrag pasic': 'Pašić', 'pasic': 'Pašić', 'hans-hubert vogts': 'Vogts', 'sane': 'Sané', 'elber': 'Élber', 'edin dzeko': 'Džeko',
 }
@@ -96,11 +96,11 @@ def person(roh):
 
 
 # Die Quellen schreiben manche Namen mal so, mal so. Es gilt die Schreibweise der neueren Spielzettel und des Spielarchivs.
-GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Siebatcheu': 'Pefok', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
+GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Pefok': 'Siebatcheu', 'Bögelund': 'Bøgelund', 'Zé Antonio': 'Zé António', 'Belanov': 'Belanow', 'Van Lent': 'van Lent', 'Suker': 'Šuker', 'Kurányi': 'Kuranyi', 'Sverkos': 'Svěrkoš', 'Altintop': 'Altıntop', 'Kahé': 'Kahê', 'Dárdai': 'Dardai', 'Gómez': 'Gomez',
     'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer',
     # Schreibfehler bei RSSSF, aufgefallen im Vergleich mit Wikipedia
     'Nielke': 'Mielke', 'Struhl': 'Strehl', 'Bregmann': 'Bregman', 'Wohlfahrt': 'Wohlfarth', 'Tobolik': 'Tobollik', 'Holmquist': 'Holmqvist', 'Hagmayer': 'Hagmayr', 'Gloede': 'Glöde', 'Piblica': 'Piplica',
-    'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanov', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
+    'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanow', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
 PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich Karasyov': 'Sergei Karasev', 'Pavel Nikolayevich Kazakov': 'Pavel Kazakov', 'Vladislav Yuryevich Bezborodov': 'Vladislav Bezborodov',
