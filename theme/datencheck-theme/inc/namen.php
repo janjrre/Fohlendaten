@@ -58,7 +58,8 @@ function dct_namen_muster() {
 
 /**
  * Ein Absatz mit Links auf die Namen, die in $war noch fehlen. Was schon in einem Link oder in eckigen Klammern steht, bleibt.
- * Wer Spieler und Trainer war, führt zur Trainerseite, wenn $trainer gilt oder „Trainer“ direkt davor steht.
+ * Wer Spieler und Trainer war, führt zur Trainerseite, wenn $trainer gilt oder „Trainer“ direkt davor steht. $trainer darf auch
+ * eine Liste von Namen sein, dann gilt es nur für sie.
  */
 function dct_namen_absatz( $html, &$war, $trainer = false ) {
 	$im_link = 0;
@@ -69,7 +70,7 @@ function dct_namen_absatz( $html, &$war, $trainer = false ) {
 		} elseif ( ! $im_link ) {
 			$stueck = preg_replace_callback( dct_namen_muster(), function ( $m ) use ( &$war, $stueck, $trainer ) {
 				$name = (string) preg_replace( array( '/ „[^“]+“/u', '/\x{a0}/u' ), array( '', ' ' ), $m[1][0] );
-				$bank = $trainer || preg_match( '/(?<![\pL-])Trainers?[ \x{a0}]$/u', substr( $stueck, 0, (int) $m[0][1] ) );
+				$bank = ( is_array( $trainer ) ? in_array( $name, $trainer, true ) : $trainer ) || preg_match( '/(?<![\pL-])Trainers?[ \x{a0}]$/u', substr( $stueck, 0, (int) $m[0][1] ) );
 				$url  = isset( $war[ $name ] ) ? '' : ( $bank ? dct_namen_url( $name, true ) : '' );
 				$url  = $url || isset( $war[ $name ] ) ? $url : dct_namen_url( $name );
 				$war[ $name ] = true;
@@ -79,6 +80,23 @@ function dct_namen_absatz( $html, &$war, $trainer = false ) {
 		$neu .= $stueck;
 	}
 	return $neu;
+}
+
+/**
+ * Wen ein Gladbacher nur als Trainer erlebt hat: Für Uwe Rahn ist Jupp Heynckes der Trainer, für Günter Netzer der Mitspieler.
+ * Namen aller Trainer aus seinen Spielzeiten, die in keiner davon selbst im Kader standen.
+ */
+function dct_namen_trainer( $e ) {
+	$aus = array();
+	foreach ( dct_trainer_liste() as $t ) {
+		$amt  = range( dct_spielzeit_von( $t[2] ), $t[3] ? dct_spielzeit_von( $t[3] ) : dct_saison_beginn() );
+		$id   = dct_namen()[ $t[0] ] ?? '';
+		$kann = dct_gladbacher()[ $id ]['j'] ?? array();
+		if ( array_intersect( $amt, $e['j'] ) && ! array_intersect( $kann, $e['j'] ) ) {
+			$aus[] = $t[0];
+		}
+	}
+	return array_values( array_unique( $aus ) );
 }
 
 /** Ein fester Satz als HTML, jeder Name darin mit Link. */
@@ -92,9 +110,12 @@ function dct_namen_verlinken( $inhalt, $trainer = false ) {
 	$teile = preg_split( '#(?=<h[2-4][^>]*>\s*Quellen)#u', $inhalt, 2 );
 	$war   = array();
 	$text  = preg_replace_callback( '#(<!-- wp:paragraph[^>]*-->\s*<p[^>]*>)(.*?)(</p>)#s', function ( $t ) use ( &$war, $trainer ) {
-		return $t[1] . dct_namen_absatz( $t[2], $war, $trainer ) . $t[3];
+		return $t[1] . dct_namen_absatz( dct_spiele_im_absatz( $t[2] ), $war, $trainer ) . $t[3];
 	}, $teile[0] );
 	return ( $text ?? $teile[0] ) . ( $teile[1] ?? '' );
 }
 
 add_filter( 'the_content', fn( $inhalt ) => is_singular( 'post' ) && in_the_loop() && is_main_query() ? dct_namen_verlinken( $inhalt, str_contains( get_the_title(), 'Trainer' ) ) : $inhalt, 6 );
+
+// Die Geschichte und die großen Abende sind Seiten aus vielen Kapiteln, da zählt jedes für sich.
+add_filter( 'the_content', fn( $inhalt ) => is_page( array( 'geschichte', 'grosse-abende' ) ) && is_main_query() ? implode( '', array_map( 'dct_namen_verlinken', preg_split( '/(?=<h2)/', $inhalt ) ) ) : $inhalt, 6 );

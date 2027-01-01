@@ -225,7 +225,7 @@ function dct_pfeife_geschichten_html() {
 		}
 		$url   = dct_zettel_adresse( $s['kurz'], $s['saison'] );
 		$tag   = $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ', ' . wp_date( 'j. F Y', $s['zeit'] );
-		$html .= '<li><p class="pfeife__wer">' . dct_pfeife_link( $p['name'] ) . '</p><h3>' . esc_html( $g[1] ) . '</h3><p>' . esc_html( $g[2] ) . '</p><p class="pfeife__tag">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $tag ) . '</a>' : esc_html( $tag ) ) . '</p></li>';
+		$html .= '<li><p class="pfeife__wer">' . dct_pfeife_link( $p['name'] ) . '</p><h3>' . esc_html( $g[1] ) . '</h3><p>' . dct_namen_satz( $g[2] ) . '</p><p class="pfeife__tag">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $tag ) . '</a>' : esc_html( $tag ) ) . '</p></li>';
 	}
 	return $html ? '<ol class="pfeife__leute">' . $html . '</ol>' : '';
 }

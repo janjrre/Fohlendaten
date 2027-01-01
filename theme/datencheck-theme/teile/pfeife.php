@@ -25,7 +25,7 @@ $dct_nach   = array( $dct_abc[ $dct_nr - 1 ] ?? null, $dct_abc[ $dct_nr + 1 ] ??
 	<?php if ( $dct_g ) : ?>
 	<section class="pfeife__story">
 		<h2 class="ueberschrift"><?php echo esc_html( $dct_g[1] ); ?></h2>
-		<p><?php echo esc_html( $dct_g[2] ); ?></p>
+		<p><?php echo dct_namen_satz( $dct_g[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		<p class="quelle"><?php echo 'Quelle: ' . implode( ', ', array_map( fn( $name, $url ) => '<a href="' . esc_url( $url ) . '" rel="noopener">' . esc_html( $name ) . '</a>', array_keys( $dct_g[3] ), $dct_g[3] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?></p>
 	</section>
 	<?php endif; ?>

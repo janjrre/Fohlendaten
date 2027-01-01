@@ -130,10 +130,13 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
 	list( $davor, $zitat ) = dct_gladbacher_zitat( $t, $foto ? $mitte : -1 );
 	// Spiele aus seiner Zeit führen zum Spielzettel. Was er danach erlebte, hat mit Gladbachs Spiel am selben Tag nichts zu tun.
-	$jahre = dct_gladbacher()[ $id ]['j'] ?? array();
+	// Wer hier sonst noch eine Seite hat, ist beim ersten Mal verlinkt.
+	$e     = dct_gladbacher()[ $id ] ?? array( 'n' => '', 'j' => array() );
+	$war   = array( $e['n'] => true );
+	$bank  = dct_namen_trainer( $e );
 	foreach ( array_merge( (array) $t['text'], array( '' ) ) as $i => $a ) {
 		$html .= ( $i === $davor ? $zitat : '' ) . ( $i === $mitte && $foto ? $foto : '' )
-			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : ( '' === $a ? '' : '<p>' . dct_mit_spielen( $a, $jahre ) . '</p>' ) );
+			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : ( '' === $a ? '' : '<p>' . dct_namen_absatz( dct_mit_spielen( $a, $e['j'] ), $war, $bank ) . '</p>' ) );
 	}
 	$html .= empty( $t['hinweis'] ) ? '' : dct_gladbacher_hinweis( $t['hinweis'] );
 	if ( ! empty( $t['quellen'] ) ) {

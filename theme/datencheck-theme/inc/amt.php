@@ -208,6 +208,7 @@ function dct_amt_eintrag( $e ) {
 	$trainer = dct_amt_trainer_in( $e['zeit'] );
 	$wert    = dct_amt_schnitt( $e['zeit'] );
 	$zahlen  = '';
+	$war     = array( $e['name'] => true );
 	if ( $erfolge ) {
 		$zahlen .= '<div><dt>' . ( array_diff( array_keys( $erfolge ), array( 'Aufstieg', 'Abstieg' ) ) ? 'Erfolge' : 'In der Zeit' ) . '</dt><dd>' . esc_html( implode( ', ', $erfolge ) ) . '</dd></div>';
 	}
@@ -219,7 +220,7 @@ function dct_amt_eintrag( $e ) {
 	}
 	return '<li id="' . esc_attr( dct_amt_anker( $e['name'] ) ) . '" tabindex="-1"' . ( $bild ? ' class="hat-gesicht"' : '' ) . ' style="--j:' . round( min( 30, $jahre ), 1 ) . '"><p class="amt__dauer"><b>' . esc_html( $dauer[0] ) . '</b> <span>' . esc_html( $dauer[1] ) . '</span></p>'
 		. '<div class="amt__wer"><h3>' . ( $da ? dct_gladbacher_link( dct_gladbacher()[ $e['wer'] ], $e['name'] ) : esc_html( $e['name'] ) ) . '</h3><p class="amt__zeit">' . esc_html( implode( ' und ', array_map( 'dct_amt_zeit', array_reverse( $e['zeit'] ) ) ) ) . '</p>'
-		. '<p>' . esc_html( $e['satz'] ) . '</p><dl>' . $zahlen . '</dl></div>' . $bild . '</li>';
+		. '<p>' . dct_namen_absatz( esc_html( $e['satz'] ), $war ) . '</p><dl>' . $zahlen . '</dl></div>' . $bild . '</li>';
 }
 
 /* ---------- Der Bohrkern ---------- */

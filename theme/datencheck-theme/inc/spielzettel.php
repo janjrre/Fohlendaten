@@ -538,24 +538,47 @@ function dct_zettel_am( $datum, $pokal = false ) {
 }
 
 /**
- * Verlinkt jedes Spiel, das in einem Satz mit seinem Tag steht, mit seinem Spielzettel: „5:0 gegen Tasmania Berlin, 21. August 1965“,
- * „1:1 am 11. März 1978“. Ein Tag ohne Spiel bleibt Text. $jahre: Nur Spiele aus diesen Spielzeiten zählen. Kommt escaped zurück.
+ * Verlinkt jedes Spiel, das in einem Text mit seinem Tag steht, mit seinem Spielzettel: „5:0 gegen Tasmania Berlin, 21. August 1965“,
+ * „1:1 am 11. März 1978“. Ein Tag ohne Spiel bleibt Text. $gilt( Spiel, Spielzeit ) sagt, ob es gemeint ist. $html ist schon escaped.
  */
-function dct_mit_spielen( $text, $jahre = null ) {
+function dct_spiele_im_text( $html, $gilt ) {
 	$monate = array( 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' );
 	return preg_replace_callback(
 		'/(?:\d+:\d+[\s\x{a0}]am[\s\x{a0}]|(?:\d+:\d+[\s\x{a0}])?\b(?:gegen|beim?|auf|zu[\s\x{a0}]Hause|auswärts)\b(?:[\s\x{a0}](?:den|die|der|von|[\d\p{Lu}][^\s,;:!?]*)){0,5}(?:,|[\s\x{a0}]am)[\s\x{a0}])?(\d{1,2})\.[\s\x{a0}](' . implode( '|', $monate ) . ')[\s\x{a0}](\d{4})/u',
-		function ( $m ) use ( $monate, $jahre ) {
+		function ( $m ) use ( $monate, $gilt ) {
 			$zeit = gmmktime( 12, 0, 0, array_search( $m[2], $monate, true ) + 1, (int) $m[1], (int) $m[3] );
-			if ( null !== $jahre && ! in_array( dct_spielzeit_von( dct_tag( $zeit ) ), $jahre, true ) ) {
-				return $m[0];
-			}
-			$url = dct_zettel_am( $zeit );
-			$url = $url ? $url : dct_zettel_am( $zeit, true );
-			return $url ? '<a class="im-satz" href="' . esc_url( $url ) . '">' . $m[0] . '</a>' : $m[0];
+			$jahr = dct_spielzeit_von( dct_tag( $zeit ) );
+			$z    = dct_zettel_vom( $zeit );
+			$z    = $z ? $z : dct_zettel_vom( $zeit, true );
+			return $z && $gilt( $z, $jahr ) ? '<a class="im-satz" href="' . esc_url( dct_zettel_url( $z, $jahr ) ) . '">' . $m[0] . '</a>' : $m[0];
 		},
-		esc_html( $text )
-	);
+		$html
+	) ?? $html;
+}
+
+/** Ein Satz mit Links auf seine Spiele, escaped. $jahre: Nur Spiele aus diesen Spielzeiten zählen. */
+function dct_mit_spielen( $text, $jahre = null ) {
+	return dct_spiele_im_text( esc_html( $text ), fn( $z, $jahr ) => null === $jahre || in_array( $jahr, $jahre, true ) );
+}
+
+/** Dasselbe für einen Absatz HTML. Verlinkt wird nur, wenn er auch den Gegner oder das Ergebnis nennt. Was schon in einem Link steht, bleibt. */
+function dct_spiele_im_absatz( $html ) {
+	if ( ! preg_match( '/\d{1,2}\.[\s\x{a0}]\p{Lu}\p{Ll}+[\s\x{a0}]\d{4}/u', $html ) ) {
+		return $html;
+	}
+	$text    = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' );
+	$gilt    = fn( $z ) => str_contains( $text, $z['gegner'] ) || preg_match( '/(?<!\d)(?:' . $z['tore'][0] . ':' . $z['tore'][1] . '|' . $z['tore'][1] . ':' . $z['tore'][0] . ')(?!\d)/', $text );
+	$im_link = 0;
+	$neu     = '';
+	foreach ( preg_split( '/(<[^>]+>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $stueck ) {
+		if ( str_starts_with( $stueck, '<' ) ) {
+			$im_link += str_starts_with( $stueck, '<a ' ) ? 1 : ( '</a>' === $stueck ? -1 : 0 );
+			$neu     .= $stueck;
+		} else {
+			$neu .= $im_link ? $stueck : dct_spiele_im_text( $stueck, $gilt );
+		}
+	}
+	return $neu;
 }
 
 /**

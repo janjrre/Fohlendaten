@@ -801,6 +801,13 @@ $pruefe(
 	array( $links( 'Endstand 5:0 gegen Tasmania Berlin, 21. August 1965' ), $links( 'Davor war es ein 8:0 gegen Viersen am 30. Juli 1977.' ), $links( 'Den letzten Sieg gegen Bayern gab es am 18. Februar 2023, ein 3:2.' ), $links( 'Am 2. August 1965 war <b>nichts</b>.' ), $links( 'Am 1. März 2015 starb er.', array( 1979 ) ) ),
 	array( 'Endstand [1965-66/gladbach-tasmania-berlin|5:0 gegen Tasmania Berlin, 21. August 1965]', 'Davor war es ein [1977-78/pokal-viersen-gladbach|8:0 gegen Viersen am 30. Juli 1977].', 'Den letzten Sieg gegen Bayern gab es am [2022-23/gladbach-bayern|18. Februar 2023], ein 3:2.', 'Am 2. August 1965 war <b>nichts</b>.', 'Am 1. März 2015 starb er.' )
 );
+$absatz = fn( $html ) => preg_replace( '~<a class="im-satz" href="[^"]*/([^/"]+/[^/"]+)/">([^<]*)</a>~', '[$1|$2]', dct_spiele_im_absatz( $html ) );
+$pruefe(
+	'Spiele im Absatz brauchen den Gegner oder das Ergebnis',
+	array( $absatz( 'Am 29. April 1978 siegt <b>Gladbach</b> 12:0.' ), $absatz( 'Am 29. April 1978 heiratet er.' ), $absatz( '<a href="/x/">Dortmund, 29. April 1978</a>' ) ),
+	array( 'Am [1977-78/gladbach-dortmund|29. April 1978] siegt <b>Gladbach</b> 12:0.', 'Am 29. April 1978 heiratet er.', '<a href="/x/">Dortmund, 29. April 1978</a>' )
+);
+$pruefe( 'Heynckes ist für Rahn der Trainer, für Netzer der Mitspieler', array( in_array( 'Jupp Heynckes', dct_namen_trainer( dct_gladbacher()['uwe-rahn'] ), true ), in_array( 'Jupp Heynckes', dct_namen_trainer( dct_gladbacher()['guenter-netzer'] ), true ) ), array( true, false ) );
 $pruefe( 'Spielzettel: So hoch gewann Gladbach zuletzt, der Europapokal zählt mit', array( $vom( 1970, 'gladbach-oberhausen' ), $vom( 1966, 'gladbach-schalke' ) ), array( 'Netzer trifft doppelt', 'Drei Mann treffen dreimal' ) );
 $pruefe( 'Spielzettel: Überschriften nennen die Schützen', array( $vom( 1977, 'gladbach-dortmund' ), $vom( 1984, 'gladbach-braunschweig' ), $vom( 1982, 'bielefeld-gladbach' ), $vom( 1973, 'europa-gladbach-ac-mailand' ), $vom( 1977, 'hsv-gladbach' ), $vom( 1972, 'gladbach-bochum' ) ), array( 'Heynckes trifft fünfmal', '10:0, so hoch gewann Gladbach zuletzt 1978', 'Lienen trifft doppelt gegen Gladbach', 'Das einzige Tor ist ein Eigentor', 'Fünf Tore in 14 Minuten', 'Sechs Tore, sechs Torschützen' ) );
 $pruefe( 'Spielzettel: Schott Mainz ist nicht Mainz 05', array( dct_archiv_verein( 'Schott Mainz' ), dct_archiv_verein( 'FSV Mainz 05' ), dct_archiv_verein( 'Viktoria Köln' ), dct_archiv_verein( '1. FC Köln' ) ), array( '', 'Mainz', '', 'Köln' ) );

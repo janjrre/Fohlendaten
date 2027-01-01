@@ -190,9 +190,10 @@ function dct_abende_spiel( $s, $partie, $i ) {
 	}
 	$stand = array( 0, 0 );
 	$tore  = '';
+	$jahr  = dct_spielzeit_von( (int) str_replace( '-', '', $s['datum'] ) );
 	foreach ( $s['tore'] as $t ) {
 		++$stand[ $t[1] ? 0 : 1 ];
-		$tore .= '<li' . ( $t[1] ? ' class="ist-wir"' : '' ) . '><b>' . $stand[0] . ':' . $stand[1] . '</b> <span>' . esc_html( $t[2] ) . ( empty( $t[3] ) ? '' : ' <small>' . esc_html( $t[3] ) . '</small>' ) . '</span> <i>' . esc_html( $t[0] ) . '.</i></li>';
+		$tore .= '<li' . ( $t[1] ? ' class="ist-wir"' : '' ) . '><b>' . $stand[0] . ':' . $stand[1] . '</b> <span>' . ( $t[1] && ! str_contains( $t[3] ?? '', 'Eigentor' ) ? dct_torseite_name( $t[2], $jahr ) : esc_html( $t[2] ) ) . ( empty( $t[3] ) ? '' : ' <small>' . esc_html( $t[3] ) . '</small>' ) . '</span> <i>' . esc_html( $t[0] ) . '.</i></li>';
 	}
 	$url = dct_zettel_am( strtotime( $s['datum'] . ' 12:00 UTC' ), true );
 	return '<div><h4><b>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b> <span>' . esc_html( $s['wo'] ) . '</span></h4><p>' . esc_html( implode( ', ', $dazu ) ) . '</p>'
