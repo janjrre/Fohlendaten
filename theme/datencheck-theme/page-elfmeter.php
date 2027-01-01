@@ -89,7 +89,7 @@ while ( have_posts() ) :
 			<figure><?php echo dct_foto_html( 'jupp-heynckes-1973', '(min-width:60rem) 60vw, 100vw', '40% 55%' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( 'jupp-heynckes-1973' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure>
 			<?php endif; ?>
 			<div>
-				<h2 class="ueberschrift" id="v-fehlen">Fünf Fehlschüsse, die oben im Tor fehlen</h2>
+				<h2 class="ueberschrift" id="v-fehlen">Fünf Fehlschüsse, die im Bild oben fehlen</h2>
 				<p>Wer im Pokal oder in Europa verschoss, steht in unserer Quelle nicht. Von einigen wissen wir trotzdem, zum Beispiel von diesen.</p>
 				<ol>
 					<li><h3>Berlin, 1. Dezember 1971</h3><p>Das 7:1 gegen Inter Mailand zählte nicht, es wurde neu gespielt. Früh gab es Elfmeter, Klaus-Dieter Sieloff schoss, Ivano Bordon hielt. Es blieb beim <?php echo $dct_zettel( strtotime( '1971-12-01 12:00 UTC' ), '0:0' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>, und Gladbach war draußen.</p></li>

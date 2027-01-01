@@ -9,7 +9,7 @@ $dct_n      = count( $dct_zeiten );
 $dct_fertig = array_values( array_filter( $dct_zeiten, fn( $z ) => ! $z['neu'] ) );
 $dct_letzte = end( $dct_zeiten );
 $dct_umfang = dct_archiv_umfang();
-$dct_oben   = count( array_filter( $dct_fertig, fn( $z ) => 1 === $z['liga'] ) );
+$dct_oben   = count( array_filter( $dct_zeiten, fn( $z ) => 1 === $z['liga'] ) );
 $dct_stelle = fn( $jahr ) => $jahr - $dct_umfang[0];
 $dct_storys = array();
 $dct_spiele = array_merge( dct_ligaspiele( dct_saison() ), dct_ligaspiele( dct_saison(), false ) );
@@ -45,7 +45,7 @@ while ( have_posts() ) :
 				<p class="rechner__teilen"><button type="button" class="knopf" data-teilen hidden>Weitersagen</button> <span role="status"></span></p>
 			</section>
 			<section class="profil" aria-labelledby="g-profil" style="--n:<?php echo (int) $dct_n; ?>">
-				<h2 id="g-profil"><?php echo esc_html( $dct_oben . ' Spielzeiten in der Bundesliga' ); ?></h2>
+				<h2 id="g-profil"><?php echo esc_html( $dct_n . ' Spielzeiten, ' . $dct_oben . ' davon in der Bundesliga' ); ?></h2>
 				<p class="unterzeile">Jede Säule ist eine Spielzeit. Je höher, desto besser der Platz am Ende. <span class="profil__hinweis mit-js">Tipp auf eine Säule oder zieh darüber.</span></p>
 				<ul class="profil__legende"><li class="ist-meister">Meister</li><li class="ist-zweite">Zweite Liga</li><?php if ( $dct_letzte['laeuft'] ) : ?><li class="ist-laufend">Läuft noch</li><?php endif; ?></ul>
 				<div class="profil__bild">

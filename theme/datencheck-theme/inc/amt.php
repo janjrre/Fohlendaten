@@ -109,11 +109,11 @@ function dct_amt_anker( $name ) {
 	return sanitize_title( dct_duell_kurz( $name ) );
 }
 
-/** Alle Trainer seit 1949 als array( Name, kurz, von, bis ), der heutige zuerst. Vor 1964 sind nur die Spielzeiten bekannt. */
-function dct_amt_trainer() {
+/** Alle Trainer ab dieser Spielzeit als array( Name, kurz, von, bis ), der heutige zuerst. Vor 1964 sind nur die Spielzeiten bekannt. */
+function dct_amt_trainer( $ab = 1949 ) {
 	$aus = array();
 	foreach ( dct_vorzeit_baenke() as $b ) {
-		if ( $b['bis'] > 1948 && 1964 > $b['von'] ) {
+		if ( $b['bis'] >= $ab && 1964 > $b['von'] ) {
 			$kurz  = implode( ', ', array_map( fn( $w ) => dct_gladbacher_nach( array( 'n' => $w ) ), $b['wer'] ) );
 			$aus[] = array( implode( ' und ', $b['wer'] ), $kurz, $b['von'] * 10000 + 701, 1963 === $b['bis'] ? 19640426 : ( $b['bis'] + 1 ) * 10000 + 630 );
 		}
@@ -124,7 +124,7 @@ function dct_amt_trainer() {
 /** Die Trainer, die in diesen Zeiten mindestens drei Wochen auf der Bank saßen, der erste zuerst, jeder einmal. */
 function dct_amt_trainer_in( $zeiten ) {
 	$namen = array();
-	foreach ( array_reverse( dct_amt_trainer() ) as $t ) {
+	foreach ( array_reverse( dct_amt_trainer( 1946 ) ) as $t ) {
 		foreach ( $zeiten as $z ) {
 			if ( dct_amt_jahre( max( $t[2], dct_amt_tag( $z[0] ) ), min( dct_amt_tag( $t[3] ), dct_amt_tag( $z[1] ) ) ) > 21 / 365 ) {
 				foreach ( explode( ' und ', $t[0] ) as $wer ) {

@@ -286,6 +286,12 @@ for ( const s of liste( 'GEBURT' ) ) {
 		const r = await frage( ...d.split( '.' ) );
 		melde( r.da && r.zahl === zahl && r.titel.includes( titel ) && r.text.includes( text ), `${ s }: ${ d }, ${ r.titel }` );
 	}
+	// Das Feld springt von selbst weiter. Wer trotzdem Tab drückt, landet nicht ein Feld zu weit.
+	for ( const id of [ 'tag', 'monat', 'jahr' ] ) await p.fill( '#g-' + id, '' );
+	await p.focus( '#g-tag' );
+	for ( const t of [ '1', '2', 'Tab', '0', '5', 'Tab', '1', '9', '7', '4', 'Enter' ] ) await p.keyboard.press( t );
+	await p.waitForTimeout( 350 );
+	melde( await p.evaluate( () => [ 'tag', 'monat', 'jahr' ].map( ( i ) => document.querySelector( '#g-' + i ).value ).join( '.' ) + document.querySelector( '.geburt__fehler' ).textContent ) === '12.05.1974', `${ s }: Datum mit der Tabulatortaste eintippen` );
 	melde( ! anfragen.some( ( u ) => /1978|1957|1995-?06/.test( u ) ) && ! p.url().includes( '19' ), `${ s }: Das Datum verlässt den Browser nicht` );
 	await p.locator( '.profil input' ).focus();
 	await p.keyboard.press( 'Home' );

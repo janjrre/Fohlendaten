@@ -114,9 +114,10 @@ while ( have_posts() ) :
 			<div>
 				<h2 class="ueberschrift">Orte, die öfter vorkommen</h2>
 				<p class="unterzeile">Mindestens drei Gladbacher, ohne die Stadt selbst</p>
+				<?php $dct_mal = array_count_values( array_map( 'dct_gladbacher_nach', $dct_liste ) ); ?>
 				<ol>
 					<?php foreach ( $dct_orte as $dct_o => $dct_l ) : ?>
-					<li><b><?php echo count( $dct_l ); ?></b><div><h3><?php echo esc_html( $dct_o ); ?></h3><p><?php echo implode( ', ', array_map( fn( $id ) => dct_gladbacher_link( $dct_liste[ $id ], dct_gladbacher_nach( $dct_liste[ $id ] ) ), $dct_l ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></div></li>
+					<li><b><?php echo count( $dct_l ); ?></b><div><h3><?php echo esc_html( $dct_o ); ?></h3><p><?php echo implode( ', ', array_map( fn( $id ) => dct_gladbacher_link( $dct_liste[ $id ], $dct_mal[ dct_gladbacher_nach( $dct_liste[ $id ] ) ] > 1 ? $dct_liste[ $id ]['n'] : dct_gladbacher_nach( $dct_liste[ $id ] ) ), $dct_l ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></div></li>
 					<?php endforeach; ?>
 				</ol>
 			</div>

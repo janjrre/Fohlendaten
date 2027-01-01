@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.108.1
+Version: 4.108.2
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1238,7 +1238,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .profil h2 { font-size: var(--g5); }
 .profil .unterzeile { color: var(--d-leise); }
 .profil__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .75rem; font-size: var(--t2); list-style: none; color: var(--d-text); }
-.profil__legende li::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .45em; vertical-align: -.12em; background: var(--gruen-hell); } .profil__legende .ist-zweite::before { background: var(--d-remis); } .profil__legende .ist-laufend::before { background: none; box-shadow: inset 0 0 0 2px #fff; }
+.profil__legende li::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .45em; vertical-align: -.12em; background: var(--gruen-hell); } .profil__legende .ist-zweite::before { background: var(--d-remis); } .profil__legende .ist-laufend::before { box-sizing: border-box; border: 2px solid #fff; background: none; }
 .profil__bild { --s: calc(100% / var(--n)); position: relative; margin-top: 1.5rem; }
 .profil__bild:has(.profil__du:not([hidden])) { margin-top: 3rem; }
 .profil__titel { padding-left: calc(var(--i) * var(--s)); margin-bottom: .5rem; font-size: var(--t2); font-weight: 600; line-height: 1.2; color: var(--gruen-hell); }
@@ -2350,6 +2350,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .duelle-alle__liste em small { font-size: .55em; }
 /* Weniger als zehn Spiele: eine Zeile reicht, der Balken wäre nur ein Strich. */
 @media (min-width: 18.01em) and (max-width: 59.99rem) { .duelle-alle__liste .ist-selten a { grid-template-columns: minmax(0, 1fr) auto 3.9rem; align-items: baseline; } .duelle-alle__liste .ist-selten .balken { display: none; } .duelle-alle__liste .ist-selten b { font-size: var(--g1); } .duelle-alle__liste .ist-selten .zahlen { grid-column: 2; } .duelle-alle__liste .ist-selten em { grid-area: 1 / 3; align-self: baseline; min-width: 0; font-size: var(--g1); } }
+@media (min-width: 18.01em) and (max-width: 21.99em) { .duelle-alle__liste .ist-selten a { grid-template-columns: minmax(0, 1fr) auto 3.4rem; column-gap: .5rem; } }
 .duelle-alle__liste .zahlen { grid-column: 1; font-size: var(--t2); color: var(--grau); }
 .balken { display: flex; gap: 2px; width: var(--w); height: 1rem; grid-column: 1; grid-row: 2; }
 .balken i { min-width: 2px; flex-basis: 0; }
@@ -2447,6 +2448,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .jahre__karte :is(b, span) { display: block; }
 .jahre__karte b { font: 900 var(--g3)/1.05 var(--titel); }
 .jahre__karte .pfeil { margin-top: 1rem; color: #fff; }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .jahre__karte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 2rem; min-height: 12.5rem; } .jahre__karte > :is(.jahre__zahl, :last-child) { grid-column: 1 / -1; } .jahre__karte > .rubrik { grid-row: 2; } .jahre__karte > [data-dfb] { grid-area: 3 / 1; } .jahre__karte > [data-europa] { grid-area: 3 / 2; } }
 .endspiele { padding: 3rem var(--seite) 0; }
 .endspiele ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 1rem; list-style: none; }
 :is(.endspiele, .elfmeter) li { position: relative; padding: .75rem .75rem 1rem; background: var(--schwarz); color: #fff; }
@@ -3149,7 +3151,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.torzeit__viertel ol { gap: 1rem; } .torzeit__viertel ol li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 	.torzeit__viertel ol li > :is(b, i, i.ist-wir) { grid-area: auto; justify-self: start; text-align: left; } .torzeit__viertel i { padding: .3rem .5rem; }
 	.spiele li { grid-template-columns: 2.4rem minmax(0, 1fr) auto; }
-	.abpfiff__tafel span { font-size: 3.4vw; }
+	.abpfiff__tafel { grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 1fr) 2.75rem; } .abpfiff__tafel p { grid-column: span 2; } .abpfiff__tafel button + p ~ button + p { margin-left: 0; } .abpfiff__tafel span { font-size: var(--t2); }
 	:is(.zettel__fakten, .zeit__auf) li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 	.kacheln, .kacheln.kacheln--nachbarn, .fans__reihe.fans__reihe, .markt.markt li { grid-template-columns: minmax(0, 1fr); }
 	.uhr { --feld: 22vw; --weg: 5vw; } .uhr li { gap: .5rem; } .uhr li b { min-width: 0; padding-inline: .35rem; font-size: var(--g1); }
@@ -3194,6 +3196,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	:is(.reise__lauf, .raetsel__leiste) input::-moz-range-thumb { forced-color-adjust: none; box-sizing: border-box; border: 3px solid CanvasText; background: Highlight; }
 	.programm__liste ol li, .namen i::before, .saeulen li, .skala i, .kurve-punkt, .tabelle .ist-wir > *, .saisonleiste li, .spiel__form > ol > li > b, .spiele i b, .reihen span::before, .legende--punkte span::before, .duell i, .dcw-diagramm__balken, .dcw-diagramm__schluessel::before, .tore, .feld, .strahl li, .strahl a::after, .vergleich__feld { forced-color-adjust: none; }
 	.pfeil::after, .ergebnisse button, .ergebnisse__legende ::before, .bilanzen i, .profil__bild, .grenze, .grenze__legende li::before, .karte svg, .karte__legende li::before, .damals__bild .verlauf__feld { forced-color-adjust: none; }
+	.profil__legende { forced-color-adjust: none; padding: .25rem .5rem; background: var(--schwarz); }
 	.profil__bild, .grenze { background: var(--schwarz); }
 	.menue summary::after { forced-color-adjust: none; border-color: CanvasText !important; } @media (min-width: 60rem) { .menue summary::after { background: CanvasText !important; } }
 	.prognose__feld li { color: CanvasText; }
@@ -4901,6 +4904,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .rueckkehr li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: .6rem .85rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--linie); } .rueckkehr .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
 .rueckkehr li p:first-child { font-weight: 600; } .rueckkehr .klein { margin-top: .1rem; line-height: 1.4; } .rueckkehr .klein .fest { display: inline-block; max-width: 100%; white-space: normal; }
 .rueckkehr__zeit { position: relative; grid-column: 1 / -1; height: 1rem; background: repeating-linear-gradient(to right, transparent 0 var(--ab), #b9c3bc var(--ab) calc(var(--ab) + 1px), transparent calc(var(--ab) + 1px) var(--schritt)); } .rueckkehr__zeit s { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--gegen); } .rueckkehr__zeit i { position: absolute; top: 0; height: 100%; background: var(--gruen); }
+@media (max-width: 19.9em) { .rueckkehr__achse span:nth-child(even) { display: none; } } @media (max-width: 18em) { .rueckkehr li { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 60rem) { .rueckkehr li { gap: 0 2rem; padding: 0; grid-template-columns: 3.25rem minmax(0, calc((100% - 2rem) * 5 / 12 - 5.25rem)) minmax(0, 1fr); } .rueckkehr li > div:not(.rueckkehr__zeit), .rueckkehr .gesicht { margin: .7rem 0; } .rueckkehr__zeit { grid-column: auto; align-self: stretch; height: auto; } .rueckkehr__zeit i { top: calc(50% - .6rem); height: 1.2rem; } .rueckkehr__achse { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } }
 .umbruch { margin-top: 1.5rem; } .umbruch svg { display: block; width: 100%; height: 15rem; } .umbruch path { fill: var(--gruen); } .umbruch .ist-ging { fill: var(--gegen); } .umbruch p { position: relative; height: 1.5rem; margin-top: .4rem; font-size: var(--t2); color: var(--grau); } .umbruch p span { position: absolute; transform: translateX(-50%); }
 @media (min-width: 48rem) { .umbruch svg { height: 21rem; } }

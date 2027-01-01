@@ -218,7 +218,7 @@ function dct_mannschaft_punkte( $jahr ) {
 	foreach ( $alle as $j => $s ) {
 		$html .= '<i' . ( $j === $jahr ? ' class="ist-hier"' : '' ) . ' style="--x:' . round( ( $j - $erst ) / $weit, 4 ) . ';--y:' . round( ( $s - $unten ) / ( $oben - $unten ), 3 ) . '"></i>';
 	}
-	return '<div class="altersband" aria-hidden="true"><p>So alt war der Kader im Schnitt in jeder Spielzeit</p><div>' . $html . '<b>' . $oben . '</b><b>' . $unten . '</b></div><p><span>' . dct_zeit_name( $erst ) . '</span><span>' . dct_zeit_name( array_key_last( $alle ) ) . '</span></p></div>';
+	return '<div class="altersband" aria-hidden="true"><p>So alt war der Kader im Schnitt in jeder Spielzeit, grün ist ' . dct_zeit_name( $jahr ) . '</p><div>' . $html . '<b>' . $oben . '</b><b>' . $unten . '</b></div><p><span>' . dct_zeit_name( $erst ) . '</span><span>' . dct_zeit_name( array_key_last( $alle ) ) . '</span></p></div>';
 }
 
 /** Wie ein Verein damals hieß: Bierhoff ging 1990 zu Austria Salzburg, nicht zu Red Bull. In den Daten steht immer der heutige Name. */

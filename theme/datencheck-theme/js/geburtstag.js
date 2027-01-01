@@ -57,11 +57,20 @@
 		} );
 	};
 	melde();
-	felder.forEach( ( f, i ) => f.addEventListener( 'input', () => {
-		f.value = f.value.replace( /\D/g, '' );
-		// Zwei Ziffern sind voll, eine 4 beim Tag oder eine 2 beim Monat auch. Dann geht es ins nächste Feld.
-		if ( i < 2 && ( f.value.length === 2 || +f.value > ( i ? 1 : 3 ) ) && document.activeElement === f ) felder[ i + 1 ].focus();
-	} ) );
+	let sprung = 0;
+	felder.forEach( ( f, i ) => {
+		f.addEventListener( 'input', () => {
+			f.value = f.value.replace( /\D/g, '' );
+			sprung = 0;
+			// Zwei Ziffern sind voll, eine 4 beim Tag oder eine 2 beim Monat auch. Dann geht es ins nächste Feld.
+			if ( i < 2 && ( f.value.length === 2 || +f.value > ( i ? 1 : 3 ) ) && document.activeElement === f ) { felder[ i + 1 ].focus(); sprung = Date.now(); }
+		} );
+		// Wer aus Gewohnheit gleich danach die Tabulatortaste drückt, soll das Feld nicht überspringen.
+		f.addEventListener( 'keydown', ( t ) => {
+			if ( t.key === 'Tab' && ! t.shiftKey && ! f.value && Date.now() - sprung < 1500 ) t.preventDefault();
+			sprung = 0;
+		} );
+	} );
 	const lies = () => {
 		let [ t, m, j ] = felder.map( ( f ) => +f.value );
 		if ( felder.some( ( f ) => ! f.value ) ) return 'Bitte Tag, Monat und Jahr eintragen.';

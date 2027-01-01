@@ -76,6 +76,9 @@ function dct_gladbacher_gross( $id ) {
  * Er bleibt immer in seinem eigenen Abschnitt, sonst bezieht man ihn auf die falsche Geschichte. Am liebsten steht er dort zwischen zwei Absätzen,
  * gut 300 Zeichen von seiner Stelle weg, sonst am Anfang oder Ende des Abschnitts, je nachdem, was weiter weg ist. Vorgelesen wird er nur an
  * seiner Stelle im Text. $foto ist die Zeile, vor der ein Foto steht.
+ *
+ * Kurze Texte haben keine Zwischenüberschriften und erzählen trotzdem mehrere Geschichten. Dort steht er direkt vor seinem Absatz,
+ * liegen dann keine 150 Zeichen dazwischen, eine Lücke höher, notfalls ganz am Anfang.
  */
 function dct_gladbacher_zitat( $t, $foto = -1 ) {
 	list( , $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
@@ -94,10 +97,11 @@ function dct_gladbacher_zitat( $t, $foto = -1 ) {
 	for ( $i = $ab; $i <= $bis; $i++ ) {
 		$weit[ $i ] = $i <= $wo ? $da + mb_strlen( implode( '', array_slice( $text, $i, $wo - $i ) ) ) : mb_strlen( implode( '', array_slice( $text, $wo, $i - $wo ) ) ) - $da - mb_strlen( $zitat );
 	}
+	$nah    = $kopf ? array() : array_filter( $weit, fn( $w, $i ) => $i <= $wo && $w >= 150, ARRAY_FILTER_USE_BOTH );
 	$mitten = array_filter( $weit, fn( $w, $i ) => $w >= 300 && $i > $ab && $i < $bis, ARRAY_FILTER_USE_BOTH );
 	$ohne   = array_diff_key( $weit, array( $foto => 0 ) );
 	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );
-	return array( (int) array_search( max( $wahl ), $wahl, true ), '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
+	return array( $nah ? (int) array_key_last( $nah ) : (int) array_search( max( $wahl ), $wahl, true ), '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
 }
 
 /**

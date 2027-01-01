@@ -401,6 +401,9 @@ foreach ( dct_gladbacher_texte() as $g_id => $g_t ) {
 	}
 }
 $pruefe( 'Geschichten: Zwischenüberschriften und Zitate stehen richtig', $g_text, array() );
+$g_lang = str_repeat( 'Wort ', 60 );
+$g_kurz = fn( ...$text ) => dct_gladbacher_zitat( array( 'text' => $text, 'zitat' => array( 0, 'So war das.', '' ) ) )[0];
+$pruefe( 'Ohne Zwischenüberschriften steht das Zitat vor seinem Absatz, zu nah eine Lücke höher, sonst am Anfang', array( $g_kurz( $g_lang, $g_lang, $g_lang . 'So war das.', $g_lang ), $g_kurz( $g_lang, $g_lang, 'So war das.', $g_lang ), $g_kurz( $g_lang . 'So war das.', $g_lang, $g_lang ) ), array( 2, 1, 0 ) );
 $heute = dct_gladbacher_heute();
 $pruefe( 'Alle Gladbacher: oben höchstens vier große Seiten, jede mit einem Foto von ihm allein', count( $heute ) <= 4 && array() === array_filter( $heute, fn( $k, $id ) => array( (string) $id ) !== array_map( 'strval', dct_lager()[ $k ]['wer'] ) || ! dct_gladbacher_gross( $id ), ARRAY_FILTER_USE_BOTH ), true );
 $pruefe( 'Hinweiskasten: Nummern und Adressen lassen sich antippen, Jahre und Uhrzeiten nicht', str_replace( "\u{a0}", ' ', dct_gladbacher_hinweis( 'Unter 0800 1110111 oder 116123, im Chat auf telefonseelsorge.de. Seit 2010 von 9 bis 12 Uhr unter 0241 8036777.' ) ), "<aside class=\"mann__hinweis\" aria-label=\"Hinweis\"><p>Unter <a href=\"tel:08001110111\">0800 1110111</a> oder <a href=\"tel:116123\">116123</a>, im Chat auf <a href=\"https://telefonseelsorge.de/\" rel=\"noopener\">telefonseelsorge.de</a>. Seit 2010 von 9 bis 12 Uhr unter <a href=\"tel:02418036777\">0241 8036777</a>.</p></aside>" );
@@ -942,6 +945,8 @@ $lief = dct_tipp_spiele( true )[ $erste ];
 $danach['spiele'][ $i ]['tore'] = array( 1, 0 );
 update_option( 'dct_saison', $danach );
 $aus = dct_tipp_spiele( true )[ $erste ];
+list( $e_s, $e_l ) = dct_live_eben() ?? array( null, null );
+$pruefe( 'Nach dem Abpfiff bekommt eine offene Seite das Ergebnis, auch wenn es schon eingetragen ist', array( dct_live_spiel(), $e_s ? str_contains( dct_live_html( $e_s, $e_l ), 'Abgepfiffen' ) : false, $e_l['stand'] ?? null ), array( null, true, array( 1, 0 ) ) );
 $pruefe( 'Tippspiel: Mit dem Anpfiff steht ihr Tipp fest, danach kommt das Ergebnis dazu', array( $lief['rechnung'], $lief['tore'], $aus['rechnung'], $aus['tore'] ), array( array( 6, 6 ), null, array( 6, 6 ), array( 1, 0 ) ) );
 dct_tipp_sichern();
 unset( $danach['spiele'][ $i ] );

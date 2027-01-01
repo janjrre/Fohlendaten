@@ -283,6 +283,25 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 }, 20 );
 
+/**
+ * Das letzte fertige Spiel, drei Tage lang. Steht das Ergebnis schon in der Saison, läuft hier nichts mehr. Auf einer offenen Seite
+ * steht dann aber noch „Läuft gerade“, und die nächste Abfrage muss den Abpfiff nachreichen. Zurück kommt array( Spiel, Stand ) oder null.
+ */
+function dct_live_eben() {
+	$alle = array_filter( dct_saison()['spiele'] ?? array(), fn( $s ) => $s['tore'] && ! empty( $s['id'] ) && $s['zeit'] <= time() && $s['zeit'] > time() - 3 * DAY_IN_SECONDS );
+	$s    = end( $alle );
+	if ( ! $s ) {
+		return null;
+	}
+	$l = dct_live( $s );
+	if ( ! $l || ! $l['fertig'] || $l['stand'] !== $s['tore'] ) {
+		$lauf = is_array( $s['lauf'] ?? null ) ? $s['lauf'] : array();
+		$tore = array_map( fn( $t ) => array( 'stand' => $t[5], 'wir' => $t[2] === (bool) $s['heim'], 'minute' => $t[1] && $t[0] > 45 ? '45.+' . ( $t[0] - 45 ) : ( $t[0] > 90 && ! $s['pokal'] ? '90.+' . ( $t[0] - 90 ) : $t[0] . '.' ), 'name' => trim( dct_schuetze( $t[3] ) . ( $t[4] ? ' (' . $t[4] . ')' : '' ) ) ), $lauf );
+		$l    = array( 'id' => $s['id'], 'stand' => $s['tore'], 'tore' => $tore, 'fertig' => true, 'geholt' => dct_saison()['stand'], 'gefragt' => dct_saison()['stand'] );
+	}
+	return array( $s, $l );
+}
+
 // Nach der Hinweisseite einhängen: Vor dem Start bekommt niemand sonst eine Antwort.
 add_action( 'template_redirect', function () {
 	if ( ! isset( $_GET['dct_live'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- liest nur öffentliche Daten
@@ -290,6 +309,9 @@ add_action( 'template_redirect', function () {
 	}
 	$s = dct_live_spiel();
 	$l = $s ? dct_live( $s, true ) : null;
+	if ( ! $s ) {
+		list( $s, $l ) = dct_live_eben() ?? array( null, null );
+	}
 	nocache_headers();
 	wp_send_json( $s ? array( 'html' => dct_live_html( $s, $l, true ), 'titel' => dct_live_titel( $s, $l ), 'ende' => $l['fertig'] ) : array( 'html' => '', 'ende' => true ) );
 }, 20 );
