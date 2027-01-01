@@ -5,8 +5,19 @@ import fs from 'node:fs';
 const pw = createRequire( import.meta.url )( 'playwright' );
 const BASIS = process.env.BASIS || 'http://127.0.0.1:8099', BILDER = process.env.BILDER || 'bilder';
 fs.mkdirSync( BILDER, { recursive: true } );
-const adb = ( ...a ) => execFileSync( 'adb', a, { encoding: 'utf8' } );
 const warte = ms => new Promise( r => setTimeout( r, ms ) );
+// Kurz nach dem Start reißt die Verbindung zum Emulator manchmal ab („closed“, „device offline“). Nur dann noch einmal, alles andere ist ein echter Fehler.
+const adb = ( ...a ) => {
+	for ( let n = 1; ; n++ ) {
+		try {
+			return execFileSync( 'adb', a, { encoding: 'utf8', timeout: 90000 } );
+		} catch ( f ) {
+			if ( n > 5 || ! /closed|offline|no devices|device .*not found|cannot connect|protocol fault/i.test( String( f.stderr ) ) ) { throw f; }
+			console.log( `Emulator nicht erreichbar (${ String( f.stderr ).trim() }), Versuch ${ n + 1 } von 6` );
+			execFileSync( 'sleep', [ String( 3 * n ) ] );
+		}
+	}
+};
 const bild = n => fs.writeFileSync( `${ BILDER }/android-${ n }.png`, execFileSync( 'adb', [ 'exec-out', 'screencap', '-p' ], { maxBuffer: 5e7 } ) );
 adb( 'root' );
 await warte( 3000 );
