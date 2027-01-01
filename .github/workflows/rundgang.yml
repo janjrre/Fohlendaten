@@ -1,0 +1,63 @@
+name: Rundgang Website
+
+# Einmal in der Woche, in der Nacht auf Donnerstag: liest jede Seite von fohlendaten.de und folgt jedem Link, auch denen auf andere Websites.
+# Eine Seite nach der anderen mit Pausen, damit der Anbieter nicht blockt. Dauert deshalb rund zwei Stunden.
+# Findet er etwas, steht es unter „Issues“ und GitHub schickt eine Mail. Den schnellen Rundgang über die Testwebsite macht pruefung.yml bei jedem Push.
+# Vor dem Start am 6. Januar 2027 und immer, wenn die Hinweisseite an ist, hört er gleich wieder auf.
+
+on:
+  schedule:
+    # GitHub lässt Termine aus. Gab es in dieser Woche schon einen Lauf, hört der nächste gleich wieder auf.
+    - cron: '23 1,3 * * 4'
+    - cron: '23 1 * * 5'
+  push:
+    paths: [.github/workflows/rundgang.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rundgang-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rundgang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Ist die Website offen, und war diese Woche schon einer da?
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            seit=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            schon=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rundgang.yml/runs?event=schedule&created=%3E%3D$seit&per_page=20" --jq "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID and (.status != \"completed\" or .conclusion == \"success\" or .conclusion == \"failure\"))] | length")
+            if [ "$schon" -gt 0 ]; then echo 'Diese Woche gab es schon einen Rundgang.'; exit 0; fi
+          fi
+          if [ "$(curl -s -m 60 -o /dev/null -w '%{http_code}' https://fohlendaten.de/)" = 503 ]; then echo 'Die Hinweisseite ist an, es gibt noch nichts zu lesen.'; exit 0; fi
+          echo 'LOS=ja' >> "$GITHUB_ENV"
+      - name: Jede Seite lesen, jedem Link folgen
+        if: env.LOS == 'ja'
+        env:
+          GH_TOKEN: ''
+        run: |
+          ergebnis=schlecht
+          if ECHT=1 AUSSENLINKS=1 BASIS=https://fohlendaten.de BERICHT=bericht.md node test/rundgang.mjs; then ergebnis=gut; fi
+          [ -s bericht.md ] || echo 'Der Rundgang ist abgebrochen, Näheres steht im Lauf.' > bericht.md
+          head -c 900000 bericht.md >> "$GITHUB_STEP_SUMMARY"
+          echo "ergebnis=$ergebnis" >> "$GITHUB_ENV"
+      # Beim Hochladen eines Branches zeigt nur der Lauf selbst das Ergebnis.
+      - name: Melden oder Entwarnung geben
+        if: env.LOS == 'ja' && github.ref_name == github.event.repository.default_branch
+        run: werkzeuge/melden.sh 'Der wöchentliche Rundgang hat etwas gefunden' bericht.md "$ergebnis"
+      - name: Ergebnis
+        if: env.LOS == 'ja'
+        run: '[ "$ergebnis" = gut ]'

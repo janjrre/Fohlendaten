@@ -76,6 +76,7 @@ Im selben Zweig liegen die Auszählungen seit 1965 zum Herunterladen. Was dort h
 
 ## Wenn GitHub etwas meldet
 
+- **„Der wöchentliche Rundgang hat etwas gefunden“**: Im Eintrag steht je Fund die Seite und wo der Link dorthin steht. Nach dem Beheben unter Actions → „Rundgang Website“ → „Run workflow“ starten, dann schließt sich der Eintrag nach rund zwei Stunden. Von Hand: `ECHT=1 AUSSENLINKS=1 BASIS=https://fohlendaten.de node test/rundgang.mjs`.
 - **„Die Website antwortet nicht“** oder **„Der tägliche Check der Website hat etwas gefunden“**: `python3 -I werkzeuge/website.py` zeigt den Stand von jetzt. Eine verlegte Anstoßzeit kann eine Stunde lang abweichen, so lange braucht die Website zum Nachholen. Der Eintrag schließt sich von selbst.
 - **„Die Zahlen zum Spieltag widersprechen sich“**: Vermutlich fehlt bei OpenLigaDB ein Tor oder ein Ergebnis. Dort nachsehen und eintragen, der nächste Lauf rechnet neu.
 - GitHub schaltet Abläufe nach Zeitplan ab, wenn 60 Tage lang nichts im Repository passiert. Sie lassen sich unter „Actions“ wieder einschalten.
