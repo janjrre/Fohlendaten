@@ -236,7 +236,7 @@ const DCT_DUELL_UNPASSEND = array( '1860 München' => 'allianz-2014', 'Bremen' =
  */
 function dct_duell_foto( $name, $weg = array() ) {
 	$wann = fn( $x ) => $x > 9999 ? intdiv( $x, 10000 ) : $x; // Manche Grenze ist ein Tag (JJJJMMTT).
-	$dort = array_filter( array_merge( dct_duell_vereine()[ $name ], array_filter( dct_pokal(), fn( $s ) => dct_gegner_heute( $s['gegner'] ) === $name ) ), fn( $s ) => ! $s['heim'] && empty( $s['ort'] ) && empty( $s['laeuft'] ) );
+	$dort = array_filter( array_merge( dct_duell_vereine()[ $name ], array_filter( dct_pokal(), fn( $s ) => dct_gegner_heute( $s['gegner'] ) === $name ) ), fn( $s ) => ! $s['heim'] && empty( $s['ort'] ) );
 	$bis  = $dort ? (int) wp_date( 'Y', max( array_column( $dort, 'datum' ) ) ) : 2100;
 	$alle = array_filter( dct_lager_stadien()[ $name ] ?? array(), 'is_array' );
 	$orte = array_filter( $alle, fn( $o ) => $wann( $o[1] ) <= $bis );

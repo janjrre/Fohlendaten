@@ -142,6 +142,21 @@ function dct_pokal_name( $wett ) {
 	return strtr( $wett, array( 'Landesmeister' => 'Europapokal der Landesmeister', 'Pokalsieger' => 'Europapokal der Pokalsieger' ) );
 }
 
+/**
+ * Alle Spiele als Zeilen wie im Spielarchiv, für die Seite „Geburtstag“: Tag (negativ, wenn nur der Monat feststeht), Ort (1 zu Hause, 0 auswärts, 2 woanders),
+ * Gegner, Tore, Gegentore, Gladbachs Torschützen, Wettbewerb mit Runde, Weg zum Spielzettel.
+ */
+function dct_pokal_zeilen() {
+	$aus = array();
+	foreach ( dct_pokal() as $s ) {
+		$tag   = dct_tag( $s['datum'] );
+		$was   = dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] . ( $s['ort'] ? ' in ' . $s['ort'] : '' );
+		$was  .= $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' );
+		$aus[] = array( $s['sicher'] ? $tag : -$tag, $s['heim'], $s['gegner'], $s['tore'], $s['gegen'], str_starts_with( $s['hinweis'], 'Tor' ) ? $s['hinweis'] : '', $was . ( $s['zaehlt'] ? '' : ', später nicht gewertet' ), str_replace( home_url( '/saison/' ), '', dct_pokal_zettel_url( $s ) ) );
+	}
+	return $aus;
+}
+
 function dct_pokal_tag( $s ) {
 	return wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] );
 }

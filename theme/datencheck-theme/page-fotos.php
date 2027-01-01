@@ -47,7 +47,7 @@ foreach ( $dct_zehner as $dct_z => $dct_l ) {
 				$dct_erstes  = $dct_f === $dct_album[0];
 				echo is_int( $dct_f['id'] ) ? wp_get_attachment_image( $dct_f['id'], '2048x2048', false, ( trim( (string) get_post_meta( $dct_f['id'], '_wp_attachment_image_alt', true ) ) === '' ? array( 'alt' => get_the_title( $dct_f['id'] ) ) : array() ) + ( $dct_erstes ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' ) ) + array( 'sizes' => $dct_groesse ) ) : dct_lager_html( dct_lager()[ $dct_f['id'] ], $dct_groesse, '', $dct_erstes ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 				?></a>
-				<figcaption><?php echo dct_unterschrift( $dct_f['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
+				<figcaption><?php echo dct_unterschrift( $dct_f['id'], 'kiel-1957' === $dct_f['id'] ? 'Das Holstein-Stadion in Kiel am 29. Juni 1957. Hier spielte Gladbach 1965 um den Aufstieg.' : null ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
 			</figure></li>
 			<?php endforeach; ?>
 		</ul>

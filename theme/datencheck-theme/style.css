@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.120.0
+Version: 4.121.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2833,6 +2833,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elf__kader b { font: 900 var(--g1)/1 var(--titel); color: var(--gruen-hell); }
 .elf .klein { color: var(--d-leise); }
 .elf__fuss { margin-top: 1.5rem; padding-inline: var(--seite); }
+/* Auf alten iPhones läuft die Schrift breiter, da braucht „Leszczyński“ jeden Punkt. */
+@media (max-width: 24rem) { .elf__leute button { padding-inline: .4rem; gap: .35rem; } }
 @media (max-width: 23rem) { .elf .elf__feld ol > li { left: clamp(2.1rem, var(--x), 100% - 2.1rem); width: 4.2rem; } .elf__feld { --ball: 2.2rem; } .elf__feld i { font-size: var(--g1); } .elf__feld b { font-size: var(--t2); } .elf__leute button { padding-inline: .35rem; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .elf .elf__feld ol > li { transition: none; } }
 @media (max-width: 19rem) { .elf__leute { grid-template-columns: minmax(0, 1fr); } .elf__feld { --ball: 1.9rem; } .elf__feld i { font-size: var(--t4); } .elf__feld b { font-size: var(--t1); } }

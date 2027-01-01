@@ -183,8 +183,8 @@ if ( dct_zufall_url() ) {
 	$pruefe( 'Suche: Mit Verein kommen die Tore aus diesen Spielen, egal für wen, und Gerd Müller ist nicht Thomas', array( $tore( 'Stindl Bayern' ), $tore( 'Marco Reus BVB' )[0] ?? '', $tore( 'Thorgan Hazard Dortmund' ), $tore( 'Heynckes Inter' ), $tore( 'Gerd Müller' )[0] ?? '', $tore( 'Thomas Müller' )[0] ?? '' ), array( array( 'Stindl trifft, 3:2 gegen Bayern', 'Stindl trifft, 1:5 gegen Bayern', 'Stindl trifft, 3:0 bei Bayern' ), 'Reus trifft 2022 für Dortmund', array( 'Hazard trifft 2020 für Dortmund' ), array( 'Heynckes trifft, 7:1 gegen Inter Mailand' ), 'Müller trifft 1978 für Bayern', 'Müller trifft 2021 für Bayern' ) );
 	$pruefe( 'Suche: Ein fremder Vorname meint keinen Gladbacher, nur die Tore gegen uns, und nie einen Trainer', array( $tore( 'Patrick Wimmer' ), $tore( 'Alexander Meier' )[0] ?? '', $tore( 'Karl-Heinz Rummenigge' )[0] ?? '', array_filter( array_column( dct_suche_treffer( 'Alexander Meier' ), 1 ), fn( $n ) => str_contains( $n, 'Norbert' ) ) ), array( array( 'Wimmer trifft 2025 für Wolfsburg' ), 'Meier trifft 2015 für Frankfurt', 'Rummenigge trifft 1981 für Bayern', array() ) );
 }
-$a_wort = array( 'Tabelle', 'Gerüchte', 'kontakt', 'stoebern', '1970-71', '1970-72', 'guenter-netzer', 'Köln', 'jansen', 'quatsch', 'xmlrpc.php', 'saison/quatsch', 'gladbach' );
-$a_soll = array( dct_seite_url( 'saison' ), dct_seite_url( 'transfers' ), dct_seite_url( 'impressum' ), dct_seite_url( 'archiv' ), dct_spielzeit_url( 1970 ), '', dct_gladbacher_url( 'guenter-netzer' ), dct_duell_url( 'Köln' ), '', '', '', '', '' );
+$a_wort = array( 'schalke-04', 'werder-bremen', 'eintracht', 'merk', 'Tabelle', 'Gerüchte', 'kontakt', 'stoebern', '1970-71', '1970-72', 'guenter-netzer', 'Köln', 'jansen', 'quatsch', 'xmlrpc.php', 'saison/quatsch', 'gladbach' );
+$a_soll = array( dct_duell_url( 'Schalke' ), dct_duell_url( 'Bremen' ), '', dct_pfeife_url( 'markus-merk' ), dct_seite_url( 'saison' ), dct_seite_url( 'transfers' ), dct_seite_url( 'impressum' ), dct_seite_url( 'archiv' ), dct_spielzeit_url( 1970 ), '', dct_gladbacher_url( 'guenter-netzer' ), dct_duell_url( 'Köln' ), '', '', '', '', '' );
 $pruefe( 'Adressen aus dem Kopf: /tabelle/, /1970-71/ oder /koeln/ führen ans Ziel, Unsinn und mehrdeutige Namen nicht', array_map( 'dct_suche_adresse', $a_wort ), $a_soll );
 $pruefe( 'Suche: Was genau so heißt, steht vorn', array_map( $erste, array( 'live', 'Schal', 'Impressum', 'wer schoss die meisten Tore' ) ), array_map( fn( $s ) => get_page_by_path( $s[0] ) && 'publish' === get_post_status( get_page_by_path( $s[0] ) ) ? 'Seite ' . $s[1] : $erste( $s[2] ), array( array( 'spieltag', 'Spieltag live', 'live' ), array( 'saisonschal', 'Der Saisonschal', 'Schal' ), array( 'impressum', 'Impressum', 'Impressum' ), array( 'torjaeger', 'Gladbachs Torjäger', 'wer schoss die meisten Tore' ) ) ) );
 $pruefe( 'Suche: „Nationalspieler“ und „Länderspiele“ meinen zuerst die Seite dazu', dct_seite_url( 'nationalspieler' ) ? array_map( $erste, array( 'Nationalspieler', 'Länderspiele' ) ) : array(), dct_seite_url( 'nationalspieler' ) ? array( 'Seite Nationalspieler', 'Seite Nationalspieler' ) : array() );
@@ -284,6 +284,8 @@ $pruefe( 'Kein Bild, wenn ein Tor oder eine Minute fehlt', array( $bild( 30, $ei
 $pruefe( 'Nur die Halbzeit ist noch kein Ergebnis', dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 1, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel )['fertig'], false );
 $e = dct_live_lesen( array( 'goals' => array(), 'matchIsFinished' => true, 'matchResults' => array( array( 'resultTypeID' => 2, 'pointsTeam1' => 0, 'pointsTeam2' => 0 ) ) ), $spiel );
 $pruefe( 'Endstand 0:0', array( $e['stand'], $e['fertig'] ), array( array( 0, 0 ), true ) );
+$kopf = fn( $seit, $stand, $fertig = false, $heim = true ) => dct_live_titel( array( 'zeit' => time() - $seit * 60, 'heim' => $heim ) + $spiel, array( 'stand' => $stand, 'tore' => array(), 'fertig' => $fertig, 'zeit' => time() - $seit * 60, 'gefragt' => time(), 'geholt' => time() ) );
+$pruefe( 'Die Überschrift im laufenden Spiel sagt, wie es steht', array( $kopf( 20, null ), $kopf( 30, array( 0, 1 ) ), $kopf( 30, array( 0, 1 ), false, false ), $kopf( 80, array( 1, 1 ) ), $kopf( 55, null ), $kopf( 55, array( 0, 1 ) ), $kopf( 55, array( 2, 1 ) ), $kopf( 110, array( 2, 1 ), true ), $kopf( 130, array( 2, 1 ) ) ), array( 'Gladbach spielt gerade', 'Gladbach liegt 0:1 zurück', 'Gladbach führt 1:0', 'Es steht 1:1', 'Zur Pause steht es 0:0', 'Zur Pause liegt Gladbach 0:1 zurück', 'Zur Pause führt Gladbach 2:1', 'Gladbach gewinnt 2:1', 'Das Ergebnis fehlt noch' ) );
 $pruefe( 'Namen werden sicher ausgegeben', str_contains( dct_live_html( $spiel, dct_live_lesen( array( 'goals' => array( $tor( 1, 0, 3, '<img src=x>A' ) ) ), $spiel ) ), '<img' ), false );
 // Pokal und Europa: Ob Gladbach weiterkam, muss sich aus den Ergebnissen genauso ergeben wie aus der nächsten Runde.
 $falsch = array();
@@ -404,6 +406,10 @@ foreach ( array_filter( dct_lager(), fn( $f ) => $f['g2'] ) as $f ) {
 $t_bogen = dct_gesichter_bogen();
 $t_leute = array_merge( ...array_values( dct_gladbacher_geburtsliste() ) );
 $pruefe( 'Geburtstag: Gesichterbogen und Liste passen zusammen', $t_bogen ? array( count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 ) ), count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 && ( array_flip( $t_bogen['wer'] )[ $e[4] ] ?? '' ) !== basename( $e[1] ) && ! str_starts_with( $e[1], '/spieler/' ) ) ), count( array_filter( dct_gladbacher(), fn( $e ) => 10 === strlen( $e['g'] ) && dct_lager_gesicht( $e['id'] ) && ! isset( $t_bogen['wer'][ $e['id'] ] ) ) ) ) : array( count( array_filter( $t_leute, fn( $e ) => -1 !== $e[4] ) ) ), $t_bogen ? array( count( array_filter( array_keys( $t_bogen['wer'] ), fn( $w ) => ! str_starts_with( $w, 't:' ) ) ), 0, 0 ) : array( 0 ) );
+// Pokal und Europapokal stehen auf derselben Seite mit Runde, Besonderheit und Adresse.
+$t_pok = array_column( dct_pokal_zeilen(), null, 0 );
+$pruefe( 'Geburtstag: Jedes Pokalspiel mit Runde, Ort und Adresse', array( count( dct_pokal_zeilen() ), count( array_filter( dct_pokal_zeilen(), fn( $z ) => '' === $z[7] && abs( $z[0] ) < dct_saison_beginn() * 10000 + 700 ) ), $t_pok[19711020] ?? null, $t_pok[19840531][6] ?? '', $t_pok[19950624] ?? null ), array( count( dct_pokal() ), dct_zufall_url() ? 0 : count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < dct_saison_beginn() ) ), array( 19711020, 1, 'Inter Mailand', 7, 1, '', 'Europapokal der Landesmeister, Achtelfinale, später nicht gewertet', dct_zufall_url() ? '1971-72/europa-gladbach-inter-mailand/' : '' ), 'DFB-Pokal, Finale in Frankfurt, 6:7 im Elfmeterschießen', array( 19950624, 2, 'Wolfsburg', 3, 0, 'Tore: Dahlin, Effenberg, Herrlich', 'DFB-Pokal, Finale in Berlin', dct_zufall_url() ? '1994-95/pokal-gladbach-wolfsburg/' : '' ) ) );
+$pruefe( 'Große Abende: jeder Spieltag mit Überschrift und Adresse', dct_abende_seite() && dct_abende_kapitel( dct_abende_seite()->post_content )[1] ? count( array_filter( dct_abende_tage(), fn( $a ) => '' !== $a[0] && str_contains( $a[1], '#' ) ) ) > 0 : array() === dct_abende_tage(), true );
 // Jedes kleine Porträt, das irgendwo neben einem Namen steht, braucht einen Nachweis mit Namen, Lizenz und Quelle.
 $l_koepfe = array_map( fn( $k ) => $k[2]['url'], dct_lager_portraets() );
 $l_neben  = array();
@@ -491,6 +497,16 @@ $pruefe( 'Besonderheiten: Bernd Schmider traf, bevor er kam', (bool) preg_grep( 
 $pruefe( 'Duelle: Jeder Gegner hat ein Foto von seinem Stadion', $t_du, array() );
 if ( dct_lager() ) {
 	$pruefe( 'Duelle: Unter dem Stadion steht, wann Gladbach zuletzt dort war, auch im Pokal', array_map( fn( $n ) => str_replace( "\u{a0}", ' ', dct_duell_foto( $n )[1] ), array( 'Stuttgarter Kickers', 'Aachen', 'Wattenscheid' ) ), array( 'Zuletzt war Gladbach am 12. November 2000 hier und holte ein 1:1.', 'Zuletzt war Gladbach am 18. August 2012 im Pokal hier und gewann 2:0.', 'Zuletzt war Gladbach am 9. April 1994 hier und verlor 1:3.' ) );
+	// Auch die laufende Saison zählt: Kein Besuch darf jünger sein als der, der im Satz steht.
+	$t_alt = array();
+	foreach ( array_keys( dct_duell_vereine() ) as $t_n ) {
+		$t_s = array_filter( dct_duell_vereine()[ $t_n ], fn( $s ) => ! $s['heim'] );
+		$t_f = str_replace( "\u{a0}", ' ', dct_duell_foto( $t_n )[1] ?? '' );
+		if ( $t_s && preg_match( '/^Zuletzt war Gladbach am (\d+\. \p{L}+ \d{4}) hier/u', $t_f, $t_m ) && str_replace( "\u{a0}", ' ', wp_date( 'j. F Y', max( array_column( $t_s, 'datum' ) ) ) ) !== $t_m[1] ) {
+			$t_alt[] = $t_n;
+		}
+	}
+	$pruefe( 'Duelle: Der letzte Besuch zählt auch, wenn er in dieser Saison war', $t_alt, array() );
 	$pruefe( 'Duelle: Das Wappen im Mittelkreis passt nicht zu 1860', dct_duell_foto( '1860 München' )[0], 'allianz-2008' );
 }
 $pruefe( 'Aufstellungen aus der Kull: zu jedem Namen gibt es eine Seite', array_values( array_unique( array_filter( array_merge( ...array_values( array_map( fn( $s ) => array_merge( $s['elf'], array_column( $s['ein'], 0 ), array( $s['trainer'] ) ), $n_elf ) ) ), fn( $n ) => ! isset( dct_namen()[ $n ] ) ) ) ), array() );

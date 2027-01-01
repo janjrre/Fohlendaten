@@ -910,7 +910,12 @@ function dct_suche_adresse( $pfad ) {
 		return dct_gladbacher_url( $wort );
 	}
 	// Ein Nachname oder Verein führt weiter, wenn er eindeutig ist.
-	$da = array_filter( dct_suche_treffer( strtr( $wort, '-', ' ' ) ), fn( $t ) => in_array( $t[0], array( 'Spieler', 'Gladbacher', 'Trainer', 'Schiedsrichter', 'Gegner', 'Europapokal' ), true ) && str_contains( '-' . sanitize_title( remove_accents( $t[1], 'de_DE' ) ) . '-', '-' . $wort . '-' ) );
+	$alle = dct_suche_treffer( strtr( $wort, '-', ' ' ) );
+	$da   = array_filter( $alle, fn( $t ) => in_array( $t[0], array( 'Spieler', 'Gladbacher', 'Trainer', 'Manager', 'Präsident', 'Schiedsrichter', 'Gegner', 'Europapokal' ), true ) && str_contains( '-' . sanitize_title( remove_accents( $t[1], 'de_DE' ) ) . '-', '-' . $wort . '-' ) );
+	// Ein Schiedsrichter ist nur gemeint, wenn sonst niemand so heißt. Und „Schalke 04“ oder „Werder Bremen“ meinen den Gegner, auch wenn er bei uns kürzer heißt.
+	$ohne = array_filter( $da, fn( $t ) => 'Schiedsrichter' !== $t[0] );
+	$da   = $ohne ? $ohne : $da;
+	$da   = $da ? $da : array_filter( $alle, fn( $t ) => 'Gegner' === $t[0] );
 	return 1 === count( array_unique( array_column( $da, 1 ) ) ) ? reset( $da )[3] : '';
 }
 

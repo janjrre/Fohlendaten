@@ -204,10 +204,19 @@ function dct_live( $s, $holen = false ) {
  * Überschrift auf dem Spielzettel, solange dort noch der Live-Stand steht.
  */
 function dct_live_titel( $s, $l ) {
-	if ( empty( $l['fertig'] ) || empty( $l['stand'] ) ) {
+	$lage  = dct_live_lage( $s['zeit'], $l ?? array(), $s['pokal'] );
+	$stand = empty( $l['stand'] ) && 'Halbzeit' === $lage ? array( 0, 0 ) : ( $l['stand'] ?? null );
+	if ( ! $stand || ! in_array( $lage, array( 'Abgepfiffen', 'Halbzeit', 'Läuft gerade' ), true ) ) {
 		return dct_live_vorbei( $s['zeit'], $s['pokal'] ) ? 'Das Ergebnis fehlt noch' : 'Gladbach spielt gerade';
 	}
-	list( $wir, $die ) = $s['heim'] ? $l['stand'] : array_reverse( $l['stand'] );
+	list( $wir, $die ) = $s['heim'] ? $stand : array_reverse( $stand );
+	if ( 'Abgepfiffen' !== $lage ) {
+		$pause = 'Halbzeit' === $lage;
+		if ( $wir === $die ) {
+			return ( $pause ? 'Zur Pause steht es' : 'Es steht' ) . " $wir:$die";
+		}
+		return ( $pause ? 'Zur Pause ' : 'Gladbach ' ) . ( $wir > $die ? 'führt' : 'liegt' ) . ( $pause ? ' Gladbach' : '' ) . " $wir:$die" . ( $wir > $die ? '' : ' zurück' );
+	}
 	return $wir > $die ? "Gladbach gewinnt $wir:$die" : ( $wir < $die ? "Gladbach verliert $wir:$die" : "$wir:$die gegen " . $s['gegner'] );
 }
 

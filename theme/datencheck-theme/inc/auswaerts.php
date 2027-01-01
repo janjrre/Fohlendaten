@@ -166,7 +166,7 @@ function dct_reise_fotos() {
 			$je[ $f['wo'] ][ $k ] = $f['jahr'] + ( $f['wir'] ? 30 : 0 ) - ( str_contains( $k, '-luft' ) ? 60 : 0 ) - ( $f['b'] < 900 ? 40 : 0 ) - ( $f['h'] > $f['b'] ? 90 : 0 );
 		}
 	}
-	$aus = array();
+	$aus = isset( $je['olympia-berlin'] ) ? array( 'Berlin' => 'olympia-berlin-2020' ) : array(); // In Berlin spielte Gladbach meistens im Olympiastadion, auch das Pokalfinale 1995.
 	foreach ( array_reverse( $je ? dct_reisen() : array() ) as $s ) {
 		if ( isset( $aus[ $s['stadt'] ] ) ) {
 			continue;

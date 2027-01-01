@@ -7,7 +7,7 @@
 	const MONATE = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split( ' ' ), WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
 	const RANG = ' Erster Zweiter Dritter Vierter Fünfter Sechster Siebter Achter Neunter Zehnter Elfter Zwölfter Dreizehnter Vierzehnter Fünfzehnter Sechzehnter Siebzehnter Achtzehnter Neunzehnter Zwanzigster'.split( ' ' );
 	const ruhig = matchMedia( '(prefers-reduced-motion:reduce)' ).matches, zahl = ( n ) => n.toLocaleString( 'de-DE' );
-	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
+	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }.\u00a0` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
 	const el = ( name, text, klasse ) => { const e = document.createElement( name ); if ( text ) e.textContent = text; if ( klasse ) e.className = klasse; return e; };
 	let daten = null, laden = null, karteK = null, fehlt = false, bogen = null;
@@ -38,12 +38,13 @@
 	};
 	// Jedes Spiel hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
 	const zettel = ( s ) => {
+		if ( s[ 6 ] ) return extra.zettel && s[ 7 ] && extra.zettel + s[ 7 ];
 		const j = saisonVon( Math.abs( s[ 0 ] ) ), g = ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
 		return extra.zettel && `${ extra.zettel }${ zeit( j ).replace( '/', '-' ) }/${ s[ 1 ] ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
 	};
 
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => daten = d ).catch( ( e ) => { laden = null; throw e; } );
-	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^(?=HSV$|VfB Leipzig$)/, 'den ' ).replace( /^(?=Stuttgarter Kickers$)/, 'die ' ) }`;
+	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ [ 'auswärts ', 'zu Hause ', '' ][ s[ 1 ] ] }gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^(?=HSV$|VfB Leipzig$)/, 'den ' ).replace( /^(?=Stuttgarter Kickers$)/, 'die ' ) }`;
 	const tore = ( t ) => t.split( '; ' ).map( ( x ) => x.replace( /^(\D+?) (\d.*)$/, ( _, n, m ) => `${ n } (${ m.replace( /\d+(\+\d+)?/g, ( z, plus ) => plus ? z.replace( '+', '.+' ) : z > 90 ? `90.+${ z - 90 }` : `${ z }.` ).replace( / E\b/g, ' per Elfmeter' ) })` ) ).join( ', ' );
 	const saisonVon = ( n ) => Math.floor( n / 10000 ) - ( n % 10000 < 701 ? 1 : 0 );
 
@@ -113,13 +114,13 @@
 	const ergebnis = ( tag ) => {
 		const sp = daten.spiele, erstes = sp[ 0 ], letztes = sp[ sp.length - 1 ], dl = $( 'dl', aus ), h = $( 'h2', aus ), gz = $( '.geburt__zahl', aus ), seit = $( '.geburt__seit', aus );
 		const zeile = ( was, text, mehr, url, kopf ) => { const d = el( 'div' ), dd = el( 'dd' ), b = el( 'b', url ? '' : text ); if ( url ) { const a = el( 'a', text ); a.href = url; b.append( a ); } if ( kopf ) { d.className = 'hat-gesicht'; dd.append( kopf ); } dd.append( b ); if ( mehr ) dd.append( el( 'span', mehr ) ); d.append( el( 'dt', was ), dd ); dl.append( d ); };
-		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? ( /\d/.test( s[ 5 ] ) ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : `, ${ s[ 5 ] }` ) : '' }`, zettel( s ) );
+		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 6 ] ? `${ s[ 6 ] }, ` : '' }${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? ( s[ 6 ] ? `. Gladbachs ${ s[ 5 ] }` :  /\d/.test( s[ 5 ] ) ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : `, ${ s[ 5 ] }` ) : '' }`, zettel( s ) );
 		dl.replaceChildren(); seit.replaceChildren(); gz.textContent = '';
 		let kurz = '', stelle = -1;
 		fehlt = false;
 		extra.titel.filter( ( t ) => t[ 0 ] === tag ).forEach( ( t ) => zeile( 'An genau diesem Tag', `Gladbach wurde ${ t[ 1 ] === 'Meister' ? 'Deutscher Meister' : t[ 1 ] }` ) );
-		const alle = sp.concat( extra.laufend );
-		const vor = alle.filter( ( s ) => Math.abs( s[ 0 ] ) <= tag ).pop(), nach = alle.find( ( s ) => Math.abs( s[ 0 ] ) > tag );
+		const alle = sp.concat( extra.laufend ), jedes = alle.concat( extra.pokal ).sort( ( a, b ) => Math.abs( a[ 0 ] ) - Math.abs( b[ 0 ] ) );
+		const vor = jedes.filter( ( s ) => Math.abs( s[ 0 ] ) <= tag ).pop(), nach = jedes.find( ( s ) => Math.abs( s[ 0 ] ) > tag );
 		if ( ! vor ) {
 			const jahre = Math.floor( ( erstes[ 0 ] - tag ) / 10000 );
 			h.textContent = `Am ${ datum( tag ) } war Gladbach noch nicht in der Bundesliga`;
@@ -165,8 +166,10 @@
 			if ( ! fehlt && ! neu && ! vorbei ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
 			( extra.storys[ zv?.[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
 		}
+		const abend = extra.abende[ tag ] || ( vor && extra.abende[ vor[ 0 ] ] );
+		if ( abend ) { const p = el( 'p' ), a = el( 'a', abend[ 0 ], 'pfeil' ); p.append( 'Ein großer Abend: ', a ); a.href = abend[ 1 ]; seit.append( p ); }
 		/* Wer am selben Tag Geburtstag hat. Kommt keine Liste an, fehlt die Zeile. */
-		const tm = `${ tag % 100 }. ${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`, leute = extra.leute[ String( tag % 10000 ).padStart( 4, '0' ) ] || [];
+		const tm = `${ tag % 100 }.\u00a0${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`, leute = extra.leute[ String( tag % 10000 ).padStart( 4, '0' ) ] || [];
 		if ( Object.keys( extra.leute ).length ) {
 			const d = el( 'div' ), dd = el( 'dd' );
 			leute.forEach( ( [ name, url, geboren, zeiten, stelle, buchstabe ] ) => {
@@ -192,7 +195,7 @@
 		if ( gleich.length ) {
 			const b = [ gleich.filter( ( s ) => s[ 3 ] > s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] === s[ 4 ] ).length, gleich.filter( ( s ) => s[ 3 ] < s[ 4 ] ).length ];
 			const d = el( 'details' ), ul = el( 'ul' );
-			d.append( el( 'summary', `An einem ${ tm } spielte Gladbach ${ gleich.length === 1 ? 'einmal' : `${ WORT[ gleich.length ] || gleich.length }mal` } in der Liga: ${ [ b[ 0 ] && menge( b[ 0 ], 'ein Sieg', 'Siege' ), b[ 1 ] && menge( b[ 1 ], 'ein Remis', 'Remis' ), b[ 2 ] && menge( b[ 2 ], 'eine Niederlage', 'Niederlagen' ) ].filter( Boolean ).join( ', ' ) }` ), ul );
+			d.append( el( 'summary', `An einem ${ tm } spielte Gladbach ${ gleich.length === 1 ? 'einmal' : `${ WORT[ gleich.length ] || `${ gleich.length }-\u2060` }mal` } in der Liga: ${ [ b[ 0 ] && menge( b[ 0 ], 'ein Sieg', 'Siege' ), b[ 1 ] && menge( b[ 1 ], 'ein Remis', 'Remis' ), b[ 2 ] && menge( b[ 2 ], 'eine Niederlage', 'Niederlagen' ) ].filter( Boolean ).join( ', ' ) }` ), ul );
 			gleich.forEach( ( s ) => { const li = el( 'li' ); li.append( el( 'b', String( Math.floor( s[ 0 ] / 10000 ) ) ), ` ${ satz( s ) }` ); ul.append( li ); } );
 			seit.append( d );
 		} else seit.append( el( 'p', `An einem ${ tm } hat Gladbach noch nie in der Liga gespielt. ${ tag % 10000 > 600 && tag % 10000 < 810 ? 'Im Sommer hat man den Geburtstag für sich.' : 'Da ist Winterpause.' }` ) );

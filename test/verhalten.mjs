@@ -328,6 +328,9 @@ for ( const s of liste( 'GEBURT' ) ) {
 		[ '15.7.1990', '15', 'Sommerpause', 'noch nie in der Liga gespielt' ],
 		[ '12.3.1957', '', 'noch nicht in der Bundesliga', 'acht Jahre' ],
 		[ '24.6.1995', '5', 'Sommerpause', 'Gladbach wurde Pokalsieger' ],
+		[ '24.6.1995', '5', 'Sommerpause', '3:0 gegen WolfsburgDFB-Pokal, Finale in Berlin, 24.\u00a0Juni 1995. Gladbachs Tore: Dahlin' ],
+		[ '20.10.1971', '4', 'stand Gladbach', '7:1 zu Hause gegen Inter MailandEuropapokal der Landesmeister, Achtelfinale, später nicht gewertet' ],
+		[ '12.3.1985', '4', 'stand Gladbach', '-\u2060mal in der Liga' ],
 	] ) {
 		const r = await frage( ...d.split( '.' ) );
 		melde( r.da && r.zahl === zahl && r.titel.includes( titel ) && r.text.includes( text ), `${ s }: ${ d }, ${ r.titel }` );
@@ -341,7 +344,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 		leute: document.querySelectorAll( '.geburt__leute p' ).length, kacheln: document.querySelectorAll( '.geburt__spiele .gesicht' ).length,
 		soll: document.querySelectorAll( '.geburt__spiele [data-stelle]' ).length, bilder: [ ...document.querySelectorAll( '.geburt__spiele [data-stelle]' ) ].filter( ( g ) => g.style.backgroundImage.includes( 'gesichter' ) && ! g.textContent ).length,
 	} ) );
-	melde( ( ! wege.ziele.length || wege.ziele.join().startsWith( '/saison/1971-72/bremen-gladbach/,/saison/1971-72/gladbach-kaiserslautern/' ) ) && ( ! wege.leute || wege.kacheln === wege.leute + 1 ) && wege.bilder === wege.soll, `${ s }: Spiele verlinkt, ${ wege.bilder } Porträts, ${ wege.kacheln - wege.bilder } Buchstaben (${ wege.ziele.join( ' ' ) })` );
+	melde( ( ! wege.ziele.length || wege.ziele.join().startsWith( '/saison/1971-72/pokal-gladbach-leverkusen/,/saison/1971-72/gladbach-kaiserslautern/' ) ) && ( ! wege.leute || wege.kacheln === wege.leute + 1 ) && wege.bilder === wege.soll, `${ s }: Spiele verlinkt, ${ wege.bilder } Porträts, ${ wege.kacheln - wege.bilder } Buchstaben (${ wege.ziele.join( ' ' ) })` );
 	melde( ! anfragen.some( ( u ) => /-160\.webp/.test( u ) ) && anfragen.filter( ( u ) => u.includes( 'gesichter.webp' ) ).length <= 1, `${ s }: Die Porträts kommen in einem einzigen Bild, der Tag bleibt geheim` );
 	// Das Feld springt von selbst weiter. Wer trotzdem Tab drückt, landet nicht ein Feld zu weit.
 	for ( const id of [ 'tag', 'monat', 'jahr' ] ) await p.fill( '#g-' + id, '' );

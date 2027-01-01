@@ -157,7 +157,7 @@ function dct_vorschau_satz( $s ) {
 		if ( $x['tore'] > $x['gegen'] ) {
 			$am   = ( $x['sicher'] ? 'am ' : 'im ' ) . wp_date( $x['sicher'] ? 'j. F Y' : 'F Y', $x['datum'] );
 			$satz = 'Den letzten ' . ( $s['heim'] ? 'Heimsieg' : 'Auswärtssieg' ) . " gegen $wer gab es $am, ein {$x['tore']}:{$x['gegen']}.";
-			return $satz . ( $seit > 1 && $nied === $seit ? ' Die ' . dct_zahlwort( $seit ) . ' ' . ( $s['heim'] ? 'Heimspiele' : 'Auswärtsspiele' ) . ' danach gingen verloren.' : ( $seit > 1 ? " Seitdem reichte es in $seit Spielen nicht mehr." : '' ) );
+			return $satz . ( $seit > 1 && $nied === $seit ? ' Die ' . dct_zahlwort( $seit ) . ' ' . ( $s['heim'] ? 'Heimspiele' : 'Auswärtsspiele' ) . ' danach gingen verloren.' : ( $seit > 1 ? ' Seitdem reichte es in ' . dct_zahlwort( $seit ) . ' Spielen nicht mehr.' : '' ) );
 		}
 		++$seit;
 		$nied += (int) ( $x['tore'] < $x['gegen'] );

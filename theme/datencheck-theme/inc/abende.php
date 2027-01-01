@@ -39,6 +39,18 @@ function dct_abende_zu( $z ) {
 	return '';
 }
 
+/** Alle Spieltage der Abende: JJJJMMTT => array( Überschrift, Adresse ). Leer, solange die Seite nicht online ist. */
+function dct_abende_tage() {
+	$aus   = array();
+	$seite = dct_abende_seite();
+	foreach ( $seite ? dct_abende_kapitel( $seite->post_content )[1] : array() as $a ) {
+		foreach ( array_merge( ...array_column( $a['daten']['partien'] ?? array(), 'spiele' ) ) as $s ) {
+			$aus[ str_replace( '-', '', $s['datum'] ) ] = array( html_entity_decode( wp_strip_all_tags( $a['titel'] ), ENT_QUOTES, 'UTF-8' ), get_permalink( $seite ) . '#' . $a['id'] );
+		}
+	}
+	return $aus;
+}
+
 /**
  * Wie ein Abend ausging: titel, weiter oder aus.
  */
