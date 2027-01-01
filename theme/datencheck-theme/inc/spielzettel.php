@@ -125,7 +125,8 @@ function dct_zettel_minute( $t, $dauer = 90 ) {
  */
 function dct_zettel_titel( $z ) {
 	$hand = dct_zettel_wort( $z )[0];
-	return preg_replace( '/(\d\.?) (Minuten?)/', "$1\u{a0}$2", '' !== $hand ? $hand : dct_zettel_satz( $z ) );
+	// „Van Lent trifft dreimal“, auch wenn sich der Name sonst klein schreibt.
+	return preg_replace( '/(\d\.?) (Minuten?)/', "$1\u{a0}$2", '' !== $hand ? $hand : dct_satzanfang( dct_zettel_satz( $z ) ) );
 }
 
 /**
@@ -178,6 +179,7 @@ function dct_zettel_satz( $z ) {
 	$wende   = null;
 	$siegtor = null;
 	$gleich  = false;
+	$vorne   = 0;
 	foreach ( $z['lauf'] as $i => $t ) {
 		$alt = $stand[0] <=> $stand[1];
 		++$stand[ $t[2] === $z['heim'] ? 0 : 1 ];
@@ -192,6 +194,7 @@ function dct_zettel_satz( $z ) {
 			$folge[] = $neu;
 		}
 		$wende  = $neu !== $alt ? array( $i, $t ) : $wende;
+		$vorne += $neu > 0 && $alt < 1 ? 1 : 0;
 		// Das Siegtor ist das eine, das der Gegner nicht mehr aufholt: bei einem 3:2 das dritte.
 		$siegtor = $t[2] === $z['heim'] && $stand[0] === $die + 1 ? $t : $siegtor;
 		$gleich = $gleich || ( ! $neu && $i );
@@ -199,11 +202,12 @@ function dct_zettel_satz( $z ) {
 	// Wer dreimal trifft, gehört in die Überschrift. Davor steht nur noch ein Ergebnis, das es lange nicht gab.
 	$oft   = dct_zettel_oft( dct_zettel_je( $z, true ) );
 	$gegen = $sieg < 0 && '' === $oft ? dct_zettel_oft( dct_zettel_je( $z, false ) ) : '';
-	$zwei  = $sieg < 0 ? dct_zettel_doppelt( dct_zettel_je( $z, false ) ) : '';
+	$zwei  = $sieg < 0 ? dct_zettel_oft( dct_zettel_je( $z, false ), 2 ) : '';
 	$zwei .= str_contains( $zwei, ' trifft ' ) ? ' gegen Gladbach' : '';
-	$hoch  = abs( $wir - $die ) > 3 ? dct_zettel_so_hoch( $z, '' === $oft . $gegen ? 1 : 6 ) : '';
-	if ( '' === $hoch && '' === $oft . $gegen && abs( $wir - $die ) > 3 && ! empty( $z['fertig'] ) ) {
-		$hoch = dct_zettel_schnell( $z ) ?: ( $sieg > 0 ? ( dct_zettel_allein( $z ) ?: "Gladbach gewinnt $wir:$die" ) : ( '' !== $zwei ? $zwei : "Gladbach verliert $wir:$die" ) );
+	$hoch  = abs( $wir - $die ) > 3 ? dct_zettel_so_hoch( $z, '' === $oft . $gegen ? 3 : 6 ) : '';
+	if ( '' === $hoch && '' === $oft . $gegen && abs( $wir - $die ) > 3 ) {
+		$dreht = $sieg > 0 && $tief[0] < 0 ? "Gladbach dreht ein $tief[1]" : '';
+		$hoch  = dct_zettel_schnell( $z ) ?: ( $tief[0] < -1 ? $dreht : '' ) ?: ( $sieg > 0 ? dct_zettel_allein( $z ) : $zwei ) ?: $dreht ?: dct_zettel_pause( $z );
 	}
 	if ( '' !== $hoch ) {
 		return $hoch;
@@ -262,7 +266,7 @@ function dct_zettel_satz( $z ) {
 		return "$gegen gegen Gladbach";
 	}
 	if ( $z_minuten[1] ) {
-		return 'Der Vorsprung hielt ' . $lang( $z_minuten[1] );
+		return $vorne > 1 ? dct_mal( $vorne, true ) . ' geführt, trotzdem verloren' : 'Der Vorsprung hielt ' . $lang( $z_minuten[1] );
 	}
 	if ( ! $gleich ) {
 		return 1 === $die ? "Das einzige Tor fällt in der $wann" : ( '' !== $zwei ? $zwei : "Ab der $wann hinten" );
@@ -290,10 +294,12 @@ function dct_zettel_je( $z, $gladbach ) {
 	return $je;
 }
 
-/** „Heynckes trifft fünfmal“, ab drei Toren. */
-function dct_zettel_oft( $je ) {
+/** „Heynckes trifft fünfmal“, ab drei Toren. Mit $mal „Mill und Hannes treffen doppelt“, „Drei Mann treffen dreimal“. */
+function dct_zettel_oft( $je, $mal = 0 ) {
 	unset( $je[''] );
-	return $je && max( $je ) > 2 ? array_search( max( $je ), $je, true ) . ' trifft ' . dct_mal( max( $je ) ) : '';
+	$n   = $mal ?: ( $je ? max( $je ) : 0 );
+	$wer = $n > 2 || $mal ? array_keys( $je, $n, true ) : array();
+	return $wer ? ( isset( $wer[2] ) ? dct_zahlwort( count( $wer ), true ) . ' Mann treffen' : implode( ' und ', $wer ) . ( isset( $wer[1] ) ? ' treffen' : ' trifft' ) ) . ' ' . ( 2 === $n ? 'doppelt' : dct_mal( $n ) ) : '';
 }
 
 /**
@@ -310,15 +316,30 @@ function dct_zettel_allein( $z, $reicht = true ) {
 		}
 		return isset( $je[''] ) ? 'Ein Eigentor reicht' : ( 'Elfmeter' === $art ? 'Ein Elfmeter' : 'Ein Tor' ) . ' von ' . key( $je ) . ' reicht';
 	}
-	$doppelt = dct_zettel_doppelt( $je );
+	$doppelt = dct_zettel_oft( $je, 2 );
 	return 2 === $wir && ! $die && '' !== $doppelt ? 'Beide Tore von ' . key( $je ) : $doppelt;
 }
 
-/** „Heynckes trifft doppelt“, „Mill und Hannes treffen doppelt“, „Drei Mann treffen doppelt“. */
-function dct_zettel_doppelt( $je ) {
-	unset( $je[''] );
-	$wer = array_keys( $je, 2, true );
-	return $wer ? ( isset( $wer[2] ) ? dct_zahlwort( count( $wer ), true ) . ' Mann treffen' : implode( ' und ', $wer ) . ( isset( $wer[1] ) ? ' treffen' : ' trifft' ) ) . ' doppelt' : '';
+/**
+ * Was von einem hohen Ergebnis ohne Doppelpack bleibt: „Nach 59 Minuten 4:0“, wenn der Verlierer erst dann traf,
+ * sonst „Zur Pause schon 0:3“, „Zur Pause erst 1:0“ oder „Zur Pause noch 0:0“.
+ */
+function dct_zettel_pause( $z ) {
+	$seite = $z['tore'][0] > $z['tore'][1];
+	foreach ( $z['lauf'] as $i => $t ) {
+		if ( $t[2] !== $seite ) {
+			$davor = $i > 2 ? $z['lauf'][ $i - 1 ] : null;
+			if ( $davor ) {
+				return 'Nach ' . ( $davor[1] ? min( 45, $davor[0] ) : $davor[0] ) . ' Minuten ' . ( $seite === $z['heim'] ? "$i:0" : "0:$i" );
+			}
+			break;
+		}
+	}
+	$wir  = count( array_filter( $z['lauf'], fn( $t ) => $t[1] && $t[2] === $z['heim'] ) );
+	$die  = count( array_filter( $z['lauf'], fn( $t ) => $t[1] && $t[2] !== $z['heim'] ) );
+	$vorn = $seite === $z['heim'] ? $wir - $die : $die - $wir;
+	$wort = $vorn > 1 ? 'schon' : ( $vorn < 1 ? 'noch' : ( $seite === $z['heim'] ? 'erst' : 'nur' ) );
+	return "Zur Pause $wort $wir:$die";
 }
 
 /** Ein hohes Ergebnis ohne Dreierpack: „Vier Tore in elf Minuten“ oder „Fünf Tore, fünf Torschützen“. */
@@ -340,18 +361,18 @@ function dct_zettel_schnell( $z ) {
 }
 
 /**
- * „So hoch gewann Gladbach zuletzt im März 2023“, wenn ein Ligaspiel mit vier Toren Unterschied oder mehr endet und das
- * letzte ebenso deutliche länger als ein Jahr oder länger als $jahre Jahre her ist.
+ * „So hoch gewann Gladbach zuletzt 2023“, wenn ein Ligaspiel mit vier Toren Unterschied oder mehr endet und das letzte
+ * ebenso deutliche länger als $jahre Jahre her ist, egal ob in der Liga, im Pokal oder in Europa.
  */
-function dct_zettel_so_hoch( $z, $jahre = 1 ) {
+function dct_zettel_so_hoch( $z, $jahre ) {
 	if ( $z['pokal'] ) {
 		return '';
 	}
 	list( $wir, $die ) = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 	$richtung          = $wir <=> $die;
 	$letztes           = null;
-	foreach ( dct_alle_spiele() as $s ) {
-		if ( $s['datum'] < $z['zeit'] - DAY_IN_SECONDS && ( $s['tore'] - $s['gegen'] ) * $richtung >= abs( $wir - $die ) ) {
+	foreach ( array_merge( dct_alle_spiele(), dct_pokal() ) as $s ) {
+		if ( $s['datum'] < $z['zeit'] - DAY_IN_SECONDS && $s['datum'] > ( $letztes['datum'] ?? PHP_INT_MIN ) && ( $s['zaehlt'] ?? true ) && ( $s['tore'] - $s['gegen'] ) * $richtung >= abs( $wir - $die ) ) {
 			$letztes = $s;
 		}
 	}
