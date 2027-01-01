@@ -437,10 +437,43 @@ $n_da   = dct_gladbacher_url( 'guenter-netzer' ) && dct_bank_url( 'Hennes Weiswe
 if ( $n_da ) {
 	$pruefe( 'Namen: jeder einmal, Spieler und Trainer, auch im Genitiv und mit Spitznamen', $n_wer( $n_abs( "Günter\u{a0}Netzers Tor, Hennes Weisweiler und Günter Netzer." ) . $n_abs( 'Ludwig „Luggi“ Müller kam, Ludwig Müller blieb.' ) ), array( "guenter-netzer: Günter\u{a0}Netzers", 'hennes-weisweiler: Hennes Weisweiler', 'ludwig-mueller: Ludwig „Luggi“ Müller' ) );
 	$pruefe( 'Namen: nicht in Links, Überschriften, Merkzetteln und bei den Quellen', $n_wer( '<!-- wp:heading --><h2>Günter Netzer</h2><!-- /wp:heading -->' . $n_abs( '<a href="#a">Günter Netzer</a> und [PRÜFEN: Günter Netzer]' ) . '<!-- wp:heading --><h2>Quellen und Methodik</h2><!-- /wp:heading -->' . $n_abs( 'Günter Netzer im Interview' ) ), array() );
-	$pruefe( 'Namen: nur ganze Namen, Gerd Müller und Netzer allein bleiben Text', $n_wer( $n_abs( 'Gerd Müller, Netzer, Jan-Günter Netzer und Raffael' ) ), array() );
+	$pruefe( 'Namen: nur ganze Namen, Gerd Müller und Netzer allein bleiben Text', $n_wer( $n_abs( 'Gerd Müller, Netzer, Jan-Günter Netzer und Raffael Müller' ) ), array() );
+	$pruefe( 'Namen: Dante und Raffael heißen nur so', $n_wer( $n_abs( 'Dante verschoss, Raffaels Tor zählte.' ) ), array( 'dante: Dante', 'raffael: Raffaels' ) );
+	$n_bank = function ( $text, $immer = false ) {
+		$war = array();
+		preg_match_all( '#/(trainer|gladbacher)/([a-z-]+)/#', dct_namen_absatz( $text, $war, $immer ), $t );
+		return implode( ' ', array_map( fn( $a, $b ) => $a[0] . ':' . $b, $t[1], $t[2] ) );
+	};
+	$pruefe( 'Namen: „Trainer“ davor führt zur Bank, sonst zum Spieler, im Beitrag über Trainer immer zur Bank', array( $n_bank( 'Trainer Jupp Heynckes' ), $n_bank( 'Jupp Heynckes' ), $n_bank( 'Real-Trainer Jupp Heynckes' ), $n_bank( 'Horst Köppel und Günter Netzer', true ) ), array( 't:jupp-heynckes', 'g:jupp-heynckes', 'g:jupp-heynckes', 't:horst-koeppel g:guenter-netzer' ) );
 	$pruefe( 'Namen: Wer beides war, führt als Spieler zur Spielerseite, als Trainer zur Trainerseite', array( dct_namen_url( 'Jupp Heynckes' ) === dct_gladbacher_url( 'jupp-heynckes' ), dct_namen_url( 'Jupp Heynckes', true ) === dct_bank_url( 'Jupp Heynckes' ), dct_namen_url( 'Kalle Del’Haye' ) === dct_gladbacher_url( 'karl-del-haye' ), dct_namen_url( 'Gerd Müller' ) ), array( true, true, true, '' ) );
 }
 $n_elf = json_decode( (string) file_get_contents( get_template_directory() . '/daten/kull-elf.json' ), true );
+// Ein einzelnes Foto zwischen leeren Plätzen sähe aus wie ein Fehler.
+$t_ge = array();
+foreach ( array( 1966, 1977, 1994, 2011 ) as $t_j ) {
+	foreach ( dct_zettel( $t_j ) as $t_z ) {
+		$t_b = count( dct_zettel_gesichter( $t_z ) );
+		$t_w = count( array_filter( $t_z['lauf'], fn( $t ) => $t[2] === $t_z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] && isset( dct_gladbacher_schuetzen()[ dct_torjaeger_wer( dct_zettel_schuetze( $t_z, $t ), $t_j ) ] ) ) );
+		if ( $t_b && $t_b !== $t_w ) {
+			$t_ge[] = $t_j . ' ' . $t_z['gegner'];
+		}
+	}
+}
+$pruefe( 'Spielzettel: Neben den Gladbacher Torschützen steht bei allen ein Bild oder bei keinem', $t_ge, array() );
+
+// Jeder Gegner hat im Kopf seiner Seite ein Stadion, und zwar eins aus der Zeit, in der Gladbach dort spielte.
+$t_du = array();
+foreach ( dct_lager() ? array_keys( dct_duell_vereine() ) : array() as $t_n ) {
+	$t_f = dct_duell_foto( $t_n );
+	if ( ! $t_f || ! isset( dct_lager()[ $t_f[0] ] ) || ! dct_lager()[ $t_f[0] ]['wo'] || ! preg_match( '/^Hier spielten? .+( zu Hause|, als Gladbach zu Gast war)\.$|^Hier spielt .+ zu Hause\.$/u', $t_f[1] ) ) {
+		$t_du[] = $t_n;
+	}
+}
+$pruefe( 'Besonderheiten: Bernd Schmider traf, bevor er kam', (bool) preg_grep( '/^Bevor er kam/', array_map( fn( $b ) => wp_strip_all_tags( $b['text'] ), dct_gladbacher_besonderes( dct_gladbacher()['bernd-schmider'], null, 20 ) ) ), true );
+$pruefe( 'Duelle: Jeder Gegner hat ein Foto von seinem Stadion', $t_du, array() );
+if ( dct_lager() ) {
+	$pruefe( 'Duelle: Bochums Stadion von heute, das der Kickers aus ihrer Zeit', array( dct_duell_foto( 'Bochum' )[1], dct_duell_foto( 'Stuttgarter Kickers' )[1] ), array( 'Hier spielt Bochum zu Hause.', 'Hier spielten die Stuttgarter Kickers, als Gladbach zu Gast war.' ) );
+}
 $pruefe( 'Aufstellungen aus der Kull: zu jedem Namen gibt es eine Seite', array_values( array_unique( array_filter( array_merge( ...array_values( array_map( fn( $s ) => array_merge( $s['elf'], array_column( $s['ein'], 0 ), array( $s['trainer'] ) ), $n_elf ) ) ), fn( $n ) => ! isset( dct_namen()[ $n ] ) ) ) ), array() );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
 $pruefe( 'Pokal: Endspiele', array_map( fn( $e ) => $e[0] . ( $e[2] ? '+' : '-' ), dct_pokal_endspiele() ), array( '1960+', '1973-', '1973+', '1975+', '1977-', '1979+', '1980-', '1984-', '1992-', '1995+' ) );

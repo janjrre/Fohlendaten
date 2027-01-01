@@ -293,8 +293,9 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	}
 
 	/* Tore gegen Gladbach. */
-	$vor  = array_values( array_filter( dct_ausger_von( $e ), fn( $g ) => $erst && $g[0] < $erst * 10000 + 700 ) );
-	$nach = array_values( array_filter( dct_ausger_von( $e ), fn( $g ) => $erst && $g[0] > $erst * 10000 + 700 ) );
+	$gg   = $erst && $e['z'] && $e['j'] ? dct_ausger_von( $e ) : array();
+	$vor  = array_values( array_filter( $gg, fn( $g ) => 'vor' === dct_ausger_wann( $e, (int) $g[0] ) ) );
+	$nach = array_values( array_filter( $gg, fn( $g ) => 'vor' !== dct_ausger_wann( $e, (int) $g[0] ) ) );
 	$wann = fn( $g ) => dct_gladbacher_spieltag( $g[0] ) . ' für ' . esc_html( dct_gegner_den( $g[1] ) );
 	$nur  = $nach ? dct_gladbacher_einziges( $e, $nach ) : null;
 	$mehr = dct_ausger_verweis( $id );

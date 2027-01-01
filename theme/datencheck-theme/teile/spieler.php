@@ -161,11 +161,14 @@ $dct_pass     = array_filter( array(
 	$dct_foto = isset( dct_gladbacher()[ $dct_gid ] ) ? dct_gladbacher_foto( dct_gladbacher()[ $dct_gid ], null ) : 0;
 	$dct_erz  = dct_gladbacher_geschichte( $dct_gid, $dct_foto );
 	?>
+	<?php // Ohne Foto steht der Steckbrief am Rechner neben der Geschichte, sonst bliebe die rechte Hälfte leer. ?>
+	<?php $dct_paar = $dct_erz && ! $dct_foto; ?>
+	<?php if ( $dct_paar ) : ?><div class="profi__paar"><?php endif; ?>
 	<?php if ( $dct_erz || $dct_foto ) : ?><section class="mann__geschichte profi__geschichte" aria-label<?php echo $dct_erz ? 'ledby="m-geschichte"' : '="Foto"'; ?>>
 		<?php if ( $dct_foto ) : ?><figure class="profi__foto<?php echo esc_attr( dct_foto_klassen( $dct_foto ) ); ?>"><?php echo dct_foto_html( $dct_foto, 'mittel-breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Bild aus WordPress ?><figcaption><?php echo dct_unterschrift( $dct_foto ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 		<?php echo $dct_erz; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section><?php endif; ?>
-	<?php $dct_t = dct_spieler_schuetze( $dct_s ); if ( $dct_t ) { get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_t ) ); } ?>
+	<?php ob_start(); ?>
 	<section class="profi__pass" aria-labelledby="p-pass">
 		<div>
 			<h2 class="ueberschrift" id="p-pass">Steckbrief</h2>
@@ -184,6 +187,15 @@ $dct_pass     = array_filter( array(
 		</div>
 		<?php endif; ?>
 	</section>
+	<?php
+	$dct_stationen = (string) ob_get_clean();
+	echo $dct_paar ? $dct_stationen . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped
+	$dct_t = dct_spieler_schuetze( $dct_s );
+	if ( $dct_t ) {
+		get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_t ) );
+	}
+	echo $dct_paar ? '' : $dct_stationen; // phpcs:ignore WordPress.Security.EscapeOutput -- oben escaped
+	?>
 	<section class="profi__liste archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
 		<?php if ( null !== $dct_wahl ) : ?>
 		<details>

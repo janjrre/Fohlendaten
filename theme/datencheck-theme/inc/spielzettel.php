@@ -678,18 +678,20 @@ function dct_minuten_legende( $summe ) {
 }
 
 /**
- * Die Gesichter zu den Gladbacher Toren: Spielstand => Bild. Haben nicht die meisten Schützen eins, bleibt die Liste leer, ein einzelnes sähe verloren aus.
+ * Die Gesichter zu den Gladbacher Toren: Spielstand => Bild. Hat einer der Schützen ein Foto, bekommen die anderen ihren Anfangsbuchstaben, hat keiner eins, bleibt die Liste leer.
  */
 function dct_zettel_gesichter( $z ) {
 	$jahr = dct_spielzeit_von( dct_tag( $z['zeit'] ) );
 	$aus  = array();
+	$foto = false;
 	foreach ( $z['lauf'] as $t ) {
 		if ( $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) {
-			$aus[ $t[5] ] = dct_lager_gesicht_wer( dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $jahr ) );
+			$wer          = dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $jahr );
+			$aus[ $t[5] ] = dct_lager_gesicht_wer( $wer, true );
+			$foto         = $foto || '' !== dct_lager_gesicht_wer( $wer );
 		}
 	}
-	$da = array_filter( $aus );
-	return 2 * count( $da ) > count( $aus ) ? $da : array();
+	return $foto ? array_filter( $aus ) : array();
 }
 
 /**
@@ -763,7 +765,7 @@ function dct_zettel_uhr( $z ) {
 		$html .= '<div class="uhr__teil" style="--l:' . round( $laenge * $dehnung, 1 ) . '"><svg viewBox="0 0 120 ' . $laenge . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . ( $striche ? '<path class="strich" d="' . $striche . '"/>' : '' ) . $wege . '</svg>' . ( $liste ? '<ol>' . $liste . '</ol>' : '' ) . '</div>'
 			. '<p class="uhr__rand">' . $ende . ' <b>' . esc_html( $stand ) . '</b></p>';
 	}
-	return '<div class="uhr"><p class="uhr__seiten" aria-hidden="true"><span>vorn</span><span>hinten</span></p><p class="uhr__rand">Anpfiff</p>' . $html . '</div>';
+	return '<div class="uhr' . ( max( $z['tore'] ) > 9 ? ' uhr--weit' : '' ) . '"><p class="uhr__seiten" aria-hidden="true"><span>vorn</span><span>hinten</span></p><p class="uhr__rand">Anpfiff</p>' . $html . '</div>';
 }
 
 /** „So oft verlor Gladbach 1:2“, dahinter steht die Zahl. */

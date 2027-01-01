@@ -79,10 +79,11 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 			<dl><?php foreach ( dct_bank_fakten( $dct_b, $dct_d ) as list( $dct_k, $dct_w ) ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ); ?></dd></div><?php endforeach; ?></dl>
 		</section>
 		<?php if ( count( $dct_vorn ) > 1 ) : ?>
-		<section class="torseite__gegner" aria-labelledby="b-tore">
+		<?php $dct_ges = array_filter( array_map( 'dct_lager_gesicht_wer', array_keys( $dct_vorn ) ) ); ?>
+		<section class="torseite__gegner<?php echo $dct_ges ? ' hat-gesichter' : ''; ?>" aria-labelledby="b-tore">
 			<h2 class="ueberschrift" id="b-tore"><?php echo esc_html( 'Wer unter ' . $dct_nach . ' traf' ); ?></h2>
 			<p class="unterzeile"><?php echo esc_html( 'Tore in allen Pflichtspielen' . ( dct_bank_vor_65( $dct_b ) ? ' seit August 1965' : '' ) ); ?></p>
-			<ol style="--hoch:<?php echo (int) max( $dct_vorn ); ?>"><?php foreach ( $dct_vorn as $dct_w => $dct_x ) : ?><li style="--n:<?php echo (int) $dct_x; ?>"><b><?php echo (int) $dct_x; ?></b> <?php echo '<span>' . dct_torseite_link( array( 'wer' => $dct_w, 'name' => dct_torjaeger_name( $dct_w ) ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
+			<ol style="--hoch:<?php echo (int) max( $dct_vorn ); ?>"><?php foreach ( $dct_vorn as $dct_w => $dct_x ) : ?><li style="--n:<?php echo (int) $dct_x; ?>"><b><?php echo (int) $dct_x; ?></b> <?php echo ( $dct_ges ? dct_lager_gesicht_wer( $dct_w, true ) : '' ) . '<span>' . dct_torseite_link( array( 'wer' => $dct_w, 'name' => dct_torjaeger_name( $dct_w ) ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><i aria-hidden="true"></i></li><?php endforeach; ?></ol>
 		</section>
 		<?php endif; ?>
 	</div>
@@ -121,7 +122,7 @@ $dct_alt    = array_merge( ...array_column( $dct_b['zeiten'], 'erfolge' ) );
 		<?php echo dct_wege( $dct_wege ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</section>
 	<?php endif; ?>
-	<p class="klein torseite__quelle">Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Platz gilt nach seinem letzten Spiel der Saison. Im Pokal zählt ein Elfmeterschießen als Remis. Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a> und <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. Torschützen: RSSSF, Wikipedia und OpenLigaDB. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+	<p class="klein torseite__quelle">Ein Sieg zählt in allen Jahren drei Punkte, auch vor 1995. Der Platz gilt nach seinem letzten Spiel der Saison. Im Pokal zählt ein Elfmeterschießen als Remis. Amtszeiten: <a href="https://datencenter.dfb.de/">DFB-Datencenter</a> und <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. Torschützen: RSSSF, Wikipedia und OpenLigaDB. <?php echo dct_archiv_quelle() . ( empty( $dct_ges ) ? '' : dct_lager_portraet_satz() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<script type="application/json" id="b-daten"><?php echo wp_json_encode( dct_bank_daten( $dct_d ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
 </main>

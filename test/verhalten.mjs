@@ -1740,7 +1740,10 @@ for ( const s of liste( 'ALBUM' ) ) for ( const [ width, height ] of [ [ 390, 84
 		const verdeckt = [];
 		for ( let i = 0; i < 8; i++ ) {
 			await p.keyboard.press( 'Tab' );
-			verdeckt.push( await p.evaluate( () => { const a = document.activeElement; return a.matches( '.gross__text a' ) && a.getBoundingClientRect().bottom > document.querySelector( '.gross__knoepfe' ).getBoundingClientRect().top ? a.textContent : ''; } ) );
+			const unten = () => { const a = document.activeElement; return a.matches( '.gross__text a' ) && a.getBoundingClientRect().bottom > document.querySelector( '.gross__knoepfe' ).getBoundingClientRect().top ? a.textContent : ''; };
+			// Safari rollt erst nach dem Fokus, auf einem vollen Rechner kommt die Messung sonst zu früh.
+			await p.waitForFunction( '!(' + unten + ')()', null, { timeout: 1500 } ).catch( () => {} );
+			verdeckt.push( await p.evaluate( unten ) );
 		}
 		melde( ! verdeckt.some( Boolean ), `${ s }: Stark vergrößert verdecken die Knöpfe keinen Link mit Fokus` + verdeckt.filter( Boolean ).map( ( x ) => ` (${ x })` ).join( '' ) );
 		await p.setViewportSize( { width, height } );

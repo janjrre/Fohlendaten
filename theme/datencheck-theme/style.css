@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.113.0
+Version: 4.114.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3295,7 +3295,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.raetsel.raetsel, .raetsel__fuss.raetsel__fuss { background: none !important; } .raetsel * { color: #000 !important; } .raetsel path { stroke: var(--gruen); } .raetsel .hilfe { stroke: #8d9a92; } .raetsel__tipp { display: none; }
 	.trainer.trainer, .wechsel.wechsel { --s: var(--gruen); --u: #8d9a92; --n: #dfe5e1; background: none !important; } .trainer * { color: #000 !important; }
 	.wechsel__zahlen .ist-danach dd::before { background: var(--gruen) !important; } .wechsel__zahlen .ist-ohne dd::before { background: repeating-linear-gradient(135deg, var(--gruen) 0 4px, transparent 4px 8px) !important; box-shadow: inset 0 0 0 2px var(--gruen) !important; }
-	.duelle-alle.duelle-alle, .gegen.gegen { --s: var(--gruen-hell); --u: #b9c1bc; --n: #e6ebe8; background: none !important; } :is(.duelle-alle, .gegen) * { color: #000 !important; }
+	.duelle-alle.duelle-alle, .gegen.gegen { --s: #46c983; --u: #b9c1bc; --n: #e6ebe8; background: none !important; } :is(.duelle-alle, .gegen) * { color: #000 !important; }
 	.gegen__tippe { display: none; } .gegen__karte { position: static !important; background: none !important; } .gegen__feld b:not([data-i]) { box-shadow: inset 0 0 0 1px #ccc !important; } .gegen__feld li { break-inside: avoid; } .gegen__feld .ist-da { outline-color: #000 !important; }
 	.wechsel__liste { columns: 1 !important; }
 	.hinweis.hinweis { background: none !important; } .hinweis :is(.ueberschrift, p, a, figcaption) { color: #000 !important; } .hinweis:not(.hinweis--hell) .weg100__bild { --achse: #000; --s: var(--gruen); --u: #b9c1bc; --n: var(--schwarz); --wort: #000; --mitte: #000; --strich: #bbb; }
@@ -4185,6 +4185,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .bank__legende { margin-top: .75rem; } .bank__legende li { white-space: nowrap; } .bank__legende .ist-titel::before { border-radius: 50%; background: #fff; } .bank__legende .ist-liga2::before { background: #213029; box-shadow: inset 0 0 0 1px var(--d-nieder); }
 .bank__verlauf { max-width: 36em; margin-top: 1rem; font-size: var(--t3); line-height: 1.5; }
 .bank .torseite__gegner li > span { justify-self: start; padding-block: .2rem; }
+.torseite__gegner.hat-gesichter li { grid-template-columns: 2.9rem 2.75rem minmax(0, 1fr); column-gap: .5rem; padding-block: .5rem; } .torseite__gegner.hat-gesichter b { white-space: nowrap; } .torseite__gegner.hat-gesichter i { grid-column: 3; }
+.torseite__gegner.hat-gesichter li > .gesicht { grid-row: span 2; width: 2.75rem; height: 2.75rem; padding: 0; object-fit: cover; }
+@media (max-width: 18em) { .torseite__gegner.hat-gesichter li { grid-template-columns: 2.9rem minmax(0, 1fr); column-gap: 0; } .torseite__gegner.hat-gesichter i { grid-column: 2; } .torseite__gegner.hat-gesichter .gesicht { display: none; } }
+@media print { .torseite__gegner.hat-gesichter li { grid-template-columns: 2.9rem minmax(0, 1fr); column-gap: 0; } .torseite__gegner.hat-gesichter i { grid-column: 2; } .torseite__gegner.hat-gesichter .gesicht { display: none; } }
 .bank__gross .bank__tore { max-width: 44em; line-height: 1.5; } .bank__gross ol { height: 1.25rem; margin-inline: .45rem; } .bank__gross li::before { width: .9rem; height: .9rem; margin: .175rem 0 0 -.45rem; box-shadow: 0 0 0 2px var(--gruen); } .bank__gross .pfeil { margin-top: .75rem; }
 .bank__saisons table { width: 100%; border-collapse: collapse; line-height: 1.35; font-variant-numeric: tabular-nums; } .bank__saisons abbr { text-decoration: none; }
 .bank__saisons :is(th, td) { padding: .65rem 0 .65rem .75rem; border-bottom: 1px solid var(--linie); text-align: right; vertical-align: baseline; } .bank__saisons :is(th, td):first-child { padding-left: 0; text-align: left; }
@@ -4688,13 +4692,14 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 
 /* Fotos aus dem Lager: Archivbild auf einem Spielzettel und auf der Seite eines Gladbachers ohne eigenes Foto */
 .zettel__foto--archiv b { color: #fff; }
-@media (min-width: 22.41rem) { .uhr li > span { min-width: 6.5rem; } }
-@media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; gap: .5rem; } .uhr li:has(> .gesicht) > span { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
+@media (min-width: 22.41rem) { .uhr li > span:not(.gesicht) { min-width: 6.5rem; } }
+@media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; gap: .5rem; } .uhr li:has(> .gesicht) > span:not(.gesicht) { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
+@media (min-width: 22.41rem) { .uhr.uhr--weit li b { min-width: 3.6rem; } }
 .uhr .gesicht { flex: none; width: 2.25rem; height: 2.25rem; object-fit: cover; }
 @media (max-width: 22.4rem) { .uhr .gesicht { display: none; } }
 /* Kein freies Foto: Dann steht dort der Anfangsbuchstabe, damit die Namen trotzdem untereinander stehen. */
 .gesicht--ohne { display: grid; place-items: center; background: var(--hell); font: 900 1.35rem/1 var(--titel); color: #6f7d75; }
-@media (forced-colors: active) { .gesicht--ohne { border: 1px solid CanvasText; color: CanvasText; } }
+@media (forced-colors: active) { .gesicht--ohne.gesicht--ohne { border: 1px solid CanvasText; background: Canvas; color: CanvasText; } }
 @media print { .gesicht { display: none; } }
 .mann__archiv { max-width: 38rem; margin-top: 2rem; }
 .mann__archiv img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 25%; }
@@ -5463,6 +5468,40 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .ausger__achse { font-stretch: 78%; } .ausger__zahlen li, .ausger__paar li, .ausger__spaet ol li, .ausger__treppe ol li { grid-template-columns: minmax(0, 1fr); } .ausger :is(.ausger__treppe, .ausger__paar) .gesicht { display: none; } .ausger__stand { justify-self: start; } .ausger__treppe ol b { text-align: left; } .ausger__achse i:nth-child(even) { display: none; } .ausger__bilanz { display: grid; gap: .8rem; } .ausger__bilanz i { width: calc(100% * var(--z) / var(--n)); height: 1rem; } }
 @media (forced-colors: active) { .ausger :is(.ausger__bahn, .ausger__legende i, .ausger__bilanz i) { forced-color-adjust: none; } .ausger__bahn { background-color: #0a1210; } .ausger__legende i { border: 1px solid #0a1210; } .ausger__stand { border: 1px solid; } }
 @media print { .ausger :is(.ausger__kopf, section) { padding: 1rem 0 0 !important; background: none !important; } .ausger > .ausger__paar { padding-top: 2.25rem !important; } .ausger :is(h1, h2, h3, h4, p, b, span, a, li, i) { color: #000 !important; } .ausger :is(.ausger__bahn, .ausger__bahn i, .ausger__legende i, .ausger__bilanz i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .ausger .ist-ball.ist-ball { background: #000; border-color: #fff; } .ausger__bahn { background-image: none; } .ausger__treppe ol, .ausger__treppe.ausger__treppe ol li { border-color: #000; } .ausger__stand.ausger__stand { background: none; border: 1px solid #000; } .ausger .gesicht.gesicht { display: none; } .ausger__paar.ausger__paar li { grid-template-columns: minmax(0, 1fr) auto; } .ausger__treppe.ausger__treppe { --vorn: 11rem; --hinten: 3rem; } .ausger__treppe.ausger__treppe ol li { grid-template-columns: 10.25rem minmax(0, 1fr) 2.25rem; } .ausger__treppe.ausger__treppe .ausger__bahn { grid-column: 2; grid-row: 1; } .ausger__treppe.ausger__treppe ol b { grid-column: 3; } .ausger__tage.ausger__tage > div, .ausger__spaet.ausger__spaet ol { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
+
+/* Gegner: sein Stadion im Kopf der Seite */
+.gegen__foto { margin-top: 1.5rem; } .gegen__foto img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; }
+.gegen__foto figcaption { padding-top: .5rem; font-size: var(--t2); line-height: 1.4; color: var(--d-text); } .gegen__foto figcaption span { color: inherit; }
+.gegen__foto small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--d-leise); } .gegen__foto small a { color: inherit; }
+@media (min-width: 60rem) {
+	.gegen__kopf.hat-foto { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 4rem; align-items: start; padding-bottom: 2.25rem; } .gegen__kopf.hat-foto > .blaettern { grid-column: 1 / -1; }
+	.gegen__foto { margin-top: .75rem; }
+}
+
+/* Kaderseite ohne Foto: der Steckbrief neben der Geschichte */
+@media (min-width: 60rem) {
+	.profi__paar { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; padding-inline: var(--seite); background: #fff; }
+	.profi__paar > :is(.profi__geschichte, .profi__pass) { grid-area: auto; padding: 3rem 0; }
+	.profi__paar > .profi__pass { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+
+/* ---------- Druck: helle Schrift auf dunklem Grund ---------- */
+
+/* Die meisten drucken ohne Hintergrundfarben. Weiße Schrift macht der Browser dann nur hellgrau, deshalb wird sie hier schwarz. Der dunkle Grund fällt ganz weg, für alle, die ihn mitdrucken. */
+@media print {
+	:root { --d-text: #222; --d-leise: #555; --d-linie: #bbb; --gruen-hell: var(--gruen); }
+	:is(.profi, .mann__kopf, .chronik, .daheim, .daheim__tafel, .reise, .reise__fern, .jedes, .jedes__bild, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette) { background: none !important; color: #000 !important; }
+	:is(.profi, .mann__kopf, .chronik, .daheim, .reise, .jedes, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette, .suche__zeile, .blaettern--zahl, .nav-links, .geraet) :is(h1, h2, h3, p, a, span, b, small, label, button, li, dt, dd, time, summary, text) { color: #000 !important; }
+	.knopf, .suche__zeile button, .page-numbers.current { background: none !important; color: #000 !important; outline: 1px solid #000; outline-offset: -1px; }
+	:is(.profis__spiele, .gegnerband__balken, .reise__bilanz, .ist-schwer) :is(i, span, b), .ist-schwer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+	.vorwand a, .treffer li a { background: none !important; color: #000 !important; outline: 1px solid #bbb; outline-offset: -1px; print-color-adjust: economy; -webkit-print-color-adjust: economy; } .vorwand a :is(b, span), .treffer li a * { color: #000 !important; } .vorwand [aria-current] { outline: 2px solid #000; } .treffer .gesicht { display: none; }
+	.zeiten__raster li:not(.ist-pokal) > :not(h3) :is(b, span) { color: #fff !important; }
+	.gegen li.ist-n > b:not([data-i]) { background: #e6ebe8 !important; } .wand__quelle a { color: #000; }
+	.elf__feld .ist-frei i { border-color: #000; background: #fff; color: #000; }
+	:is(.jedes__legende, .reise__legende, .daheim__legende, .vorzeit__legende, .chronik__legende, .zeiten__legende) li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+	.gegen__foto, .torseite__bild { max-width: 9.5cm; break-inside: avoid; }
+	.bank figure img { width: auto !important; max-width: 100%; height: auto !important; max-height: 12cm; }
+}
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

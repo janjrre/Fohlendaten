@@ -218,6 +218,34 @@ function dct_duell_kopf() {
 	return is_page( 'duelle' ) && ! is_404() ? (string) dct_duell_gewaehlt() : '';
 }
 /**
+ * Das Stadion des Gegners: array( Kürzel, Satz ) oder null. Das letzte, in dem Gladbach dort spielte, darin am liebsten ein Foto mit Gladbach, sonst das neueste.
+ */
+function dct_duell_foto( $name ) {
+	$wann = fn( $x ) => $x > 9999 ? intdiv( $x, 10000 ) : $x; // Manche Grenze ist ein Tag (JJJJMMTT).
+	$dort = array_filter( array_merge( dct_duell_vereine()[ $name ], array_filter( dct_pokal(), fn( $s ) => dct_gegner_heute( $s['gegner'] ) === $name ) ), fn( $s ) => ! $s['heim'] );
+	$bis  = $dort ? (int) wp_date( 'Y', max( array_column( $dort, 'datum' ) ) ) : 2100;
+	$alle = array_filter( dct_lager_stadien()[ $name ] ?? array(), 'is_array' );
+	$orte = array_filter( $alle, fn( $o ) => $wann( $o[1] ) <= $bis );
+	$orte = array_values( $orte ? $orte : $alle ); // Elversberg hat seit dem letzten Besuch umgebaut.
+	usort( $orte, fn( $a, $b ) => array( $wann( $b[2] ), $wann( $b[1] ) ) <=> array( $wann( $a[2] ), $wann( $a[1] ) ) );
+	foreach ( $orte as $o ) {
+		$wahl = array();
+		foreach ( dct_lager() as $k => $f ) {
+			if ( $f['wo'] === $o[0] ) {
+				// Ein Luftbild oder ein kleines Foto kommt nur, wenn es vom selben Stadion nichts Besseres gibt.
+				$wahl[ $k ] = $f['jahr'] + ( $f['wir'] ? 30 : 0 ) - ( str_contains( $k, '-luft' ) ? 60 : 0 ) - ( $f['b'] < 900 ? 40 : 0 ) - ( $f['h'] > $f['b'] ? 30 : 0 );
+			}
+		}
+		if ( $wahl ) {
+			arsort( $wahl );
+			$wer = preg_replace( '/^den /', 'der ', dct_gegner_den( $name ) );
+			return array( (string) array_key_first( $wahl ), 'Hier ' . ( 'Stuttgarter Kickers' === $name ? 'spielten' : ( 2100 === $o[2] ? 'spielt' : 'spielte' ) ) . ' ' . $wer . ( 2100 === $o[2] ? ' zu Hause.' : ', als Gladbach zu Gast war.' ) );
+		}
+	}
+	return null;
+}
+
+/**
  * Titel für die Trefferliste. Bei langen Namen kürzer, sonst schneidet Google das Jahr ab.
  */
 function dct_duell_suchtitel( $name ) {
