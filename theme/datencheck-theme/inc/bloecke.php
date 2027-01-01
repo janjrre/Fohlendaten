@@ -117,6 +117,20 @@ add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	return $html;
 }, 10, 2 );
 
+/** Fehlen die Rückennummern, kommen sie aus dem Kader. Aber nur, wenn dort jeder aus der Aufstellung steht, sonst wären die Kreise halb leer. */
+function dct_aufstellung_nummern( $reihen ) {
+	$namen = array_filter( array_map( fn( $n ) => rtrim( $n, '? ' ), array_map( 'trim', explode( ',', implode( ',', $reihen ) ) ) ) );
+	$aus   = array();
+	foreach ( $namen as $n ) {
+		$wer = array_values( array_filter( dct_spieler_alle(), fn( $s ) => ! dct_spieler_weg( $s ) && in_array( dct_duell_kurz( $n ), array( dct_duell_kurz( $s['name'] ), dct_duell_kurz( dct_spieler_nachname( $s ) ) ), true ) ) );
+		if ( 1 !== count( $wer ) || ! $wer[0]['nr'] ) {
+			return array();
+		}
+		$aus[ $n ] = $wer[0]['nr'];
+	}
+	return $aus;
+}
+
 /**
  * Eine Reihe je Mannschaftsteil, hinten angefangen und mit | getrennt. Spieler von links nach rechts,
  * mit Komma getrennt. Eine Nummer vor dem Namen ist möglich, ein Fragezeichen dahinter heißt: unsicher.
@@ -135,6 +149,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	$zahl    = count( $reihen );
 	// Der Torwart steht unten im Strafraum, die anderen Reihen verteilen sich davor.
 	$schritt = min( 2 === $zahl ? 56 : 38, 74 / ( $zahl - 1 ) );
+	$nummern = dct_aufstellung_nummern( $reihen );
 	foreach ( array_reverse( $reihen, true ) as $nr => $reihe ) {
 		$namen = array_filter( array_map( 'trim', explode( ',', $reihe ) ) );
 		foreach ( $namen as $name ) {
@@ -146,7 +161,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 			$frage = str_ends_with( $name, '?' );
 			$offen = $offen || $frage;
 			preg_match( '/^(\d{1,2})\s+(.+)$/u', rtrim( $name, '? ' ), $m );
-			$html .= '<li' . ( $frage ? ' class="ist-offen"' : '' ) . '><i aria-hidden="true">' . esc_html( $m[1] ?? ( $frage ? '?' : '' ) ) . '</i><b>' . esc_html( $m[2] ?? rtrim( $name, '? ' ) ) . '</b>' . ( $frage ? '<span class="screen-reader-text"> (unsicher)</span>' : '' ) . '</li>';
+			$html .= '<li' . ( $frage ? ' class="ist-offen"' : '' ) . '><i aria-hidden="true">' . esc_html( $m[1] ?? ( $nummern[ rtrim( $name, '? ' ) ] ?? ( $frage ? '?' : '' ) ) ) . '</i><b>' . esc_html( $m[2] ?? rtrim( $name, '? ' ) ) . '</b>' . ( $frage ? '<span class="screen-reader-text"> (unsicher)</span>' : '' ) . '</li>';
 		}
 		$html .= '</ul></li>';
 	}

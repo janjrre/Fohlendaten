@@ -8,6 +8,7 @@ Von Hand geprüfte Angaben stehen in werkzeuge/gladbacher-geprueft.json und gewi
 Titel, dazu „nein“ für alle, die nie für die erste Mannschaft gespielt haben. Die Geschichten stehen nicht hier, sondern in WordPress.
 """
 import collections, datetime, glob, json, os, re, subprocess, sys, time, unicodedata
+from zoneinfo import ZoneInfo
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 THEMA = os.path.join(HIER, '..', 'theme', 'datencheck-theme')
@@ -227,6 +228,10 @@ def bauen(ordner, schuetzen):
         spiele_je.setdefault(archiv['gegner'][x[2]], []).append((str(x[0]), x[1], archiv['gegner'][x[2]], x[3], x[4]))
     for datei in glob.glob(THEMA + '/daten/spiele/*.json'):
         blaetter.update(json.load(open(datei, encoding='utf-8')))
+    # Die Ligaspiele seit 2009 stehen als Liste in einer eigenen Datei: Anpfiff, Spieltag, daheim, Gegner, Tore, Gegentore, Pause, Torfolge.
+    for liste in json.load(open(THEMA + '/daten/zettel.json', encoding='utf-8')).values():
+        for z in liste:
+            blaetter.setdefault(datetime.datetime.fromtimestamp(z[0], ZoneInfo('Europe/Berlin')).strftime('%Y%m%d'), {'t': z[7] or []})
     for wd, p in leute.items():
         name = re.sub(r'\s*\(.*\)', '', p.get('name') or p.get('en') or '')
         if not name or name in RAUS or p.get('g', '').endswith('Q6581072'):

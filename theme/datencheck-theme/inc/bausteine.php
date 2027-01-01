@@ -626,7 +626,7 @@ function dct_wege_dazu() {
 		return '';
 	}
 	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
-	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'zu-hause', 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
+	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'zu-hause', 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'gladbacher', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 
 /**

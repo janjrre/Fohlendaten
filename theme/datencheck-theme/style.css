@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.108.4
+Version: 4.109.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -3340,6 +3340,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.fans__reihe { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem 1.5rem; margin-top: 3rem; }
 	.fans .kachel, .fans .kachel:last-child:nth-child(even) { grid-column: span 3; } .fans .kachel:first-child { grid-column: span 6; }
 	.fans .kachel:not(:first-child) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 5/7; } .fans .kachel:not(:first-child) .kachel__vor { display: none; }
+	/* Genau so hoch wie das große Foto daneben: sechs Spalten und fünf Abstände im Format 3:2. */
+	@supports (container-type: inline-size) { .fans__reihe { container-type: inline-size; } .fans .kachel:is(:nth-child(2), :nth-child(3)) .kachel__bild :is(img, .schriftbild) { aspect-ratio: auto; height: calc((100cqw - 16.5rem) / 3 + 5rem); } }
 	/* Ab dem vierten Beitrag drei in einer Reihe. Bleibt einer übrig, füllt er die Breite, bei zweien jeder die Hälfte. */
 	.fans .kachel:nth-child(n+4) { grid-column: span 4; } .fans .kachel:nth-child(n+4) .kachel__bild :is(img, .schriftbild) { aspect-ratio: 3/2; }
 	.fans .kachel:nth-child(4):nth-last-child(3n+2), .fans .kachel:nth-child(4):nth-last-child(3n+2) + .kachel { grid-column: span 6; }
@@ -5353,6 +5355,13 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .sammel__seite > ul, .sammel__inhalt ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (forced-colors: active) { .sammel__seite > ul i { border-color: CanvasText; } .sammel__seite > ul img, .sammel__stapel img { border-color: CanvasText; } .sammel__inhalt svg { forced-color-adjust: none; } .sammel__inhalt .ist-leer { fill: none; stroke: CanvasText; stroke-width: .6; } .sammel__inhalt .ist-da { fill: CanvasText; } .sammel__wahl button { border: 1px solid ButtonText; } .sammel__wahl [aria-pressed="true"] { border-color: Highlight; background: Highlight; color: HighlightText; } .sammel__bitte .knopf { border: 1px solid LinkText; } }
 @media print { .sammel__kopf, .sammel__bitte, .sammel__seite { background: none; color: #000; } .sammel__stapel, .sammel__wahl, .sammel__inhalt, .sammel__bitte { display: none; } .sammel__seite > ul { grid-template-columns: repeat(8, 1fr); } .sammel__seite > ul li { break-inside: avoid; } }
+
+/* Unter Fotos überall gleich: erst der Satz zum Bild, darunter kleiner und leiser, wer es gemacht hat. */
+:is(.amt__fotos, .vompunkt__fehlen, .vompunkt__daneben) figcaption { font-size: var(--t2); line-height: 1.4; }
+:is(.amt__fotos, .vompunkt__fehlen, .vompunkt__daneben, .mann__kopf, .torseite__mitte, .profis__bild, .kapitel__bild, .werwars__foto) figcaption small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--grau); }
+:is(.vompunkt__fehlen, .mann__kopf, .profis__bild, .kapitel__bild) figcaption small { color: var(--d-leise); }
+.amt__fotos img { max-width: 16rem !important; } @media (min-width: 24em) { .amt__fotos img { max-width: 100% !important; } }
+@media print { :is(.mann__kopf, .profis__bild, .kapitel__bild, .vompunkt__fehlen) figcaption small { color: #000; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
