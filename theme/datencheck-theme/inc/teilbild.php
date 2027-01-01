@@ -166,8 +166,9 @@ function dct_tb_karte( $k ) {
 /* ---------- Was darauf steht ---------- */
 
 /** Was das Foto zeigt und von wem es ist. */
-function dct_tb_bildzeile( $id ) {
+function dct_tb_bildzeile( $id, $post = null ) {
 	$was = dct_foto_inhalt( $id );
+	$was = '' !== $was && $post && dct_ist_alt( $was, $post ) ? 'Archivbild. ' . mb_strtoupper( mb_substr( $was, 0, 1 ) ) . mb_substr( $was, 1 ) : $was;
 	$von = html_entity_decode( dct_nachweis( $id, false ), ENT_QUOTES, 'UTF-8' );
 	$von = $von !== '' && ! str_contains( $von, 'Ausschnitt' ) ? $von . ', Ausschnitt' : $von;
 	return preg_replace( array( '/CC BY(-SA)? (\d\.\d)/', '~ / (?=\S)~' ), array( "CC\u{a0}BY$1\u{a0}$2", "\u{a0}/ " ), trim( ( $was !== '' ? mb_strtoupper( mb_substr( $was, 0, 1 ) ) . rtrim( mb_substr( $was, 1 ), '.' ) . '. ' : '' ) . $von ) );
@@ -183,7 +184,7 @@ function dct_tb_beitrag( $post ) {
 		'titel'  => html_entity_decode( wp_strip_all_tags( dct_titel( $post ) ), ENT_QUOTES, 'UTF-8' ),
 		'rubrik' => dct_rubrik( $post )[0],
 		'jahr'   => dct_erzaehljahr( $post ),
-		'fuss'   => dct_tb_bildzeile( $foto[0] ),
+		'fuss'   => dct_tb_bildzeile( $foto[0], $post ),
 		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
 		'spur'   => array( $foto, dct_lager_foto( $foto[0] )['v'] ?? get_post_field( 'post_modified', $foto[0] ) ),
 	);

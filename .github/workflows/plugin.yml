@@ -43,6 +43,8 @@ jobs:
         run: php test/plugin/suche.php "$WEBSITE"
       - if: ${{ !cancelled() }}
         run: php test/plugin/gaeste.php "$WEBSITE"
+      - if: ${{ !cancelled() }}
+        run: php test/plugin/speicher.php "$WEBSITE"
       - if: matrix.php == '8.3'
         uses: actions/setup-node@v6
         with: { node-version: 22 }

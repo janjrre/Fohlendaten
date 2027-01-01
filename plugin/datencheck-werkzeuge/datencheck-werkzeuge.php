@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Datencheck-Werkzeuge
  * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Gastzugänge, Sicherheit und Sicherung.
- * Version:           1.7.0
+ * Version:           1.8.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Fohlendaten
@@ -13,9 +13,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCW_VERSION', '1.7.0' );
+define( 'DCW_VERSION', '1.8.0' );
 define( 'DCW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DCW_URL', plugin_dir_url( __FILE__ ) );
+
+// Zuerst der Speicher: Liegt die Seite schon fertig da, ist hier Schluss.
+require_once DCW_DIR . 'inc/speicher.php';
+dcw_sp_ausliefern();
 
 require_once DCW_DIR . 'inc/helpers.php';
 require_once DCW_DIR . 'inc/blocks.php';

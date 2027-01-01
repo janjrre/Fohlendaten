@@ -10,7 +10,7 @@ the_post();
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput -- in den Funktionen escaped
 	echo dct_archiv_auftakt( 'h1' );
-	echo dct_stoebern_regal( 'Seit 1965', 'dunkel', dct_regale()['archiv'], '', 2 );
+	echo dct_stoebern_regal( 'Zum Nachschlagen', 'dunkel', dct_regale()['archiv'], '', 2 );
 	echo dct_stoebern_regal( 'Diese Saison', 'hell', dct_regale()['saison'], '', 2 );
 	echo dct_stoebern_regal( 'Zum Mitraten und Nachlesen', 'gruen', dct_regale()['raten'], dct_stoebern_zufall() );
 	// phpcs:enable

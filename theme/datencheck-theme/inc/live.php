@@ -265,6 +265,17 @@ function dct_live_bald() {
 	return 0;
 }
 
+/** So lange darf das Plugin eine fertige Seite aufheben: 20 Sekunden, solange gespielt wird, sonst höchstens bis zum nächsten Anpfiff. */
+add_filter( 'dcw_speicher_dauer', function ( $sekunden ) {
+	$l = dct_liga( true );
+	$t = $l ? dct_spieltag_jetzt( $l ) : null;
+	if ( dct_live_spiel() || ( $t && dct_spieltag_laeuft( $t ) ) ) {
+		return min( 20, $sekunden );
+	}
+	$kommt = array_filter( array_merge( array_column( dct_saison()['spiele'] ?? array(), 'zeit' ), array_column( $t['spiele'] ?? array(), 'zeit' ) ), fn( $z ) => $z > time() );
+	return $kommt ? min( $sekunden, min( $kommt ) - time() ) : $sekunden;
+} );
+
 add_action( 'wp_enqueue_scripts', function () {
 	if ( ( dct_live_spiel() || dct_live_bald() ) && ( is_front_page() || is_page( 'saison' ) || ( is_singular( 'post' ) && dct_beitrag_spiel( get_queried_object() ) ) ) ) {
 		wp_enqueue_script( 'dct-live', get_template_directory_uri() . '/js/live.js', array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
