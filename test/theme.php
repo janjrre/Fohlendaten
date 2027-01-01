@@ -176,6 +176,7 @@ if ( dct_zufall_url() ) {
 	$pruefe( 'Suche: Ein fremder Vorname meint keinen Gladbacher, nur die Tore gegen uns, und nie einen Trainer', array( $tore( 'Patrick Wimmer' ), $tore( 'Alexander Meier' )[0] ?? '', $tore( 'Karl-Heinz Rummenigge' )[0] ?? '', array_filter( array_column( dct_suche_treffer( 'Alexander Meier' ), 1 ), fn( $n ) => str_contains( $n, 'Norbert' ) ) ), array( array( 'Wimmer trifft 2025 für Wolfsburg' ), 'Meier trifft 2015 für Frankfurt', 'Rummenigge trifft 1981 für Bayern', array() ) );
 }
 $pruefe( 'Suche: Was genau so heißt, steht vorn', array_map( $erste, array( 'live', 'Schal', 'Impressum', 'wer schoss die meisten Tore' ) ), array_map( fn( $s ) => get_page_by_path( $s[0] ) && 'publish' === get_post_status( get_page_by_path( $s[0] ) ) ? 'Seite ' . $s[1] : $erste( $s[2] ), array( array( 'spieltag', 'Spieltag live', 'live' ), array( 'saisonschal', 'Der Saisonschal', 'Schal' ), array( 'impressum', 'Impressum', 'Impressum' ), array( 'torjaeger', 'Gladbachs Torjäger', 'wer schoss die meisten Tore' ) ) ) );
+$pruefe( 'Suche: „Nationalspieler“ und „Länderspiele“ meinen zuerst die Seite dazu', dct_seite_url( 'nationalspieler' ) ? array_map( $erste, array( 'Nationalspieler', 'Länderspiele' ) ) : array(), dct_seite_url( 'nationalspieler' ) ? array( 'Seite Nationalspieler', 'Seite Nationalspieler' ) : array() );
 $pruefe( 'Suche: ein Tag führt zum Spiel', array_map( $erste, array( '7.1.1967', '7. Januar 1967', '23. juni 1973', '31.2.1999', '7.1.67' ) ), dct_zufall_url() ? array( 'Spielzettel Gladbach gegen Schalke 11:0', 'Spielzettel Gladbach gegen Schalke 11:0', $erste( '23.06.1973' ), 'Spielzeit 1998/99', 'Spielzettel Gladbach gegen Schalke 11:0' ) : array_map( $erste, array( '1967', '1967', '1973', '1999', 'xyz' ) ) );
 if ( dct_zufall_url() && dct_duelle_seite() && dct_seite_url( 'pokal' ) ) {
 	$zettel = fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 );
@@ -1286,7 +1287,7 @@ $pruefe( 'Gladbacher: Tore gegen Gladbach zählen vorher und nachher zusammen, u
 $pruefe( 'Gladbacher: Suchtitel lässt weg, was nicht passt', array_map( fn( $id ) => dct_gladbacher_titel( $g_alle[ $id ] ), array( 'uwe-kamps', 'wolfgang-kleff', 'granit-xhaka', 'stefan-effenberg', 'patrick-herrmann' ) ), array( 'Uwe Kamps: Torwart in Gladbach, 1982 bis 2004', 'Wolfgang Kleff: Torwart in Gladbach zwischen 1968 und 1982', 'Granit Xhaka: Mittelfeldspieler in Gladbach, 2012 bis 2016', 'Stefan Effenberg: Mittelfeldspieler in Gladbach', 'Patrick Herrmann: Außenbahnspieler in Gladbach, 2010 bis 2024' ) );
 $pruefe( 'Gladbacher: Jede Besonderheit hat ein Wort und einen Satz mit Punkt, keine steht zweimal da', array_keys( array_filter( $g_alle, function ( $e ) use ( $t_wer ) {
 	$x = dct_gladbacher_besonderes( $e, $t_wer[ $e['wer'] ] ?? null );
-	return count( array_unique( array_column( $x, 'wort' ) ) ) !== count( $x ) || array_filter( $x, fn( $y ) => '' === trim( $y['wort'] ) || ! preg_match( '/[^.]\.$/', wp_strip_all_tags( $y['text'] ) ) || str_contains( $y['text'], '  ' ) );
+	return count( array_unique( array_column( $x, 'wort' ) ) ) !== count( $x ) || array_filter( $x, fn( $y ) => '' === trim( $y['wort'] ) || ! preg_match( '/[^.]\.$/', wp_strip_all_tags( preg_replace( '~ <a href="[^"]*/ausgerechnet/[^"]*">[^<]+</a>$~', '', $y['text'] ) ) ) || str_contains( $y['text'], '  ' ) );
 } ) ), array() );
 // Saisonseite: Kästchen und Eigentore ergeben die Tore der Tabelle.
 $pruefe( 'Saisonseite: In jeder Spielzeit ergeben Schützen und Eigentore die Ligatore', array_filter( array_column( dct_archiv()['zeiten'], 0 ), function ( $jahr ) {
@@ -1448,6 +1449,39 @@ $pruefe( 'Nationalspieler: Auf dem Feld stehen zweimal elf, und auf seiner Posit
 $pruefe( 'Nationalspieler: Jeder hat Land, Spiele, Tore und ein Anfangsjahr, als Gladbacher nie mehr Einsätze als insgesamt', array_keys( array_filter( $t_nl, fn( $e ) => array_filter( $e['e'], fn( $l ) => ! $l[0] || ! $l[1] || ! is_int( $l[2] ) || ! $l[3] || ( $l[4] && $l[4] < $l[3] ) ) || ( $e['eh'] ?? 0 ) > array_sum( array_column( array_filter( $e['e'], fn( $l ) => 'Deutschland' === $l[0] ), 1 ) ) ) ), array() );
 $pruefe( 'Nationalspieler: Was im Text steht, stimmt: zwölf Deutsche und le Fevre 1970/71, 2000 und 2001 keiner, seit 2002 mehr aus anderen Ländern', array( $t_nj[1970][0], $t_nj[1970][1], in_array( 1970, dct_gladbacher()['ulrik-le-fevre']['j'], true ), array_keys( array_filter( $t_nj, fn( $j ) => 0 === $j[0] ) ), array_filter( $t_nj, fn( $j, $k ) => $k > 2001 && $j[0] >= $j[1], ARRAY_FILTER_USE_BOTH ) ), array( 12, 1, true, array( 2000, 2001 ), array() ) );
 $pruefe( 'Nationalspieler: Der Steckbrief sagt, wie viele Länderspiele es als Gladbacher waren', array_map( fn( $id ) => str_replace( "\u{a0}", ' ', dct_gladbacher_pass( dct_gladbacher()[ $id ] )['Länderspiele'] ?? '' ), array( 'jupp-heynckes', 'berti-vogts', 'hannes-wolf' ) ), array( '39 für Deutschland (14 Tore), 38 davon als Gladbacher', '96 für Deutschland (1 Tor)', '' ) );
+// Ausgerechnet
+$t_at = dct_ausger_tore();
+$t_aw = dct_ausger_schuetzen();
+$t_as = fn( $tag, $id ) => array_filter( $t_aw[ $id ] ?? array(), fn( $t ) => $t['tag'] === $tag );
+$pruefe( 'Ausgerechnet: Bis zum Sommer 2026 sind es 190 Tore, 97 danach, 77 davor, 16 dazwischen, jedes mit Spiel', ( function () use ( $t_at ) {
+	$da = array_filter( $t_at, fn( $t ) => $t['tag'] < 20260701 );
+	return array( count( $da ), array_map( fn( $w ) => count( array_filter( $da, fn( $t ) => $t['wann'] === $w ) ), array( 'nach', 'vor', 'zwischen' ) ), array_filter( $da, fn( $t ) => ! dct_ausger_spiel( $t['tag'] ) || ! str_contains( dct_ausger_paarung( $t['tag'] ), '<a ' ) ) );
+} )(), array( 190, array( 97, 77, 16 ), array() ) );
+$pruefe( 'Ausgerechnet: Reus elfmal in neun Spielen, alle verloren, Rupp siebenmal, davon drei am 7. Juni 1969', array( count( $t_aw['marco-reus'] ), dct_ausger_bilanz( $t_aw['marco-reus'] ), count( $t_aw['bernd-rupp'] ), array_column( $t_as( 19690607, 'bernd-rupp' ), 'min' ) ), array( 11, array( 0, 0, 9 ), 7, array( 8, 9, 25 ) ) );
+// Auf den Testwebsites spielt die laufende Saison mit erfundenen Namen, da fehlen die beiden von 2026.
+$pruefe( 'Ausgerechnet: Beim ersten Wiedersehen fiel wirklich ein Tor, und vorher gab es in der Zeit beim neuen Verein kein Ligaspiel', array_filter( array_diff_key( DCT_AUSGER_SOFORT, array( 'yannik-engelhardt' => 1, 'rocco-reitz' => 1 ) ), function ( $tag, $id ) use ( $t_as ) {
+	$tor = current( $t_as( $tag, $id ) );
+	$e   = dct_gladbacher()[ $id ];
+	if ( ! $tor ) {
+		return true;
+	}
+	$weg = max( array_map( fn( $z ) => $z[1], array_filter( $e['z'], fn( $z ) => $z[1] && $z[1] * 10000 + 701 <= $tag ) ) );
+	// Wer im Lauf einer Saison ging, zählt ab Neujahr.
+	$ab   = $weg * 10000 + ( in_array( $weg, $e['j'], true ) ? 1231 : 701 );
+	$dort = min( array_map( fn( $v ) => $v[1], array_filter( $e['v'], fn( $v ) => dct_archiv_verein( $v[0] ) === $tor['verein'] && ( $v[2] ?? 9999 ) * 10000 + 1231 > $tag ) ) );
+	return array_filter( dct_alle_spiele(), fn( $s ) => $s['gegner'] === $tor['verein'] && dct_tag( $s['datum'] ) > max( $ab, $dort * 10000 + 701 ) && dct_tag( $s['datum'] ) < $tag ) || 'vor' === $tor['wann'];
+}, ARRAY_FILTER_USE_BOTH ), array() );
+$pruefe( 'Ausgerechnet: Die neun späten Tore waren Siegtore oder der letzte Ausgleich', array_filter( DCT_AUSGER_SPAET, function ( $id, $tag ) use ( $t_as ) {
+	$s   = dct_ausger_spiel( $tag );
+	$tor = array_values( $t_as( $tag, $id ) );
+	$tor = end( $tor );
+	return ! $s || ! $tor || $tor['min'] < 84 || ! in_array( $s['gegen'] - $s['tore'], array( 0, 1 ), true ) || $tor['stand'] !== ( $s['heim'] ? $s['tore'] . ':' . $s['gegen'] : $s['gegen'] . ':' . $s['tore'] );
+}, ARRAY_FILTER_USE_BOTH ), array() );
+$pruefe( 'Ausgerechnet: Hannover im September 2008, drei von fünf Toren durch frühere Gladbacher, Hecking auf ihrer Bank', array( count( $t_as( 20080914, 'jan-schlaudraff' ) ), count( $t_as( 20080914, 'mikael-forssell' ) ), dct_ausger_spiel( 20080914 )['gegen'], array_column( $t_as( 19991023, 'tomislav-maric' ), 'min' ) ), array( 2, 1, 5, array( 64, 67, 73 ) ) );
+$pruefe( 'Ausgerechnet: Ein Tor aus der laufenden Saison zählt nur mit Nachname, erstem Buchstaben und richtigem Verein', ( function () {
+	$z = dct_zettel( dct_saison_beginn() );
+	return array_filter( dct_ausger_jetzt(), fn( $tore, $id ) => ! isset( dct_gladbacher()[ $id ] ) || array_filter( $tore, fn( $t ) => ! array_filter( $z, fn( $s ) => dct_tag( $s['zeit'] ) === $t[0] && dct_archiv_verein( $s['gegner'] ) === $t[1] ) ), ARRAY_FILTER_USE_BOTH );
+} )(), array() );
 $t_sp = dct_sammel_plaetze();
 $t_sb = dct_sammel_bilder();
 $pruefe( 'Sammelalbum: Jeder Gladbacher hat genau einen Platz, auch wenn das Plugin mit den Fotos fehlt', array( count( $t_sp ), array_sum( array_map( 'count', dct_sammel_seiten() ) ), array_column( $t_sp, 'nr' ) === range( 1, count( $t_sp ) ) ), array( count( dct_gladbacher() ), count( dct_gladbacher() ), true ) );

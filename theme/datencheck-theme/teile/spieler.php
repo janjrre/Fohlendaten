@@ -52,6 +52,7 @@ $dct_ort      = dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ]['o'] 
 $dct_pass     = array_filter( array(
 	'Geboren'              => $dct_s['geboren'] ? wp_date( 'j. F Y', dct_spieler_zeit( $dct_s['geboren'] ) ) . ( $dct_ort ? ' in ' . $dct_ort : '' ) : '',
 	'Nationalität'         => $dct_s['land'],
+	'Länderspiele'         => isset( dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ] ) ? dct_gladbacher_pass( dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ] )['Länderspiele'] ?? '' : '',
 	'Größe'                => $dct_s['groesse'] ? dct_spieler_zahl( $dct_s['groesse'] / 100, 2 ) . ' Meter' : '',
 	'Starker Fuß'          => $dct_s['fuss'],
 	'Von Beginn an'        => $dct_s['sp'] ? $dct_s['st'] . ' von ' . dct_menge( $dct_s['sp'], 'Spiel', 'Spielen' ) : '',

@@ -31,6 +31,7 @@ function dct_werkzeuge() {
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele deutschland schweiz', 'dunkel' ),
 		'nationalspieler' => array( 'Nationalspieler', 'Alle Gladbacher mit Länderspielen, dazu Deutschland gegen die Weltauswahl', 'nationalspieler nationalelf nationalmannschaft laenderspiel laenderspiele laender land deutschland dfb dfb-elf auswahl weltauswahl rekordnationalspieler daenemark schweiz oesterreich schweden belgien norwegen japan usa', 'dunkel' ),
+		'ausgerechnet'    => array( 'Ausgerechnet', 'Wer gegen Gladbach traf und selbst Gladbacher war oder wurde', 'ausgerechnet ex-gladbacher ex-spieler ehemalige ehemaliger alte bekannte gegentor gegentore tore-gegen-gladbach wiedersehen rueckkehr gegner reus siegtor', 'dunkel' ),
 		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
 		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
 		'jahrhundertelf'  => array( 'Die Jahrhundertelf', 'Die Elf der Fans von 2000, und wer sonst noch gewählt wurde', 'jahrhundertelf jahrhundert elf jahrhundertmannschaft traumelf beste spieler legende legenden wahl gewaehlt fussballer des jahres torschuetzenkoenig torschuetzenkoenige goldener ball ballon dor weltfussballer hall of fame auszeichnung ehrung mannschaft des jahres', 'dunkel' ),
@@ -41,7 +42,7 @@ function dct_werkzeuge() {
 		'frauen'          => array( 'Die Frauen', '23 Spielzeiten, vier Ligen, zweimal Bundesliga und dazwischen kaum ein Jahr Ruhe', 'frauen frauenfussball fussballerinnen damen frauenmannschaft frauen-bundesliga grenzlandstadion spielerin spielerinnen maedchen juniorinnen torschuetzenkoenigin sabbah tichelkamp giesen frehse spengler cameron bellinghoven bogenschuetz zielinski', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
-		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
+		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'stadion zuhause heim heimspiel heimspiele heimstaerke heimbilanz boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster hoechste', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit spielzeiten saisons 2-liga zweite-liga zweiten-liga meister pokalsieg titel abschlusstabelle geschichte oberliga oberliga-west regionalliga fuenfziger sechziger', 'dunkel' ),
@@ -84,7 +85,7 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'sammelalbum', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'sammelalbum', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'fotos' ),
 		),
@@ -207,6 +208,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_wiege_silhouette();
 		case 'nationalspieler':
 			return dct_nation_silhouette();
+		case 'ausgerechnet':
+			return dct_ausger_silhouette();
 		case 'sammelalbum':
 			return dct_sammel_silhouette();
 		case 'frauen':
@@ -434,6 +437,10 @@ function dct_werkzeug_fund( $w ) {
 		case 'geburtsorte':
 			$n = array_reverse( dct_wiege_liste(), true );
 			return $n ? count( array_filter( $n, fn( $e ) => 0 === $e['km'] ) ) . ' sind in der Stadt geboren, ' . current( $n )['n'] . ' in ' . current( $n )['o'] . '. Jeder ist ein Punkt auf einer Karte, in deren Mitte Mönchengladbach liegt.' : $w['text'] . '.';
+		case 'ausgerechnet':
+			$n = array_map( 'count', dct_ausger_schuetzen() );
+			arsort( $n );
+			return $n ? array_sum( $n ) . '-mal traf in der Liga ein früherer oder späterer Gladbacher gegen uns. ' . dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' war es allein ' . dct_mal( current( $n ) ) . '.' : $w['text'] . '.';
 		case 'nationalspieler':
 			$n = dct_nation_liste();
 			return $n ? count( $n ) . ' Gladbacher spielten für ihr Land, ' . count( array_filter( $n, fn( $e ) => $e['d'] ) ) . ' davon für Deutschland. Auf einem Feld treten die elf mit den meisten Länderspielen gegen die Weltauswahl an.' : $w['text'] . '.';
@@ -557,7 +564,7 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

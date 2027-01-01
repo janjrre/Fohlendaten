@@ -29,7 +29,7 @@ while ( have_posts() ) :
 		<div class="nation__kopf">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( 'Von allen ' . count( dct_gladbacher() ) . " Glad\u{ad}bachern haben " . count( $dct_alle ) . " für ihr Land gespielt, vor ihrer Zeit hier, währenddessen oder danach. " . count( $dct_d ) . ' waren es für Deutschland, die anderen für ' . ( count( $dct_laender ) - 1 ) . ' Länder von Albanien bis Venezuela.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( 'Von allen ' . count( dct_gladbacher() ) . " Glad\u{ad}bachern haben " . count( $dct_alle ) . " für ihr Land gespielt, vor ihrer Zeit hier, währenddessen oder danach. " . count( $dct_d ) . ' waren es für Deutschland, zusammen kommen ' . count( $dct_laender ) . ' Länder heraus, von Albanien bis Venezuela.' ); ?></p>
 			</header>
 			<section class="nation__spiel" aria-labelledby="n-spiel">
 				<div class="nation__tafel">
@@ -69,7 +69,7 @@ while ( have_posts() ) :
 		<section class="nation__sieben" aria-labelledby="n-sieben">
 			<div>
 				<h2 id="n-sieben">Sieben Gladbacher an einem Abend</h2>
-				<p>Am 12. Juni 1971 spielte Deutschland in Karlsruhe gegen Albanien. Sechs Gladbacher standen in der ersten Elf. Günter Netzer traf nach einer Viertelstunde zum 1:0, am Ende hieß es 2:0. Kurz vor Schluss kam Hartwig Bleidick für Berti Vogts, damit hatten sieben gespielt. So viele waren es in keinem anderen Länderspiel seit 1968.</p>
+				<p>Am 12. Juni 1971 spielte Deutschland in Karlsruhe gegen Albanien. Sechs Gladbacher standen in der ersten Elf. Günter Netzer traf in der 18. Minute zum 1:0, am Ende hieß es 2:0. Kurz vor Schluss kam Hartwig Bleidick für Berti Vogts, damit hatten sieben gespielt. So viele waren es in keinem anderen Länderspiel seit 1968.</p>
 				<p>Eine Woche vorher hatte Gladbach die Meisterschaft verteidigt.</p>
 			</div>
 			<ol><?php foreach ( DCT_NATION_SIEBEN as $dct_id ) : ?><li><?php echo dct_lager_gesicht_immer( $dct_alle[ $dct_id ] ) . dct_gladbacher_link( $dct_alle[ $dct_id ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li><?php endforeach; ?></ol>
@@ -126,7 +126,7 @@ while ( have_posts() ) :
 				</tbody></table></div>
 			</details>
 			<p class="klein"><?php echo esc_html( 'Gezählt sind A-Länderspiele in der ganzen Laufbahn, keine Jugend- und keine Olympiaauswahl. Dabei ist jeder der ' . count( dct_gladbacher() ) . ' Gladbacher aus unserem Archiv, auch wer nur kurz hier war. ' ); ?>Verbände und Archive zählen manchmal verschieden, dann weicht eine Zahl um ein oder zwei Spiele ab. Stand ist der 1. Januar 2027.</p>
-			<p class="klein">Länderspiele: Wikipedia, für Deutschland abgeglichen mit der <a href="https://de.wikipedia.org/wiki/Liste_der_deutschen_Fu%C3%9Fballnationalspieler">Liste der deutschen Fußballnationalspieler</a>. Einsätze als Gladbacher: von uns gezählt nach den <a href="https://www.rsssf.org/tablesd/duit-intres.html">Aufstellungen von Matthias Arnhold bei RSSSF</a>, vor 1968 nach Wikipedia.<?php echo dct_lager_portraet_satz(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text, Adressen escaped ?></p>
+			<p class="klein">Länderspiele: Wikipedia auf Deutsch und Englisch und die <a href="https://www.rsssf.org/miscellaneous/century.html">Länderlisten bei RSSSF</a>, für Deutschland abgeglichen mit der <a href="https://de.wikipedia.org/wiki/Liste_der_deutschen_Fu%C3%9Fballnationalspieler">Liste der deutschen Fußballnationalspieler</a>. Einsätze als Gladbacher: von uns gezählt nach den <a href="https://www.rsssf.org/tablesd/duit-intres.html">Aufstellungen von Matthias Arnhold bei RSSSF</a>, vor 1968 nach Wikipedia.<?php echo dct_lager_portraet_satz(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text, Adressen escaped ?></p>
 		</section>
 		<?php else : ?>
 		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Die Nationalspieler sind gerade nicht da. Schau später noch einmal vorbei.</p></header></div>

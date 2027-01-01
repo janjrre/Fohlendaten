@@ -176,7 +176,8 @@ function dct_suche_spieler( $q, $hat, $gemeint = array() ) {
 	}
 	$alle = dct_spieler_alle();
 	$nach = fn( $s ) => dct_duell_kurz( dct_spieler_nachname( $s ) );
-	$wer  = array_values( array_filter( $alle, fn( $s ) => $hat( $s['id'] ) || $hat( $nach( $s ) ) ) );
+	// „Manco Danfa“ heißt für die meisten nur „Danfa“.
+	$wer = array_values( array_filter( $alle, fn( $s ) => $hat( $s['id'] ) || $hat( $nach( $s ) ) || $hat( ltrim( (string) strrchr( '-' . $nach( $s ), '-' ), '-' ) ) ) );
 	// „Nicolas Kühn“ ist ein einziger Mann, auch wenn im Tor einer steht, der Nicolas heißt.
 	$ganz = array_filter( $wer, fn( $s ) => isset( $gemeint[ array_search( $s['id'], dct_gladbacher_kader(), true ) ?: $s['id'] ] ) || str_contains( $s['id'], '-' ) && str_contains( "-$q-", "-$s[id]-" ) );
 	$wer  = $ganz || $gemeint ? array_values( $ganz ) : $wer;
@@ -557,7 +558,7 @@ function dct_suche_begriffe( $hat ) {
 }
 
 /**
- * Die Seiten zum Nachschlagen und Ausprobieren, dazu Impressum und Co. Vorn steht, was genau so heißt.
+ * Die Seiten zum Nachschlagen und Ausprobieren, dazu Impressum und Co. Vorn steht, was genau so heißt, danach zählt, wie weit vorn das Wort in der Liste der Seite steht.
  */
 function dct_suche_werkzeuge( $q ) {
 	$fest = array(
@@ -575,7 +576,8 @@ function dct_suche_werkzeuge( $q ) {
 		$worte = explode( ' ', $w['worte'] );
 		$passt = array_filter( $worte, fn( $wort ) => str_contains( "-$q-", strlen( $wort ) > 4 && ! in_array( $wort, $ganz, true ) ? "-$wort" : "-$wort-" ) );
 		if ( $w['url'] && $passt ) {
-			$aus[] = array( 'Seite', $w['name'], $w['text'], $w['url'], in_array( $q, $worte, true ) || dct_duell_kurz( $w['name'] ) === $q, max( array_map( 'strlen', $passt ) ) );
+			$heisst = dct_duell_kurz( $w['name'] ) === $q;
+			$aus[]  = array( 'Seite', $w['name'], $w['text'], $w['url'], $heisst || in_array( $q, $worte, true ), array( $heisst ? 99 : max( array_map( 'strlen', $passt ) ), -array_key_first( $passt ) ) );
 		}
 	}
 	usort( $aus, fn( $a, $b ) => array( $b[4], $b[5] ) <=> array( $a[4], $a[5] ) );

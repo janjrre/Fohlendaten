@@ -19,6 +19,7 @@
 /elfmeter/ alt
 /geburtsorte/ alt
 /nationalspieler/ alt
+/ausgerechnet/ alt
 /sammelalbum/ alt
 /frauen/ alt
 /jahrhundertelf/ alt

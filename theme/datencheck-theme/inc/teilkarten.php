@@ -567,6 +567,39 @@ function dct_tb_nation() {
 	);
 }
 
+/** „Ausgerechnet“: eine Zeile je Spieler, grün seine Jahre hier, weiß die Tore gegen uns. */
+function dct_tb_ausger() {
+	$tore   = dct_ausger_tore();
+	$treppe = dct_ausger_treppe();
+	if ( count( $tore ) < 100 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Ausgerechnet',
+		'rubrik' => count( $tore ) . ' Tore gegen Gladbach, von Gladbachern',
+		'jahr'   => '',
+		'fuss'   => 'Jede Zeile ein Spieler. Grün: seine Jahre in Gladbach, weiß: seine Tore gegen Gladbach',
+		'rechts' => function ( $bild ) use ( $treppe ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$h = 560 / count( $treppe );
+			$y = 35;
+			$k = fn( $p ) => 625 + 5.35 * $p;
+			foreach ( $treppe as $z ) {
+				dct_tb_flaeche( $bild, $k( 0 ), $y + $h * .62, $k( 100 ) - $k( 0 ), 1, '#33443b' );
+				foreach ( $z['zeiten'] as $b ) {
+					dct_tb_flaeche( $bild, $k( $b[0] ), $y + $h * .62 - 4, $k( $b[0] + $b[1] ) - $k( $b[0] ), 9, '#46c983' );
+				}
+				foreach ( $z['baelle'] as $b ) {
+					imagefilledellipse( $bild, (int) round( $k( $b[0] ) * DCT_TB_FEIN ), (int) round( ( $y + $h * .62 - 11 * $b[1] * .6 ) * DCT_TB_FEIN ), 14 * DCT_TB_FEIN, 14 * DCT_TB_FEIN, dct_tb_farbe( $bild, '#0a1210' ) );
+					imagefilledellipse( $bild, (int) round( $k( $b[0] ) * DCT_TB_FEIN ), (int) round( ( $y + $h * .62 - 11 * $b[1] * .6 ) * DCT_TB_FEIN ), 11 * DCT_TB_FEIN, 11 * DCT_TB_FEIN, dct_tb_farbe( $bild, '#ffffff' ) );
+				}
+				$y += $h;
+			}
+		},
+		'spur'   => array( count( $tore ), array_keys( $treppe ) ),
+	);
+}
+
 /** „Vom Punkt“: das Tor mit allen Elfmetern, grün die des besten Schützen. */
 function dct_tb_vompunkt() {
 	$liste = dct_vompunkt_liste();

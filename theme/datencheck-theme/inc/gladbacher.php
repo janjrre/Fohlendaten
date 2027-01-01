@@ -526,7 +526,7 @@ function dct_gladbacher_gegen_uns( $tag, $minute, $stand ) {
 	if ( null === $da ) {
 		$da = array();
 		foreach ( dct_gladbacher() as $id => $e ) {
-			foreach ( $e['gg'] as $g ) {
+			foreach ( dct_ausger_von( $e ) as $g ) {
 				$da[ "$g[0]|$g[2]|$g[3]" ] = $id;
 			}
 		}
