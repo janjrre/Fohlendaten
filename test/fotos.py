@@ -74,23 +74,23 @@ for id, f in fotos.items():
         melde(f'Stadion „{f["wo"]}“ steht nicht in stadien.json')
     quellen.setdefault(f.get('q'), []).append(id)
     if BILDER:
-        erwartet = {'640': True, '1280': f.get('b', 0) > 640, '160': bool(f.get('g'))}
+        erwartet = {'640': True, '1280': f.get('b', 0) > 640, '160': bool(f.get('g')), '2-160': bool(f.get('g2'))}
         for endung, muss in erwartet.items():
             pfad = os.path.join(BILDER, f'{id}-{endung}.webp')
             if not os.path.exists(pfad):
                 if muss:
                     melde(f'Datei -{endung}.webp fehlt')
                 continue
-            if not muss and endung == '160':
-                melde('Porträt liegt da, aber „g“ fehlt in fotos.json')
+            if not muss and endung.endswith('160'):
+                melde('Porträt liegt da, aber „g“ oder „g2“ fehlt in fotos.json')
             m = masse(pfad)
             if not m:
                 melde(f'-{endung}.webp ist kein WebP')
             elif endung == ('1280' if f.get('b', 0) > 640 else '640') and m != (f['b'], f['h']):
                 melde(f'-{endung}.webp ist {m[0]} mal {m[1]}, in fotos.json steht {f["b"]} mal {f["h"]}')
-            elif endung == '160' and m != (160, 160):
+            elif endung.endswith('160') and m != (160, 160):
                 melde(f'Porträt ist {m[0]} mal {m[1]} statt 160 mal 160')
-            elif endung != '160' and abs(m[0] / m[1] - f['b'] / f['h']) > .02:
+            elif not endung.endswith('160') and abs(m[0] / m[1] - f['b'] / f['h']) > .02:
                 melde(f'-{endung}.webp hat ein anderes Seitenverhältnis')
             if os.path.getsize(pfad) > 600_000:
                 melde(f'-{endung}.webp ist mit {os.path.getsize(pfad) // 1000} KB sehr groß')

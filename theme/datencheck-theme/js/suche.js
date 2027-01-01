@@ -31,7 +31,7 @@
 	const wert = ( z, q, ganz ) => {
 		let summe = 0;
 		/* „Borussia“ allein meint hier niemand anderen als Gladbach. */
-		if ( z.art === 'v' && ganz.length > 4 && 'borussia'.startsWith( ganz ) ) return 0;
+		if ( ganz.length > 4 && 'borussia'.startsWith( ganz ) && ( z.art === 'v' || /^borussia [^m]/.test( z.ganz[ 0 ] ) ) ) return 0;
 		for ( const teil of q ) {
 			let best = 0;
 			z.w.forEach( ( w, i ) => { if ( faengt( w, teil ) ) best = Math.max( best, ( i === z.w.length - 1 ? 5 : i ? 3 : 4 ) + 2 * gleich( w, teil ) ); } );

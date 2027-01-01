@@ -67,7 +67,7 @@ function dct_vorschlag_zeilen() {
 	foreach ( array_merge( dct_werkzeuge(), dct_suche_fest() ) as $w ) {
 		// „Präsident“ und „Trainer“ meinen zuerst die Seite, in deren Namen das Wort steht.
 		$heisst = array_filter( explode( ' ', $w['worte'] ), fn( $wort ) => strlen( $wort ) > 4 && str_contains( '-' . dct_duell_kurz( $w['name'] ), '-' . $wort ) );
-		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], str_contains( $w['url'], '/category/' ) ? 560 : 500, implode( ';', array_merge( array( $w['worte'] . ( 'geschichte' === ( $w['slug'] ?? '' ) ? ' borussia gladbach moenchengladbach verein' : '' ) ), $heisst ) ) );
+		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], str_contains( $w['url'], '/category/' ) ? 560 : 500, implode( ';', array_merge( array( $w['worte'] . ( 'geschichte' === ( $w['slug'] ?? '' ) ? ' borussia bmg gladbach moenchengladbach verein' : '' ) ), $heisst ) ) );
 	}
 	foreach ( dct_begriffe() as $b ) {
 		$rein( 'p', $b['name'], 'Begriff, kurz erklärt', get_permalink( dct_seite( 'begriffe' ) ) . '#' . $b['id'], 40, implode( ';', $b['worte'] ) );

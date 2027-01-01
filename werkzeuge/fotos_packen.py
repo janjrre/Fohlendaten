@@ -14,7 +14,7 @@ code = open(os.path.join(HIER, 'fohlendaten-fotos.php'), encoding='utf-8').read(
 fassung = re.search(r'Version:\s+([\d.]+)', code)[1]
 alle = json.load(open(os.path.join(HIER, 'fotos.json'), encoding='utf-8'))
 def dateien(k):
-    return [os.path.join(HIER, 'bilder', f'{k}-{e}.webp') for e in ('160', '640', '1280') if os.path.exists(os.path.join(HIER, 'bilder', f'{k}-{e}.webp'))]
+    return [os.path.join(HIER, 'bilder', f'{k}-{e}.webp') for e in ('160', '2-160', '640', '1280') if os.path.exists(os.path.join(HIER, 'bilder', f'{k}-{e}.webp'))]
 
 
 # Ein Merkmal je Foto: Es steht hinter der Adresse, ändert sich nur mit der Datei und erlaubt dem Browser, sie ein Jahr zu behalten.

@@ -183,6 +183,9 @@ if ( dct_zufall_url() ) {
 	$pruefe( 'Suche: Mit Verein kommen die Tore aus diesen Spielen, egal für wen, und Gerd Müller ist nicht Thomas', array( $tore( 'Stindl Bayern' ), $tore( 'Marco Reus BVB' )[0] ?? '', $tore( 'Thorgan Hazard Dortmund' ), $tore( 'Heynckes Inter' ), $tore( 'Gerd Müller' )[0] ?? '', $tore( 'Thomas Müller' )[0] ?? '' ), array( array( 'Stindl trifft, 3:2 gegen Bayern', 'Stindl trifft, 1:5 gegen Bayern', 'Stindl trifft, 3:0 bei Bayern' ), 'Reus trifft 2022 für Dortmund', array( 'Hazard trifft 2020 für Dortmund' ), array( 'Heynckes trifft, 7:1 gegen Inter Mailand' ), 'Müller trifft 1978 für Bayern', 'Müller trifft 2021 für Bayern' ) );
 	$pruefe( 'Suche: Ein fremder Vorname meint keinen Gladbacher, nur die Tore gegen uns, und nie einen Trainer', array( $tore( 'Patrick Wimmer' ), $tore( 'Alexander Meier' )[0] ?? '', $tore( 'Karl-Heinz Rummenigge' )[0] ?? '', array_filter( array_column( dct_suche_treffer( 'Alexander Meier' ), 1 ), fn( $n ) => str_contains( $n, 'Norbert' ) ) ), array( array( 'Wimmer trifft 2025 für Wolfsburg' ), 'Meier trifft 2015 für Frankfurt', 'Rummenigge trifft 1981 für Bayern', array() ) );
 }
+$a_wort = array( 'Tabelle', 'Gerüchte', 'kontakt', 'stoebern', '1970-71', '1970-72', 'guenter-netzer', 'Köln', 'jansen', 'quatsch', 'xmlrpc.php', 'saison/quatsch', 'gladbach' );
+$a_soll = array( dct_seite_url( 'saison' ), dct_seite_url( 'transfers' ), dct_seite_url( 'impressum' ), dct_seite_url( 'archiv' ), dct_spielzeit_url( 1970 ), '', dct_gladbacher_url( 'guenter-netzer' ), dct_duell_url( 'Köln' ), '', '', '', '', '' );
+$pruefe( 'Adressen aus dem Kopf: /tabelle/, /1970-71/ oder /koeln/ führen ans Ziel, Unsinn und mehrdeutige Namen nicht', array_map( 'dct_suche_adresse', $a_wort ), $a_soll );
 $pruefe( 'Suche: Was genau so heißt, steht vorn', array_map( $erste, array( 'live', 'Schal', 'Impressum', 'wer schoss die meisten Tore' ) ), array_map( fn( $s ) => get_page_by_path( $s[0] ) && 'publish' === get_post_status( get_page_by_path( $s[0] ) ) ? 'Seite ' . $s[1] : $erste( $s[2] ), array( array( 'spieltag', 'Spieltag live', 'live' ), array( 'saisonschal', 'Der Saisonschal', 'Schal' ), array( 'impressum', 'Impressum', 'Impressum' ), array( 'torjaeger', 'Gladbachs Torjäger', 'wer schoss die meisten Tore' ) ) ) );
 $pruefe( 'Suche: „Nationalspieler“ und „Länderspiele“ meinen zuerst die Seite dazu', dct_seite_url( 'nationalspieler' ) ? array_map( $erste, array( 'Nationalspieler', 'Länderspiele' ) ) : array(), dct_seite_url( 'nationalspieler' ) ? array( 'Seite Nationalspieler', 'Seite Nationalspieler' ) : array() );
 $pruefe( 'Suche: ein Tag führt zum Spiel', array_map( $erste, array( '7.1.1967', '7. Januar 1967', '23. juni 1973', '31.2.1999', '7.1.67' ) ), dct_zufall_url() ? array( 'Spielzettel Gladbach gegen Schalke 11:0', 'Spielzettel Gladbach gegen Schalke 11:0', $erste( '23.06.1973' ), 'Spielzeit 1998/99', 'Spielzettel Gladbach gegen Schalke 11:0' ) : array_map( $erste, array( '1967', '1967', '1973', '1999', 'xyz' ) ) );
@@ -394,6 +397,9 @@ if ( dct_lager() ) {
 }
 $pruefe( 'Archivbilder: richtiges Stadion am Tag des Spiels, nie zwei zugleich, keine Spieler aus anderen Jahren', array( $l_ort, $l_zwei, $l_wer ), array( array(), array(), array() ) );
 $pruefe( 'Archivbilder: Nur ein Finale heißt Finale', $l_finale, array() );
+foreach ( array_filter( dct_lager(), fn( $f ) => $f['g2'] ) as $f ) {
+	$pruefe( 'Zwei Porträts aus einem Foto: jeder bekommt seins', array_map( fn( $id ) => str_contains( dct_lager_gesicht( $id ), '-2-160.webp' ), array( $f['g'], $f['g2'] ) ), array( false, true ) );
+}
 // Jedes kleine Porträt, das irgendwo neben einem Namen steht, braucht einen Nachweis mit Namen, Lizenz und Quelle.
 $l_koepfe = array_map( fn( $k ) => $k[2]['url'], dct_lager_portraets() );
 $l_neben  = array();

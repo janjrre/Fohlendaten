@@ -44,7 +44,7 @@ function dct_lager() {
 		foreach ( apply_filters( 'dct_fotolager', array() ) as $ordner => $url ) {
 			$datei = $ordner . 'fotos.json';
 			foreach ( is_readable( $datei ) ? (array) wp_json_file_decode( $datei, array( 'associative' => true ) ) : array() as $id => $f ) {
-				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'gast' => false, 'hemd' => '', 'x' => false, 'g' => false, 'v' => '' );
+				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'gast' => false, 'hemd' => '', 'x' => false, 'g' => false, 'g2' => '', 'v' => '' );
 				$f['jahr']  = (int) $f['tag'];
 				$f['url']   = $url . 'bilder/' . $id;
 				$f['pfad']  = $ordner . 'bilder/' . $id;
@@ -123,14 +123,23 @@ function dct_lager_gesicht_immer( $e ) {
 	return $bild ? $bild : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) ) . '</span>';
 }
 
-/** Der Eintrag im Lager, aus dem das kleine Porträt stammt, null ohne. Bei mehreren im Bild steht in g, wen es zeigt. */
+/** Der Eintrag im Lager, aus dem das kleine Porträt stammt, null ohne. Bei mehreren im Bild steht in g, wen es zeigt, und in g2, wen das zweite. */
 function dct_lager_gesicht_foto( $id ) {
 	foreach ( dct_lager_von( $id ) as $k ) {
-		if ( true === dct_lager()[ $k ]['g'] || dct_lager()[ $k ]['g'] === (string) $id ) {
-			return dct_lager()[ $k ];
+		$f = dct_lager()[ $k ];
+		if ( true === $f['g'] || $f['g'] === (string) $id ) {
+			return $f;
+		}
+		if ( $f['g2'] === (string) $id ) {
+			return dct_lager_zweites( $f );
 		}
 	}
 	return null;
+}
+
+/** Derselbe Eintrag, seine Adresse führt aber zum zweiten Porträt aus diesem Foto. */
+function dct_lager_zweites( $f ) {
+	return array_merge( $f, array( 'g' => $f['g2'], 'g2' => '', 'url' => $f['url'] . '-2', 'pfad' => $f['pfad'] . '-2' ) );
 }
 
 /** Dasselbe zum Namen eines Torschützen, etwa „Nielsen, P.“. Mit $immer steht ohne Porträt der Anfangsbuchstabe da. */
@@ -167,7 +176,7 @@ function dct_lager_gesicht_trainer_foto( $name, $jahr ) {
 /** Alle kleinen Porträts mit Namen, Jahr und Nachweis für die Seite „Bildnachweise“, nach Nachnamen. */
 function dct_lager_portraets() {
 	$aus = array();
-	foreach ( dct_lager() as $f ) {
+	foreach ( array_merge( array_values( dct_lager() ), array_map( 'dct_lager_zweites', array_filter( dct_lager(), fn( $f ) => $f['g2'] ) ) ) as $f ) {
 		if ( $f['g'] ) {
 			$wer   = is_string( $f['g'] ) ? $f['g'] : ( $f['wer'][0] ?? '' );
 			$name  = dct_gladbacher()[ $wer ]['n'] ?? $f['tr'];

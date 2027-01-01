@@ -863,6 +863,57 @@ function dct_vertippt( $a, $b ) {
 	return $d[ strlen( $a ) ][ strlen( $b ) ];
 }
 
+/** Naheliegende Adressen, die es so nicht gibt: getippt => Seite oder Rubrik. */
+const DCT_SUCHE_ADRESSEN = array(
+	'archiv'                   => 'stoebern',
+	'spieler'                  => 'kader mannschaft team spielerkader',
+	'saison'                   => 'tabelle spielplan ergebnisse termine bundesliga',
+	'transfers'                => 'transfer geruechte transfergeruechte wechsel zugaenge abgaenge',
+	'spieltag'                 => 'live liveticker ticker',
+	'tippspiel'                => 'tipp tipps tippen',
+	'torjaeger'                => 'torschuetzen tore scorer',
+	'pokal'                    => 'dfb-pokal europapokal europa champions-league',
+	'fotos'                    => 'bilder album galerie',
+	'gladbacher'               => 'spieler-von-frueher legenden alle-gladbacher',
+	'trainer'                  => 'alle-trainer',
+	'praesidenten-und-manager' => 'praesidenten praesident manager sportdirektoren',
+	'geschichte'               => 'historie chronik vereinsgeschichte',
+	'impressum'                => 'kontakt',
+	'datenschutz'              => 'datenschutzerklaerung',
+	'ueber'                    => 'ueber-uns about',
+	'datencheck'               => 'datenchecks analyse analysen',
+	'vorbericht'               => 'vorberichte vorschau',
+	'kull'                     => 'aus-der-kull',
+);
+
+/** Wohin eine Adresse führt, die es nicht gibt: zur gemeinten Seite, Rubrik oder Saison, zu einem Gladbacher oder Gegner. Sonst leer. */
+function dct_suche_adresse( $pfad ) {
+	$wort = sanitize_title( remove_accents( $pfad, 'de_DE' ) );
+	if ( ! preg_match( '/^[\p{L}\d -]{3,40}$/u', $pfad ) || '' === $wort ) {
+		return '';
+	}
+	foreach ( DCT_SUCHE_ADRESSEN as $ziel => $worte ) {
+		if ( in_array( $wort, explode( ' ', $worte ), true ) ) {
+			$wort = $ziel;
+			break;
+		}
+	}
+	$seite  = $wort !== $pfad ? dct_seite_url( $wort ) : '';
+	$rubrik = dct_kategorie( $wort );
+	if ( $seite || ( $rubrik && $rubrik->count ) ) {
+		return $seite ? $seite : (string) get_category_link( $rubrik );
+	}
+	if ( preg_match( '/^(\d{4})-(\d\d)$/', $wort, $m ) ) {
+		return (int) $m[2] !== ( $m[1] + 1 ) % 100 ? '' : ( (int) $m[1] === dct_saison_beginn() ? dct_seite_url( 'saison' ) : dct_spielzeit_url( (int) $m[1] ) );
+	}
+	if ( isset( dct_gladbacher()[ $wort ] ) ) {
+		return dct_gladbacher_url( $wort );
+	}
+	// Ein Nachname oder Verein führt weiter, wenn er eindeutig ist.
+	$da = array_filter( dct_suche_treffer( strtr( $wort, '-', ' ' ) ), fn( $t ) => in_array( $t[0], array( 'Spieler', 'Gladbacher', 'Trainer', 'Schiedsrichter', 'Gegner', 'Europapokal' ), true ) && str_contains( '-' . sanitize_title( remove_accents( $t[1], 'de_DE' ) ) . '-', '-' . $wort . '-' ) );
+	return 1 === count( array_unique( array_column( $da, 1 ) ) ) ? reset( $da )[3] : '';
+}
+
 /** Das kleine Porträt oder, wenn es keins gibt, der Anfangsbuchstabe des Nachnamens. */
 function dct_suche_gesicht( $bild, $name ) {
 	return $bild ? $bild : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( ltrim( (string) strrchr( ' ' . $name, ' ' ) ), 0, 1 ) ) ) . '</span>';
