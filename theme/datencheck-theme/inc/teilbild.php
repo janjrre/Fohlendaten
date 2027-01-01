@@ -185,7 +185,7 @@ function dct_tb_beitrag( $post ) {
 		'rubrik' => dct_rubrik( $post )[0],
 		'jahr'   => dct_erzaehljahr( $post ),
 		'fuss'   => dct_tb_bildzeile( $foto[0], $post ),
-		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[1], array( 600, 0, 600, 630 ) ),
+		'rechts' => fn( $bild ) => dct_tb_foto( $bild, $foto[0], $foto[3] ? $foto[3] : $foto[1], array( 600, 0, 600, 630 ) ),
 		'spur'   => array( $foto, dct_lager_foto( $foto[0] )['v'] ?? get_post_field( 'post_modified', $foto[0] ) ),
 	);
 }

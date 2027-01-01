@@ -166,7 +166,7 @@ function dct_pfeife_vergleich() {
 	$lose  = $d['zufall']['beispiel'];
 	$fach  = fn( $x ) => (int) floor( $x / .1 + .5 );
 	$rand  = max( array_map( fn( $x ) => abs( $fach( $x ) ), array_merge( $echt, $lose ) ) );
-	$achse = '<p class="pfeife__achse"><span>weniger Punkte als sonst</span><b>wie sonst</b><span>mehr Punkte als sonst</span></p>';
+	$achse = '<p class="pfeife__achse"><span>weniger Punkte</span><b>wie sonst</b><span>mehr Punkte</span></p>';
 	$reihe = function ( $werte ) use ( $fach, $rand ) {
 		$html = '';
 		sort( $werte );

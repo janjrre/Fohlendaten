@@ -288,17 +288,17 @@ function dct_motiv_nachweis( $name ) {
 }
 
 /**
- * Foto zum Beitrag: array( Nummer aus der Mediathek oder Kürzel aus dem Fotolager, zweiter Teil des Feldes ) oder null.
+ * Foto zum Beitrag: array( Nummer aus der Mediathek oder Kürzel aus dem Fotolager, zweiter Teil des Feldes, Unterkante zeigen?, eigener Ausschnitt fürs quadratische Vorschaubild ) oder null.
  */
 function dct_foto( $post, $feld = 'foto' ) {
 	if ( post_password_required( $post ) ) {
 		return null;
 	}
-	$teile = dct_feld_teile( $post, $feld, 3 );
+	$teile = dct_feld_teile( $post, $feld, 4 );
 	$id    = dct_lager_foto( $teile[0] ) ? $teile[0] : (int) $teile[0];
 	// Beim zweiten Foto steht hinter dem Strich die Bildunterschrift. Ein Ausschnitt wie „52% 45%“ ist keine.
 	$teile[1] = 'foto' !== $feld && preg_match( '/^\d{1,3}% \d{1,3}%$/', $teile[1] ) ? '' : $teile[1];
-	return is_string( $id ) || ( $id && wp_attachment_is_image( $id ) ) ? array( $id, $teile[1], $teile[2] === 'unten' ) : null;
+	return is_string( $id ) || ( $id && wp_attachment_is_image( $id ) ) ? array( $id, $teile[1], 'unten' === $teile[2], $teile[3] ) : null;
 }
 
 /**

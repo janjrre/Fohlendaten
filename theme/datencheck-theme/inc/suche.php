@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Bis zu acht Treffer: array( Art, Titel, Text, Adresse ).
+ * Bis zu acht Treffer: array( Art, Titel, Text, Adresse, 'bild' => Porträt ).
  */
 function dct_suche_treffer( $frage ) {
 	$q = dct_duell_kurz( mb_substr( $frage, 0, 80 ) );
@@ -30,8 +30,11 @@ function dct_suche_treffer( $frage ) {
 	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
 	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
 	$tore = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ) );
+	// Steht ein Name auch bei einer Seite als Suchwort, kommt erst der Mensch, dann die Seite.
+	// Heynckes war beides: Dann steht der Spieler vorn, auf seiner Seite geht es auch um die Bank.
+	$selbst = array_intersect( array_column( $knipser, 1 ), array_column( $trainer, 1 ) );
 	$wer  = array_merge( dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat, $frage ) );
-	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $genau, dct_suche_spieler( $q, $hat ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $trainer, $knipser, $merk, $tore, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser ? array() : $genau, dct_suche_spieler( $q, $hat ), dct_suche_geruechte( $hat ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $selbst ? $knipser : $trainer, $selbst ? $trainer : $knipser, $knipser ? $genau : array(), $merk, $tore, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -111,7 +114,7 @@ function dct_suche_spieler( $q, $hat ) {
 	$zwei = 2 === count( $wer ) && ! array_filter( $wer, 'dct_spieler_weg' ) ? dct_spieler_vergleich_url( $wer[0]['id'], $wer[1]['id'] ) : '';
 	// Nur ein Vorname: Dann sind alle gemeint, die so heißen. „Hans Meyer“ meint keinen anderen Hans.
 	$wer = $wer || str_contains( $q, '-' ) ? $wer : array_filter( $alle, fn( $s ) => $hat( strtok( $s['id'], '-' ) ) );
-	$aus = array_map( fn( $s ) => array( 'Spieler', $s['name'], dct_spieler_weg( $s ) ? $s['pos'] . ', spielte ' . dct_spieler_bis( $s ) . ' für Gladbach' : 'Nummer ' . $s['nr'] . ', ' . $s['pos'], dct_spieler_url( $s['id'] ) ), array_slice( array_values( $wer ), 0, 4 ) );
+	$aus = array_map( fn( $s ) => array( 'Spieler', $s['name'], dct_spieler_weg( $s ) ? $s['pos'] . ', spielte ' . dct_spieler_bis( $s ) . ' für Gladbach' : 'Nummer ' . $s['nr'] . ', ' . $s['pos'], dct_spieler_url( $s['id'] ), 'bild' => dct_suche_gesicht( dct_lager_gesicht( array_search( $s['id'], dct_gladbacher_kader(), true ) ?: $s['id'] ), dct_spieler_nachname( $s ) ) ), array_slice( array_values( $wer ), 0, 4 ) );
 	return array_merge( $zwei ? array( array( 'Vergleich', dct_spieler_nachname( $wer[0] ) . ' oder ' . dct_spieler_nachname( $wer[1] ) . '?', 'Die beiden nebeneinander', $zwei ) ) : array(), $aus );
 }
 
@@ -304,6 +307,20 @@ function dct_suche_pfeife( $hat, $nachname, $q ) {
 	return $aus;
 }
 
+/** Alle Namen von der Seite „Transfers und Gerüchte“. */
+function dct_suche_gerede() {
+	return dct_seite_url( 'transfers' ) ? dct_transfers( dct_seite( 'transfers' ) )['liste'] : array();
+}
+
+/** Wer als Zugang oder Abgang im Gespräch ist, mit unserer Einschätzung, höchstens drei. */
+function dct_suche_geruechte( $hat ) {
+	$wer = array_filter( dct_suche_gerede(), fn( $e ) => $hat( dct_duell_kurz( $e['name'] ) ) || $hat( dct_duell_kurz( $e['kurz'] ) ) );
+	return array_map( function ( $e ) {
+		$wort = 'gerücht' === $e['art'] ? DCT_STUFEN[ $e['stufe'] ][0] : ( 'erledigt' === $e['art'] ? 'vom Tisch' : 'bestätigt' );
+		return array( 'Transfers', $e['name'], ( 'kommt' === $e['richtung'] ? 'Zugang: ' : 'Abgang: ' ) . $wort, dct_seite_url( 'transfers' ) . '#' . $e['id'] );
+	}, array_slice( array_values( $wer ), 0, 3 ) );
+}
+
 function dct_suche_trainer( $hat ) {
 	$seite = dct_seite( 'trainer' );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) ) {
@@ -314,7 +331,18 @@ function dct_suche_trainer( $hat ) {
 	if ( ! $treffer && $frueher ) {
 		return array_slice( array_map( fn( $b, $nr ) => array( 'Trainer', implode( ' und ', $b['wer'] ), ucfirst( $b['zeit'] ) . ', vor der Bundesliga', get_permalink( $seite ) . '#v-' . $nr ), $frueher, array_keys( $frueher ) ), 0, 3 );
 	}
-	return $treffer ? array_slice( array_map( fn( $a ) => array( 'Trainer', $a['name'], ucfirst( $a['zeit'] ) . ', ' . dct_menge( count( $a['spiele'] ), 'Ligaspiel', 'Ligaspiele' ), dct_bank_url( $a['name'] ) ?: get_permalink( $seite ) . '#t-' . $a['nr'] ), array_values( array_filter( dct_trainer_amtszeiten(), fn( $a ) => in_array( $a['nr'], $treffer, true ) ) ) ), 0, 3 ) : array();
+	// Wer zweimal kam, hat trotzdem nur eine Seite: Beide Amtszeiten stehen in einem Kasten.
+	$aus = array();
+	foreach ( $treffer ? dct_trainer_amtszeiten() : array() as $a ) {
+		if ( in_array( $a['nr'], $treffer, true ) ) {
+			$url                    = dct_bank_url( $a['name'] ) ?: get_permalink( $seite ) . '#t-' . $a['nr'];
+			$aus[ $url ]['name']    = $a['name'];
+			$aus[ $url ]['jahr']    = intdiv( dct_trainer_liste()[ $a['nr'] ][2], 10000 );
+			$aus[ $url ]['zeit'][]  = $a['zeit'];
+			$aus[ $url ]['spiele']  = ( $aus[ $url ]['spiele'] ?? 0 ) + count( $a['spiele'] );
+		}
+	}
+	return array_slice( array_map( fn( $t, $url ) => array( 'Trainer', $t['name'], ucfirst( dct_aufzaehlung( $t['zeit'] ) ) . ', ' . dct_menge( $t['spiele'], 'Ligaspiel', 'Ligaspiele' ), $url, 'bild' => dct_suche_gesicht( dct_lager_gesicht_trainer( $t['name'], $t['jahr'] ), $t['name'] ) ), $aus, array_keys( $aus ) ), 0, 3 );
 }
 
 /**
@@ -334,7 +362,7 @@ function dct_suche_gladbacher( $hat, $vornamen = array() ) {
 		if ( ! dct_spieler_url( dct_gladbacher_kader()[ $id ] ?? $id ) && count( $aus ) < 3 ) {
 			$s     = $e['wer'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
 			$zahl  = array_filter( array( $e['sp'] ? dct_menge( $e['sp'], 'Ligaspiel', 'Ligaspiele' ) : '', $s && $s['liga'] ? dct_menge( $s['liga'], 'Bundesligator', 'Bundesligatore' ) : '' ) );
-			$aus[] = array( 'Gladbacher', $e['n'], implode( ', ', array_filter( array( dct_gladbacher_position( $e ), $e['z'] ? dct_gladbacher_zeit( $e ) : '', dct_aufzaehlung( $zahl ) ) ) ), $url );
+			$aus[] = array( 'Gladbacher', $e['n'], implode( ', ', array_filter( array( dct_gladbacher_position( $e ), $e['z'] ? dct_gladbacher_zeit( $e ) : '', dct_aufzaehlung( $zahl ) ) ) ), $url, 'bild' => dct_lager_gesicht_immer( $e ) );
 		}
 	}
 	return $aus;
@@ -520,7 +548,7 @@ function dct_suche_meintest( $frage ) {
 			$worte[ $w ] = $sicher || ! empty( $worte[ $w ] );
 		}
 	};
-	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( array_filter( dct_torjaeger(), fn( $s ) => $s['liga'] > 9 ) ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_alle() ) ), true );
+	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( array_filter( dct_torjaeger(), fn( $s ) => $s['liga'] > 9 ) ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_alle() ) ) . ' ' . implode( ' ', array_column( dct_suche_gerede(), 'kurz' ) ), true );
 	// „rote karte“ meint nicht Roter Stern Belgrad.
 	$worte['Roter'] = false;
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {
@@ -568,13 +596,19 @@ function dct_vertippt( $a, $b ) {
 	return $d[ strlen( $a ) ][ strlen( $b ) ];
 }
 
+/** Das kleine Porträt oder, wenn es keins gibt, der Anfangsbuchstabe des Nachnamens. */
+function dct_suche_gesicht( $bild, $name ) {
+	return $bild ? $bild : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( ltrim( (string) strrchr( ' ' . $name, ' ' ) ), 0, 1 ) ) ) . '</span>';
+}
+
 /**
  * Die Treffer als Liste über den Beiträgen.
  */
 function dct_suche_kasten( $treffer ) {
 	$html = '';
 	foreach ( $treffer as $t ) {
-		$html .= '<li><a href="' . esc_url( $t[3] ) . '"><small>' . esc_html( $t[0] ) . '</small><b>' . esc_html( $t[1] ) . '</b><span>' . esc_html( $t[2] ) . '</span></a></li>';
+		$html .= '<li><a' . ( empty( $t['bild'] ) ? '' : ' class="hat-gesicht"' ) . ' href="' . esc_url( $t[3] ) . '">' . ( $t['bild'] ?? '' ) . '<small>' . esc_html( $t[0] ) . '</small><b>' . esc_html( $t[1] ) . '</b><span>' . esc_html( $t[2] ) . '</span></a></li>';
 	}
-	return $html ? '<section class="treffer" aria-label="Zum Nachschlagen"><ul>' . $html . '</ul></section>' : '';
+	$seite = str_contains( $html, '<img' ) ? dct_seite( 'bildnachweise' ) : null;
+	return $html ? '<section class="treffer" aria-label="Zum Nachschlagen"><ul>' . $html . '</ul>' . ( $seite ? '<p class="bildtext">Die Porträts stehen mit Jahr und Fotograf bei den <a href="' . esc_url( get_permalink( $seite ) . '#portraets' ) . '">Bildnachweisen</a>.</p>' : '' ) . '</section>' : '';
 }
