@@ -40,7 +40,7 @@ Geschrieben wird nur `style.css`. Daraus entstehen `stil.css` für die eigenen S
 
 Freie Fotos liegen in zwei kleinen Plugins, „Fohlendaten Fotos“ und „Fohlendaten Stadien“. Beide entstehen aus `plugin/fohlendaten-fotos`: `fotos.json` enthält je Foto Bildzeile, Bildbeschreibung, Urheber, Lizenz, Quelle, Tag und wer oder was zu sehen ist (die Felder erklärt `inc/lager.php`). Die Bilder dazu heißen `Kürzel-640.webp`, `Kürzel-1280.webp` und, wenn es ein Porträt gibt, `Kürzel-160.webp`.
 
-Neues Foto: Bilder und Eintrag ergänzen, Fassung in `fohlendaten-fotos.php` erhöhen, `python3 werkzeuge/fotos_packen.py ZIEL` baut die beiden ZIPs. Wo ein Foto erscheint, entscheidet das Theme selbst: am Spieltag zuerst ein Foto von genau diesem Tag, dann der Torschütze, die Mannschaft dieser Jahre, das Stadion oder der Trainer. Alles, was nicht vom Spiel selbst ist, heißt dort „Archivbild, nicht von diesem Spiel“.
+Neues Foto: Bilder und Eintrag ergänzen, Fassung in `fohlendaten-fotos.php` erhöhen, bei neuen Porträts `php werkzeuge/gesichter.php /pfad/zu/wordpress` laufen lassen (der Bogen für die Seite „Geburtstag“, damit die Abrufe den eingegebenen Tag nicht verraten), `python3 werkzeuge/fotos_packen.py ZIEL` baut die beiden ZIPs. Wo ein Foto erscheint, entscheidet das Theme selbst: am Spieltag zuerst ein Foto von genau diesem Tag, dann der Torschütze, die Mannschaft dieser Jahre, das Stadion oder der Trainer. Alles, was nicht vom Spiel selbst ist, heißt dort „Archivbild, nicht von diesem Spiel“.
 
 Zieht ein Verein um, kommt das neue Stadion in `daten/stadien.json`.
 

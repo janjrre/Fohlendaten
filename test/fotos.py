@@ -112,6 +112,17 @@ for id, f in fotos.items():
 if BILDER:
     fehler += [f'{n} steht nicht in fotos.json' for n in sorted(os.listdir(BILDER)) if n.endswith('-k.webp') and n[:-7] not in kleben]
 
+# Der Gesichterbogen für die Seite „Geburtstag“: jeder mit Geburtstag und Porträt ist drauf, und das Bild hat die passende Größe.
+bogen = lies('plugin', 'fohlendaten-fotos', 'gesichter.json')
+mit = {f['g'] if isinstance(f['g'], str) else (f.get('wer') or [''])[0] for f in fotos.values() if f.get('g')} | {f['g2'] for f in fotos.values() if f.get('g2')}
+fehlt = {w for w in mit if len(leute.get(w, {}).get('g', '')) == 10} ^ {w for w in bogen['wer'] if not w.startswith('t:')}
+if fehlt:
+    fehler.append('Gesichterbogen veraltet, bitte werkzeuge/gesichter.php laufen lassen: ' + ', '.join(sorted(fehlt)[:8]))
+if BILDER:
+    m = masse(os.path.join(BILDER, 'gesichter.webp'))
+    if not m or m[0] % bogen['spalten'] or m[1] != m[0] // bogen['spalten'] * -(-len(bogen['wer']) // bogen['spalten']):
+        fehler.append(f'gesichter.webp passt mit {m} nicht zu {len(bogen["wer"])} Gesichtern')
+
 print(f'{len(fotos)} Fotos, {len(quellen)} Quellen, {len(kleben)} Klebebilder' + (f', Bilder in {BILDER}' if BILDER else ', ohne Bilddateien'))
 print('\n'.join('FEHLER ' + x for x in fehler) or 'Alle Angaben stimmen')
 sys.exit(bool(fehler))

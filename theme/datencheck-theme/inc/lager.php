@@ -117,6 +117,25 @@ function dct_lager_gesicht( $id, $klasse = 'gesicht' ) {
 	return $f ? '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $f, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">' : '';
 }
 
+/**
+ * Der Gesichterbogen aus werkzeuge/gesichter.php: alle kleinen Porträts in einem Bild, für die Seite „Geburtstag“. Adresse, Spalten, Zeilen und
+ * wer an welcher Stelle steht, null ohne Foto-Plugin.
+ */
+function dct_gesichter_bogen() {
+	static $aus = false;
+	if ( false === $aus ) {
+		$aus = null;
+		foreach ( (array) apply_filters( 'dct_fotolager', array() ) as $ordner => $url ) {
+			$d = is_readable( $ordner . 'gesichter.json' ) && is_readable( $ordner . 'bilder/gesichter.webp' ) ? wp_json_file_decode( $ordner . 'gesichter.json', array( 'associative' => true ) ) : null;
+			if ( ! empty( $d['wer'] ) ) {
+				$aus = array( 'url' => $url . 'bilder/gesichter.webp?v=' . $d['v'], 'spalten' => (int) $d['spalten'], 'zeilen' => (int) ceil( count( $d['wer'] ) / $d['spalten'] ), 'wer' => array_flip( $d['wer'] ) );
+				break;
+			}
+		}
+	}
+	return $aus;
+}
+
 /** Dasselbe, aber ohne Porträt steht dort sein Anfangsbuchstabe. Für Listen, in denen sonst Lücken blieben. */
 function dct_lager_gesicht_immer( $e ) {
 	$bild = dct_lager_gesicht( $e['id'] );

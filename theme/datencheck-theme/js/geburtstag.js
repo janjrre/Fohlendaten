@@ -10,7 +10,37 @@
 	const zeit = ( j ) => `${ j }/${ String( j + 1 ).slice( 2 ) }`, datum = ( n, genau = true ) => ( genau ? `${ n % 100 }. ` : '' ) + `${ MONATE[ Math.floor( n / 100 ) % 100 - 1 ] } ${ Math.floor( n / 10000 ) }`;
 	const menge = ( n, eins, viele ) => n === 1 ? eins : `${ WORT[ n ] || zahl( n ) } ${ viele }`, gross = ( t ) => t[ 0 ].toUpperCase() + t.slice( 1 );
 	const el = ( name, text, klasse ) => { const e = document.createElement( name ); if ( text ) e.textContent = text; if ( klasse ) e.className = klasse; return e; };
-	let daten = null, laden = null, karteK = null, fehlt = false;
+	let daten = null, laden = null, karteK = null, fehlt = false, bogen = null;
+
+	/* ---------- Gesichter ---------- */
+	// Alle Porträts stecken in einem Bild, das jeder Besuch ganz holt. Einzelne Dateien verrieten dem Server, welcher Tag gefragt war.
+	const bemale = ( g ) => {
+		const [ url, spalten, zeilen ] = extra.bogen, n = +g.dataset.stelle;
+		g.textContent = '';
+		g.classList.remove( 'gesicht--ohne' );
+		g.style.backgroundImage = `url("${ url }")`;
+		g.style.backgroundSize = `${ spalten * 100 }% ${ zeilen * 100 }%`;
+		g.style.backgroundPosition = `${ n % spalten / ( spalten - 1 ) * 100 }% ${ zeilen > 1 ? Math.floor( n / spalten ) / ( zeilen - 1 ) * 100 : 0 }%`;
+	};
+	const gesicht = ( stelle, buchstabe ) => {
+		const g = el( 'span', buchstabe, 'gesicht gesicht--ohne' );
+		g.setAttribute( 'aria-hidden', 'true' );
+		if ( stelle < 0 || ! extra.bogen ) return g;
+		g.dataset.stelle = stelle;
+		if ( bogen?.fertig ) bemale( g );
+		return g;
+	};
+	const holeBogen = () => {
+		if ( bogen || ! extra.bogen ) return;
+		bogen = new Image();
+		bogen.onload = () => { bogen.fertig = true; main.querySelectorAll( '[data-stelle]' ).forEach( bemale ); };
+		bogen.src = extra.bogen[ 0 ];
+	};
+	// Jedes Spiel hat einen Spielzettel: /saison/2019-20/gladbach-bayern/
+	const zettel = ( s ) => {
+		const j = saisonVon( Math.abs( s[ 0 ] ) ), g = ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( 'Union Berlin', 'Union' ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
+		return extra.zettel && `${ extra.zettel }${ zeit( j ).replace( '/', '-' ) }/${ s[ 1 ] ? `gladbach-${ g }` : `${ g }-gladbach` }/`;
+	};
 
 	const hole = () => laden ||= fetch( main.dataset.daten ).then( ( r ) => { if ( ! r.ok ) throw 0; return r.json(); } ).then( ( d ) => daten = d ).catch( ( e ) => { laden = null; throw e; } );
 	const satz = ( s ) => `${ s[ 3 ] }:${ s[ 4 ] } ${ s[ 1 ] ? 'zu Hause' : 'auswärts' } gegen ${ ( daten.gegner[ s[ 2 ] ] ?? s[ 2 ] ).replace( /^(?=HSV$|VfB Leipzig$)/, 'den ' ).replace( /^(?=Stuttgarter Kickers$)/, 'die ' ) }`;
@@ -82,8 +112,8 @@
 
 	const ergebnis = ( tag ) => {
 		const sp = daten.spiele, erstes = sp[ 0 ], letztes = sp[ sp.length - 1 ], dl = $( 'dl', aus ), h = $( 'h2', aus ), gz = $( '.geburt__zahl', aus ), seit = $( '.geburt__seit', aus );
-		const zeile = ( was, text, mehr ) => { const d = el( 'div' ), dd = el( 'dd' ); dd.append( el( 'b', text ) ); if ( mehr ) dd.append( el( 'span', mehr ) ); d.append( el( 'dt', was ), dd ); dl.append( d ); };
-		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? ( /\d/.test( s[ 5 ] ) ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : `, ${ s[ 5 ] }` ) : '' }` );
+		const zeile = ( was, text, mehr, url, kopf ) => { const d = el( 'div' ), dd = el( 'dd' ), b = el( 'b', url ? '' : text ); if ( url ) { const a = el( 'a', text ); a.href = url; b.append( a ); } if ( kopf ) { d.className = 'hat-gesicht'; dd.append( kopf ); } dd.append( b ); if ( mehr ) dd.append( el( 'span', mehr ) ); d.append( el( 'dt', was ), dd ); dl.append( d ); };
+		const spiel = ( was, s ) => zeile( was, satz( s ), `${ s[ 0 ] < 0 ? 'im ' : '' }${ datum( Math.abs( s[ 0 ] ), s[ 0 ] > 0 ) }${ s[ 5 ] ? ( /\d/.test( s[ 5 ] ) ? `. Gladbachs Tore: ${ tore( s[ 5 ] ) }` : `, ${ s[ 5 ] }` ) : '' }`, zettel( s ) );
 		dl.replaceChildren(); seit.replaceChildren(); gz.textContent = '';
 		let kurz = '', stelle = -1;
 		fehlt = false;
@@ -131,7 +161,7 @@
 			if ( Math.abs( vor[ 0 ] ) === tag ) spiel( 'Das Spiel an diesem Tag', vor ); else spiel( 'Das letzte Spiel davor', vor );
 			if ( nach ) spiel( 'Das nächste Spiel danach', nach );
 			const trainer = extra.trainer.find( ( t ) => t[ 0 ] <= tag && ( ! t[ 1 ] || tag <= t[ 1 ] ) );
-			if ( trainer ) zeile( 'Trainer an diesem Tag', trainer[ 2 ] );
+			if ( trainer ) zeile( 'Trainer an diesem Tag', trainer[ 2 ], '', trainer[ 3 ], gesicht( trainer[ 4 ], trainer[ 2 ].split( ' ' ).pop()[ 0 ] ) );
 			if ( ! fehlt && ! neu && ! vorbei ) zeile( 'Am Saisonende', zv[ 9 ].includes( 'Meister' ) ? 'Deutscher Meister' : `Platz ${ zv[ 2 ] }${ zv[ 9 ].length ? ` und ${ zv[ 9 ].join( ' und ' ) }` : '' }`, `${ zv[ 8 ] } Punkte, ${ zv[ 6 ] }:${ zv[ 7 ] } Tore` );
 			( extra.storys[ zv?.[ 0 ] ] || [] ).forEach( ( [ name, url ] ) => { const p = el( 'p' ), a = el( 'a', name, 'pfeil' ); p.append( 'Aus dieser Spielzeit erzählen wir: ', a ); a.href = url; seit.append( p ); } );
 		}
@@ -139,10 +169,10 @@
 		const tm = `${ tag % 100 }. ${ MONATE[ Math.floor( tag / 100 ) % 100 - 1 ] }`, leute = extra.leute[ String( tag % 10000 ).padStart( 4, '0' ) ] || [];
 		if ( Object.keys( extra.leute ).length ) {
 			const d = el( 'div' ), dd = el( 'dd' );
-			leute.forEach( ( [ name, url, geboren, zeiten ] ) => {
+			leute.forEach( ( [ name, url, geboren, zeiten, stelle, buchstabe ] ) => {
 				const p = el( 'p' ), a = el( 'a', name );
 				a.href = url;
-				p.append( a, el( 'span', geboren === tag ? `genau am selben Tag geboren, in Gladbach ${ zeiten }` : `Jahrgang ${ Math.floor( geboren / 10000 ) }, in Gladbach ${ zeiten }` ) );
+				p.append( gesicht( stelle, buchstabe ), a, el( 'span', geboren === tag ? `genau am selben Tag geboren, in Gladbach ${ zeiten }` : `Jahrgang ${ Math.floor( geboren / 10000 ) }, in Gladbach ${ zeiten }` ) );
 				dd.append( p );
 			} );
 			if ( ! leute.length ) dd.append( el( 'b', 'Noch keiner' ), el( 'span', `Wir kennen den Geburtstag von ${ zahl( Object.values( extra.leute ).flat().length ) } Gladbachern, der ${ tm } ist nicht dabei. Die Stelle ist frei.` ) );
@@ -155,7 +185,7 @@
 		if ( danach.length > 30 ) {
 			const m = titel.filter( ( t ) => t[ 1 ] === 'Meister' ).length, andere = titel.filter( ( t ) => t[ 1 ] !== 'Meister' ).map( ( t ) => `${ t[ 1 ] } ${ Math.floor( t[ 0 ] / 10000 ) }` );
 			const liste = [ m === 1 ? 'eine Meisterschaft' : m ? `${ WORT[ m ] } Meisterschaften` : '', ...andere ].filter( Boolean ), text = liste.length > 1 ? `${ liste.slice( 0, -1 ).join( ', ' ) } und ${ liste.at( -1 ) }` : liste[ 0 ];
-			seit.append( el( 'p', `Seitdem hat Gladbach bis zum Sommer ${ Math.floor( Math.abs( letztes[ 0 ] ) / 10000 ) } genau ${ zahl( danach.length ) } Ligaspiele gemacht und ${ zahl( siege ) } davon gewonnen. ${ text ? `Titel in deiner Zeit: ${ text }.` : 'Ein großer Titel war seitdem nicht dabei. Du bist trotzdem hier.' }` ) );
+			seit.append( el( 'p', `Seitdem hat Gladbach bis zum Sommer ${ Math.floor( Math.abs( letztes[ 0 ] ) / 10000 ) } genau ${ zahl( danach.length ) } Ligaspiele gemacht und ${ zahl( siege ) } davon gewonnen. ${ text ? `Titel in deiner Zeit: ${ text.replace( /-/g, '-\u2060' ) }.` : 'Ein großer Titel war seitdem nicht dabei. Du bist trotzdem hier.' }` ) );
 		}
 		/* Derselbe Kalendertag in allen Jahren */
 		const gleich = alle.filter( ( s ) => s[ 0 ] > 0 && s[ 0 ] % 10000 === tag % 10000 ).reverse();
@@ -199,6 +229,7 @@
 		const leer = felder.filter( ( f ) => ! f.value );
 		melde( typeof tag === 'string' ? tag : '', typeof tag === 'string' ? ( leer.length ? leer : felder ) : [] );
 		if ( typeof tag === 'string' ) { aus.hidden = du.hidden = true; ( felder.find( ( f ) => ! f.value ) || felder[ 0 ] ).focus(); return; }
+		holeBogen();
 		hole().then( () => ergebnis( tag ), () => { fehler.textContent = 'Die Spiele ließen sich gerade nicht laden. Versuch es bitte noch einmal.'; } );
 	} );
 

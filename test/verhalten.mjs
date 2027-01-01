@@ -315,7 +315,7 @@ for ( const s of liste( 'GEBURT' ) ) {
 		for ( const [ id, w ] of [ [ 'tag', t ], [ 'monat', m ], [ 'jahr', j ] ] ) await p.fill( '#g-' + id, w );
 		await p.click( '.geburt__form button' );
 		await p.waitForTimeout( 350 );
-		return p.evaluate( () => ( { fehler: document.querySelector( '.geburt__fehler' ).textContent, zahl: document.querySelector( '.geburt__zahl' ).textContent, titel: document.querySelector( '.geburt__ergebnis h2' ).textContent, text: document.querySelector( '.geburt__spiele' ).textContent, da: ! document.querySelector( '.geburt__ergebnis' ).hidden } ) );
+		return p.evaluate( () => ( { fehler: document.querySelector( '.geburt__fehler' ).textContent, zahl: document.querySelector( '.geburt__zahl' ).textContent, titel: document.querySelector( '.geburt__ergebnis h2' ).textContent, text: document.querySelector( '.geburt__ergebnis' ).textContent, da: ! document.querySelector( '.geburt__ergebnis' ).hidden } ) );
 	};
 	const leer = await frage( '30', '2', '1980' );
 	melde( leer.fehler === 'Dieses Datum gibt es nicht.' && ! leer.da, `${ s }: Den 30. Februar gibt es nicht` );
@@ -332,6 +332,17 @@ for ( const s of liste( 'GEBURT' ) ) {
 		const r = await frage( ...d.split( '.' ) );
 		melde( r.da && r.zahl === zahl && r.titel.includes( titel ) && r.text.includes( text ), `${ s }: ${ d }, ${ r.titel }` );
 	}
+	// Gesichter und Wege: Am 10. Januar 1972 führt jedes Spiel zu seiner Seite, der Trainer auch, und fünf Gladbacher haben Geburtstag. Die Porträts
+	// kommen alle aus einem Bogen, denn einzelne Abrufe verrieten dem Server den Tag.
+	await frage( '10', '1', '1972' );
+	await p.waitForTimeout( 900 );
+	const wege = await p.evaluate( () => ( {
+		ziele: [ ...document.querySelectorAll( '.geburt__spiele dl > div:not(.geburt__leute) a' ) ].map( ( a ) => a.pathname ),
+		leute: document.querySelectorAll( '.geburt__leute p' ).length, kacheln: document.querySelectorAll( '.geburt__spiele .gesicht' ).length,
+		soll: document.querySelectorAll( '.geburt__spiele [data-stelle]' ).length, bilder: [ ...document.querySelectorAll( '.geburt__spiele [data-stelle]' ) ].filter( ( g ) => g.style.backgroundImage.includes( 'gesichter' ) && ! g.textContent ).length,
+	} ) );
+	melde( ( ! wege.ziele.length || wege.ziele.join().startsWith( '/saison/1971-72/bremen-gladbach/,/saison/1971-72/gladbach-kaiserslautern/' ) ) && ( ! wege.leute || wege.kacheln === wege.leute + 1 ) && wege.bilder === wege.soll, `${ s }: Spiele verlinkt, ${ wege.bilder } Porträts, ${ wege.kacheln - wege.bilder } Buchstaben (${ wege.ziele.join( ' ' ) })` );
+	melde( ! anfragen.some( ( u ) => /-160\.webp/.test( u ) ) && anfragen.filter( ( u ) => u.includes( 'gesichter.webp' ) ).length <= 1, `${ s }: Die Porträts kommen in einem einzigen Bild, der Tag bleibt geheim` );
 	// Das Feld springt von selbst weiter. Wer trotzdem Tab drückt, landet nicht ein Feld zu weit.
 	for ( const id of [ 'tag', 'monat', 'jahr' ] ) await p.fill( '#g-' + id, '' );
 	await p.focus( '#g-tag' );

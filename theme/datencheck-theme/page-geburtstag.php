@@ -15,6 +15,8 @@ $dct_storys = array();
 $dct_spiele = array_merge( dct_ligaspiele( dct_saison() ), dct_ligaspiele( dct_saison(), false ) );
 $dct_start  = $dct_letzte && $dct_letzte['neu'] && $dct_spiele ? dct_tag( $dct_spiele[0]['zeit'] ) : 99999999;
 $dct_neu    = 99999999 === $dct_start ? array() : array_map( fn( $s ) => array( dct_tag( $s['zeit'] ), (int) $s['heim'], $s['gegner'], $s['tore'][ $s['heim'] ? 0 : 1 ], $s['tore'][ $s['heim'] ? 1 : 0 ], dct_laufende_schuetzen( $s ) ), dct_ligaspiele( dct_saison() ) );
+$dct_bogen  = dct_gesichter_bogen();
+$dct_wer    = $dct_bogen['wer'] ?? array();
 foreach ( dct_tag_geschichten() as $dct_t => $dct_g ) {
 	foreach ( $dct_g as $dct_p ) {
 		$dct_storys[ $dct_p[1] - ( (int) $dct_t < 700 ? 1 : 0 ) ][] = array( dct_kurztitel( $dct_p[0] ), get_permalink( $dct_p[0] ) );
@@ -41,7 +43,8 @@ while ( have_posts() ) :
 			<section class="geburt__ergebnis" aria-labelledby="g-titel" hidden>
 				<p class="geburt__zahl" aria-hidden="true"></p>
 				<h2 id="g-titel" tabindex="-1"></h2>
-				<div class="geburt__spiele"><dl></dl><div class="geburt__seit"></div></div>
+				<div class="geburt__spiele"><dl></dl></div>
+				<div class="geburt__seit"></div>
 				<p class="rechner__teilen"><button type="button" class="knopf" data-teilen hidden>Weitersagen</button> <span role="status"></span></p>
 			</section>
 			<section class="profil" aria-labelledby="g-profil" style="--n:<?php echo (int) $dct_n; ?>">
@@ -74,9 +77,9 @@ while ( have_posts() ) :
 					<?php foreach ( array_reverse( $dct_zeiten ) as $dct_z ) : ?><tr<?php echo $dct_z['titel'] ? ' class="ist-drin"' : ''; ?>><th scope="row"><?php $dct_u = $dct_z['neu'] ? '' : dct_spielzeit_url( $dct_z['jahr'] ); echo $dct_u ? '<a href="' . esc_url( $dct_u ) . '">' . esc_html( dct_zeit_name( $dct_z['jahr'] ) ) . '</a>' : esc_html( dct_zeit_name( $dct_z['jahr'] ) ); ?><?php echo $dct_z['titel'] || 2 === $dct_z['liga'] || $dct_z['laeuft'] ? ' <small>' . esc_html( $dct_z['laeuft'] ? 'läuft' : ( 2 === $dct_z['liga'] ? 'zweite Liga' : implode( ', ', $dct_z['titel'] ) ) ) . '</small>' : ''; ?></th><td><b><?php echo (int) $dct_z['platz']; ?></b></td><td><?php echo (int) $dct_z['tore'] . ':' . (int) $dct_z['gegen']; ?></td><td><?php echo (int) $dct_z['punkte']; ?></td></tr><?php endforeach; ?>
 				</tbody></table></div>
 			</details>
-			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+			<p class="klein"><?php echo dct_archiv_quelle() . ( $dct_bogen ? dct_lager_portraet_satz() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</div>
-		<script type="application/json" id="g-extra"><?php echo wp_json_encode( array( 'zeiten' => array_map( fn( $z ) => array( $z['jahr'], $z['liga'], $z['platz'], $z['s'], $z['u'], $z['n'], $z['tore'], $z['gegen'], $z['punkte'], $z['titel'], $z['laeuft'] ), $dct_zeiten ), 'titel' => dct_titel_liste(), 'storys' => (object) $dct_storys, 'start' => $dct_start, 'laufend' => $dct_neu, 'trainer' => array_map( fn( $t ) => array( $t[2], $t[3], $t[0] ), dct_trainer_liste() ), 'adresse' => dct_spielzeit_url( 1970 ), 'leute' => (object) dct_gladbacher_geburtsliste(), 'bis' => $dct_fertig ? end( $dct_fertig )['jahr'] : 0 ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
+		<script type="application/json" id="g-extra"><?php echo wp_json_encode( array( 'zeiten' => array_map( fn( $z ) => array( $z['jahr'], $z['liga'], $z['platz'], $z['s'], $z['u'], $z['n'], $z['tore'], $z['gegen'], $z['punkte'], $z['titel'], $z['laeuft'] ), $dct_zeiten ), 'titel' => dct_titel_liste(), 'storys' => (object) $dct_storys, 'start' => $dct_start, 'laufend' => $dct_neu, 'trainer' => array_map( fn( $t ) => array( $t[2], $t[3], $t[0], dct_bank_url( $t[0] ), $dct_wer[ 't:' . $t[0] ] ?? -1 ), dct_trainer_liste() ), 'bogen' => $dct_bogen ? array( $dct_bogen['url'], $dct_bogen['spalten'], $dct_bogen['zeilen'] ) : null, 'zettel' => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '', 'adresse' => dct_spielzeit_url( 1970 ), 'leute' => (object) dct_gladbacher_geburtsliste(), 'bis' => $dct_fertig ? end( $dct_fertig )['jahr'] : 0 ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 	</main>
 	<?php
 endwhile;

@@ -400,6 +400,10 @@ $pruefe( 'Archivbilder: Nur ein Finale heißt Finale', $l_finale, array() );
 foreach ( array_filter( dct_lager(), fn( $f ) => $f['g2'] ) as $f ) {
 	$pruefe( 'Zwei Porträts aus einem Foto: jeder bekommt seins', array_map( fn( $id ) => str_contains( dct_lager_gesicht( $id ), '-2-160.webp' ), array( $f['g'], $f['g2'] ) ), array( false, true ) );
 }
+// „Geburtstag“: Wer ein Porträt hat, steht auf dem Gesichterbogen, und kein Eintrag zeigt auf eine Stelle daneben.
+$t_bogen = dct_gesichter_bogen();
+$t_leute = array_merge( ...array_values( dct_gladbacher_geburtsliste() ) );
+$pruefe( 'Geburtstag: Gesichterbogen und Liste passen zusammen', $t_bogen ? array( count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 ) ), count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 && ( array_flip( $t_bogen['wer'] )[ $e[4] ] ?? '' ) !== basename( $e[1] ) && ! str_starts_with( $e[1], '/spieler/' ) ) ), count( array_filter( dct_gladbacher(), fn( $e ) => 10 === strlen( $e['g'] ) && dct_lager_gesicht( $e['id'] ) && ! isset( $t_bogen['wer'][ $e['id'] ] ) ) ) ) : array( count( array_filter( $t_leute, fn( $e ) => -1 !== $e[4] ) ) ), $t_bogen ? array( count( array_filter( array_keys( $t_bogen['wer'] ), fn( $w ) => ! str_starts_with( $w, 't:' ) ) ), 0, 0 ) : array( 0 ) );
 // Jedes kleine Porträt, das irgendwo neben einem Namen steht, braucht einen Nachweis mit Namen, Lizenz und Quelle.
 $l_koepfe = array_map( fn( $k ) => $k[2]['url'], dct_lager_portraets() );
 $l_neben  = array();

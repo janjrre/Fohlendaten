@@ -34,6 +34,9 @@ for name, titel, was, dabei in (
         z.writestr(f'{name}/fotos.json', json.dumps(fotos, ensure_ascii=False, separators=(',', ':')), zipfile.ZIP_DEFLATED)
         z.writestr(f'{name}/index.php', '<?php // Hier gibt es nichts zu sehen.\n')
         z.writestr(f'{name}/bilder/index.php', '<?php // Hier gibt es nichts zu sehen.\n')
+        if name == 'fohlendaten-fotos':  # Der Bogen mit allen kleinen Porträts, siehe werkzeuge/gesichter.php
+            z.write(os.path.join(HIER, 'gesichter.json'), f'{name}/gesichter.json', zipfile.ZIP_DEFLATED)
+            z.write(os.path.join(HIER, 'bilder', 'gesichter.webp'), f'{name}/bilder/gesichter.webp')
         for k in fotos:
             assert any(d.endswith('-640.webp') for d in dateien(k)), k
             for d in dateien(k):

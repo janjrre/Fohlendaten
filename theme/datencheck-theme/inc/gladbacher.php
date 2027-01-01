@@ -432,19 +432,20 @@ function dct_gladbacher_geburtstage() {
 	return $aus;
 }
 
-/** „Am 14. September geboren: Günter Netzer (1944) und …“ für das Kalenderblatt. Das Geburtsjahr stimmt auch bei denen, die nicht mehr leben. */
+/** „Am 14. September geboren“ mit Porträts und Jahrgang für das Kalenderblatt. Das Geburtsjahr stimmt auch bei denen, die nicht mehr leben. */
 function dct_gladbacher_geboren( $zeit ) {
 	$wer = dct_seite_url( 'gladbacher' ) ? dct_gladbacher_geburtstage()[ gmdate( 'md', $zeit ) ] ?? array() : array();
-	return $wer ? '<p class="blatt__geboren"><b>' . esc_html( 'Am ' . wp_date( 'j. F', $zeit, new DateTimeZone( 'UTC' ) ) . ' geboren:' ) . '</b> ' . dct_aufzaehlung( array_map( fn( $e ) => dct_gladbacher_link( $e ) . ' (' . (int) $e['g'] . ')', $wer ) ) . '</p>' : '';
+	return $wer ? '<p class="blatt__geboren"><b>' . esc_html( 'Am ' . wp_date( 'j. F', $zeit, new DateTimeZone( 'UTC' ) ) . ' geboren' ) . '</b></p><ul class="blatt__leute">' . implode( '', array_map( fn( $e ) => '<li>' . dct_lager_gesicht_immer( $e ) . '<span>' . dct_gladbacher_link( $e ) . ' <small>' . (int) $e['g'] . '</small></span></li>', $wer ) ) . '</ul>' : '';
 }
 
-/** Für die Seite „Geburtstag“: Monat und Tag => Listen aus Name, Kürzel in der Adresse, Geburtstag als Zahl, Jahre in Gladbach. */
+/** Für die Seite „Geburtstag“: Monat und Tag => Listen aus Name, Adresse, Geburtstag als Zahl, Jahre in Gladbach, Stelle auf dem Gesichterbogen (-1 ohne Porträt), Anfangsbuchstabe. */
 function dct_gladbacher_geburtsliste() {
 	if ( ! dct_seite_url( 'gladbacher' ) ) {
 		return array();
 	}
 	$start = home_url( '/' );
-	return array_map( fn( $l ) => array_map( fn( $e ) => array( $e['n'], str_replace( $start, '/', dct_gladbacher_url( $e['id'] ) ), (int) str_replace( '-', '', $e['g'] ), dct_gladbacher_zeit( $e ) ), $l ), dct_gladbacher_geburtstage() );
+	$bogen = dct_gesichter_bogen()['wer'] ?? array();
+	return array_map( fn( $l ) => array_map( fn( $e ) => array( $e['n'], str_replace( $start, '/', dct_gladbacher_url( $e['id'] ) ), (int) str_replace( '-', '', $e['g'] ), dct_gladbacher_zeit( $e ), $bogen[ $e['id'] ] ?? -1, mb_strtoupper( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) ), $l ), dct_gladbacher_geburtstage() );
 }
 
 /* ---------- Saison für Saison ---------- */
