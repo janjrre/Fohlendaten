@@ -61,7 +61,7 @@ function dct_serie( $spiele, $gilt ) {
  */
 function dct_zeitspanne( $a, $b ) {
 	$monat = fn( $t ) => wp_date( 'F', $t );
-	$jahr  = fn( $t ) => wp_date( 'Y', $t );
+	$jahr  = fn( $t ) => intdiv( dct_tag( $t ), 10000 );
 	if ( $jahr( $a ) !== $jahr( $b ) ) {
 		return $monat( $a ) . ' ' . $jahr( $a ) . ' bis ' . $monat( $b ) . ' ' . $jahr( $b );
 	}
@@ -95,7 +95,7 @@ function dct_serien() {
 		$zusatz  = $laeuft ? 'läuft noch' : '';
 		if ( ! array_diff( $jahre, $zweite ) ) {
 			// Kam die Serie in der zweiten Liga zustande, steht die längste aus der Bundesliga dabei.
-			$eins   = dct_serie( array_filter( $r[1], fn( $s ) => ! in_array( dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ), $zweite, true ) ), $r[2] );
+			$eins   = dct_serie( array_filter( $r[1], fn( $s ) => ! in_array( dct_spielzeit_von( dct_tag( $s['datum'] ) ), $zweite, true ) ), $r[2] );
 			$zusatz = ( $laeuft ? 'läuft noch, ' : '' ) . 'zweite Liga' . ( count( $eins ) > 1 ? '. In der Bundesliga waren es ' . count( $eins ) . ', ' . dct_zeitspanne( reset( $eins )['datum'], end( $eins )['datum'] ) : '' );
 		}
 		$liste[] = array( count( $serie ), $r[0], dct_zeitspanne( $a['datum'], $b['datum'] ), $zusatz );
@@ -167,7 +167,7 @@ function dct_spielzeile( $s, $story = null ) {
  * Hinweis auf das Spielarchiv mit einem kleinen Ergebnisfeld ohne Zahlen, sobald es die Seite gibt.
  */
 function dct_spielarchiv_hinweis() {
-	$seite = get_page_by_path( 'spielarchiv' );
+	$seite = dct_seite( 'spielarchiv' );
 	$alle  = $seite && 'publish' === get_post_status( $seite ) ? dct_alle_spiele() : array();
 	if ( count( $alle ) < 100 ) {
 		return '';

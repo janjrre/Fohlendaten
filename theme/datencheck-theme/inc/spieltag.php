@@ -457,7 +457,7 @@ function dct_spieltag_laeuft( $t ) {
  * Der Knopf in der Kopfzeile, solange Spiele laufen.
  */
 function dct_kopf_live() {
-	$seite = is_page( 'spieltag' ) && ! dct_spieltag_gewaehlt() ? null : get_page_by_path( 'spieltag' );
+	$seite = is_page( 'spieltag' ) && ! dct_spieltag_gewaehlt() ? null : dct_seite( 'spieltag' );
 	$l     = $seite && 'publish' === get_post_status( $seite ) ? dct_liga( true ) : null;
 	return $l && dct_spieltag_laeuft( dct_spieltag_jetzt( $l ) ) ? '<a class="kopf__live ist-live" href="' . esc_url( get_permalink( $seite ) ) . '">Live</a>' : '';
 }
@@ -466,7 +466,7 @@ function dct_kopf_live() {
  * Die Seite, solange der Spieltag nah ist: für Links von Startseite und Saisonseite.
  */
 function dct_spieltag_link() {
-	$seite = get_page_by_path( 'spieltag' );
+	$seite = dct_seite( 'spieltag' );
 	$l     = $seite && 'publish' === get_post_status( $seite ) ? dct_liga( true ) : null;
 	$t     = $l ? dct_spieltag_jetzt( $l ) : null;
 	if ( ! $t || ( empty( $t['nachholen'] ) && $t['bis'] + 14 * HOUR_IN_SECONDS < time() ) ) {

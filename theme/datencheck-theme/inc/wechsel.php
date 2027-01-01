@@ -10,7 +10,7 @@ function dct_wechsel_zeiten() {
 	static $aus = null;
 	if ( null === $aus ) {
 		$aus   = array();
-		$heute = dct_spielzeit_von( (int) wp_date( 'Ymd' ) );
+		$heute = dct_spielzeit_von( dct_tag() );
 		$weg   = array();
 		for ( $jahr = 1965; $jahr <= $heute; $jahr++ ) {
 			$w            = dct_mannschaft_wechsel( $jahr );

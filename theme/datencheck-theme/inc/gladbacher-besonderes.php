@@ -39,7 +39,7 @@ function dct_gladbacher_lage() {
 		$zeit = $tor[ $e['wer'] ] ?? 0;
 		if ( $zeit && ( $e['z'][0][0] ?? 0 ) > 1964 && 10 === strlen( $e['g'] ) ) {
 			$aus['tor'][ $id ]  = $zeit;
-			$aus['erst'][ $id ] = (int) date_diff( date_create( $e['g'] ), date_create( wp_date( 'Y-m-d', $zeit ) ) )->days;
+			$aus['erst'][ $id ] = (int) date_diff( date_create( $e['g'] ), date_create( dct_tag_iso( $zeit ) ) )->days;
 		}
 		$n = array_sum( array_map( fn( $l ) => (int) $l[1], $e['e'] ) );
 		if ( $n ) {
@@ -90,7 +90,7 @@ function dct_gladbacher_spieltag( $tag ) {
 	$text = 'am ' . wp_date( 'j. F Y', $zeit );
 	$jahr = (int) wp_date( 'Y', $zeit ) - ( (int) wp_date( 'n', $zeit ) < 7 ? 1 : 0 );
 	foreach ( dct_zettel( $jahr ) as $z ) {
-		if ( wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) {
+		if ( dct_tag( $z['zeit'] ) === (int) $tag ) {
 			$url = dct_zettel_url( $z, $jahr );
 			return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text );
 		}
@@ -359,7 +359,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		$hoch = array_filter( dct_trainer_spiele(), fn( $x ) => $mit_ihm( $x ) && $x['tore'] - $x['gegen'] > 3 );
 		usort( $hoch, fn( $a, $b ) => array( $b['tore'] - $b['gegen'], $b['tore'] ) <=> array( $a['tore'] - $a['gegen'], $a['tore'] ) );
 		if ( $hoch ) {
-			$rein( 30 + min( 12, $hoch[0]['tore'] - $hoch[0]['gegen'] ), 'hoch', $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Der höchste Ligasieg, als er im Kader stand: ' . esc_html( dct_gegen( $hoch[0] ) ) . ' ' . dct_gladbacher_spieltag( (int) wp_date( 'Ymd', $hoch[0]['datum'] ) ) . '.' );
+			$rein( 30 + min( 12, $hoch[0]['tore'] - $hoch[0]['gegen'] ), 'hoch', $hoch[0]['tore'] . ':' . $hoch[0]['gegen'], 'Der höchste Ligasieg, als er im Kader stand: ' . esc_html( dct_gegen( $hoch[0] ) ) . ' ' . dct_gladbacher_spieltag( dct_tag( $hoch[0]['datum'] ) ) . '.' );
 		}
 	}
 

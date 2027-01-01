@@ -51,7 +51,7 @@ function dct_tor_liste() {
  */
 function dct_tore_alt() {
 	$felder = array( 'wer', 'wo', 'wett', 'saison', 'zeit', 'gegner', 'heim', 'neutral', 'tore', 'gegen', 'elfer', 'bei', 'min', 'zum', 'dauer', 'kurz' );
-	$fest   = array_values( array_filter( dct_profil_zeiten(), fn( $p ) => ! $p['neu'] && ! get_option( 'dct_zettel_' . $p['jahr'] ) ) );
+	$fest   = array_values( array_filter( dct_profil_zeiten(), fn( $p ) => ! $p['neu'] && ! dct_zettel_eigene( $p['jahr'] ) ) );
 	$marke  = DCT_VERSION . '-' . md5( (string) wp_json_encode( array_column( $fest, 'liga', 'jahr' ) ) );
 	$da     = get_transient( 'dct_tore' );
 	if ( ! is_string( $da ) || ! str_starts_with( $da, $marke . "\n" ) ) {
@@ -113,7 +113,8 @@ function dct_torjaeger() {
 	if ( null !== $aus ) {
 		return $aus;
 	}
-	$aus = array();
+	$aus   = array();
+	$heute = array();
 	foreach ( dct_tor_liste() as $t ) {
 		if ( in_array( $t['wer'], array( '', 'Eigentor' ), true ) ) {
 			continue;
@@ -126,10 +127,11 @@ function dct_torjaeger() {
 		}
 		if ( 'liga' === $t['wo'] ) {
 			$s['elfer'] += (int) $t['elfer'];
-			$g                = dct_gegner_heute( dct_archiv_verein( $t['gegner'] ) ? dct_archiv_verein( $t['gegner'] ) : $t['gegner'] );
+			$heute[ $t['gegner'] ] ??= dct_gegner_heute( dct_archiv_verein( $t['gegner'] ) ?: $t['gegner'] );
+			$g                = $heute[ $t['gegner'] ];
 			$s['gegen'][ $g ] = ( $s['gegen'][ $g ] ?? 0 ) + 1;
 			$s['erst']      ??= $t;
-			$jahr             = (int) wp_date( 'Y', $t['zeit'] );
+			$jahr             = intdiv( dct_tag( $t['zeit'] ), 10000 );
 			if ( ! $s['zeiten'] || ( in_array( $s['wer'], DCT_ZURUECK, true ) && $t['saison'] - $s['letzt']['saison'] > 2 ) ) {
 				$s['zeiten'][] = array( $jahr, $jahr );
 			}

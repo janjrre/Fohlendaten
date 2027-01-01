@@ -11,7 +11,7 @@ $dct_vor   = dct_spieler_texte()[''];
 $dct_tore  = fn( $s ) => implode( '', array( $s['t'] ? ', ' . dct_menge( $s['t'], 'Tor', 'Tore' ) : '', $s['v'] ? ', ' . dct_menge( $s['v'], 'Vorlage', 'Vorlagen' ) : '' ) );
 $dct_noten = dct_spieler_hat( 'note' );
 $dct_dann  = dct_spieler_vergleich_url( '' );
-$dct_bild  = 'mannschaft-' . dct_spielzeit_von( (int) wp_date( 'Ymd' ) ); // Mannschaftsfoto der laufenden Saison, wenn es eins mit freier Lizenz gibt
+$dct_bild  = 'mannschaft-' . dct_spielzeit_von( dct_tag() ); // Mannschaftsfoto der laufenden Saison, wenn es eins mit freier Lizenz gibt
 $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $dct_daten['spiele'][0][0] ?? '' ) );
 ?>
 <main id="main" class="profis" style="--n:<?php echo count( dct_spieler_liga() ); ?>">

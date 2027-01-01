@@ -521,14 +521,14 @@ add_action( 'template_redirect', function () {
 // Nach dem stündlichen Abruf und beim Veröffentlichen gleich zeichnen, dann wartet niemand darauf.
 add_action( 'dct_saison_abruf', function () {
 	foreach ( array_keys( dct_tb_seiten() ) as $name ) {
-		$k = dct_tb_angaben( get_page_by_path( $name ) );
+		$k = dct_tb_angaben( dct_seite( $name ) );
 		if ( $k ) {
 			dct_tb_datei( $k );
 		}
 	}
 	$jahr = (int) ( dct_saison()['jahr'] ?? 0 );
 	$kurz = array_key_last( dct_zettel( $jahr ) );
-	$k    = $kurz ? dct_tb_angaben( get_page_by_path( 'saison' ), $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz ) : null;
+	$k    = $kurz ? dct_tb_angaben( dct_seite( 'saison' ), $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz ) : null;
 	if ( $k ) {
 		dct_tb_datei( $k );
 	}

@@ -27,7 +27,7 @@ $dct_album  = dct_album_seite();
 $dct_blick  = $dct_story && ! $dct_fotos ? dct_foto( $dct_story ) : null;
 $dct_lager  = $dct_fotos || $dct_blick ? null : dct_lager_zum_spiel( $dct_z );
 $dct_schal  = $dct_fotos || $dct_blick || $dct_lager ? '' : dct_schal_stelle( $dct_z );
-$dct_archiv = get_page_by_path( 'spielarchiv' );
+$dct_archiv = dct_seite( 'spielarchiv' );
 $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $dct_z['pokal'] ? get_permalink( $dct_archiv ) . '#' . http_build_query( array( 'ergebnis' => "$dct_wir-$dct_die" ) ) : '';
 ?>
 <main id="main" class="zettel">

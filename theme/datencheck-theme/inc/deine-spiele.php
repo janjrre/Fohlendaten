@@ -7,14 +7,14 @@ defined( 'ABSPATH' ) || exit;
 
 /** Die Seite „Deine Spiele“, null, solange sie nicht veröffentlicht ist. */
 function dct_dein_seite() {
-	$seite = get_page_by_path( 'deine-spiele' );
+	$seite = dct_seite( 'deine-spiele' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 
 /** Häkchen auf dem Spielzettel: „Ich war im Stadion“. Ohne JavaScript bleibt es unsichtbar, gespeichert wird erst beim Antippen und nur im Browser. */
 function dct_dabei( $z ) {
 	$seite = dct_dein_seite();
-	if ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_OHNE_ZUSCHAUER, true ) ) {
+	if ( in_array( dct_tag( $z['zeit'] ), DCT_OHNE_ZUSCHAUER, true ) ) {
 		return '<p class="imstadion"><span>Wegen Corona durfte niemand ins Stadion.</span></p>';
 	}
 	if ( ! $seite || ! $z['tore'] ) {
@@ -50,7 +50,7 @@ function dct_dein_alle() {
 	$alle = array();
 	$zu   = function ( $s, $rest ) use ( &$alle ) {
 		// Steht in den Quellen nur der Monat, bekommen Heim- und Auswärtsspiel zwei verschiedene Tage, damit man beide antippen kann.
-		$tag          = ( $s['sicher'] ?? true ) ? (int) wp_date( 'Ymd', $s['datum'] ) : (int) wp_date( 'Ym', $s['datum'] ) * 100 + ( $s['heim'] ? 16 : 15 );
+		$tag          = ( $s['sicher'] ?? true ) ? dct_tag( $s['datum'] ) : (int) wp_date( 'Ym', $s['datum'] ) * 100 + ( $s['heim'] ? 16 : 15 );
 		$alle[ $tag ] = $rest + array( 'tag' => $tag, 'wo' => (int) $s['heim'], 'gegner' => $s['gegner'], 'tore' => (int) $s['tore'], 'gegen' => (int) $s['gegen'], 'saison' => dct_spielzeit_von( $tag ), 'ort' => '', 'art' => '', 'dazu' => '', 'sicher' => $s['sicher'] ?? true, 'reihe' => 1 );
 	};
 	foreach ( dct_trainer_spiele() as $s ) {
@@ -65,7 +65,7 @@ function dct_dein_alle() {
 	}
 	// Pokalspiele der laufenden Saison, die noch nicht in daten/pokal.json stehen.
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
-		$tag = (int) wp_date( 'Ymd', $s['zeit'] );
+		$tag = dct_tag( $s['zeit'] );
 		if ( $s['pokal'] && $s['tore'] && ! isset( $alle[ $tag ] ) ) {
 			$zu( array( 'datum' => $s['zeit'], 'heim' => $s['heim'] ? 1 : 0, 'gegner' => $s['gegner'], 'tore' => $s['tore'][0], 'gegen' => $s['tore'][1] ), array( 'art' => 'DFB-Pokal, ' . $s['runde'] ) );
 		}
@@ -83,7 +83,7 @@ function dct_dein_anders() {
 	$aus = array();
 	foreach ( array_column( dct_archiv()['zeiten'], 0 ) as $jahr ) {
 		foreach ( dct_zettel_frueher( $jahr, false ) as $kurz => $z ) {
-			$tag = $z['sicher'] ?? true ? (int) wp_date( 'Ymd', $z['zeit'] ) : (int) wp_date( 'Ym', $z['zeit'] ) * 100 + ( $z['heim'] ? 16 : 15 );
+			$tag = $z['sicher'] ?? true ? dct_tag( $z['zeit'] ) : (int) wp_date( 'Ym', $z['zeit'] ) * 100 + ( $z['heim'] ? 16 : 15 );
 			if ( dct_spielzeit_von( $tag ) !== $jahr || dct_zettel_kurz( array( 'heim' => $z['heim'] || ! empty( $z['neutral'] ), 'nochmal' => '' ) + $z ) !== $kurz ) {
 				$aus[ $tag ] = $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz;
 			}

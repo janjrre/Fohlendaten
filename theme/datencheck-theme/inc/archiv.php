@@ -22,7 +22,7 @@ function dct_archiv() {
  * solange es die nicht gibt, gleich hier.
  */
 function dct_archiv_quelle() {
-	$seite = get_page_by_path( 'bildnachweise' );
+	$seite = dct_seite( 'bildnachweise' );
 	return $seite && 'publish' === get_post_status( $seite ) ? 'Ergebnisse: RSSSF und OpenLigaDB, abgeglichen mit dem DFB. <a href="' . esc_url( get_permalink( $seite ) ) . '#zahlen">Alle&nbsp;Quellen und Verfasser</a>.' : dct_archiv_quelle_lang();
 }
 
@@ -73,8 +73,11 @@ function dct_gegner_den( $name ) {
  * „Bayern München“ ist Bayern. Fortuna Köln und der VfB Leipzig bleiben eigene Vereine.
  */
 function dct_archiv_verein( $name ) {
+	static $da = array();
+	return $da[ $name ] ??= dct_archiv_verein_suchen( trim( $name ) );
+}
+function dct_archiv_verein_suchen( $name ) {
 	$alle = dct_archiv()['gegner'];
-	$name = trim( $name );
 	if ( in_array( $name, $alle, true ) ) {
 		return $name;
 	}
@@ -201,7 +204,7 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 }
 
 function dct_geburtstag_link() {
-	$seite = get_page_by_path( 'geburtstag' );
+	$seite = dct_seite( 'geburtstag' );
 	return $seite && 'publish' === get_post_status( $seite ) && dct_archiv()['spiele'] ? get_permalink( $seite ) : '';
 }
 

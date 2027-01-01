@@ -110,7 +110,7 @@ function dct_grenzbild( $grenzen, $punkte ) {
  * Link zum Rechner, sobald es die Seite gibt und noch Ligaspiele offen sind.
  */
 function dct_rechner_link() {
-	$seite = get_page_by_path( 'rettungsrechner' );
+	$seite = dct_seite( 'rettungsrechner' );
 	$d     = dct_saison();
 	return $seite && $d && 'publish' === get_post_status( $seite ) && ( $d['liga'] ?? 'bl1' ) === 'bl1' && dct_ligaspiele( $d, false ) && dct_platz( $d ) >= 12 ? get_permalink( $seite ) : '';
 }

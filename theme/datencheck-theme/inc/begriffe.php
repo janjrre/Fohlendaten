@@ -32,7 +32,7 @@ function dct_begriffe() {
 		return $liste;
 	}
 	$liste = array();
-	$seite = get_page_by_path( 'begriffe' );
+	$seite = dct_seite( 'begriffe' );
 	if ( $seite && 'publish' === get_post_status( $seite ) && preg_match_all( '#<p[^>]*>(.*?)</p>#s', $seite->post_content, $t ) ) {
 		$liste = array_values( array_filter( array_map( 'dct_begriff', $t[1] ) ) );
 	}
@@ -60,7 +60,7 @@ function dct_begriff_muster( $wort ) {
  */
 function dct_begriffe_verlinken( $inhalt, &$benutzt ) {
 	$offen = array();
-	$url   = get_permalink( get_page_by_path( 'begriffe' ) );
+	$url   = get_permalink( dct_seite( 'begriffe' ) );
 	foreach ( dct_begriffe() as $b ) {
 		foreach ( $b['worte'] as $w ) {
 			$offen[] = array( mb_strlen( $w ), dct_begriff_muster( $w ), $b );
@@ -130,7 +130,7 @@ function dct_begriff_karten() {
 	$html = '';
 	foreach ( $GLOBALS['dct_begriffe_hier'] ?? array() as $b ) {
 		$html .= '<div class="begriff-karte" id="' . esc_attr( $b['id'] ) . '" popover hidden role="dialog" aria-label="' . esc_attr( $b['name'] ) . '" tabindex="-1">' . dct_begriff_bild( $b['id'] ) . '<p>' . wp_kses( $b['html'], array( 'strong' => array(), 'em' => array() ) ) . '</p>'
-			. '<p class="begriff-karte__fuss"><a class="pfeil" href="' . esc_url( get_permalink( get_page_by_path( 'begriffe' ) ) ) . '">Alle Begriffe</a><button type="button">Schließen</button></p></div>';
+			. '<p class="begriff-karte__fuss"><a class="pfeil" href="' . esc_url( get_permalink( dct_seite( 'begriffe' ) ) ) . '">Alle Begriffe</a><button type="button">Schließen</button></p></div>';
 	}
 	return $html;
 }

@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
 function dct_amt_praesidenten() {
 	$p = fn( $name, $zeit, $satz, $wer = '' ) => compact( 'name', 'zeit', 'satz', 'wer' );
 	return array(
-		$p( 'Rainer Bonhof', array( array( 20240319, 0 ) ), 'Mit 17 kam er als Stürmer, mit 71 wurde er Präsident. Dazwischen wurde er mit Gladbach viermal Meister und 1974 Weltmeister, und ab November 1998 war er zehn Monate lang Trainer.', 'rainer-bonhof' ),
+		$p( 'Rainer Bonhof', array( array( 20240319, 0 ) ), 'Mit 18 kam er als Stürmer, mit 71 wurde er Präsident. Dazwischen wurde er mit Gladbach viermal Meister und 1974 Weltmeister, und ab November 1998 war er zehn Monate lang Trainer.', 'rainer-bonhof' ),
 		$p( 'Rolf Königs', array( array( 20040406, 20240319 ) ), 'Als er anfing, hatte der Verein mehr als 20 Millionen Euro Schulden. In seiner Amtszeit wurden sie abgebaut. Seit April 2024 ist er Ehrenpräsident.' ),
 		$p( 'Adalbert Jordan', array( array( 19990908, 20040327 ) ), 'Der Bauunternehmer trieb den Bau des neuen Stadions voran. Er starb im März 2004, vier Monate vor der Eröffnung. Eine Straße am Borussia-Park heißt nach ihm.' ),
 		$p( 'Wilfried Jacobs', array( array( 19971001, 19990908 ) ), 'Im Hauptberuf leitete er die AOK Rheinland. Gut drei Monate nach dem Abstieg bat er darum, das Amt aus beruflichen Gründen abgeben zu dürfen.' ),
 		$p( 'Karl-Heinz Drygalsky', array( array( 19920827, 19970930 ) ), 'Zwanzig Jahre lang brachte er als Konditionstrainer die Mannschaften von Weisweiler bis Gelsdorf in Form. Danach wählte ihn der Verein zum Präsidenten. Nach mehreren Auseinandersetzungen mit Manager Rüssmann hörte er auf.' ),
 		$p( 'Helmut Beyer', array( array( 19620425, 19920717 ) ), 'Der Sohn eines Textilfabrikanten hatte einen Grundsatz: nie mehr ausgeben, als hereinkommt. Acht von zehn Titeln holte Gladbach in seinen dreißig Jahren. Als im Juli 1992 Manager Rüssmann beurlaubt wurde, trat er neun Tage später zurück.' ),
 		$p( 'Udo Schulten', array( array( 1961, 19620425 ) ), 'Er blieb eine Saison. Gladbach wurde Dreizehnter der Oberliga West.' ),
-		$p( 'Paul Wernecke', array( array( 1957, 1961 ) ), 'In seine Zeit fällt der erste Titel in ganz Deutschland: Im Oktober 1960 gewann Gladbach den Pokal.' ),
+		$p( 'Paul Wernecke', array( array( 1957, 1961 ) ), 'In seine Zeit fällt der erste deutschlandweite Titel: Im Oktober 1960 gewann Gladbach den Pokal.' ),
 		$p( 'Theo Grams', array( array( 1953, 1954 ) ), 'Ein Jahr lang Präsident, dann übernahm wieder sein Vorgänger.' ),
 		$p( 'Edmund Pulheim', array( array( 1954, 1957 ), array( 1948, 1953 ) ), 'Der erste Präsident nach dem Krieg. In den zwanziger Jahren hatte er selbst für Gladbach gespielt. 1949 schloss sich der Verein unter ihm den Klubs an, die ihre Spieler bezahlen durften.', 'edmund-pulheim' ),
 	);
@@ -31,7 +31,7 @@ function dct_amt_manager() {
 	$m = fn( $name, $zeit, $satz, $wer = '', $jahre = '' ) => compact( 'name', 'zeit', 'satz', 'wer', 'jahre' );
 	return array(
 		$m( 'Rouven Schröder', array( array( 20251014, 0 ) ), 'Er kam aus Salzburg, zwei Wochen nach dem Rücktritt seines Vorgängers.' ),
-		$m( 'Roland Virkus', array( array( 20220214, 20250930 ) ), 'Der Mönchengladbacher hatte seit 1990 im Nachwuchs des Vereins gearbeitet, bevor er auf Eberl folgte. Zwei Wochen nach der Trennung von Trainer Seoane trat er zurück.' ),
+		$m( 'Roland Virkus', array( array( 20220214, 20250930 ) ), 'Der Mönchengladbacher hatte seit 1990 im Nachwuchs des Vereins gearbeitet, bevor er auf Eberl folgte. Zwei Wochen nach der Trennung von Trainer Seoane trat er zurück. Seit Juli 2026 ist er wieder da und sucht für den Verein nach Trainern.' ),
 		$m( 'Max Eberl', array( array( 20081019, 20220128 ) ), 'Gekommen war er 1999 als Rechtsverteidiger. Als Sportdirektor holte er 2011 Lucien Favre, und dreimal ging es in die Champions League. Im Januar 2022 hörte er erschöpft auf.', 'max-eberl' ),
 		$m( 'Christian Ziege', array( array( 20070308, 20081018 ) ), 'Den Abstieg 2007 konnte er nicht mehr verhindern. Die Mannschaft, die er danach fast komplett neu zusammenstellte, stieg sofort wieder auf. Im Herbst darauf gab er den Posten ab und wurde Co-Trainer.', 'christian-ziege' ),
 		$m( 'Peter Pander', array( array( 20050421, 20070308 ) ), 'Als Manager des VfL Wolfsburg hatte er 1995 das Pokalfinale gegen Gladbach 0:3 verloren. Zehn Jahre später kam er selbst.' ),
@@ -73,9 +73,12 @@ function dct_amt_ausruester() {
 	);
 }
 
+/** Zwei Tage, bei denen sich die Quellen nicht einig sind. Gerechnet wird mit dem Tag aus der Liste, auf der Seite steht es so. */
+const DCT_AMT_ETWA = array( 19990131 => 'Ende Januar 1999', 19990201 => 'Anfang 1999' );
+
 /** Ein Tag als Zahl JJJJMMTT. Wo nur das Jahr bekannt ist, zählt der 1. Juli, 0 ist heute. */
 function dct_amt_tag( $tag ) {
-	return $tag ? ( $tag < 10000 ? $tag * 10000 + 701 : $tag ) : (int) wp_date( 'Ymd' );
+	return $tag ? ( $tag < 10000 ? $tag * 10000 + 701 : $tag ) : dct_tag();
 }
 
 /** Jahre zwischen zwei Tagen, mit Nachkommastellen. */
@@ -86,7 +89,7 @@ function dct_amt_jahre( $von, $bis ) {
 
 /** „25. April 1962 bis 17. Juli 1992“, „1957 bis 1961“, „seit 19. März 2024“. */
 function dct_amt_zeit( $paar ) {
-	$sag = fn( $t ) => $t < 10000 ? (string) $t : wp_date( 'j. F Y', gmmktime( 12, 0, 0, intdiv( $t, 100 ) % 100, $t % 100, intdiv( $t, 10000 ) ) );
+	$sag = fn( $t ) => DCT_AMT_ETWA[ $t ] ?? ( $t < 10000 ? (string) $t : wp_date( 'j. F Y', gmmktime( 12, 0, 0, intdiv( $t, 100 ) % 100, $t % 100, intdiv( $t, 10000 ) ) ) );
 	return $paar[1] ? $sag( $paar[0] ) . ' bis ' . $sag( $paar[1] ) : 'seit ' . $sag( $paar[0] );
 }
 
@@ -205,8 +208,8 @@ function dct_amt_eintrag( $e ) {
 	if ( $trainer ) {
 		$zahlen .= '<div><dt>' . ( count( $trainer ) > 1 ? count( $trainer ) . "\u{a0}Trainer" : 'Trainer' ) . '</dt><dd>' . dct_aufzaehlung( $trainer ) . '</dd></div>';
 	}
-	if ( null !== $wert[1] ) {
-		$zahlen .= '<div><dt>Bundesliga</dt><dd>' . esc_html( number_format( $wert[1], 2, ',', '.' ) . ' Punkte je Spiel' ) . '</dd></div>';
+	if ( $wert[0] ) {
+		$zahlen .= '<div><dt>Bundesliga</dt><dd>' . esc_html( null === $wert[1] ? dct_menge( $wert[0], 'Spiel', 'Spiele' ) . ', zu wenige für einen Schnitt' : number_format( $wert[1], 2, ',', '.' ) . ' Punkte je Spiel' ) . '</dd></div>';
 	}
 	return '<li id="' . esc_attr( dct_amt_anker( $e['name'] ) ) . '" tabindex="-1"' . ( $bild ? ' class="hat-gesicht"' : '' ) . ' style="--j:' . round( min( 30, $jahre ), 1 ) . '"><p class="amt__dauer"><b>' . esc_html( $dauer[0] ) . '</b> <span>' . esc_html( $dauer[1] ) . '</span></p>'
 		. '<div class="amt__wer"><h3>' . ( $da ? dct_gladbacher_link( dct_gladbacher()[ $e['wer'] ], $e['name'] ) : esc_html( $e['name'] ) ) . '</h3><p class="amt__zeit">' . esc_html( implode( ' und ', array_map( 'dct_amt_zeit', array_reverse( $e['zeit'] ) ) ) ) . '</p>'
@@ -223,8 +226,11 @@ function dct_amt_schicht( $von, $bis, $oben, $unten ) {
 	return $u > $o ? array( round( $o, 2 ), round( $u - $o, 2 ) ) : null;
 }
 
-/** Eine Spalte. Jedes Stück: array( von, bis, kurzer Name, voller Name, Adresse, Jahre ). */
-function dct_amt_spalte( $titel, $klasse, $stuecke, $oben, $unten, $leer = '' ) {
+/**
+ * Eine Spalte. Jedes Stück: array( von, bis, kurzer Name, voller Name, Adresse, Jahre ). Ganz kurze Zeiten bekommen kleine Schrift, unter fünf Monaten bleibt
+ * der Kasten leer und verrät den Namen erst mit der Maus. $leer erklärt, warum unten nichts mehr kommt, und steht dort, wo es keine bunten Streifen trifft.
+ */
+function dct_amt_spalte( $titel, $klasse, $stuecke, $oben, $unten, $leer = '', $ab = 0 ) {
 	$html = '';
 	$tief = 0;
 	foreach ( $stuecke as $s ) {
@@ -235,11 +241,11 @@ function dct_amt_spalte( $titel, $klasse, $stuecke, $oben, $unten, $leer = '' ) 
 		$tief  = max( $tief, $w[0] + $w[1] );
 		$vorn  = str_ends_with( $s[3], $s[2] ) && $s[3] !== $s[2] ? '<span class="screen-reader-text">' . esc_html( substr( $s[3], 0, -strlen( $s[2] ) ) ) . '</span>' : '';
 		$name  = $vorn . esc_html( $s[2] );
-		$kurz  = $w[1] < .72;
-		$html .= '<li' . ( $s[1] ? '' : ' class="ist-jetzt"' ) . ' style="--o:' . $w[0] . ';--h:' . $w[1] . '"><p' . ( $kurz ? ' class="screen-reader-text"' : '' ) . '>' . ( $s[4] && $w[1] >= .9 ? '<a href="' . esc_url( $s[4] ) . '">' . $name . '</a>' : $name ) . ' <small' . ( $w[1] < 1.9 ? ' class="screen-reader-text"' : '' ) . '>' . esc_html( $s[5] ) . '</small></p></li>';
+		$kurz  = $w[1] < .72 ? ( $w[1] < .42 ? 'screen-reader-text' : 'ist-flach' ) : '';
+		$html .= '<li' . ( $s[1] ? '' : ' class="ist-jetzt"' ) . ( $kurz ? ' title="' . esc_attr( $s[3] . ', ' . $s[5] ) . '"' : '' ) . ' style="--o:' . $w[0] . ';--h:' . $w[1] . '"><p' . ( $kurz ? ' class="' . $kurz . '"' : '' ) . '>' . ( $s[4] && $w[1] >= .9 ? '<a href="' . esc_url( $s[4] ) . '">' . $name . '</a>' : $name ) . ' <small' . ( $w[1] < 1.9 ? ' class="screen-reader-text"' : '' ) . '>' . esc_html( $s[5] ) . '</small></p></li>';
 	}
 	$rest = $oben - $unten + 1 - $tief;
-	$html .= '' !== $leer && $rest > 3 ? '<li class="ist-leer" style="--o:' . round( $tief, 2 ) . ';--h:' . round( $rest, 2 ) . '"><p>' . esc_html( $leer ) . '</p></li>' : '';
+	$html .= '' !== $leer && $rest > 3 ? '<li class="ist-leer" style="--o:' . round( $tief, 2 ) . ';--h:' . round( $rest, 2 ) . '"><p style="--l:' . ( $ab ? max( 0, round( $oben - $ab - $tief ) ) : 0 ) . '">' . esc_html( $leer ) . '</p></li>' : '';
 	return '<div class="kern__spalte kern__spalte--' . $klasse . '"><h2 class="screen-reader-text">' . esc_html( $titel ) . '</h2><ol>' . $html . '</ol></div>';
 }
 
@@ -260,12 +266,14 @@ function dct_amt_kern_html() {
 		$url   = dct_spielzeit_url( $jahr );
 		$name  = dct_zeit_name( $jahr );
 		$text  = '<span>' . substr( $name, 0, 2 ) . '</span>' . substr( $name, 2 );
+		// Auf dem Handy ist bei zwei Titeln nur für „Meister, UEFA“ Platz.
+		sort( $z[2] );
 		$titel = implode( ', ', array_map( fn( $t ) => array( 'Pokalsieger' => 'Pokal', 'UEFA-Cup-Sieger' => 'UEFA-Cup' )[ $t ] ?? $t, $z[2] ) );
 		$html .= '<li' . ( $z[2] ? ' class="ist-titel"' : ( 2 === $z[1] ? ' class="ist-zweite"' : '' ) ) . '>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $text . '</a>' : '<span class="kern__ohne">' . $text . '</span>' )
-			. ' <b><span class="screen-reader-text">Platz </span>' . (int) $z[0] . '.</b> ' . ( $titel ? '<em>' . esc_html( $titel ) . '</em>' : '' ) . ( 2 === $z[1] ? '<span class="screen-reader-text">zweite Liga</span>' : '' ) . '</li>';
+			. ' <b><span class="screen-reader-text">Platz </span>' . (int) $z[0] . '.</b> ' . ( $titel ? '<em>' . ( count( $z[2] ) > 1 ? preg_replace( '/-\x{2060}?Cup/u', '<span>$0</span>', esc_html( $titel ) ) : esc_html( $titel ) ) . '</em>' : '' ) . ( 2 === $z[1] ? '<span class="screen-reader-text">zweite Liga</span>' : '' ) . '</li>';
 	}
 	$jahr   = fn( $t ) => intdiv( dct_amt_tag( $t ), 10000 );
-	$spanne = fn( $von, $bis ) => $bis ? $jahr( $von ) . '–' . ( $jahr( $bis ) ) : 'seit ' . $jahr( $von );
+	$spanne = fn( $von, $bis ) => $bis ? $jahr( $von ) . ( $jahr( $von ) === $jahr( $bis ) ? '' : '–' . $jahr( $bis ) ) : 'seit ' . $jahr( $von );
 	$amt    = function ( $leute ) use ( $spanne ) {
 		$aus = array();
 		foreach ( $leute as $e ) {
@@ -284,8 +292,8 @@ function dct_amt_kern_html() {
 		. dct_amt_spalte( 'Präsidenten', 'praesident', $amt( dct_amt_praesidenten() ), $oben, $unten )
 		. dct_amt_spalte( 'Manager', 'manager', $amt( dct_amt_manager() ), $oben, $unten, 'Bis 1966 gab es keinen Manager' )
 		. dct_amt_spalte( 'Trainer', 'trainer', $trainer, $oben, $unten )
-		. dct_amt_spalte( 'Auf der Brust', 'brust', $brust, $oben, $unten, 'Bis 1976 stand nichts auf der Brust' )
-		. dct_amt_spalte( 'Ausrüster', 'ausruester', $puma, $oben, $unten, 'Noch kein fester Ausrüster' )
+		. dct_amt_spalte( 'Auf der Brust', 'brust', $brust, $oben, $unten, 'Bis 1976 stand nichts auf der Brust', 1968 )
+		. dct_amt_spalte( 'Ausrüster', 'ausruester', $puma, $oben, $unten, 'Vor 1976 ist kein Vertrag belegt', 1968 )
 		. '</div></div>';
 }
 

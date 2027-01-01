@@ -281,7 +281,7 @@ add_filter( 'dcw_seo_graph', function ( $graph ) {
 				$graph[ $i ]['mainEntity'] = array( '@id' => $spiel['@id'] );
 			}
 		}
-		$zeiten = get_page_by_path( 'spielzeiten' );
+		$zeiten = dct_seite( 'spielzeiten' );
 		$url    = dct_zettel_alt( $z ) ? dct_spielzeit_url( $z['jahr'] ) : '';
 		if ( 'BreadcrumbList' === ( $teil['@type'] ?? '' ) && $url && $zeiten && 3 === count( $teil['itemListElement'] ) ) {
 			$pfad = array( $teil['itemListElement'][0], array( 'name' => 'Spielzeiten', 'item' => get_permalink( $zeiten ) ), array( 'name' => dct_zeit_name( $z['jahr'] ), 'item' => $url ), $teil['itemListElement'][2] );

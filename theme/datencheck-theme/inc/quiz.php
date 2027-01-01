@@ -41,7 +41,7 @@ add_shortcode( 'quiz', function ( $a, $inhalt = '' ) {
 	if ( ! $n ) {
 		return '<p>Die Fragen kommen mit den ersten Geschichten.</p>';
 	}
-	$kull = get_category_by_slug( 'kull' );
+	$kull = dct_kategorie( 'kull' );
 	$html = '';
 	foreach ( $fragen as $i => $f ) {
 		$knoepfe = '';
@@ -64,6 +64,6 @@ add_shortcode( 'quiz', function ( $a, $inhalt = '' ) {
  * Link zum Quiz, sobald es die Seite gibt.
  */
 function dct_quiz_link() {
-	$seite = get_page_by_path( 'quiz' );
+	$seite = dct_seite( 'quiz' );
 	return $seite && 'publish' === get_post_status( $seite ) ? '<p class="quiz-link"><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Quiz: ' . esc_html( get_the_title( $seite ) ) . '</a></p>' : '';
 }

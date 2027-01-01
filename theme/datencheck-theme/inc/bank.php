@@ -54,7 +54,7 @@ function dct_bank_link( $name ) {
 
 /** „Gladbachs Trainer Hennes Weisweiler“ zu einem Spieltag, der Name mit Link. */
 function dct_bank_am( $zeit ) {
-	return 'Gladbachs Trainer ' . dct_bank_link( dct_trainer_liste()[ dct_trainer_am( (int) wp_date( 'Ymd', $zeit ) ) ][0] );
+	return 'Gladbachs Trainer ' . dct_bank_link( dct_trainer_liste()[ dct_trainer_am( dct_tag( $zeit ) ) ][0] );
 }
 
 add_action( 'wp', function () {
@@ -105,7 +105,7 @@ function dct_bank_rechne( $b ) {
 		}
 		foreach ( dct_titel_liste() as $t ) {
 			if ( $t[0] >= $von[2] && ( ! $von[3] || $t[0] <= $von[3] ) ) {
-				$titel[ intdiv( $t[0], 10000 ) ] = dct_bank_zuletzt( $spiele, $i, fn( $s ) => (int) wp_date( 'Ymd', $s['datum'] ) <= $t[0] );
+				$titel[ intdiv( $t[0], 10000 ) ] = dct_bank_zuletzt( $spiele, $i, fn( $s ) => dct_tag( $s['datum'] ) <= $t[0] );
 			}
 		}
 		foreach ( $a['auf'] as $jahr ) {
@@ -144,7 +144,7 @@ function dct_bank_zuletzt( $spiele, $zeit, $passt ) {
 /** Ob ein Tag in eine der Amtszeiten fällt. */
 function dct_bank_seins( $b, $zeit ) {
 	static $nr    = array();
-	$nr[ $zeit ] ??= dct_trainer_am( (int) wp_date( 'Ymd', $zeit ) );
+	$nr[ $zeit ] ??= dct_trainer_am( dct_tag( $zeit ) );
 	return in_array( $nr[ $zeit ], array_column( $b['zeiten'], 'nr' ), true );
 }
 
@@ -413,9 +413,9 @@ function dct_bank_danach( $s ) {
 
 /** Der ganze Spielzettel zu einem Spiel, mit der Torfolge. Null, wenn er fehlt. */
 function dct_bank_zettel( $s ) {
-	$tag = wp_date( 'Ymd', $s['datum'] );
+	$tag = dct_tag( $s['datum'] );
 	foreach ( dct_zettel( $s['saison'] ) as $z ) {
-		if ( (bool) $z['pokal'] === ! empty( $s['wett'] ) && wp_date( 'Ymd', $z['zeit'] ) === $tag ) {
+		if ( (bool) $z['pokal'] === ! empty( $s['wett'] ) && dct_tag( $z['zeit'] ) === $tag ) {
 			return $z;
 		}
 	}

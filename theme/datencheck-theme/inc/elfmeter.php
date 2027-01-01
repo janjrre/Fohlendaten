@@ -19,7 +19,7 @@ function dct_elfer_daten() {
  * Die Schüsse eines Spiels, null ohne Liste. Der Tag ist die Zeit aus dct_pokal() oder von einem Spielzettel.
  */
 function dct_elfer( $zeit ) {
-	return dct_elfer_daten()[ wp_date( 'Ymd', $zeit ) ] ?? null;
+	return dct_elfer_daten()[ dct_tag( $zeit ) ] ?? null;
 }
 
 /** „vorbei“, „gehalten“, „an den Pfosten“. Wo keine Quelle mehr sagt, nur „vergeben“. */

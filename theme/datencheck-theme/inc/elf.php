@@ -6,7 +6,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function dct_elf_seite() {
-	$seite = get_page_by_path( 'deine-elf' );
+	$seite = dct_seite( 'deine-elf' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

@@ -103,7 +103,7 @@ function dct_raetsel_linie( $z, $lesen = true ) {
 }
 
 function dct_raetsel_seite() {
-	$seite = get_page_by_path( 'raetsel' );
+	$seite = dct_seite( 'raetsel' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

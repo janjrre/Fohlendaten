@@ -294,8 +294,8 @@ function dct_rekord_hoechster() {
 
 /** Die Tore eines Ligaspiels der Reihe nach: Liste aus array( Minute, Schütze ). Leer, wenn die Torfolge fehlt. */
 function dct_rekord_tore( $s ) {
-	$tag  = wp_date( 'Ymd', $s['datum'] );
-	$z    = current( array_filter( dct_zettel( dct_spielzeit_von( (int) $tag ) ), fn( $z ) => ! $z['pokal'] && wp_date( 'Ymd', $z['zeit'] ) === $tag ) );
+	$tag  = dct_tag( $s['datum'] );
+	$z    = current( array_filter( dct_zettel( dct_spielzeit_von( $tag ) ), fn( $z ) => ! $z['pokal'] && dct_tag( $z['zeit'] ) === $tag ) );
 	$lauf = $z ? ( $z['lauf'] ?? dct_zettel_tisch( $z )['lauf'] ?? null ) : null;
 	return array_map( fn( $t ) => array( min( $t[1] ? 45 : 90, $t[0] ), $t[3] ), array_values( $lauf ? $lauf : array() ) );
 }

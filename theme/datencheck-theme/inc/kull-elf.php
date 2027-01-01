@@ -93,7 +93,7 @@ function dct_elf_mannschaft( $post ) {
 		}
 		$html .= '</ol>';
 	}
-	$kat = get_category_by_slug( 'kull' );
+	$kat = dct_kategorie( 'kull' );
 	return $html . '<p class="mannschaft__quelle">Aufstellung: <a href="' . esc_url( $s['quelle'][1] ) . '" rel="noopener">' . esc_html( $s['quelle'][0] ) . '</a></p>'
 		. ( $kat && dct_elf_dabei() ? dct_wege( array( array( get_category_link( $kat ) . '#dabei', 'Wer in welchem Spiel dabei war' ) ) ) : '' ) . '</div></section>';
 }

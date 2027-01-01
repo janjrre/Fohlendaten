@@ -70,7 +70,7 @@ function dct_trainer_spiele() {
 		$stelle = array();
 		$alle   = array();
 		foreach ( dct_alle_spiele() as $s ) {
-			$tag          = (int) wp_date( 'Ymd', $s['datum'] );
+			$tag          = dct_tag( $s['datum'] );
 			$jahr         = dct_spielzeit_von( $tag );
 			$s['trainer'] = dct_trainer_am( $tag );
 			$s['saison']  = $jahr;
@@ -99,6 +99,7 @@ function dct_trainer_amtszeiten() {
 		$letzte[ $s['saison'] ]    = $s['trainer'];
 	}
 	$tag = fn( $t ) => gmmktime( 12, 0, 0, intdiv( $t, 100 ) % 100, $t % 100, intdiv( $t, 10000 ) );
+	$liga = array_column( dct_profil_zeiten(), 'liga', 'jahr' );
 	$aus = array();
 	foreach ( $liste as $i => $t ) {
 		if ( ! $spiele[ $i ] ) {
@@ -114,10 +115,10 @@ function dct_trainer_amtszeiten() {
 			}
 		}
 		foreach ( dct_profil_zeiten() as $z ) {
-			$voll = $i === ( $letzte[ $z['jahr'] ] ?? -1 ) && ! $z['neu'] ? dct_spielzeit( $z['jahr'] ) : null;
-			if ( $voll && ( $voll['auf'] || $voll['ab'] ) ) {
-				$jahre[ $voll['auf'] ? 'Aufstieg' : 'Abstieg' ][] = $z['jahr'] + 1;
-				$auf = $voll['auf'] ? array_merge( $auf, array( $z['jahr'] ) ) : $auf;
+			$danach = $i === ( $letzte[ $z['jahr'] ] ?? -1 ) && ! $z['neu'] ? ( $liga[ $z['jahr'] + 1 ] ?? $z['liga'] ) : $z['liga'];
+			if ( $danach !== $z['liga'] ) {
+				$jahre[ $danach < $z['liga'] ? 'Aufstieg' : 'Abstieg' ][] = $z['jahr'] + 1;
+				$auf = $danach < $z['liga'] ? array_merge( $auf, array( $z['jahr'] ) ) : $auf;
 			}
 		}
 		foreach ( $jahre as $was => $j ) {
@@ -245,7 +246,7 @@ function dct_trainer_satz( $jahr ) {
 }
 
 function dct_trainer_seite() {
-	$seite = get_page_by_path( 'trainer' );
+	$seite = dct_seite( 'trainer' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

@@ -63,7 +63,7 @@ function dct_suche_nachnamen( $q ) {
  * Wonach am häufigsten gesucht wird: Tabelle, Termine, das nächste Spiel und die Ergebnisse.
  */
 function dct_suche_saison( $q ) {
-	$seite = get_page_by_path( 'saison' );
+	$seite = dct_seite( 'saison' );
 	$d     = $seite && 'publish' === get_post_status( $seite ) ? dct_saison() : null;
 	if ( ! $d ) {
 		return array();
@@ -186,7 +186,7 @@ function dct_suche_spiele( $name, $frage ) {
 	usort( $spiele, fn( $a, $b ) => array( $finale( $b ), $b['datum'] ) <=> array( $finale( $a ), $a['datum'] ) );
 	$aus = array();
 	foreach ( $spiele as $s ) {
-		$im  = $zeit ? dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ) : (int) wp_date( 'Y', $s['datum'] );
+		$im  = $zeit ? dct_spielzeit_von( dct_tag( $s['datum'] ) ) : (int) wp_date( 'Y', $s['datum'] );
 		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? ( isset( $s['wett'] ) ? dct_pokal_zettel_url( $s ) : dct_zettel_am( $s['datum'] ) ) : '';
 		if ( $url && count( $aus ) < 4 ) {
 			$lang  = empty( $s['elfer'] ) ? ( empty( $s['lang'] ) ? '' : ' n. V.' ) : ' n. E.';
@@ -287,7 +287,7 @@ function dct_suche_besonders( $q ) {
 }
 
 function dct_suche_trainer( $hat ) {
-	$seite = get_page_by_path( 'trainer' );
+	$seite = dct_seite( 'trainer' );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) ) {
 		return array();
 	}
@@ -348,7 +348,7 @@ function dct_suche_tore_saison( $hat, $jahr, $noch ) {
 }
 
 function dct_suche_ergebnis( $frage ) {
-	$seite = get_page_by_path( 'spielarchiv' );
+	$seite = dct_seite( 'spielarchiv' );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) || ! preg_match( '~(?<!\d)(\d\d?)\s*[:–-]\s*(\d\d?)(?!\d)~u', $frage, $t ) ) {
 		return array();
 	}
@@ -364,7 +364,7 @@ function dct_suche_begriffe( $hat ) {
 	$aus = array();
 	foreach ( dct_begriffe() as $b ) {
 		if ( array_filter( $b['worte'], fn( $w ) => $hat( dct_duell_kurz( $w ) ) ) ) {
-			$aus[] = array( 'Begriff', end( $b['worte'] ), 'Kurz erklärt', get_permalink( get_page_by_path( 'begriffe' ) ) . '#' . $b['id'] );
+			$aus[] = array( 'Begriff', end( $b['worte'] ), 'Kurz erklärt', get_permalink( dct_seite( 'begriffe' ) ) . '#' . $b['id'] );
 		}
 	}
 	return array_slice( $aus, 0, 2 );
@@ -416,9 +416,9 @@ function dct_suche_tag( $frage ) {
 	if ( checkdate( $monat, (int) $t[1], $t[4] ) ) {
 		$tag = ( new DateTimeImmutable( sprintf( '%d-%02d-%02d 12:00', $t[4], $monat, $t[1] ), wp_timezone() ) )->getTimestamp();
 		$da  = array_filter( array( dct_zettel_vom( $tag ), dct_zettel_vom( $tag, true ) ) );
-		$da  = $da ? $da : array_filter( dct_zettel_kommende(), fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === wp_date( 'Ymd', $tag ) );
+		$da  = $da ? $da : array_filter( dct_zettel_kommende(), fn( $z ) => dct_tag( $z['zeit'] ) === dct_tag( $tag ) );
 		foreach ( $da as $z ) {
-			$aus[] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : '' ), wp_date( 'j. F Y', $tag ), dct_zettel_url( $z, dct_spielzeit_von( (int) wp_date( 'Ymd', $tag ) ) ) );
+			$aus[] = array( 'Spielzettel', dct_zettel_paarung( $z ) . ( $z['tore'] ? ' ' . dct_zettel_stand( $z ) : '' ), wp_date( 'j. F Y', $tag ), dct_zettel_url( $z, dct_spielzeit_von( dct_tag( $tag ) ) ) );
 		}
 	}
 	return $aus;

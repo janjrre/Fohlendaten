@@ -510,7 +510,7 @@ function dct_lage() {
 }
 
 function dct_prognose_seite() {
-	$seite = get_page_by_path( 'prognose' );
+	$seite = dct_seite( 'prognose' );
 	return $seite && 'publish' === get_post_status( $seite ) && dct_prognose() ? $seite : null;
 }
 
@@ -658,7 +658,7 @@ function dct_prognose_probe( $tag ) {
  */
 function dct_prognose_vergleich( $p ) {
 	$d     = wp_json_file_decode( get_template_directory() . '/daten/prognose-vergleich.json', array( 'associative' => true ) );
-	$seite = get_page_by_path( 'prognose' );
+	$seite = dct_seite( 'prognose' );
 	$feld  = $seite ? (string) get_post_meta( $seite->ID, 'fd_opta', true ) : '';
 	if ( preg_match_all( '/^\s*(\d+)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*\|\s*(https:\S+)\s*$/m', $feld, $t, PREG_SET_ORDER ) ) {
 		$t = end( $t );

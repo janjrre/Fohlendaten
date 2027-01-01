@@ -216,7 +216,7 @@ while ( have_posts() ) :
 				<?php echo dct_weg100( $dct_verlauf ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 			<?php endif; ?>
-		<div class="prognose__weg prognose__weg--kurz"><?php echo dct_wege( array( array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ), array( dct_seite_url( 'abpfiff' ), 'Wann müsste Schluss sein?' ), array( dct_seite_url( 'spielzeiten' ), 'Alle Spielzeiten seit 1965' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+		<div class="prognose__weg prognose__weg--kurz"><?php echo dct_wege( array( array( dct_seite_url( 'saison' ), 'Alle Spiele und die ganze Tabelle' ), array( dct_seite_url( 'abpfiff' ), 'Wann müsste Schluss sein?' ), array( dct_seite_url( 'spielzeiten' ), 'Alle Spielzeiten seit 1904' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		<?php endif; ?>
 	</main>
 	<?php

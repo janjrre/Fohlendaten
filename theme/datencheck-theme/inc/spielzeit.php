@@ -1,6 +1,6 @@
 <?php
 /**
- * Alle Spielzeiten seit 1965: eine Übersicht mit einer kleinen Tabellenkurve je Saison und eine eigene Seite für jede.
+ * Alle Spielzeiten seit 1904: eine Übersicht mit einer kleinen Tabellenkurve je Saison und eine eigene Seite für jede.
  *
  * Adressen: /spielzeiten/ und /spielzeiten/1970-71/. Die Abschlusstabellen stehen in daten/tabellen.json,
  * gebaut und mit einer zweiten Quelle verglichen von werkzeuge/tabellen.py. Die 16 Spielzeiten davor kommen aus inc/vorzeit.php.
@@ -47,7 +47,7 @@ add_action( 'wp', function ( $wp ) {
 } );
 
 function dct_spielzeiten_seite() {
-	$seite = get_page_by_path( 'spielzeiten' );
+	$seite = dct_seite( 'spielzeiten' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 
@@ -74,6 +74,10 @@ function dct_spielzeit_von( $tag ) {
  * Alles über eine abgeschlossene Spielzeit: die Zeile aus dem Profil, dazu spiele, plaetze, tabelle, hinweis, auf und ab.
  */
 function dct_spielzeit( $jahr ) {
+	static $fertig = array();
+	if ( isset( $fertig[ $jahr ] ) ) {
+		return $fertig[ $jahr ];
+	}
 	$profil = array_column( dct_profil_zeiten(), null, 'jahr' );
 	$z      = $profil[ $jahr ] ?? null;
 	if ( ! $z || $z['neu'] ) {
@@ -90,6 +94,7 @@ function dct_spielzeit( $jahr ) {
 	$z['plaetze'] = dct_plaetze( $jahr, array_map( fn( $s ) => abs( $s[0] ), $roh ) );
 	$z['ab']      = 1 === $z['liga'] && 2 === ( $profil[ $jahr + 1 ]['liga'] ?? 0 );
 	$z['auf']     = 2 === $z['liga'] && 1 === ( $profil[ $jahr + 1 ]['liga'] ?? 0 );
+	$fertig[ $jahr ] = $z;
 	return $z;
 }
 
@@ -263,7 +268,7 @@ function dct_zeit_kachel( $z ) {
 	$voll = $z['neu'] ? null : dct_spielzeit( $z['jahr'] );
 	$url  = dct_spielzeit_url( $z['jahr'] );
 	if ( $z['neu'] ) {
-		$seite = get_page_by_path( 'saison' );
+		$seite = dct_seite( 'saison' );
 		$url   = $seite && 'publish' === get_post_status( $seite ) ? get_permalink( $seite ) : '';
 	}
 	$art  = in_array( 'Meister', $z['titel'], true ) ? 'ist-meister' : ( 2 === $z['liga'] ? 'ist-zweite' : ( $z['titel'] ? 'ist-pokal' : '' ) );

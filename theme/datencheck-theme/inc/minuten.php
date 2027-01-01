@@ -22,7 +22,7 @@ function dct_minuten_tore() {
 		$wir = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 		foreach ( $z['lauf'] ?? array() as $t ) {
 			if ( $t[2] === $z['heim'] ) {
-				$aus[ dct_minuten_zahl( $t ) ][] = array( 'tag' => (int) wp_date( 'Ymd', $z['zeit'] ), 'name' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ), 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'tore' => $wir[0], 'gegen' => $wir[1], 'art' => array( 'Eigentor' => 'O', 'Elfmeter' => 'E' )[ $t[4] ] ?? '', 'saison' => $z['jahr'] );
+				$aus[ dct_minuten_zahl( $t ) ][] = array( 'tag' => dct_tag( $z['zeit'] ), 'name' => 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ), 'gegner' => $z['gegner'], 'heim' => $z['heim'], 'tore' => $wir[0], 'gegen' => $wir[1], 'art' => array( 'Eigentor' => 'O', 'Elfmeter' => 'E' )[ $t[4] ] ?? '', 'saison' => $z['jahr'] );
 			}
 		}
 	};
@@ -41,7 +41,7 @@ function dct_minuten_tore() {
 				continue;
 			}
 			foreach ( explode( ', ', $m[2] ) as $x ) {
-				$aus[ max( 1, min( 90, (int) $x ) ) ][] = array( 'tag' => (int) wp_date( 'Ymd', $s['datum'] ), 'name' => $m[1], 'gegner' => $s['gegner'], 'heim' => (bool) $s['heim'], 'tore' => $s['tore'], 'gegen' => $s['gegen'], 'art' => 'Eigentor' === $m[1] ? 'O' : ( str_ends_with( $x, ' E' ) ? 'E' : '' ), 'saison' => $s['saison'] );
+				$aus[ max( 1, min( 90, (int) $x ) ) ][] = array( 'tag' => dct_tag( $s['datum'] ), 'name' => $m[1], 'gegner' => $s['gegner'], 'heim' => (bool) $s['heim'], 'tore' => $s['tore'], 'gegen' => $s['gegen'], 'art' => 'Eigentor' === $m[1] ? 'O' : ( str_ends_with( $x, ' E' ) ? 'E' : '' ), 'saison' => $s['saison'] );
 			}
 		}
 	}
@@ -107,7 +107,7 @@ function dct_minuten_zeit( $tag ) {
 
 /** „vor acht Jahren“, „vor einem Jahr“, sonst „im Oktober“. js/minuten.js schreibt es genauso. */
 function dct_minuten_her( $tag ) {
-	$jahre = intdiv( (int) wp_date( 'Ymd' ) - $tag, 10000 );
+	$jahre = intdiv( dct_tag() - $tag, 10000 );
 	return $jahre > 1 ? 'vor ' . dct_zahlwort( $jahre ) . ' Jahren' : ( 1 === $jahre ? 'vor einem Jahr' : 'im ' . wp_date( 'F Y', dct_minuten_zeit( $tag ) ) );
 }
 

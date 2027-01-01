@@ -50,7 +50,7 @@ function dct_tipp_rechnung( $heim, $gast ) {
 
 /** Die Seite „Tippspiel“, null, solange sie nicht veröffentlicht ist. */
 function dct_tipp_seite() {
-	$seite = get_page_by_path( 'tippspiel' );
+	$seite = dct_seite( 'tippspiel' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

@@ -160,10 +160,10 @@ function dct_schal_stelle( $z ) {
 		return '';
 	}
 	$spiele = dct_schal_saisons()[ $z['jahr'] ];
-	$tag    = wp_date( 'Ymd', $z['zeit'] );
-	$davor  = count( array_filter( $spiele, fn( $s ) => wp_date( 'Ymd', $s['datum'] ) < $tag ) );
+	$tag    = dct_tag( $z['zeit'] );
+	$davor  = count( array_filter( $spiele, fn( $s ) => dct_tag( $s['datum'] ) < $tag ) );
 	$n      = count( $spiele );
-	$liga   = isset( $spiele[ $davor ] ) && wp_date( 'Ymd', $spiele[ $davor ]['datum'] ) === $tag;
+	$liga   = isset( $spiele[ $davor ] ) && dct_tag( $spiele[ $davor ]['datum'] ) === $tag;
 	if ( ! $z['pokal'] && ! $liga || $n < 3 ) {
 		return '';
 	}

@@ -53,7 +53,7 @@ function dct_gladbacher_texte() {
 	if ( null !== $aus ) {
 		return $aus;
 	}
-	$seite = get_page_by_path( 'gladbacher' );
+	$seite = dct_seite( 'gladbacher' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_gladbacher', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
 		$pfad = get_attached_file( (int) $roh );
@@ -143,7 +143,8 @@ function dct_gladbacher_heute( $anzahl = 4 ) {
 
 /** Die vier, deren Zeit hier am nächsten an seiner liegt. */
 function dct_gladbacher_weiter( $e, $anzahl = 4 ) {
-	$mitte = fn( $x ) => $x['z'] ? ( $x['z'][0][0] + ( end( $x['z'] )[1] ?? (int) wp_date( 'Y' ) ) ) / 2 : 1955;
+	$heuer = intdiv( dct_tag(), 10000 );
+	$mitte = fn( $x ) => $x['z'] ? ( $x['z'][0][0] + ( end( $x['z'] )[1] ?? $heuer ) ) / 2 : 1955;
 	$da    = array_diff_key( dct_gladbacher_grosse(), array( $e['id'] => 1 ) );
 	$fern  = fn( $id ) => abs( $mitte( dct_gladbacher()[ $id ] ) - $mitte( $e ) );
 	uksort( $da, fn( $a, $b ) => array( $fern( $a ), $a ) <=> array( $fern( $b ), $b ) );
@@ -342,7 +343,7 @@ function dct_gladbacher_geburtsliste() {
 
 /** War er bei diesem Spiel (ein Eintrag aus dct_trainer_spiele()) schon und noch in Gladbach? Bekannt sind nur die Kalenderjahre. */
 function dct_gladbacher_war_da( $e, $spiel ) {
-	$jahr = (int) wp_date( 'Y', $spiel['datum'] );
+	$jahr = intdiv( dct_tag( $spiel['datum'] ), 10000 );
 	foreach ( $e['z'] as $z ) {
 		if ( $jahr >= $z[0] && ( ! $z[1] || $jahr <= $z[1] ) ) {
 			return true;

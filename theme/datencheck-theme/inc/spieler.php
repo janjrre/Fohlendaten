@@ -88,7 +88,7 @@ add_action( 'init', function () {
 } );
 
 function dct_spieler_seite( $slug = 'spieler' ) {
-	$seite = get_page_by_path( $slug );
+	$seite = dct_seite( $slug );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 
@@ -102,7 +102,7 @@ function dct_spieler_daten() {
 		return $daten;
 	}
 	$leer  = array( 'saison' => '', 'stand' => '', 'spieltag' => 0, 'dazu' => '', 'quellen' => array(), 'spiele' => array(), 'spieler' => array(), 'ehemalige' => array() );
-	$seite = get_page_by_path( 'spieler' );
+	$seite = dct_seite( 'spieler' );
 	$roh   = $seite ? trim( (string) get_post_meta( $seite->ID, 'fd_spieler', true ) ) : '';
 	if ( ctype_digit( $roh ) ) {
 		$pfad = get_attached_file( (int) $roh );
@@ -607,9 +607,9 @@ function dct_spieler_zettel( $g ) {
 	if ( ! $g[5] ) {
 		return dct_zettel_am( $zeit );
 	}
-	$jahr = dct_spielzeit_von( (int) wp_date( 'Ymd', $zeit ) );
+	$jahr = dct_spielzeit_von( dct_tag( $zeit ) );
 	foreach ( dct_zettel( $jahr ) as $z ) {
-		if ( $z['pokal'] && wp_date( 'Ymd', $z['zeit'] ) === wp_date( 'Ymd', $zeit ) ) {
+		if ( $z['pokal'] && dct_tag( $z['zeit'] ) === dct_tag( $zeit ) ) {
 			return dct_zettel_url( $z, $jahr );
 		}
 	}
@@ -622,7 +622,7 @@ function dct_spieler_zettel( $g ) {
 function dct_spieler_texte() {
 	static $texte = null;
 	if ( null === $texte ) {
-		$seite = get_page_by_path( 'spieler' );
+		$seite = dct_seite( 'spieler' );
 		$teile = preg_split( DCT_ABSCHNITTE, $seite ? (string) apply_filters( 'the_content', $seite->post_content ) : '' );
 		$texte = array( '' => trim( (string) array_shift( $teile ) ) );
 		foreach ( $teile as $teil ) {

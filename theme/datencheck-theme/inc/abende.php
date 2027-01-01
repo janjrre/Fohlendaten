@@ -19,7 +19,7 @@ function dct_abende() {
 }
 
 function dct_abende_seite() {
-	$seite = get_page_by_path( 'grosse-abende' );
+	$seite = dct_seite( 'grosse-abende' );
 	return $seite && 'publish' === get_post_status( $seite ) && dct_abende() ? $seite : null;
 }
 

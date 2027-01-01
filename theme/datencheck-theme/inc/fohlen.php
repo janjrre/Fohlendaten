@@ -26,7 +26,7 @@ function dct_fohlen() {
 		if ( ! $e || 10 !== strlen( $e['g'] ) ) {
 			continue;
 		}
-		$tag[ $t['zeit'] ] ??= wp_date( 'Y-m-d', $t['zeit'] );
+		$tag[ $t['zeit'] ] ??= dct_tag_iso( $t['zeit'] );
 		$dann                = $tag[ $t['zeit'] ];
 		$jahre               = intdiv( (int) str_replace( '-', '', $dann ) - (int) str_replace( '-', '', $e['g'] ), 10000 );
 		$aus[ $id ]        ??= array( 'e' => $e, 'tore' => array(), 'jung' => 0 );

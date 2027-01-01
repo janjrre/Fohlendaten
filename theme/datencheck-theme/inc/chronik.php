@@ -264,7 +264,7 @@ function dct_chronik_satz() {
 /* ---------- Wege zur Seite ---------- */
 
 function dct_chronik_seite() {
-	$seite = get_page_by_path( 'geschichte' );
+	$seite = dct_seite( 'geschichte' );
 	return $seite && 'publish' === get_post_status( $seite ) && dct_profil_zeiten() ? $seite : null;
 }
 

@@ -74,7 +74,7 @@ while ( have_posts() ) :
 		if ( $dct_mehr ) {
 			dct_fans_reihe( $dct_mehr, dct_schal( 'h2', 'Mehr von den Fans', $dct_rubrik[1], 'mehr-titel' ), 'mehr-titel' );
 		}
-		$dct_kat    = array_filter( array( get_category_by_slug( 'kull' ), $dct_mehr ? get_category_by_slug( 'fans' ) : null ) );
+		$dct_kat    = array_filter( array( dct_kategorie( 'kull' ), $dct_mehr ? dct_kategorie( 'fans' ) : null ) );
 		$dct_andere = dct_beitraege( array( 'numberposts' => 60, 'post__not_in' => array( $dct_p->ID, $dct_partner && ! dct_ist_kull( $dct_partner ) ? $dct_partner->ID : 0 ), 'category__not_in' => array_column( $dct_kat, 'term_id' ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 		$dct_andere = array_slice( array_merge( $dct_partner ? array( $dct_partner ) : array(), dct_verwandte( $dct_p, $dct_andere ) ), 0, $dct_kull ? 2 : 3 );
 		if ( $dct_andere ) :

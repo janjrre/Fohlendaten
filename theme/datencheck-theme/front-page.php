@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-$dct_kat  = get_category_by_slug( 'kull' );
+$dct_kat  = dct_kategorie( 'kull' );
 $dct_ohne = $dct_kat ? array( $dct_kat->term_id ) : array();
 
 // Ein oben gehaltener Beitrag gewinnt, sonst der neueste, der keine Geschichte ist.
@@ -16,7 +16,7 @@ $dct_oben = $dct_oben ? dct_beitraege( array( 'numberposts' => 1, 'post__in' => 
 $dct_oben = $dct_oben ?: dct_beitraege( array( 'numberposts' => 1, 'category__not_in' => $dct_ohne ) );
 $dct_oben = $dct_oben ? $dct_oben[0] : null;
 // Die Fans haben weiter unten ihre eigene Reihe.
-$dct_schal = get_category_by_slug( 'fans' );
+$dct_schal = dct_kategorie( 'fans' );
 $dct_fans  = array_slice( array_values( array_filter( $dct_schal ? dct_fans_beitraege() : array(), fn( $p ) => ! $dct_oben || $p->ID !== $dct_oben->ID ) ), 0, 3 );
 $dct_neu   = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => array_merge( $dct_ohne, $dct_schal ? array( $dct_schal->term_id ) : array() ), 'post__not_in' => $dct_oben ? array( $dct_oben->ID ) : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 

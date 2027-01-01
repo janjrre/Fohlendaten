@@ -91,7 +91,7 @@ function dct_feld_silhouette( $striche = array() ) {
 }
 
 function dct_jedes_seite() {
-	$seite = get_page_by_path( 'jedes-spiel' );
+	$seite = dct_seite( 'jedes-spiel' );
 	return $seite && 'publish' === get_post_status( $seite ) && count( dct_trainer_spiele() ) > 2000 ? $seite : null;
 }
 
@@ -105,7 +105,7 @@ function dct_jedes_hinweis() {
 	}
 	$b       = dct_feld_bilanz( dct_trainer_spiele() );
 	$zeilen  = dct_feld_zeilen();
-	$archiv  = get_page_by_path( 'spielarchiv' );
+	$archiv  = dct_seite( 'spielarchiv' );
 	$marken  = '';
 	$zeiger  = array( 1969 => 'Erstmals Meister', 1976 => 'Fünfter Titel', 1991 => '38 Spieltage', 1998 => 'Erster Abstieg', 2011 => 'Vierter mit Favre' );
 	foreach ( $zeiger as $jahr => $text ) {
@@ -138,7 +138,7 @@ function dct_feld_schritte() {
 	if ( count( $alle ) < 2000 ) {
 		return array();
 	}
-	$tag     = fn( $s ) => (int) wp_date( 'Ymd', $s['datum'] );
+	$tag     = fn( $s ) => dct_tag( $s['datum'] );
 	$jahre   = fn( $von, $bis ) => array_values( array_filter( $alle, fn( $s ) => $s['saison'] >= $von && $s['saison'] <= $bis ) );
 	$link    = function ( $slug, $text ) {
 		$p = get_page_by_path( $slug, OBJECT, 'post' );
@@ -199,7 +199,7 @@ function dct_feld_schritte() {
  * Was js/jedes-spiel.js außer dem Archiv braucht: die laufende Saison, Trainer mit ihren Amtszeiten und fertige Geschichten.
  */
 function dct_feld_extra() {
-	$tag     = fn( $s ) => (int) wp_date( 'Ymd', $s['datum'] );
+	$tag     = fn( $s ) => dct_tag( $s['datum'] );
 	$trainer = array();
 	foreach ( dct_trainer_amtszeiten() as $a ) {
 		$trainer[ $a['name'] ][] = array( $tag( $a['spiele'][0] ), $tag( end( $a['spiele'] ) ) );

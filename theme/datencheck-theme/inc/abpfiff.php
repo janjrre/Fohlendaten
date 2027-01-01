@@ -209,7 +209,7 @@ function dct_abpfiff_viertel( $l ) {
 }
 
 function dct_abpfiff_seite() {
-	$seite = get_page_by_path( 'abpfiff' );
+	$seite = dct_seite( 'abpfiff' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

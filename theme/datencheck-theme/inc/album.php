@@ -21,6 +21,7 @@ add_action( 'init', fn() => register_post_meta( 'page', 'fd_album', array(
 function dct_fotos_alle() {
 	$aus    = array();
 	$seiten = get_posts( array( 'post_type' => 'page', 'numberposts' => 50, 'meta_query' => array( array( 'key' => array( 'fd_foto', 'fd_kapitel' ), 'compare_key' => 'IN' ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- eine Handvoll Seiten
+	dct_fotos_vorladen( $seiten );
 	foreach ( array_merge( dct_beitraege( array( 'numberposts' => 300 ) ), $seiten ) as $p ) {
 		foreach ( dct_fotos( $p ) as $id ) {
 			$aus[ $id ][ $p->ID ] = $p;
@@ -62,7 +63,7 @@ function dct_album() {
 		return $aus;
 	}
 	$aus   = array();
-	$seite = get_page_by_path( 'fotos' );
+	$seite = dct_seite( 'fotos' );
 	$wahl  = $seite && preg_match_all( '/([+-])(\d+)/', (string) get_post_meta( $seite->ID, 'fd_album', true ), $t ) ? array_combine( array_map( 'intval', $t[2] ), $t[1] ) : array();
 	foreach ( array_filter( dct_fotos_alle(), 'is_int', ARRAY_FILTER_USE_KEY ) as $id => $orte ) {
 		$text = trim( get_the_title( $id ) );
@@ -150,6 +151,6 @@ function dct_album_taten( $ab ) {
 }
 
 function dct_album_seite() {
-	$seite = get_page_by_path( 'fotos' );
+	$seite = dct_seite( 'fotos' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }

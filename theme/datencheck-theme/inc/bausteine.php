@@ -55,12 +55,14 @@ const DCT_MONATE_KURZ = array( '', 'Jan.', 'Feb.', 'März', 'April', 'Mai', 'Jun
 /* ---------- Beiträge finden ---------- */
 
 function dct_beitraege( $args ) {
-	return get_posts( wp_parse_args( $args, array(
+	$alle = get_posts( wp_parse_args( $args, array(
 		'post_status'         => 'publish',
 		'ignore_sticky_posts' => true,
 		'has_password'        => false,
 		'suppress_filters'    => false,
 	) ) );
+	dct_fotos_vorladen( $alle );
+	return $alle;
 }
 
 function dct_ist_kull( $post ) {
@@ -181,7 +183,7 @@ function dct_metasatz( $post, $jahr = true ) {
 function dct_rubrik( $post ) {
 	foreach ( array( 'kull' => 'Aus der Kull', 'fans' => 'Fans', 'datencheck' => 'Datencheck', 'dossier' => 'Dossier', 'gegner' => 'Gegner-Analyse', 'vorbericht' => 'Vorbericht', 'spiel-in-zahlen' => 'Spiel in Zahlen', 'kader' => 'Kader-News', 'meinung' => 'Meinung' ) as $slug => $name ) {
 		if ( has_category( $slug, $post ) ) {
-			return array( $name, get_category_link( get_category_by_slug( $slug ) ) );
+			return array( $name, get_category_link( dct_kategorie( $slug ) ) );
 		}
 	}
 	return array( '', '' );
@@ -508,7 +510,7 @@ function dct_verwandte( $post, $liste, $anzahl = 3 ) {
 
 /** Adresse einer eigenen Seite, leer, solange sie nicht veröffentlicht ist. */
 function dct_seite_url( $kurz ) {
-	$seite = get_page_by_path( $kurz );
+	$seite = dct_seite( $kurz );
 	return $seite && 'publish' === get_post_status( $seite ) ? get_permalink( $seite ) : '';
 }
 
@@ -535,7 +537,7 @@ function dct_wege_dazu() {
 		'rettungsrechner' => 'Restprogramm tippen',
 		'duelle'         => 'Gladbach gegen alle',
 		'trainer'        => 'Alle Trainer seit 1946',
-		'spielzeiten'    => 'Alle Spielzeiten seit 1965',
+		'spielzeiten'    => 'Alle Spielzeiten seit 1904',
 		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
 		'pokal'          => 'Pokal und Europa',
 		'grosse-abende'  => 'Große Abende in Pokal und Europa',
@@ -743,7 +745,7 @@ function dct_fotozeile_zu( $fotos ) {
 		$namen[] = $was !== '' ? esc_html( $was ) . ' (' . $von . ')' : $von;
 	}
 	$namen = array_unique( array_filter( $namen ) );
-	$seite = get_page_by_path( 'bildnachweise' );
+	$seite = dct_seite( 'bildnachweise' );
 	if ( ! $namen ) {
 		return;
 	}
@@ -804,7 +806,7 @@ function dct_kopf() {
  */
 function dct_hauptwege() {
 	$rubrik = function ( $slug, $name ) {
-		$kat = get_category_by_slug( $slug );
+		$kat = dct_kategorie( $slug );
 		return ! dct_rubrik_voll( $kat ) ? null : array( get_category_link( $kat ), $name, is_category( $kat->term_id ) || ( is_singular( 'post' ) && has_category( $slug, get_queried_object_id() ) ) ? 'page' : '' );
 	};
 	$seite  = function ( $slug, $name, $drin = false ) {
@@ -893,7 +895,7 @@ function dct_teilen() {
 function dct_pflichtlinks() {
 	$html = '';
 	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz' ) + ( dct_geschlossen() ? array() : array( 'bildnachweise' => 'Bildnachweise' ) ) as $slug => $name ) {
-		$seite = get_page_by_path( $slug );
+		$seite = dct_seite( $slug );
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
 			$html .= '<li><a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( $name ) . '</a></li>';
 		}

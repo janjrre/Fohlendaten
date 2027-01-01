@@ -96,7 +96,7 @@ function dct_zettel_liga_frueher( $jahr ) {
  * Ein Spiel aus dct_pokal() als Spielzettel. Der Stand gilt ohne das Elfmeterschießen, das steht in „elfer“ aus Gladbacher Sicht.
  */
 function dct_zettel_aus_pokal( $s ) {
-	$heim = 2 === $s['heim'] ? ! in_array( (int) wp_date( 'Ymd', $s['datum'] ), DCT_ZETTEL_ALS_GAST, true ) : (bool) $s['heim'];
+	$heim = 2 === $s['heim'] ? ! in_array( dct_tag( $s['datum'] ), DCT_ZETTEL_ALS_GAST, true ) : (bool) $s['heim'];
 	return array(
 		'id'      => 0,
 		'zeit'    => $s['datum'],
@@ -130,7 +130,8 @@ function dct_zettel_pokal_frueher( $jahr ) {
 
 /** Steht der Tag nicht fest, unterscheidet der Ort Hin- und Rückspiel. */
 function dct_zettel_schluessel( $z ) {
-	return $z['sicher'] ?? true ? wp_date( 'Ymd', $z['zeit'] ) : wp_date( 'Ym', $z['zeit'] ) . ( $z['heim'] ? 'h' : 'a' );
+	$tag = (string) dct_tag( $z['zeit'] );
+	return $z['sicher'] ?? true ? $tag : substr( $tag, 0, 6 ) . ( $z['heim'] ? 'h' : 'a' );
 }
 
 /**
@@ -206,10 +207,10 @@ function dct_archiv_wer( $s ) {
 	if ( ! empty( $s['schuetzen'] ) || ! $s['tore'] || ! $s['sicher'] ) {
 		return empty( $s['schuetzen'] ) ? '' : dct_archiv_tore( $s['schuetzen'] );
 	}
-	$tag = wp_date( 'Ymd', $s['datum'] );
+	$tag = dct_tag( $s['datum'] );
 	$aus = array();
 	foreach ( dct_zettel( dct_spielzeit_von( (int) $tag ) ) as $z ) {
-		if ( isset( $s['wett'] ) === (bool) $z['pokal'] && wp_date( 'Ymd', $z['zeit'] ) === $tag ) {
+		if ( isset( $s['wett'] ) === (bool) $z['pokal'] && dct_tag( $z['zeit'] ) === $tag ) {
 			foreach ( $z['lauf'] ?? array() as $t ) {
 				if ( $t[2] === $z['heim'] ) {
 					$aus[ 'Eigentor' === $t[4] ? 'Eigentor' : dct_zettel_schuetze( $z, $t ) ][] = dct_zettel_minute( $t, $z['dauer'] ) . ( 'Elfmeter' === $t[4] ? ' per Elfmeter' : '' );
@@ -422,7 +423,7 @@ function dct_zettel_quelle_lang() {
  * Darf der Spielzettel in den Index? Danach richten sich das Robots-Feld und die Sitemap.
  */
 function dct_zettel_im_index( $z ) {
-	return $z['jahr'] >= 2026 || ( in_array( (int) wp_date( 'Ymd', $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) && ! ( ( $z['sicher'] ?? true ) && in_array( wp_date( 'Y-m-d', $z['zeit'] ), dct_zettel_geschichten_geplant(), true ) ) );
+	return $z['jahr'] >= 2026 || ( in_array( dct_tag( $z['zeit'] ), DCT_ZETTEL_GROSS, true ) && null !== ( $z['lauf'] ?? null ) && ! dct_zettel_geschichte( $z ) && ! ( ( $z['sicher'] ?? true ) && in_array( wp_date( 'Y-m-d', $z['zeit'] ), dct_zettel_geschichten_geplant(), true ) ) );
 }
 
 /**
@@ -444,7 +445,7 @@ function dct_zettel_geschichte( $z ) {
  * Fotos von genau diesem Spiel aus dem Album: Nummern in der Mediathek. Vorn steht ein querformatiges, am liebsten mit einem Torschützen dieses Spiels.
  */
 function dct_zettel_fotos( $z ) {
-	$tag   = (int) wp_date( 'Ymd', $z['zeit'] );
+	$tag   = dct_tag( $z['zeit'] );
 	$lager = $z['sicher'] ?? true ? array_keys( array_filter( dct_lager(), fn( $f ) => $f['wir'] && wp_date( 'Y-m-d', $z['zeit'] ) === $f['tag'] ) ) : array();
 	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
 	$form  = fn( $k ) => array( dct_foto_mass( $k, 0 ) < 1, 'spiel' !== dct_lager()[ $k ]['art'], ! array_filter( dct_lager()[ $k ]['wer'], fn( $w ) => in_array( dct_gladbacher()[ $w ]['wer'] ?? '-', $tore, true ) ), $k );
@@ -479,7 +480,7 @@ function dct_zettel_grosse() {
 	foreach ( DCT_ZETTEL_GROSS as $tag ) {
 		$jahr = dct_spielzeit_von( $tag );
 		foreach ( dct_zettel( $jahr ) as $z ) {
-			if ( (int) wp_date( 'Ymd', $z['zeit'] ) === $tag && dct_zettel_im_index( $z + array( 'jahr' => $jahr ) ) ) {
+			if ( dct_tag( $z['zeit'] ) === $tag && dct_zettel_im_index( $z + array( 'jahr' => $jahr ) ) ) {
 				$aus[] = dct_zettel_url( $z, $jahr );
 			}
 		}

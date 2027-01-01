@@ -233,7 +233,7 @@ function dct_transfers_eintrag( $e ) {
  * Für einen Hinweis an anderer Stelle: array( Stand als Zeit, Zahl der Gerüchte, der Eintrag ganz oben, die ersten drei, Adresse ) oder null.
  */
 function dct_transfers_kurz() {
-	$seite = get_page_by_path( 'transfers' );
+	$seite = dct_seite( 'transfers' );
 	if ( ! $seite || 'publish' !== get_post_status( $seite ) ) {
 		return null;
 	}
@@ -266,7 +266,7 @@ function dct_transfers_hinweis() {
  * Für die Kachel: wie viele Namen auf welcher Stufe stehen, links „fast sicher“. Feld 160 mal 90, über der Linie wer kommt, darunter wer geht.
  */
 function dct_transfers_silhouette() {
-	$seite = get_page_by_path( 'transfers' );
+	$seite = dct_seite( 'transfers' );
 	$zahl  = array();
 	$svg   = '';
 	foreach ( $seite ? dct_transfers_von( dct_transfers( $seite ), 'gerücht' ) : array() as $e ) {

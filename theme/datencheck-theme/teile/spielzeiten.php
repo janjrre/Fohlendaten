@@ -14,7 +14,7 @@ foreach ( $dct_fertig as $dct_i => $dct_z ) {
 <main id="main" class="zeiten">
 	<header class="titelkopf">
 		<h1><?php the_title(); ?></h1>
-		<p class="titelkopf__satz"><?php echo esc_html( count( $dct_fertig ) . ' Spielzeiten, ' . dct_zahlwort( $dct_meister ) . ' Meistertitel, ' . dct_zahlwort( $dct_ab ) . ' Abstiege. Jede Linie zeigt den Weg von Borussia Mönchengladbach durch die Tabelle, vom ersten bis zum letzten Spiel. Je höher sie verläuft, desto besser stand Gladbach.' ); ?></p>
+		<p class="titelkopf__satz"><?php echo esc_html( count( $dct_fertig ) . ' Spielzeiten seit dem Aufstieg 1965, ' . dct_zahlwort( $dct_meister ) . ' Meistertitel, ' . dct_zahlwort( $dct_ab ) . ' Abstiege. Jede Linie zeigt den Weg von Borussia Mönchengladbach durch die Tabelle, vom ersten bis zum letzten Spiel. Je höher sie verläuft, desto besser stand Gladbach. Weiter unten geht es zurück bis 1904.' ); ?></p>
 		<ul class="zeiten__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li class="ist-pokal">Pokal oder UEFA-Cup gewonnen</li><li class="ist-zweite">Zweite Liga</li></ul>
 	</header>
 	<ol class="zeiten__raster">

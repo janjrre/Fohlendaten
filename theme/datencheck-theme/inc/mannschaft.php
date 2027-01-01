@@ -37,6 +37,10 @@ function dct_saison_vom_tag( $tag ) {
 
 /** Alle Fotos, die zu einer Spielzeit passen könnten: Kürzel oder Nummer => tag, jahr, art, wir, wer, tr, wo und b (Breite). */
 function dct_saisonfoto_vorrat() {
+	static $vorrat = null;
+	if ( null !== $vorrat ) {
+		return $vorrat;
+	}
 	$aus = array();
 	foreach ( dct_lager() as $k => $f ) {
 		$aus[ $k ] = array( 'tag' => (int) str_pad( str_replace( '-', '', (string) $f['tag'] ), 8, '0' ) ) + array_intersect_key( $f, array_flip( array( 'jahr', 'art', 'wir', 'wer', 'tr', 'wo', 'b' ) ) );
@@ -47,7 +51,8 @@ function dct_saisonfoto_vorrat() {
 			$aus[ $f['id'] ] = array( 'tag' => $f['tag'], 'jahr' => intdiv( $f['tag'], 10000 ), 'art' => $wo ? 'stadion' : 'spiel', 'wir' => true, 'wer' => array(), 'tr' => '', 'wo' => $wo, 'b' => dct_foto_groesse( $f['id'] )['width'] ?? 1200 );
 		}
 	}
-	return array_filter( $aus, fn( $f ) => $f['jahr'] > 1900 );
+	$vorrat = array_filter( $aus, fn( $f ) => $f['jahr'] > 1900 );
+	return $vorrat;
 }
 
 /**
@@ -63,7 +68,7 @@ function dct_saisonfotos() {
 	$oft   = array();
 	$wahl  = array();
 	$alle  = dct_saisonfoto_vorrat();
-	$bis   = dct_spielzeit_von( (int) wp_date( 'Ymd' ) );
+	$bis   = dct_spielzeit_von( dct_tag() );
 	$kader = array();
 	foreach ( dct_gladbacher() as $id => $e ) {
 		foreach ( $e['j'] as $jahr ) {
@@ -77,23 +82,30 @@ function dct_saisonfotos() {
 		$trainer[ $s['saison'] ][ $name ] = ( $trainer[ $s['saison'] ][ $name ] ?? 0 ) + 1;
 	}
 	$leer = fn( $f, $jahr ) => 'boekelberg' === $f['wo'] && $f['tag'] > 20040522 && $jahr < 2003; // Die leeren Ränge kurz vor dem Abriss.
+	// Was am Foto selbst liegt, einmal klären und nicht für jede Spielzeit neu. Wo nur Leute zu sehen sind, deren Geschichte traurig endet, bleibt es draußen.
+	$moeglich = array();
+	foreach ( $alle as $k => $f ) {
+		if ( ! array_intersect( $f['wer'], $still ) ) {
+			$moeglich[ $k ] = $f + array( 'saison' => dct_saison_vom_tag( $f['tag'] ), 'viele' => count( $f['wer'] ), 'leute' => array_flip( $f['wer'] ) );
+		}
+	}
 	for ( $jahr = 1965; $alle && $jahr <= $bis; $jahr++ ) {
 		$schon = array_merge( array(), ...array_map( 'dct_fotos', dct_spielzeit_geschichten( $jahr ) ) );
-		foreach ( $alle as $k => $f ) {
-			if ( in_array( $k, $schon, true ) || array_intersect( $f['wer'], $still ) || $leer( $f, $jahr ) ) {
+		foreach ( $moeglich as $k => $f ) {
+			$fern = dct_lager_fern( $f['jahr'], $jahr, $jahr + 1 );
+			if ( $fern > 14 || in_array( $k, $schon, true ) || $leer( $f, $jahr ) ) {
 				continue; // Die Geschichten stehen auf derselben Seite und bringen ihre Fotos mit.
 			}
-			$dann   = dct_saison_vom_tag( $f['tag'] ) === $jahr;
-			$fern   = dct_lager_fern( $f['jahr'], $jahr, $jahr + 1 );
-			$dabei  = array_intersect_key( $kader[ $jahr ] ?? array(), array_flip( $f['wer'] ) );
-			$fremde = count( $f['wer'] ) - count( $dabei );
+			$dann   = $f['saison'] === $jahr;
+			$dabei  = $f['viele'] ? array_intersect_key( $kader[ $jahr ] ?? array(), $f['leute'] ) : array();
+			$fremde = $f['viele'] - count( $dabei );
 			$heim   = in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) && ( 'boekelberg' === $f['wo'] ) === $jahr < 2004;
 			$punkte = 0;
-			if ( $fern > 14 || ( $fremde && $fremde * 4 > count( $f['wer'] ) ) ) {
+			if ( $fremde && $fremde * 4 > $f['viele'] ) {
 				continue;
 			}
 			if ( $f['wir'] && in_array( $f['art'], array( 'spiel', 'fans', 'stadion' ), true ) && ( $dann || $fern < 3 ) && ( $heim || 'stadion' !== $f['art'] ) ) {
-				$punkte = $dann ? ( 1 === count( $f['wer'] ) ? 112 : 120 ) : 84 - 8 * $fern;
+				$punkte = $dann ? ( 1 === $f['viele'] ? 112 : 120 ) : 84 - 8 * $fern;
 			} elseif ( $heim ) {
 				$punkte = $dann ? 110 : ( $fern < 4 ? 80 - 5 * $fern : 60 - $fern );
 			}

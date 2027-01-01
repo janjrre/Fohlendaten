@@ -27,7 +27,7 @@ function dct_heim_spiele( $wo = '' ) {
 		$alle = array();
 		foreach ( dct_trainer_spiele() as $s ) {
 			if ( $s['heim'] ) {
-				$tag    = (int) wp_date( 'Ymd', $s['datum'] );
+				$tag    = dct_tag( $s['datum'] );
 				$alle[] = array( 'tag' => $tag, 'art' => dct_duell_art( $s ), 'wo' => isset( DCT_AUSWEICH[ $tag ] ) ? 'fern' : ( $tag < DCT_PARK ? 'berg' : 'park' ) ) + $s;
 			}
 		}
@@ -263,7 +263,7 @@ function dct_heim_daten() {
 	return array(
 		'gegner'   => array_map( fn( $g ) => array( (string) $g, dct_duell_kurz( (string) $g ), 0 === strpos( dct_gegner_den( (string) $g ), 'den ' ) ? 'den ' : ( 0 === strpos( dct_gegner_den( (string) $g ), 'die ' ) ? 'die ' : '' ) ), $gegner ),
 		'reihen'   => array( $reihen( false ), $reihen( true ) ),
-		'offen'    => array_map( fn( $s ) => array( dct_termin_fest( $s ) ? (int) wp_date( 'Ymd', $s['zeit'] ) : 0, dct_gegner_den( dct_archiv_verein( $s['gegner'] ) ?: $s['gegner'] ), wp_make_link_relative( dct_zettel_url( $s ) ) ), dct_heim_offen() ),
+		'offen'    => array_map( fn( $s ) => array( dct_termin_fest( $s ) ? dct_tag( $s['zeit'] ) : 0, dct_gegner_den( dct_archiv_verein( $s['gegner'] ) ?: $s['gegner'] ), wp_make_link_relative( dct_zettel_url( $s ) ) ), dct_heim_offen() ),
 		'jetzt'    => (int) ( dct_saison()['jahr'] ?? 0 ),
 		'ausweich' => DCT_AUSWEICH,
 		'zettel'   => get_option( 'permalink_structure' ) && dct_zufall_url() ? wp_make_link_relative( home_url( '/saison/' ) ) : '',

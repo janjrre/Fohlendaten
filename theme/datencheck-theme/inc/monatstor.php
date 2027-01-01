@@ -56,7 +56,7 @@ function dct_monatstore() {
 	$id  = dct_gladbacher_schuetzen();
 	foreach ( dct_tor_liste() as $t ) {
 		if ( isset( $id[ $t['wer'] ] ) ) {
-			$je[ wp_date( 'Y-m-d', $t['zeit'] ) . $id[ $t['wer'] ] ][] = $t;
+			$je[ dct_tag_iso( $t['zeit'] ) . $id[ $t['wer'] ] ][] = $t;
 		}
 	}
 	foreach ( dct_monatstor_daten()['tore'] as list( $monat, $wer, $tag, $art, $jahr, $zum, $test ) ) {
@@ -110,7 +110,7 @@ function dct_monatstore_gegen() {
 				'art'    => dct_monatstor_art( $art )[1],
 				'jahr'   => (bool) $jahr,
 				'stand'  => implode( ':', $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] ) ),
-				'url'    => dct_zettel_url( $z, dct_spielzeit_von( (int) wp_date( 'Ymd', $z['zeit'] ) ) ),
+				'url'    => dct_zettel_url( $z, dct_spielzeit_von( dct_tag( $z['zeit'] ) ) ),
 			);
 		}
 	}

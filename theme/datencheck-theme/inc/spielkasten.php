@@ -16,7 +16,7 @@ function dct_beitrag_spiel( $p ) {
 	if ( ! $ab ) {
 		return null;
 	}
-	$jahr  = dct_spielzeit_von( (int) wp_date( 'Ymd', $ab ) );
+	$jahr  = dct_spielzeit_von( dct_tag( $ab ) );
 	$d     = dct_saison();
 	$titel = html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' );
 	foreach ( $d && $d['jahr'] === $jahr ? $d['spiele'] : dct_zettel( $jahr ) as $s ) {

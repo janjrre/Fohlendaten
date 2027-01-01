@@ -58,7 +58,7 @@ function dct_werkzeuge() {
 		unset( $alle['spieler'], $alle['vergleich'] ); // Ohne Zahlen wären beide Seiten leer.
 	}
 	foreach ( $alle as $slug => $w ) {
-		$seite = get_page_by_path( $slug );
+		$seite = dct_seite( $slug );
 		if ( $seite && 'publish' === get_post_status( $seite ) ) {
 			$liste[] = array( 'slug' => $slug, 'id' => $seite->ID, 'name' => $w[0], 'text' => $w[1], 'worte' => $w[2], 'art' => $w[3], 'url' => get_permalink( $seite ) );
 		}
@@ -68,7 +68,7 @@ function dct_werkzeuge() {
 
 /** Die Seite „Das Gladbach-Archiv“. Bis Fassung 4.85 hieß sie „Zum Stöbern“. */
 function dct_stoebern_seite() {
-	$seite = get_page_by_path( 'archiv' ) ?? get_page_by_path( 'stoebern' );
+	$seite = dct_seite( 'archiv' ) ?? dct_seite( 'stoebern' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 
@@ -257,7 +257,7 @@ function dct_werkzeug_bild( $slug ) {
 			break;
 		case 'duelle':
 			foreach ( dct_duell_vereine()['Köln'] ?? array() as $s ) {
-				$j    = dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) );
+				$j    = dct_spielzeit_von( dct_tag( $s['datum'] ) );
 				$svg .= '<rect class="ist-' . dct_duell_art( $s ) . '" x="' . $j % 10 * 16 . '" y="' . ( ( intdiv( $j, 10 ) - 196 ) * 13 + ( $s['heim'] ? 0 : 6 ) ) . '" width="15" height="5.4"/>';
 			}
 			break;

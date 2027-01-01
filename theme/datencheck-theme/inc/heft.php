@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function dct_heft_seite() {
-	$seite = get_page_by_path( 'stadionheft' );
+	$seite = dct_seite( 'stadionheft' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 

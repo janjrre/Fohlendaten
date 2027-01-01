@@ -1427,6 +1427,18 @@ $pruefe( 'Präsidenten: acht Titel unter Beyer, einer unter Drygalsky und einer 
 $t_ah = dct_amt_kern_html() . implode( '', array_map( 'dct_amt_eintrag', array_merge( $t_ap, $t_am ) ) );
 preg_match_all( '/href="#([^"]+)"/', $t_ah, $t_aa );
 $pruefe( 'Präsidenten und Manager: Jeder Name im Bohrkern führt zu einem Eintrag, nur Walterscheidt und Schulten waren zu kurz da', array( count( array_unique( $t_aa[1] ) ), array_filter( array_unique( $t_aa[1] ), fn( $a ) => 1 !== substr_count( $t_ah, 'id="' . $a . '"' ) ) ), array( 17, array() ) );
+// Der gemeinsame Vorrat an Seiten und Rubriken muss dasselbe finden wie WordPress, auch wenn eine Seite dazukommt oder nur als Entwurf da ist.
+$t_sl = array_merge( array( 'gibt-es-nicht' ), array_slice( array_column( get_pages(), 'post_name' ), 0, 30 ) );
+$pruefe( 'Vorladen: dieselben Seiten und Rubriken wie WordPress', array( array_map( fn( $s ) => dct_seite( $s )->ID ?? 0, $t_sl ), array_map( fn( $s ) => dct_kategorie( $s )->term_id ?? 0, array( 'kull', 'fans', 'nix' ) ) ), array( array_map( fn( $s ) => get_page_by_path( $s )->ID ?? 0, $t_sl ), array_map( fn( $s ) => get_category_by_slug( $s )->term_id ?? 0, array( 'kull', 'fans', 'nix' ) ) ) );
+$t_nr = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_name' => 'vorlade-probe', 'post_title' => 'Probe' ) );
+$t_da = array( dct_seite( 'vorlade-probe' )->ID ?? 0, dct_seite_url( 'vorlade-probe' ) );
+wp_update_post( array( 'ID' => $t_nr, 'post_status' => 'publish' ) );
+$t_da[] = '' !== dct_seite_url( 'vorlade-probe' );
+wp_delete_post( $t_nr, true );
+$pruefe( 'Vorladen: Entwurf gefunden, aber ohne Adresse, danach mit, gelöscht weg', array_merge( $t_da, array( dct_seite( 'vorlade-probe' ) ) ), array( $t_nr, '', true, null ) );
+$t_zt = array( 0, 1e9, gmmktime( 22, 30, 0, 5, 31, 1970 ), gmmktime( 22, 30, 0, 7, 1, 1985 ), gmmktime( 23, 30, 0, 12, 31, 2026 ), gmmktime( 21, 59, 59, 7, 1, 2026 ), -2e8 );
+$pruefe( 'Vorladen: Kalendertag wie wp_date, auch kurz vor Mitternacht', array( array_map( 'dct_tag', $t_zt ), array_map( 'dct_tag_iso', $t_zt ), dct_tag(), dct_tag( false ) ), array( array_map( fn( $z ) => (int) wp_date( 'Ymd', (int) $z ), $t_zt ), array_map( fn( $z ) => wp_date( 'Y-m-d', (int) $z ), $t_zt ), (int) wp_date( 'Ymd' ), 0 ) );
+$pruefe( 'Präsidenten und Manager: kurze Zeiten ein Jahr, unsichere Tage ungefähr, Titel im Streifen', array( str_contains( $t_ah, '1998–1998' ), str_contains( $t_ah, 'Lienen, 2003"' ), str_contains( $t_ah, 'Anfang 1999 bis 21.' ), substr_count( $t_ah, '<em>' ), (bool) preg_match( '/<em>Meister, UEFA<span>/', $t_ah ) ), array( false, true, true, 9, true ) );
 $pruefe( 'WM und EM: David Degen hat nicht die EM 2008 seines Zwillingsbruders, Konoplia die von 2024', array( dct_gladbacher()['david-degen']['t'], dct_gladbacher()['yukhym-konoplia']['t'] ), array( array( 'WM 2006' ), array( 'EM 2024' ) ) );
 $pruefe( 'Vor 1965: Ditgens und Pohl stiegen 1950 auf, Sottong 1951 ab', array_map( 'dct_vorzeit_trainer', array( 1949, 1950, 1963 ) ), array( array( 'Heinz Ditgens und Paul Pohl' ), array( 'Werner Sottong' ), array( 'Fritz Langner', 'Hennes Weisweiler' ) ) );
 $t_vz = dct_vorzeit();

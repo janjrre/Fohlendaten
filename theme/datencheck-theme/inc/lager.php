@@ -164,7 +164,7 @@ function dct_lager_portraets() {
 
 /** „Wer die kleinen Porträts aufgenommen hat …“ für Listen mit Porträts. */
 function dct_lager_portraet_satz() {
-	$seite = dct_lager() ? get_page_by_path( 'bildnachweise' ) : null;
+	$seite = dct_lager() ? dct_seite( 'bildnachweise' ) : null;
 	return $seite ? ' Wer die kleinen Porträts aufgenommen hat, steht bei den <a href="' . esc_url( get_permalink( $seite ) . '#portraets' ) . '">Bildnachweisen</a>.' : '';
 }
 
@@ -228,7 +228,7 @@ function dct_lager_zum_spiel( $z ) {
 	}
 	$gegner  = dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'];
 	$trainer = '';
-	$tag     = (int) wp_date( 'Ymd', $z['zeit'] );
+	$tag     = dct_tag( $z['zeit'] );
 	foreach ( dct_trainer_liste() as $t ) {
 		$trainer = $t[2] <= $tag && ( ! $t[3] || $t[3] >= $tag ) ? $t[0] : $trainer;
 	}
@@ -245,7 +245,7 @@ function dct_lager_zum_spiel( $z ) {
 	$orte = array_merge( $orte, $z['heim'] ? array() : array_map( fn( $o ) => array( $o[0], 40, dct_lager_zuhause( $o[0] ) ), $dort( 'Gladbach' ) ) );
 	$kader = array_filter( dct_gladbacher(), fn( $e ) => in_array( $z['jahr'], $e['j'], true ) );
 	// In seiner ersten Saison kam mancher erst im Winter, in seiner letzten ging mancher schon dann.
-	$da    = fn( $e ) => ( in_array( $z['jahr'] - 1, $e['j'], true ) || $tag >= ( $z['jahr'] + 1 ) * 10000 + 201 ) && ( in_array( $z['jahr'] + 1, $e['j'], true ) || $z['jahr'] >= dct_spielzeit_von( (int) wp_date( 'Ymd' ) ) || $tag < ( $z['jahr'] + 1 ) * 10000 );
+	$da    = fn( $e ) => ( in_array( $z['jahr'] - 1, $e['j'], true ) || $tag >= ( $z['jahr'] + 1 ) * 10000 + 201 ) && ( in_array( $z['jahr'] + 1, $e['j'], true ) || $z['jahr'] >= dct_spielzeit_von( dct_tag() ) || $tag < ( $z['jahr'] + 1 ) * 10000 );
 	foreach ( dct_lager() as $k => $f ) {
 		$fern   = $f['jahr'] ? abs( $f['jahr'] - $jahr ) : 40;
 		$dabei  = count( array_intersect( $f['wer'], array_keys( $kader ) ) );

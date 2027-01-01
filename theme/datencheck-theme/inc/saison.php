@@ -492,7 +492,7 @@ function dct_spielbereich() {
 	$gespielt = array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => $s['tore'] && ! $s['pokal'] ), -5 );
 	$platz    = dct_tabelle_da( $d ) ? dct_platz( $d ) : 0;
 	$von      = max( 1, min( 14, $platz - 2 ) );
-	$seite    = get_page_by_path( 'saison' );
+	$seite    = dct_seite( 'saison' );
 	$seite    = $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 	?>
 	<section class="spiel" id="spiel" aria-label="Gladbach in dieser Saison">

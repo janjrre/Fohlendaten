@@ -59,7 +59,7 @@ add_action( 'wp', function () {
 } );
 
 function dct_duelle_seite() {
-	$seite = get_page_by_path( 'duelle' );
+	$seite = dct_seite( 'duelle' );
 	return $seite && 'publish' === get_post_status( $seite ) ? $seite : null;
 }
 
@@ -122,10 +122,10 @@ function dct_duell_erstes( $spiele ) {
 function dct_duell_feld( $spiele, $wahl ) {
 	$je  = array();
 	foreach ( $spiele as $i => $s ) {
-		$je[ dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ) ][ $s['heim'] ? 0 : 1 ] = $i;
+		$je[ dct_spielzeit_von( dct_tag( $s['datum'] ) ) ][ $s['heim'] ? 0 : 1 ] = $i;
 	}
 	$von   = min( array_column( dct_archiv()['zeiten'], 0 ) );
-	$bis   = max( max( array_keys( $je ) ), dct_spielzeit_von( (int) wp_date( 'Ymd' ) ) );
+	$bis   = max( max( array_keys( $je ) ), dct_spielzeit_von( dct_tag() ) );
 	$reihe = array_unique( array_map( fn( $j ) => intdiv( $j, 10 ), array_keys( $je ) ) );
 	$html  = '';
 	for ( $j = $von; $j <= $bis; $j++ ) {
