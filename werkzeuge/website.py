@@ -39,14 +39,15 @@ folgt = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(kekse))
 bleibt = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(kekse), Stehenbleiben())
 
 
-def hol(url, oeffner=folgt, versuche=3, erlaubt=(200,)):
-    """Antwort als (Status, Text, Kopf, Sekunden). Status 0: gar keine Antwort. Fasst nach, denn eine einzelne Störung ist keine Meldung wert."""
+def hol(url, oeffner=folgt, versuche=3, erlaubt=(200,), frisch=False):
+    """Antwort als (Status, Text, Kopf, Sekunden). Status 0: gar keine Antwort. Fasst nach, denn eine einzelne Störung ist keine Meldung wert.
+    frisch: am Zwischenspeicher vorbei, den es nur für Besucher ohne Cookies gibt (inc/speicher.php im Plugin)."""
     for n in range(versuche):
         if n:
             time.sleep(0 if TEST else 20 * n)
         t = time.time()
         try:
-            r = oeffner.open(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Fohlendaten-Check)', 'Accept': '*/*'}), timeout=40)
+            r = oeffner.open(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Fohlendaten-Check)', 'Accept': '*/*', **({'Cookie': 'pruefung=1'} if frisch and not VORSCHAU else {})}), timeout=40)
             aus = r.status, r.read().decode('utf-8', 'replace'), r.headers, time.time() - t
         except urllib.error.HTTPError as e:
             aus = e.code, e.read().decode('utf-8', 'replace'), e.headers, time.time() - t
@@ -101,7 +102,7 @@ def zahlen():
     if any(timedelta(0) < jetzt - anpfiff(m) < timedelta(hours=5) for m in liga):
         hinweise.append('Gerade wird gespielt oder wurde eben noch, die Tabelle ist deshalb nicht verglichen.')
     elif any(x['teamInfoId'] == GLADBACH for x in tabelle) and tabelle[0]['matches']:
-        s, t, _, _ = hol(WEB + '/saison/')
+        s, t, _, _ = hol(WEB + '/saison/', frisch=True)
         zeilen = [[lesbar(z).strip() for z in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', r)] for r in re.findall(r'(?s)<tr[^>]*>(.*?)</tr>', (re.search(r'(?s)<table class="tabelle[^>]*>.*?</table>', t) or [''])[0])]
         zeilen = [z for z in zeilen if len(z) == 6 and z[0].isdigit()]
         ist = Counter((int(z[2]), z[3], int(z[5])) for z in zeilen)
@@ -162,6 +163,8 @@ if not offen:
 elif not pruefe('Startseite', status == 200 and 'Fohlendaten' in seite, f'antwortet mit {status} (drei Versuche)'):
     pass
 elif not KURZ:
+    if not VORSCHAU and 'X-Fohlendaten' not in (hol(WEB + '/')[2] or {}):
+        hinweise.append('Der Zwischenspeicher für fertige Seiten ist aus. Bei vielen Besuchern auf einmal wird die Website langsam.')
     if dauer > 5:
         hinweise.append(f'Die Startseite braucht {dauer:.1f} Sekunden.')
     if not TEST:
