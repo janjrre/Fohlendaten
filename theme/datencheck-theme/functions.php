@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.104.0' );
+define( 'DCT_VERSION', '4.105.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -60,6 +60,7 @@ require get_template_directory() . '/inc/spieler.php';
 require get_template_directory() . '/inc/gladbacher.php';
 require get_template_directory() . '/inc/gladbacher-besonderes.php';
 require get_template_directory() . '/inc/raetsel.php';
+require get_template_directory() . '/inc/werist.php';
 require get_template_directory() . '/inc/rubrik.php';
 require get_template_directory() . '/inc/teilbild.php';
 require get_template_directory() . '/inc/teilkarten.php';

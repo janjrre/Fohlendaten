@@ -100,10 +100,10 @@
 		const nr = +raetsel.dataset.raetselNr, text = raetsel.querySelector( '[data-raetsel-text]' ), los = raetsel.querySelector( '.knopf' ), n = s.tipps?.length || 0;
 		const folge = s.serie > 1 ? `${ s.serie } Tage in Folge.` : '';
 		if ( s.zuletzt === nr ) {
-			const offen = s.wer?.nr !== nr, rest = offen ? 'Den Torjäger suchst du noch.' : 'Morgen kommt das nächste.';
+			const gesicht = raetsel.hasAttribute( 'data-gesicht' ) && s.bild?.nr !== nr, offen = gesicht || s.wer?.nr !== nr, rest = gesicht ? 'Das Gesicht suchst du noch.' : offen ? 'Den Torjäger suchst du noch.' : 'Morgen kommt das nächste.';
 			text.textContent = s.serie ? `Heute gelöst, ${ n === 1 ? 'gleich im ersten Versuch' : `mit ${ n } Versuchen` }. ${ folge } ${ rest }` : `Heute hat es nicht geklappt. ${ rest }`;
-			los.textContent = offen ? 'Torjäger erraten' : 'Lösung ansehen';
-			if ( offen ) los.href += '#torjaeger';
+			los.textContent = gesicht ? 'Gesicht erkennen' : offen ? 'Torjäger erraten' : 'Lösung ansehen';
+			if ( offen ) los.href += gesicht ? '#gesicht' : '#torjaeger';
 		} else if ( s.nr === nr && n ) {
 			text.textContent = n === 3 ? 'Einen Versuch hast du noch.' : `Du hast noch ${ 4 - n === 2 ? 'zwei' : 'drei' } Versuche.`;
 			los.textContent = 'Weiterraten';

@@ -1473,7 +1473,7 @@ for ( const s of liste( 'RAETSEL' ) ) {
 	const ende = await lies();
 	melde( ! ende.offen && ende.loesung && ende.urteil === 'Richtig im letzten Versuch' && ende.versuche.at( -1 ) === 'ist-richtig' && await p.evaluate( () => document.activeElement.tagName ) === 'H2', `${ s }: Gelöst (${ ende.urteil })` );
 	const fertig = await vorn();
-	melde( fertig.includes( 'Heute gelöst, mit 4 Versuchen.' ) && fertig.includes( 'Torjäger erraten' ), `${ s }: Die Startseite kennt das gelöste Rätsel und schickt weiter zum Torjäger` );
+	melde( fertig.includes( 'Heute gelöst, mit 4 Versuchen.' ) && /Gesicht erkennen|Torjäger erraten/.test( fertig ), `${ s }: Die Startseite kennt das gelöste Rätsel und schickt weiter zum nächsten` );
 	// So sieht der Speicher aus, wenn gestern gelöst wurde.
 	await p.evaluate( ( nr ) => localStorage.setItem( 'fd-raetsel', JSON.stringify( { nr: nr - 1, tipps: [], gespielt: 4, geloest: 3, serie: 2, zuletzt: nr - 1 } ) ), r.nr );
 	await p.reload( { waitUntil: 'load' } );
@@ -1492,32 +1492,37 @@ for ( const s of liste( 'RAETSEL' ) ) {
 	melde( aus.loesung && aus.urteil === 'Diesmal nicht. Es war', `${ s }: Nach vier falschen Versuchen steht die Lösung da` );
 	await p.close();
 }
-// Zweites Rätsel: Wer traf so? Nach jedem falschen Namen ein Hinweis, der Stand bleibt nach dem Neuladen, und das erste Rätsel überschreibt ihn nicht.
-for ( const s of liste( 'RAETSEL' ) ) {
+// Die beiden anderen Rätsel: Wer ist das? Wer traf so? Nach jedem falschen Namen ein Hinweis, der Stand bleibt nach dem Neuladen, und die Rätsel überschreiben sich nicht.
+for ( const s of liste( 'RAETSEL' ) ) for ( const [ ort, feld ] of [ [ '#gesicht', 'bild' ], [ '#torjaeger', 'wer' ] ] ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
 	await p.goto( BASIS + s, { waitUntil: 'load' } );
-	const r = await p.evaluate( () => ( { ...JSON.parse( document.querySelector( '[data-werwars]' ).dataset.werwars ), namen: [ ...document.querySelectorAll( '[data-wer]' ) ].map( ( k ) => k.dataset.wer ) } ) ), falsch = r.namen.filter( ( n ) => n !== r.loesung );
-	const rate = async ( n ) => { await p.click( `[data-wer="${ n }"]`, { force: true } ); await p.waitForTimeout( 450 ); };
-	const lies = () => p.evaluate( () => ( { hinweise: document.querySelectorAll( '.werwars .raetsel__hinweise > div:not([hidden])' ).length, falsch: document.querySelectorAll( '.werwars .ist-falsch' ).length, richtig: document.querySelectorAll( '.werwars .ist-richtig' ).length, loesung: ! document.querySelector( '.werwars__loesung' ).hidden, urteil: document.querySelector( '.werwars [data-urteil]' ).textContent, fokus: document.activeElement.tagName + ' ' + ( document.activeElement.dataset.wer || '' ), stand: JSON.parse( localStorage.getItem( 'fd-raetsel' ) || '{}' ), quer: document.documentElement.scrollWidth > innerWidth } ) );
+	// Ohne das Plugin mit den Fotos gibt es kein Gesicht.
+	if ( ! await p.$( ort ) ) { if ( feld === 'wer' ) melde( false, `${ s }: Der Torjäger fehlt` ); await p.close(); continue; }
+	const r = await p.evaluate( ( o ) => { const f = document.querySelector( o ); return { ...JSON.parse( f.dataset.werwars ), namen: [ ...f.querySelectorAll( '[data-wer]' ) ].map( ( k ) => k.dataset.wer ), alt: f.querySelector( 'img' )?.alt || '' }; }, ort ), falsch = r.namen.filter( ( n ) => n !== r.loesung );
+	const rate = async ( n ) => { await p.click( `${ ort } [data-wer="${ n }"]`, { force: true } ); await p.waitForTimeout( 450 ); };
+	const lies = () => p.evaluate( ( o ) => { const f = document.querySelector( o ); return { hinweise: f.querySelectorAll( '.raetsel__hinweise > div:not([hidden])' ).length, falsch: f.querySelectorAll( '.ist-falsch' ).length, richtig: f.querySelectorAll( '.ist-richtig' ).length, loesung: ! f.querySelector( '.werwars__loesung' ).hidden, urteil: f.querySelector( '[data-urteil]' ).textContent, fokus: document.activeElement.tagName + ' ' + ( document.activeElement.dataset.wer || '' ), stand: JSON.parse( localStorage.getItem( 'fd-raetsel' ) || '{}' ), quer: document.documentElement.scrollWidth > innerWidth }; }, ort );
 	const start = await lies();
-	melde( r.namen.length === 12 && ! start.hinweise && ! start.falsch && ! start.loesung && ! start.stand.wer, `${ s }: Zwölf Torjäger zur Wahl, nichts verraten, nichts gespeichert` );
+	melde( r.namen.length === 12 && ! start.hinweise && ! start.falsch && ! start.loesung && ! start.stand[ feld ], `${ s }${ ort }: Zwölf Namen zur Wahl, nichts verraten, nichts gespeichert` );
+	if ( feld === 'bild' ) melde( r.alt.startsWith( 'Der Gesuchte' ), `${ s }${ ort }: Die Beschreibung des Fotos nennt keinen Namen (${ r.alt.slice( 0, 50 ) })` );
 	await rate( falsch[ 0 ] ); await rate( falsch[ 0 ] ); await rate( falsch[ 1 ] );
 	const zwei = await lies();
-	melde( zwei.hinweise === 2 && zwei.falsch === 2 && ! zwei.loesung && zwei.fokus === `BUTTON ${ falsch[ 1 ] }` && ! zwei.quer, `${ s }: Zwei falsche Namen, zwei Hinweise, derselbe Name zählt nicht doppelt (${ zwei.fokus })` );
+	melde( zwei.hinweise === 2 && zwei.falsch === 2 && ! zwei.loesung && zwei.fokus === `BUTTON ${ falsch[ 1 ] }` && ! zwei.quer, `${ s }${ ort }: Zwei falsche Namen, zwei Hinweise, derselbe Name zählt nicht doppelt (${ zwei.fokus })` );
+	const nachbar = ( ort === '#gesicht' ? '#torjaeger' : '#gesicht' ) + ' [data-wer]';
+	if ( await p.$( nachbar ) ) { await p.locator( nachbar ).first().click(); await p.waitForTimeout( 450 ); }
 	await p.click( '.raetsel__tipp .knopf' );
 	await p.reload( { waitUntil: 'load' } );
-	const neu = await lies();
-	melde( neu.falsch === 2 && neu.stand.tipps?.length === 1 && neu.stand.wer?.tipps.length === 2, `${ s }: Beide Rätsel merken sich ihren Stand nebeneinander` );
+	const neu = await lies(), fremd = neu.stand[ feld === 'wer' ? 'bild' : 'wer' ];
+	melde( neu.falsch === 2 && neu.stand.tipps?.length === 1 && neu.stand[ feld ]?.tipps.length === 2 && ( ! await p.$( nachbar ) || fremd?.tipps.length === 1 ), `${ s }${ ort }: Alle Rätsel merken sich ihren Stand nebeneinander` );
 	await rate( r.loesung );
 	const ende = await lies();
-	melde( ende.loesung && ende.richtig === 1 && ! ende.hinweise && ende.urteil === 'Richtig im dritten Versuch' && ende.fokus === 'H3 ', `${ s }: Torjäger erkannt (${ ende.urteil })` );
+	melde( ende.loesung && ende.richtig === 1 && ! ende.hinweise && ende.urteil === 'Richtig im dritten Versuch' && ende.fokus === 'H3 ', `${ s }${ ort }: Erkannt (${ ende.urteil })` );
 	await rate( falsch[ 2 ] );
-	melde( ( await lies() ).falsch === 2, `${ s }: Danach zählt kein Tipp mehr` );
+	melde( ( await lies() ).falsch === 2, `${ s }${ ort }: Danach zählt kein Tipp mehr` );
 	await p.evaluate( () => localStorage.clear() );
 	await p.reload( { waitUntil: 'load' } );
 	for ( const n of falsch.slice( 0, 4 ) ) await rate( n );
 	const aus = await lies();
-	melde( aus.loesung && aus.richtig === 1 && aus.urteil === 'Diesmal nicht. Es war', `${ s }: Nach vier falschen Namen steht der richtige da` );
+	melde( aus.loesung && aus.richtig === 1 && aus.urteil === `Diesmal nicht. Es ${ feld === 'wer' ? 'war' : 'ist' }`, `${ s }${ ort }: Nach vier falschen Namen steht der richtige da` );
 	await p.close();
 }
 // Fachbegriffe: Antippen öffnet die Erklärung, Escape schließt sie und der Fokus kommt zurück.
@@ -1617,7 +1622,10 @@ for ( const [ s, tun ] of [
 	...liste( 'GEBURT' ).map( ( s ) => [ s, async ( p ) => { await p.fill( '#g-tag', '29' ); await p.fill( '#g-monat', '4' ); await p.fill( '#g-jahr', '1978' ); await p.click( '.geburt__form .knopf' ); await p.waitForSelector( '.geburt__ergebnis:not([hidden])' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ARCHIV' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-e="5:0"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RAETSEL' ).map( ( s ) => [ s, async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-raetsel]' ).dataset.raetsel ).loesung ); await p.evaluate( ( j ) => { const i = document.querySelector( '#r-jahr' ); i.value = j; i.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, l ); await p.click( '.raetsel__tipp .knopf' ); await p.click( '.raetsel__innen [data-teilen]' ); } ] ),
-	...liste( 'RAETSEL' ).map( ( s ) => [ s + '#torjaeger', async ( p ) => { const l = await p.evaluate( () => JSON.parse( document.querySelector( '[data-werwars]' ).dataset.werwars ).loesung ); await p.click( `[data-wer="${ l }"]` ); await p.click( '.werwars [data-teilen]' ); } ] ),
+	...liste( 'RAETSEL' ).flatMap( ( s ) => [ '#gesicht', '#torjaeger' ].map( ( o ) => [ s + o, async ( p ) => {
+		const ort = await p.$( o ) ? o : '#torjaeger', l = await p.evaluate( ( x ) => JSON.parse( document.querySelector( x ).dataset.werwars ).loesung, ort );
+		await p.click( `${ ort } [data-wer="${ l }"]` ); await p.click( `${ ort } [data-teilen]` );
+	} ] ) ),
 	...liste( 'TIPP' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-um="1"]' ).first().click(); await p.click( '[data-abgabe] button' ); await p.click( '[data-teilen]' ); } ] ),
 	...liste( 'ZEITEN' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '.zeiten__raster a[href*="1976-77"]' ).click(); await p.click( '[data-bild]:not([hidden])' ); } ] ),
 	...liste( 'RECHNER' ).map( ( s ) => [ s, async ( p ) => { await p.locator( '[data-heim]' ).first().click(); await p.click( '[data-teilen]' ); } ] ),

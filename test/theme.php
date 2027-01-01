@@ -202,6 +202,17 @@ if ( $leute > 23 ) {
 	$pruefe( 'Wer traf so: Kein Hinweis nennt den Namen', array_values( array_filter( array_map( fn( $t ) => str_contains( implode( ' ', array_column( $t['hinweise'], 1 ) ), $t['schuetze']['name'] ) ? $t['kurz'] : '', $tage ) ) ), array() );
 	$pruefe( 'Wer traf so: Auch am Tag vor dem Start gibt es eins', is_array( dct_werwars( 0 ) ) && is_array( dct_werwars( -400 ) ), true );
 }
+// Drittes Rätsel: ein Gesicht. Die Fotos liegen im Plugin „Fohlendaten Fotos“, ohne das gibt es keins.
+$leute = count( dct_werist_leute() );
+$pruefe( 'Wer ist das: Jeder in der Liste hat eine Seite, kein Foto doppelt', array( array_keys( array_diff_key( DCT_WERIST, dct_gladbacher() ) ), count( array_unique( array_column( DCT_WERIST, 0 ) ) ) ), array( array(), count( DCT_WERIST ) ) );
+if ( $leute > 23 ) {
+	$tage = array_map( 'dct_werist', range( 1, $leute ) );
+	$pruefe( 'Wer ist das: Alle Fotos sind da, jeder kommt einmal vor', array( $leute, count( array_unique( array_column( $tage, 'kurz' ) ) ) ), array( count( DCT_WERIST ), $leute ) );
+	$pruefe( 'Wer ist das: Zwölf Namen, der gesuchte ist dabei, drei vollständige Hinweise', array_values( array_filter( array_map( fn( $t ) => 12 === count( array_unique( $t['wahl'] ) ) && isset( $t['wahl'][ $t['kurz'] ] ) && preg_match( '/^\d{4} in \S/', $t['hinweise'][1][1] ) && preg_match( '/^\d{4}.*, \d+ Ligaspiele$/u', $t['hinweise'][2][1] ) && '' !== $t['hinweise'][0][1] ? '' : $t['kurz'], $tage ) ) ), array() );
+	$pruefe( 'Wer ist das: Weder Beschreibung noch Nachweis noch Hinweis nennt den Namen', array_values( array_filter( array_map( fn( $t ) => false === mb_stripos( $t['foto']['a'] . wp_strip_all_tags( dct_werist_nachweis( $t['foto'] ) ) . implode( ' ', array_column( $t['hinweise'], 1 ) ), dct_gladbacher_nach( $t['wer'] ) ) && str_contains( $t['foto']['a'], 'Der Gesuchte' ) && ! str_contains( dct_werist_nachweis( $t['foto'] ), $t['foto']['q'] ) ? '' : $t['kurz'], $tage ) ) ), array() );
+	$pruefe( 'Wer ist das: Auf jedem Foto ist nur einer, und niemand aus dem heutigen Kader', array_values( array_filter( array_map( fn( $t ) => 1 === count( $t['foto']['wer'] ) && end( $t['wer']['z'] )[1] ? '' : $t['kurz'], $tage ) ) ), array() );
+	$pruefe( 'Wer ist das: Auch vor dem Start und nach der letzten Nummer gibt es eins', array( dct_werist( 0 )['kurz'], dct_werist( $leute + 1 )['kurz'] ), array( array_key_last( DCT_WERIST ), array_key_first( DCT_WERIST ) ) );
+}
 $pruefe( 'Auflösung', array( dct_raetsel_satz( dct_spielzeit( 1977 ) ), dct_raetsel_satz( dct_spielzeit( 1969 ) ) ), array( 'Von Platz 11 auf Platz 2.', 'Deutscher Meister. Seit dem 14. Spiel ganz oben.' ) );
 
 $falsch = array();

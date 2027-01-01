@@ -6,7 +6,7 @@
  * Jede Spielzeit in der Bundesliga kommt einmal dran, bevor sich eine wiederholt. Gespielt wird im Browser,
  * der eigene Stand bleibt auf dem Gerät.
  *
- * Darunter das zweite Rätsel: Wer traf so? Zu sehen sind nur die Ligatore je Saison, zwölf Torjäger stehen zur Wahl.
+ * Darunter zwei weitere: ein Gesicht (inc/werist.php) und ein Torjäger, von dem nur die Ligatore je Saison zu sehen sind.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -117,8 +117,8 @@ function dct_raetsel_hinweis() {
 		return '';
 	}
 	$url = esc_url( get_permalink( $seite ) );
-	return '<section class="raetselband" aria-labelledby="raetsel-titel" data-raetsel-nr="' . (int) $r['nr'] . '"><div class="raetselband__innen"><div><p class="rubrik">Rätsel des Tages</p><h2 class="ueberschrift" id="raetsel-titel">' . esc_html( get_the_title( $seite ) ) . '</h2>'
-		. '<p data-raetsel-text>Die Linie zeigt Gladbachs Weg durch die Tabelle. Du hast vier Versuche.</p><p><a class="knopf" href="' . $url . '">Mitraten</a></p></div>'
+	return '<section class="raetselband" aria-labelledby="raetsel-titel" data-raetsel-nr="' . (int) $r['nr'] . '"' . ( dct_werist( $r['nr'] ) ? ' data-gesicht' : '' ) . '><div class="raetselband__innen"><div><p class="rubrik">Rätsel des Tages</p><h2 class="ueberschrift" id="raetsel-titel">' . esc_html( get_the_title( $seite ) ) . '</h2>'
+		. '<p data-raetsel-text>Die Linie zeigt Gladbachs Weg durch die Tabelle. Du hast vier Versuche.' . ( dct_werist( $r['nr'] ) ? ' Dazu gibt es jeden Tag ein Gesicht und einen Torjäger.' : '' ) . '</p><p><a class="knopf" href="' . $url . '">Mitraten</a></p></div>'
 		. '<a href="' . $url . '" tabindex="-1" aria-hidden="true">' . dct_raetsel_linie( $r['zeit'], false ) . '</a></div></section>';
 }
 

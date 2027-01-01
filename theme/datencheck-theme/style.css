@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.104.0
+Version: 4.105.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4556,7 +4556,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .werwars__bild figcaption b { font: 900 var(--g2)/1.05 var(--titel); }
 .werwars__zweite::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; vertical-align: -.1rem; }
 .werwars__wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.werwars__wahl button { min-height: 3rem; padding: .5rem .75rem; border: 2px solid transparent; background: var(--hell); font: 600 var(--t3)/1.2 var(--text); color: var(--schwarz); text-align: left; cursor: pointer; -webkit-hyphens: none; hyphens: none; }
+.werwars__wahl button { min-height: 3rem; padding: .5rem .75rem; border: 2px solid transparent; background: var(--knopf, var(--hell)); font: 600 var(--t3)/1.2 var(--text); color: var(--schwarz); text-align: left; cursor: pointer; -webkit-hyphens: none; hyphens: none; }
 @media (hover: hover) { .werwars__wahl button:hover:not([aria-disabled="true"]) { background: var(--schwarz); color: #fff; } }
 .werwars__wahl [aria-disabled="true"] { color: var(--grau); cursor: default; }
 .werwars__wahl .ist-falsch { border-color: var(--linie); background: #fff; color: var(--grau); text-decoration: line-through; }
@@ -4573,6 +4573,21 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.werwars { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1.75rem 4rem; padding-block: 3rem 3.5rem; }
 	.werwars__spiel { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 	.werwars__saeulen { --hoch: clamp(12rem, 20vw, 18rem); }
+}
+/* Und wer ist das? Das Foto steht links über die ganze Höhe, rechts daneben Frage und Namen. */
+.werwars--bild { --knopf: #fff; background: var(--hell); }
+.werwars__foto img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: var(--ausschnitt, 50% 5%); background: var(--linie); }
+.werwars__foto figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; margin-top: .6rem; }
+.werwars__foto figcaption b { font: 900 var(--g2)/1.05 var(--titel); }
+.werwars__loesung .klein { margin-top: .75rem; }
+/* Auf dem Handy quadratisch, damit Foto und Namen zusammen auf den Schirm passen */
+@media (max-width: 39.99rem) { .werwars__foto img { aspect-ratio: 1; } }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .werwars__foto { max-width: 26rem; } }
+@media (min-width: 60rem) {
+	.werwars--bild { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+	.werwars__foto { grid-column: 1; grid-row: 1 / span 2; }
+	.werwars--bild .werwars__kopf { grid-column: 2; grid-row: 1; }
+	.werwars--bild .werwars__spiel { grid-column: 2; grid-row: 2; align-self: start; }
 }
 @media (forced-colors: active) { .werwars__saeulen i, .werwars__zweite::before { forced-color-adjust: none; background: CanvasText; } .werwars__saeulen .ist-zweite i, .werwars__zweite::before { background: GrayText; } .werwars__wahl button { border-color: ButtonText; } .werwars__wahl .ist-falsch { border-color: GrayText; color: GrayText; } .werwars__wahl .ist-richtig { border-color: Highlight; } }
 @media print { .werwars__wahl { display: none; } .werwars__saeulen i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

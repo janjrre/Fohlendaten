@@ -6,8 +6,8 @@
 	const form = $( 'form' ), regler = $( '#r-jahr' ), wahl = $( 'output' ), liste = $( '.raetsel__versuche' ), hinweise = [ ...feld.querySelectorAll( '.raetsel__hinweise > div' ) ], loesung = $( '.raetsel__loesung' ), ansage = $( '[data-ansage]' ), schritte = [ ...feld.querySelectorAll( '[data-schritt]' ) ];
 	const name = ( j ) => `${ j }/${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }`, WORT = [ 'im ersten Versuch', 'im zweiten Versuch', 'im dritten Versuch', 'im letzten Versuch' ];
 	const lesen = () => { try { return JSON.parse( localStorage.getItem( ORT ) ) || {}; } catch ( e ) { return {}; } };
-	// Unter demselben Schlüssel liegen die Tipps zum Torjäger (js/werwars.js), die bleiben stehen.
-	const merken = ( s ) => { const { wer } = lesen(); try { localStorage.setItem( ORT, JSON.stringify( { ...s, wer } ) ); } catch ( e ) {} };
+	// Unter demselben Schlüssel liegen die Tipps zum Gesicht und zum Torjäger (js/werwars.js), die bleiben stehen.
+	const merken = ( s ) => { const { wer, bild } = lesen(); try { localStorage.setItem( ORT, JSON.stringify( { ...s, wer, bild } ) ); } catch ( e ) {} };
 	let von = r.von, bis = r.bis, tipps = [], stand = lesen();
 
 	const frei = ( j, richtung ) => {
