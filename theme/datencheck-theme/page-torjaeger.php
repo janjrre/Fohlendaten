@@ -33,6 +33,7 @@ while ( have_posts() ) :
 				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( $dct_liga + $dct_eigen ) . ' Bundesligatore seit 1965, und zu jedem steht fest, wer es war. Jedes ist ein Kästchen. Wähl einen Spieler, dann leuchten seine.' ); ?></p>
 			</header>
 			<section class="torjaeger__wahl" aria-labelledby="t-name">
+				<span class="torjaeger__gesicht" data-gesicht><?php echo str_replace( 'loading="lazy"', 'loading="eager"', dct_lager_gesicht_wer( $dct_s['wer'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span>
 				<h2 id="t-name" data-name><?php echo dct_torseite_link( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h2>
 				<p class="torjaeger__zahl" data-zahl><?php echo (int) $dct_s['liga']; ?></p>
 				<div>
@@ -97,7 +98,7 @@ while ( have_posts() ) :
 				</tbody></table></div>
 			</details>
 			<p class="klein"><?php echo esc_html( 'In der Rangliste zählt nur die Bundesliga. Die drei Jahre in der 2. Liga stehen im Bild dunkler. ' . $dct_eigen . ' Bundesligatore waren Eigentore der Gegner und zählen für keinen. Das annullierte 7:1 gegen Inter Mailand fehlt.' ); ?> <?php echo $dct_pfosten ? wp_kses( 'Horst Köppels 1:0 gegen Bremen im Spiel mit dem <a href="' . esc_url( get_permalink( $dct_pfosten ) ) . '">Pfostenbruch</a> zählt mit: Gewertet wurde das Spiel mit 0:2, beim DFB blieb das Tor stehen.', array( 'a' => array( 'href' => array() ) ) ) : esc_html( 'Horst Köppels 1:0 gegen Bremen im Spiel mit dem Pfostenbruch zählt mit: Gewertet wurde das Spiel mit 0:2, beim DFB blieb das Tor stehen.' ); ?></p>
-			<p class="klein">Torschützen: RSSSF, Wikipedia und OpenLigaDB, bis 2015 abgeglichen mit den <a href="https://rsssf.org/players/dp-borussia-mg.html" rel="noopener">Spielerdaten der RSSSF</a>. Bei Berti Vogts zählen wir wie der DFB 32 Tore, die RSSSF kommt auf 33. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+			<p class="klein">Torschützen: RSSSF, Wikipedia und OpenLigaDB, bis 2015 abgeglichen mit den <a href="https://rsssf.org/players/dp-borussia-mg.html" rel="noopener">Spielerdaten der RSSSF</a>. Bei Berti Vogts zählen wir wie der DFB 32 Tore, die RSSSF kommt auf 33. <?php echo dct_archiv_quelle() . dct_lager_portraet_satz(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>
 		<script type="application/json" id="t-daten"><?php echo wp_json_encode( dct_torjaeger_daten(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
 		<?php else : ?>

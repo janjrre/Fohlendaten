@@ -4,7 +4,7 @@
 	if ( ! main || ! d ) return;
 	const $ = ( s ) => main.querySelector( s ), kopf = $( '.torjaeger__wahl' ), feld = $( '.torjaeger__feld' ), auswahl = $( '[data-spieler]' ), regler = $( '.torjaeger__bild input' ), saeulen = [ ...main.querySelectorAll( '.torjaeger__saeulen i' ) ], knoepfe = [ ...main.querySelectorAll( '[data-schritt]' ) ], schuetzen = $( '[data-schuetzen]' );
 	const WORT = 'null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' ), ZEIGEN = 5;
-	const leute = d.leute.map( ( [ kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt ] ) => ( { kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt } ) ), nr = new Map( leute.map( ( l, i ) => [ l.kurz, i ] ) );
+	const leute = d.leute.map( ( [ kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt, bild ] ) => ( { kurz, name, nach, liga, zeile, satz, saisons, seite, gesamt, bild } ) ), nr = new Map( leute.map( ( l, i ) => [ l.kurz, i ] ) );
 	const el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
 	const zeit = ( j ) => `${ j }/${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }`, tore = ( i ) => +saeulen[ i ].style.getPropertyValue( '--n' );
 
@@ -48,6 +48,9 @@
 		const l = leute[ i ], werte = Object.entries( l.saisons ), beste = werte.length ? +werte.reduce( ( a, b ) => ( b[ 1 ] > a[ 1 ] ? b : a ) )[ 0 ] : 0, name = $( '[data-name]' );
 		$( '[data-zahl]' ).textContent = l.liga;
 		if ( l.seite ) { const a = el( 'a', l.name ); a.href = l.seite; name.replaceChildren( a ); } else name.textContent = l.name;
+		const gesicht = $( '[data-gesicht]' ), foto = el( 'img' );
+		if ( l.bild ) { foto.src = l.bild; foto.alt = ''; foto.width = foto.height = 160; foto.className = 'gesicht'; }
+		if ( ! l.bild || ! gesicht.querySelector( 'img' )?.src.endsWith( l.bild ) ) gesicht.replaceChildren( ...( l.bild ? [ foto ] : [] ) );
 		$( '[data-zeile]' ).textContent = l.zeile;
 		$( '[data-satz]' ).textContent = l.satz;
 		const weg = $( '[data-weg]' );

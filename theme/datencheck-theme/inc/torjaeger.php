@@ -245,7 +245,7 @@ function dct_torjaeger_liga( $jahr ) {
 /** Eine Zeile der Rangliste. */
 function dct_torjaeger_zeile( $s, $jahre, $hoch, $kader ) {
 	$zeit = implode( ', ', array_map( fn( $z ) => $z[0] === $z[1] ? $z[0] : $z[0] . '–' . $z[1], $s['zeiten'] ) );
-	return '<li value="' . (int) $s['platz'] . '"><b aria-hidden="true">' . (int) $s['platz'] . '.</b><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $zeit ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
+	return '<li value="' . (int) $s['platz'] . '"><span class="torjaeger__platz" aria-hidden="true">' . dct_lager_gesicht_wer( $s['wer'] ) . '<b>' . (int) $s['platz'] . '.</b></span><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $zeit ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
 }
 
 /** Die besten Schützen in einem Wettbewerb („pokal“, „europa“), bei Gleichstand auf dem letzten Platz kommen alle mit. */
@@ -274,7 +274,7 @@ function dct_torjaeger_daten() {
 	return array(
 		'jahre'   => array_keys( dct_torjaeger_saisons() ),
 		'koenige' => array_map( fn( $k ) => array( dct_torjaeger()[ $k[0] ]['kurz'] ?? '', $k[1] ), DCT_TORKOENIGE ),
-		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), wp_make_link_relative( dct_torseite_url( $s['wer'] ) ), $s['liga'] > 9 ? $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'] : 0 ), dct_torjaeger() ) ),
+		'leute'   => array_values( array_map( fn( $s ) => array( $s['kurz'], $s['name'], explode( ',', $s['wer'] )[0], $s['liga'], dct_torjaeger_unterzeile( $s ), dct_torjaeger_satz( $s ), $s['saisons'] ? $s['saisons'] : new stdClass(), wp_make_link_relative( dct_torseite_url( $s['wer'] ) ), $s['liga'] > 9 ? $s['liga'] + $s['zweite'] + $s['pokal'] + $s['europa'] + $s['relegation'] : 0, preg_match( '/src="([^"]+)"/', dct_lager_gesicht_wer( $s['wer'] ), $m ) ? wp_make_link_relative( html_entity_decode( $m[1] ) ) : '' ), dct_torjaeger() ) ),
 	);
 }
 
