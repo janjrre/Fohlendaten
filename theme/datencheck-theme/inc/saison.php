@@ -417,7 +417,8 @@ function dct_saisonleiste( $d ) {
 	return '<ol class="saisonleiste" aria-label="Alle Spieltage">' . $html . '</ol>';
 }
 
-function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = true ) {
+/** Mit $eng = array( von, bis ) sind die Zeilen außerhalb davon nur auf breiten Bildschirmen da. */
+function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = true, $eng = array( 1, 18 ) ) {
 	$html = '<div class="rolle"><table class="tabelle' . ( $lang ? ' tabelle--lang' : '' ) . '"><thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col"><abbr title="Spiele" aria-hidden="true">Sp.</abbr><span class="screen-reader-text">Spiele</span></th>' . ( $lang ? '<th scope="col">Tore</th>' : '' ) . '<th scope="col"><abbr title="Tordifferenz" aria-hidden="true">Diff.</abbr><span class="screen-reader-text">Tordifferenz</span></th><th scope="col"><abbr title="Punkte" aria-hidden="true">Pkt.</abbr><span class="screen-reader-text">Punkte</span></th></tr></thead><tbody>';
 	foreach ( $d['tabelle'] as $i => $t ) {
 		$platz = $i + 1;
@@ -425,7 +426,7 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = tr
 			continue;
 		}
 		$diff  = $t['tore'] - $t['gegen'];
-		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && $grenzen && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) );
+		$klasse = trim( ( DCT_VEREIN === $t['id'] ? 'ist-wir' : '' ) . ( $lang && $grenzen && in_array( $platz, array( 16, 17 ), true ) ? ' ist-grenze' : '' ) . ( $platz < $eng[0] || $platz > $eng[1] ? ' ist-weit' : '' ) );
 		$html .= '<tr' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . '><td>' . $platz . '</td><th scope="row">' . esc_html( $t['name'] ) . '</th><td>' . $t['spiele'] . '</td>' . ( $lang ? '<td>' . $t['tore'] . ':' . $t['gegen'] . '</td>' : '' ) . '<td>' . ( $diff > 0 ? '+' : ( $diff < 0 ? '−' : '' ) ) . abs( $diff ) . '</td><td><b>' . $t['punkte'] . '</b></td></tr>';
 	}
 	return $html . '</tbody></table></div>';
@@ -437,11 +438,11 @@ function dct_tabelle_html( $d, $von = 1, $bis = 18, $lang = false, $grenzen = tr
 function dct_danach( $d, $n ) {
 	$html    = '';
 	$plaetze = dct_tabelle_da( $d ) ? array_column( $d['tabelle'], 'name' ) : array();
-	foreach ( array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => ! $s['tore'] && $s['zeit'] > max( time(), $n['zeit'] ?? 0 ) ), 0, 3 ) as $s ) {
+	foreach ( array_slice( array_filter( $d['spiele'] ?? array(), fn( $s ) => ! $s['tore'] && $s['zeit'] > max( time(), $n['zeit'] ?? 0 ) ), 0, 5 ) as $i => $s ) {
 		$url   = dct_zettel_url( $s );
 		$wer   = esc_html( dct_gegen( $s ) );
 		$platz = array_search( $s['gegner'], $plaetze, true );
-		$html .= '<li><time datetime="' . esc_attr( wp_date( 'Y-m-d', $s['zeit'] ) ) . '">' . esc_html( ( $s['fest'] ?? true ) ? wp_date( 'D, j.n.', $s['zeit'] ) : 'um den ' . wp_date( 'j.n.', $s['zeit'] ) ) . '</time><b>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : $wer ) . '</b><span>' . ( $s['pokal'] ? 'Pokal' : ( false === $platz ? '' : 'Platz ' . ( $platz + 1 ) ) ) . '</span></li>';
+		$html .= '<li' . ( $i > 2 ? ' class="ist-weit"' : '' ) . '><time datetime="' . esc_attr( wp_date( 'Y-m-d', $s['zeit'] ) ) . '">' . esc_html( ( $s['fest'] ?? true ) ? wp_date( 'D, j.n.', $s['zeit'] ) : 'um den ' . wp_date( 'j.n.', $s['zeit'] ) ) . '</time><b>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : $wer ) . '</b><span>' . ( $s['pokal'] ? 'Pokal' : ( false === $platz ? '' : 'Platz ' . ( $platz + 1 ) ) ) . '</span></li>';
 	}
 	return $html ? '<div class="spiel__danach"><h2 class="rubrik">Danach</h2><ol>' . $html . '</ol></div>' : '';
 }
@@ -525,7 +526,7 @@ function dct_spielbereich() {
 			<?php if ( $platz ) : ?>
 				<div class="spiel__tabelle">
 					<h2 class="rubrik"><?php echo dct_live_spiel() ? 'Tabelle vor dem Spiel' : 'Tabelle'; ?></h2>
-					<?php echo dct_tabelle_html( $d, $von, $von + 4 ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+					<?php echo dct_tabelle_html( $d, max( 1, min( 12, $platz - 3 ) ), max( 1, min( 12, $platz - 3 ) ) + 6, false, true, array( $von, $von + 4 ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				</div>
 			<?php endif; ?>
 			<?php if ( $d ) : ?>

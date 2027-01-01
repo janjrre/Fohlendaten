@@ -140,7 +140,9 @@ def stationen(vereine):
 
 
 def berichtigt(v, neu, name):
-    """Geprüfte Nachträge zu den Vereinen: weg [[Verein, ab]], ende [[Verein, ab, bis]], dazu [[Verein, von, bis, Spiele, Tore, Leihe]]."""
+    """Geprüfte Nachträge zu den Vereinen: weg [[Verein, ab]], ende [[Verein, ab, bis]], dazu [[Verein, von, bis, Spiele, Tore, Leihe]]. Steht dort ganz, ersetzt diese Liste alles."""
+    if neu.get('ganz'):
+        return [list(z) for z in sorted(neu['ganz'], key=lambda x: x[1])]
     for was in ('weg', 'ende'):
         for z in neu.get(was, []):
             treffer = [x for x in v if x[:2] == z[:2]]
@@ -356,6 +358,15 @@ def bauen(ordner, schuetzen):
         aus[i]['s'] = f.get('ligaspiele')
         aus[i]['j'] = f.get('saisons') or saisons([], f.get('zeit', []), s)
         aus[i]['l'] = f.get('land', [])
+    # Nachgeprüfte Spielzeiten gehen vor, zum Beispiel bei Wintertransfers. „a“: ganze Spielzeiten, in denen er an einen anderen Verein ausgeliehen war.
+    for i, e in aus.items():
+        f = fest.get(i, {})
+        if f.get('saisons'):
+            e['j'] = sorted(set(f['saisons']) | set(f.get('auch', [])))
+        if f.get('unklar'):
+            e['uk'] = 1  # Die Quellen widersprechen sich bei den Spielzeiten, dann sagt die Seite nicht „nur“.
+        if f.get('ausgeliehen'):
+            e['a'] = f['ausgeliehen']
     aus = {i: {k: v for k, v in e.items() if v not in (None, '', [])} for i, e in sorted(aus.items(), key=lambda x: (x[1]['z'][0][0] if x[1]['z'] else 9999, x[0]))}
     daten = {'stand': datetime.date.today().isoformat(), 'quelle': 'Wikidata (CC0)', 'leute': aus}
     with open(ZIEL, 'w', encoding='utf-8') as f:

@@ -73,10 +73,10 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'saisonschal',
+			'fotos',
 			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'kamen-und-gingen', 'juengste-torschuetzen', 'trainer', 'duelle' ),
 			'Spiele'                   => array( 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
-			'Jahre und Pokale'         => array( 'spielzeiten', 'pokal', 'grosse-abende', 'fotos' ),
+			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
 		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),
@@ -455,13 +455,17 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 	$zeile = fn( $w ) => '<li>' . $text( $w ) . '</li>';
 	$html = '';
 	foreach ( array_splice( $liste, 0, $gross ) as $oben ) {
+		$foto = 'fotos' === $oben['slug'] ? dct_album_heute() : 0;
+		if ( $foto ) {
+			$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><figure class="regal__foto">' . dct_foto_html( $foto, '(min-width:960px) 52vw, 100vw' ) . '<figcaption class="regal__dazu">' . dct_unterschrift( $foto ) . '</figcaption></figure></div>';
+			continue;
+		}
 		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
 		$p    = $p ? dct_prognose_jetzt( $p ) : null;
 		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
 			'spieler'     => 'Die elf mit den meisten Minuten, jedes Feld ist ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1950. Grau sind die Jahre vor der Bundesliga.',
-			'saisonschal' => 'Die zehn Schals der Siebziger. Grün ist ein Sieg, der letzte Spieltag hängt unten.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
 		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';

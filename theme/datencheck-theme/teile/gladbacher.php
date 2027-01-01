@@ -78,7 +78,11 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>
 	</section>
 	<?php endif; ?>
-	<div class="mann__mitte<?php echo empty( $dct_text['text'] ) ? ' ist-ohne-text' : ( dct_gladbacher_gross( $dct_e['id'] ) ? ' ist-gross' . ( $dct_rand ? ' hat-rand' : '' ) : '' ); ?>">
+	<?php
+	// Ist die Geschichte kürzer als der Steckbrief daneben, rücken die Jahre links gleich darunter.
+	$dct_kurz = ! $dct_lager && ! empty( $dct_text['text'] ) && mb_strlen( implode( '', (array) $dct_text['text'] ) ) < 130 * ( count( $dct_pass ) + count( $dct_e['f'] ) + count( $dct_fakten ) );
+	?>
+	<div class="mann__mitte<?php echo $dct_kurz ? ' ist-kurz' : ''; ?><?php echo empty( $dct_text['text'] ) ? ' ist-ohne-text' : ( dct_gladbacher_gross( $dct_e['id'] ) ? ' ist-gross' . ( $dct_rand ? ' hat-rand' : '' ) : '' ); ?>">
 		<?php if ( ! empty( $dct_text['text'] ) ) : ?><section class="mann__geschichte" aria-labelledby="m-geschichte"><?php echo dct_gladbacher_geschichte( $dct_e['id'], $dct_foto ) . ( $dct_lager ? dct_lager_figur( $dct_lager, 'mann__archiv', dct_lager_zur_zeit_wort( $dct_e, $dct_lager[0] ), 'Ein freies Foto von ' . $dct_nach . ' haben wir noch nicht gefunden.' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></section><?php endif; ?>
 		<section class="mann__pass" aria-labelledby="m-pass">
 			<h2 class="ueberschrift" id="m-pass">Steckbrief</h2>
@@ -97,7 +101,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php if ( $dct_mit ) : ?>
 		<section class="mann__mit" aria-labelledby="m-mit">
 			<h2 class="ueberschrift" id="m-mit"><?php echo $dct_einmal ? 'Damals im selben Kader' : 'Am längsten zusammen mit'; ?></h2>
-			<ol><?php foreach ( $dct_mit as list( $dct_m, $dct_x2 ) ) : ?><li><?php echo dct_gladbacher_link( $dct_m ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <?php if ( ! $dct_einmal ) : ?><span><?php echo esc_html( 1 === $dct_x2 ? 'eine Spielzeit' : dct_zahlwort( $dct_x2 ) . ' Spielzeiten' ); ?></span><?php endif; ?></li><?php endforeach; ?></ol>
+			<ol><?php foreach ( $dct_mit as list( $dct_m, $dct_x2 ) ) : ?><li><?php echo dct_gladbacher_link( $dct_m ) . dct_lager_gesicht( $dct_m['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <?php if ( ! $dct_einmal ) : ?><span><?php echo esc_html( 1 === $dct_x2 ? 'eine Spielzeit' : dct_zahlwort( $dct_x2 ) . ' Spielzeiten' ); ?></span><?php endif; ?></li><?php endforeach; ?></ol>
 			<?php if ( $dct_neue ) : ?><p><?php echo esc_html( 'In der Saison ' . dct_torjaeger_zeit( $dct_e['j'][0] ) . ' ' . ( 1 === count( $dct_neue ) ? 'kam auch ' : 'kamen auch ' ) ); ?><?php echo dct_aufzaehlung( array_map( 'dct_gladbacher_link', $dct_neue ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p><?php endif; ?>
 		</section>
 		<?php endif; ?>
@@ -133,6 +137,6 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php dct_fotozeile_zu( $dct_weiter ); ?>
 	</section>
 	<?php endif; ?>
-	<p class="klein mann__quelle"><?php echo dct_gladbacher_quelle( $dct_e, (bool) $dct_tore ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+	<p class="klein mann__quelle"><?php echo dct_gladbacher_quelle( $dct_e, (bool) $dct_tore ) . ( $dct_mit ? dct_lager_portraet_satz() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

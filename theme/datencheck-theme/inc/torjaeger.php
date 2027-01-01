@@ -98,7 +98,7 @@ function dct_torjaeger_wer( $name, $jahr ) {
 /** „Jupp Heynckes“, „Peter Nielsen“, „Raffael“ */
 function dct_torjaeger_name( $wer ) {
 	list( $nach, $vor ) = array_pad( explode( ', ', $wer ), 2, DCT_VORNAMEN[ $wer ] ?? '' );
-	return ltrim( "$vor $nach" );
+	return str_replace( ' De ', ' de ', ltrim( "$vor $nach" ) );
 }
 
 /** Wer zwischendurch bei einem anderen Verein war. Bei allen anderen heißt eine Lücke nur, dass sie nicht trafen. */

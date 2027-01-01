@@ -23,7 +23,7 @@ add_action( 'init', function () {
 } );
 
 /** Was die Datei weglässt, wenn es leer ist. */
-const DCT_GLADBACHER_LEER = array( 'n' => '', 'w' => '', 'wd' => '', 'g' => '', 'o' => '', 'x' => '', 'l' => array(), 'h' => 0, 'p' => '', 'pg' => '', 'z' => array(), 'j' => array(), 's' => null, 'bu' => null, 'zw' => null, 'vo' => null, 'v' => array(), 'e' => array(), 't' => array(), 'titel' => '', 'f' => array(), 'gg' => array(), 'wer' => '' );
+const DCT_GLADBACHER_LEER = array( 'n' => '', 'w' => '', 'wd' => '', 'g' => '', 'o' => '', 'x' => '', 'l' => array(), 'h' => 0, 'p' => '', 'pg' => '', 'z' => array(), 'j' => array(), 'a' => array(), 's' => null, 'bu' => null, 'zw' => null, 'vo' => null, 'v' => array(), 'e' => array(), 't' => array(), 'titel' => '', 'f' => array(), 'gg' => array(), 'wer' => '' );
 
 /** Alle, nach dem Jahr ihrer Ankunft: „rainer-bonhof“ => Eckdaten, dazu id, sp (Ligaspiele oder null) und to (Ligatore). */
 function dct_gladbacher() {
@@ -35,6 +35,9 @@ function dct_gladbacher() {
 			$teile   = array_filter( $e['s'] ? array( $e['s'] ) : array( $e['bu'], $e['zw'], $e['vo'] ) );
 			$e['sp'] = $teile ? array_sum( array_column( $teile, 0 ) ) : null;
 			$e['to'] = $teile ? array_sum( array_column( $teile, 1 ) ) : null;
+			// „a“: ganze Spielzeiten, in denen er ausgeliehen war. Da gehörte er Gladbach, stand aber nicht im Kader.
+			$e['alle'] = $e['j'];
+			$e['j']    = array_values( array_diff( $e['j'], array_keys( $e['a'] ) ) );
 			$aus[ $id ] = $e;
 		}
 	}

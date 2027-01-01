@@ -79,6 +79,17 @@ function dct_album() {
 	return $aus;
 }
 
+/** Ein großes Querformat aus dem Album, jeden Tag ein anderes. Ohne ist es 0. */
+function dct_album_heute() {
+	$da = array_filter( array_column( dct_album(), 'id' ), function ( $id ) {
+		$m = dct_foto_groesse( $id );
+		return ( $m['width'] ?? 0 ) >= 1200 && $m['width'] / max( 1, $m['height'] ?? 1 ) >= 1.3 && $m['width'] / max( 1, $m['height'] ?? 1 ) <= 2;
+	} );
+	$tag = wp_date( 'Ymd' );
+	usort( $da, fn( $a, $b ) => crc32( "$tag $a" ) <=> crc32( "$tag $b" ) );
+	return $da[0] ?? 0;
+}
+
 /**
  * Verteilt Fotos so auf Reihen, dass jede die ganze Breite füllt und alle etwa gleich hoch werden. Die Reihenfolge bleibt.
  *

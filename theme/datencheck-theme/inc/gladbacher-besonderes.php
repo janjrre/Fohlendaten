@@ -318,7 +318,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	$titel   = array_merge( array(), ...array_column( $alte, 'titel' ) );
 	$profil  = array_column( dct_profil_zeiten(), null, 'jahr' );
 	$wechsel = array_filter( $alte, fn( $z ) => isset( $profil[ $z['jahr'] + 1 ] ) && $profil[ $z['jahr'] + 1 ]['liga'] !== $z['liga'] );
-	if ( 1 === count( $e['j'] ) && $alte ) {
+	if ( 1 === count( $e['j'] ) && $alte && empty( $e['uk'] ) ) {
 		$z  = reset( $alte );
 		$u  = dct_spielzeit_url( $z['jahr'] );
 		$sa = $u ? '<a href="' . esc_url( $u ) . '">' . dct_torjaeger_zeit( $z['jahr'] ) . '</a>' : dct_torjaeger_zeit( $z['jahr'] );

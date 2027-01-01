@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.90.0
+Version: 4.91.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -191,6 +191,8 @@ button, summary { cursor: pointer; }
 .spiel__danach a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) { .spiel__danach li:hover a { text-decoration: underline; text-underline-offset: .2em; } }
 .spiel__danach span { color: var(--grau); }
+@media (max-width: 39.99rem) { .spiel .ist-weit { display: none; } }
+@media (min-width: 40rem) and (max-width: 74.99rem) { .spiel__danach .ist-weit { display: none; } }
 .spiel__fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; }
 .spiel__fuss .pfeil { color: var(--schwarz); font-size: var(--t3); }
 
@@ -331,6 +333,7 @@ button, summary { cursor: pointer; }
 	.dabei thead small { writing-mode: horizontal-tb; rotate: none; }
 	.dabei thead th:first-child { width: 14rem; }
 }
+@media (min-width: 60rem) and (max-width: 74.99rem) { .dabei thead th:first-child { width: 12rem; } .dabei thead small { font-stretch: 78%; } }
 @media (min-width: 75rem) { .mannschaft ol { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: 2rem; }
 .kachel { position: relative; min-width: 0; }
@@ -2120,7 +2123,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .chronik__legende li { display: flex; align-items: center; gap: .5rem; }
 .chronik__legende li::before { content: ""; flex: none; }
 .chronik__kurve span { position: absolute; left: var(--x); top: 100%; margin-top: .5rem; font-size: var(--t1); line-height: 1; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: -50% 0; }
-.chronik__kurve b { position: absolute; left: calc(100% + .7rem); top: var(--y); font-size: var(--t1); font-weight: 400; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: 0 -50%; } .chronik__kurve .ist-zwei { left: 24%; } .chronik__kurve .chronik__vor { stroke: var(--d-leise); stroke-width: .15rem; } .chronik__dazu a { color: inherit; }
+.chronik__kurve b { position: absolute; left: calc(100% + .7rem); top: var(--y); font-size: var(--t1); font-weight: 400; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: 0 -50%; } .chronik__kurve .ist-zwei { left: 24%; } .chronik__kurve div > span:first-of-type { translate: none; transform: none; } @media (max-width: 39.99rem) { .chronik__kurve .ist-zwischen { display: none; } } .chronik__kurve .chronik__vor { stroke: var(--d-leise); stroke-width: .15rem; } .chronik__dazu a { color: inherit; }
 .chronik__jahre { margin-top: 1.5rem; }
 .chronik__jahre ul { display: flex; flex-wrap: wrap; margin-inline: -.5rem; list-style: none; }
 .chronik__jahre a { display: grid; align-items: center; min-height: 2.75rem; padding: 0 .5rem; font: 900 var(--g2)/1 var(--titel); text-decoration: none; }
@@ -2190,7 +2193,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 	}
 }
 @media (min-width: 60rem) {
-	.chronik { --weg: min(32vw, 30rem); --luecke: clamp(3rem, 6vw, 6rem); --kreis: 2rem; }
+	.chronik { --weg: min(32vw, 30rem); --luecke: clamp(4.5rem, 6vw, 6rem); --kreis: 2rem; }
 	.chronik__kopf { padding-block: 3.5rem 5rem; }
 	.chronik__jahre a { font-size: var(--g3); }
 	.chronik__achse span:nth-child(3) { left: 92%; display: block; white-space: nowrap; }
@@ -2529,7 +2532,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber--gruen { --s: #fff; --u: #7fc09c; --n: #004f25; background: var(--gruen); color: #fff; }
 .stoeber svg { align-self: center; width: 100%; height: auto; overflow: visible; }
 .stoeber .silhouette { --fuge: var(--schwarz); height: 22rem; overflow: hidden; } .stoeber .silhouette--schal { height: 13rem; } .stoebern__wand .silhouette { height: auto; aspect-ratio: 16/9; }
-@media (min-width: 60rem) { .regal .silhouette { height: 38rem; } .regal .silhouette--schal { height: 17rem; } }
+@media (min-width: 60rem) { .regal .silhouette { height: 38rem; } }
+@media (min-width: 60rem) and (max-width: 74.99rem) { .regal--dunkel .silhouette { height: 46rem; } .regal.regal--dunkel .chronik__kurve { height: 20rem; } .regal .regal__foto img { aspect-ratio: 6/5; } }
 .stoeber :is(h2, h3) { font: 900 clamp(1.35rem, 14cqw, 2.3rem)/1.02 var(--titel); overflow-wrap: anywhere; }
 .stoeber a { color: inherit; text-decoration: none; } .stoeber a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) { .stoeber:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
@@ -2563,12 +2567,12 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Drei Regale: das Erste groß mit Bild, der Rest als Liste mit Fundstücken. */
 .regal { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 1.5rem; background: var(--hell); }
 .regal--dunkel { background: var(--schwarz); color: #fff; } .regal--gruen { background: var(--gruen); color: #fff; }
-.regal__gross { display: grid; gap: 3rem; min-width: 0; }
+.regal__gross { display: grid; gap: 3rem; min-width: 0; } @media (max-width: 59.99rem) { .regal__gross + div { margin-top: 1rem; } }
 .regal .chronik__kurve { margin: 0; padding: .5rem 2rem 1.75rem 0; } .regal .chronik__kurve svg { height: 100%; } .regal .chronik__dazu { display: none; }
 .regal > h2 { font: 700 var(--t3)/1.35 var(--text); }
 .regal .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
 .regal .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal .stoeber h3 { display: grid; grid-template-columns: auto 1fr; align-items: center; } .regal .stoeber h3::after { content: ""; width: .3em; height: .3em; margin-left: .15em; border: solid; border-width: .085em .085em 0 0; transform: rotate(45deg); } .regal .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
-.regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; }
+.regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; } .regal__foto img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 35%); } .regal .stoeber figcaption { line-height: 1.45; } .regal .stoeber figcaption :is(span, small) { color: inherit; } .regal .stoeber figcaption a { position: relative; z-index: 1; text-decoration: underline; } .regal .stoeber figcaption a::after { content: none; }
 .regal__liste { list-style: none; } .regal__gruppe { margin-bottom: .75rem; font: 700 var(--t3)/1.35 var(--text); } * + .regal__gruppe { margin-top: 2.5rem; } .regal__liste > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
 .regal__liste > li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
 .regal:is(.regal--dunkel, .regal--gruen) .regal__liste > li { border-color: rgb(255 255 255 / .28); }
@@ -2577,7 +2581,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .regal a:focus-visible { outline: 0; } .regal :is(li, .stoeber):has(a:focus-visible) { outline: 3px solid var(--schwarz); outline-offset: 2px; } .regal:is(.regal--dunkel, .regal--gruen) :is(li, .stoeber):has(a:focus-visible) { outline-color: #fff; }
 @media (min-width: 60rem) {
 	.regal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 5rem; padding-block: 3rem 3rem; }
-	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: start; } .regal .stoeber { gap: 2rem; align-content: start; } .regal__liste > li:first-child { padding-top: .75rem; } .regal__liste > li:first-child::after { top: calc(.75rem + var(--g2) * .5 - .3rem); }
+	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: space-between; } .regal .stoeber { gap: 2rem; align-content: start; } .regal__liste > li:first-child { padding-top: .75rem; } .regal__liste > li:first-child::after { top: calc(.75rem + var(--g2) * .5 - .3rem); }
 }
 
 /* ---------- Spieltag live ---------- */
@@ -2678,7 +2682,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (max-width: 22.4rem) { .uhr li span { font-stretch: 85%; } }
 @media (max-width: 39.99rem) { .uhr li { right: calc(var(--seite) * -.75); } }
 .uhr li span { min-width: 0; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .uhr li.ist-wir span { font-weight: 600; } .uhr li small { display: block; margin-top: .125rem; font-size: var(--t2); font-weight: 400; color: var(--grau); }
-@media (min-width: 40rem) { .uhr { --feld: 11rem; } } @media (min-width: 60rem) { .uhr { --feld: clamp(12rem, 24vw, 20rem); max-width: 42rem; } }
+@media (min-width: 40rem) { .uhr { --feld: 11rem; } } @media (min-width: 60rem) { .uhr { --feld: 10.5rem; max-width: 42rem; } } @media (min-width: 75rem) { .uhr { --feld: clamp(12rem, 24vw, 20rem); } }
 .fuehrung__legende { display: grid; grid-template-columns: repeat(3, minmax(6.5rem, auto)); justify-content: start; gap: .5rem clamp(.8rem, 4vw, 2.2rem); list-style: none; }
 .fuehrung__legende li { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 0 .5rem; line-height: 1.2; }
 .fuehrung__legende li::before { content: ""; width: 1rem; height: 1.9rem; background: var(--f); }
@@ -2742,6 +2746,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	/* Mit Foto stehen Platz und Punkte links unter dem Ergebnis, sonst bliebe dort eine leere Fläche. */
 	.zettel__kopf.hat-bild { grid-template-rows: auto auto 1fr; } .hat-bild :is(.zettel__spiel, .spieltag__werte, .zettel__pokal) { grid-column: 1; align-self: start; } .hat-bild .zettel__foto { grid-area: 2 / 2 / span 2; align-self: start; }
 	.zettel__bilder li { flex-basis: calc(var(--v) * 15rem); }
+	.zettel__bilder .in-reihen li { --a: var(--ta); --l: var(--tl); flex: none; width: calc((100% - var(--l) * .75rem - .5px) * var(--a)); max-width: none; }
+	@media (min-width: 75rem) { .zettel__bilder .in-reihen li { --a: var(--ba); --l: var(--bl); } }
 	.zettel__raster { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; padding-block: 3rem 3rem; align-items: start; }
 	.zettel__raster > :only-child { grid-column: 1 / -1; } .zettel__neben:only-child { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; }
 	.vor__folge { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; padding-block: 3rem; }
@@ -3069,7 +3075,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.rechner__frueher { padding: 1.5rem var(--seite) 1.5rem 2rem; }
 	.rechner__spiele { grid-column: 1; grid-row: 1; padding: 2rem 0 0; } .rechner__spiele > .archiv__leeren { right: 0; }
 	.aehnlich__innen { max-width: 52rem; }
-	.fuss__innen { grid-template-columns: minmax(0, 5fr) repeat(auto-fit, minmax(10.75rem, 2fr)); gap: 2rem; padding-block: 3rem; }
+	.fuss__innen { grid-template-columns: repeat(auto-fit, minmax(10.75rem, 1fr)); gap: 2rem; padding-block: 3rem; } .fuss__blog { grid-column: 1 / -1; max-width: 38rem; }
 	.fuss ul { columns: auto; }
 	.fuss__innen nav { padding-top: 0; border: 0; }
 
@@ -3114,6 +3120,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.kommentare > * { max-width: 41rem; } .kommentare--zu > [open] { margin-right: max(0px, calc(100% - 41rem)); }
 }
 @media (min-width: 75rem) {
+	.fuss__innen { grid-template-columns: minmax(0, 5fr) repeat(auto-fit, minmax(10.75rem, 2fr)); } .fuss__blog { grid-column: auto; max-width: 26rem; }
 }
 @media (min-width: 75rem) {
 	.spiel__innen { grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 1rem 3rem; padding-block: 2rem 1rem; }
@@ -3157,7 +3164,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.duellpunkte { flex-wrap: wrap; }
 	.pfeil, .knopf { white-space: normal; }
 	/* Unter den Achsen ist nur noch Platz für den Anfang, das Ende und jedes zweite Jahrzehnt. */
-	:is(.verlauf__achse span, .weg100 [class*="achse"] span):not(:first-child, :last-child), :is(.jahre__saeulen, .chronik__kurve, .torzeit__achse) .ist-zwischen { display: none; }
+	:is(.verlauf__achse span, .weg100 [class*="achse"] span):not(:first-child, :last-child), :is(.jahre__saeulen, .chronik__kurve, .torzeit__achse) .ist-zwischen, .chronik__kurve div > span:first-of-type { display: none; }
 	/* Die Balken liegen untereinander, nebeneinander passt keine Zahl hinein. */
 	.torzeit__viertel ol { gap: 1rem; } .torzeit__viertel ol li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 	.torzeit__viertel ol li > :is(b, i, i.ist-wir) { grid-area: auto; justify-self: start; text-align: left; } .torzeit__viertel i { padding: .3rem .5rem; }
@@ -4185,7 +4192,8 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.bank__bild { grid-template-columns: minmax(0, 1fr) 3rem; } .bank__feld { height: min(25rem, var(--stufen) * 2.6rem); } .bank__jahre { font-stretch: 100%; } .bank__jahre .ist-breit { display: block; }
 	.bank__saisons small { display: inline; margin-left: .5rem; } .bank__lang { position: static; width: auto; height: auto; clip-path: none; } .bank__kurz { display: none; } .bank__saisons :is(th, td):not(:first-child) { width: 12%; }
 }
-@media (min-width: 60rem) { .bank__feld { height: min(29rem, var(--stufen) * 2.6rem); } .bank .torseite__mitte.hat-hochbild { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+@media (min-width: 60rem) { .bank__feld { height: min(29rem, var(--stufen) * 2.6rem); } .bank .torseite__mitte.hat-hochbild { grid-template: 'foto fakten' auto 'gegner fakten' 1fr / minmax(0, 1.1fr) minmax(0, 1fr); } }
+@media (min-width: 75rem) { .bank .torseite__mitte.hat-hochbild { grid-template: 'foto fakten gegner' auto / minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 3rem; } }
 @media (max-width: 18em) {
 	.bank .torseite__tafel { grid-template-columns: minmax(0, 1fr) auto; } .bank .torseite__tafel :is(h2, div p, div p:first-child) { grid-area: auto; grid-column: 1 / -1; } .bank .torseite__tafel h2 { grid-row: 1; } .bank .torseite__stand { grid-area: 2 / 1; } .bank .torseite__schritt { grid-area: 2 / 2; margin-bottom: .5rem; } .bank .torseite__tafel b, .bank__legende li { white-space: normal; } .bank .ueberschrift { font-size: min(var(--g4), 10.5vw); }
 }
@@ -4616,7 +4624,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .mann__jahre li p i { width: var(--n); height: 1.1rem; background: var(--remis); } .mann__jahre li p :is(span, small) { grid-column: 2; margin-top: .2rem; font-size: var(--t2); line-height: 1.3; } .mann__jahre li p span { font-weight: 700; } .mann__jahre li p small { color: var(--grau); }
 .mann__jahre .ist-gut i { background: var(--gruen); } .mann__jahre .ist-gut p span { color: var(--gruen); } .mann__jahre .ist-schlecht i { background: var(--schwarz); }
 .mann__jahre li > span { font: 900 var(--g1)/1.7rem var(--titel); font-variant-numeric: tabular-nums; text-align: right; }
-.mann__mit ol { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; } .mann__mit li { display: flex; flex-wrap: wrap; gap: 0 .75rem; align-items: baseline; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--linie); } .mann__mit li a { padding-block: .2rem; font: 900 var(--g2)/1.1 var(--titel); } .mann__mit li span { font-size: var(--t2); color: var(--grau); } .mann__mit ol + p { margin-top: 1rem; line-height: 1.5; }
+.mann__mit ol { margin-top: 1rem; border-top: 3px solid var(--schwarz); list-style: none; } .mann__mit li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .75rem; align-content: center; align-items: center; min-height: 3.75rem; padding: .4rem 0; border-bottom: 1px solid var(--linie); } .mann__mit li .gesicht { grid-area: 1 / 2 / span 2; width: 2.9rem; height: 2.9rem; object-fit: cover; } .mann__mit li a { justify-self: start; padding-block: .2rem; font: 900 var(--g2)/1.1 var(--titel); } .mann__mit li span { grid-column: 1; font-size: var(--t2); color: var(--grau); } .mann__mit ol + p { margin-top: 1rem; line-height: 1.5; }
 .mann__tore ol { border-top: 3px solid var(--schwarz); } .mann__tore li:first-child { border-top: 0; }
 .mann .mann__quelle { max-width: 46em; margin: 1rem var(--seite) 1.5rem; }
 .mann > .blaettern { padding: .5rem var(--seite); border-top: 1px solid var(--linie); }
@@ -4635,7 +4643,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.mann__kopf { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 4rem; } .mann__kopf > .blaettern { grid-column: 1 / -1; } .mann__kopf.hat-foto { grid-template-columns: minmax(0, 1fr) minmax(0, min(34rem, 45%)); align-items: end; } .mann__kopf.hat-foto.hat-hochbild { grid-template-columns: minmax(0, 1fr) minmax(0, min(24rem, 45%)); }
 	.mann__kopf:not(.hat-foto) .mann__name { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4rem; align-items: end; } .mann__kopf:not(.hat-foto) .mann__name > * { grid-column: 1; } .mann__kopf:not(.hat-foto) h1 { font-size: min(var(--g8), 118vw / var(--n)); } .mann__kopf:not(.hat-foto) .mann__zahlen { grid-area: 1 / 2 / 4 / 3; margin-top: 0; gap: 1.25rem 3rem; } .mann__zahlen b { font-size: 9.5rem; } .mann__kopf.hat-foto .mann__zahlen b { font-size: 7.5rem; } .mann__kopf.hat-foto h1 { font-size: min(var(--g8), calc(((min(100vw - 2 * var(--rand), var(--breit)) - 4rem) - min(34rem, .45 * min(100vw - 2 * var(--rand), var(--breit)))) * 2.2 / var(--n))); }
 	.mann__eigen { padding-top: 3rem; } .mann__eigen ol { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 4rem; } .mann__eigen li { grid-column: 2; } .mann__eigen li:last-child { border-bottom: 0; } .mann__eigen li:first-child { grid-area: 1 / 1 / span 4 / 2; border-bottom: 0; } .mann__eigen li:first-child b { font-size: min(var(--g8), calc((min(100vw - 2 * var(--rand), var(--breit)) - 4rem) * .555 / var(--z) * 2.35)); } .mann__eigen li:first-child p { margin-top: 1rem; }
-	.mann__mitte { grid-template: 'geschichte pass' auto 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-ohne-text { grid-template: 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); }
+	.mann__mitte { grid-template: 'geschichte pass' auto 'geschichte mit' 1fr 'jahre mit' auto / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-kurz { grid-template: 'geschichte pass' auto 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); } .mann__mitte.ist-ohne-text { grid-template: 'jahre pass' auto 'jahre mit' 1fr / minmax(0, 1.25fr) minmax(0, 1fr); }
 	.mann__mitte { row-gap: 0; } .mann__geschichte { grid-area: geschichte; } .mann__pass { grid-area: pass; } .mann__jahre { grid-area: jahre; } .mann__mit { grid-area: mit; } .mann__mitte:not(.ist-ohne-text) .mann__jahre, .mann__mit { margin-top: 2.75rem; } .mann__mit ol { columns: 1; } .mann__pass dl div { grid-template-columns: 9rem minmax(0, 1fr); }
 }
 /* Am Handy reicht „Alle“, dann stehen auch zwei lange Nachbarn in einer Zeile. Vorgelesen wird weiter „Alle Gladbacher“. */
@@ -4657,7 +4665,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 
 /* Fotos aus dem Lager: Archivbild auf einem Spielzettel und auf der Seite eines Gladbachers ohne eigenes Foto */
 .zettel__foto--archiv b { color: #fff; }
-@media (min-width: 22.41rem) and (max-width: 59.99rem), (min-width: 75rem) { .uhr li > span { min-width: 6.5rem; } }
+@media (min-width: 22.41rem) { .uhr li > span { min-width: 6.5rem; } }
 .uhr .gesicht { flex: none; width: 2.25rem; height: 2.25rem; object-fit: cover; }
 @media (max-width: 22.4rem) { .uhr .gesicht { display: none; } }
 @media print { .gesicht { display: none; } }
@@ -4874,10 +4882,13 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.tausch__name { grid-area: 1 / 2; display: block; text-align: center; } .tausch__name b { display: block; } .tausch .ist-kam { grid-area: 1 / 1; justify-content: end; } .tausch .ist-ging { grid-area: 1 / 3; }
 	.tausch__namen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15rem; } .tausch__namen ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tausch__namen > :only-child { grid-column: 1 / -1; }
 }
-.kommen__muenchen ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 1.25rem .75rem; margin-top: 1.25rem; } .kommen__muenchen .gesicht { width: 100%; max-width: 10rem; height: auto; aspect-ratio: 1; object-fit: cover; }
+.kommen__muenchen ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem .75rem; margin-top: 1.25rem; } .kommen__muenchen .gesicht { width: 100%; max-width: 10rem; height: auto; aspect-ratio: 1; object-fit: cover; }
 .kommen__muenchen li { min-width: 0; padding-top: .6rem; border-top: 3px solid var(--schwarz); } .kommen__muenchen li p { min-height: 5.4rem; line-height: 1.3; font-size: var(--t3); } .kommen__muenchen li b { display: block; margin-bottom: .2rem; font: 900 var(--g3)/1 var(--titel); } .kommen__muenchen ol + p { max-width: 42em; margin-top: 1.5rem; }
+/* Auf dem Handy eine Liste: Jahr, Name, Gesicht. So bleibt keiner allein in der letzten Reihe. */
+@media (max-width: 47.99rem) { .kommen__muenchen ol { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--linie); } .kommen__muenchen li { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem; gap: .75rem; align-items: center; min-height: 3.5rem; padding: .375rem 0; border-top-width: 1px; border-color: var(--linie); } .kommen__muenchen li p { display: grid; grid-template-columns: minmax(3.5rem, max-content) minmax(0, 1fr); gap: .5rem; align-items: baseline; min-height: 0; } .kommen__muenchen li b { margin: 0; } }
+@media (max-width: 18em) { .kommen__muenchen li { grid-template-columns: minmax(0, 1fr); } .kommen__muenchen li p { grid-template-columns: minmax(0, 1fr); gap: 0; } .kommen__muenchen .gesicht { max-width: 3.5rem; } }
 @media (min-width: 48rem) { .kommen__muenchen ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (min-width: 75rem) { .kommen__muenchen ol { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+@media (min-width: 75rem) { .kommen__muenchen ol { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 .rueckkehr { margin-top: 1.25rem; } .rueckkehr__achse { display: none; position: relative; height: 1.5rem; font-size: var(--t2); color: var(--grau); } .rueckkehr__achse span { position: absolute; top: 0; transform: translateX(-50%); }
 .rueckkehr li { display: grid; gap: .6rem .85rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--linie); } .rueckkehr .hat-gesicht { grid-template-columns: 3.25rem minmax(0, 1fr); } .rueckkehr .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
 .rueckkehr li p:first-child { font-weight: 600; } .rueckkehr .klein { margin-top: .1rem; line-height: 1.4; }
@@ -4901,9 +4912,9 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .vorzeit__liste li { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr) auto; gap: .5rem .75rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--d-linie); }
 .vorzeit__platz { grid-area: 1 / 1; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; } .vorzeit__jahr { grid-area: 1 / 2; line-height: 1.25; } .vorzeit__jahr span { display: block; font-weight: 600; font-variant-numeric: tabular-nums; } .vorzeit__jahr small { font-size: var(--t2); color: var(--d-leise); }
 .vorzeit__tore { grid-area: 1 / 3; font: 900 var(--g2)/1 var(--titel); font-variant-numeric: tabular-nums; } .vorzeit__spiele { grid-column: 1 / -1; display: flex; width: calc(var(--alle) / 38 * 100%); height: 1rem; }
-.vorzeit__spiele i { flex: var(--n) 0 0; background: linear-gradient(to right, var(--f) calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n)) 100%; } .vorzeit__satz { grid-column: 1 / -1; font-size: var(--t3); line-height: 1.35; color: var(--d-text); }
+.vorzeit__spiele i { flex: var(--n) 0 0; background: linear-gradient(to right, var(--f) calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n)) 100%; } .vorzeit__satz { grid-column: 1 / -1; font-size: var(--t3); line-height: 1.35; color: var(--d-text); } .vorzeit__punkte { grid-column: 1 / -1; font-size: var(--t3); font-variant-numeric: tabular-nums; }
 .vorzeit__liste .ist-zweite .vorzeit__platz { color: var(--d-leise); }
-@media (min-width: 60rem) { .vorzeit__liste li { grid-template-columns: 2.9rem 9.5rem minmax(0, 1fr) 4.5rem minmax(0, 22rem); gap: 0 1.5rem; padding: .55rem 0; } .vorzeit :is(.vorzeit__spiele, .vorzeit__tore, .vorzeit__satz) { grid-row: 1; grid-column: 3; } .vorzeit .vorzeit__tore { grid-column: 4; text-align: right; } .vorzeit .vorzeit__satz { grid-column: 5; } .vorzeit__spiele { height: 1.25rem; } }
+@media (min-width: 60rem) { .vorzeit__liste li { grid-template-columns: 2.9rem 9.5rem minmax(0, 1fr) 4.5rem minmax(0, 22rem); gap: 0 1.5rem; padding: .55rem 0; } .vorzeit :is(.vorzeit__spiele, .vorzeit__punkte, .vorzeit__tore, .vorzeit__satz) { grid-row: 1; grid-column: 3; } .vorzeit .vorzeit__tore { grid-column: 4; text-align: right; } .vorzeit .vorzeit__satz { grid-column: 5; } .vorzeit__spiele { height: 1.25rem; } }
 @media (forced-colors: active) { .vorzeit__spiele i, .vorzeit__legende li::before { forced-color-adjust: none; } }
 @media print { .vorzeit :is(p, small, .vorzeit__platz) { color: #000 !important; } .vorzeit__spiele i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 @media (max-width: 18em) { .vorzeit__liste li { grid-template-columns: auto minmax(0, 1fr); } .vorzeit__tore { grid-area: auto / 1 / auto / -1; } }
@@ -4931,7 +4942,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.feld b { font-size: clamp(.8125rem, min(75vw, 34rem) / var(--z, 24) / .46, 1.25rem); }
 	.lauf__tore i { --u: calc((min(100vw, var(--breit)) - 2 * var(--rand)) / var(--n)); }
 	.gegen__feld b { font: 900 min(1.7rem, 4.3vw)/1 var(--titel); }
-	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; }
+	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; } @media (min-width: 60rem) and (max-width: 74.99rem) { .regal .stoeber h3 { font-size: 3.8rem; } }
 	@media (min-width: 60rem) {
 		.auftritt h2 { font-size: min(var(--g7), 76vw / var(--wort, 8)); }
 		.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 103vw / var(--wort, 8), 90rem / var(--wort, 8)); }

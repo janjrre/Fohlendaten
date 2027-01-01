@@ -66,6 +66,25 @@ const pruefe = async () => {
 		const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
 		if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > 3 ) o.push( 'Zahl bricht um: ' + e.textContent.trim() + ' in ' + ( e.closest( '[class]' )?.className || '' ) );
 	}
+	// Text darf nie auf anderem Text liegen. In der Fußzeile lief der Name auf einem quer gehaltenen iPad schon einmal in die Spalte daneben.
+	const klebt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( [ 'fixed', 'sticky' ].includes( getComputedStyle( e ).position ) ) return true; return false; };
+	const versteckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath.startsWith( 'inset(' ) || e.clientWidth === 1 ) return true; return false; };
+	const zeilen = [], nochmal = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
+	while ( nochmal.nextNode() ) {
+		const t = nochmal.currentNode, e = t.parentElement;
+		if ( ! t.data.trim() || e.closest( 'script,style,noscript,option,svg,.screen-reader-text,.dcw-unsichtbar' ) || ! e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) ) continue;
+		bereich.selectNodeContents( t );
+		const hoch = parseFloat( getComputedStyle( e ).fontSize ) * .36;
+		for ( const r of bereich.getClientRects() ) if ( r.width > 3 && r.height > 3 ) zeilen.push( { e, t, l: r.left, r: r.right, o: ( r.top + r.bottom ) / 2 - hoch, u: ( r.top + r.bottom ) / 2 + hoch } );
+	}
+	zeilen.sort( ( a, b ) => a.o - b.o );
+	zeilen.forEach( ( a, i ) => {
+		for ( let j = i + 1; j < zeilen.length && zeilen[ j ].o < a.u - 3; j++ ) {
+			const b = zeilen[ j ];
+			if ( a.t === b.t || Math.min( a.r, b.r ) - Math.max( a.l, b.l ) < 3 || Math.min( a.u, b.u ) - b.o < 3 || klebt( a.e ) !== klebt( b.e ) || versteckt( a.e ) || versteckt( b.e ) ) continue;
+			o.push( 'Text liegt auf Text: ' + a.t.data.trim().slice( 0, 30 ) + ' / ' + b.t.data.trim().slice( 0, 30 ) );
+		}
+	} );
 	// Jeder Link muss in seiner Mitte anklickbar sein. Große Zeilenkästen lagen schon einmal unsichtbar darüber.
 	const ruhig = document.documentElement.style;
 	ruhig.scrollBehavior = 'auto';

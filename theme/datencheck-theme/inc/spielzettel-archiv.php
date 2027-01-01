@@ -461,7 +461,10 @@ function dct_zettel_fotos( $z ) {
 	usort( $da, fn( $a, $b ) => $rang( $a ) <=> $rang( $b ) );
 	// Dasselbe Foto kann in der Mediathek und im Lager liegen.
 	$schon = implode( ' ', array_map( 'dct_nachweis', array_column( $da, 'id' ) ) );
-	return array_merge( array_column( $da, 'id' ), array_values( array_filter( $lager, fn( $k ) => ! str_contains( rawurldecode( $schon ), rawurldecode( dct_lager()[ $k ]['q'] ) ) ) ) );
+	$rest  = array_values( array_filter( $lager, fn( $k ) => ! str_contains( rawurldecode( $schon ), rawurldecode( dct_lager()[ $k ]['q'] ) ) ) );
+	// Oben steht ein Bild aus dem Spiel. Zeigt das aus der Mediathek nur jemanden am Rand, geht eins aus dem Lager vor.
+	$vorn  = $rest && $rang( $da[0] )[1] && 'spiel' === dct_lager()[ $rest[0] ]['art'] && dct_foto_mass( $rest[0], 0 ) >= 1 ? array( array_shift( $rest ) ) : array();
+	return array_merge( $vorn, array_column( $da, 'id' ), $rest );
 }
 
 /** Seitenverhältnis für den Rahmen eines Fotos. Hochformate zeigt er als Quadrat. */

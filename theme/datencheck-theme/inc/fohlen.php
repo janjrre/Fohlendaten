@@ -87,7 +87,7 @@ function dct_fohlen_satz( $s ) {
 		return 'Sein einziges Tor für Gladbach schoss er mit ' . dct_fohlen_alter( $s['e']['g'], $erst[1], true ) . ' ' . dct_fohlen_spiel( $erst[3] ) . '.';
 	}
 	$heute = isset( dct_gladbacher_kader()[ $s['e']['id'] ] );
-	return dct_zahlwort( $n, true ) . ' Tore für Gladbach, das erste mit ' . dct_fohlen_alter( $s['e']['g'], $erst[1], true ) . ', das ' . ( $heute ? 'bisher ' : '' ) . 'letzte mit ' . $letzt[0] . '.'
+	return dct_zahlwort( $n, true ) . ' Tore für Gladbach, das erste mit ' . dct_fohlen_alter( $s['e']['g'], $erst[1], true ) . ', das ' . ( $heute ? 'bisher ' : '' ) . 'letzte mit ' . ( $letzt[0] === $erst[0] ? dct_fohlen_alter( $s['e']['g'], $letzt[1], true ) : $letzt[0] ) . '.'
 		. ( $s['jung'] ? ' ' . ( $s['jung'] === $n ? 'Alle' : ( 1 === $s['jung'] ? 'Eins' : dct_zahlwort( $s['jung'], true ) ) . ' davon' ) . ' schoss er, bevor er 20 wurde.' : '' );
 }
 

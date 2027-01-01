@@ -118,9 +118,15 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php if ( count( $dct_fotos ) > 1 ) : ?>
 	<section class="zettel__bilder" aria-labelledby="z-bilder">
 		<h2 class="ueberschrift" id="z-bilder">Noch mehr Fotos von diesem Spiel</h2>
-		<ul>
-			<?php foreach ( array_slice( $dct_fotos, 1 ) as $dct_f ) : ?>
-			<li style="--v:<?php echo esc_attr( dct_foto_mass( $dct_f ) ); ?>;--b:<?php echo (int) max( 320, dct_foto_groesse( $dct_f )['width'] ?? 640 ); ?>px"><figure>
+		<?php
+		// Die Reihen wie im Fotoalbum: links und rechts bündig, keins bleibt allein übrig.
+		$dct_rest   = array_slice( $dct_fotos, 1 );
+		$dct_masse  = array_map( 'dct_foto_mass', $dct_rest );
+		$dct_reihen = array( dct_album_reihen( $dct_masse, 3.2 ), dct_album_reihen( $dct_masse, 4.6 ) );
+		?>
+		<ul<?php echo count( $dct_rest ) > 2 ? ' class="in-reihen"' : ''; ?>>
+			<?php foreach ( $dct_rest as $dct_i => $dct_f ) : ?>
+			<li style="<?php echo esc_attr( vsprintf( '--ta:%s;--tl:%d;--ba:%s;--bl:%d;', array_merge( $dct_reihen[0][ $dct_i ], $dct_reihen[1][ $dct_i ] ) ) ); ?>--v:<?php echo esc_attr( dct_foto_mass( $dct_f ) ); ?>;--b:<?php echo (int) max( 320, dct_foto_groesse( $dct_f )['width'] ?? 640 ); ?>px"><figure>
 				<?php echo dct_foto_html( $dct_f, 'halb-breit' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				<figcaption><?php echo dct_unterschrift( $dct_f ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption>
 			</figure></li>
