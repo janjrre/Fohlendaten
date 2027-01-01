@@ -176,3 +176,4 @@ Fertige ZIP-Dateien für WordPress. Der Quelltext liegt im Zweig `neues-design`.
 - `datencheck-theme-4.115.0.zip`: Stand b6fff85
 - `fohlendaten-fotos-1.8.12.zip` und `fohlendaten-stadien-1.8.12.zip`: Zweig fotos 48ead8f
 - `datencheck-theme-4.116.0.zip`: Stand 900f26d
+- `fohlendaten-fotos-1.8.13.zip` und `fohlendaten-stadien-1.8.13.zip`: Zweig fotos 5479390
