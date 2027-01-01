@@ -33,7 +33,7 @@ function dct_werkzeuge() {
 		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
 		'auswaerts'       => array( 'Auswärts', 'Alle Reisen seit 1965 auf einer Karte', 'auswaerts auswaertsfahrt karte landkarte reise kilometer entfernung stadt fahrt europa', 'dunkel' ),
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster hoechste', 'dunkel' ),
-		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit spielzeiten saisons 2-liga zweite-liga zweiten-liga meister pokalsieg titel abschlusstabelle geschichte', 'dunkel' ),
+		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit spielzeiten saisons 2-liga zweite-liga zweiten-liga meister pokalsieg titel abschlusstabelle geschichte oberliga oberliga-west regionalliga fuenfziger sechziger', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell duelle angstgegner lieblingsgegner', 'dunkel' ),
 		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter elfer titel', 'dunkel' ),
 		'grosse-abende'   => array( 'Große Abende', 'Pokal und Europa, mit dem Spielstand als Kurve', 'abend abende pokal pokalsieg europa europapokal uefa champions league landesmeister finale endspiel halbfinale legendaer unvergessen spielstand kurve', 'dunkel' ),
@@ -460,7 +460,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		$dazu = $p ? "Von 100 Fällen: $p[2] gerettet, $p[1] in die Relegation, $p[0] abgestiegen." : ( array(
 			'spieler'     => 'Die elf mit den meisten Minuten, jedes Feld ist ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
-			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1965.',
+			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1950. Grau sind die Jahre vor der Bundesliga.',
 			'saisonschal' => 'Die zehn Schals der Siebziger. Grün ist ein Sieg, der letzte Spieltag hängt unten.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );

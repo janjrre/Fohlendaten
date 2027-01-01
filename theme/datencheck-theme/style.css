@@ -63,7 +63,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 /* In langen Absätzen rückt „pretty“ die letzten vier Zeilen schmal zusammen, das sieht nach verrutschtem Umbruch aus. Einzelne kurze Wörter am Ende fängt seite.js ab. */
 :where(.entry-content, .seitentext) p { text-wrap: wrap; }
 /* In schmalen Spalten werden nur lange Wörter getrennt, mit mindestens fünf Buchstaben auf jeder Seite. Sonst flattert der Rand. */
-@media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text, .mann__geschichte) > :is(p, ul, ol) { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
+@media (max-width: 40rem) { :is(.entry-content, .zettel__bericht, .kapitel__text, .mann__geschichte) > :is(p, ul, ol), .erzaehlt span { -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } }
 h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; letter-spacing: -.003em; text-wrap: balance; }
 :is(h1, h2, h3) a { text-decoration: none; }
 /* Als Raster, weil Safari bis 18 den Zeilenausgleich auslässt, sobald im selben Absatz ein Link oder ein ::after steht. */
@@ -2120,7 +2120,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .chronik__legende li { display: flex; align-items: center; gap: .5rem; }
 .chronik__legende li::before { content: ""; flex: none; }
 .chronik__kurve span { position: absolute; left: var(--x); top: 100%; margin-top: .5rem; font-size: var(--t1); line-height: 1; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: -50% 0; }
-.chronik__kurve b { position: absolute; left: calc(100% + .7rem); top: var(--y); font-size: var(--t1); font-weight: 400; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: 0 -50%; } .chronik__kurve .ist-zwei { left: 0; }
+.chronik__kurve b { position: absolute; left: calc(100% + .7rem); top: var(--y); font-size: var(--t1); font-weight: 400; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--d-leise); translate: 0 -50%; } .chronik__kurve .ist-zwei { left: 24%; } .chronik__kurve .chronik__vor { stroke: var(--d-leise); stroke-width: .15rem; } .chronik__dazu a { color: inherit; }
 .chronik__jahre { margin-top: 1.5rem; }
 .chronik__jahre ul { display: flex; flex-wrap: wrap; margin-inline: -.5rem; list-style: none; }
 .chronik__jahre a { display: grid; align-items: center; min-height: 2.75rem; padding: 0 .5rem; font: 900 var(--g2)/1 var(--titel); text-decoration: none; }
@@ -4888,6 +4888,21 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .umbruch p span:nth-child(even) { display: none; } }
 @media (forced-colors: active) { .tausch__kacheln, .rueckkehr__zeit, .umbruch path { forced-color-adjust: none; } }
 @media print { .kommen__kopf { background: none; color: #000; } .kommen__kopf * { color: #000 !important; } .tausch__kacheln { display: none; } }
+
+/* ---------- Spielzeiten vor der Bundesliga ---------- */
+.vorzeit { padding: 3rem var(--seite) 1rem; } .vorzeit > p { max-width: 42em; margin-top: .75rem; color: var(--d-text); } .vorzeit > .klein { margin-top: 1.25rem; color: var(--d-leise); }
+.vorzeit__legende { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; font-size: var(--t2); list-style: none; } .vorzeit__legende li::before { content: ""; display: inline-block; width: .7em; height: 1.05em; margin-right: .45em; vertical-align: -.18em; background: var(--f); }
+.vorzeit :is(.ist-s, .ist-u, .ist-n) { --f: var(--gruen-hell); } .vorzeit .ist-u { --f: var(--d-remis); } .vorzeit .ist-n { --f: var(--d-nieder); }
+.vorzeit__liste { margin-top: 1.25rem; border-bottom: 1px solid var(--d-linie); list-style: none; }
+.vorzeit__liste li { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr) auto; gap: .5rem .75rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--d-linie); }
+.vorzeit__platz { grid-area: 1 / 1; font: 900 var(--g4)/1 var(--titel); font-variant-numeric: tabular-nums; } .vorzeit__jahr { grid-area: 1 / 2; line-height: 1.25; } .vorzeit__jahr span { display: block; font-weight: 600; font-variant-numeric: tabular-nums; } .vorzeit__jahr small { font-size: var(--t2); color: var(--d-leise); }
+.vorzeit__tore { grid-area: 1 / 3; font: 900 var(--g2)/1 var(--titel); font-variant-numeric: tabular-nums; } .vorzeit__spiele { grid-column: 1 / -1; display: flex; width: calc(var(--alle) / 38 * 100%); height: 1rem; }
+.vorzeit__spiele i { flex: var(--n) 0 0; background: linear-gradient(to right, var(--f) calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--n)) 100%; } .vorzeit__satz { grid-column: 1 / -1; font-size: var(--t3); line-height: 1.35; color: var(--d-text); }
+.vorzeit__liste .ist-zweite .vorzeit__platz { color: var(--d-leise); }
+@media (min-width: 60rem) { .vorzeit__liste li { grid-template-columns: 2.9rem 9.5rem minmax(0, 1fr) 4.5rem minmax(0, 22rem); gap: 0 1.5rem; padding: .55rem 0; } .vorzeit :is(.vorzeit__spiele, .vorzeit__tore, .vorzeit__satz) { grid-row: 1; grid-column: 3; } .vorzeit .vorzeit__tore { grid-column: 4; text-align: right; } .vorzeit .vorzeit__satz { grid-column: 5; } .vorzeit__spiele { height: 1.25rem; } }
+@media (forced-colors: active) { .vorzeit__spiele i, .vorzeit__legende li::before { forced-color-adjust: none; } }
+@media print { .vorzeit :is(p, small, .vorzeit__platz) { color: #000 !important; } .vorzeit__spiele i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@media (max-width: 18em) { .vorzeit__liste li { grid-template-columns: auto minmax(0, 1fr); } .vorzeit__tore { grid-area: auto / 1 / auto / -1; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

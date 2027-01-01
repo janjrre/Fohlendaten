@@ -1105,7 +1105,7 @@ foreach ( array_keys( $ch ) as $i ) {
 }
 $pruefe( 'Geschichte: Ihre Fotos stehen auch bei den Bildnachweisen', array_values( array_diff( array_filter( array_column( dct_chronik_feld( get_post( $ch_id ) ), 0 ) ), dct_fotos( get_post( $ch_id ) ) ) ), array() );
 $pruefe( 'Geschichte: Jeder Punkt nennt beim Vorlesen Spielzeit und Platz', preg_match_all( '#<i class="screen-reader-text">\d{4}/\d{2}, \S#u', implode( '', array_map( fn( $i ) => dct_chronik_bahn( $ch, $i ), array_keys( $ch ) ) ) ), count( $ch_zeiten ) );
-$pruefe( 'Geschichte: Satz über Titel und Abstiege', dct_chronik_satz(), 'Fünfmal Meister, dreimal Pokalsieger, zweimal UEFA-Cup-Sieger und zweimal abgestiegen.' );
+$pruefe( 'Geschichte: Satz über Titel und Abstiege', dct_chronik_satz(), 'Fünfmal Meister, dreimal Pokalsieger, zweimal UEFA-Cup-Sieger und zweimal aus der Bundesliga abgestiegen.' );
 wp_delete_post( $ch_id, true );
 // Verweise auf Beiträge, die erst später erscheinen
 $k_id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_title' => 'Spaeter', 'post_name' => 'spaeter-probe' ) );
@@ -1339,6 +1339,11 @@ $pruefe( 'Kamen und gingen: Diese neun gingen zu den Bayern, Göktans Ende der L
 $t_wz = array_map( fn( $x ) => $x[0]['id'], dct_wechsel_zurueck() );
 $pruefe( 'Kamen und gingen: Heynckes, Effenberg und Kramer kamen zurück, der verliehene Löhe nicht, und jede Pause ist echt', array( array_values( array_diff( array( 'jupp-heynckes', 'stefan-effenberg', 'christoph-kramer' ), $t_wz ) ), in_array( 'frederic-loehe', $t_wz, true ), array_filter( dct_wechsel_zurueck(), fn( $x ) => count( $x[1] ) < 2 || $x[1][0][1] > $x[1][1][0] ) ), array( array(), false, array() ) );
 $pruefe( 'Kamen und gingen: Das größte Jahr der Abgänge ist das nach dem Abstieg 2007', array_keys( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ), max( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ) ), true ), array( 2007 ) );
+$t_vz = dct_vorzeit();
+$t_vb = array_filter( $t_vz, fn( $v ) => $v[3] );
+$pruefe( 'Vor 1965: 16 Spielzeiten ohne Lücke, Spiele gehen auf, der Platz passt in die Tabelle', array( array_column( $t_vz, 0 ), array_values( array_unique( array_map( fn( $v ) => $v[4] + $v[5] + $v[6], $t_vb ) ) ), array_filter( $t_vb, fn( $v ) => $v[2] > $v[3] ) ), array( range( 1949, 1964 ), array( 30, 38, 34 ), array() ) );
+$pruefe( 'Vor 1965: Punkte nach der Zwei-Punkte-Regel wie in der Abschlusstabelle', array_map( fn( $v ) => 2 * $v[4] + $v[5], array_values( $t_vb ) ), array( 25, 21, 27, 26, 26, 10, 25, 27, 31, 21, 24, 41, 52 ) );
+$pruefe( 'Vor 1965: Die Linie hat einen grauen Teil und den Pokal von 1960', array( substr_count( dct_chronik_kurve(), 'chronik__vor' ), substr_count( dct_chronik_kurve(), 'ist-pokal' ) ), array( 1, 1 + count( array_filter( dct_profil_zeiten(), fn( $z ) => array_diff( $z['titel'], array( 'Meister' ) ) ) ) ) );
 $t_sf = dct_saisonfotos();
 $t_sv = dct_saisonfoto_vorrat(); // Ohne das Foto-Plugin sind es nur wenige, dann kommt eins zwangsläufig öfter.
 $pruefe( 'Saisonfotos: keins doppelt, keins zeigt den leeren Bökelberg vor dem Abriss in einer Spielzeit davor', array( count( $t_sv ) > 300 ? array_diff_assoc( $t_sf, array_unique( $t_sf ) ) : array(), array_filter( $t_sf, fn( $k, $j ) => $j < 2003 && 'boekelberg' === $t_sv[ $k ]['wo'] && $t_sv[ $k ]['tag'] > 20040522, ARRAY_FILTER_USE_BOTH ) ), array( array(), array() ) );

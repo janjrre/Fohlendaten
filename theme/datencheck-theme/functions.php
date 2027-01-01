@@ -67,6 +67,7 @@ require get_template_directory() . '/inc/album.php';
 require get_template_directory() . '/inc/mannschaft.php';
 require get_template_directory() . '/inc/fohlen.php';
 require get_template_directory() . '/inc/wechsel.php';
+require get_template_directory() . '/inc/vorzeit.php';
 require get_template_directory() . '/inc/bildrechte.php';
 require get_template_directory() . '/inc/begriffe-bilder.php';
 require get_template_directory() . '/inc/begriffe.php';

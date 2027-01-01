@@ -203,21 +203,35 @@ function dct_chronik_bild( $k ) {
 }
 
 /**
- * Dieselbe Linie quer, als Titelbild: links 1965, rechts heute, oben Platz 1. Darunter die Jahrzehnte.
+ * Dieselbe Linie quer, als Titelbild: links 1949, rechts heute, oben Platz 1. Grau sind die Jahre vor der Bundesliga. Darunter die Jahrzehnte.
  */
 function dct_chronik_kurve() {
 	$zeiten = dct_profil_zeiten();
 	if ( count( $zeiten ) < 2 ) {
 		return '';
 	}
-	$von   = $zeiten[0]['jahr'];
-	$breit = end( $zeiten )['jahr'] - $von;
-	$pfad  = '';
-	$dazu  = '';
-	foreach ( $zeiten as $i => $z ) {
+	$neu = $zeiten[0]['jahr'];
+	$vor = array();
+	foreach ( dct_vorzeit() as $v ) {
+		if ( $v[0] < $neu ) {
+			$vor[] = array( 'jahr' => $v[0], 'liga' => 'Oberliga West' === $v[1] ? 1 : 2, 'platz' => $v[2], 'titel' => 1960 === $v[0] ? array( 'DFB-Pokal' ) : array(), 'laeuft' => false ); // Das Finale war im Oktober 1960.
+		}
+	}
+	$zeiten = array_merge( $vor, $zeiten );
+	$von    = $zeiten[0]['jahr'];
+	$breit  = end( $zeiten )['jahr'] - $von;
+	$pfad   = '';
+	$grau   = '';
+	$dazu   = '';
+	foreach ( $zeiten as $z ) {
 		$x     = round( ( $z['jahr'] - $von ) / $breit * 100, 2 );
 		$y     = dct_chronik_x( $z );
-		$pfad .= ( $i ? 'L' : 'M' ) . "$x $y";
+		if ( $z['jahr'] >= $neu ) {
+			$pfad .= ( $pfad ? 'L' : 'M' ) . "$x $y";
+		}
+		if ( $z['jahr'] <= $neu ) {
+			$grau .= ( $grau ? 'L' : 'M' ) . "$x $y";
+		}
 		if ( $z['titel'] || $z['laeuft'] ) {
 			$dazu .= '<i class="' . trim( ( in_array( 'Meister', $z['titel'], true ) ? 'ist-meister ' : '' ) . ( array_diff( $z['titel'], array( 'Meister' ) ) ? 'ist-pokal' : '' ) . ( $z['titel'] ? '' : 'ist-jetzt' ) ) . '" style="--x:' . $x . '%;--y:' . $y . '%"></i>';
 		}
@@ -225,7 +239,7 @@ function dct_chronik_kurve() {
 			$dazu .= '<span' . ( ( $z['jahr'] + 1 ) % 20 ? '' : ' class="ist-zwischen"' ) . ' style="--x:' . $x . '%">' . ( $z['jahr'] + 1 ) . '</span>';
 		}
 	}
-	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path d="' . $pfad . '"/></svg>' . $dazu . '<b style="--y:0%">1.</b><b style="--y:76%">18.</b><b class="ist-zwei" style="--y:93%">2. Liga</b></div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li>' . ( end( $zeiten )['laeuft'] ? '<li class="ist-jetzt">Heute</li>' : '' ) . '</ul><p class="chronik__dazu">Die Linie beginnt 1965 mit der Bundesliga. Den ersten Pokalsieg gab es schon 1960.</p>';
+	return '<div class="chronik__kurve" aria-hidden="true"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path class="chronik__grenze" d="M0 84H100"/><path class="chronik__vor" d="' . $grau . '"/><path d="' . $pfad . '"/></svg>' . $dazu . '<b style="--y:0%">1.</b><b style="--y:76%">18.</b><b class="ist-zwei" style="--y:93%">2. Liga</b></div></div><ul class="chronik__legende" aria-hidden="true"><li class="ist-meister">Meister</li><li>Pokal oder UEFA-Cup</li>' . ( end( $zeiten )['laeuft'] ? '<li class="ist-jetzt">Heute</li>' : '' ) . '</ul><p class="chronik__dazu">Grau sind die Jahre vor der Bundesliga. Bis 1963 war die Oberliga West die höchste Klasse.' . ( dct_seite_url( 'spielzeiten' ) ? ' <a href="' . esc_url( dct_seite_url( 'spielzeiten' ) ) . '#vorher">Alle Spielzeiten davor</a>' : '' ) . '</p>';
 }
 
 /**
@@ -239,7 +253,7 @@ function dct_chronik_satz() {
 		$ab += $i && 2 === $z['liga'] && 1 === $zeiten[ $i - 1 ]['liga'] ? 1 : 0;
 	}
 	$teile = array();
-	foreach ( array( 'Meister' => $zahl['Meister'] ?? 0, 'Pokalsieger' => $zahl['Pokalsieger'] ?? 0, 'UEFA-Cup-Sieger' => $zahl['UEFA-Cup-Sieger'] ?? 0, 'abgestiegen' => $ab ) as $was => $n ) {
+	foreach ( array( 'Meister' => $zahl['Meister'] ?? 0, 'Pokalsieger' => $zahl['Pokalsieger'] ?? 0, 'UEFA-Cup-Sieger' => $zahl['UEFA-Cup-Sieger'] ?? 0, 'aus der Bundesliga abgestiegen' => $ab ) as $was => $n ) {
 		if ( $n ) {
 			$teile[] = dct_mal( $n ) . ' ' . $was;
 		}
