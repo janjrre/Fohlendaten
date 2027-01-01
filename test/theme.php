@@ -804,9 +804,10 @@ $pruefe(
 $absatz = fn( $html ) => preg_replace( '~<a class="im-satz" href="[^"]*/([^/"]+/[^/"]+)/">([^<]*)</a>~', '[$1|$2]', dct_spiele_im_absatz( $html ) );
 $pruefe(
 	'Spiele im Absatz brauchen den Gegner oder das Ergebnis',
-	array( $absatz( 'Am 29. April 1978 siegt <b>Gladbach</b> 12:0.' ), $absatz( 'Am 29. April 1978 heiratet er.' ), $absatz( '<a href="/x/">Dortmund, 29. April 1978</a>' ) ),
-	array( 'Am [1977-78/gladbach-dortmund|29. April 1978] siegt <b>Gladbach</b> 12:0.', 'Am 29. April 1978 heiratet er.', '<a href="/x/">Dortmund, 29. April 1978</a>' )
+	array( $absatz( 'Köln musste am 29. April 1978 zu St. Pauli. Gladbach empfing Dortmund.' ), $absatz( 'Am 29. April 1978 siegt <b>Gladbach</b> 12:0.' ), $absatz( 'Am 29. April 1978 heiratet er.' ), $absatz( '<a href="/x/">Dortmund, 29. April 1978</a>' ) ),
+	array( 'Köln musste am 29. April 1978 zu St. Pauli. Gladbach empfing Dortmund.', 'Am [1977-78/gladbach-dortmund|29. April 1978] siegt <b>Gladbach</b> 12:0.', 'Am 29. April 1978 heiratet er.', '<a href="/x/">Dortmund, 29. April 1978</a>' )
 );
+$pruefe( 'Auch Namen mit Bindestrich und Schützen ohne Ligator haben einen Link', array( substr_count( dct_namen_satz( 'Klaus-Dieter Sieloff traf, Hans-Jürgen Wittkamp auch.' ), '<a class="wer"' ), str_contains( dct_elfer_schuetze( 'Eberl', 1999 ), '/max-eberl/' ), dct_elfer_schuetze( 'Niemand', 1999 ) ), array( 2, true, 'Niemand' ) );
 $pruefe( 'Heynckes ist für Rahn der Trainer, für Netzer der Mitspieler', array( in_array( 'Jupp Heynckes', dct_namen_trainer( dct_gladbacher()['uwe-rahn'] ), true ), in_array( 'Jupp Heynckes', dct_namen_trainer( dct_gladbacher()['guenter-netzer'] ), true ) ), array( true, false ) );
 $pruefe( 'Spielzettel: So hoch gewann Gladbach zuletzt, der Europapokal zählt mit', array( $vom( 1970, 'gladbach-oberhausen' ), $vom( 1966, 'gladbach-schalke' ) ), array( 'Netzer trifft doppelt', 'Drei Mann treffen dreimal' ) );
 $pruefe( 'Spielzettel: Überschriften nennen die Schützen', array( $vom( 1977, 'gladbach-dortmund' ), $vom( 1984, 'gladbach-braunschweig' ), $vom( 1982, 'bielefeld-gladbach' ), $vom( 1973, 'europa-gladbach-ac-mailand' ), $vom( 1977, 'hsv-gladbach' ), $vom( 1972, 'gladbach-bochum' ) ), array( 'Heynckes trifft fünfmal', '10:0, so hoch gewann Gladbach zuletzt 1978', 'Lienen trifft doppelt gegen Gladbach', 'Das einzige Tor ist ein Eigentor', 'Fünf Tore in 14 Minuten', 'Sechs Tore, sechs Torschützen' ) );

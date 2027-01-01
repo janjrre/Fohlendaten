@@ -550,7 +550,7 @@ function dct_spiele_im_text( $html, $gilt ) {
 			$jahr = dct_spielzeit_von( dct_tag( $zeit ) );
 			$z    = dct_zettel_vom( $zeit );
 			$z    = $z ? $z : dct_zettel_vom( $zeit, true );
-			return $z && $gilt( $z, $jahr ) ? '<a class="im-satz" href="' . esc_url( dct_zettel_url( $z, $jahr ) ) . '">' . $m[0] . '</a>' : $m[0];
+			return $z && $gilt( $z, $jahr, $m[0] ) ? '<a class="im-satz" href="' . esc_url( dct_zettel_url( $z, $jahr ) ) . '">' . $m[0] . '</a>' : $m[0];
 		},
 		$html
 	) ?? $html;
@@ -561,13 +561,21 @@ function dct_mit_spielen( $text, $jahre = null ) {
 	return dct_spiele_im_text( esc_html( $text ), fn( $z, $jahr ) => null === $jahre || in_array( $jahr, $jahre, true ) );
 }
 
-/** Dasselbe für einen Absatz HTML. Verlinkt wird nur, wenn er auch den Gegner oder das Ergebnis nennt. Was schon in einem Link steht, bleibt. */
+/** Dasselbe für einen Absatz HTML. Verlinkt wird nur, wenn er auch den Gegner oder das Ergebnis nennt und der Satz nicht von einem anderen Spiel handelt. Was schon in einem Link steht, bleibt. */
 function dct_spiele_im_absatz( $html ) {
 	if ( ! preg_match( '/\d{1,2}\.[\s\x{a0}]\p{Lu}\p{Ll}+[\s\x{a0}]\d{4}/u', $html ) ) {
 		return $html;
 	}
 	$text    = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' );
-	$gilt    = fn( $z ) => str_contains( $text, $z['gegner'] ) || preg_match( '/(?<!\d)(?:' . $z['tore'][0] . ':' . $z['tore'][1] . '|' . $z['tore'][1] . ':' . $z['tore'][0] . ')(?!\d)/', $text );
+	$saetze  = preg_split( '/(?<=[^\d\s][.!?])\s+(?=\p{Lu})/u', $text );
+	$gilt    = function ( $z, $jahr, $tag ) use ( $text, $saetze ) {
+		foreach ( $saetze as $satz ) {
+			if ( str_contains( $satz, html_entity_decode( $tag, ENT_QUOTES, 'UTF-8' ) ) && ! preg_match( '/Gladbach|Borussia/', str_replace( 'Borussia Dortmund', '', $satz ) ) && ! str_contains( $satz, $z['gegner'] ) && array_filter( array_keys( dct_duell_vereine() ), fn( $v ) => str_contains( $satz, (string) $v ) ) ) {
+				return false;
+			}
+		}
+		return str_contains( $text, $z['gegner'] ) || preg_match( '/(?<!\d)(?:' . $z['tore'][0] . ':' . $z['tore'][1] . '|' . $z['tore'][1] . ':' . $z['tore'][0] . ')(?!\d)/', $text );
+	};
 	$im_link = 0;
 	$neu     = '';
 	foreach ( preg_split( '/(<[^>]+>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $stueck ) {

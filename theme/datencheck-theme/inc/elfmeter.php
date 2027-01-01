@@ -39,10 +39,17 @@ function dct_elfer_punkte( $spiel ) {
 	return '<span class="baelle" aria-hidden="true">' . $html . '</span>';
 }
 
+/** Ein Gladbacher Schütze mit Link auf seine Seite. Max Eberl traf in keinem Spiel, steht also nicht bei den Torschützen, aber im Kader. */
+function dct_elfer_schuetze( $nach, $jahr ) {
+	$html = dct_torseite_name( $nach, $jahr );
+	$wer  = str_contains( $html, '<a ' ) ? array() : array_values( array_filter( dct_gladbacher(), fn( $e ) => in_array( (int) $jahr, $e['j'], true ) && str_ends_with( mb_strtolower( $e['n'] ), ' ' . mb_strtolower( $nach ) ) ) );
+	return 1 === count( $wer ) ? dct_gladbacher_link( $wer[0], $nach ) : $html;
+}
+
 /**
- * Die Leiter: je Runde eine Zeile, links Gladbach, rechts der Gegner, dazwischen der Stand nach der Runde.
+ * Die Leiter: je Runde eine Zeile, links Gladbach, rechts der Gegner, dazwischen der Stand nach der Runde. $jahr: die Spielzeit, für die Links der Schützen.
  */
-function dct_elfer_leiter( $spiel, $gegner ) {
+function dct_elfer_leiter( $spiel, $gegner, $jahr = 0 ) {
 	$runden = array();
 	foreach ( array( 1, 0 ) as $wer ) {
 		$nr = 0;
@@ -54,12 +61,12 @@ function dct_elfer_leiter( $spiel, $gegner ) {
 	}
 	// Auf den schmalsten Handys brauchen sehr lange Namen eine Stelle zum Trennen.
 	$lang  = array( 'Karl-' => "Karl-\u{200b}", 'Schriewersmann' => "Schriewers\u{ad}mann", 'Tausendpfund' => "Tausend\u{ad}pfund", 'Schittenhelm' => "Schitten\u{ad}helm", 'Kılıçarslan' => "Kılıç\u{ad}arslan" );
-	$zelle = function ( $s, $wer ) use ( $lang ) {
+	$zelle = function ( $s, $wer ) use ( $lang, $jahr ) {
 		if ( ! $s ) {
 			return '<td class="' . ( $wer ? 'ist-wir' : 'ist-die' ) . ' ist-leer"></td>';
 		}
 		$wort = dct_elfer_wort( $s );
-		return '<td class="' . ( $wer ? 'ist-wir' : 'ist-die' ) . ( $s[2] ? '' : ' ist-daneben' ) . '" style="--k:' . (int) $s['nr'] . '"><i aria-hidden="true"></i><span>' . esc_html( strtr( $s[1], $lang ) ) . ( $wort ? '<small>' . esc_html( $wort ) . '</small>' : '<small class="screen-reader-text">, drin</small>' ) . '</span></td>';
+		return '<td class="' . ( $wer ? 'ist-wir' : 'ist-die' ) . ( $s[2] ? '' : ' ist-daneben' ) . '" style="--k:' . (int) $s['nr'] . '"><i aria-hidden="true"></i><span>' . strtr( $wer && $jahr ? dct_elfer_schuetze( $s[1], $jahr ) : esc_html( $s[1] ), $lang ) . ( $wort ? '<small>' . esc_html( $wort ) . '</small>' : '<small class="screen-reader-text">, drin</small>' ) . '</span></td>';
 	};
 	$html = '';
 	$wir  = 0;
@@ -72,7 +79,7 @@ function dct_elfer_leiter( $spiel, $gegner ) {
 	}
 	$satz = $klar ? ( $spiel['ab'] ? 'Gladbach' : $gegner ) . ' schoss zuerst.' : 'In welcher Reihenfolge geschossen wurde, geht aus der Quelle nicht hervor.';
 	$satz = trim( ( $spiel['satz'] ?? '' ) . ' ' . $satz );
-	return '<table class="elfertafel"><thead><tr><th scope="col">Gladbach</th><th scope="col"><span class="screen-reader-text">Stand</span></th><th scope="col">' . esc_html( $gegner ) . '</th></tr></thead><tbody>' . $html . '</tbody></table><p class="elfertafel__satz">' . esc_html( $satz ) . '</p>';
+	return '<table class="elfertafel"><thead><tr><th scope="col">Gladbach</th><th scope="col"><span class="screen-reader-text">Stand</span></th><th scope="col">' . esc_html( $gegner ) . '</th></tr></thead><tbody>' . $html . '</tbody></table><p class="elfertafel__satz">' . dct_namen_satz( $satz ) . '</p>';
 }
 
 /**
@@ -101,7 +108,7 @@ add_shortcode( 'elfmeterschiessen', function ( $a ) {
 		$kopf  = '<span class="elferliste__jahr">' . esc_html( wp_date( 'Y', $s['datum'] ) ) . '</span> <span class="elferliste__wer"><strong>' . esc_html( $s['gegner'] ) . '</strong> <small>' . esc_html( $runde ) . '</small></span> ' . ( $spiel ? dct_elfer_punkte( $spiel ) : '<span class="baelle"></span>' ) . ' <b>' . (int) $s['elfer'][0] . ':' . (int) $s['elfer'][1] . '</b>';
 		$url   = dct_pokal_zettel_url( $s );
 		$html .= '<li' . ( $s['elfer'][0] > $s['elfer'][1] ? ' class="ist-sieg"' : '' ) . '>' . ( $spiel
-			? '<details><summary>' . $kopf . '</summary><div>' . dct_elfer_leiter( $spiel, $s['gegner'] ) . ( $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">Das ganze Spiel</a></p>' : '' ) . '</div></details>'
+			? '<details><summary>' . $kopf . '</summary><div>' . dct_elfer_leiter( $spiel, $s['gegner'], dct_spielzeit_von( dct_tag( $s['datum'] ) ) ) . ( $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">Das ganze Spiel</a></p>' : '' ) . '</div></details>'
 			: '<p>' . $kopf . '</p>' ) . '</li>';
 	}
 	return '<figure class="elferliste">' . ( $a['titel'] ? '<p class="elferliste__titel">' . esc_html( $a['titel'] ) . '</p>' : '' ) . ( $a['unterzeile'] ? '<p class="unterzeile">' . esc_html( $a['unterzeile'] ) . '</p>' : '' )

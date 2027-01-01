@@ -214,7 +214,12 @@ function dct_transfers_unser( $e ) {
  * Ein Eintrag mit Einschätzung, Gründen und Quellen. Offen stehen sie nur bei „fast sicher“ und „wahrscheinlich“, sonst wird die Seite am Handy endlos.
  */
 function dct_transfers_eintrag( $e ) {
-	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $gruende ) ) . '</li></ul></div>' : '';
+	$war     = array( $e['name'] => true ); // Jeder andere Gladbacher führt einmal zu seiner Seite.
+	$satz    = function ( $text ) use ( &$war ) {
+		return dct_namen_absatz( esc_html( $text ), $war );
+	};
+	$worum   = array_map( $satz, $e['worum'] );
+	$liste   = fn( $titel, $art, $gruende ) => $gruende ? '<div class="ist-' . $art . '"><h4>' . $titel . '</h4><ul><li>' . implode( '</li><li>', array_map( $satz, $gruende ) ) . '</li></ul></div>' : '';
 	$gruende = $liste( 'Dafür spricht', 'dafuer', $e['dafuer'] ) . $liste( 'Dagegen spricht', 'dagegen', $e['dagegen'] );
 	$klein   = 'gerücht' === $e['art'] && 1 === $e['stufe'];
 	$belege  = ( $gruende ? '<div class="geruecht__gruende">' . $gruende . '</div>' : '' ) . dct_transfers_verlauf( $e ) . '<h4>' . ( count( $e['quelle'] ) > 1 ? 'Quellen' : 'Quelle' ) . '</h4>' . dct_transfers_quellen( $e['quelle'] );
@@ -233,7 +238,7 @@ function dct_transfers_eintrag( $e ) {
 	$name = $s ? '<a href="' . esc_url( dct_spieler_url( $s['id'] ) ) . '">' . esc_html( $e['name'] ) . '</a>' : esc_html( $e['name'] );
 	$bild = $s ? dct_suche_gesicht( dct_lager_gesicht( dct_spieler_gladbacher( $s['id'] ) ), dct_spieler_nachname( $s ) ) : '';
 	return '<article class="geruecht geruecht--' . esc_attr( $e['richtung'] ) . ( $klein ? ' ist-klein' : '' ) . '" id="' . esc_attr( $e['id'] ) . '"><div class="geruecht__kopf' . ( $bild ? ' hat-gesicht' : '' ) . '">' . $bild . '<h3>' . $name . '</h3>' . ( $e['wer'] ? '<p class="geruecht__wer">' . esc_html( $e['wer'] ) . '</p>' : '' ) . $stufe . '</div><div class="geruecht__text">'
-		. ( $e['worum'] ? '<p>' . implode( '</p><p>', array_map( 'esc_html', $e['worum'] ) ) . '</p>' : '' )
+		. ( $worum ? '<p>' . implode( '</p><p>', $worum ) . '</p>' : '' )
 		. ( $beitrag && 'publish' === get_post_status( $beitrag ) ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $beitrag ) ) . '">' . esc_html( get_the_title( $beitrag ) ) . '</a></p>' : '' )
 		. $belege . '</div></article>';
 }

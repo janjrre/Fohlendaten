@@ -108,7 +108,7 @@ while ( have_posts() ) :
 				<?php foreach ( $dct_spaet as $dct_e ) : $dct_t = dct_vompunkt_text( $dct_e ); // phpcs:ignore Squiz.ControlStructures.ControlSignature,Generic.Formatting.DisallowMultipleStatements ?>
 				<li><p class="vompunkt__gross"><?php echo esc_html( $dct_e['min'] ); ?><span class="screen-reader-text"> Minute</span></p>
 				<h3><?php echo dct_torseite_link( $dct_leute[ $dct_e['wer'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3>
-				<p><?php echo $dct_t[3] ? '<a href="' . esc_url( $dct_t[3] ) . '">' . esc_html( $dct_t[2] ) . '</a>' : esc_html( $dct_t[2] ); ?></p><p><?php echo esc_html( $dct_t[4] ); ?></p><?php $dct_x = dct_vompunkt_dazu()[ dct_tag( $dct_e['zeit'] ) ] ?? ''; echo $dct_x ? '<p>' . esc_html( $dct_x ) . '</p>' : ''; // phpcs:ignore Generic.Formatting.DisallowMultipleStatements ?></li>
+				<p><?php echo $dct_t[3] ? '<a href="' . esc_url( $dct_t[3] ) . '">' . esc_html( $dct_t[2] ) . '</a>' : esc_html( $dct_t[2] ); ?></p><p><?php echo esc_html( $dct_t[4] ); ?></p><?php $dct_x = dct_vompunkt_dazu()[ dct_tag( $dct_e['zeit'] ) ] ?? ''; echo $dct_x ? '<p>' . dct_namen_satz( $dct_x ) . '</p>' : ''; // phpcs:ignore Generic.Formatting.DisallowMultipleStatements,WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li>
 				<?php endforeach; ?>
 			</ol>
 		</section>
@@ -138,7 +138,7 @@ while ( have_posts() ) :
 						continue;
 					}
 					?>
-				<li><?php echo dct_lager_gesicht( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><div><h3><?php echo esc_html( $dct_titel ); ?></h3><p class="vompunkt__name"><?php echo dct_gladbacher_link( $dct_e ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><p><?php echo esc_html( $dct_text ); ?></p></div></li>
+				<li><?php echo dct_lager_gesicht( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><div><h3><?php echo esc_html( $dct_titel ); ?></h3><p class="vompunkt__name"><?php echo dct_gladbacher_link( $dct_e ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><p><?php echo dct_namen_satz( $dct_text ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></div></li>
 				<?php endforeach; ?>
 			</ul>
 		</section>

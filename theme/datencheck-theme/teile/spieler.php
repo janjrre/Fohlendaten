@@ -95,9 +95,9 @@ $dct_pass     = array_filter( array(
 		<h2 class="ueberschrift" id="p-tore"><?php echo esc_html( implode( ' und ', array_keys( $dct_treffer ) ) ); ?></h2>
 		<p class="unterzeile">Der Spielstand nach dem Tor, das letzte zuerst. Gladbachs Tore stehen vorn.</p>
 		<div>
-			<?php foreach ( $dct_treffer as $dct_t => $dct_liste ) : ?>
+			<?php $dct_war = array(); foreach ( $dct_treffer as $dct_t => $dct_liste ) : // phpcs:ignore Generic.Formatting.DisallowMultipleStatements -- jeder Name führt einmal zu seiner Seite ?>
 			<div class="<?php echo 'Tore' === $dct_t ? 'ist-stark' : 'ist-vorlage'; ?>"><?php if ( count( $dct_treffer ) > 1 ) : ?><h3><?php echo esc_html( $dct_t ); ?></h3><?php endif; ?><ol>
-				<?php foreach ( $dct_liste as list( $dct_g, $dct_z ) ) : ?><li><b><?php echo (int) $dct_z[1] . ':' . (int) $dct_z[2]; ?></b><p><strong><?php echo esc_html( $dct_z[0] > 90 ? 'in der Nachspielzeit' : 'in der ' . $dct_z[0] . '. Minute' ); ?></strong><span><?php echo esc_html( dct_spieler_treffer_satz( $dct_g, $dct_z, $dct_t ) ); ?></span></p></li><?php endforeach; ?>
+				<?php foreach ( $dct_liste as list( $dct_g, $dct_z ) ) : ?><li><b><?php echo (int) $dct_z[1] . ':' . (int) $dct_z[2]; ?></b><p><strong><?php echo esc_html( $dct_z[0] > 90 ? 'in der Nachspielzeit' : 'in der ' . $dct_z[0] . '. Minute' ); ?></strong><span><?php echo dct_namen_absatz( esc_html( dct_spieler_treffer_satz( $dct_g, $dct_z, $dct_t ) ), $dct_war ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p></li><?php endforeach; ?>
 			</ol></div>
 			<?php endforeach; ?>
 		</div>

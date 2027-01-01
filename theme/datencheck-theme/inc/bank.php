@@ -49,6 +49,7 @@ function dct_bank_url( $name ) {
 /** Der Name mit Link auf die eigene Seite, wo es eine gibt. */
 function dct_bank_link( $name ) {
 	$url = dct_bank_url( $name );
+	$url = $url ? $url : dct_namen_url( $name ); // Christian Ziege half nur ein Spiel aus, seine Seite ist die als Spieler.
 	return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name );
 }
 

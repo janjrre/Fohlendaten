@@ -37,7 +37,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<div class="zettel__spiel">
 			<p class="rubrik"><?php echo esc_html( dct_zettel_runde( $dct_z ) . ', ' . dct_zettel_tag( $dct_z ) ); ?></p>
 			<h1><span class="screen-reader-text"><?php echo esc_html( dct_zettel_paarung( $dct_z ) . ' ' . dct_zettel_stand( $dct_z ) . ': ' ); ?></span><?php echo esc_html( dct_zettel_titel( $dct_z ) ); ?></h1>
-			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo esc_html( dct_zettel_wort( $dct_z )[1] ); ?></p><?php endif; ?>
+			<?php if ( dct_zettel_wort( $dct_z )[1] ) : ?><p class="zettel__satz"><?php echo dct_namen_satz( dct_zettel_wort( $dct_z )[1] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 			<p class="spieltag__tafel"><?php foreach ( $dct_z['heim'] ? array( 'Gladbach', $dct_z['gegner'] ) : array( $dct_z['gegner'], 'Gladbach' ) as $dct_i => $dct_wer ) : ?><span<?php echo $dct_z['heim'] === ! $dct_i ? ' class="ist-wir"' : ''; ?>><?php echo esc_html( $dct_wer ); ?> <b><?php echo (int) $dct_z['tore'][ $dct_i ]; ?></b></span> <?php endforeach; ?></p>
 			<?php if ( $dct_z['zusatz'] ) : ?><p class="zettel__zusatz"><?php echo ! empty( $dct_z['elfer'] ) ? esc_html( str_replace( ' i. E.', ' im Elfmeterschießen', dct_zettel_stand( $dct_z ) ) ) : ( 'n. E.' === $dct_z['zusatz'] ? 'nach Elfmeterschießen' : 'nach Verlängerung' ); ?></p><?php endif; ?>
 			<p class="zettel__zusatz"><?php echo ( $dct_rahmen ? $dct_rahmen . ', ' : '' ) . dct_bank_am( $dct_z['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
@@ -89,7 +89,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php if ( $dct_elfer ) : ?>
 		<section class="zettel__elfer" aria-labelledby="z-elfer">
 			<h2 class="ueberschrift" id="z-elfer"><?php echo esc_html( $dct_z['elfer'][0] . ':' . $dct_z['elfer'][1] . ' vom Punkt' ); ?></h2>
-			<div><?php echo dct_elfer_leiter( $dct_elfer, $dct_z['gegner'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+			<div><?php echo dct_elfer_leiter( $dct_elfer, $dct_z['gegner'], $dct_z['jahr'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 		</section>
 		<?php endif; ?>
 		<?php if ( $dct_fakt || $dct_bericht ) : ?>

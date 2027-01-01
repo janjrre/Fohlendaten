@@ -39,14 +39,14 @@ function dct_namen_url( $name, $trainer = false ) {
 	return $url || null === $id ? $url : dct_bank_url( $name );
 }
 
-/** Das Suchmuster: lange Namen zuerst, dazwischen darf ein Spitzname stehen wie in „Ludwig „Luggi“ Müller“, am Ende ein s. */
+/** Das Suchmuster: lange Namen zuerst, dazwischen darf ein Spitzname stehen wie in „Ludwig „Luggi“ Müller“, am Ende ein s. Hinter dem Bindestrich steht oft schon das Zeichen gegen den Umbruch. */
 function dct_namen_muster() {
 	static $muster = null;
 	if ( null === $muster ) {
 		$namen = array_filter( array_map( 'strval', array_keys( dct_namen() ) ), fn( $n ) => str_contains( $n, ' ' ) || in_array( $n, DCT_NAMEN_EIN_WORT, true ) );
 		usort( $namen, fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) );
 		$muster = '/(?<![\pL\d-])(' . implode( '|', array_map( function ( $n ) {
-			$worte = array_map( fn( $w ) => preg_quote( $w, '/' ), explode( ' ', $n ) );
+			$worte = array_map( fn( $w ) => str_replace( '\-', '-\x{2060}?', preg_quote( $w, '/' ) ), explode( ' ', $n ) );
 			if ( ! isset( $worte[1] ) ) {
 				return $worte[0] . '(?![ \x{a0}]\p{Lu})'; // „Raffael Müller“ wäre ein anderer.
 			}
@@ -69,7 +69,7 @@ function dct_namen_absatz( $html, &$war, $trainer = false ) {
 			$im_link += str_starts_with( $stueck, '<a ' ) ? 1 : ( '</a>' === $stueck ? -1 : 0 );
 		} elseif ( ! $im_link ) {
 			$stueck = preg_replace_callback( dct_namen_muster(), function ( $m ) use ( &$war, $stueck, $trainer ) {
-				$name = (string) preg_replace( array( '/ „[^“]+“/u', '/\x{a0}/u' ), array( '', ' ' ), $m[1][0] );
+				$name = (string) preg_replace( array( '/ „[^“]+“/u', '/\x{2060}/u', '/\x{a0}/u' ), array( '', '', ' ' ), $m[1][0] );
 				$bank = ( is_array( $trainer ) ? in_array( $name, $trainer, true ) : $trainer ) || preg_match( '/(?<![\pL-])Trainers?[ \x{a0}]$/u', substr( $stueck, 0, (int) $m[0][1] ) );
 				$url  = isset( $war[ $name ] ) ? '' : ( $bank ? dct_namen_url( $name, true ) : '' );
 				$url  = $url || isset( $war[ $name ] ) ? $url : dct_namen_url( $name );
