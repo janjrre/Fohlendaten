@@ -47,7 +47,7 @@ function dct_werkzeuge() {
 		'spielarchiv'     => array( 'Spielarchiv', 'Jedes Ligaspiel seit 1965, nach Ergebnis und Gegner', 'archiv spielarchiv ergebnisse statistik rekord hoechster hoechste', 'dunkel' ),
 		'spielzeiten'     => array( 'Alle Spielzeiten', 'Gladbachs Weg durch jede Saison', 'spielzeit spielzeiten saisons 2-liga zweite-liga zweiten-liga meister pokalsieg titel abschlusstabelle geschichte oberliga oberliga-west regionalliga fuenfziger sechziger', 'dunkel' ),
 		'duelle'          => array( 'Alle Gegner', 'Bilanz und jedes Duell, von Aachen bis Wuppertal', 'gegner bilanz duell duelle angstgegner lieblingsgegner', 'dunkel' ),
-		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger finale endspiel elfmeterschiessen elfmeter elfer titel', 'dunkel' ),
+		'pokal'           => array( 'Pokal und Europa', 'Wie weit kam Gladbach in jedem Jahr?', 'pokal pokalsieg dfb europapokal europa uefa champions league landesmeister pokalsieger pokalfinale finale endspiel elfmeterschiessen elfmeter elfer titel', 'dunkel' ),
 		'grosse-abende'   => array( 'Große Abende', 'Pokal und Europa, mit dem Spielstand als Kurve', 'abend abende pokal pokalsieg europa europapokal uefa champions league landesmeister finale endspiel halbfinale legendaer unvergessen spielstand kurve', 'dunkel' ),
 		'trainer'         => array( 'Alle Trainer', 'Wer wie lange blieb und was es brachte', 'trainer coach', 'dunkel' ),
 		'rettungsrechner' => array( 'Reicht das noch?', 'Tipp das Restprogramm im Rettungsrechner', 'rettung rechner klassenerhalt abstieg relegation tabellenrechner', 'gruen' ),

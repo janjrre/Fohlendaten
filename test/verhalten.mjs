@@ -61,6 +61,9 @@ for ( const s of liste( 'VORSCHLAG' ) ) {
 	await feld.fill( 'xqzv' );
 	melde( namen.every( ( n ) => n === 'Lothar Matthäus' ) && ! await zeilen.first().isVisible(), `${ s }: Umlaute und kleine Tippfehler stören nicht, zu Unsinn kommt nichts (${ namen.join( ', ' ) })` );
 	melde( ! anfragen.some( ( u ) => /heynck|matth|xqzv/i.test( u ) && ! /\.webp/.test( u ) ) && anfragen.filter( ( u ) => u.includes( 'dct_vorschlag' ) ).length === 1 && await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Was jemand tippt, geht nicht an den Server, die Liste kommt einmal` );
+	const ziele = {};
+	for ( const [ wort, soll ] of Object.entries( { 'Schalke 04': 'Schalke', 'Borussia Dortmund': 'Dortmund', '1. FC Köln': 'Köln', 'Karlsruher SC': 'Karlsruhe', 'ter Steegen': 'Marc-André ter Stegen', terstegen: 'Marc-André ter Stegen', 'Del Haye': 'Karl Del’Haye', Impressum: 'Impressum' } ) ) { await feld.fill( wort ); const da = await zeilen.count() ? await zeilen.first().locator( 'b' ).textContent() : ''; if ( da !== soll ) ziele[ wort ] = da; }
+	melde( ! Object.keys( ziele ).length, `${ s }: Volle Vereinsnamen und Namen aus mehreren Teilen führen ans Ziel ${ JSON.stringify( ziele ) }` );
 	await feld.fill( 'netzer' );
 	await zeilen.first().click();
 	await p.waitForURL( /guenter-netzer/ );
@@ -69,6 +72,11 @@ for ( const s of liste( 'VORSCHLAG' ) ) {
 	await p.locator( '.menue .suche input' ).pressSequentially( 'bayern' );
 	await p.locator( '.menue .vorschlag' ).first().waitFor();
 	const weg = ! await p.locator( '.menue nav' ).isVisible();
+	// Passt nichts mehr, bleibt das Feld trotzdem, wo es ist.
+	const oben = () => p.locator( '.menue .suche input' ).evaluate( ( e ) => Math.round( e.getBoundingClientRect().top ) ), vorher = await oben();
+	await p.locator( '.menue .suche input' ).fill( 'bayernxqz' );
+	const ruhig = vorher === await oben() && await p.locator( '.menue .vorschlaege__alle' ).isVisible() && ! await p.locator( '.menue .vorschlag' ).count();
+	melde( ruhig, `${ s }: Das Feld im Menü springt nicht, wenn nichts mehr passt` );
 	await p.keyboard.press( 'Escape' );
 	const da = await p.locator( '.menue nav' ).isVisible();
 	await p.keyboard.press( 'Escape' );
@@ -1417,12 +1425,17 @@ for ( const s of liste( 'ELF' ) ) {
 		await p.click( `[data-formation="${ f }"]` );
 		await p.waitForTimeout( 600 );
 		const n = await steht(), eck = await p.evaluate( () => {
-			const r = [ ...document.querySelectorAll( '.elf__feld li' ) ].flatMap( ( li, i ) => [ ...li.querySelectorAll( 'i, b' ) ].map( ( e ) => [ i, e.getBoundingClientRect() ] ) ), f = document.querySelector( '.elf__feld' ).getBoundingClientRect();
+			const r = [ ...document.querySelectorAll( '.elf__feld li' ) ].flatMap( ( li, i ) => [ ...li.querySelectorAll( 'i, b, img:not([hidden])' ) ].map( ( e ) => [ i, e.getBoundingClientRect() ] ) ), f = document.querySelector( '.elf__feld' ).getBoundingClientRect();
 			return r.filter( ( [ i, a ] ) => a.left < f.left - 1 || a.right > f.right + 1 || a.bottom > f.bottom + 1 || r.some( ( [ j, c ] ) => i < j && a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2 ) ).length;
 		} );
 		if ( eck || n[ 0 ] !== elf[ 0 ] || new Set( n ).size !== 11 ) eng.push( `${ f }: ${ eck } ${ n }` );
 	}
 	melde( ! eng.length, `${ s }: In jeder Formation stehen alle elf, der Torwart im Tor, nichts überdeckt sich ${ eng.join( '; ' ) }` );
+	const kopf = await p.evaluate( () => {
+		const soll = new Map( [ ...document.querySelectorAll( '.elf__kader [data-nr]' ) ].map( ( l ) => [ l.dataset.nr, l.dataset.kopf || '' ] ) );
+		return [ ...document.querySelectorAll( '.elf__feld li' ) ].filter( ( l ) => { const b = l.querySelector( 'img' ); return ( b.hidden ? '' : b.src ) !== soll.get( l.querySelector( 'i' ).textContent ) || ( ! b.hidden && ! b.complete ); } ).length;
+	} );
+	melde( ! kopf, `${ s }: Wer ein Porträt hat, steht damit auf dem Feld` );
 	const vor = await steht();
 	await p.click( '[data-platz="1"]' );
 	await p.click( `.elf__wahl [data-wer="${ vor[ 2 ] }"]` );
@@ -1640,6 +1653,9 @@ for ( const s of liste( 'SPIELER' ) ) {
 	melde( await p.getAttribute( '[data-sort="vertrag"]', 'aria-pressed' ) === 'true' && await koepfe() === 0, `${ s }: Die Reihenfolge ist nach dem Neuladen noch da` );
 	await p.click( '[data-sort="teil"]' );
 	melde( JSON.stringify( await lies() ) === JSON.stringify( vorher ) && await koepfe() === 4, `${ s }: zurück zur Ordnung nach Position` );
+	// Wer den Kader verlassen hat, steht weiter im Archiv. Die alte Adresse führt dorthin, eine erfundene nicht.
+	const fort = await p.request.get( BASIS + s + 'guenter-netzer/' ), nie = await p.request.get( BASIS + s + 'gibt-es-nicht/' );
+	melde( fort.status() === 200 && new URL( fort.url() ).pathname === '/gladbacher/guenter-netzer/' && nie.status() === 404, `${ s }: Die Adresse eines früheren Spielers führt ins Archiv (${ fort.status() } ${ new URL( fort.url() ).pathname }, ${ nie.status() })` );
 	await p.close();
 }
 // Ein Spieler: Jede angetippte Säule zeigt dasselbe Spiel wie die Liste.

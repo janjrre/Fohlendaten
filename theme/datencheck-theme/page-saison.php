@@ -113,7 +113,7 @@ while ( have_posts() ) :
 			echo dct_saisonvergleich( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			echo $dct_duelle; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 			?>
-			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Offene Termine stehen hier, sobald die DFL sie festlegt.</p>
+			<p class="klein saison__stand"><?php echo dct_saison_stand( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput ?>. Lizenz: <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>. Offene Termine stehen hier, sobald die DFL sie festlegt.<?php echo $dct_profil ? dct_lager_portraet_satz() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		<?php else : ?>
 			<p class="vor saison__stand">Die Spieldaten sind gerade nicht da. Schau später noch einmal vorbei.</p>
 		<?php endif; ?>

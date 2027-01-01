@@ -232,7 +232,7 @@ const DCT_DUELL_UNPASSEND = array( '1860 München' => 'allianz-2014', 'Bremen' =
 /**
  * Das Stadion des Gegners: array( Kürzel, Satz ) oder null. Das letzte, in dem Gladbach dort spielte, darin am liebsten ein Foto mit Gladbach, sonst das neueste.
  * Fotos aus $weg stehen schon auf der Seite und kommen nur, wenn es vom selben Stadion kein anderes gibt.
- * Der Satz sagt, wann Gladbach zuletzt dort war und wie es ausging. Nur wo Gladbach noch nie im heutigen Stadion spielte, steht, wer dort zu Hause ist.
+ * Der Satz sagt, wann Gladbach zuletzt dort war und wie es ausging. Nur wo Gladbach noch nie spielte, steht, wer dort zu Hause ist.
  */
 function dct_duell_foto( $name, $weg = array() ) {
 	$wann = fn( $x ) => $x > 9999 ? intdiv( $x, 10000 ) : $x; // Manche Grenze ist ein Tag (JJJJMMTT).
@@ -254,9 +254,11 @@ function dct_duell_foto( $name, $weg = array() ) {
 			arsort( $wahl );
 			$war  = array_filter( $dort, fn( $s ) => dct_tag( $s['datum'] ) >= ( $o[1] > 9999 ? $o[1] : $o[1] * 10000 ) && dct_tag( $s['datum'] ) <= ( $o[2] > 9999 ? $o[2] : $o[2] * 10000 + 1231 ) );
 			$satz = 'Hier spielt ' . preg_replace( '/^den /', 'der ', dct_gegner_den( $name ) ) . ' zu Hause.';
-			if ( $war ) {
-				usort( $war, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
-				$satz = 'Zuletzt war Gladbach ' . wp_date( $war[0]['sicher'] ? '\a\m j. F Y' : '\i\m F Y', $war[0]['datum'] ) . ' hier und ' . dct_duell_ausgang( $war[0] ) . '.';
+			// War Gladbach nur vor dem Umbau da, steht das dabei.
+			$da = $war ? $war : $dort;
+			if ( $da ) {
+				usort( $da, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
+				$satz = 'Zuletzt war Gladbach ' . wp_date( $da[0]['sicher'] ? '\a\m j. F Y' : '\i\m F Y', $da[0]['datum'] ) . ( 'DFB-Pokal' === ( $da[0]['wett'] ?? '' ) ? ' im Pokal' : '' ) . ' hier und ' . dct_duell_ausgang( $da[0] ) . '.' . ( $war ? '' : ' Danach wurde umgebaut.' );
 			}
 			return array( (string) array_key_first( $wahl ), $satz );
 		}

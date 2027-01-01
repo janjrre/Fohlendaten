@@ -326,6 +326,12 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( dct_gladbacher_url( $wahl[ wp_rand( 0, count( $wahl ) - 1 ) ] ), 302, 'Fohlendaten' );
 		exit;
 	}
+	// Wer den Kader verlässt, verliert sein Profil. Die alte Adresse führt dann zu seiner Seite im Archiv.
+	$weg = is_404() ? (string) get_query_var( 'profi' ) : '';
+	if ( isset( dct_gladbacher()[ $weg ] ) ) {
+		wp_safe_redirect( dct_gladbacher_url( $weg ), 301, 'Fohlendaten' );
+		exit;
+	}
 	$url = $alt || $neu ? dct_gladbacher_url( $alt . $neu ) : '';
 	if ( $url && ( $alt || ! preg_match( '~/gladbacher/|[?&]gladbacher=~', $url ) ) ) {
 		wp_safe_redirect( $url, 301, 'Fohlendaten' );

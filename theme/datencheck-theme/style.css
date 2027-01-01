@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.115.0
+Version: 4.116.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1651,7 +1651,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 @media (min-width: 24.3rem) { .wechsel__liste li > p:first-child { white-space: nowrap; } }
 @media (max-width: 22.4rem) {
 	.trainer .wechsel__liste li { grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem; font-size: var(--t1); }
-	.elf .elf__leute button { grid-template-columns: 1.7rem minmax(0, 1fr); gap: .25rem; padding-inline: .4rem; font-size: var(--t2); }
+	.elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); }
 	.elfmeter span { font-size: var(--t1); }
 	.elfmeter ol > li { padding-inline: .45rem .2rem; }
 }
@@ -2780,10 +2780,13 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elf__formation :focus-visible { outline-color: var(--gruen-hell); outline-offset: -4px; } .elf__formation [aria-pressed="true"]:focus-visible { outline-color: var(--gruen); }
 .elf .elf__feld ol > li { inset-inline: auto; left: clamp(2.45rem, var(--x), 100% - 2.45rem); top: var(--y); width: 4.9rem; translate: -50% -1.3rem; transition: left .45s cubic-bezier(.3, .9, .3, 1), top .45s cubic-bezier(.3, .9, .3, 1); }
 .elf__feld svg { overflow: visible; }
-.elf__feld button { display: grid; justify-items: center; gap: .25rem; width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; }
-.elf__feld i { width: 2.6rem; height: 2.6rem; font-size: var(--g2); }
+.elf__feld { --ball: 2.6rem; } .elf__feld button { position: relative; display: grid; justify-items: center; gap: .25rem; width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; }
+.elf__feld i { width: var(--ball); height: var(--ball); font-size: var(--g2); }
+.elf__feld img { width: var(--ball); height: var(--ball); border: 2px solid #fff; border-radius: 50%; object-fit: cover; background: var(--schwarz); filter: grayscale(1) contrast(1.05); }
 .elf__feld .ist-frei i { border: 2px dashed rgb(255 255 255 / .85); background: rgb(0 62 29 / .55); color: #fff; font-size: var(--t4); }
 .elf__feld .ist-dran i { border: 3px solid #fff; background: var(--schwarz); color: #fff; scale: 1.16; }
+/* Mit Foto steht die Nummer klein am Rand, wie in der Kaderliste. */
+.elf .elf__feld .hat-bild i { position: absolute; top: calc(var(--ball) - 1.25rem); left: calc(50% + var(--ball) * .2); width: auto; min-width: 1.35rem; height: 1.35rem; padding-inline: .2rem; border: 0; border-radius: 0; background: #fff; color: var(--schwarz); font-size: var(--t3); scale: none; } .elf__feld .hat-bild.ist-dran img { outline: 4px solid var(--schwarz); border-width: 3px; scale: 1.12; }
 .elf__feld b { max-width: 100%; padding: .1em .3em .12em; background: var(--schwarz); font-size: var(--t3); white-space: nowrap; }
 .elf__feld b:empty { display: none; }
 .elf__feld :focus-visible { outline-color: #fff; outline-offset: 2px; }
@@ -2792,8 +2795,9 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elf__seite h2 { font-size: var(--g4); }
 .elf__seite h2:focus { outline: none; }
 .elf__leute { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; list-style: none; }
-.elf__leute button { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .5rem; width: 100%; height: 100%; min-height: 3.4rem; padding: .5rem .5rem; border: 0; background: rgb(255 255 255 / .1); color: #fff; text-align: left; font-weight: 600; line-height: 1.2; }
+.elf__leute button { display: grid; grid-template-columns: var(--kopf, 2.75rem) minmax(0, 1fr); align-items: center; gap: .5rem; width: 100%; height: 100%; min-height: 3.4rem; padding: .5rem .5rem; border: 0; background: rgb(255 255 255 / .1); color: #fff; text-align: left; font-weight: 600; line-height: 1.2; }
 .elf__leute b { font: 900 var(--g3)/1 var(--titel); color: var(--gruen-hell); text-align: center; }
+.elf__leute .hat-bild { position: relative; width: var(--kopf, 2.75rem); height: var(--kopf, 2.75rem); } .elf__leute img { display: block; width: 100%; height: 100%; object-fit: cover; } .elf .elf__leute .hat-bild span { position: absolute; bottom: 0; left: 0; min-width: 1.25rem; padding: .15rem .2rem; background: var(--gruen); color: #fff; font-size: var(--t3); line-height: 1; }
 .elf__leute small { display: block; font-size: var(--t1); font-weight: 400; color: var(--d-leise); }
 .elf__leute [aria-pressed="true"] { background: #fff; color: var(--schwarz); }
 .elf__leute [aria-pressed="true"] :is(b, small) { color: var(--schwarz); }
@@ -2817,10 +2821,10 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .elf__kader b { font: 900 var(--g1)/1 var(--titel); color: var(--gruen-hell); }
 .elf .klein { color: var(--d-leise); }
 .elf__fuss { margin-top: 1.5rem; padding-inline: var(--seite); }
-@media (max-width: 23rem) { .elf .elf__feld ol > li { left: clamp(2.1rem, var(--x), 100% - 2.1rem); width: 4.2rem; } .elf__feld i { width: 2.2rem; height: 2.2rem; font-size: var(--g1); } .elf__feld b { font-size: var(--t2); } .elf__leute button { padding-inline: .35rem; gap: .25rem; } }
+@media (max-width: 23rem) { .elf .elf__feld ol > li { left: clamp(2.1rem, var(--x), 100% - 2.1rem); width: 4.2rem; } .elf__feld { --ball: 2.2rem; } .elf__feld i { font-size: var(--g1); } .elf__feld b { font-size: var(--t2); } .elf__leute button { padding-inline: .35rem; gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .elf .elf__feld ol > li { transition: none; } }
-@media (max-width: 19rem) { .elf__leute { grid-template-columns: minmax(0, 1fr); } .elf__feld i { width: 1.9rem; height: 1.9rem; font-size: var(--t4); } .elf__feld b { font-size: var(--t1); } }
-@media (max-height: 30rem) and (min-width: 40rem) { .elf__kopf h1 { font-size: var(--g4); } .elf .elf__leute button { grid-template-columns: 1.7rem minmax(0, 1fr); gap: .25rem; padding-inline: .35rem; font-size: var(--t2); } }
+@media (max-width: 19rem) { .elf__leute { grid-template-columns: minmax(0, 1fr); } .elf__feld { --ball: 1.9rem; } .elf__feld i { font-size: var(--t4); } .elf__feld b { font-size: var(--t1); } }
+@media (max-height: 30rem) and (min-width: 40rem) { .elf__kopf h1 { font-size: var(--g4); } .elf__innen { --kopf: 2.2rem; } .elf .elf__leute button { gap: .35rem; padding-inline: .35rem; font-size: var(--t2); } }
 /* Ab dem Tablet richtet sich das Feld nach der Höhe, damit Feld und Namen zusammen auf den Bildschirm passen. */
 @media (min-width: 40rem) {
 	.elf__feld { --h: clamp(26rem, 56svh, 46rem); height: var(--h); aspect-ratio: auto; }
@@ -2835,7 +2839,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) {
 	.elf__kopf { padding-top: 2rem; }
 	.elf__feld { --h: clamp(34rem, 100svh - 9rem, 52rem); }
-	.elf__feld i { width: 3.3rem; height: 3.3rem; font-size: var(--g3); }
+	.elf__feld { --ball: 3.3rem; } .elf__feld i { font-size: var(--g3); }
 	.elf__feld .ist-frei i { font-size: var(--g2); }
 	.elf .elf__feld ol > li { left: clamp(3.5rem, var(--x), 100% - 3.5rem); width: 7rem; translate: -50% -1.65rem; }
 	.elf__feld b { font-size: var(--g2); }
@@ -3654,8 +3658,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profis__liste [data-hinweis] { margin-top: 1rem; }
 .profis__liste ol { margin-top: .75rem; border-bottom: 1px solid var(--linie); list-style: none; }
 .profis__liste li { border-top: 1px solid var(--linie); }
-.profis__liste a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; padding: .6rem 0 .65rem; text-decoration: none; }
-.profis__liste a > b { grid-row: 1 / span 2; font: 900 var(--g4)/.85 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen); }
+.profis__liste a { display: grid; grid-template-columns: var(--bild, 3.5rem) minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; padding: .6rem 0 .65rem; text-decoration: none; }
+.profis__kopf { position: relative; grid-row: 1 / span 3; display: flex; align-items: center; justify-content: center; width: var(--bild, 3.5rem); aspect-ratio: 3 / 4; background: var(--hell); }
+.profis__kopf img { display: block; width: 100%; height: 100%; object-fit: cover; } .profis__kopf b { font: 900 var(--g4)/.85 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen); }
+.profis__kopf.hat-bild b { position: absolute; bottom: 0; left: 0; min-width: 1.5rem; padding: .2rem .3rem; background: var(--gruen); color: #fff; font-size: var(--t4); line-height: 1; text-align: center; }
+@media (forced-colors: active) { .profis__kopf { border: 1px solid CanvasText; } .profis__kopf.hat-bild b { forced-color-adjust: none; } } @media print { .profis__kopf.hat-bild b { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .profis__liste li { break-inside: avoid; } }
 .profis__liste strong { font: 900 var(--g2)/1 var(--titel); } .profis__liste a > strong::after { content: ""; display: inline-block; width: .34em; height: .34em; margin-left: .32em; border: solid var(--grau); border-width: .1em .1em 0 0; vertical-align: .14em; transform: rotate(45deg); }
 @media (hover: hover) { .profis__liste a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; } }
 .profis__liste a > small { grid-column: 2; margin-top: .15rem; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
@@ -3666,7 +3673,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profis__liste i svg { display: block; width: 100%; height: 100%; } .profis__liste i path { fill: var(--gruen); }
 .profis__liste u { position: absolute; bottom: .3rem; left: calc((var(--x) + .45) * 100% / var(--n)); width: .5rem; height: .5rem; margin-left: -.25rem; border: 1.5px solid var(--schwarz); border-radius: 50%; background: #fff; }
 .profis__teil { margin-top: 2rem; } .profis__liste .profis__teil--eine { margin-top: .75rem; } .profis__liste .profis__teil h2 { margin: 0; }
-.profis__spiele { container-type: inline-size; display: flex; margin: .75rem 0 0 3.75rem; font: 700 var(--t1)/1.4rem var(--text); text-align: center; } .profis__spiele[hidden] { display: none; }
+.profis__spiele { container-type: inline-size; display: flex; margin: .75rem 0 0 calc(var(--bild, 3.5rem) + .75rem); font: 700 var(--t1)/1.4rem var(--text); text-align: center; } .profis__spiele[hidden] { display: none; }
 .profis__spiele span { flex: 1; min-width: 0; padding-right: calc(10% / var(--n)); background: var(--gruen) content-box; color: #fff; } .profis__spiele .ist-u { background-color: var(--remis); color: #000; } .profis__spiele .ist-n { background-color: var(--schwarz); }
 .profis__spiele span { font-size: min(var(--t1), 80cqw / var(--n)); }
 /* Ab dem 21. Spieltag ist auf dem Handy kein Platz mehr für die Buchstaben. Dann zeigt die Höhe, wie es ausging. */
@@ -3708,15 +3715,18 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.gegenueber tbody th { order: -1; text-align: center; } .gegenueber tbody td { padding-bottom: .5rem; } .gegenueber tbody td:first-child { margin-right: 2px; text-align: left; } .gegenueber tbody td:last-child { margin-left: 2px; text-align: right; }
 	.gegenueber thead tr { display: flex; justify-content: space-between; } .gegenueber thead th:nth-child(2) { width: auto; }
 	.stationen tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .5rem 0; border-bottom: 1px solid var(--linie); } .stationen :is(th, td):nth-child(n) { padding: 0; border: 0; text-align: left; } .stationen :is(th, td):nth-child(-n + 2) { grid-column: 1 / -1; }
-	.profis__liste a { grid-template-columns: 2.4rem minmax(0, 1fr); } .profis__liste em { grid-row: auto; grid-column: 2; margin-top: .35rem; font-size: var(--g2); text-align: left; } .profis__liste em small { display: inline; } .profis__liste a > b { grid-row: 1 / span 4; align-self: start; }
+	.profis__liste a { grid-template-columns: var(--bild, 3.5rem) minmax(0, 1fr); } .profis__liste em { grid-row: auto; grid-column: 2; margin-top: .35rem; font-size: var(--g2); text-align: left; } .profis__liste em small { display: inline; } .profis__liste .profis__kopf { grid-row: 1 / span 4; align-self: start; }
 	.profi__pass dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } .profi__stark li { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 18em) { .profis { --bild: 2.5rem; } .profis__liste a { column-gap: .6rem; } .profis__spiele { margin-left: calc(var(--bild) + .6rem); } .profis__liste em { font-size: var(--t4); } .profis__kopf.hat-bild b { min-width: 0; padding: .15rem .2rem; font-size: var(--t2); } }
 @media (min-width: 40rem) {
 	.profi__zahlen ul { justify-content: start; gap: 1rem clamp(.75rem, 1.9vw, 2.25rem); } @media (min-width: 60rem) and (max-width: 74.99rem) { .profi__zahlen ul { justify-content: space-between; column-gap: .6rem; } } @media (min-width: 75rem) { .profi__zahlen b { font-size: var(--g5); } }
 	.einsatz b { font-size: 1.05rem; } .einsatz li { height: calc(8rem + var(--note)); } .einsatz ol { --note: 1.6rem; gap: 4px; }
 	.profis__liste a, .profis__teil { grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.7fr) 7.5rem; gap: 0 1.5rem; }
 	.profis > .titelkopf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-rows: 1fr auto; gap: 0 clamp(2.5rem, 6vw, 6rem); } .profis > .titelkopf > :is(h1, .titelkopf__fazit) { grid-column: 1; } .profis > .titelkopf > h1 { grid-row: 1; } .profis .titelkopf__fazit { grid-row: 2; } .profis .titelkopf__satz { grid-area: 1 / 2; align-self: end; margin: 0; } .profis > .titelkopf > p:last-child { grid-area: 2 / 2; }
 	.profis__teil { display: grid; align-items: end; margin-top: 2.5rem; } .profis__teil h2 { grid-column: 1 / 3; } .profis__teil .profis__spiele { grid-column: 3; margin: 0 0 .15rem; }
+	@media (max-width: 52rem) { .profis__liste a, .profis__teil { grid-template-columns: 3.5rem minmax(0, 1.4fr) minmax(0, 1.7fr) 7.5rem; gap: 0 1rem; } }
+	.profis__liste .profis__kopf { grid-row: 1 / span 2; } .profis__liste a > strong { align-self: end; } .profis__liste a > small { align-self: start; }
 	.profis__liste em small { display: inline; } .profis__liste i { grid-row: 1 / span 2; grid-column: 3; height: 1.9rem; margin: 0; } .profis__liste em { grid-column: 4; }
 	.gegenueber thead th:nth-child(2) { width: 15rem; } .gegenueber tbody th { -webkit-hyphens: none; hyphens: none; }
 	.zweikampf__namen { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(14rem, 36vw, 24rem)) minmax(0, 1fr); gap: 2rem; } .zweikampf__namen a { font-size: min(var(--g4), 4.4vw); } .zweikampf__namen .zweikampf__urteil { grid-area: 1 / 2; align-self: center; margin: 0; } .zweikampf__namen .zweikampf__urteil p { text-align: center; } .zweikampf__namen > p:nth-child(2) { grid-column: 3; }
@@ -3754,7 +3764,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .album__zeit { padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--d-linie); scroll-margin-top: 4rem; }
 .album__wann { padding-inline: var(--seite); }
 .album__wann h2 { font: 900 var(--g6)/.9 var(--titel); }
-.album__wann ul { margin-top: .5rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--gruen-hell); } .album__wann .ist-abstieg { color: var(--d-text); }
+.album__zahl { margin-top: .5rem; font-size: var(--t2); line-height: 1.4; color: var(--d-leise); } .album__wann ul { margin-top: .25rem; list-style: none; font-size: var(--t2); line-height: 1.4; color: var(--gruen-hell); } .album__wann .ist-abstieg { color: var(--d-text); }
 .album__fotos { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; padding: 0 var(--seite) .75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--seite); list-style: none; -webkit-overflow-scrolling: touch; scrollbar-color: var(--d-nieder) transparent; }
 .album__fotos li { flex: none; width: min(calc(var(--v) * 13.5rem), 100vw - 2 * var(--seite) - 1.5rem); scroll-snap-align: start; }
 .album__fotos li:only-child { width: 100%; }
@@ -4134,7 +4144,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .saisontore { padding: 2.75rem var(--seite) .5rem; }
 .saisontore ol { display: grid; gap: 0 3rem; margin-top: 1.25rem; border-top: 3px solid var(--schwarz); list-style: none; }
 .saisontore li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: baseline; padding: .4rem 0 .6rem; border-bottom: 1px solid var(--linie); }
-.saisontore b { font: 900 var(--g2)/1.2 var(--titel); font-variant-numeric: tabular-nums; } .saisontore li > span { font-weight: 600; } .saisontore small { font-size: var(--t2); font-weight: 400; color: var(--grau); }
+.saisontore b { font: 900 var(--g2)/1.2 var(--titel); font-variant-numeric: tabular-nums; } .saisontore li > span:not(.gesicht) { font-weight: 600; } .saisontore small { font-size: var(--t2); font-weight: 400; color: var(--grau); }
 /* Ein Kästchen je Tor. Die Lücken und das Weiß in den leeren Kästchen liegen als Verlauf darüber. */
 .saisontore i { --leer: #fff; grid-column: 2; display: flex; width: calc((var(--l) + var(--p)) / var(--max) * 100%); height: .7rem; margin-top: .15rem; } .saisontore i::before, .saisontore i::after { content: ""; flex: var(--l) 0 0%; background: repeating-linear-gradient(to right, transparent 0 calc(100% / var(--l) - 2px), var(--leer) calc(100% / var(--l) - 2px) calc(100% / var(--l))), var(--gruen); }
 .saisontore i::after { flex-grow: var(--p); background: repeating-linear-gradient(to right, transparent 0 2px, var(--leer) 2px calc(100% / var(--p) - 4px), transparent calc(100% / var(--p) - 4px) calc(100% / var(--p))) center / 100% calc(100% - 4px) no-repeat, repeating-linear-gradient(to right, transparent 0 calc(100% / var(--p) - 2px), var(--leer) calc(100% / var(--p) - 2px) calc(100% / var(--p))), var(--gruen); }
@@ -4142,6 +4152,11 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) { .saisontore { padding-top: 3rem; } .saisontore ol { grid-template-rows: repeat(var(--reihen), auto); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; } .saisontore li:nth-child(1) { border-top: 0; } }
 /* Bei großer Schrift geht der Balken über die ganze Breite, sonst sieht man nicht mehr, welche Kästchen leer sind. */
 @media (max-width: 18em) { .saisontore i { grid-column: 1 / -1; } }
+@media screen and (min-width: 18.01em) {
+	.saisontore.hat-gesichter li { grid-template-columns: 2.6rem 2.75rem minmax(0, 1fr); column-gap: .5rem; padding-block: .5rem; } .saisontore.hat-gesichter i { grid-column: 3; }
+	.saisontore.hat-gesichter li > .gesicht { align-self: center; grid-row: span 2; width: 2.75rem; height: 2.75rem; object-fit: cover; }
+}
+@media (max-width: 18em) { .saisontore.hat-gesichter .gesicht { display: none; } }
 @media (forced-colors: active) { .saisontore i { --leer: Canvas; forced-color-adjust: none; } }
 @media print { .saisontore { padding-inline: 0; } .saisontore i::before, .saisontore i::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .saisontore li { break-inside: avoid; } }
 
@@ -4696,7 +4711,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .zettel__foto--archiv b { color: #fff; }
 @media (min-width: 22.41rem) { .uhr li > span:not(.gesicht) { min-width: 6.5rem; } }
 @media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; gap: .5rem; } .uhr li:has(> .gesicht) > span:not(.gesicht) { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
-@media (min-width: 22.41rem) { .uhr.uhr--weit li b { min-width: 3.6rem; } }
+@media (min-width: 22.41rem) { .uhr.uhr--weit li b { min-width: 3.6rem; } } @media (min-width: 18.01em) and (max-width: 22.4rem) { .uhr.uhr--weit li b { min-width: 3.3rem; padding-inline: .3rem; } }
 .uhr .gesicht { flex: none; width: 2.25rem; height: 2.25rem; object-fit: cover; }
 @media (max-width: 22.4rem) { .uhr .gesicht { display: none; } }
 /* Kein freies Foto: Dann steht dort der Anfangsbuchstabe, damit die Namen trotzdem untereinander stehen. */
@@ -5501,7 +5516,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.vorwand a, .treffer li a { background: none !important; color: #000 !important; outline: 1px solid #bbb; outline-offset: -1px; print-color-adjust: economy; -webkit-print-color-adjust: economy; } .vorwand a :is(b, span), .treffer li a * { color: #000 !important; } .vorwand [aria-current] { outline: 2px solid #000; } .treffer .gesicht { display: none; }
 	.zeiten__raster li:not(.ist-pokal) > :not(h3) :is(b, span) { color: #fff !important; }
 	.gegen li.ist-n > b:not([data-i]) { background: #e6ebe8 !important; } .wand__quelle a { color: #000; }
-	.elf__feld .ist-frei i { border-color: #000; background: #fff; color: #000; }
+	.elf__feld .ist-frei i { border-color: #000; background: #fff; color: #000; } .elf__feld b { background: #fff; color: #000 !important; }
 	:is(.jedes__legende, .reise__legende, .daheim__legende, .vorzeit__legende, .chronik__legende, .zeiten__legende) li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 	.gegen__foto, .torseite__bild { max-width: 9.5cm; break-inside: avoid; }
 	.kapitel__bahn { left: 1.1rem; width: calc(var(--weg) - 2.2rem); } .kapitel__bahn li b, .kapitel__bahn .ist-start::before { border-color: #000; background: #fff; } .kapitel__bahn .ist-meister b { background: var(--gruen); color: #fff !important; } .chronik__kurve .ist-pokal, .chronik__legende li:not(.ist-meister, .ist-jetzt)::before { background: #000; } .chronik__kurve .ist-jetzt, .chronik__legende .ist-jetzt::before { border-color: #000; background: #fff; } .chronik__kurve i { box-shadow: 0 0 0 .125rem #fff; } .chronik__achse span { background: #fff; }
@@ -5518,7 +5533,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .ist-v .vorschlag__bild { background: var(--schwarz); color: #fff; } .ist-s .vorschlag__bild { background: #2b4436; color: #fff; } .ist-p span.vorschlag__bild, .ist-b span.vorschlag__bild { background: var(--gruen); }
 .ist-p .vorschlag__bild::before, .ist-b span.vorschlag__bild::before { content: ""; width: .7rem; height: .7rem; border: solid #fff; border-width: 3px 3px 0 0; transform: translateX(-.15rem) rotate(45deg); }
 .vorschlag__text { min-width: 0; padding-block: .45rem .5rem; } .vorschlag__text b { display: block; font-size: var(--t4); line-height: 1.25; } .vorschlag__text b i { font-style: normal; font-weight: 400; } .vorschlag__text span { display: block; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
-.vorschlaege li:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; border-top: 2px solid var(--schwarz); } .vorschlaege li:last-child a { display: flex; align-items: center; min-height: 2.9rem; padding: .35rem .75rem; color: inherit; font-size: var(--t2); overflow-wrap: anywhere; } .vorschlaege.vorschlaege .vorschlaege__alle { font-weight: 700; } .vorschlaege .vorschlaege__fotos { color: var(--grau); }
+.vorschlaege li:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; border-top: 2px solid var(--schwarz); } .vorschlaege li:last-child a { display: flex; align-items: center; min-height: 2.9rem; padding: .35rem .75rem; color: inherit; font-size: var(--t2); overflow-wrap: anywhere; } .vorschlaege.vorschlaege .vorschlaege__alle { font-weight: 700; } .vorschlaege.vorschlaege li:last-child a { text-decoration: underline; text-underline-offset: .2em; } .vorschlaege .vorschlaege__fotos { color: var(--grau); }
 .vorschlaege a:focus-visible { outline: 3px solid var(--gruen); outline-offset: -3px; } .vorschlag:focus-visible { background: #e8efe9; } @media (hover: hover) { .vorschlag:hover { background: #e8efe9; } .vorschlag:hover b { text-decoration: underline; } }
 @media (max-width: 59.99rem) { .menue__inhalt.sucht { min-height: 100vh; min-height: 100dvh; } .menue__inhalt.sucht nav { display: none; } .menue .vorschlaege { position: static; margin-top: 2px; } }
 @media (min-width: 60rem) { .vorschlaege { box-shadow: 0 1.25rem 2.5rem #0a12104d; } }

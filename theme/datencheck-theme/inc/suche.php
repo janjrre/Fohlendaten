@@ -206,8 +206,13 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 			$wahl[ $name ] = true;
 		}
 	}
+	foreach ( $wahl ? array() : DCT_SUCHE_VEREINE as $name => $voll ) {
+		if ( isset( $vereine[ $name ] ) && array_filter( $voll, fn( $v ) => str_contains( "-$q-", '-' . dct_duell_kurz( $v ) . '-' ) ) ) {
+			$wahl[ $name ] = true;
+		}
+	}
 	// Nur die Stadt genannt: Dann sind alle gemeint, die von dort kommen.
-	foreach ( $wahl ? array() : array( 'muenchen' => array( 'Bayern', '1860 München' ), 'berlin' => array( 'Hertha', 'Union Berlin' ), 'lautern' => array( 'Kaiserslautern' ) ) as $stadt => $dort ) {
+	foreach ( $wahl ? array() : array( 'muenchen' => array( 'Bayern', '1860 München' ), 'berlin' => array( 'Hertha', 'Union Berlin' ) ) as $stadt => $dort ) {
 		foreach ( str_contains( "-$q-", "-$stadt-" ) ? $dort : array() as $name ) {
 			$wahl += isset( $vereine[ $name ] ) ? array( $name => true ) : array();
 		}
@@ -278,11 +283,10 @@ function dct_suche_europa( $q, $hat, $frage ) {
 	if ( ! $seite ) {
 		return array();
 	}
-	$stadt = array( 'Benfica' => 'lissabon', 'Juventus' => 'turin', 'Feyenoord' => 'rotterdam', 'Fenerbahçe' => 'istanbul', 'Başakşehir' => 'istanbul', 'Celtic' => 'glasgow', 'AC Mailand' => 'milan', 'Barcelona' => 'barca' );
-	$aus   = array();
+	$aus = array();
 	foreach ( array( 'g' => dct_pokal_europa(), 'd' => dct_pokal_dfb() ) as $vor => $liste ) {
 		foreach ( $liste as $name => $spiele ) {
-			$worte = array_filter( explode( '-', dct_duell_kurz( $name ) . '-' . ( $stadt[ $name ] ?? '' ) ), fn( $w ) => strlen( $w ) > 2 );
+			$worte = array_filter( explode( '-', dct_duell_kurz( $name ) . '-' . ( DCT_SUCHE_STADT[ $name ] ?? '' ) ), fn( $w ) => strlen( $w ) > 2 );
 			$gut   = count( array_filter( $worte, $hat ) );
 			if ( $gut && ( 'g' === $vor || count( $worte ) === $gut ) && ! isset( dct_duell_vereine()[ $name ] ) ) {
 				$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
@@ -452,8 +456,80 @@ function dct_suche_gladbacher( $hat, $q, $nach ) {
 	return $aus;
 }
 
+/** Wie die Gegner mit vollem Namen heißen: „Schalke 04“ und „Karlsruher SC“ finden sonst niemanden. */
+const DCT_SUCHE_VEREINE = array(
+	'1860 München'           => array( 'TSV 1860 München' ),
+	'Aachen'                 => array( 'Alemannia Aachen' ),
+	'Ahlen'                  => array( 'Rot Weiss Ahlen', 'LR Ahlen' ),
+	'Aue'                    => array( 'FC Erzgebirge Aue', 'Wismut Aue' ),
+	'Augsburg'               => array( 'FC Augsburg' ),
+	'Bayern'                 => array( 'FC Bayern München' ),
+	'Bielefeld'              => array( 'DSC Arminia Bielefeld' ),
+	'Bochum'                 => array( 'VfL Bochum' ),
+	'Braunschweig'           => array( 'Eintracht Braunschweig' ),
+	'Bremen'                 => array( 'SV Werder Bremen' ),
+	'Chemnitz'               => array( 'Chemnitzer FC' ),
+	'Cottbus'                => array( 'FC Energie Cottbus' ),
+	'Darmstadt'              => array( 'SV Darmstadt 98' ),
+	'Dortmund'               => array( 'Borussia Dortmund' ),
+	'Dresden'                => array( 'SG Dynamo Dresden' ),
+	'Düsseldorf'             => array( 'Fortuna Düsseldorf' ),
+	'Duisburg'               => array( 'MSV Duisburg' ),
+	'Elversberg'             => array( 'SV Elversberg' ),
+	'Essen'                  => array( 'Rot-Weiss Essen' ),
+	'Fortuna Köln'           => array( 'SC Fortuna Köln' ),
+	'Frankfurt'              => array( 'Eintracht Frankfurt' ),
+	'Freiburg'               => array( 'SC Freiburg' ),
+	'Fürth'                  => array( 'SpVgg Greuther Fürth' ),
+	'Hannover'               => array( 'Hannover 96' ),
+	'Heidenheim'             => array( '1. FC Heidenheim' ),
+	'Hertha'                 => array( 'Hertha BSC Berlin' ),
+	'Hoffenheim'             => array( 'TSG 1899 Hoffenheim' ),
+	'Homburg'                => array( 'FC Homburg', 'FC 08 Homburg' ),
+	'HSV'                    => array( 'Hamburger SV', 'Hamburg' ),
+	'Ingolstadt'             => array( 'FC Ingolstadt 04' ),
+	'Jena'                   => array( 'FC Carl Zeiss Jena' ),
+	'Kaiserslautern'         => array( '1. FC Kaiserslautern' ),
+	'Karlsruhe'              => array( 'Karlsruher SC' ),
+	'Kiel'                   => array( 'KSV Holstein Kiel' ),
+	'Koblenz'                => array( 'TuS Koblenz' ),
+	'Köln'                   => array( '1. FC Köln' ),
+	'Leipzig'                => array( 'RB Leipzig' ),
+	'Leverkusen'             => array( 'Bayer 04 Leverkusen' ),
+	'Mainz'                  => array( '1. FSV Mainz 05' ),
+	'Mannheim'               => array( 'SV Waldhof Mannheim' ),
+	'Neunkirchen'            => array( 'Borussia Neunkirchen' ),
+	'Nürnberg'               => array( '1. FC Nürnberg' ),
+	'Oberhausen'             => array( 'Rot-Weiß Oberhausen' ),
+	'Offenbach'              => array( 'OFC Kickers Offenbach' ),
+	'Osnabrück'              => array( 'VfL Osnabrück' ),
+	'Paderborn'              => array( 'SC Paderborn 07' ),
+	'Reutlingen'             => array( 'SSV Reutlingen 05' ),
+	'Rostock'                => array( 'FC Hansa Rostock' ),
+	'Saarbrücken'            => array( '1. FC Saarbrücken' ),
+	'Schalke'                => array( 'FC Schalke 04' ),
+	'St. Pauli'              => array( 'FC St. Pauli', 'FC Sankt Pauli' ),
+	'Stuttgart'              => array( 'VfB Stuttgart' ),
+	'Stuttgarter Kickers'    => array( 'SV Stuttgarter Kickers' ),
+	'Tasmania Berlin'        => array( 'SC Tasmania 1900 Berlin' ),
+	'Uerdingen'              => array( 'Bayer 05 Uerdingen', 'KFC Uerdingen' ),
+	'Ulm'                    => array( 'SSV Ulm 1846' ),
+	'Union Berlin'           => array( '1. FC Union Berlin' ),
+	'Wattenscheid'           => array( 'SG Wattenscheid 09' ),
+	'Wehen Wiesbaden'        => array( 'SV Wehen Wiesbaden' ),
+	'Wolfsburg'              => array( 'VfL Wolfsburg' ),
+	'Wuppertal'              => array( 'Wuppertaler SV' ),
+);
+
+/** Spitznamen, mit denen jemand nach einem Gladbacher sucht: Kürzel => Spitzname. */
+const DCT_SUCHE_RUFNAMEN = array( 'herbert-wimmer' => 'Hacki', 'karl-del-haye' => 'Calle', 'stefan-effenberg' => 'Effe', 'karlheinz-pflipsen' => 'Kalla', 'lothar-matthaeus' => 'Loddar', 'oliver-neuville' => 'Olli', 'patrick-herrmann' => 'Flaco', 'raul-bobadilla' => 'Boba', 'wolfgang-kleff' => 'Otto' );
+
+/** Wo die Gegner aus dem Europapokal zu Hause sind, wenn es nicht im Namen steht. */
+const DCT_SUCHE_STADT = array( 'Benfica' => 'lissabon', 'Juventus' => 'turin', 'Feyenoord' => 'rotterdam', 'Fenerbahçe' => 'istanbul', 'Başakşehir' => 'istanbul', 'Celtic' => 'glasgow', 'AC Mailand' => 'milan', 'Barcelona' => 'barca' );
+
 /** Wie ein Gegner noch heißt. */
 const DCT_SUCHE_SPITZNAMEN = array(
+	'lautern' => 'Kaiserslautern', 'betze' => 'Kaiserslautern', 'kleeblatt' => 'Fürth', 'sankt-pauli' => 'St. Pauli',
 	'bvb' => 'Dortmund', 'effzeh' => 'Köln', 'derby' => 'Köln', 's04' => 'Schalke', 'vfb' => 'Stuttgart', 'werder' => 'Bremen', 'eintracht-frankfurt' => 'Frankfurt', 'sge' => 'Frankfurt', 'hamburg' => 'HSV', 'hamburger-sv' => 'HSV',
 	'bayer' => 'Leverkusen', 'fcb' => 'Bayern', 'fc-bayern' => 'Bayern', 'bayern-muenchen' => 'Bayern', 'rb' => 'Leipzig', 'rbl' => 'Leipzig', 'tsg' => 'Hoffenheim', 'fck' => 'Kaiserslautern', 'msv' => 'Duisburg', 'meiderich' => 'Duisburg', 'meidericher' => 'Duisburg',
 	'union' => 'Union Berlin', 'arminia' => 'Bielefeld', 'club' => 'Nürnberg', 'fcn' => 'Nürnberg', 'ksc' => 'Karlsruhe', 'vfl-wolfsburg' => 'Wolfsburg', 'fca' => 'Augsburg', 'fsv' => 'Mainz', 'sechzig' => '1860 München', '1860' => '1860 München', 'loewen' => '1860 München', 'alemannia' => 'Aachen', 'rwe' => 'Essen', 'kickers' => 'Offenbach', 'waldhof' => 'Mannheim', 'hansa' => 'Rostock', 'tebe' => 'Tennis Borussia Berlin',
@@ -557,20 +633,38 @@ function dct_suche_begriffe( $hat ) {
 	return array_slice( $aus, 0, 2 );
 }
 
-/**
- * Die Seiten zum Nachschlagen und Ausprobieren, dazu Impressum und Co. Vorn steht, was genau so heißt, danach zählt, wie weit vorn das Wort in der Liste der Seite steht.
- */
-function dct_suche_werkzeuge( $q ) {
-	$fest = array(
+/** Impressum und Co. und die Rubriken, die gerade etwas zeigen: name, text, worte, url. */
+function dct_suche_fest() {
+	$aus = array();
+	foreach ( array(
 		array( 'impressum', 'Impressum', 'Wer den Blog macht und wie du schreiben kannst', 'impressum kontakt adresse mail email anbieter werbung kooperation' ),
 		array( 'ueber', 'Über den Blog', 'Worum es hier geht und wie wir arbeiten', 'ueber-den ueber-uns blog fanblog redaktion autor fohlendaten' ),
 		array( 'datenschutz', 'Datenschutz', 'Welche Daten anfallen und was davon bleibt', 'datenschutz dsgvo cookie cookies einwilligung' ),
 		array( 'bildnachweise', 'Bildnachweise', 'Alle Fotos mit Urheber und Lizenz', 'bildnachweis bildnachweise bildrechte urheber lizenz fotografen' ),
-	);
+	) as $s ) {
+		$aus[] = array( 'name' => $s[1], 'text' => $s[2], 'worte' => $s[3], 'url' => (string) dct_seite_url( $s[0] ) );
+	}
+	foreach ( array(
+		array( 'kull', 'Aus der Kull', 'Geschichten von früher, vom Bökelberg bis Madrid', 'aus-der-kull kull geschichten' ),
+		array( 'vorbericht', 'Vorberichte', 'Was vor dem Spiel zu wissen ist', 'vorbericht vorberichte spielvorschau' ),
+		array( 'datencheck', 'Datenchecks', 'Was die Zahlen über Gladbach sagen', 'datencheck datenchecks analyse analysen' ),
+		array( 'gegner', 'Gegner-Analysen', 'So spielen die nächsten Gegner', 'gegner-analyse gegner-analysen gegneranalyse gegneranalysen' ),
+		array( 'fans', 'Fans', 'Kurve, Auswärtsfahrten und Freundschaften', 'fans fanszene nordkurve ultras choreo fanfreundschaften' ),
+	) as $s ) {
+		$kat   = dct_kategorie( $s[0] );
+		$aus[] = array( 'name' => $s[1], 'text' => $s[2], 'worte' => $s[3], 'url' => dct_rubrik_voll( $kat ) ? (string) get_category_link( $kat ) : '' );
+	}
+	return $aus;
+}
+
+/**
+ * Die Seiten zum Nachschlagen und Ausprobieren, dazu Impressum und Co. Vorn steht, was genau so heißt, danach zählt, wie weit vorn das Wort in der Liste der Seite steht.
+ */
+function dct_suche_werkzeuge( $q ) {
 	// Kurze und allgemeine Wörter zählen nur ganz: „mail“ steckt sonst in Mailand, „live“ in Liverpool, „Platz“ im Platzverweis. Und eine rote Karte ist keine Landkarte.
 	$ganz = array( 'karte', 'platz', 'meine', 'stadt', 'fahrt', 'reise', 'punkte', 'stand' );
 	$q    = trim( (string) preg_replace( '~(?<![a-z])(?:rote?|gelbe?|gelb-rote?|gelbrote?)-karten?(?![a-z])~', '', $q ), '-' );
-	$alle = array_merge( dct_werkzeuge(), array_map( fn( $s ) => array( 'name' => $s[1], 'text' => $s[2], 'worte' => $s[3], 'url' => dct_seite_url( $s[0] ) ), $fest ) );
+	$alle = array_merge( dct_werkzeuge(), dct_suche_fest() );
 	$aus  = array();
 	foreach ( $alle as $w ) {
 		$worte = explode( ' ', $w['worte'] );
@@ -692,7 +786,7 @@ function dct_suche_meintest( $frage ) {
 			$worte[ $w ] = $sicher || ! empty( $worte[ $w ] );
 		}
 	};
-	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( array_filter( dct_torjaeger(), fn( $s ) => $s['liga'] > 9 ) ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_alle() ) ) . ' ' . implode( ' ', array_column( dct_suche_gerede(), 'kurz' ) ), true );
+	$dazu( implode( ' ', array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() ) ) ) . ' ' . implode( ' ', array_column( dct_trainer_liste(), 1 ) ) . ' ' . implode( ' ', array_keys( array_filter( dct_torjaeger(), fn( $s ) => $s['liga'] > 9 ) ) ) . ' ' . implode( ' ', array_map( 'dct_spieler_nachname', dct_spieler_alle() ) ) . ' ' . implode( ' ', array_map( 'dct_gladbacher_nach', array_filter( dct_gladbacher(), fn( $e ) => $e['sp'] > 30 ) ) ) . ' ' . implode( ' ', array_column( dct_suche_gerede(), 'kurz' ) ), true );
 	// „rote karte“ meint nicht Roter Stern Belgrad.
 	$worte['Roter'] = false;
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $p ) {

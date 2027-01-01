@@ -3,7 +3,7 @@
 	const seite = document.querySelector( '[data-elf]' );
 	if ( ! seite ) return;
 	const d = JSON.parse( seite.dataset.elf ), $ = ( s ) => seite.querySelector( s ), $$ = ( s ) => [ ...seite.querySelectorAll( s ) ];
-	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ) } ] ) );
+	const leute = new Map( $$( '.elf__kader li' ).map( ( li ) => [ +li.dataset.nr, { nr: +li.dataset.nr, kurz: li.dataset.kurz, name: li.querySelector( 'span' ).textContent, pos: li.dataset.pos.split( ' ' ), bild: li.dataset.kopf || '' } ] ) );
 	if ( leute.size < 11 ) return;
 	const knoepfe = $$( '[data-formation]' ), feld = $( '.elf__feld ol' ), wahl = $( '.elf__wahl' ), fertig = $( '.elf__fertig' ), wer = $( '#elf-wer' ), mehr = $( 'details' );
 	let form = Object.keys( d.formationen )[ 0 ], elf = Array( 11 ).fill( 0 ), platz = 0, fremd = false, fuer = '', vorhin = null;
@@ -32,17 +32,19 @@
 	const merken = () => history.replaceState( { eigen: 1 }, '', location.pathname + location.search + anker() );
 
 	/* Das Feld */
-	feld.innerHTML = elf.map( ( _, i ) => `<li><button type="button" data-platz="${ i }"><i aria-hidden="true"></i><b aria-hidden="true"></b><span class="screen-reader-text"></span></button></li>` ).join( '' );
+	feld.innerHTML = elf.map( ( _, i ) => `<li><button type="button" data-platz="${ i }"><img alt="" width="160" height="160" hidden><i aria-hidden="true"></i><b aria-hidden="true"></b><span class="screen-reader-text"></span></button></li>` ).join( '' );
 	const punkte = [ ...feld.children ];
 	const zeichne = () => {
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-pressed', k.dataset.formation === form ) );
 		punkte.forEach( ( li, i ) => {
 			const [ kurz, x, y ] = plaetze()[ i ], p = leute.get( elf[ i ] ), k = li.firstChild;
 			li.style.cssText = `--x:${ x }%;--y:${ y }%`;
-			li.className = ( p ? 'ist-da' : 'ist-frei' ) + ( i === platz ? ' ist-dran' : '' );
-			k.children[ 0 ].textContent = p ? p.nr : kurz;
-			k.children[ 1 ].textContent = p ? p.kurz : '';
-			k.children[ 2 ].textContent = `${ p ? p.name : 'Noch frei' }, ${ wort( i ) }`;
+			li.className = ( p ? 'ist-da' : 'ist-frei' ) + ( p?.bild ? ' hat-bild' : '' ) + ( i === platz ? ' ist-dran' : '' );
+			k.children[ 0 ].hidden = ! p?.bild;
+			if ( p?.bild ) k.children[ 0 ].src = p.bild; else k.children[ 0 ].removeAttribute( 'src' );
+			k.children[ 1 ].textContent = p ? p.nr : kurz;
+			k.children[ 2 ].textContent = p ? p.kurz : '';
+			k.children[ 3 ].textContent = `${ p ? p.name : 'Noch frei' }, ${ wort( i ) }`;
 			k.setAttribute( 'aria-pressed', i === platz );
 		} );
 	};
@@ -50,7 +52,7 @@
 	/* Die Auswahl zum Platz */
 	const zeile = ( p ) => {
 		const i = elf.indexOf( p.nr ), hier = i === platz;
-		return `<li><button type="button" data-wer="${ p.nr }"${ hier ? ' aria-pressed="true"' : '' }><b>${ p.nr }</b><span>${ p.name }${ i < 0 ? '' : `<small>${ hier ? 'wieder rausnehmen' : 'schon aufgestellt' }</small>` }</span></button></li>`;
+		return `<li><button type="button" data-wer="${ p.nr }"${ hier ? ' aria-pressed="true"' : '' }><b${ p.bild ? ` class="hat-bild"><img src="${ p.bild }" alt="" width="160" height="160" loading="lazy" decoding="async"><span>${ p.nr }</span>` : `>${ p.nr }` }</b><span>${ p.name }${ i < 0 ? '' : `<small>${ hier ? 'wieder rausnehmen' : 'schon aufgestellt' }</small>` }</span></button></li>`;
 	};
 	const auswahl = () => {
 		// Wer gerade jemanden tauscht, braucht die Knöpfe zum Teilen nicht.

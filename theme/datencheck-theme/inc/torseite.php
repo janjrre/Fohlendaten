@@ -313,8 +313,10 @@ function dct_saisontore_html( $z ) {
 	$orte   = dct_aufzaehlung( array_values( array_intersect_key( array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' ), $wo ) ) );
 	$html   = '';
 	$kader  = empty( $z['neu'] ) ? array() : dct_torjaeger_kader(); // In der laufenden Saison geht es zum Profil.
-	foreach ( $mehr as $s ) {
-		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> <span>' . ( isset( $kader[ $s['wer'] ] ) ? '<a href="' . esc_url( $kader[ $s['wer'] ] ) . '">' . esc_html( $s['name'] ) . '</a>' : dct_torseite_link( $s ) ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
+	// Gesichter stehen nur da, wenn es mindestens eins gibt. Wer keins hat, bekommt dann seine Anfangsbuchstaben.
+	$koepfe = array_filter( array_map( fn( $s ) => dct_lager_gesicht_wer( $s['wer'] ), $mehr ) ) ? array_map( fn( $s ) => dct_lager_gesicht_wer( $s['wer'], true ), $mehr ) : array();
+	foreach ( $mehr as $k => $s ) {
+		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> ' . ( $koepfe[ $k ] ?? '' ) . '<span>' . ( isset( $kader[ $s['wer'] ] ) ? '<a href="' . esc_url( $kader[ $s['wer'] ] ) . '">' . esc_html( $s['name'] ) . '</a>' : dct_torseite_link( $s ) ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
 	}
 	$koenig = DCT_TORKOENIGE[ $z['jahr'] ] ?? null;
 	$satz   = array_filter( array(
@@ -325,7 +327,7 @@ function dct_saisontore_html( $z ) {
 		$offen ? 'Bei ' . ( 1 === $offen ? 'einem Ligator' : dct_zahlwort( $offen ) . ' Ligatoren' ) . ' ist der Schütze noch nicht eingetragen.' : '',
 		1970 === $z['jahr'] ? 'Köppels Tor im Spiel mit dem Pfostenbruch zählt beim DFB, in der Tabelle nicht.' : '',
 	) );
-	return '<section class="saisontore" aria-labelledby="z-tore"><h2 class="ueberschrift" id="z-tore">' . esc_html( dct_saisontore_titel( $leute, $z['tore'] ) ) . '</h2>'
+	return '<section class="saisontore' . ( $koepfe ? ' hat-gesichter' : '' ) . '" aria-labelledby="z-tore"><h2 class="ueberschrift" id="z-tore">' . esc_html( dct_saisontore_titel( $leute, $z['tore'] ) ) . '</h2>'
 		. '<p class="unterzeile">' . esc_html( 'Jedes Kästchen ist ein Tor' . ( $orte ? ', voll in der Liga, leer ' . $orte : '' ) ) . '</p>'
 		. '<ol style="--max:' . max( 16, ...array_map( fn( $s ) => $s['l'] + $s['p'], $leute ) ) . ';--reihen:' . (int) ceil( count( $mehr ) / 2 ) . '">' . $html . '</ol>'
 		. ( $satz ? '<p class="saisontore__rest">' . esc_html( implode( ' ', $satz ) ) . '</p>' : '' )

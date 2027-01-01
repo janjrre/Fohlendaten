@@ -29,7 +29,7 @@ foreach ( $dct_zehner as $dct_z => $dct_l ) {
 	<section class="album__zeit album__zeit--leer" aria-labelledby="t-<?php echo (int) $dct_leer; ?>"><div class="album__wann"><h2 id="t-<?php echo (int) $dct_leer; ?>"><?php echo (int) $dct_leer; ?>er</h2></div><p>Aus diesen Jahren haben wir noch kein Foto gefunden, das wir zeigen dürfen.</p></section>
 		<?php endfor; $dct_davor = $dct_z; ?>
 	<section class="album__zeit" id="ab-<?php echo (int) $dct_z; ?>" aria-labelledby="t-<?php echo (int) $dct_z; ?>">
-		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><?php if ( $dct_t ) : ?><ul><?php foreach ( $dct_t as $dct_w ) : ?><li<?php echo str_starts_with( $dct_w, 'Ab' ) ? ' class="ist-abstieg"' : ''; ?>><?php echo esc_html( $dct_w ); ?></li><?php endforeach; ?></ul><?php endif; ?></div>
+		<div class="album__wann"><h2 id="t-<?php echo (int) $dct_z; ?>"><?php echo (int) $dct_z; ?>er</h2><p class="album__zahl"><?php echo esc_html( 1 === count( $dct_l ) ? 'Ein Foto' : count( $dct_l ) . ' Fotos' ); ?></p><?php if ( $dct_t ) : ?><ul><?php foreach ( $dct_t as $dct_w ) : ?><li<?php echo str_starts_with( $dct_w, 'Ab' ) ? ' class="ist-abstieg"' : ''; ?>><?php echo esc_html( $dct_w ); ?></li><?php endforeach; ?></ul><?php endif; ?></div>
 		<ul class="album__fotos">
 			<?php
 			// Hochformate zeigt die Übersicht als Quadrat, sonst wird der Text darunter zu schmal und zu lang. Groß ist das ganze Foto zu sehen.

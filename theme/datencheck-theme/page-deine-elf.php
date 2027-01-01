@@ -15,6 +15,14 @@ if ( count( $dct_leute ) > 17 ) {
 $dct_n     = dct_elf_spiel();
 $dct_gegen = dct_elf_gegen();
 $dct_daten = array( 'formationen' => dct_formationen(), 'plaetze' => dct_elf_plaetze(), 'gegen' => $dct_gegen, 'gegner' => $dct_n ? $dct_n['gegner'] : '', 'alle' => array_values( array_unique( array_column( dct_saison()['spiele'] ?? array(), 'gegner' ) ) ) );
+// Rückennummer und Name führen zum Profil, von dort kommt das kleine Porträt.
+$dct_bild  = array();
+foreach ( dct_spieler_alle() as $dct_id => $dct_s ) {
+	$dct_foto = dct_lager_gesicht_foto( dct_spieler_gladbacher( $dct_id ) );
+	if ( $dct_foto ) {
+		$dct_bild[ $dct_s['name'] ] = dct_lager_url( $dct_foto, '160' );
+	}
+}
 $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_kader['quelle'] : '', $dct_kader['stand'] ? 'Stand ' . $dct_kader['stand'] : '' ) );
 ?>
 <main id="main" class="elf">
@@ -47,10 +55,10 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 		<section class="elf__kader ohne-js">
 			<?php foreach ( $dct_kader['gruppen'] as $dct_teil => $dct_leute ) : ?>
 			<h2><?php echo esc_html( $dct_teil ); ?></h2>
-			<ul><?php foreach ( $dct_leute as $dct_l ) : ?><li data-nr="<?php echo (int) $dct_l['nr']; ?>" data-kurz="<?php echo esc_attr( $dct_l['kurz'] ); ?>" data-pos="<?php echo esc_attr( implode( ' ', $dct_l['pos'] ) ); ?>"><b><?php echo (int) $dct_l['nr']; ?></b> <span><?php echo esc_html( $dct_l['name'] ); ?></span></li><?php endforeach; ?></ul>
+			<ul><?php foreach ( $dct_leute as $dct_l ) : ?><li data-nr="<?php echo (int) $dct_l['nr']; ?>" data-kurz="<?php echo esc_attr( $dct_l['kurz'] ); ?>" data-pos="<?php echo esc_attr( implode( ' ', $dct_l['pos'] ) ); ?>"<?php echo isset( $dct_bild[ $dct_l['name'] ] ) ? ' data-kopf="' . esc_url( $dct_bild[ $dct_l['name'] ] ) . '"' : ''; ?>><b><?php echo (int) $dct_l['nr']; ?></b> <span><?php echo esc_html( $dct_l['name'] ); ?></span></li><?php endforeach; ?></ul>
 			<?php endforeach; ?>
 		</section>
-		<p class="elf__fuss klein"><?php echo esc_html( $dct_fuss ? implode( ', ', $dct_fuss ) . '. ' : '' ); ?><span class="mit-js" data-hinweis>Gespeichert wird nichts, deine Aufstellung steckt nur im Link.</span></p>
+		<p class="elf__fuss klein"><?php echo esc_html( $dct_fuss ? implode( ', ', $dct_fuss ) . '. ' : '' ); ?><span class="mit-js" data-hinweis>Gespeichert wird nichts, deine Aufstellung steckt nur im Link.</span><?php echo $dct_bild ? '<span class="mit-js">' . dct_lager_portraet_satz() . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 	</div>
 </main>
 <?php

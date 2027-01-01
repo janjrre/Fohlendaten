@@ -167,7 +167,11 @@ if ( dct_seite_url( 'gladbacher' ) ) {
 	$pruefe( 'Suche: „Wolf“ meint erst Hannes und Dirk Wolf, „Peter Nielsen“ nicht auch Carsten, „Bögelund“ Kasper Bøgelund', array( $oben( 'Wolf', 2 ), $oben( 'Peter Nielsen', 3 ), dct_suche_umlaute( 'Bögelund' ), $oben( 'Bøgelund' ) ), array( 'Hannes Wolf, Dirk Wolf', 'Peter Nielsen', 'Bøgelund', 'Kasper Bøgelund' ) );
 	$t_vo = dct_vorschlag_zeilen();
 	$t_va = array_count_values( array_column( $t_vo, 0 ) );
-	$pruefe( 'Vorschläge: Jeder Gladbacher, jeder Trainer, jeder Gegner, jede Spielzeit und jede Seite genau einmal', array( $t_va['g'] >= count( dct_gladbacher() ), $t_va['t'] ?? 0, $t_va['v'], $t_va['s'], $t_va['p'], count( $t_vo ) - count( array_unique( array_map( fn( $z ) => $z[0] . $z[3], $t_vo ) ) ) ), array( true, count( dct_bank_alle() ), count( dct_duell_vereine() ), count( dct_spielzeit_jahre() ) + ( dct_seite_url( 'saison' ) ? 1 : 0 ), count( dct_werkzeuge() ), 0 ) );
+	$t_amt = dct_seite_url( 'praesidenten-und-manager' ) ? count( array_filter( array_merge( dct_amt_praesidenten(), dct_amt_manager() ), fn( $e ) => ! isset( dct_gladbacher()[ $e['wer'] ] ) ) ) : 0;
+	$t_pok = dct_pokal_seite() ? count( array_diff_key( dct_pokal_europa() + dct_pokal_dfb(), dct_duell_vereine() ) ) : 0;
+	$pruefe( 'Vorschläge: Jeder Gladbacher, jeder Trainer, jeder Gegner, jede Spielzeit und jede Seite genau einmal', array( $t_va['g'] >= count( dct_gladbacher() ), $t_va['t'] ?? 0, $t_va['v'], $t_va['s'], $t_va['p'], count( $t_vo ) - count( array_unique( array_map( fn( $z ) => $z[0] . $z[3], $t_vo ) ) ) ), array( true, count( dct_bank_alle() ) + $t_amt, count( dct_duell_vereine() ) + $t_pok, count( dct_spielzeit_jahre() ) + ( dct_seite_url( 'saison' ) ? 1 : 0 ), count( array_filter( array_column( array_merge( dct_werkzeuge(), dct_suche_fest() ), 'url' ) ) ), 0 ) );
+	$pruefe( 'Suche: Volle Vereinsnamen führen zum Gegner', array_values( array_filter( array_keys( DCT_SUCHE_VEREINE ), fn( $n ) => isset( dct_duell_vereine()[ $n ] ) && array_filter( DCT_SUCHE_VEREINE[ $n ], fn( $v ) => ! array_filter( dct_suche_treffer( $v ), fn( $t ) => $n === ( $t['verein'] ?? '' ) ) ) ) ), array() );
+	$pruefe( 'Suche: Zu jedem Gegner steht der volle Name in der Liste', array_values( array_diff( array_map( 'strval', array_keys( array_filter( dct_duell_vereine(), fn( $s ) => min( array_map( 'dct_tag', array_column( $s, 'datum' ) ) ) < dct_saison_beginn() * 10000 + 700 ) ) ), array_keys( DCT_SUCHE_VEREINE ), array( 'Blau-Weiß 90 Berlin', 'Tennis Borussia Berlin', 'VfB Leipzig' ) ) ), array() );
 	$pruefe( 'Vorschläge: Jede Adresse liegt auf dieser Website, nirgends steht HTML', array_values( array_filter( $t_vo, fn( $z ) => ! str_starts_with( $z[3], '/' ) || preg_match( '/<|&#|&amp;/', $z[1] . $z[2] ) || '' === $z[1] || '' === $z[2] ) ), array() );
 }
 $gg = fn( $id, $ab = 20090700 ) => array_map( fn( $g ) => $g[0] . ' ' . $g[1] . ' ' . $g[2], array_values( array_filter( dct_gladbacher()[ $id ]['gg'] ?? array(), fn( $g ) => $g[0] > $ab ) ) );
@@ -469,14 +473,14 @@ $pruefe( 'Spielzettel: Neben den Gladbacher Torschützen steht bei allen ein Bil
 $t_du = array();
 foreach ( dct_lager() ? array_keys( array_filter( dct_duell_vereine(), fn( $s ) => min( array_map( 'dct_tag', array_column( $s, 'datum' ) ) ) < dct_saison_beginn() * 10000 + 700 ) ) : array() as $t_n ) { // Ohne die erfundenen Gegner der Testdaten.
 	$t_f = dct_duell_foto( $t_n );
-	if ( ! $t_f || ! isset( dct_lager()[ $t_f[0] ] ) || ! dct_lager()[ $t_f[0] ]['wo'] || ! preg_match( '/^Zuletzt war Gladbach (am \d+\. \p{L}+|im \p{L}+) \d{4} hier und (verlor|gewann|holte ein|spielte) \d+:\d+.*\.$|^Hier spielt .+ zu Hause\.$/u', str_replace( "\u{a0}", ' ', $t_f[1] ) ) ) {
+	if ( ! $t_f || ! isset( dct_lager()[ $t_f[0] ] ) || ! dct_lager()[ $t_f[0] ]['wo'] || ! preg_match( '/^Zuletzt war Gladbach (am \d+\. \p{L}+|im \p{L}+) \d{4}(?: im Pokal)? hier und (verlor|gewann|holte ein|spielte) \d+:\d+.*\.$|^Hier spielt .+ zu Hause\.$/u', str_replace( "\u{a0}", ' ', $t_f[1] ) ) ) {
 		$t_du[] = $t_n;
 	}
 }
 $pruefe( 'Besonderheiten: Bernd Schmider traf, bevor er kam', (bool) preg_grep( '/^Bevor er kam/', array_map( fn( $b ) => wp_strip_all_tags( $b['text'] ), dct_gladbacher_besonderes( dct_gladbacher()['bernd-schmider'], null, 20 ) ) ), true );
 $pruefe( 'Duelle: Jeder Gegner hat ein Foto von seinem Stadion', $t_du, array() );
 if ( dct_lager() ) {
-	$pruefe( 'Duelle: Unter dem Stadion steht, wann Gladbach zuletzt dort war, auch im Pokal', array_map( fn( $n ) => str_replace( "\u{a0}", ' ', dct_duell_foto( $n )[1] ), array( 'Stuttgarter Kickers', 'Aachen', 'Wattenscheid' ) ), array( 'Zuletzt war Gladbach am 12. November 2000 hier und holte ein 1:1.', 'Zuletzt war Gladbach am 18. August 2012 hier und gewann 2:0.', 'Zuletzt war Gladbach am 9. April 1994 hier und verlor 1:3.' ) );
+	$pruefe( 'Duelle: Unter dem Stadion steht, wann Gladbach zuletzt dort war, auch im Pokal', array_map( fn( $n ) => str_replace( "\u{a0}", ' ', dct_duell_foto( $n )[1] ), array( 'Stuttgarter Kickers', 'Aachen', 'Wattenscheid' ) ), array( 'Zuletzt war Gladbach am 12. November 2000 hier und holte ein 1:1.', 'Zuletzt war Gladbach am 18. August 2012 im Pokal hier und gewann 2:0.', 'Zuletzt war Gladbach am 9. April 1994 hier und verlor 1:3.' ) );
 	$pruefe( 'Duelle: Das Wappen im Mittelkreis passt nicht zu 1860', dct_duell_foto( '1860 München' )[0], 'allianz-2008' );
 }
 $pruefe( 'Aufstellungen aus der Kull: zu jedem Namen gibt es eine Seite', array_values( array_unique( array_filter( array_merge( ...array_values( array_map( fn( $s ) => array_merge( $s['elf'], array_column( $s['ein'], 0 ), array( $s['trainer'] ) ), $n_elf ) ) ), fn( $n ) => ! isset( dct_namen()[ $n ] ) ) ) ), array() );
@@ -1355,6 +1359,16 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( get_tem
 }
 $pruefe( 'Abkürzungen: Zum Vorlesen steht überall das ganze Wort daneben', $t_kurz, array() );
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
+// Neben jedem Schützen steht ein Gesicht oder der Anfangsbuchstabe. Ohne ein einziges Porträt bleibt die Liste, wie sie war.
+$t_falsch = array();
+foreach ( range( 1965, 2025 ) as $jahr ) {
+	$html = dct_saisontore_html( dct_spielzeit( $jahr ) );
+	$koepfe = substr_count( $html, 'class="gesicht' );
+	if ( $koepfe !== ( str_contains( $html, 'hat-gesichter' ) ? substr_count( $html, '<li' ) : 0 ) ) {
+		$t_falsch[] = $jahr;
+	}
+}
+$pruefe( 'Saisonseite: Neben jedem Torschützen ein Gesicht oder der Anfangsbuchstabe', $t_falsch, array() );
 // Die laufende Saison: Am Anfang traf noch niemand zweimal, und ein fehlender Schütze lässt die Liste nicht verschwinden.
 $t_lauf = array( array( 12, true, true, 'H. Bolin', '', '1:0' ), array( 30, true, true, '', '', '2:0' ), array( 50, true, false, 'M. Muster', '', '2:1' ), array( 70, true, true, 'J. Scally', '', '3:1' ) );
 $t_neu  = function ( $lauf ) {

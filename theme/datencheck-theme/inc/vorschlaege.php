@@ -5,7 +5,10 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-/** Alle Ziele: array( Art, Name, Zeile darunter, Adresse, Bild, weitere Suchwörter, Gewicht, Zahl auf der Kachel ). Das Gewicht ordnet, was gleich gut passt. */
+/**
+ * Alle Ziele: array( Art, Name, Zeile darunter, Adresse, Bild, weitere Suchwörter, Gewicht, Zahl auf der Kachel ). Das Gewicht ordnet, was gleich gut passt.
+ * Andere Namen stehen mit Semikolon getrennt, damit „Schalke 04“ als ganzer Name zählt.
+ */
 function dct_vorschlag_zeilen() {
 	$aus  = array();
 	$rein = function ( $art, $name, $zusatz, $url, $gewicht, $worte = '', $bild = '', $zahl = '' ) use ( &$aus ) {
@@ -15,8 +18,8 @@ function dct_vorschlag_zeilen() {
 	};
 	$foto = fn( $f ) => $f ? dct_lager_url( $f, '160' ) : '';
 	$auch = array();
-	foreach ( DCT_NAMEN_AUCH as $name => $id ) {
-		$auch[ $id ] = $name;
+	foreach ( array_merge( array_map( null, array_values( DCT_NAMEN_AUCH ), array_keys( DCT_NAMEN_AUCH ) ), array_map( null, array_keys( DCT_SUCHE_RUFNAMEN ), DCT_SUCHE_RUFNAMEN ) ) as list( $id, $name ) ) {
+		$auch[ $id ] = implode( ';', array_filter( array( $auch[ $id ] ?? '', $name ) ) );
 	}
 	foreach ( dct_gladbacher() as $id => $e ) {
 		$rein( 'g', $e['n'], 'Spieler, ' . dct_gladbacher_zeit( $e ), dct_gladbacher_url( $id ), $e['sp'], $auch[ $id ] ?? '', $foto( dct_lager_gesicht_foto( $id ) ) );
@@ -39,10 +42,16 @@ function dct_vorschlag_zeilen() {
 	}
 	$spitz = array();
 	foreach ( DCT_SUCHE_SPITZNAMEN as $wort => $verein ) {
-		$spitz[ $verein ][] = $wort;
+		$spitz[ $verein ][] = strtr( $wort, '-', ' ' );
 	}
 	foreach ( dct_duell_vereine() as $name => $spiele ) {
-		$rein( 'v', (string) $name, 'Gegner, ' . dct_menge( count( $spiele ), 'Ligaspiel', 'Ligaspiele' ), dct_duell_url( $name ), 600 + count( $spiele ), implode( ' ', $spitz[ $name ] ?? array() ) );
+		$rein( 'v', (string) $name, 'Gegner, ' . dct_menge( count( $spiele ), 'Ligaspiel', 'Ligaspiele' ), dct_duell_url( $name ), 600 + count( $spiele ), implode( ';', array_merge( DCT_SUCHE_VEREINE[ $name ] ?? array(), $spitz[ $name ] ?? array() ) ) );
+	}
+	$pokal = dct_pokal_seite();
+	foreach ( $pokal ? array( 'g' => dct_pokal_europa(), 'd' => dct_pokal_dfb() ) : array() as $vor => $liste ) {
+		foreach ( array_diff_key( $liste, dct_duell_vereine(), 'd' === $vor ? dct_pokal_europa() : array() ) as $name => $spiele ) {
+			$rein( 'v', (string) $name, ( 'g' === $vor ? 'Europapokal, ' : 'DFB-Pokal, ' ) . dct_menge( count( $spiele ), 'Spiel', 'Spiele' ), get_permalink( $pokal ) . '#' . $vor . '-' . dct_duell_kurz( $name ), ( 'g' === $vor ? 120 : 20 ) + count( $spiele ), DCT_SUCHE_STADT[ $name ] ?? '' );
+		}
 	}
 	foreach ( dct_spielzeit_jahre() as $jahr ) {
 		$z = dct_spielzeit( $jahr ) ?? dct_vorzeit_spielzeit( $jahr );
@@ -50,14 +59,24 @@ function dct_vorschlag_zeilen() {
 	}
 	$jahr = (int) ( dct_saison()['jahr'] ?? 0 );
 	if ( $jahr ) {
-		$rein( 's', dct_zeit_name( $jahr ), 'Die laufende Saison: Tabelle, Ergebnisse und Termine', dct_seite_url( 'saison' ), 400, 'saison spielzeit ' . substr( (string) $jahr, 2 ) . ' ' . ( $jahr + 1 ), '', dct_saison()['platz'] ?? '' );
+		$rein( 's', dct_zeit_name( $jahr ), 'Die laufende Saison: Tabelle, Ergebnisse und Termine', dct_seite_url( 'saison' ), 900, 'saison spielzeit tabelle spielplan termine ergebnisse naechstes naechste spiel spiele kalender ' . substr( (string) $jahr, 2 ) . ' ' . ( $jahr + 1 ), '', dct_saison()['platz'] ?? '' );
 	}
-	foreach ( dct_werkzeuge() as $w ) {
-		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], 500, $w['worte'] );
+	foreach ( array_merge( dct_werkzeuge(), dct_suche_fest() ) as $w ) {
+		$rein( 'p', $w['name'], rtrim( explode( '. ', $w['text'] )[0], '.' ), $w['url'], str_contains( $w['url'], '/category/' ) ? 560 : 500, $w['worte'] );
+	}
+	// Wer auch für Gladbach gespielt hat, steht schon oben.
+	$amt = dct_seite_url( 'praesidenten-und-manager' );
+	foreach ( $amt ? array( 'Präsident' => dct_amt_praesidenten(), 'Manager' => dct_amt_manager() ) : array() as $was => $liste ) {
+		foreach ( array_filter( $liste, fn( $e ) => ! isset( dct_gladbacher()[ $e['wer'] ] ) ) as $e ) {
+			$jahr = fn( $tag ) => $tag < 10000 ? $tag : intdiv( $tag, 10000 );
+			$rein( 't', $e['name'], $was . ', ' . dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? $jahr( $z[0] ) . ' bis ' . $jahr( $z[1] ) : 'seit ' . $jahr( $z[0] ), array_reverse( $e['zeit'] ) ) ), $amt . '#' . dct_amt_anker( $e['name'] ), 60, strtolower( remove_accents( $was ) ), $foto( dct_lager_gesicht_trainer_foto( $e['name'], $jahr( $e['zeit'][0][0] ) ) ) );
+		}
 	}
 	foreach ( dct_beitraege( array( 'numberposts' => 200 ) ) as $i => $p ) {
 		$f = dct_foto( $p );
-		$rein( 'b', html_entity_decode( wp_strip_all_tags( get_the_title( $p ) ), ENT_QUOTES, 'UTF-8' ), 'Beitrag vom ' . wp_date( 'j. F Y', (int) get_post_timestamp( $p ) ), get_permalink( $p ), 200 - $i, '', $f ? ( is_int( $f[0] ) ? wp_get_attachment_image_url( $f[0], 'thumbnail' ) : dct_lager_url( dct_lager()[ $f[0] ], '640' ) ) : '' );
+		// Aus dem Anreißer zählen die langen Hauptwörter, so führt „Büchsenwurf“ zum Beitrag.
+		preg_match_all( '/\p{Lu}\p{L}{5,}/u', html_entity_decode( wp_strip_all_tags( $p->post_excerpt ), ENT_QUOTES, 'UTF-8' ), $worte );
+		$rein( 'b', html_entity_decode( wp_strip_all_tags( get_the_title( $p ) ), ENT_QUOTES, 'UTF-8' ), 'Beitrag vom ' . wp_date( 'j. F Y', (int) get_post_timestamp( $p ) ), get_permalink( $p ), 200 - $i, implode( ' ', array_unique( array_diff( $worte[0], array( 'Gladbach', 'Gladbachs', 'Gladbacher', 'Mönchengladbach', 'Borussia' ) ) ) ), $f ? ( is_int( $f[0] ) ? wp_get_attachment_image_url( $f[0], 'thumbnail' ) : dct_lager_url( dct_lager()[ $f[0] ], '640' ) ) : '' );
 	}
 	return $aus;
 }
