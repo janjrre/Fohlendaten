@@ -178,7 +178,7 @@ elif not KURZ:
     except ElementTree.ParseError:
         beitraege = []
     pruefe('Feed', bool(beitraege), f'antwortet mit {s} oder ist leer')
-    seiten = ['/saison/', '/spieltag/', '/tippspiel/', '/transfers/', '/spieler/', '/gladbacher/', '/pokal/', '/spielarchiv/', '/archiv/', '/impressum/', '/datenschutz/', '/bildnachweise/', '/kontakt/'] + [l.replace(WEB, '') for _, l in beitraege[:8] if l.startswith(WEB)]
+    seiten = ['/saison/', '/spieltag/', '/tippspiel/', '/transfers/', '/spieler/', '/gladbacher/', '/pokal/', '/spielarchiv/', '/archiv/', '/juengste-torschuetzen/', '/kamen-und-gingen/', '/impressum/', '/datenschutz/', '/bildnachweise/', '/kontakt/'] + [l.replace(WEB, '') for _, l in beitraege[:8] if l.startswith(WEB)]
     kaputt = []
     for weg in seiten:
         # Sind mehrere Seiten kaputt, liegt es nicht an einem Aussetzer. Dann reicht je ein Versuch.
