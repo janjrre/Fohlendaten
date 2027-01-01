@@ -145,10 +145,12 @@ function dct_grafik_punkte( $post, $text ) {
 	$spalten = max( 5, min( 13, $gesamt ) );
 	$zeilen = (int) ceil( $gesamt / $spalten );
 	$kreise = '';
+	// „20 bis zur 75. Minute; 16 danach“: Die Reihe läuft in der Zeit, und betont wird, was spät geschah.
+	$spaet = str_starts_with( $paare[1][0] ?? '', 'danach' );
 	for ( $i = 0; $i < $gesamt; $i++ ) {
 		$x       = round( 12 + ( $i % $spalten ) * 25.9, 1 );
 		$y       = round( 12 + intdiv( $i, $spalten ) * 30.4, 1 );
-		$kreise .= $i < $voll
+		$kreise .= ( $i < $voll ) !== $spaet
 			? '<circle cx="' . $x . '" cy="' . $y . '" r="10.5" fill="currentColor"/>'
 			: '<circle cx="' . $x . '" cy="' . $y . '" r="8.6" fill="none" stroke="var(--gegen)" stroke-width="3.4"/>';
 	}
@@ -160,7 +162,7 @@ function dct_grafik_punkte( $post, $text ) {
 	$html  = '<svg class="punkte" viewBox="0 0 ' . ( 24 + ( $spalten - 1 ) * 25.9 ) . ' ' . ( 24 + ( $zeilen - 1 ) * 30.4 ) . '" role="img" aria-label="' . esc_attr( ( $titel !== '' ? $titel . ': ' : '' ) . $paare[0][2] . ' ' . $paare[0][0] . ( $leer ? ', ' . $paare[1][2] . ' ' . $paare[1][0] : '' ) ) . '">' . $kreise . '</svg>';
 	$html .= '<p class="legende legende--punkte" aria-hidden="true"><span>' . esc_html( $paare[0][2] . ' ' . $paare[0][0] ) . '</span>' . ( $leer ? '<span>' . esc_html( $paare[1][2] . ' ' . $paare[1][0] ) . '</span>' : '' ) . '</p>';
 	// Steht Gladbach vorn, sind die gefüllten Punkte grün.
-	$wir = str_contains( $paare[0][0], 'Gladbach' ) && ! dct_ist_schlecht( $titel . ' ' . $paare[0][0] ) ? ' punkte-paar--wir' : '';
+	$wir = str_contains( $paare[0][0], 'Gladbach' ) && ! dct_ist_schlecht( $titel . ' ' . $paare[0][0] ) ? ' punkte-paar--wir' : ( $spaet ? ' punkte-paar--spaet' : '' );
 	return dct_grafik_unterzeile( $titel ) . '<div class="punkte-paar' . $wir . '">' . $html . '</div>' . dct_grafik_zeile( $post, '' );
 }
 

@@ -54,7 +54,7 @@ while ( have_posts() ) :
 			<p class="pfeife__klein">Ein Sieg zählt überall drei Punkte, auch in den Jahren mit der alten Regel. Spiele, die im Elfmeterschießen entschieden wurden, zählen als Unentschieden.</p>
 		</section>
 		<section class="pfeife__bekannt" aria-labelledby="p-bekannt">
-			<h2 class="ueberschrift" id="p-bekannt">Acht Namen, acht Geschichten</h2>
+			<h2 class="ueberschrift" id="p-bekannt">Von der Büchse bis zum Phantomtor</h2>
 			<?php echo dct_pfeife_geschichten_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 		<section class="pfeife__rang" aria-labelledby="p-rang">

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Fohlendaten Fotos
  * Description:       Freie Fotos zu Spielern, Spielen und Stadien mit Urheber, Lizenz und Quelle. Das Theme „Datencheck“ zeigt sie dort, wo sie hingehören. Ohne das Plugin fehlen nur diese Bilder.
- * Version:           1.8.5
+ * Version:           1.8.6
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Fohlendaten

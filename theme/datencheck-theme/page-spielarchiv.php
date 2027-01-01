@@ -81,7 +81,7 @@ while ( have_posts() ) :
 		<div class="rechner__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Ohne Pokal und Europapokal. Der MSV Duisburg hieß bis Anfang 1967 Meidericher SV und zählt hier als ein Gegner.</p>
-			<?php echo dct_wege( array( array( dct_zufall_url(), 'Irgendein Spiel seit 1965', 'nofollow' ), array( dct_spielzeiten_seite() ? get_permalink( dct_spielzeiten_seite() ) : '', 'Alle Spielzeiten seit 1904' ), array( dct_geburtstag_link(), 'Gladbach an deinem Geburtstag' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo dct_wege( array( array( dct_zufall_url(), 'Irgendein Spiel seit 1965', 'nofollow' ), array( dct_spielzeiten_seite() ? get_permalink( dct_spielzeiten_seite() ) : '', 'Alle Spielzeiten seit 1904' ), array( dct_seite_url( 'rekorde' ), 'Alle Rekorde, auch aus Pokal und Europa' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<script type="application/json" id="a-extra"><?php echo wp_json_encode( array( 'laufend' => $dct_neu, 'zettel' => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '', 'storys' => (object) array_map( fn( $p ) => array( dct_kurztitel( $p ), get_permalink( $p ) ), $dct_storys ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); ?></script>
 		<?php endif; ?>

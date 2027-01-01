@@ -43,7 +43,7 @@ function dct_saisonfoto_vorrat() {
 	}
 	$aus = array();
 	foreach ( dct_lager() as $k => $f ) {
-		$aus[ $k ] = array( 'tag' => (int) str_pad( str_replace( '-', '', (string) $f['tag'] ), 8, '0' ) ) + array_intersect_key( $f, array_flip( array( 'jahr', 'art', 'wir', 'wer', 'tr', 'wo', 'b' ) ) );
+		$aus[ $k ] = array( 'tag' => (int) str_pad( str_replace( '-', '', (string) $f['tag'] ), 8, '0' ) ) + array_intersect_key( $f, array_flip( array( 'jahr', 'art', 'wir', 'gast', 'wer', 'tr', 'wo', 'b' ) ) );
 	}
 	foreach ( dct_album() as $f ) {
 		if ( is_int( $f['id'] ) && preg_match( '/Gladbach|Borussia|Bökelberg|Nordkurve/u', $f['text'] ) ) {
@@ -104,7 +104,7 @@ function dct_saisonfotos() {
 			if ( $fremde && $fremde * 4 > $f['viele'] ) {
 				continue;
 			}
-			if ( $f['wir'] && in_array( $f['art'], array( 'spiel', 'fans', 'stadion' ), true ) && ( $dann || $fern < 3 ) && ( $heim || 'stadion' !== $f['art'] ) ) {
+			if ( $f['wir'] && empty( $f['gast'] ) && in_array( $f['art'], array( 'spiel', 'fans', 'stadion' ), true ) && ( $dann || $fern < 3 ) && ( $heim || 'stadion' !== $f['art'] ) ) {
 				$punkte = $dann ? ( 1 === $f['viele'] ? 112 : 120 ) : 84 - 8 * $fern;
 			} elseif ( $heim ) {
 				$punkte = $dann ? 110 : ( $fern < 4 ? 80 - 5 * $fern : 60 - $fern );

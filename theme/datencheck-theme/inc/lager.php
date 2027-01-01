@@ -44,7 +44,7 @@ function dct_lager() {
 		foreach ( apply_filters( 'dct_fotolager', array() ) as $ordner => $url ) {
 			$datei = $ordner . 'fotos.json';
 			foreach ( is_readable( $datei ) ? (array) wp_json_file_decode( $datei, array( 'associative' => true ) ) : array() as $id => $f ) {
-				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'x' => false, 'g' => false, 'v' => '' );
+				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'gast' => false, 'x' => false, 'g' => false, 'v' => '' );
 				$f['jahr']  = (int) $f['tag'];
 				$f['url']   = $url . 'bilder/' . $id;
 				$f['pfad']  = $ordner . 'bilder/' . $id;
@@ -220,7 +220,7 @@ function dct_lager_zum_spiel( $z ) {
 				$f    = dct_lager()[ $k ];
 				$fern = abs( $f['jahr'] - $jahr );
 				// Der Satz nennt den Torschützen, dann muss man ihn auf dem Bild auch erkennen.
-				if ( $fern < 16 && count( $f['wer'] ) < 3 ) {
+				if ( $fern < 16 && count( $f['wer'] ) < 3 && dct_lager_nennt( $f, $e ) ) {
 					$dazu( $k, 100 - 3 * $fern + 6 * count( $wann ) - ( $f['wir'] ? 0 : 12 ), dct_gladbacher_nach( $e ) . ' traf in diesem Spiel in der ' . dct_aufzaehlung( $wann ) . ' Minute.' );
 				}
 			}
@@ -250,13 +250,17 @@ function dct_lager_zum_spiel( $z ) {
 		$fern   = $f['jahr'] ? abs( $f['jahr'] - $jahr ) : 40;
 		$dabei  = count( array_intersect( $f['wer'], array_keys( $kader ) ) );
 		$fremde = count( $f['wer'] ) - $dabei;
-		// Auf einem Mannschaftsfoto dürfen ein paar andere stehen, bei wenigen mit Namen müssen alle damals hier gespielt haben.
-		if ( $f['wir'] && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 3 ) && $fern < 3 && ( count( $f['wer'] ) > 8 ? $fremde * 4 <= count( $f['wer'] ) : ! $fremde ) ) {
-			// Der leere Bökelberg passt nicht zum Spiel in Rostock, da ist das Stadion dort besser.
-			// Ein Spieler allein ist noch nicht die Mannschaft, er wechselt sich mit Stadion, Trainer und Kader ab.
-			$dazu( $k, ( count( $f['wer'] ) === 1 ? 88 : 96 ) - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), 'So sah Gladbach in diesen Jahren aus.' );
+		// Das Mannschaftsfoto einer Saison zeigt nur diese Mannschaft.
+		if ( str_starts_with( $k, 'mannschaft-' ) && 'mannschaft-' . $z['jahr'] !== $k ) {
+			continue;
 		}
-		if ( 1 === $dabei && ! $fremde && 'spieler' === $f['art'] && $fern < 16 && $da( $kader[ $f['wer'][0] ] ) ) {
+		// Auf einem Mannschaftsfoto dürfen ein paar andere stehen, bei wenigen mit Namen müssen alle damals hier gespielt haben.
+		if ( $f['wir'] && ! $f['gast'] && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 3 ) && $fern < 3 && ( count( $f['wer'] ) > 8 ? $fremde * 4 <= count( $f['wer'] ) : ! $fremde ) ) {
+			// Der leere Bökelberg passt nicht zum Spiel in Rostock, da ist das Stadion dort besser.
+			// Ein Spieler allein ist noch nicht die Mannschaft, er wechselt sich mit Stadion, Trainer und Kader ab. Das Mannschaftsfoto auch, sonst hätte jedes Spiel der Saison dasselbe.
+			$dazu( $k, ( count( $f['wer'] ) === 1 || str_starts_with( $k, 'mannschaft-' ) ? 88 : 96 ) - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), 'So sah Gladbach in diesen Jahren aus.' );
+		}
+		if ( 1 === $dabei && ! $fremde && 'spieler' === $f['art'] && $fern < 16 && $da( $kader[ $f['wer'][0] ] ) && dct_lager_nennt( $f, $kader[ $f['wer'][0] ] ) ) {
 			$dazu( $k, 78 - 1.5 * $fern - ( $f['wir'] ? 0 : 6 ), dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) . ' gehörte in dieser Saison zum Kader.' );
 		}
 		if ( $trainer && $trainer === $f['tr'] && $fern < 12 ) {
@@ -275,6 +279,12 @@ function dct_lager_zum_spiel( $z ) {
 /** Was der Satz zu einem Foto von Gladbachs Stadion sagt. */
 function dct_lager_zuhause( $wo ) {
 	return 'boekelberg' === $wo ? 'Der Bökelberg war bis 2004 Gladbachs Stadion.' : 'Hier spielt Gladbach seit 2004.';
+}
+
+/** Nennt die Bildunterschrift den Spieler gleich vorn? Steht er nur am Rand, sucht man ihn neben „traf in diesem Spiel“ vergeblich. */
+function dct_lager_nennt( $f, $e ) {
+	$wo = mb_stripos( $f['t'], dct_gladbacher_nach( $e ) );
+	return false !== $wo && $wo < 36;
 }
 
 /** Aus fast gleich guten Fotos immer dasselbe für dieselbe Seite: array( Kürzel, Satz ) oder null. */
@@ -300,7 +310,7 @@ function dct_lager_zur_zeit( $e ) {
 	foreach ( dct_lager() as $k => $f ) {
 		$fern = dct_lager_fern( $f['jahr'], $von, $bis );
 		// Erst alles aus seiner Zeit, danach das Nächste davor oder danach.
-		if ( $f['wir'] && $fern < 6 && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 2 ) ) {
+		if ( $f['wir'] && ! $f['gast'] && $fern < 6 && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 2 ) ) {
 			$wahl[ $k ] = array( $fern ? 80 - 6 * $fern : 100, '' );
 		} elseif ( in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) && ( 'boekelberg' === $f['wo'] ? $von < 2005 : $bis > 2003 ) ) {
 			$wahl[ $k ] = array( $fern ? 70 - min( 40, $fern ) : 96, dct_lager_zuhause( $f['wo'] ) );
@@ -312,7 +322,7 @@ function dct_lager_zur_zeit( $e ) {
 /** Ein kleines Foto kommt nur dran, wenn es kein ähnlich gutes in groß gibt. */
 function dct_lager_scharf( $wahl ) {
 	foreach ( $wahl as $k => $w ) {
-		$wahl[ $k ][0] -= dct_lager()[ $k ]['b'] < 600 ? 15 : 0;
+		$wahl[ $k ][0] -= dct_lager()[ $k ]['b'] < ( dct_lager()[ $k ]['h'] > 1200 ? 560 : 600 ) ? 15 : 0;
 	}
 	return $wahl;
 }

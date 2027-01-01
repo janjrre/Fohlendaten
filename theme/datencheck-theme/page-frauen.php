@@ -39,7 +39,7 @@ while ( have_posts() ) :
 			<p class="frauen__satz"><?php echo esc_html( ucfirst( dct_mal( $dct_wechsel ) ) . ' in ' . count( $dct_z ) . ' Jahren ging es eine Liga rauf oder runter.' ); ?> 2012 stieg Gladbach ab, weil Würzburg mit gleich vielen Punkten um ein Tor besser war. 2016 stieg Gladbach als Zweiter auf, denn Meister Hoffenheim II durfte nicht: Die erste Mannschaft spielte schon in der Bundesliga. Und als die Saison 2019/20 wegen Corona abgebrochen wurde, standen auf Platz zwei und drei wieder zweite Mannschaften. Also stieg der Vierte auf, Meppen. Gladbach war Fünfter, mit einem Punkt weniger.</p>
 		</div>
 		<section class="frauen__tage" aria-labelledby="f-tage">
-			<h2 class="ueberschrift" id="f-tage">Fünf Geschichten</h2>
+			<h2 class="ueberschrift" id="f-tage">Von Abu Sabbah bis Giesen</h2>
 			<ul>
 				<?php
 				foreach ( dct_frauen_tage() as $dct_t ) :
