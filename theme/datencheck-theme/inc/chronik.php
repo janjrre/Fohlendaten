@@ -25,22 +25,25 @@ function dct_chronik_x( $z ) {
 
 /**
  * Feld fd_kapitel: je Zeile ein Jahr und dahinter entweder die Nummer eines Fotos mit Ausschnitt („1970 | 123 | 50% 40%“)
- * oder eine große Zahl mit ihrer Erklärung („1967 | 11:0 | gegen Schalke“). Ohne Ausschnitt ist das Foto ganz zu sehen. Ergibt array( Jahr => array( Foto, Zahl, Text ) ).
+ * oder eine große Zahl mit ihrer Erklärung („1967 | 11:0 | gegen Schalke“). Statt der Nummer geht auch der Name eines Fotos aus dem
+ * Fotolager. Ohne Ausschnitt ist das Foto ganz zu sehen. Ergibt array( Jahr => array( Foto, Zahl, Text ) ). Mit $alle steht unter jedem
+ * Jahr eine Liste davon, denn ein Jahr kann zwei große Abende haben: Die erste Zeile gehört dann zum ersten, die zweite zum zweiten.
  */
-function dct_chronik_feld( $post ) {
+function dct_chronik_feld( $post, $alle = false ) {
 	$aus = array();
 	foreach ( preg_split( '/\R/u', dct_feld( $post, 'kapitel' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array() as $zeile ) {
 		$t = array_pad( array_map( 'trim', explode( '|', $zeile, 3 ) ), 3, '' );
 		if ( ! preg_match( '/^\d{4}$/', $t[0] ) || '' === $t[1] ) {
 			continue;
 		}
-		if ( ! ctype_digit( $t[1] ) || ! wp_attachment_is_image( (int) $t[1] ) ) {
-			$aus[ (int) $t[0] ] = array( 0, $t[1], $t[2] );
+		$lager = dct_lager_foto( $t[1] );
+		if ( ! $lager && ( ! ctype_digit( $t[1] ) || ! wp_attachment_is_image( (int) $t[1] ) ) ) {
+			$aus[ (int) $t[0] ][] = array( 0, $t[1], $t[2] );
 		} else {
-			$aus[ (int) $t[0] ] = array( (int) $t[1], '', preg_match( '/^\d{1,3}% \d{1,3}%$/', $t[2] ) ? $t[2] : '' );
+			$aus[ (int) $t[0] ][] = array( $lager ? $t[1] : (int) $t[1], '', preg_match( '/^\d{1,3}% \d{1,3}%$/', $t[2] ) ? $t[2] : '' );
 		}
 	}
-	return $aus;
+	return $alle ? $aus : array_map( fn( $zeilen ) => $zeilen[0], $aus );
 }
 
 /**

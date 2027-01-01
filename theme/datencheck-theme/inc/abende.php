@@ -188,9 +188,21 @@ function dct_abende_spiel( $s, $partie, $i ) {
 }
 
 /**
+ * Das Foto eines Abends mit Unterschrift, aus einer Zeile des Felds fd_kapitel. Leer ohne Foto.
+ */
+function dct_abende_foto( $f ) {
+	return $f[0] ? '<figure class="festabend__foto">' . dct_foto_html( $f[0], 'halb-breit', $f[2] ) . '<figcaption class="bildtext">' . dct_unterschrift( $f[0] ) . '</figcaption></figure>' : '';
+}
+
+/** Ob der Abend aus einem einzigen Spiel besteht. Dann ist neben den Toren Platz für das Foto. */
+function dct_abende_allein( $abend ) {
+	return $abend && 1 === count( $abend['partien'] ) && 1 === count( $abend['partien'][0]['spiele'] );
+}
+
+/**
  * Alle Partien eines Abends: Überschrift, Kurve, Spiele. Nebeneinander liegen ihre Mittellinien auf einer Höhe.
  */
-function dct_abende_partien( $abend ) {
+function dct_abende_partien( $abend, $foto = '' ) {
 	// Über und unter der Mitte bleibt mindestens Platz für ein Tor, sonst sieht man nicht, was oben und was unten ist.
 	$spanne = fn( $partien ) => array_map( fn( $n ) => max( 1, $n ), dct_abende_spanne( $partien ) );
 	$html   = '';
@@ -207,7 +219,7 @@ function dct_abende_partien( $abend ) {
 		}
 		$html .= '<div class="partie" style="--h:' . $hoch . ';--t:' . $tief . ';--spalten:' . implode( ' ', $breit ) . '"><div class="partie__kopf"><h3>' . esc_html( $p['wett'] . ', ' . $p['runde'] . ' gegen ' . $p['gegen'] ) . '</h3>'
 			. ( $p['ausgang'] ? '<p' . ( $p['art'] ? ' class="ist-' . esc_attr( $p['art'] ) . '"' : '' ) . '>' . esc_html( $p['ausgang'] ) . '</p>' : '' ) . '</div>'
-			. '<div class="partie__kurve" aria-hidden="true">' . $felder . '</div><div class="partie__spiele">' . $spiele . '</div></div>';
+			. '<div class="partie__kurve" aria-hidden="true">' . $felder . '</div><div class="partie__spiele' . ( $foto ? ' hat-foto' : '' ) . '">' . $spiele . $foto . '</div></div>';
 	}
 	list( $hoch, $tief ) = $spanne( $abend['partien'] );
 	return '<div class="festabend__partien" style="--hoch:' . $hoch . ';--tief:' . $tief . ';--partien:' . implode( ' ', array_map( fn( $p ) => count( $p['spiele'] ) . 'fr', $abend['partien'] ) ) . '">' . $html . '</div>';

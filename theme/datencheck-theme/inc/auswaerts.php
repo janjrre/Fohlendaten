@@ -151,6 +151,50 @@ function dct_reise_svg( $klasse = 'reise__svg' ) {
 }
 
 /**
+ * Zu jeder Stadt das Foto des Stadions, in dem Gladbach dort zuletzt spielte: Stadt => Kürzel im Fotolager. Gibt es davon keins, zählt das Stadion davor
+ * oder ein Foto aus einem Spiel dort.
+ * Am liebsten ein Foto mit Gladbach, sonst das neueste. Luftbilder, kleine und hohe Fotos kommen nur, wenn es nichts Besseres gibt.
+ */
+function dct_reise_fotos() {
+	$je  = array();
+	$tag = array();
+	foreach ( dct_lager() as $k => $f ) {
+		if ( $f['wir'] && 'spiel' === $f['art'] && $f['b'] > $f['h'] ) {
+			$tag[ (int) str_replace( '-', '', $f['tag'] ) ] ??= $k;
+		}
+		if ( $f['wo'] && 'spieler' !== $f['art'] ) {
+			$je[ $f['wo'] ][ $k ] = $f['jahr'] + ( $f['wir'] ? 30 : 0 ) - ( str_contains( $k, '-luft' ) ? 60 : 0 ) - ( $f['b'] < 900 ? 40 : 0 ) - ( $f['h'] > $f['b'] ? 90 : 0 );
+		}
+	}
+	$aus = array();
+	foreach ( array_reverse( $je ? dct_reisen() : array() ) as $s ) {
+		if ( isset( $aus[ $s['stadt'] ] ) ) {
+			continue;
+		}
+		$am   = dct_tag( $s['datum'] );
+		$wer  = dct_archiv_verein( $s['gegner'] ) ?: $s['gegner'];
+		$dort = array_filter( dct_lager_stadien()[ $wer ] ?? array(), fn( $o ) => ( $o[1] > 9999 ? $am : intdiv( $am, 10000 ) ) >= $o[1] && ( $o[2] > 9999 ? $am : intdiv( $am, 10000 ) ) <= $o[2] );
+		$wo   = dct_lager_stadien()['neutral'][ $am ] ?? ( $s['neutral'] ? '' : ( reset( $dort )[0] ?? '' ) );
+		$wahl = array_diff_key( $je[ $wo ] ?? array(), array( DCT_DUELL_UNPASSEND[ $wer ] ?? '' => 1 ) );
+		if ( $wahl ) {
+			arsort( $wahl );
+			$aus[ $s['stadt'] ] = (string) array_key_first( $wahl );
+		} elseif ( isset( $tag[ $am ] ) ) {
+			$aus[ $s['stadt'] ] = (string) $tag[ $am ];
+		}
+	}
+	return $aus;
+}
+
+/** Für das Skript: Stadt => array( Adresse klein, Adresse groß, was man sieht, Unterschrift als HTML ). */
+function dct_reise_bilder() {
+	return array_map( function ( $k ) {
+		$f = dct_lager()[ $k ];
+		return array( dct_lager_url( $f, '640' ), $f['b'] > 700 ? dct_lager_url( $f, '1280' ) : '', $f['a'], dct_unterschrift( $k ) );
+	}, dct_reise_fotos() );
+}
+
+/**
  * Für das Skript: Städte (Name, x, y, Inland), Vereine (Name, Adresse) und Reisen
  * (Saison, Tag, Stadt, Gegner, Tore, Gegentore, Wettbewerb, neutral, Elfmeterschießen).
  */
@@ -176,7 +220,7 @@ function dct_reise_daten() {
 			$s['elfer'] ? $s['elfer'][0] . ':' . $s['elfer'][1] : 0,
 		);
 	}
-	return array( 'orte' => array_column( $orte, 1 ), 'gegner' => array_column( $gegner, 1 ), 'reisen' => $reisen );
+	return array( 'orte' => array_column( $orte, 1 ), 'gegner' => array_column( $gegner, 1 ), 'reisen' => $reisen, 'bilder' => (object) dct_reise_bilder() );
 }
 
 function dct_auswaerts_seite() {

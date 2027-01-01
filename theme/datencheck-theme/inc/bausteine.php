@@ -371,7 +371,7 @@ function dct_vergleich( $post ) {
  */
 function dct_fotos( $post ) {
 	$v = dct_vergleich( $post );
-	return array_unique( array_filter( array_merge( array( dct_foto( $post )[0] ?? 0, dct_foto( $post, 'foto_2' )[0] ?? 0 ), $v ? $v['bilder'] : array(), array_column( dct_chronik_feld( $post ), 0 ) ) ) );
+	return array_unique( array_filter( array_merge( array( dct_foto( $post )[0] ?? 0, dct_foto( $post, 'foto_2' )[0] ?? 0 ), $v ? $v['bilder'] : array(), array_column( array_merge( ...array_values( dct_chronik_feld( $post, true ) ) ), 0 ) ) ) );
 }
 
 /**

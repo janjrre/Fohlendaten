@@ -205,9 +205,24 @@
 			kasten.append( p );
 		}
 	};
+	/* Das Stadion in der gewählten Stadt. Die Unterschrift kommt fertig vom Server. */
+	const foto = ( f ) => {
+		const rahmen = $( '.reise__foto' );
+		rahmen.hidden = ! f;
+		rahmen.replaceChildren();
+		if ( ! f ) return;
+		const img = el( 'img' ), text = el( 'figcaption', 'bildtext' );
+		img.alt = f[ 2 ];
+		img.sizes = '(min-width: 60rem) 28rem, (min-width: 34rem) 34rem, 92vw';
+		if ( f[ 1 ] ) img.srcset = `${ f[ 0 ] } 640w, ${ f[ 1 ] } 1280w`;
+		img.src = f[ 0 ];
+		text.innerHTML = f[ 3 ];
+		rahmen.append( img, text );
+	};
 	const waehle = ( i, zoom ) => {
 		gewaehlt = i;
 		const o = orte[ i ];
+		foto( o && d.bilder[ o.name ] );
 		if ( o && zoom && ( o.inland ? blick === 'europa' || ( blick === 'nah' && ( o.x > 122 || Math.abs( o.y ) > 66 ) ) : blick !== 'europa' ) ) schaue( o.inland ? 'land' : 'europa' );
 		if ( o && ! o.n ) { saison = letzte; bis.value = letzte; stand(); summe(); }
 		karte();

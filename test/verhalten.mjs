@@ -918,6 +918,14 @@ for ( const s of liste( 'AUSWAERTS' ) ) {
 		await p.selectOption( '#r-ort', { label: 'Skopje (1)' } );
 		const fern = await p.evaluate( () => [ document.querySelector( '[name="r-blick"]:checked' ).value, document.querySelector( '.reise__ort' ).textContent ] );
 		melde( fern[ 0 ] === 'europa' && /1\.530\skm, 1 Spiel.*3:2Kratovo, 28\.\sSeptember\s1995/.test( fern[ 1 ] ), `${ s } ${ w }: Skopje öffnet Europa (${ fern[ 1 ].slice( 0, 60 ) })` );
+		/* Zu Skopje gibt es kein Foto, zu Bremen das Stadion mit Fotograf. Ohne Fotopaket entfällt das. */
+		if ( await p.evaluate( () => Object.keys( JSON.parse( document.getElementById( 'r-daten' ).textContent ).bilder ).length ) ) {
+			const bild = () => p.evaluate( () => { const f = document.querySelector( '.reise__foto' ); return [ f.hidden, f.querySelectorAll( 'img[alt]' ).length, f.textContent ]; } );
+			const ohne = await bild();
+			await p.selectOption( '#r-ort', await p.evaluate( () => [ ...document.querySelectorAll( '#r-ort option' ) ].find( ( o ) => o.textContent.startsWith( 'Bremen' ) ).value ) );
+			const mit = await bild();
+			melde( ohne[ 0 ] && ! mit[ 0 ] && mit[ 1 ] === 1 && /Bremen.*Foto:/.test( mit[ 2 ] ), `${ s } ${ w }: Bremen zeigt sein Stadion, Skopje hat kein Foto (${ mit[ 2 ].slice( 0, 50 ) })` );
+		}
 		await p.locator( '.reise__blick label', { hasText: 'Deutschland' } ).click();
 		/* Ein Tipp knapp daneben trifft trotzdem. München liegt unten im Bild, deshalb erst hinrollen. */
 		await p.evaluate( () => document.querySelector( '.reise__karte' ).scrollIntoView( { block: 'end', behavior: 'instant' } ) );

@@ -41,6 +41,7 @@ while ( have_posts() ) :
 			</div>
 			<div class="reise__tafel mit-js">
 				<p class="reise__wahl"><label for="r-ort">Ort</label><select id="r-ort"><option value="">Auf die Karte tippen oder hier wählen</option></select></p>
+				<figure class="reise__foto" hidden></figure>
 				<div class="reise__ort" role="status"></div>
 			</div>
 		</div>

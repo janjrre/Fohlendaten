@@ -1202,6 +1202,19 @@ foreach ( array_keys( $ch ) as $i ) {
 	$ch_ende = $unten[0][2] ?? '';
 }
 $pruefe( 'Geschichte: Ihre Fotos stehen auch bei den Bildnachweisen', array_values( array_diff( array_filter( array_column( dct_chronik_feld( get_post( $ch_id ) ), 0 ) ), dct_fotos( get_post( $ch_id ) ) ) ), array() );
+$ch_lager = array_slice( array_keys( dct_lager() ), 0, 2 );
+if ( 2 === count( $ch_lager ) ) {
+	update_post_meta( $ch_id, 'fd_kapitel', "1973 | $ch_lager[0] | 50% 40%\n1973 | $ch_lager[1]\n1975 | 5:1 | in Enschede" );
+	$ch_zwei = dct_chronik_feld( get_post( $ch_id ), true );
+	$pruefe( 'Große Abende: Zwei Zeilen mit demselben Jahr ergeben zwei Fotos, auch aus dem Fotolager', array( array_column( $ch_zwei[1973], 0 ), $ch_zwei[1973][0][2], $ch_zwei[1975], dct_chronik_feld( get_post( $ch_id ) )[1973][0], array_values( dct_fotos( get_post( $ch_id ) ) ) ), array( $ch_lager, '50% 40%', array( array( 0, '5:1', 'in Enschede' ) ), $ch_lager[0], $ch_lager ) );
+	$ch_bild = dct_abende_foto( $ch_zwei[1973][0] );
+	$ch_ein  = array_values( array_filter( dct_abende(), fn( $a ) => 2021 === $a['jahr'] ) )[0];
+	$pruefe( 'Große Abende: Bei einem einzigen Spiel steht das Foto neben den Toren', array( dct_abende_allein( $ch_ein ), dct_abende_allein( $florenz ), substr_count( dct_abende_partien( $ch_ein, $ch_bild ), 'partie__spiele hat-foto' ), str_contains( $ch_bild, '<figcaption class="bildtext">' ), dct_abende_foto( $ch_zwei[1975][0] ) ), array( true, false, 1, true, '' ) );
+}
+if ( 300 < count( dct_lager() ) ) {
+	$rf = dct_reise_fotos();
+	$pruefe( 'Auswärts: Zu den Städten gehört das Stadion, in dem Gladbach zuletzt dort spielte', array( count( $rf ) > 50, array_diff_key( $rf, dct_reise_orte() ), dct_lager()[ $rf['Aachen'] ]['wo'], dct_lager()[ $rf['Enschede'] ]['tag'], isset( $rf['Nikosia'] ), array_filter( $rf, fn( $k ) => 'spieler' === dct_lager()[ $k ]['art'] ), substr_count( dct_reise_bilder()['Bremen'][3], '<small' ) ), array( true, array(), 'tivoli', '1975-05-21', false, array(), 1 ) );
+}
 $pruefe( 'Geschichte: Jeder Punkt nennt beim Vorlesen Spielzeit und Platz', preg_match_all( '#<i class="screen-reader-text">\d{4}/\d{2}, \S#u', implode( '', array_map( fn( $i ) => dct_chronik_bahn( $ch, $i ), array_keys( $ch ) ) ) ), count( $ch_zeiten ) );
 $pruefe( 'Geschichte: Satz über Titel und Abstiege', dct_chronik_satz(), 'Fünfmal Meister, dreimal Pokalsieger, zweimal UEFA-Cup-Sieger und zweimal aus der Bundesliga abgestiegen.' );
 wp_delete_post( $ch_id, true );

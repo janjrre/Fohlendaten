@@ -7,7 +7,7 @@ get_header();
 the_post();
 list( $dct_vor, $dct_abende, $dct_rest ) = dct_abende_kapitel( apply_filters( 'the_content', get_the_content() ) );
 $dct_mit   = array_filter( $dct_abende, fn( $a ) => $a['daten'] );
-$dct_fotos = dct_chronik_feld( get_post() );
+$dct_fotos = dct_chronik_feld( get_post(), true );
 ?>
 <main id="main" class="abende">
 	<header class="titelkopf abende__kopf">
@@ -22,17 +22,19 @@ $dct_fotos = dct_chronik_feld( get_post() );
 	</header>
 	<?php foreach ( $dct_abende as $dct_a ) : ?>
 		<?php
-		// Hat ein Jahr zwei Abende, gehört das Foto zum ersten.
-		$dct_foto = $dct_fotos[ $dct_a['jahr'] ] ?? array( 0, '', '' );
-		unset( $dct_fotos[ $dct_a['jahr'] ] );
+		// Hat ein Jahr zwei Abende, gehört die erste Zeile zum ersten und die zweite zum zweiten.
+		$dct_bild   = empty( $dct_fotos[ $dct_a['jahr'] ] ) ? '' : dct_abende_foto( array_shift( $dct_fotos[ $dct_a['jahr'] ] ) );
+		$dct_allein = dct_abende_allein( $dct_a['daten'] );
 		?>
 		<section class="festabend<?php echo $dct_a['daten'] ? ' ist-' . esc_attr( dct_abende_art( $dct_a['daten'] ) ) : ''; ?>" id="<?php echo esc_attr( $dct_a['id'] ); ?>">
-			<div class="festabend__text">
-				<h2><span class="festabend__jahr"><?php echo (int) $dct_a['jahr']; ?><i class="screen-reader-text">: </i></span><?php echo wp_kses_post( $dct_a['titel'] ); ?></h2>
-				<?php echo $dct_a['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- Inhalt der Seite ?>
-				<?php if ( $dct_foto[0] ) : ?><figure class="festabend__foto"><?php echo dct_foto_html( $dct_foto[0], 'halb-breit', $dct_foto[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure><?php endif; ?>
+			<div class="festabend__text<?php echo $dct_bild && ! $dct_allein ? ' hat-foto' : ''; ?>">
+				<div>
+					<h2><span class="festabend__jahr"><?php echo (int) $dct_a['jahr']; ?><i class="screen-reader-text">: </i></span><?php echo wp_kses_post( $dct_a['titel'] ); ?></h2>
+					<?php echo $dct_a['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- Inhalt der Seite ?>
+				</div>
+				<?php echo $dct_allein ? '' : $dct_bild; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 			</div>
-			<?php echo $dct_a['daten'] ? dct_abende_partien( $dct_a['daten'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo $dct_a['daten'] ? dct_abende_partien( $dct_a['daten'], $dct_allein ? $dct_bild : '' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 	<?php endforeach; ?>
 	<?php if ( trim( $dct_rest ) !== '' ) : ?><div class="abende__rest"><div class="entry-content"><?php echo $dct_rest; // phpcs:ignore WordPress.Security.EscapeOutput -- Inhalt der Seite ?></div></div><?php endif; ?>

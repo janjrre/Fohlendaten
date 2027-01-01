@@ -46,7 +46,7 @@ Zieht ein Verein um, kommt das neue Stadion in `daten/stadien.json`.
 
 ## Felder
 
-Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel`, `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`, `spieler` liest `fd_spieler` (Nummer der Datei in der Mediathek). `vergleich` nimmt dieselben Zahlen. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
+Beiträge: siehe `inc/felder.php`, jedes Feld ist dort erklärt. Seiten: `geschichte` und `grosse-abende` lesen `fd_kapitel` (je Zeile Jahr, Foto aus Mediathek oder Fotolager, Ausschnitt; bei zwei Abenden in einem Jahr zwei Zeilen), `transfers` liest `fd_transfers`, `saison` liest `fd_spiele`, `spieler` liest `fd_spieler` (Nummer der Datei in der Mediathek). `vergleich` nimmt dieselben Zahlen. Die Vorlage hängt an der Titelform der Seite, `page-pokal.php` gehört also zu `/pokal/`.
 
 ## Nach jedem Spieltag
 

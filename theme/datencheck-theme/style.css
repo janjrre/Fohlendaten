@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.118.0
+Version: 4.119.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2018,6 +2018,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .reise__tafel { max-width: 34rem; margin-top: 1.25rem; }
 .reise__wahl label { font-size: var(--t2); font-weight: 600; }
 .reise__wahl select { width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: .6rem 2rem .6rem .75rem; border: 2px solid #fff; border-radius: 0; font: 700 var(--t3)/1.2 var(--text); color: #fff; text-overflow: ellipsis; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1.4 1.4 7 7l5.6-5.6' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") calc(100% - .75rem) 52% / .85rem auto no-repeat var(--schwarz); }
+.reise__foto { margin-top: 1.25rem; } .reise__foto img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #16211c; } .reise__foto figcaption { margin-top: .5rem; } .reise__foto figcaption, .reise__foto figcaption a { color: var(--d-leise); } .reise__foto figcaption > span:first-child { color: var(--d-text); }
 .reise__ort { min-height: 17rem; margin-top: 1.25rem; }
 .reise__ort h2 { font-size: var(--g5); }
 .reise__weg { margin-top: .25rem; color: var(--d-text); }
@@ -2075,8 +2076,10 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 @media (min-width: 48rem), (min-width: 35rem) and (orientation: landscape) and (max-height: 30rem) {
 	.reise__oben { display: grid; grid-template-columns: minmax(min-content, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(1.5rem, 4vw, 4rem); padding-top: 3rem; }
 	.reise h1 { font-size: var(--g6); }
-	.reise__bild { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+	.reise__bild { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin-top: 0; }
 	.reise__blick { max-width: 30rem; }
+	/* Die Karte bleibt stehen, solange daneben noch etwas zu lesen ist. */
+	@media (min-height: 34rem) { .reise__bild { position: -webkit-sticky; position: sticky; top: 1rem; } }
 	.reise__karte { height: calc(100vh - 16.25rem); height: calc(100svh - 16.25rem); min-height: 24rem; max-height: 54rem; margin-inline: 0; }
 	.reise__stand { left: 0; }
 	.reise__mond text { font-size: 18px; }
@@ -2222,7 +2225,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .festabend { --vorn: var(--gruen); --hinten: var(--schwarz); --mitte: var(--schwarz); --leise: var(--grau); --strich: var(--linie); display: grid; gap: 1.5rem; padding: 2.5rem var(--seite); border-top: 1px solid var(--linie); scroll-margin-top: 3.75rem; }
 .festabend h2 { font-size: var(--g5); }
 .festabend__jahr { display: block; margin-bottom: .1em; font-size: var(--g3); color: var(--vorn); }
-.festabend__text > p { max-width: 34em; margin-top: .9rem; }
+.festabend__text > div > p { max-width: 34em; margin-top: .9rem; }
 .festabend .wege { max-width: 30rem; margin-top: 1.25rem; }
 .festabend__foto { margin-top: 1.5rem; } .festabend__foto img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); } .festabend__foto figcaption { margin-top: .5rem; }
 .festabend__partien { display: grid; gap: 2rem; align-content: start; min-width: 0; }
@@ -2248,10 +2251,13 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .festabend.ist-titel { --vorn: #fff; --mitte: #fff; --leise: #fff; --strich: rgb(255 255 255 / .3); --grund: var(--gruen); --linie: rgb(255 255 255 / .4); border: 0; background: var(--gruen); color: #fff; } .festabend.ist-titel :focus-visible { outline-color: #fff; } .festabend.ist-titel .bildtext, .festabend.ist-titel .bildtext * { color: #fff; }
 .ist-titel + .festabend:not(.ist-titel) { border-top: 0; } .ist-titel + .festabend.ist-titel { border-top: 1px solid var(--linie); }
 .abende__rest { padding: 0 var(--seite) 3rem; } .abende__rest .entry-content { display: block; max-width: 44rem; margin: 0; padding: 0; }
-@media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele li span { font-stretch: 88%; } }
+@media (max-width: 24.3rem) { .abende__kopf li span, .partie__spiele :is(li span, p) { font-stretch: 88%; } }
 @media (max-width: 22.4rem) { .abende__kopf ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .partie__spiele { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 /* Hin- und Rückspiel: Ort, Datum und Tore stehen links und rechts auf einer Höhe, auch wenn eine Zeile umbricht. */
 @media (min-width: 22.41rem) { @supports (grid-template-rows: subgrid) { .partie__spiele { align-content: start; } .partie__spiele > div { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; } } }
+/* Bei einem einzigen Spiel steht das Foto neben den Toren, auf dem Tablet sonst neben dem Text. */
+.partie__spiele.hat-foto { --spalten: minmax(0, 1fr); } @media (min-width: 40rem) { .partie__spiele.hat-foto { --spalten: minmax(0, 4fr) minmax(0, 5fr); grid-template-rows: auto auto auto 1fr; } .partie__spiele.hat-foto > * { grid-area: 1 / 1 / span 4; } .partie__spiele.hat-foto > .festabend__foto { grid-column: 2; margin-top: .25rem; } }
+@media (min-width: 40rem) and (max-width: 59.99rem) { .festabend__text.hat-foto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); gap: 1.75rem; } .festabend__text.hat-foto > .festabend__foto { margin-top: .4rem; } }
 @media (min-width: 40rem) { .abende__kopf ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; } .partie__spiele li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: .5rem; } } @media (min-width: 52rem) { .abende__kopf ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 60rem) {
 	.abende { --tor: 1.5rem; }
@@ -3298,7 +3304,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.prognose__knopf, .halten__stand, .nur-js, .hinweis__wege { display: none !important; } .prognose__kopf, .weg100, .prognose__weg { background: none !important; } .prognose__kopf { grid-template-columns: minmax(0, 1fr) 15rem !important; } .hanteln li, .halten li, .probe li { break-inside: avoid; } .hanteln > div { position: static !important; }
 	.abpfiff__kopf { background: none !important; } .abpfiff__kopf :is(h1, h2, header p, .unterzeile, .abpfiff__feld span, .abpfiff__achse span) { color: #000 !important; } .abpfiff__tafel button, .tabellenwahl, .kalender, .abpfiff__knopf, .torzeit__knopf, .torjaeger__knopf, .torjaeger__auswahl { display: none !important; } .abpfiff__tafel { grid-template-columns: repeat(3, 9rem) !important; } .abpfiff__tafel p { background: none !important; border: 2px solid #000; color: #000 !important; } .abpfiff__feld .ist-bisher path { stroke: var(--gruen) !important; } .abpfiff__feld .hilfe { stroke: #bbb !important; } .abpfiff__feld .lauf__zeiger, .abpfiff__feld .lauf__zeiger::after { background: #000 !important; } .abpfiff__spiele li, .viertel { break-inside: avoid; }
 	:is(.torzeit__kopf, .torzeit__warten) { background: none !important; } :is(.torzeit__kopf, .torzeit__warten) :is(h1, h2, b, button, p, span, small, .torzeit__legende li) { color: #000 !important; } .torzeit__uhr button, .torzeit__bild input, .torzeit__mehr { display: none !important; } .torzeit__uhr b { min-width: 0; } .torzeit__saeulen i { --schwarz: #fff; } .torzeit__saeulen .ist-da { --alt: #000; --neu: #000; } .torzeit__zeiger, .torzeit__zeiger::after, .torzeit__warten i { background: #000 !important; } .torzeit :is(li, i) { break-inside: avoid; } .torzeit__saeulen, .torzeit__zeiger, .torzeit__warten i, .torzeit__viertel i, .torzeit__legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-	.festabend.ist-titel { --vorn: var(--gruen); --mitte: #000; --leise: #000; --strich: #bbb; --grund: #fff; --linie: #bbb; border-top: 1px solid #bbb; background: none !important; color: #000 !important; } .festabend.ist-titel .bildtext, .festabend.ist-titel .bildtext * { color: #000; } .partie__kurve > div, .partie__kurve > div::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .partie, .abende__kopf li { break-inside: avoid; }
+	.festabend.ist-titel { --vorn: var(--gruen); --mitte: #000; --leise: #000; --strich: #bbb; --grund: #fff; --linie: #bbb; border-top: 1px solid #bbb; background: none !important; color: #000 !important; } .festabend.ist-titel .bildtext, .festabend.ist-titel .bildtext * { color: #000; } .partie__kurve > div, .partie__kurve > div::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .partie, .festabend__text, .abende__kopf li { break-inside: avoid; }
 	.pokale__kopf, .jahre { background: none !important; } :is(.pokale__kopf, .jahre) * { color: #000 !important; } .jahre__saeulen i::before, .jahre__saeulen i::after { background: var(--gruen) !important; } .jahre__da { display: none; } .jahre__saeulen .ist-pokal::before, .jahre__saeulen .ist-europa::after { background: #000 !important; } .jahre__marken li { border-color: #bbb; } .jahre__karte, .pokale__breit { display: none !important; } .stufe, .elfmeter li, .endspiele li { break-inside: avoid; }
 	.blaettern, .dazu, .stoebern--reihe, .stoebern > .suche, .lauf [data-bild], .zeiten__fuss .pfeil, .trainer__sort, .trainer__foto { display: none !important; }
 	.raetsel.raetsel, .raetsel__fuss.raetsel__fuss { background: none !important; } .raetsel * { color: #000 !important; } .raetsel path { stroke: var(--gruen); } .raetsel .hilfe { stroke: #8d9a92; } .raetsel__tipp { display: none; }
@@ -5519,6 +5525,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	:is(.profi, .mann__kopf, .chronik, .daheim, .reise, .jedes, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette, .suche__zeile, .blaettern--zahl, .nav-links, .geraet) :is(h1, h2, h3, p, a, span, b, small, label, button, li, dt, dd, time, summary, text) { color: #000 !important; }
 	.knopf, .suche__zeile button, .page-numbers.current { background: none !important; color: #000 !important; outline: 1px solid #000; outline-offset: -1px; }
 	:is(.profis__spiele, .gegnerband__balken, .reise__bilanz, .ist-schwer) :is(i, span, b), .ist-schwer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+	.reise__blick, .reise__lauf, .reise__wahl { display: none !important; } .reise__bild { position: static; }
 	.vorwand a, .treffer li a { background: none !important; color: #000 !important; outline: 1px solid #bbb; outline-offset: -1px; print-color-adjust: economy; -webkit-print-color-adjust: economy; } .vorwand a :is(b, span), .treffer li a * { color: #000 !important; } .vorwand [aria-current] { outline: 2px solid #000; } .treffer .gesicht { display: none; }
 	.zeiten__raster li:not(.ist-pokal) > :not(h3) :is(b, span) { color: #fff !important; }
 	.gegen li.ist-n > b:not([data-i]) { background: #e6ebe8 !important; } .wand__quelle a { color: #000; }
