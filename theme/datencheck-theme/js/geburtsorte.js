@@ -3,7 +3,7 @@
 	const main = document.querySelector( '.wiege' ), d = JSON.parse( document.getElementById( 'w-daten' )?.textContent || 'null' );
 	if ( ! main || ! d ) return;
 	const $ = ( s ) => main.querySelector( s ), karte = $( '.wiege__karte' ), regler = $( '.wiege__regler input' ), knoepfe = [ ...main.querySelectorAll( '[data-schritt]' ) ], kreis = $( '.wiege__da' ), liste = $( '[data-liste]' ), ohne = $( '[data-ohne]' ), ansage = $( '[data-ansage]' );
-	const leute = d.leute.map( ( [ id, name, ort, km, x, y, seite, bild, saisons, weg ] ) => ( { id, name, ort, km, x, y, seite, bild, saisons: new Set( saisons ), weg } ) );
+	const leute = d.leute.map( ( [ id, name, ort, km, x, y, seite, bild, saisons, weg, hier ] ) => ( { id, name, ort, km, x, y, seite, bild, saisons: new Set( saisons ), weg, hier } ) );
 	const WORT = 'null einem zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split( ' ' );
 	const el = ( n, t ) => { const e = document.createElement( n ); if ( t ) e.textContent = t; return e; };
 	const zeit = ( j ) => `${ j }/${ String( ( j + 1 ) % 100 ).padStart( 2, '0' ) }`, zahl = ( km ) => ( km >= 1000 ? Math.round( km / 10 ) * 10 : km ).toLocaleString( 'de-DE' );
@@ -14,13 +14,14 @@
 	const ring = ( l ) => { kreis.removeAttribute( 'hidden' ); kreis.setAttribute( 'cx', l.x ); kreis.setAttribute( 'cy', l.y ); };
 	const sage = ( text ) => { clearTimeout( gleich ); gleich = setTimeout( () => { ansage.textContent = text; }, 500 ); };
 
-	/* Die Karteikarte unter dem Regler. */
+	/* Die Karteikarte: am Handy gleich unter der Karte, am Computer unter dem Regler. */
 	const zeige = ( l ) => {
 		wer = l;
 		ring( l );
 		$( '[data-name]' ).replaceChildren( name( l ) );
 		$( '[data-ort]' ).textContent = l.ort;
 		$( '[data-weg]' ).textContent = l.weg;
+		$( '[data-hier]' ).textContent = `In Gladbach ${ l.hier }`;
 		const gesicht = $( '[data-gesicht]' );
 		$( '.wiege__wer' ).classList.toggle( 'ohne-bild', ! l.bild );
 		if ( l.bild ) { const b = el( 'img' ); b.src = l.bild; b.alt = ''; b.width = b.height = 160; b.className = 'gesicht'; gesicht.replaceChildren( b ); } else gesicht.replaceChildren();
@@ -31,7 +32,7 @@
 		jahr = Math.min( +regler.max, Math.max( +regler.min, j ) );
 		const team = leute.filter( ( l ) => l.saisons.has( jahr ) ), n = team.length, fehlen = d.ohne[ jahr ] || 0;
 		if ( ! n ) return;
-		const mitte = Math.round( ( team[ ( n - 1 ) >> 1 ].km + team[ n >> 1 ].km ) / 2 ), satz = `Die Hälfte der Mannschaft ist höchstens ${ zahl( mitte ) } Kilometer entfernt geboren.`;
+		const mitte = Math.round( ( team[ ( n - 1 ) >> 1 ].km + team[ n >> 1 ].km ) / 2 ), satz = `Die Hälfte der Mannschaft ist${ fehlen ? ', soweit wir es wissen,' : '' } höchstens ${ zahl( mitte ) } Kilometer entfernt geboren.`;
 		regler.value = jahr;
 		regler.setAttribute( 'aria-valuetext', `${ zeit( jahr ) }, die Hälfte höchstens ${ zahl( mitte ) } Kilometer` );
 		knoepfe.forEach( ( k ) => k.setAttribute( 'aria-disabled', String( +k.dataset.schritt < 0 ? jahr === +regler.min : jahr === +regler.max ) ) );

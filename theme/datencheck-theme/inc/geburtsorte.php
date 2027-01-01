@@ -121,11 +121,11 @@ function dct_wiege_jahre() {
 	return $aus;
 }
 
-/** Wie viel Prozent in diesen Spielzeiten höchstens 100 Kilometer entfernt geboren wurden. */
-function dct_wiege_nah( $von, $bis ) {
+/** Wie viel Prozent in diesen Spielzeiten höchstens 100 Kilometer entfernt geboren wurden, mit $gruppe 2 mehr als 600. */
+function dct_wiege_nah( $von, $bis, $gruppe = 0 ) {
 	$j = array_filter( dct_wiege_jahre(), fn( $k ) => $k >= $von && $k <= $bis, ARRAY_FILTER_USE_KEY );
 	$n = array_sum( array_map( fn( $z ) => $z[0] + $z[1] + $z[2], $j ) );
-	return $n ? (int) round( 100 * array_sum( array_column( $j, 0 ) ) / $n ) : 0;
+	return $n ? (int) round( 100 * array_sum( array_column( $j, $gruppe ) ) / $n ) : 0;
 }
 
 /** „12 Kilometer“, ab tausend auf zehn gerundet. */
@@ -165,12 +165,15 @@ function dct_wiege_laender() {
 	return $aus;
 }
 
+/** Stadtteile, die bei ihrer Stadt mitzählen. */
+const DCT_WIEGE_STADTTEILE = array( 'West-Berlin' => 'Berlin', 'Berlin-Buch' => 'Berlin', 'Altenessen' => 'Essen', 'Pasing' => 'München', 'Wanheimerort' => 'Duisburg', 'Enfield (London)' => 'London' );
+
 /** Orte mit mindestens so vielen Spielern, ohne Mönchengladbach: Ort => array( Kürzel der Spieler ). */
 function dct_wiege_orte( $ab = 3 ) {
 	$aus = array();
 	foreach ( dct_wiege_liste() as $id => $e ) {
 		if ( $e['km'] ) {
-			$aus[ str_replace( array( 'West-Berlin', 'Berlin-Buch' ), 'Berlin', $e['o'] ) ][] = $id;
+			$aus[ DCT_WIEGE_STADTTEILE[ $e['o'] ] ?? $e['o'] ][] = $id;
 		}
 	}
 	$aus = array_filter( $aus, fn( $l ) => count( $l ) >= $ab );
@@ -219,13 +222,13 @@ function dct_wiege_zeile( $e ) {
 	return '<li data-wer="' . esc_attr( $e['id'] ) . '"><b>' . esc_html( $e['km'] ? number_format( $e['km'] >= 1000 ? round( $e['km'], -1 ) : $e['km'], 0, ',', '.' ) : '0' ) . '<span> km</span></b><span>' . dct_gladbacher_link( $e ) . '<small>' . esc_html( dct_wiege_ort( $e ) ) . '</small></span></li>';
 }
 
-/** Für das Skript: „ohne“ zählt je Saison, von wem der Ort fehlt, „leute“ in der Reihenfolge von dct_wiege_liste(): Kürzel, Name, Ort, Kilometer, x, y, Adresse, Porträt, Spielzeiten, Weg. */
+/** Für das Skript: „ohne“ zählt je Saison, von wem der Ort fehlt, „leute“ in der Reihenfolge von dct_wiege_liste(): Kürzel, Name, Ort, Kilometer, x, y, Adresse, Porträt, Spielzeiten, Weg, Zeit in Gladbach. */
 function dct_wiege_skript() {
 	$aus = array();
 	foreach ( dct_wiege_liste() as $id => $e ) {
 		$bild  = preg_match( '/src="([^"]+)"/', dct_lager_gesicht( $id ), $m ) ? html_entity_decode( $m[1] ) : '';
 		$url   = dct_gladbacher_url( $id );
-		$aus[] = array( $id, $e['n'], dct_wiege_ort( $e ), $e['km'], $e['x'], $e['y'], $url ? wp_make_link_relative( $url ) : '', $bild ? wp_make_link_relative( $bild ) : '', array_values( array_filter( $e['j'], fn( $j ) => $j >= 1965 ) ), dct_wiege_weg( $e ) );
+		$aus[] = array( $id, $e['n'], dct_wiege_ort( $e ), $e['km'], $e['x'], $e['y'], $url ? wp_make_link_relative( $url ) : '', $bild ? wp_make_link_relative( $bild ) : '', array_values( array_filter( $e['j'], fn( $j ) => $j >= 1965 ) ), dct_wiege_weg( $e ), dct_gladbacher_zeit( $e ) );
 	}
 	return array( 'ohne' => (object) array_filter( array_map( fn( $z ) => $z[3], dct_wiege_jahre() ) ), 'leute' => $aus );
 }
@@ -245,7 +248,7 @@ function dct_wiege_erzaehlt() {
 		'uli-kohn'           => 'Mit ungefähr acht Jahren floh er mit der Familie über das Eis des Haffs. Drei Jahre lebten sie in einem Flüchtlingslager in Dänemark, danach bei einer Tante in Hessen.',
 		'breel-embolo'       => 'Als er drei war, ging seine Mutter in die Schweiz. Ungefähr zwei Jahre später durfte er nachkommen. Aufgewachsen ist er in Basel.',
 		'jordan-siebatcheu'  => 'Noch vor seinem ersten Geburtstag zog die Familie nach Reims. Er spielte zuerst für Frankreichs U21 und dann für das Land, in dem er geboren ist.',
-		'karl-heinz-muelhausen' => 'Er hat nie für einen anderen Oberligaklub gespielt. Später trainierte er den Nachwuchs und saß unter zwei Präsidenten im Vorstand.',
+		'karl-heinz-muelhausen' => 'Er hat nie für einen anderen Oberligaklub gespielt. 1964 ging er zu Hannover 96, war dort mit 30 Jahren Cheftrainer und saß später unter zwei Präsidenten im Vorstand.',
 	);
 }
 

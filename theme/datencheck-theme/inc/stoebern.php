@@ -36,6 +36,7 @@ function dct_werkzeuge() {
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
 		'elfmeter'        => array( 'Vom Punkt', 'Alle Elfmeter seit 1965 in einem Tor', 'elfmeter elfer strafstoss strafstoesse elfmeterpunkt elfmeterschuetze elfmeterschuetzen punkt verschossen verwandelt', 'dunkel' ),
 		'geburtsorte'     => array( 'Die Geburtsorte', 'Jeder Gladbacher auf einer Karte, in deren Mitte Mönchengladbach liegt', 'geburtsort geburtsorte geboren herkunft heimat woher land laender ausland nationalitaet karte weltkarte stadt stadtkind einheimisch', 'dunkel' ),
+		'frauen'          => array( 'Die Frauen', '23 Spielzeiten, vier Ligen, zweimal Bundesliga und dazwischen kaum ein Jahr Ruhe', 'frauen frauenfussball fussballerinnen damen frauenmannschaft frauen-bundesliga grenzlandstadion spielerin spielerinnen maedchen juniorinnen', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
@@ -83,7 +84,7 @@ function dct_regale() {
 			'geschichte',
 			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
-			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'fotos' ),
+			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'fotos' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
 		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),
@@ -200,6 +201,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_vompunkt_silhouette();
 		case 'geburtsorte':
 			return dct_wiege_silhouette();
+		case 'frauen':
+			return dct_frauen_silhouette();
 		case 'ueberraschungen':
 			return dct_chancen_silhouette();
 		case 'saisonschal':
@@ -414,6 +417,9 @@ function dct_werkzeug_fund( $w ) {
 			return 'Zehn Präsidenten, neun Manager, zwölf Trikots: Seit 1949 liegt alles übereinander wie in einem Bohrkern.';
 		case 'jahrhundertelf':
 			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Wen würdest du tauschen?';
+		case 'frauen':
+			$s = dct_frauen_spielzeiten();
+			return $s ? ucfirst( dct_mal( count( array_filter( array_column( $s, 'dann' ) ) ) ) ) . ' in ' . count( $s ) . ' Jahren ging es eine Liga rauf oder runter. Einmal mit ' . implode( ':', $s[2008]['tore'] ) . ' Toren, einmal mit ' . implode( ':', $s[2018]['tore'] ) . '.' : $w['text'] . '.';
 		case 'geburtsorte':
 			$n = array_reverse( dct_wiege_liste(), true );
 			return $n ? count( array_filter( $n, fn( $e ) => 0 === $e['km'] ) ) . ' sind in der Stadt geboren, ' . current( $n )['n'] . ' in ' . current( $n )['o'] . '. Jeder ist ein Punkt auf einer Karte, in deren Mitte Mönchengladbach liegt.' : $w['text'] . '.';
@@ -537,7 +543,7 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

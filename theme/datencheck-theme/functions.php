@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.101.0' );
+define( 'DCT_VERSION', '4.102.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -74,6 +74,7 @@ require get_template_directory() . '/inc/pfeife.php';
 require get_template_directory() . '/inc/monatstor.php';
 require get_template_directory() . '/inc/vompunkt.php';
 require get_template_directory() . '/inc/geburtsorte.php';
+require get_template_directory() . '/inc/frauen.php';
 require get_template_directory() . '/inc/jahrhundert.php';
 require get_template_directory() . '/inc/amt.php';
 require get_template_directory() . '/inc/vorzeit.php';

@@ -470,7 +470,7 @@ for ( const s of liste( 'WIEGE' ) ) {
 		const siebzig = await lies();
 		melde( heil( siebzig ) && siebzig.saison === '1970/71' && siebzig.name === 'Klaus-Dieter Sieloff' && siebzig.ort.startsWith( 'Tilsit, heute Sowetsk' ) && siebzig.da === 'klaus-dieter-sieloff' && await p.evaluate( () => document.activeElement.dataset.schritt === '1' ), `${ s } ${ w }: Die Knöpfe gehen Saison für Saison, gezeigt wird, wer am weitesten weg geboren ist` );
 		/* Ein Tipp auf den Punkt von Craig Moore, der 1970 noch gar nicht dabei war. */
-		const ort = await p.evaluate( () => { const k = document.querySelector( '.wiege__karte' ); k.parentElement.scrollIntoView( { block: 'center' } ); const m = JSON.parse( document.getElementById( 'w-daten' ).textContent ).leute.find( ( l ) => l[ 0 ] === 'craig-moore' ), n = k.getScreenCTM(); return [ n.a * m[ 4 ] + n.e, n.d * m[ 5 ] + n.f, m[ 4 ], m[ 5 ] ]; } );
+		const ort = await p.evaluate( () => { const k = document.querySelector( '.wiege__karte' ); scrollBy( 0, k.getBoundingClientRect().top - 60 ); const m = JSON.parse( document.getElementById( 'w-daten' ).textContent ).leute.find( ( l ) => l[ 0 ] === 'craig-moore' ), n = k.getScreenCTM(); return [ n.a * m[ 4 ] + n.e, n.d * m[ 5 ] + n.f, m[ 4 ], m[ 5 ] ]; } );
 		await p.mouse.click( ort[ 0 ], ort[ 1 ] );
 		const moore = await lies();
 		melde( moore.name === 'Craig Moore' && moore.ort === 'Sydney, Australien' && moore.weg.startsWith( '16.600 Kilometer' ) && moore.x === ort[ 2 ] && moore.y === ort[ 3 ] && moore.saison === '1970/71' && moore.hash === '#craig-moore', `${ s } ${ w }: Ein Tipp auf einen Punkt zeigt den Spieler, die Saison bleibt` );

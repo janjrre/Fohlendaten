@@ -34,7 +34,7 @@ function dct_vompunkt_liste() {
 	return $aus;
 }
 
-/** Alle Schützen, die meisten verwandelten zuerst: wer, name, kurz, n (verwandelt), v (verschossen), folge (1 drin, 0 nicht), von und bis (Jahr). */
+/** Alle Schützen, die meisten verwandelten zuerst: wer, name, kurz, n (verwandelt), v (verschossen), folge (1 drin, 0 nicht), von und bis (Jahr), alt und neu (vor und seit Sommer 1999). */
 function dct_vompunkt_schuetzen() {
 	static $aus = null;
 	if ( null !== $aus ) {
@@ -43,10 +43,11 @@ function dct_vompunkt_schuetzen() {
 	$aus = array();
 	foreach ( dct_vompunkt_liste() as $e ) {
 		$jahr = intdiv( dct_tag( $e['zeit'] ), 10000 );
-		$s    = $aus[ $e['wer'] ] ?? array( 'wer' => $e['wer'], 'name' => dct_torjaeger_name( $e['wer'] ), 'kurz' => dct_duell_kurz( str_replace( ', ', '-', $e['wer'] ) ), 'n' => 0, 'v' => 0, 'folge' => array(), 'von' => $jahr );
+		$s    = $aus[ $e['wer'] ] ?? array( 'wer' => $e['wer'], 'name' => dct_torjaeger_name( $e['wer'] ), 'kurz' => dct_duell_kurz( str_replace( ', ', '-', $e['wer'] ) ), 'n' => 0, 'v' => 0, 'folge' => array(), 'von' => $jahr, 'alt' => false, 'neu' => false );
 		++$s[ $e['drin'] ? 'n' : 'v' ];
 		$s['folge'][]       = (int) $e['drin'];
 		$s['bis']           = $jahr;
+		$s[ $e['saison'] < 1999 ? 'alt' : 'neu' ] = true;
 		$aus[ $e['wer'] ] = $s;
 	}
 	uasort( $aus, fn( $a, $b ) => array( $b['n'], $a['v'], $a['name'] ) <=> array( $a['n'], $b['v'], $b['name'] ) );
@@ -184,9 +185,15 @@ function dct_vompunkt_reihe( $folge ) {
 	return '<i class="vompunkt__reihe" aria-hidden="true">' . implode( '', array_map( fn( $d ) => $d ? '<i></i>' : '<i class="ist-fehl"></i>', $folge ) ) . '</i>';
 }
 
+/** Was über die Fehlschüsse bekannt ist: bis Sommer 1999 alle aus der Bundesliga, danach nur, was wir einzeln gefunden haben. */
+function dct_vompunkt_fehl( $s ) {
+	$einzeln = in_array( $s['name'], array( 'Raffael', 'Martin Stranzl' ), true );
+	return ( $s['v'] ? ', ' . $s['v'] . ' verschossen' : '' ) . ( $s['neu'] ? ( $einzeln ? ', mindestens einer verschossen' : ', Fehlschüsse ' . ( $s['alt'] ? 'ab 1999 ' : '' ) . 'nicht bekannt' ) : '' );
+}
+
 /** Eine Zeile der Rangliste. */
 function dct_vompunkt_zeile( $s ) {
-	return '<li data-wer="' . esc_attr( $s['kurz'] ) . '"><b>' . (int) $s['n'] . '</b><div><h3>' . dct_torseite_link( $s ) . ' <small>' . esc_html( ( $s['von'] === $s['bis'] ? $s['von'] : $s['von'] . "\u{a0}bis\u{a0}" . $s['bis'] ) . ( $s['v'] ? ', ' . $s['v'] . ' verschossen' : '' ) . ( $s['bis'] > 1999 ? ', Fehlschüsse ' . ( $s['von'] < 1999 ? 'ab 1999 ' : '' ) . 'nicht bekannt' : '' ) ) . '</small></h3>' . dct_vompunkt_reihe( $s['folge'] ) . '</div></li>';
+	return '<li data-wer="' . esc_attr( $s['kurz'] ) . '"><b>' . (int) $s['n'] . '</b><div><h3>' . dct_torseite_link( $s ) . ' <small>' . esc_html( ( $s['von'] === $s['bis'] ? $s['von'] : $s['von'] . "\u{a0}bis\u{a0}" . $s['bis'] ) . dct_vompunkt_fehl( $s ) ) . '</small></h3>' . dct_vompunkt_reihe( $s['folge'] ) . '</div></li>';
 }
 
 /** Elfmeter in der Liga je Spielzeit: Jahr => array( für Gladbach, gegen Gladbach ). */

@@ -450,6 +450,33 @@ function dct_tb_monatstor() {
 	);
 }
 
+/** „Die Frauen“: die Treppe durch vier Ligen. */
+function dct_tb_frauen() {
+	$z = dct_frauen_spielzeiten();
+	if ( count( $z ) < 20 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die Frauen',
+		'rubrik' => count( $z ) . ' Spielzeiten, vier Ligen',
+		'jahr'   => '',
+		'fuss'   => 'Jedes Kästchen ist eine Saison. Grün: danach aufgestiegen',
+		'rechts' => function ( $bild ) use ( $z ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 384 / count( $z );
+			foreach ( DCT_FRAUEN_LIGEN as $l => $namen ) {
+				dct_tb_flaeche( $bild, 636, 75 + 120 * ( $l - 1 ), 530, 1, '#33443b' );
+				dct_tb_text( $bild, str_replace( "\u{ad}", '', $namen[1] ), 'text', 20, 636, 75 + 120 * ( $l - 1 ) + 62, '#dbe3de' );
+			}
+			$i = 0;
+			foreach ( $z as $s ) {
+				dct_tb_flaeche( $bild, (int) round( 782 + $b * $i++ ), 75 + 120 * ( $s['liga'] - 1 ), (int) round( $b - 3 ), 120, $s['dann'] > 0 ? '#46c983' : ( $s['dann'] < 0 ? '#ffffff' : '#3a5046' ) );
+			}
+		},
+		'spur'   => array( count( $z ) ),
+	);
+}
+
 /** „Die Geburtsorte“: die Karte mit Mönchengladbach in der Mitte, grün die Mannschaft von heute. */
 function dct_tb_wiege() {
 	$liste = dct_wiege_liste();

@@ -1,0 +1,136 @@
+<?php
+/**
+ * Seite „Die Frauen“ (/frauen/): Gladbachs Frauenmannschaft seit 2003, Saison für Saison als Treppe durch vier Ligen, die beiden Jahre in der Bundesliga Spiel für Spiel und der Stand zur Winterpause.
+ * Zahlen in daten/frauen.json. Nach der Saison dort eine Zeile an „spielzeiten“ hängen und „jetzt“ erneuern.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/** Die Ligen von oben nach unten: voller Name, kurzer Name mit weicher Trennstelle. */
+const DCT_FRAUEN_LIGEN = array(
+	1 => array( 'Bundesliga', "Bundes\u{ad}liga" ),
+	2 => array( '2. Bundesliga', '2. Liga' ),
+	3 => array( 'Regionalliga West', "Regional\u{ad}liga" ),
+	4 => array( 'Niederrheinliga', "Nieder\u{ad}rhein\u{ad}liga" ),
+);
+
+/** Die Datei mit allen Zahlen. */
+function dct_frauen_daten() {
+	static $d = null;
+	if ( null === $d ) {
+		$d = json_decode( (string) file_get_contents( get_theme_file_path( 'daten/frauen.json' ) ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- eigene Datei im Theme
+		$d = is_array( $d ) ? $d : array();
+	}
+	return $d;
+}
+
+/** Alle Spielzeiten, jede mit Ligastufe, Platz, Bilanz und der Richtung danach: 1 Aufstieg, -1 Abstieg, 0 geblieben. */
+function dct_frauen_spielzeiten() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
+	$aus  = array();
+	$alle = dct_frauen_daten()['spielzeiten'] ?? array();
+	foreach ( $alle as $i => $z ) {
+		$danach        = $alle[ $i + 1 ][1] ?? 2; // Nach der letzten fertigen Saison geht es in der zweiten Liga weiter.
+		$aus[ $z[0] ] = array(
+			'liga'  => $z[1],
+			'name'  => $z[2],
+			'platz' => $z[3],
+			's'     => $z[4],
+			'u'     => $z[5],
+			'n'     => $z[6],
+			'tore'  => array( $z[7], $z[8] ),
+			'p'     => $z[9],
+			'pokal' => $z[10],
+			'dann'  => $z[1] <=> $danach,
+		);
+	}
+	return $aus;
+}
+
+/** Die Treppe: jede Saison ein Kästchen in der Reihe ihrer Liga. Ab 75rem waagerecht, darunter senkrecht. */
+function dct_frauen_treppe() {
+	$z    = dct_frauen_spielzeiten();
+	$html = '<div class="frauen__treppe" style="--anzahl:' . ( count( $z ) + 1 ) . '"><p class="frauen__ligen" aria-hidden="true">';
+	foreach ( DCT_FRAUEN_LIGEN as $l => $namen ) {
+		$html .= '<span style="--l:' . $l . '">' . esc_html( $namen[1] ) . '</span>';
+	}
+	$html .= '</p><ol>';
+	$i     = 0;
+	foreach ( $z as $jahr => $s ) {
+		$wort  = array( 1 => ', Aufstieg', -1 => ', Abstieg', 0 => '' )[ $s['dann'] ];
+		$html .= '<li style="--i:' . ( ++$i ) . ';--l:' . (int) $s['liga'] . '"' . ( $s['dann'] ? ' class="' . ( $s['dann'] > 0 ? 'ist-auf' : 'ist-ab' ) . '"' : '' ) . '><small>' . dct_frauen_kurz( $jahr ) . '</small><b><span class="screen-reader-text">' . esc_html( $s['name'] . ', Platz ' ) . '</span>' . (int) $s['platz'] . '<span class="screen-reader-text">' . esc_html( $wort ) . '</span></b></li>';
+	}
+	$jetzt = dct_frauen_daten()['jetzt'] ?? null;
+	if ( $jetzt ) {
+		$html .= '<li style="--i:' . ( ++$i ) . ';--l:2" class="ist-offen"><small>' . dct_frauen_kurz( $jetzt['jahr'] ) . '</small><b><span class="screen-reader-text">2. Bundesliga, zur Winterpause Platz </span>' . dct_frauen_platz( $jetzt['tabelle'] ) . '</b></li>';
+	}
+	return $html . '</ol></div>';
+}
+
+/** Gladbachs Platz in einer Tabelle. */
+function dct_frauen_platz( $tabelle ) {
+	return (int) array_search( 'Gladbach', array_column( $tabelle, 0 ), true ) + 1;
+}
+
+/** „16/17“, die zweite Zahl lässt sich ausblenden. */
+function dct_frauen_kurz( $jahr ) {
+	return sprintf( '%02d<span>/%02d</span>', $jahr % 100, ( $jahr + 1 ) % 100 );
+}
+
+/** Ein Ergebnis mit Gladbachs Toren vorn, grün, grau oder schwarz. Was noch aussteht, bleibt ein Strich. */
+function dct_frauen_ergebnis( $e ) {
+	if ( ! $e ) {
+		return '<td><b class="ist-offen"><span aria-hidden="true">–</span><span class="screen-reader-text">noch nicht gespielt</span></b></td>';
+	}
+	return '<td><b class="' . ( $e[0] > $e[1] ? 'ist-s' : ( $e[0] === $e[1] ? 'ist-u' : 'ist-n' ) ) . '">' . (int) $e[0] . ':' . (int) $e[1] . '</b></td>';
+}
+
+/** Alle Gegner einer Saison, daneben die Ergebnisse zu Hause und auswärts. */
+function dct_frauen_tafel( $spiele, $titel ) {
+	$html = '<table class="frauen__tafel"><caption>' . esc_html( $titel ) . '</caption><thead><tr><th scope="col"><span class="screen-reader-text">Gegner</span></th><th scope="col">Zu Hause</th><th scope="col">Auswärts</th></tr></thead><tbody>';
+	foreach ( $spiele as $s ) {
+		$html .= '<tr><th scope="row">' . esc_html( $s[0] ) . '</th>' . dct_frauen_ergebnis( $s[1] ) . dct_frauen_ergebnis( $s[2] ) . '</tr>';
+	}
+	return $html . '</tbody></table>';
+}
+
+/** Siege, Unentschieden, Niederlagen und Tore aus einer Liste von Spielen. */
+function dct_frauen_bilanz( $spiele ) {
+	$b = array( 0, 0, 0, 0, 0 );
+	foreach ( $spiele as $s ) {
+		foreach ( array_filter( array( $s[1], $s[2] ) ) as $e ) {
+			++$b[ $e[0] > $e[1] ? 0 : ( $e[0] === $e[1] ? 1 : 2 ) ];
+			$b[3] += $e[0];
+			$b[4] += $e[1];
+		}
+	}
+	return $b;
+}
+
+/** Jedes Tor ein Punkt, die eigenen grün zuerst. */
+function dct_frauen_punkte( $tore ) {
+	return '<p class="frauen__punkte" aria-hidden="true">' . str_repeat( '<i></i>', $tore[0] ) . str_repeat( '<i class="ist-n"></i>', $tore[1] ) . '</p>';
+}
+
+/** Große Tage. Jeder Eintrag: wann, große Zahl, was sie zählt, Überschrift, Text, Quelle, Foto aus dem Lager (falls es da ist). */
+function dct_frauen_tage() {
+	return array(
+		array( '2020/21', '11', 'Tore', 'Torschützenkönigin und abgestiegen', 'Sarah Abu Sabbah schießt elf Tore, so viele wie sonst niemand in der Staffel Nord. Die ganze Mannschaft kommt auf 22. Gladbach wird trotzdem nur Sechster und muss gegen Hoffenheims zweite Mannschaft um die Liga spielen. 0:1, 1:2, abgestiegen.', array( 'Wikipedia', 'https://de.wikipedia.org/wiki/2._Frauen-Bundesliga_2020/21' ), 'frauen-abu-sabbah' ),
+		array( '11. Juni 2023', '9.000', 'Zuschauer', 'Aufstieg im großen Stadion', 'So viele hatten Gladbachs Frauen noch nie. Im Aufstiegsspiel gegen Elversberg schlägt Tichelkamp nach vier Minuten einen Freistoß von der Seitenlinie vors Tor, als Flanke gedacht, und der Ball ist drin. 2:1, eine Woche später noch ein 3:1. Drei der fünf Tore schießt Sarah Schmitz. Sie ist Polizistin und hatte wegen der Schichten schon einmal aufgehört.', array( 'DFB', 'https://www.dfb.de/news/detail/gladbach-aufstiegsheldin-schmitz-mit-fussball-fast-abgeschlossen-252675/' ), 'frauen-schmitz' ),
+		array( '25. Mai 2024', '80.+1', 'Minute', 'Mit dem schwächeren Fuß zum Titel', 'Die B-Juniorinnen stehen im Endspiel um die deutsche Meisterschaft. Gegen Hoffenheim steht es 0:0, die Nachspielzeit läuft, und alle rechnen mit der Verlängerung. Da schießt Mia Giesen aus 20 Metern. Sie habe es „einfach mal mit meinem schwächeren linken Fuß probiert“, sagt sie danach.', array( 'DFB', 'https://www.dfb.de/news/detail/siegtorschuetzin-giesen-darauf-haben-wir-die-gesamte-saison-hingearbeitet-261748' ), 'frauen-giesen' ),
+		array( '8. September 2024', '18', 'Elfmeter', 'Elfmeter bis zum Umfallen', 'Im Pokal ist der 1. FC Köln da, eine Liga höher. Nach der Verlängerung steht es 1:1, nach 18 Elfmetern 8:7. Den letzten hält Jil Frehse, 20 Jahre alt. Am nächsten Morgen hat sie ihren ersten richtigen Arbeitstag bei der Polizei. Gladbach schlägt auch noch Essen und kommt bis ins Viertelfinale.', array( 'DFB', 'https://www.dfb.de/news/detail/gladbachs-elfmeterheldin-frehse-am-ende-ist-es-ein-nervenspiel-264246' ), 'frauen-frehse' ),
+		array( '27. September 2026', '74.', 'Minute', 'Eine halbe Stunde lang besser als Bayern', 'Wieder im Borussia-Park, wieder Pokal, 6.608 Zuschauer. Mia Giesen köpft an die Latte, mit der letzten Aktion vor der Pause trifft Luca Graf. Bis zur 74. Minute führt der Zweitligist gegen den FC Bayern. Dann kommen zwei Ecken, beide macht Vanessa Gilles rein, 1:2.', array( 'FC Bayern', 'https://fcbayern.com/frauen/de/news/spielberichte/2026/09/spielbericht-borussia-moenchengladbach-fc-bayern-frauen' ), 'frauen-bayern-2026' ),
+	);
+}
+
+/** Kleine Treppe für die Kachel im Archiv und auf der Startseite. */
+function dct_frauen_silhouette() {
+	$html = '<svg class="frauen__klein" viewBox="0 0 240 120" aria-hidden="true" focusable="false">';
+	$i    = 0;
+	foreach ( dct_frauen_spielzeiten() as $s ) {
+		$html .= '<rect x="' . round( 5 + 10 * $i++, 1 ) . '" y="' . ( 6 + 28 * ( $s['liga'] - 1 ) ) . '" width="8" height="24"' . ( $s['dann'] > 0 ? ' class="ist-auf"' : '' ) . '/>';
+	}
+	return $html . '</svg>';
+}

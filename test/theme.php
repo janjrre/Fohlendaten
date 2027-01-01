@@ -1407,6 +1407,16 @@ $pruefe( 'Geburtsorte: Entfernungen und Richtungen', array_map( fn( $id ) => dct
 $pruefe( 'Geburtsorte: Zwei Punkte liegen nie aufeinander, alle im Kreis', array( count( array_unique( array_map( fn( $e ) => $e['x'] . '|' . $e['y'], $t_wl ) ) ) === count( $t_wl ), max( array_map( fn( $e ) => hypot( $e['x'], $e['y'] ), $t_wl ) ) < 504 ), array( true, true ) );
 $pruefe( 'Geburtsorte: Jede Saison seit 1965, die Gruppen ergeben den Kader, früher mehr aus der Nähe', array( array_keys( $t_wj ) === range( 1965, (int) array_key_last( $t_wj ) ), array_sum( array_slice( $t_wj[1970], 0, 4 ) ), dct_wiege_nah( 1965, 1974 ) > 3 * dct_wiege_nah( 2016, 2025 ) ), array( true, count( array_filter( dct_gladbacher(), fn( $e ) => in_array( 1970, $e['j'], true ) ) ), true ) );
 $pruefe( 'Geburtsorte: Jede Geschichte gehört zu einem Punkt, der Steckbrief führt hin', array( array_diff_key( dct_wiege_erzaehlt(), $t_wl ), str_contains( dct_wiege_verweis( 'allan-simonsen' ), '/geburtsorte/#allan-simonsen">543' ), str_contains( dct_wiege_verweis( 'guenter-netzer' ), 'aus der Stadt' ), dct_wiege_verweis( 'gibtesnicht' ) ), array( array(), true, true, '' ) );
+$pruefe( 'Geburtsorte: Stadtteile zählen bei ihrer Stadt mit', array_map( fn( $o ) => count( dct_wiege_orte()[ $o ] ?? array() ) > count( array_filter( $t_wl, fn( $e ) => $o === $e['o'] ) ), array( 'Berlin', 'Essen', 'München', 'Duisburg', 'London' ) ), array( true, true, true, true, true ) );
+// Die Frauen
+$t_fz = dct_frauen_spielzeiten();
+$t_fb = dct_frauen_daten()['bundesliga'];
+$pruefe( 'Frauen: Keine Saison fehlt, Siege und Unentschieden ergeben die Punkte', array( array_keys( $t_fz ) === range( 2003, 2002 + count( $t_fz ) ), array_filter( $t_fz, fn( $z ) => 3 * $z['s'] + $z['u'] !== $z['p'] ) ), array( true, array() ) );
+$pruefe( 'Frauen: Die Spiele der Bundesligajahre ergeben die Tabelle', array_map( fn( $j ) => dct_frauen_bilanz( $t_fb[ $j ] ), array( 2016, 2018 ) ), array_map( fn( $j ) => array( $t_fz[ $j ]['s'], $t_fz[ $j ]['u'], $t_fz[ $j ]['n'], $t_fz[ $j ]['tore'][0], $t_fz[ $j ]['tore'][1] ), array( 2016, 2018 ) ) );
+$t_fj = dct_frauen_daten()['jetzt'];
+$t_ft = $t_fj['tabelle'][ dct_frauen_platz( $t_fj['tabelle'] ) - 1 ];
+$pruefe( 'Frauen: Die Spiele der laufenden Saison ergeben Gladbachs Zeile, die Tabelle ist sortiert', array( dct_frauen_bilanz( $t_fj['spiele'] ), array_column( $t_fj['tabelle'], 7 ) ), array( array_slice( $t_ft, 2, 5 ), ( function ( $p ) { rsort( $p ); return $p; } )( array_column( $t_fj['tabelle'], 7 ) ) ) );
+$pruefe( 'Frauen: Sechsmal rauf, viermal runter', array( count( array_filter( $t_fz, fn( $z ) => 1 === $z['dann'] ) ), count( array_filter( $t_fz, fn( $z ) => -1 === $z['dann'] ) ) ), array( 6, 4 ) );
 // Tore des Monats
 $t_mt = dct_monatstore();
 $pruefe( 'Tore des Monats: 36 von Gladbach, jedes mit Spielstand, 33 mit Minute und Link, drei Testspiele', array( count( $t_mt ), count( array_filter( $t_mt, fn( $t ) => $t['zum'] ) ), count( array_filter( $t_mt, fn( $t ) => $t['min'] && $t['url'] ) ), count( array_filter( $t_mt, fn( $t ) => 'Testspiel' === $t['wett'] ) ) ), array( 36, 36, 33, 3 ) );

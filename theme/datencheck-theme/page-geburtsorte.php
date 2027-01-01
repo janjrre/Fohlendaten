@@ -35,18 +35,19 @@ while ( have_posts() ) :
 				<?php echo dct_wiege_karte( $dct_jahr, $dct_da ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Klassen ?>
 				<figcaption>Jeder Ring ist zehnmal so weit weg wie der davor, deshalb sieht die Welt so verbogen aus. Die Himmelsrichtungen stimmen.</figcaption>
 			</figure>
+			<div class="wiege__wer<?php echo dct_lager_gesicht( $dct_da ) ? '' : ' ohne-bild'; ?>">
+				<span class="wiege__gesicht" data-gesicht><?php echo str_replace( 'loading="lazy"', 'loading="eager"', dct_lager_gesicht( $dct_da ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span>
+				<div>
+					<h2 data-name><?php echo dct_gladbacher_link( $dct_e ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h2>
+					<p data-ort><?php echo esc_html( dct_wiege_ort( $dct_e ) ); ?></p>
+					<p data-weg><?php echo esc_html( dct_wiege_weg( $dct_e ) ); ?></p>
+					<p data-hier><?php echo esc_html( 'In Gladbach ' . dct_gladbacher_zeit( $dct_e ) ); ?></p>
+				</div>
+			</div>
 			<section class="wiege__wahl" aria-labelledby="w-saison">
 				<h2 id="w-saison" data-saison><?php echo esc_html( dct_zeit_name( $dct_jahr ) ); ?></h2>
-				<p class="wiege__satz" data-satz><?php echo esc_html( 'Die Hälfte der Mannschaft ist höchstens ' . dct_wiege_km( $dct_z[4] ) . ' entfernt geboren.' ); ?></p>
+				<p class="wiege__satz" data-satz><?php echo esc_html( 'Die Hälfte der Mannschaft ist' . ( $dct_z[3] ? ', soweit wir es wissen,' : '' ) . ' höchstens ' . dct_wiege_km( $dct_z[4] ) . ' entfernt geboren.' ); ?></p>
 				<div class="wiege__regler mit-js"><button type="button" data-schritt="-1" aria-label="Eine Saison früher"><i class="winkel winkel--links"></i></button><input type="range" min="1965" max="<?php echo (int) $dct_jahr; ?>" value="<?php echo (int) $dct_jahr; ?>" aria-label="Saison" aria-valuetext="<?php echo esc_attr( dct_zeit_name( $dct_jahr ) ); ?>" autocomplete="off"><button type="button" data-schritt="1" aria-label="Eine Saison später" aria-disabled="true"><i class="winkel"></i></button></div>
-				<div class="wiege__wer<?php echo dct_lager_gesicht( $dct_da ) ? '' : ' ohne-bild'; ?>">
-					<span class="wiege__gesicht" data-gesicht><?php echo str_replace( 'loading="lazy"', 'loading="eager"', dct_lager_gesicht( $dct_da ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span>
-					<div>
-						<h3 data-name><?php echo dct_gladbacher_link( $dct_e ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3>
-						<p data-ort><?php echo esc_html( dct_wiege_ort( $dct_e ) ); ?></p>
-						<p data-weg><?php echo esc_html( dct_wiege_weg( $dct_e ) ); ?></p>
-					</div>
-				</div>
 				<p class="screen-reader-text" role="status" data-ansage></p>
 			</section>
 			<details class="wiege__team klapp" open>
@@ -61,11 +62,12 @@ while ( have_posts() ) :
 			<div class="wiege__saeulen" aria-hidden="true" style="--anzahl:<?php echo count( $dct_jahre ); ?>"><?php foreach ( $dct_jahre as $dct_n ) : $dct_s = max( 1, $dct_n[0] + $dct_n[1] + $dct_n[2] ); // phpcs:ignore Squiz.ControlStructures.ControlSignature,Generic.Formatting.DisallowMultipleStatements ?><i style="--a:<?php echo esc_attr( round( 100 * $dct_n[0] / $dct_s, 1 ) ); ?>%;--b:<?php echo esc_attr( round( 100 * ( $dct_n[0] + $dct_n[1] ) / $dct_s, 1 ) ); ?>%"></i><?php endforeach; ?></div>
 			<p class="wiege__jahre" aria-hidden="true" style="--anzahl:<?php echo count( $dct_jahre ); ?>"><?php foreach ( array_keys( $dct_jahre ) as $dct_i => $dct_j ) : ?><?php if ( 0 === $dct_j % 10 ) : ?><span style="--i:<?php echo (int) $dct_i; ?>"><?php echo (int) $dct_j; ?></span><?php endif; ?><?php endforeach; ?></p>
 			<ul class="wiege__legende"><li><i></i>bis 100 Kilometer</li><li><i class="ist-mittel"></i>100 bis 600 Kilometer</li><li><i class="ist-weit"></i>noch weiter weg</li></ul>
-			<p><?php echo esc_html( 'In den ersten zehn Jahren in der Bundesliga waren ' . $dct_frueh . ' von 100 Spielern höchstens 100 Kilometer entfernt geboren. In den letzten zehn sind es noch ' . $dct_spaet . '.' ); ?> Im Dezember 1995 kam das Bosman-Urteil, danach fielen die Grenzen für Spieler aus der EU. Wer weit weg geboren ist, kann aber trotzdem um die Ecke aufgewachsen sein.</p>
+			<p><?php echo esc_html( 'In den ersten zehn Jahren in der Bundesliga waren ' . $dct_frueh . ' von 100 Spielern höchstens 100 Kilometer entfernt geboren. In den letzten zehn sind es noch ' . $dct_spaet . '. Gezählt sind alle, deren Geburtsort wir kennen. Am Anfang fehlen uns einige, 1965/66 ' . dct_zahlwort( $dct_jahre[1965][3] ) . ' von ' . array_sum( array_slice( $dct_jahre[1965], 0, 4 ) ) . '.' ); ?></p>
+			<p>Von nebenan kamen schon Ende der achtziger Jahre weniger. Im Dezember 1995 folgte das Bosman-Urteil, und der DFB hob die Begrenzung für Spieler aus ganz Europa auf. <?php echo esc_html( 'In den vier Jahren davor waren ' . dct_wiege_nah( 1992, 1995, 2 ) . ' von 100 mehr als 600 Kilometer entfernt geboren, in den fünf danach ' . dct_wiege_nah( 1996, 2000, 2 ) . '.' ); ?> Wer weit weg geboren ist, kann trotzdem um die Ecke aufgewachsen sein.</p>
 		</section>
 		<section class="wiege__stadt" aria-labelledby="w-stadt">
 			<h2 class="ueberschrift" id="w-stadt"><?php echo esc_html( count( $dct_stadt ) . ' aus der Stadt' ); ?></h2>
-			<p class="unterzeile">Geboren in Mönchengladbach, sortiert nach dem ersten Spiel</p>
+			<p class="unterzeile">Geboren in Mönchengladbach, sortiert nach der ersten Saison</p>
 			<?php uasort( $dct_stadt, fn( $a, $b ) => array( min( $a['j'] ), $a['n'] ) <=> array( min( $b['j'] ), $b['n'] ) ); ?>
 			<ul><?php foreach ( $dct_stadt as $dct_x ) : ?><li><?php echo dct_gladbacher_link( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <small><?php echo (int) min( $dct_x['j'] ); ?></small></li><?php endforeach; ?></ul>
 		</section>
