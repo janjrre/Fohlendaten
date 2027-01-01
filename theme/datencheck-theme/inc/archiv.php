@@ -68,6 +68,13 @@ function dct_gegner_den( $name ) {
 	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'Bonner SC' => 'den Bonner SC', 'BV 04 Düsseldorf' => 'den BV 04 Düsseldorf', 'FSV Frankfurt' => 'den FSV Frankfurt', 'Greifswalder SC' => 'den Greifswalder SC', 'OSV Hannover' => 'den OSV Hannover', 'VfR Mannheim' => 'den VfR Mannheim', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
 }
 
+/** Dasselbe auswärts: „bei Köln“, „beim HSV“, „auf Schalke“, „bei den Stuttgarter Kickers“, „bei der AS Rom“. */
+function dct_gegner_bei( $name ) {
+	$den = dct_gegner_den( $name );
+	$wie = array( 'den ' => 'beim ', 'die ' => 'AS Rom' === $name ? 'bei der ' : 'bei den ' )[ substr( $den, 0, 4 ) ] ?? 'bei ';
+	return ( 'Schalke' === $name ? 'auf ' : ( $den === $name ? 'bei ' : $wie ) ) . $name;
+}
+
 /**
  * Findet den Verein im Archiv, auch wenn er anders geschrieben ist: „1. FC Köln“ ist Köln, „Union“ ist Union Berlin,
  * „Bayern München“ ist Bayern. Fortuna Köln und der VfB Leipzig bleiben eigene Vereine.

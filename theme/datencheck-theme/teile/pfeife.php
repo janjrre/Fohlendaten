@@ -44,7 +44,7 @@ $dct_nach   = array( $dct_abc[ $dct_nr - 1 ] ?? null, $dct_abc[ $dct_nr + 1 ] ??
 			$dct_u = dct_zettel_adresse( $dct_s['kurz'], $dct_s['saison'] );
 			$dct_t = esc_html( ucfirst( dct_gegen( $dct_s ) ) );
 			?>
-			<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><span><?php echo $dct_u ? '<a href="' . esc_url( $dct_u ) . '">' . $dct_t . '</a>' : $dct_t; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?></span><small><?php echo esc_html( wp_date( 'j. F Y', $dct_s['zeit'] ) . ( $dct_s['wett'] ? ', ' . dct_pokal_name( $dct_s['wett'] ) : '' ) . ( $dct_s['zaehlt'] ? '' : ', nicht gewertet' ) ); ?></small></li>
+			<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b><span><?php echo $dct_u ? '<a href="' . esc_url( $dct_u ) . '">' . $dct_t . '</a>' : $dct_t; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?></span><small><?php echo esc_html( wp_date( 'j. F Y', $dct_s['zeit'] ) . ( $dct_s['wett'] ? ', ' . dct_pokal_name( $dct_s['wett'] ) : '' ) . ( $dct_s['dazu'] ? ', ' . $dct_s['dazu'] : '' ) ); ?></small></li>
 		<?php endforeach; ?>
 		</ol>
 	</section>

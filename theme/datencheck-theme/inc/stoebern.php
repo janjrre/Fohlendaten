@@ -79,10 +79,9 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'fotos',
 			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
-			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
+			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'fotos' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
 		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),
@@ -111,8 +110,8 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 	$da    = array(
 		'gladbacher'  => array( count( dct_gladbacher() ), 'Gladbacher' ),
 		'jedes-spiel' => array( count( dct_alle_spiele() ), 'Ligaspiele' ),
-		'spielzeiten' => array( dct_archiv_umfang()[1], 'Spielzeiten' ),
-		'trainer'     => array( count( array_unique( array_column( dct_trainer_liste(), 0 ) ) ), 'Trainer' ),
+		'spielzeiten' => array( count( dct_spielzeit_jahre() ), 'Spielzeiten' ),
+		'trainer'     => array( count( array_unique( array_merge( array_column( dct_trainer_liste(), 0 ), ...array_column( dct_vorzeit_baenke(), 'wer' ) ) ) ), 'Trainer' ),
 		'duelle'      => array( count( dct_duell_vereine() ), 'Gegner' ),
 		'fotos'       => array( count( dct_album() ), 'Fotos' ),
 	);
@@ -445,7 +444,7 @@ function dct_werkzeug_fund( $w ) {
 		case 'auswaerts':
 			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
 		case 'spielzeiten':
-			return '1965 stieg Gladbach in die Bundesliga auf. Seitdem sind es ' . dct_archiv_umfang()[1] . ' volle Spielzeiten, hier Spieltag für Spieltag.';
+			return count( dct_spielzeit_jahre() ) . ' Spielzeiten haben eine eigene Seite, seit dem Aufstieg 1965 mit jedem Spieltag. Die Liste reicht zurück bis 1904.';
 		case 'spielarchiv':
 			$n = array_count_values( array_map( fn( $s ) => $s['tore'] . ':' . $s['gegen'], dct_alle_spiele() ) );
 			arsort( $n );
@@ -474,7 +473,8 @@ function dct_werkzeug_fund( $w ) {
 }
 
 /**
- * Ein Regal im Archiv: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird eine eigene Gruppe mit Überschrift.
+ * Ein Regal im Archiv: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird ein eigenes Fach mit Überschrift.
+ * Das Fotoalbum steht unter seinem Fach groß, mit dem Foto des Tages.
  */
 function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) {
 	$da      = array_column( dct_werkzeuge(), null, 'slug' );
@@ -486,12 +486,11 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 	}
 	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
 	$zeile = fn( $w ) => '<li>' . $text( $w ) . '</li>';
-	$html = '';
-	foreach ( array_splice( $liste, 0, $gross ) as $oben ) {
+	// Groß mit Bild, das Fotoalbum mit dem Foto des Tages.
+	$kachel = function ( $oben ) use ( $text, $art ) {
 		$foto = 'fotos' === $oben['slug'] ? dct_album_heute() : 0;
 		if ( $foto ) {
-			$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><figure class="regal__foto">' . dct_foto_html( $foto, '(min-width:960px) 52vw, 100vw' ) . '<figcaption class="regal__dazu">' . dct_unterschrift( $foto ) . '</figcaption></figure></div>';
-			continue;
+			return '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><figure class="regal__foto">' . dct_foto_html( $foto, '(min-width:960px) 32vw, 100vw' ) . '<figcaption class="regal__dazu">' . dct_unterschrift( $foto ) . '</figcaption></figure></div>';
 		}
 		$p    = 'prognose' === $oben['slug'] ? dct_prognose() : null;
 		$p    = $p ? dct_prognose_jetzt( $p ) : null;
@@ -501,11 +500,13 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1950. Grau sind die Jahre vor der Bundesliga.',
 			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
-		$html .= '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
-	}
-	return '<section class="regal regal--' . esc_attr( $art ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . $html . '</div>'
-		. '<div>' . ( $liste || ! $gruppen && $dazu_li ? '<ul class="regal__liste">' . implode( '', array_map( $zeile, $liste ) ) . $dazu_li . '</ul>' : '' )
-		. implode( '', array_map( fn( $name, $drin ) => '<p class="regal__gruppe" id="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . esc_html( $name ) . '</p><ul class="regal__liste" aria-labelledby="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . implode( '', array_map( $zeile, $drin ) ) . '</ul>', array_keys( $gruppen ), $gruppen ) ) . '</div></section>';
+		return '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
+	};
+	// Ohne Album bleibt auch sein Eintrag eine Zeile.
+	$album = fn( $w ) => 'fotos' === $w['slug'] && dct_album_heute();
+	$fach  = fn( $name, $drin ) => '<div class="regal__fach"><p class="regal__gruppe" id="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . esc_html( $name ) . '</p><ul class="regal__liste" aria-labelledby="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . implode( '', array_map( $zeile, array_filter( $drin, fn( $w ) => ! $album( $w ) ) ) ) . '</ul>' . implode( '', array_map( $kachel, array_filter( $drin, $album ) ) ) . '</div>';
+	return '<section class="regal regal--' . esc_attr( $art ) . ( $gruppen ? ' regal--faecher' : '' ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . implode( '', array_map( $kachel, array_splice( $liste, 0, $gross ) ) ) . '</div>'
+		. '<div class="regal__rest">' . ( $liste || ! $gruppen && $dazu_li ? '<ul class="regal__liste">' . implode( '', array_map( $zeile, $liste ) ) . $dazu_li . '</ul>' : '' ) . implode( '', array_map( $fach, array_keys( $gruppen ), $gruppen ) ) . '</div></section>';
 }
 
 /**
@@ -518,12 +519,27 @@ function dct_stoebern_zufall() {
 }
 
 /**
+ * Was auf der Startseite im Wechsel steht: zwei Seiten, deren Bild auf Grün und auf Schwarz wirkt, und eine, die Schwarz braucht.
+ *
+ * @param int $tag Tag des Jahres.
+ */
+function dct_stoebern_drei( $tag ) {
+	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen' );
+	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
+}
+
+/**
  * Kacheln auf der Startseite, der leeren Suche und der Fehlerseite, sobald mindestens drei der Seiten da sind.
  */
 function dct_stoebern_reihe() {
-	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Gibt es noch zu wenige Seiten, bleiben es vier in einer Reihe.
+	// Sechs Kacheln, am Laptop zwei Reihen im Wechsel Schwarz und Grün. Drei bleiben stehen, drei wechseln jeden Tag.
+	// Gibt es noch zu wenige Seiten, bleiben es vier in einer Reihe.
 	$da    = array_column( array_filter( dct_werkzeuge(), fn( $w ) => ! is_page( $w['id'] ) ), 'slug' );
-	$sechs = array( 'jedes-spiel', 'geburtstag', 'grosse-abende', 'duelle', 'deine-spiele', 'spielzeiten' );
+	$drei  = dct_stoebern_drei( (int) apply_filters( 'dct_stoebern_tag', (int) wp_date( 'z' ) ) );
+	$sechs = array( 'jedes-spiel', 'geburtstag', 'deine-spiele', $drei[0], $drei[2], $drei[1] );
+	// Fehlt eine davon, kommen die, die zuerst da waren.
+	$sechs = array_diff( $sechs, $da ) ? array( 'jedes-spiel', 'geburtstag', 'grosse-abende', 'duelle', 'deine-spiele', 'spielzeiten' ) : $sechs;
 	$alle  = ! array_diff( $sechs, $da );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
 	$seite = dct_stoebern_seite();

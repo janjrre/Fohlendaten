@@ -103,13 +103,15 @@ GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Pefok'
     'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanow', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
-PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karasev', 'Sergei Gennadyevich Karasyov': 'Sergei Karasev', 'Pavel Nikolayevich Kazakov': 'Pavel Kazakov', 'Vladislav Yuryevich Bezborodov': 'Vladislav Bezborodov',
-    'Yevhen Anatoliyovich Aranovskiy': 'Yevhen Aranovskiy', 'Yuriy Sergeyevich Savchenko': 'Yuriy Savchenko', 'Antonio Miguel Mateu Lahoz': 'Antonio Mateu Lahoz', 'Artur Manuel Ribeiro Soares Dias': 'Artur Soares Dias',
+PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karassjow', 'Sergei Gennadyevich Karasyov': 'Sergei Karassjow', 'Pavel Nikolayevich Kazakov': 'Pawel Kasakow', 'Vladislav Yuryevich Bezborodov': 'Wladislaw Besborodow',
+    'Yevhen Anatoliyovich Aranovskiy': 'Jewhen Aranowskyj', 'Yuriy Sergeyevich Savchenko': 'Juri Sawtschenko', 'Antonio Miguel Mateu Lahoz': 'Antonio Mateu Lahoz', 'Artur Manuel Ribeiro Soares Dias': 'Artur Soares Dias',
     'Craig Alexander Thomson': 'Craig Thomson', 'Danny Desmond Makkelie': 'Danny Makkelie', 'David F T Syme': 'David Syme', 'Duarte Nuno Pereira Gomes': 'Duarte Gomes', 'Jorge Emanuel Monteiro Coroado': 'Jorge Coroado',
     'Manuel Jorge Neves Moreira Sousa': 'Jorge Sousa', 'Pedro Proença Oliveira Alves Garcia': 'Pedro Proença', 'Rene H J Temmink': 'René Temmink', 'Robert Charles Paul Wurtz': 'Robert Wurtz',
     'Stuart Steven Attwell': 'Stuart Attwell', 'Ulf Helmer Johan Eriksson': 'Ulf Eriksson', 'William John Gow': 'William Gow', 'Pablo Augusto Sánchez Ibáñez': 'Pablo Sánchez Ibáñez', 'Marijan Raus': 'Marijan Rauš',
     'Emilio Carlos Guruceta Muro': 'Emilio Guruceta Muro', 'Josef Krnávek': 'Josef Krňávek', 'Jozef Krňávek': 'Josef Krňávek', 'Ángel Franco Martinez': 'Ángel Franco Martínez',
-    'Prof. Dr. Wolf-Rüdiger Umbach': 'Wolf-Rüdiger Umbach', 'Laszlo Vagner': 'László Vágner', 'Milivoje Gugulovic': 'Milivoje Gugulović'}
+    'Prof. Dr. Wolf-Rüdiger Umbach': 'Wolf-Rüdiger Umbach', 'Laszlo Vagner': 'László Vágner', 'Milivoje Gugulovic': 'Milivoje Gugulović',
+    # Namen wie beim DFB und in der deutschen Wikipedia, aus kyrillischer Schrift in deutscher Umschrift. Varga und Meese stehen bei RSSSF ohne Vornamen.
+    'Josef Hontheim': 'Franz-Josef Hontheim', 'Lutz-Michael Fröhlich': 'Lutz Michael Fröhlich', 'Varga': 'Sándor Varga', 'Meese': 'Fernand Meese', 'Eduard Shklovski': 'Eduard Schklowski', 'Karlo Kruashvili': 'Karlo Kruaschwili', 'Petar Hristov': 'Petar Christow'}
 # Beim annullierten 7:1 gegen Inter nennt RSSSF keinen Schiedsrichter. Der Name steht bei Wikipedia im Artikel „Büchsenwurfspiel“.
 PFIFF_DAZU = {'19711020': 'Jef Dorpmans'}
 

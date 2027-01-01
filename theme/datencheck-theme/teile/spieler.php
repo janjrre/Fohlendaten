@@ -48,8 +48,9 @@ if ( $dct_tw ) {
 	$dct_zahlen[] = array( $dct_s['v'], 1 === $dct_s['v'] ? 'Vorlage' : 'Vorlagen' );
 }
 $dct_zahlen[] = $dct_s['note'] ? array( dct_spieler_zahl( $dct_s['note'], 2 ), 'Note' ) : null;
+$dct_ort      = dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ]['o'] ?? '';
 $dct_pass     = array_filter( array(
-	'Geboren'              => $dct_s['geboren'] ? wp_date( 'j. F Y', dct_spieler_zeit( $dct_s['geboren'] ) ) . rtrim( ' in ' . ( dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ]['o'] ?? '' ), ' in' ) : '',
+	'Geboren'              => $dct_s['geboren'] ? wp_date( 'j. F Y', dct_spieler_zeit( $dct_s['geboren'] ) ) . ( $dct_ort ? ' in ' . $dct_ort : '' ) : '',
 	'Nationalität'         => $dct_s['land'],
 	'Größe'                => $dct_s['groesse'] ? dct_spieler_zahl( $dct_s['groesse'] / 100, 2 ) . ' Meter' : '',
 	'Starker Fuß'          => $dct_s['fuss'],

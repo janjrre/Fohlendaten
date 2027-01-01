@@ -332,7 +332,7 @@ function dct_amt_fotos() {
 function dct_amt_silhouette() {
 	$html = '';
 	foreach ( array( 'erdgas', 'Datsun', 'Diebels', 'Kyocera', 'Postbank', 'Reuter' ) as $i => $w ) {
-		$html .= '<g transform="translate(' . ( $i % 3 * 53 ) . ' ' . intdiv( $i, 3 ) * 48 . ') scale(.44)"><path class="leine__seil" d="M0 6Q60 14 120 6"/><path class="leine__stoff" d="M42 11 20 20 3 47 21 59 29 48V100H91V48L99 59 117 47 100 20 78 11Q60 24 42 11Z"/><text x="60" y="66" font-size="' . round( min( 20, 112 / strlen( $w ) ), 1 ) . '">' . $w . '</text></g>';
+		$html .= '<g transform="translate(' . ( $i % 3 * 53 ) . ' ' . intdiv( $i, 3 ) * 48 . ') scale(.44)"><path class="leine__seil" d="M0 6Q60 14 120 6"/><path class="leine__stoff" d="M42 11 20 20 3 47 21 59 29 48V100H91V48L99 59 117 47 100 20 78 11Q60 24 42 11Z"/><text x="60" y="66" style="font-size:' . round( min( 20, 112 / strlen( $w ) ), 1 ) . 'px">' . $w . '</text></g>';
 	}
 	return '<svg class="silhouette amt__klein" viewBox="-1 -1 161 97" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' . $html . '</svg>';
 }

@@ -6,7 +6,7 @@
  *
  * Ab 2008/09 kommen die Ligaspiele von OpenLigaDB, dort steht kein Schiedsrichter. Deshalb endet die Auswertung 2008.
  * Je Spiel: Datum (JJJJMMTT), Spielzeit, Kurzname des Spielzettels, Gegner, Ort (h, a, n), Tore, Gegentore, Wettbewerb („“ in der Liga),
- * verwandelte Elfmeter für und gegen Gladbach, 1 wenn das Spiel zählt.
+ * verwandelte Elfmeter für und gegen Gladbach, 1 wenn das Spiel zählt, dazu der Stand im Elfmeterschießen, falls es eins gab.
  * „mehr“: Punkte je Spiel im Vergleich zu dem, was Gladbach in derselben Spielzeit zu Hause oder auswärts im Schnitt holte, ab zwölf Spielen.
  * „zufall“: Die Schiedsrichter werden innerhalb einer Spielzeit und getrennt nach zu Hause und auswärts neu verteilt, 10.000 Mal.
  */
@@ -34,7 +34,7 @@ foreach ( range( 1965, 2007 ) as $jahr ) {
 			'name'   => $z['pfiff'],
 			'punkte' => $wir[0] > $wir[1] ? 3 : (int) ( $wir[0] === $wir[1] ),
 			'topf'   => $jahr . ( $z['heim'] ? 'h' : 'a' ),
-			'zeile'  => array( (int) wp_date( 'Ymd', $z['zeit'] ), $jahr, $kurz, $z['gegner'], ! empty( $z['neutral'] ) ? 'n' : ( $z['heim'] ? 'h' : 'a' ), $wir[0], $wir[1], $z['pokal'] ? dct_zettel_wett( $z ) : '', $elfer[0], $elfer[1], 'nicht gewertet' === $z['hinweis'] ? 0 : 1 ),
+			'zeile'  => array( (int) wp_date( 'Ymd', $z['zeit'] ), $jahr, $kurz, $z['gegner'], ! empty( $z['neutral'] ) ? 'n' : ( $z['heim'] ? 'h' : 'a' ), $wir[0], $wir[1], $z['pokal'] ? dct_zettel_wett( $z ) : '', $elfer[0], $elfer[1], 'nicht gewertet' === $z['hinweis'] ? 0 : 1, ...( empty( $z['elfer'] ) ? array() : array( implode( ':', array_slice( $z['elfer'], 0, 2 ) ) ) ) ),
 		);
 	}
 }

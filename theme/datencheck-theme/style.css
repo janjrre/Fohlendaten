@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.99.0
+Version: 4.99.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2533,7 +2533,6 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .stoeber svg { align-self: center; width: 100%; height: auto; overflow: visible; }
 .stoeber .silhouette { --fuge: var(--schwarz); height: 22rem; overflow: hidden; } .stoeber .silhouette--schal { height: 13rem; } .stoebern__wand .silhouette { height: auto; aspect-ratio: 16/9; }
 @media (min-width: 60rem) { .regal .silhouette { height: 38rem; } }
-@media (min-width: 60rem) and (max-width: 74.99rem) { .regal--dunkel .silhouette { height: 46rem; } .regal.regal--dunkel .chronik__kurve { height: 20rem; } .regal .regal__foto img { aspect-ratio: 6/5; } }
 .stoeber :is(h2, h3) { font: 900 clamp(1.35rem, 14cqw, 2.3rem)/1.02 var(--titel); overflow-wrap: anywhere; }
 .stoeber a { color: inherit; text-decoration: none; } .stoeber a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) { .stoeber:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
@@ -2573,7 +2572,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .regal .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
 .regal .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal .stoeber h3 { display: grid; grid-template-columns: auto 1fr; align-items: center; } .regal .stoeber h3::after { content: ""; width: .3em; height: .3em; margin-left: .15em; border: solid; border-width: .085em .085em 0 0; transform: rotate(45deg); } .regal .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
 .regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; } .regal__foto img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 35%); } .regal .stoeber figcaption { line-height: 1.45; } .regal .stoeber figcaption :is(span, small) { color: inherit; } .regal .stoeber figcaption a { position: relative; z-index: 1; text-decoration: underline; } .regal .stoeber figcaption a::after { content: none; }
-.regal__liste { list-style: none; } .regal__gruppe { margin-bottom: .75rem; font: 700 var(--t3)/1.35 var(--text); } * + .regal__gruppe { margin-top: 2.5rem; } .regal__liste > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
+.regal__liste { list-style: none; } .regal__gruppe { margin-bottom: .75rem; font: 700 var(--t3)/1.35 var(--text); } .regal__fach + .regal__fach, .regal__fach .stoeber { margin-top: 2.5rem; } .regal__liste > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
 .regal__liste > li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
 .regal:is(.regal--dunkel, .regal--gruen) .regal__liste > li { border-color: rgb(255 255 255 / .28); }
 .regal li h3 { font: 900 var(--g2)/1.05 var(--titel); } .regal li p { max-width: 34em; margin-top: .25rem; line-height: 1.5; }
@@ -2582,7 +2581,12 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 @media (min-width: 60rem) {
 	.regal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 5rem; padding-block: 3rem 3rem; }
 	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: space-between; } .regal .stoeber { gap: 2rem; align-content: start; } .regal__liste > li:first-child { padding-top: .75rem; } .regal__liste > li:first-child::after { top: calc(.75rem + var(--g2) * .5 - .3rem); }
+	/* Das Archiv selbst: oben zwei große Bilder, darunter drei Fächer nebeneinander. */
+	.regal.regal--faecher { grid-template-columns: minmax(0, 1fr); } .regal--faecher .regal__gross { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
+	.regal--faecher .regal__rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; margin-top: 2.5rem; } .regal--faecher .regal__fach + .regal__fach { margin-top: 0; }
+	.regal.regal--faecher :is(.silhouette, .chronik__kurve) { height: 26rem; } .regal.regal--faecher .regal__foto img { aspect-ratio: 3/2; }
 }
+@media (min-width: 60rem) and (max-width: 74.99rem) { .regal.regal--faecher .ist-zwischen { display: none; } }
 
 /* ---------- Spieltag live ---------- */
 .spieltag__titel { padding-bottom: 0; }
@@ -5206,7 +5210,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.feld b { font-size: clamp(.8125rem, min(75vw, 34rem) / var(--z, 24) / .46, 1.25rem); }
 	.lauf__tore i { --u: calc((min(100vw, var(--breit)) - 2 * var(--rand)) / var(--n)); }
 	.gegen__feld b { font: 900 min(1.7rem, 4.3vw)/1 var(--titel); }
-	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; } @media (min-width: 60rem) and (max-width: 74.99rem) { .regal .stoeber h3 { font-size: 3.8rem; } }
+	.stoeber :is(h2, h3) { font: 900 min(6vw, 1.75rem)/1.02 var(--titel); } .regal .stoeber h3 { font-size: min(11.3vw, 4.6rem); line-height: 1; } @media (min-width: 60rem) and (max-width: 74.99rem) { .regal .stoeber h3 { font-size: 3.8rem; } } @media (min-width: 60rem) { .regal .regal__fach .stoeber h3 { font-size: 2.4rem; } }
 	@media (min-width: 60rem) {
 		.auftritt h2 { font-size: min(var(--g7), 76vw / var(--wort, 8)); }
 		.aufmacher h1 { font-size: min(var(--gross, var(--g7)), 103vw / var(--wort, 8), 90rem / var(--wort, 8)); }

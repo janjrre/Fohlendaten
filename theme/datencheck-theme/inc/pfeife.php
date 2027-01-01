@@ -32,6 +32,7 @@ function dct_pfeife_spiel( $s ) {
 		'wett'   => $s[7],
 		'elfer'  => array( $s[8], $s[9] ),
 		'zaehlt' => (bool) $s[10],
+		'dazu'   => $s[10] ? ( isset( $s[11] ) ? $s[11] . ' im Elfmeterschießen' : '' ) : 'nicht gewertet',
 		'art'    => $s[10] ? ( $s[5] > $s[6] ? 's' : ( $s[5] === $s[6] ? 'u' : 'n' ) ) : 'x',
 	);
 }
@@ -49,6 +50,7 @@ function dct_pfeife( $kurz ) {
 		$spiele = array_map( 'dct_pfeife_spiel', $p['s'] );
 		$arten  = array_count_values( array_column( $spiele, 'art' ) ) + array( 's' => 0, 'u' => 0, 'n' => 0 );
 		$wort   = explode( ' ', $p['n'] );
+		$zaehlt = array_values( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) ) ?: $spiele;
 		// „van der Kroft“ gehört ganz zum Nachnamen, bei spanischen Namen die letzten zwei Wörter.
 		$nach   = preg_match( '/ ((?:van |von |Van |Rosa dos |Franco |Guruceta |Camacho |Sánchez |Lamo |López |Milton ).+)$/u', $p['n'], $m ) ? $m[1] : end( $wort );
 		$p      = array(
@@ -61,8 +63,8 @@ function dct_pfeife( $kurz ) {
 			'n'      => $arten['n'],
 			'zahl'   => $arten['s'] + $arten['u'] + $arten['n'],
 			'mehr'   => $p['mehr'] ?? null,
-			'von'    => intdiv( $spiele[0]['tag'], 10000 ),
-			'bis'    => intdiv( end( $spiele )['tag'], 10000 ),
+			'von'    => intdiv( $zaehlt[0]['tag'], 10000 ),
+			'bis'    => intdiv( end( $zaehlt )['tag'], 10000 ),
 		);
 	}
 	$da[ $kurz ] = $p;
@@ -128,7 +130,7 @@ function dct_pfeife_karte( $p ) {
 	$html = '';
 	foreach ( $p['spiele'] as $s ) {
 		$url   = dct_zettel_adresse( $s['kurz'], $s['saison'] );
-		$dazu  = dct_gegen( $s ) . ', ' . wp_date( 'j. F Y', $s['zeit'] ) . ( $s['zaehlt'] ? '' : ', nicht gewertet' );
+		$dazu  = dct_gegen( $s ) . ', ' . wp_date( 'j. F Y', $s['zeit'] ) . ( $s['dazu'] ? ', ' . $s['dazu'] : '' );
 		$innen = '<b>' . $s['tore'] . ':' . $s['gegen'] . '</b> <span class="screen-reader-text">' . esc_html( $dazu ) . '</span><small aria-hidden="true">' . intdiv( $s['tag'], 10000 ) . '</small>';
 		$html .= '<li class="ist-' . $s['art'] . '" title="' . esc_attr( $dazu ) . '">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $innen . '</a>' : '<span>' . $innen . '</span>' ) . '</li>';
 	}
@@ -193,10 +195,10 @@ function dct_pfeife_rand( $viele, $unten = false ) {
 function dct_pfeife_geschichten() {
 	return array(
 		'jef-dorpmans'           => array( 19711020, 'Die Dose im Gepäck', 'Nach dem Büchsenwurf gegen Inter ließ der Niederländer weiterspielen. Das 7:1 zählte später nicht, die Dose nahm er mit nach Arnheim. Dort stand sie bis 2012 im Museum von Vitesse. Heute liegt sie in der FohlenWelt.', array( 'Wikipedia' => 'https://de.wikipedia.org/wiki/B%C3%BCchsenwurfspiel' ) ),
-		'jack-taylor'            => array( 19711201, 'Zweimal früh Elfmeter', 'Als das Spiel gegen Inter in Berlin wiederholt wurde, gab der Engländer früh Elfmeter für Gladbach. Klaus-Dieter Sieloff scheiterte an Ivano Bordon. Im WM-Finale 1974 gab Taylor wieder früh Elfmeter, den ersten in einem Endspiel überhaupt. Der war drin, aber gegen Deutschland.', array( 'UEFA' => 'https://uefa.com/news-media/news/01ff-0f881277e150-2009686269e5-1000--former-referee-jack-taylor-obe-dies-aged-82' ) ),
+		'jack-taylor'            => array( 19711201, 'Zweimal früh Elfmeter', 'Als das Spiel gegen Inter in Berlin wiederholt wurde, gab der Engländer früh Elfmeter für Gladbach. Klaus-Dieter Sieloff scheiterte an Ivano Bordon. Im WM-Finale 1974 gab Taylor wieder früh Elfmeter, den ersten in einem Endspiel überhaupt. Der war drin, aber gegen Deutschland.', array( 'UEFA' => 'https://uefa.com/news-media/news/01ff-0f881277e150-2009686269e5-1000--former-referee-jack-taylor-obe-dies-aged-82', 'Goal Italien' => 'https://www.goal.com/it/notizie/borussia-mgladbach-inter-ripetizione-partita-lattina-bordon/1dbvrciiyk15w1wevnw5li9w1a' ) ),
 		'gert-meuser'            => array( 19710403, 'Zwölf Minuten Pfosten', 'Zwei Minuten fehlten noch, da lag das Bremer Tor am Boden. Meuser schlug vor, Ersatzspieler oder Ordner könnten den Pfosten so lange halten. Keiner wollte. Nach zwölf Minuten brach er ab, und aus dem 1:1 wurde ein 0:2. Es war erst sein viertes Bundesligaspiel.', array( 'DFB' => 'https://www.dfb.de/news/detail/vor-49-jahren-pfostenbruch-in-gladbach-214651/' ) ),
 		'kurt-tschenscher'       => array( 19730623, 'Die erste Gelbe Karte', 'Im Pokalfinale 1973 wechselte sich Günter Netzer selbst ein und traf. Tschenscher pfiff. Drei Jahre vorher hatte er bei der WM in Mexiko Geschichte geschrieben, mit der ersten Gelben Karte überhaupt.', array( 'Bundesliga' => 'https://www.bundesliga.com/de/faq/fussball-allgemein/ehemalige-bundesliga-schiedsrichter-ikonen-des-fussballs-22656' ) ),
-		'karoly-palotai'         => array( 19750507, 'Erst Gold, dann Pfeife', 'Bevor er pfiff, spielte er: 1964 wurde der Ungar Olympiasieger. Elf Jahre später leitete er das Hinspiel im Finale um den UEFA-Cup, ein 0:0 gegen Twente. Danach kam er noch dreimal zu Gladbach.', array( 'UEFA' => 'https://www.uefa.com/news-media/news/0242-0f8e5cb94065-35a5a0001828-1000--hungary-mourns-renowned-referee-karoly-palotai' ) ),
+		'karoly-palotai'         => array( 19750507, 'Erst Gold, dann Pfeife', 'Bevor er pfiff, spielte er: 1964 wurde der Ungar Olympiasieger. Elf Jahre später leitete er das Hinspiel im Finale um den UEFA-Cup, ein 0:0 gegen Twente. Danach pfiff er Gladbach noch dreimal.', array( 'UEFA' => 'https://www.uefa.com/news-media/news/0242-0f8e5cb94065-35a5a0001828-1000--hungary-mourns-renowned-referee-karoly-palotai' ) ),
 		'leonardus-van-der-kroft' => array( 19760317, 'Schon auf dem Weg zur Mitte', 'Zwei Gladbacher Tore zählten an diesem Abend in Madrid nicht. Beim zweiten, von Hans-Jürgen Wittkamp, lief der Niederländer schon zur Mitte. Dann sah er seinen Linienrichter und nahm das Tor zurück. Gladbach war ausgeschieden.', array( 'Goal' => 'https://www.goal.com/de/meldungen/borussia-moenchengladbach-real-madrid-ftr-historie-champions-league/kogy8pw5xt7e1os71s8nf11r5' ) ),
 		'walter-eschweiler'      => array( 19740126, 'Umgerannt in Vigo', 'Bei der WM 1982 prallte er mit einem Peruaner zusammen und rollte rückwärts über den Rasen. Pfeife und Karten waren weg, ein Schneidezahn auch. Er sammelte alles ein und pfiff weiter. Gladbach verlor mit ihm nur zwei von zwölf Spielen und gewann eins mit 7:1.', array( 'DFB' => 'https://www.dfb.de/news/schiedsrichter-legende-walter-eschweiler-wird-90', 'Zahnärztliche Mitteilungen' => 'https://www.zm-online.de/artikel/2026/zm-2026-13-14/nach-dem-spiel-ist-vor-dem-zahnarzt' ) ),
 		'hans-joachim-osmers'    => array( 19841113, 'Das Phantomtor', 'Sein bekanntestes Spiel war keins von Gladbach: 1994 zählte in München ein Tor von Thomas Helmer, das keins war. Die Partie gegen Nürnberg wurde wiederholt. Der höchste Gladbacher Sieg mit ihm war ein 5:1 in Köln, zehn Jahre vorher.', array( 'wissen.de' => 'https://www.wissen.de/was-war-das-so-genannte-phantomtor-der-fussball-bundesliga' ) ),
@@ -245,7 +247,8 @@ function dct_pfeife_satz( $p ) {
 		return 'Er pfiff Gladbach ein einziges Mal: ' . ( $s['wett'] ? ( in_array( $s['wett'], array( 'Landesmeister', 'Pokalsieger' ), true ) ? 'im Europapokal der ' : 'im ' ) . $s['wett'] : 'in der Liga' ) . ' ' . dct_gegen( $s ) . ', am ' . wp_date( 'j. F Y', $s['zeit'] ) . '.';
 	}
 	$satz = ( 2 === $p['zahl'] ? 'Zwei' : dct_zahlwort( $p['zahl'], true ) ) . ' Spiele von Gladbach hat er gepfiffen, ' . ( $p['von'] === $p['bis'] ? 'alle im Jahr ' . $p['von'] : 'von ' . dct_pfeife_jahre( $p ) ) . '. ';
-	return $satz . ( $p['s'] === $p['zahl'] ? 'Gladbach gewann ' . ( 2 === $p['zahl'] ? 'beide' : 'alle' ) . '.' : ( $p['s'] ? dct_mal( $p['s'], true ) . ' gewann Gladbach.' : 'Gewonnen hat Gladbach keins davon.' ) );
+	return $satz . ( $p['s'] === $p['zahl'] ? 'Gladbach gewann ' . ( 2 === $p['zahl'] ? 'beide' : 'alle' ) . '.' : ( $p['s'] ? dct_mal( $p['s'], true ) . ' gewann Gladbach.' : 'Gewonnen hat Gladbach keins davon.' ) )
+		. ( count( $p['spiele'] ) > $p['zahl'] ? ' Dazu kommt eins, das nicht gewertet wurde.' : '' );
 }
 
 /** Die Eckdaten: array( Was, Wert ). */
