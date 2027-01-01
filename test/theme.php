@@ -755,7 +755,7 @@ if ( dct_tb_moeglich() ) {
 // Spielzettel: Torfolge lesen, Minuten zählen, Überschrift ableiten
 $spiel = fn( $pause, $ende, $tore, $art = 'Endergebnis' ) => array(
 	'matchResults' => array( array( 'resultTypeID' => 1, 'resultName' => 'Halbzeit', 'pointsTeam1' => $pause[0], 'pointsTeam2' => $pause[1] ), array( 'resultTypeID' => 2, 'resultName' => $art, 'pointsTeam1' => $ende[0], 'pointsTeam2' => $ende[1] ) ),
-	'goals'        => array_map( fn( $t ) => array( 'scoreTeam1' => $t[0], 'scoreTeam2' => $t[1], 'matchMinute' => $t[2], 'goalGetterName' => 'Heynckes' ), $tore ),
+	'goals'        => array_map( fn( $t ) => array( 'scoreTeam1' => $t[0], 'scoreTeam2' => $t[1], 'matchMinute' => $t[2], 'goalGetterName' => $t[3] ?? 'Heynckes', 'isPenalty' => 'Elfmeter' === ( $t[4] ?? '' ), 'isOwnGoal' => 'Eigentor' === ( $t[4] ?? '' ) ), $tore ),
 );
 $zettel = fn( $heim, $pause, $ende, $tore, $mehr = array() ) => $mehr + array( 'heim' => $heim, 'tore' => $ende, 'pokal' => false, 'zusatz' => '', 'zeit' => $t0 ) + dct_zettel_lauf( $spiel( $pause, $ende, $tore ) );
 $lauf   = dct_zettel_lauf( $spiel( array( 1, 0 ), array( 1, 1 ), array( array( 1, 0, 47 ), array( 1, 1, 93 ) ) ) )['lauf'];
@@ -764,7 +764,18 @@ $pruefe( 'Spielzettel: Lücken in der Torliste fallen auf', array( dct_zettel_la
 $pruefe( 'Spielzettel: Abschnitte', dct_abschnitte( array( 10, 20, -30, -45, 95 ) ), array( array( 0, 0, 10 ), array( 1, 10, 45 ), array( 0, 45, 90 ) ) );
 $titel = array(
 	'Kein Tor in 90 Minuten'                        => array( true, array( 0, 0 ), array( 0, 0 ), array() ),
-	'Ab der 30. Minute vorn'                        => array( true, array( 1, 0 ), array( 2, 0 ), array( array( 1, 0, 30 ), array( 2, 0, 60 ) ) ),
+	'Ab der 30. Minute vorn'                        => array( true, array( 1, 0 ), array( 2, 0 ), array( array( 1, 0, 30 ), array( 2, 0, 60, 'Rupp' ) ) ),
+	'Beide Tore von Heynckes'                       => array( true, array( 1, 0 ), array( 2, 0 ), array( array( 1, 0, 30 ), array( 2, 0, 60 ) ) ),
+	'Ein Tor von Heynckes reicht'                   => array( false, array( 0, 1 ), array( 0, 1 ), array( array( 0, 1, 30 ) ) ),
+	'Ein Elfmeter von Netzer reicht'                => array( true, array( 1, 0 ), array( 1, 0 ), array( array( 1, 0, 30, 'Netzer', 'Elfmeter' ) ) ),
+	'Ein Eigentor reicht'                           => array( true, array( 1, 0 ), array( 1, 0 ), array( array( 1, 0, 30, 'Netzer', 'Eigentor' ) ) ),
+	'Heynckes und Rupp treffen doppelt'             => array( true, array( 2, 0 ), array( 4, 1 ), array( array( 1, 0, 30 ), array( 2, 0, 40, 'Rupp' ), array( 3, 0, 60, 'Rupp' ), array( 4, 0, 70 ), array( 4, 1, 80, 'Müller' ) ) ),
+	'Heynckes trifft dreimal'                       => array( true, array( 2, 0 ), array( 4, 1 ), array( array( 1, 0, 30 ), array( 2, 0, 40, 'Rupp' ), array( 3, 0, 60 ), array( 4, 0, 70 ), array( 4, 1, 80, 'Müller' ) ) ),
+	'Heynckes trifft dreimal, Gladbach dreht ein 0:1' => array( true, array( 1, 1 ), array( 3, 1 ), array( array( 0, 1, 30, 'Müller' ), array( 1, 1, 40 ), array( 2, 1, 60 ), array( 3, 1, 70 ) ) ),
+	'Heynckes trifft dreimal, Gladbach verliert trotzdem' => array( false, array( 1, 2 ), array( 4, 3 ), array( array( 0, 1, 10 ), array( 0, 2, 20 ), array( 1, 2, 30, 'Müller' ), array( 2, 2, 50, 'Roth' ), array( 3, 2, 60, 'Müller' ), array( 3, 3, 65 ), array( 4, 3, 70, 'Roth' ) ) ),
+	'Müller trifft dreimal gegen Gladbach'          => array( true, array( 0, 1 ), array( 0, 3 ), array( array( 0, 1, 10, 'Müller' ), array( 0, 2, 50, 'Müller' ), array( 0, 3, 60, 'Müller' ) ) ),
+	'Müller trifft doppelt gegen Gladbach'          => array( true, array( 0, 1 ), array( 0, 2 ), array( array( 0, 1, 10, 'Müller' ), array( 0, 2, 50, 'Müller' ) ) ),
+	'Das einzige Tor fällt in der 19. Minute'       => array( true, array( 0, 1 ), array( 0, 1 ), array( array( 0, 1, 19, 'Müller' ) ) ),
 	'Gladbach dreht ein 0:1'                        => array( false, array( 1, 0 ), array( 1, 2 ), array( array( 1, 0, 30 ), array( 1, 1, 60 ), array( 1, 2, 70 ) ) ),
 	'Siegtor in der Nachspielzeit'                  => array( true, array( 0, 0 ), array( 1, 0 ), array( array( 1, 0, 94 ) ) ),
 	'76 Minuten geführt, trotzdem verloren'         => array( false, array( 0, 1 ), array( 3, 1 ), array( array( 0, 1, 4 ), array( 1, 1, 80 ), array( 2, 1, 89 ), array( 3, 1, 96 ) ) ),
@@ -776,6 +787,8 @@ $titel = array(
 	'Weiter nach Elfmeterschießen'                  => array( true, array( 0, 0 ), array( 4, 2 ), array(), array( 'pokal' => true, 'zusatz' => 'n. E.' ) ),
 );
 $pruefe( 'Spielzettel: Überschriften', array_values( array_map( fn( $z ) => str_replace( "\u{a0}", ' ', dct_zettel_titel( $zettel( ...$z ) ) ), $titel ) ), array_keys( $titel ) );
+$vom = fn( $jahr, $adresse ) => str_replace( "\u{a0}", ' ', dct_zettel_titel( dct_zettel_frueher( $jahr, true )[ $adresse ] ) );
+$pruefe( 'Spielzettel: Überschriften nennen die Schützen', array( $vom( 1977, 'gladbach-dortmund' ), $vom( 1984, 'gladbach-braunschweig' ), $vom( 1982, 'bielefeld-gladbach' ), $vom( 1973, 'europa-gladbach-ac-mailand' ), $vom( 1977, 'hsv-gladbach' ), $vom( 1972, 'gladbach-bochum' ) ), array( 'Heynckes trifft fünfmal', '10:0, so hoch gewann Gladbach zuletzt 1978', 'Lienen trifft doppelt gegen Gladbach', 'Das einzige Tor ist ein Eigentor', 'Fünf Tore in 14 Minuten', 'Sechs Tore, sechs Torschützen' ) );
 $pruefe( 'Spielzettel: Schott Mainz ist nicht Mainz 05', array( dct_archiv_verein( 'Schott Mainz' ), dct_archiv_verein( 'FSV Mainz 05' ), dct_archiv_verein( 'Viktoria Köln' ), dct_archiv_verein( '1. FC Köln' ) ), array( '', 'Mainz', '', 'Köln' ) );
 $pruefe( 'Pokalgegner: „Nürnberg Amateure“ sind nicht Nürnberg, „Arminia Hannover“ ist nicht Hannover', array_values( array_filter( array_unique( array_column( dct_pokal(), 'gegner' ) ), fn( $n ) => ! in_array( dct_archiv_verein( $n ), array( '', $n ), true ) ) ), array() );
 $pruefe( 'Blättern: Die Richtung wird vorgelesen', array( wp_strip_all_tags( dct_blatt_link( -1, '/a/', 'Köln' ) ), wp_strip_all_tags( dct_blatt_link( 1, '/b/', 'Bremen' ) ), dct_blatt_link( 1 ) ), array( 'Zurück: Köln', 'Weiter: Bremen', '<span></span>' ) );
@@ -871,7 +884,7 @@ $pruefe( 'Am grünen Tisch: Der Pfostenbruch endet mit dem Abbruch beim 1:1, die
 $such = fn( $tag ) => str_replace( "\u{a0}", ' ', dct_zettel_beschreibung( array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0] ) );
 $pruefe( 'Beschreibungen: Zwischenstände, sonst Minuten, sonst nur Namen, Heimteam zuerst', array_map( $such, array( 20151205, 20020309, 19701107 ) ), array(
 	'Borussia Mönchengladbach gegen Bayern 3:1 am 5. Dezember 2015. Tore: 1:0 Wendt (54.), 2:0 Stindl (66.), 3:0 Johnson (68.), 3:1 Ribéry (81.). Mit Tabelle.',
-	'Dortmund gegen Borussia Mönchengladbach 3:1 am 9. März 2002. Tore: Amoroso (63. per Elfmeter), Koller (77.), Eigentor Nielsen (10.); Eigentor Dede (48.).',
+	'Dortmund gegen Borussia Mönchengladbach 3:1 am 9. März 2002. Tore: Amoroso (63. per Elfmeter), Koller (77.), Eigentor Nielsen (10.); Eigentor Dedê (48.).',
 	'Hertha gegen Borussia Mönchengladbach 4:2 am 7. November 1970. Tore: Weber, Steffenhagen, Horr, Varga; Laumen, Heynckes. Dazu: Verlauf und Tabelle.',
 ) );
 // Das Bild zum Verschicken: Der letzte Zwischenstand ist das Ergebnis, die Minuten laufen vorwärts, jedes Spiel hat eins.

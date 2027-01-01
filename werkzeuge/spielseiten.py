@@ -100,7 +100,14 @@ GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Pefok'
     'Ribery': 'Ribéry', 'de Camargo': 'De Camargo', 'Tabakovic': 'Tabaković', 'Balakow': 'Balakov', 'Siesensmeyer': 'Siemensmeyer',
     # Schreibfehler bei RSSSF, aufgefallen im Vergleich mit Wikipedia
     'Nielke': 'Mielke', 'Struhl': 'Strehl', 'Bregmann': 'Bregman', 'Wohlfahrt': 'Wohlfarth', 'Tobolik': 'Tobollik', 'Holmquist': 'Holmqvist', 'Hagmayer': 'Hagmayr', 'Gloede': 'Glöde', 'Piblica': 'Piplica',
-    'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanow', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
+    'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanow', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Røntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling',
+    # Gegenspieler so, wie die Wikipedia sie schreibt
+    'Ankovic': 'Anković', 'Bajramovic': 'Bajramović', 'Boskovski': 'Boškovski', 'Cebinac': 'Čebinac', 'Covic': 'Čović', 'Cyron': 'Cyroń', 'Dubajic': 'Dubajić', 'Franca': 'França', 'Hotic': 'Hotić',
+    'Hudecek': 'Hudeček', 'Jovanovic': 'Jovanović', 'Kaluzny': 'Kałużny', 'Klasnic': 'Klasnić', 'Knoflicek': 'Knoflíček', 'Kovac': 'Kovač', 'Kovacevic': 'Kovačević', 'Kubik': 'Kubík', 'Lavric': 'Lavrič',
+    'Lesniak': 'Leśniak', 'Luizao': 'Luizão', 'Mihajlovic': 'Mihajlović', 'Milovanovic': 'Milovanović', 'Mintal': 'Mintál', 'Miriuta': 'Miriuță', 'Nikolic': 'Nikolić', 'Nastase': 'Năstase', 'Palasz': 'Pałasz',
+    'Pilipovic': 'Pilipović', 'Polak': 'Polák', 'Raducanu': 'Răducanu', 'Ristic': 'Ristić', 'Rosicky': 'Rosický', 'Salihamidzic': 'Salihamidžić', 'Slomiany': 'Słomiany', 'Stajner': 'Štajner', 'Stepanovic': 'Stepanović',
+    'Stevic': 'Stević', 'Suchoparek': 'Suchopárek', 'Susic': 'Sušić', 'Topic': 'Topić', 'Vladoiu': 'Vlădoiu', 'Wibran': 'Wibrån', 'Röntved': 'Røntved', 'Björnmose': 'Bjørnmose', 'Töfting': 'Tøfting',
+    'Tüfekci': 'Tüfekçi', 'Bastürk': 'Baştürk', 'Zarate': 'Zárate', 'Linssen': 'Linßen', 'Ciuca': 'Ciucă', 'Micka': 'Mička', 'Martinez': 'Martínez', 'Cesar': 'Júlio César', 'Sergio': 'Paulo Sérgio', 'Dede': 'Dedê'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
 PFIFF = {'Gert Meuser': 'Gerd Meuser', 'Sergei Gennadyevich Karasev': 'Sergei Karassjow', 'Sergei Gennadyevich Karasyov': 'Sergei Karassjow', 'Pavel Nikolayevich Kazakov': 'Pawel Kasakow', 'Vladislav Yuryevich Bezborodov': 'Wladislaw Besborodow',

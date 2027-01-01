@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.123.0
+Version: 4.124.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -658,7 +658,7 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm__schluessel::before { width: 1rem; height: 1rem; margin-right: .45rem; border-radius: 0; vertical-align: -.12rem; }
 .dcw-diagramm__schluessel--2::before { background: var(--balken); }
 .dcw-diagramm__zeile { padding: .25rem 0; border: 0; }
-.dcw-diagramm__label { font-size: var(--t3); }
+.dcw-diagramm__label { font-size: var(--t3); text-wrap: balance; }
 @media (max-width: 39.99rem) { .dcw-diagramm--hanteln .dcw-diagramm__label { padding-block: .3rem; font-size: var(--t2); font-stretch: 86%; } }
 .dcw-diagramm__spur { height: 1.7rem; }
 .dcw-diagramm--zwei .dcw-diagramm__spur { height: 1.3rem; }

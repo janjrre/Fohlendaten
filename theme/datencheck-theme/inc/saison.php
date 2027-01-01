@@ -221,18 +221,18 @@ function dct_spielort( $s ) {
 
 // Nachnamen, die in der Quelle ohne Akzent, abgekürzt oder mit Tippfehler stehen.
 const DCT_NAMEN = array(
-	'Altintop' => 'Altıntop', 'Aranguiz' => 'Aránguiz', 'Arnautovic' => 'Arnautović', 'Ascacibar' => 'Ascacíbar', 'Blaszczykowski' => 'Błaszczykowski',
-	'Borre' => 'Borré', 'Calhanoglu' => 'Çalhanoğlu', 'Cisse' => 'Cissé', 'Cordoba' => 'Córdoba', 'Cordova' => 'Córdova',
-	'Cvancara' => 'Čvančara', 'De Jong' => 'de Jong', 'Dedic' => 'Dedić', 'Demirovic' => 'Demirović', 'Dominguez' => 'Domínguez',
+	'Altintop' => 'Altıntop', 'Andres' => 'Andrés', 'Aranguiz' => 'Aránguiz', 'Arnautovic' => 'Arnautović', 'Ascacibar' => 'Ascacíbar', 'Blaszczykowski' => 'Błaszczykowski',
+	'Borre' => 'Borré', 'Calhanoglu' => 'Çalhanoğlu', 'Chaibi' => 'Chaïbi', 'Cisse' => 'Cissé', 'Cordoba' => 'Córdoba', 'Cordova' => 'Córdova',
+	'Cvancara' => 'Čvančara', 'De Jong' => 'de Jong', 'Dedic' => 'Dedić', 'Demirovic' => 'Demirović', 'Dinkci' => 'Dinkçi', 'Dominguez' => 'Domínguez',
 	'Drmic' => 'Drmić', 'Dzeko' => 'Džeko', 'Ebimbe' => 'Dina Ebimbe', 'Farfan' => 'Farfán', 'Gigovic' => 'Gigović',
 	'Gonzalez' => 'González', 'Gündogan' => 'Gündoğan', 'Huseinbasic' => 'Huseinbašić', 'Ibisevic' => 'Ibišević', 'Ilic' => 'Ilić',
 	'Ilicevic' => 'Iličević', 'Jojic' => 'Jojić', 'Jovic' => 'Jović', 'Junuzovic' => 'Junuzović', 'Kacar' => 'Kačar',
 	'Kaderabek' => 'Kadeřábek', 'Kalajdzic' => 'Kalajdžić', 'Kone' => 'Koné', 'Kostic' => 'Kostić', 'Kramaric' => 'Kramarić',
 	'Kuzmanovic' => 'Kuzmanović', 'Lakic' => 'Lakić', 'Ljubicic' => 'Ljubičić', 'Mandzukic' => 'Mandžukić', 'Martinez' => 'Martínez',
 	'Matanovic' => 'Matanović', 'Misimovic' => 'Misimović', 'Muani' => 'Kolo Muani', 'Mvumpa' => 'Katompa Mvumpa', 'Niedermeyer' => 'Niedermeier',
-	'Novakovic' => 'Novaković', 'Olic' => 'Olić', 'Panciencia' => 'Paciência', 'Pavlovic' => 'Pavlović', 'Perisic' => 'Perišić',
+	'Novakovic' => 'Novakovič', 'Olic' => 'Olić', 'Panciencia' => 'Paciência', 'Pavlovic' => 'Pavlović', 'Perisic' => 'Perišić',
 	'Petric' => 'Petrić', 'Phillipp' => 'Philipp', 'Plea' => 'Pléa', 'Progrebnyak' => 'Pogrebnjak', 'Raul' => 'Raúl',
-	'Rebic' => 'Rebić', 'Rexhbecaj' => 'Rexhbeçaj', 'Rexhbiecaj' => 'Rexhbeçaj', 'Ribery' => 'Ribéry', 'Sahin' => 'Şahin',
+	'Rebic' => 'Rebić', 'Rexhbecaj' => 'Rexhbeçaj', 'Rexhbiecaj' => 'Rexhbeçaj', 'Rudnevs' => 'Rudņevs', 'Ribery' => 'Ribéry', 'Sahin' => 'Şahin',
 	'Salihovic' => 'Salihović', 'Sane' => 'Sané', 'Sestak' => 'Šesták', 'Sorloth' => 'Sørloth', 'Sörensen' => 'Sørensen',
 	'Subotic' => 'Subotić', 'Tabakovic' => 'Tabaković', 'Tomas' => 'Tomás', 'Traore' => 'Traoré', 'Vukcevic' => 'Vukčević',
 	'Asanin' => 'Ašanin', 'Pefok' => 'Siebatcheu', 'Sopic' => 'Sopić', 'castro' => 'Castro', 'sobiech' => 'Sobiech', 'svensson' => 'Svensson',
