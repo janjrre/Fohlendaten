@@ -5,6 +5,9 @@ require __DIR__ . '/laden.php';
 $basis = getenv( 'BASIS' ) ?: 'http://127.0.0.1:8099';
 $alt   = array( get_option( 'dcw_start' ), get_option( 'dcw_speicher' ), get_option( 'permalink_structure' ) );
 delete_option( 'dcw_start' );
+// Auf einer frischen Website stehen viele Aufgaben an, und jede Änderung leert den Speicher. Solange hier geprüft wird, warten sie.
+set_transient( 'doing_cron', sprintf( '%.22F', microtime( true ) + 540 ) );
+sleep( 3 );
 $neu   = fn( $titel, $mehr = array() ) => wp_insert_post( $mehr + array( 'post_title' => $titel, 'post_name' => sanitize_title( $titel ), 'post_content' => "Text zu $titel.", 'post_status' => 'publish' ) );
 $p     = $neu( 'Speicher Anton', array( 'comment_status' => 'open' ) );
 $geheim = $neu( 'Speicher Geheim', array( 'post_password' => 'nur-fuer-tests' ) );
@@ -74,13 +77,8 @@ if ( $schoen ) {
 }
 
 // Die Hinweisseite gewinnt immer.
-// Läuft nebenher gerade eine Aufgabe von WordPress, ändert sich die Nummer dazwischen. Deshalb bis zu fünf Versuche.
-$n = 0;
-do {
-	holen( '/' );
-	$a = $da( holen( '/' ) );
-} while ( ! $a && ++$n < 5 );
-gleich( 'Vor der Hinweisseite aus dem Speicher', $a, true );
+holen( '/' );
+gleich( 'Vor der Hinweisseite aus dem Speicher', $da( holen( '/' ) ), true );
 update_option( 'dcw_start', array( 'an' => '1', 'text' => 'Bald geht es los.', 'schluessel' => 'nurfuertests' ) );
 holen( '/' );
 $a = holen( '/' );
@@ -139,6 +137,7 @@ gleich( 'Mit 0 ist er aus', $da( holen( '/' ) ), false );
 
 wp_delete_post( $p, true );
 wp_delete_post( $geheim, true );
+delete_transient( 'doing_cron' );
 $alt[0] ? update_option( 'dcw_start', $alt[0] ) : delete_option( 'dcw_start' );
 false === $alt[1] ? delete_option( 'dcw_speicher' ) : update_option( 'dcw_speicher', $alt[1] );
 ende();
