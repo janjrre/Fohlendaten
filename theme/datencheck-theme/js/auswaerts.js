@@ -177,7 +177,7 @@
 		bis.style.setProperty( '--teil', ( saison - erste ) / ( letzte - erste ) );
 		bis.setAttribute( 'aria-valuetext', `${ wort( saison ) }, bis dahin ${ zahl( n ) } Spiele und ${ zahl( km ) } Kilometer` );
 	};
-	const tag = ( t ) => ( t > 999999 ? `${ t % 100 }. ${ MONATE[ Math.floor( t / 100 ) % 100 - 1 ] } ${ Math.floor( t / 10000 ) }` : `${ MONATE[ t % 100 - 1 ] } ${ Math.floor( t / 100 ) }` );
+	const tag = ( t ) => ( t > 999999 ? `${ t % 100 }.\u00a0${ MONATE[ Math.floor( t / 100 ) % 100 - 1 ] } ${ Math.floor( t / 10000 ) }` : `${ MONATE[ t % 100 - 1 ] } ${ Math.floor( t / 100 ) }` );
 	const karte = () => {
 		const kasten = $( '.reise__ort' ), o = orte[ gewaehlt ];
 		kasten.replaceChildren();

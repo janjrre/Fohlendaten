@@ -44,7 +44,10 @@ while ( have_posts() ) :
 					$dct_eins = $dct_a['spiele'][0];
 					?>
 					<li id="t-<?php echo (int) $dct_a['nr']; ?>" data-punkte="<?php echo esc_attr( $dct_a['schnitt'] ?? -1 ); ?>">
-						<?php $dct_gesicht = dct_lager_gesicht_trainer( $dct_a['name'], (int) wp_date( 'Y', $dct_eins['datum'] ) ); ?>
+						<?php
+						$dct_gesicht = dct_lager_gesicht_trainer( $dct_a['name'], (int) wp_date( 'Y', $dct_eins['datum'] ) );
+						$dct_gesicht = $dct_gesicht || ! dct_lager() ? $dct_gesicht : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( (string) strrchr( ' ' . $dct_a['name'], ' ' ), 1, 1 ) ) ) . '</span>';
+						?>
 						<div class="trainer__wer<?php echo $dct_gesicht ? ' hat-gesicht' : ''; ?>">
 							<?php echo $dct_gesicht; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><div><h3><?php echo dct_bank_link( $dct_a['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3><p><?php echo esc_html( $dct_a['zeit'] ); ?></p></div>
 							<p class="trainer__zahl"><b><?php echo esc_html( null === $dct_a['schnitt'] ? $dct_eins['tore'] . ':' . $dct_eins['gegen'] : $dct_punkte( $dct_a['schnitt'] ) ); ?></b><small<?php echo null === $dct_a['schnitt'] ? '' : ' class="screen-reader-text"'; ?>><?php echo esc_html( null === $dct_a['schnitt'] ? dct_gegen( $dct_eins ) : 'Punkte je Spiel' ); ?></small></p>

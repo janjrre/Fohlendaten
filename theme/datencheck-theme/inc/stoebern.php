@@ -27,7 +27,7 @@ function dct_werkzeuge() {
 		'juengste-torschuetzen' => array( 'So jung waren die Fohlen', 'Jedes Tor nach dem Alter des Schützen, vom Jüngsten bis zum Ältesten', 'jung juengste juengster aelteste aeltester alter teenager fohlen talent talente nachwuchs torschuetze altersschnitt durchschnittsalter', 'dunkel' ),
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
-		'praesidenten-und-manager' => array( 'Präsidenten und Manager', 'Wer den Verein geführt hat, und was auf der Brust stand', 'praesident praesidenten vorstand manager sportdirektor sportchef geschaeftsfuehrer boss chef verein fuehrung sponsor sponsoren hauptsponsor trikot trikots trikotsponsor werbung ausruester puma beyer grashoff koenigs bonhof eberl ruessmann ruhrgas erdgas datsun tuborg trigema diebels belinea jever kyocera postbank flatex reuter', 'dunkel' ),
+		'praesidenten-und-manager' => array( 'Präsidenten und Manager', 'Wer den Verein geführt hat, und was auf der Brust stand', 'praesident praesidenten vorstand manager sportdirektor sportchef geschaeftsfuehrer boss chef verein fuehrung sponsor sponsoren hauptsponsor trikot trikots trikotsponsor werbung ausruester puma beyer grashoff koenigs bonhof eberl ruessmann schroeder virkus hochstaetter pander ruhrgas erdgas datsun tuborg trigema diebels belinea jever kyocera postbank flatex reuter', 'dunkel' ),
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele deutschland schweiz', 'dunkel' ),
 		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
@@ -131,7 +131,7 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 	$gesichter = $gross ? dct_archiv_gesichter( 56, array_keys( $gross ) ) : array();
 	$wand     = '';
 	foreach ( count( $gesichter ) > 55 ? $gross : array() as $id => $k ) {
-		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw', dct_gladbacher_blick( $k ) ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
+		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw', dct_gladbacher_blick( $k ), 'h1' === $ebene ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
 	}
 	// Die kleinen Gesichter sind zum Antippen da. Wer mit der Tastatur kommt, nimmt die Zahl darunter und findet dort alle Namen.
 	$wand = $wand ? '<div class="halle__wand"><ul role="list">' . $wand . '</ul>' . implode( '', array_map( fn( $id, $bild ) => '<a href="' . esc_url( dct_gladbacher_url( $id ) ) . '" title="' . esc_attr( dct_gladbacher()[ $id ]['n'] ) . '" tabindex="-1" aria-hidden="true">' . $bild . '</a>', array_keys( $gesichter ), $gesichter ) ) . '</div>' : '';
@@ -568,5 +568,5 @@ function dct_stoebern_reihe() {
 	$sechs = array_diff( $sechs, $da ) ? array( 'jedes-spiel', 'geburtstag', 'grosse-abende', 'duelle', 'deine-spiele', 'spielzeiten' ) : $sechs;
 	$alle  = ! array_diff( $sechs, $da );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
-	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-label="Seiten aus dem Archiv">' . $html . '</section>';
+	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="reihe-titel"><h2 class="screen-reader-text" id="reihe-titel">Seiten aus dem Archiv</h2>' . $html . '</section>';
 }

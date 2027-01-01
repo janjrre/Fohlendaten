@@ -97,7 +97,8 @@ function dct_gladbacher_zitat( $t, $foto = -1 ) {
 	for ( $i = $ab; $i <= $bis; $i++ ) {
 		$weit[ $i ] = $i <= $wo ? $da + mb_strlen( implode( '', array_slice( $text, $i, $wo - $i ) ) ) : mb_strlen( implode( '', array_slice( $text, $wo, $i - $wo ) ) ) - $da - mb_strlen( $zitat );
 	}
-	$nah    = $kopf ? array() : array_filter( $weit, fn( $w, $i ) => $i <= $wo && $w >= 150, ARRAY_FILTER_USE_BOTH );
+	// Ein erster Abschnitt aus nur einem Absatz: Dann beginnt die Geschichte mit dem Satz.
+	$nah    = $kopf && ( $ab || 1 !== $bis ) ? array() : array_filter( $weit, fn( $w, $i ) => $i <= $wo && $w >= 150, ARRAY_FILTER_USE_BOTH );
 	$mitten = array_filter( $weit, fn( $w, $i ) => $w >= 300 && $i > $ab && $i < $bis, ARRAY_FILTER_USE_BOTH );
 	$ohne   = array_diff_key( $weit, array( $foto => 0 ) );
 	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );

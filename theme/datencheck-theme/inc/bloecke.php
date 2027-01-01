@@ -153,7 +153,7 @@ function dct_aufstellung( $attr, $inhalt = '' ) {
 	$quelle = trim( ( $offen ? 'Gestrichelt: Platz noch offen. ' : '' ) . ( $attr['quelle'] !== '' ? 'Quelle: ' . rtrim( $attr['quelle'], '. ' ) : '' ) );
 	// Gezeichnet wird nur die eigene Hälfte, in Metern. Ab vier Reihen kommt oben ein Stück der anderen dazu, für Torwart und Abwehr reicht das hintere Drittel.
 	$oben   = $zahl > 3 ? 20 : ( 2 === $zahl ? -18 : 0 );
-	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . '' . ( $oben < 0 ? '' : 'M0 0H68' ) . 'M13.84 52.5V36H54.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/>' . ( $oben > 0 ? '' : '<circle class="punkt" cx="34" cy="41.5" r=".5"/>' ) . '</svg>';
+	$linien = '<svg viewBox="-1 ' . ( -$oben - 1 ) . ' 70 ' . ( 54.5 + $oben ) . '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 ' . -$oben . 'V52.5H68V' . -$oben . '' . ( $oben < 0 ? '' : 'M0 0H68' ) . 'M13.84 52.5V36H54.16V52.5M26.69 36A9.15 9.15 0 0 1 41.31 36"/><circle cx="34" cy="0" r="9.15"/><circle class="punkt" cx="34" cy="0" r=".5"/>' . ( $oben > 0 ? '' : '<circle class="punkt" cx="34" cy="41.5" r=".5"/>' ) . '</svg>';
 	return '<figure class="einschub einschub--aufstellung">'
 		. ( $attr['titel'] !== '' ? '<p class="einschub__titel">' . esc_html( $attr['titel'] ) . '</p>' : '' )
 		. dct_grafik_unterzeile( $attr['text'] )
