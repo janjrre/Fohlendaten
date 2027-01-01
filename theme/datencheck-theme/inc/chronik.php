@@ -268,14 +268,3 @@ function dct_chronik_seite() {
 	return $seite && 'publish' === get_post_status( $seite ) && dct_profil_zeiten() ? $seite : null;
 }
 
-/**
- * Großer Hinweis auf der Startseite: die Kurve über die ganze Breite.
- */
-function dct_chronik_hinweis() {
-	$seite = dct_chronik_seite();
-	if ( ! $seite ) {
-		return '';
-	}
-	return '<section class="chronik chronik--hinweis" aria-labelledby="chronik-titel"><div class="chronik__kopf"><h2 class="ueberschrift" id="chronik-titel"><a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a></h2>'
-		. '<div class="chronik__satz"><p>' . esc_html( dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.' ) . '</p></div>' . dct_chronik_kurve() . '<p class="chronik__weiter"><a class="knopf" href="' . esc_url( get_permalink( $seite ) ) . '">An der Linie entlang</a></p></div></section>';
-}

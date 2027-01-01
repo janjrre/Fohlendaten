@@ -44,7 +44,7 @@ function dct_lager() {
 		foreach ( apply_filters( 'dct_fotolager', array() ) as $ordner => $url ) {
 			$datei = $ordner . 'fotos.json';
 			foreach ( is_readable( $datei ) ? (array) wp_json_file_decode( $datei, array( 'associative' => true ) ) : array() as $id => $f ) {
-				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'gast' => false, 'x' => false, 'g' => false, 'v' => '' );
+				$f         += array( 't' => '', 'a' => '', 'u' => '', 'l' => '', 'q' => '', 'b' => 0, 'h' => 0, 'wer' => array(), 'tr' => '', 'tag' => '', 'art' => 'spieler', 'wo' => '', 'wir' => false, 'gast' => false, 'hemd' => '', 'x' => false, 'g' => false, 'v' => '' );
 				$f['jahr']  = (int) $f['tag'];
 				$f['url']   = $url . 'bilder/' . $id;
 				$f['pfad']  = $ordner . 'bilder/' . $id;
@@ -113,14 +113,18 @@ function dct_lager_von( $id ) {
 
 /** Das kleine Porträt eines Spielers als Bild ohne eigene Beschreibung, sein Name steht immer daneben. Ohne Porträt leer. */
 function dct_lager_gesicht( $id, $klasse = 'gesicht' ) {
+	$f = dct_lager_gesicht_foto( $id );
+	return $f ? '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $f, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">' : '';
+}
+
+/** Der Eintrag im Lager, aus dem das kleine Porträt stammt, null ohne. Bei mehreren im Bild steht in g, wen es zeigt. */
+function dct_lager_gesicht_foto( $id ) {
 	foreach ( dct_lager_von( $id ) as $k ) {
-		$f = dct_lager()[ $k ];
-		// Bei mehreren im Bild steht in g, wen das Porträt zeigt.
-		if ( true === $f['g'] || $f['g'] === (string) $id ) {
-			return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $f, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
+		if ( true === dct_lager()[ $k ]['g'] || dct_lager()[ $k ]['g'] === (string) $id ) {
+			return dct_lager()[ $k ];
 		}
 	}
-	return '';
+	return null;
 }
 
 /** Dasselbe zum Namen eines Torschützen, etwa „Nielsen, P.“. */

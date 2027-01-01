@@ -746,8 +746,15 @@ function dct_fotozeile( $beitraege ) {
 	dct_fotozeile_zu( array_map( fn( $p ) => dct_foto( $p )[0] ?? 0, $beitraege ) );
 }
 
-/** Dasselbe für einzelne Fotos aus der Mediathek oder dem Fotolager. */
-function dct_fotozeile_zu( $fotos ) {
+/** Dasselbe für einzelne Fotos aus der Mediathek oder dem Fotolager. Mit $alle kommen die gesammelten der Startseite dazu. */
+function dct_fotozeile_zu( $fotos, $alle = false ) {
+	static $start = array();
+	// Auf der Startseite stehen die Nachweise aller Abschnitte einmal ganz unten.
+	if ( is_front_page() && ! $alle ) {
+		$start = array_merge( $start, $fotos );
+		return;
+	}
+	$fotos = $alle ? array_unique( array_merge( $start, $fotos ) ) : $fotos;
 	$namen = array();
 	foreach ( array_filter( $fotos ) as $id ) {
 		$von     = preg_replace( '/^Foto:\s*/u', '', dct_nachweis( $id, false ) );
@@ -761,7 +768,7 @@ function dct_fotozeile_zu( $fotos ) {
 	}
 	$alle = implode( '; ', $namen ) . ( $seite ? '. <a href="' . esc_url( get_permalink( $seite ) ) . '">Alle' . "\u{a0}" . 'Bildnachweise</a>' : '' );
 	// Mehrere Nachweise würden auf dem Handy den halben Bildschirm füllen, deshalb zum Aufklappen.
-	echo count( $namen ) > 1 ? '<details class="bildtext bildtext--auf"><summary>Was die Fotos zeigen und von wem sie sind</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">Foto: ' . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
+	echo count( $namen ) > 1 ? '<details class="bildtext bildtext--auf"><summary>Bildnachweise</summary><p>' . $alle . '</p></details>' : '<p class="bildtext">Foto: ' . $alle . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- dct_nachweis() escaped
 }
 
 /**

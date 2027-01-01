@@ -109,7 +109,7 @@ while ( have_posts() ) :
 				?>
 		<section class="werwars" id="torjaeger" aria-labelledby="w-titel" data-werwars="<?php echo esc_attr( wp_json_encode( array( 'nr' => $dct_w['nr'], 'loesung' => $dct_w['kurz'], 'feld' => 'wer', 'frage' => 'Welcher Gladbacher traf so?', 'ueber' => 'Ein Gladbacher Torjäger, jede Säule eine Saison', 'datei' => 'gladbach-torjaeger-raetsel' ) ) ); ?>">
 			<header class="werwars__kopf">
-				<h2 class="ueberschrift" id="w-titel">Und wer traf so?</h2>
+				<h2 class="ueberschrift" id="w-titel">Welcher Torjäger ist das?</h2>
 				<p>Jede Säule ist eine Saison eines Torjägers. Die Zahl sagt, wie oft er in der Liga für Gladbach traf. <span class="mit-js">Zwölf Namen, vier Versuche.</span></p>
 			</header>
 			<figure class="werwars__bild">

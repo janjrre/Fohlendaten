@@ -54,6 +54,12 @@ function dct_album_passt( $text, $orte ) {
 	return preg_match( '/Gladbach|Borussia|Bökelberg|Nordkurve/u', $satz ) || array_filter( $orte, fn( $p ) => 'page' === $p->post_type || ! has_category( array( 'vorbericht', 'gegner', 'kader', 'datencheck', 'spiel-in-zahlen' ), $p ) );
 }
 
+/** Zeigt das Foto nur das Stadion eines anderen Vereins? $f ist ein Eintrag aus dct_album(). */
+function dct_album_fremd( $f ) {
+	$l = is_int( $f['id'] ) ? null : dct_lager()[ $f['id'] ] ?? null;
+	return $l && 'stadion' === $l['art'] && ! $l['wir'] && ! preg_match( '/Bökelberg|Borussia-Park/u', $f['text'] );
+}
+
 /**
  * Die Fotos in der Reihenfolge ihrer Aufnahme: id, tag, text, url und titel (der Beitrag oder die Seite dazu). Aus dem Fotolager kommen die, die dort fürs Album stehen.
  */

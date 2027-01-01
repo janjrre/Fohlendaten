@@ -1,7 +1,7 @@
 <?php
 /**
  * Startseite in zwei Teilen. Erst das Aktuelle: Aufmacher, nächstes Spiel, Transfers, neue Beiträge, Gladbachs Lage, Fans.
- * Dann das Gladbach-Archiv: Gesichter und Zahlen, Geschichten aus der Kull, Tabellenplatz seit 1965, Rätsel, Kacheln.
+ * Dann das Gladbach-Archiv: Gesichter und Zahlen, sechs Kacheln, Geschichten aus der Kull, Rätsel. Ganz unten die Nachweise aller Fotos.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ $dct_neu   = dct_beitraege( array( 'numberposts' => 5, 'category__not_in' => arr
 $dct_kull = $dct_kat ? dct_beitraege( array( 'numberposts' => 9, 'category' => $dct_kat->term_id ) ) : array();
 // Was schon ganz oben oder im Kalenderblatt steht, kommt nicht noch einmal als Kachel.
 $dct_blatt = dct_tag_finden()['geschichte'][0] ?? null;
-$dct_kull  = array_slice( array_values( array_filter( $dct_kull, fn( $p ) => ( ! $dct_oben || $p->ID !== $dct_oben->ID ) && ( ! $dct_blatt || $p->ID !== $dct_blatt->ID ) ) ), 0, 7 );
+$dct_kull  = array_slice( array_values( array_filter( $dct_kull, fn( $p ) => ( ! $dct_oben || $p->ID !== $dct_oben->ID ) && ( ! $dct_blatt || $p->ID !== $dct_blatt->ID ) ) ), 0, 5 );
 // Die hervorgehobene Geschichte bekommt die große Kachel, sonst die neueste. Die anderen stehen in der Reihenfolge der Jahre.
 usort( $dct_kull, fn( $a, $b ) => ( dct_feld( $b, 'gross' ) !== '' ) <=> ( dct_feld( $a, 'gross' ) !== '' ) );
 $dct_rest = array_slice( $dct_kull, 1 );
@@ -60,6 +60,8 @@ $dct_kull = array_merge( array_slice( $dct_kull, 0, 1 ), $dct_rest );
 
 	<?php echo dct_archiv_auftakt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
+	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+
 	<?php if ( $dct_kull ) : ?>
 		<section class="kull" aria-labelledby="kull-titel">
 			<div class="kull__innen">
@@ -83,15 +85,14 @@ $dct_kull = array_merge( array_slice( $dct_kull, 0, 1 ), $dct_rest );
 		</section>
 	<?php endif; ?>
 
-	<?php echo dct_chronik_hinweis() ?: ( dct_jedes_seite() ? dct_jedes_hinweis() : dct_spielarchiv_hinweis() ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
-
 	<?php echo dct_raetsel_hinweis(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-
-	<?php echo dct_stoebern_reihe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 
 	<?php if ( dct_newsletter_bereit() ) : ?>
 		<div class="anmelden"><?php echo dcw_nl_formular(); // phpcs:ignore WordPress.Security.EscapeOutput -- im Plugin escaped ?></div>
 	<?php endif; ?>
+
+	<?php ob_start(); dct_fotozeile_zu( array(), true ); $dct_fotos = ob_get_clean(); ?>
+	<?php if ( '' !== $dct_fotos ) : ?><div class="start__fotos"><?php echo $dct_fotos; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><?php endif; ?>
 </main>
 <?php
 get_footer();

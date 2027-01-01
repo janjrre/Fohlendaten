@@ -63,9 +63,9 @@ function dct_feld_jahre() {
 
 /**
  * Das aufgeräumte Feld in klein: in jeder Zeile links die Siege, rechts die Niederlagen.
- * Die Fugen zwischen den Spielen liegen darüber. Zu den Spielzeiten in $striche führt rechts ein Strich.
+ * Die Fugen zwischen den Spielen liegen darüber.
  */
-function dct_feld_silhouette( $striche = array() ) {
+function dct_feld_silhouette() {
 	$pfade  = array( '', '', '' );
 	$zeilen = dct_feld_zeilen();
 	$breit  = 0;
@@ -82,40 +82,12 @@ function dct_feld_silhouette( $striche = array() ) {
 	for ( $i = 1; $i <= $breit; $i++ ) {
 		$fugen .= 'M' . ( $i * 10 - .7 ) . ' 0V' . $hoch;
 	}
-	$linien = '';
-	foreach ( $striche as $jahr ) {
-		// 1991/92 ist so lang, dass die Zeile selbst bis zur Beschriftung reicht.
-		$linien .= 1991 === $jahr ? '' : 'M344 ' . round( ( $zeilen[ $jahr ] + .4 ) * 10, 1 ) . 'H' . $breit * 10;
-	}
-	return '<svg class="silhouette" viewBox="0 0 ' . $breit * 10 . ' ' . $hoch . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ist-s" d="' . $pfade[0] . '"/><path class="ist-u" d="' . $pfade[1] . '"/><path class="ist-n" d="' . $pfade[2] . '"/><path class="fugen" d="' . $fugen . '"/>' . ( $linien ? '<path class="alle__strich" d="' . $linien . '"/>' : '' ) . '</svg>';
+	return '<svg class="silhouette" viewBox="0 0 ' . $breit * 10 . ' ' . $hoch . '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ist-s" d="' . $pfade[0] . '"/><path class="ist-u" d="' . $pfade[1] . '"/><path class="ist-n" d="' . $pfade[2] . '"/><path class="fugen" d="' . $fugen . '"/></svg>';
 }
 
 function dct_jedes_seite() {
 	$seite = dct_seite( 'jedes-spiel' );
 	return $seite && 'publish' === get_post_status( $seite ) && count( dct_trainer_spiele() ) > 2000 ? $seite : null;
-}
-
-/**
- * Großer Hinweis auf der Startseite: das aufgeräumte Feld mit fünf Jahren, die man darin sieht.
- */
-function dct_jedes_hinweis() {
-	$seite = dct_jedes_seite();
-	if ( ! $seite ) {
-		return '';
-	}
-	$b       = dct_feld_bilanz( dct_trainer_spiele() );
-	$zeilen  = dct_feld_zeilen();
-	$archiv  = dct_seite( 'spielarchiv' );
-	$marken  = '';
-	$zeiger  = array( 1969 => 'Erstmals Meister', 1976 => 'Fünfter Titel', 1991 => '38 Spieltage', 1998 => 'Erster Abstieg', 2011 => 'Vierter mit Favre' );
-	foreach ( $zeiger as $jahr => $text ) {
-		$marken .= '<li style="top:' . round( ( $zeilen[ $jahr ] + .4 ) / dct_feld_hoch() * 100, 2 ) . '%"><b>' . esc_html( dct_zeit_name( $jahr ) ) . '</b> <span>' . esc_html( $text ) . '</span></li>';
-	}
-	return '<section class="alle" aria-labelledby="alle-titel"><div class="alle__text"><h2 class="ueberschrift" id="alle-titel">' . esc_html( number_format( array_sum( $b ), 0, ',', '.' ) . ' Spiele, ein Bild' ) . '</h2>'
-		. '<p>Jede Zeile ist eine Spielzeit, jedes Kästchen ein Ligaspiel seit 1965. Hier stehen die Siege links und die Niederlagen rechts.</p>'
-		. '<ul class="alle__legende"><li class="ist-s">' . esc_html( $b[0] . ' Siege' ) . '</li><li class="ist-u">' . esc_html( $b[1] . ' Remis' ) . '</li><li class="ist-n">' . esc_html( $b[2] . ' Niederlagen' ) . '</li></ul></div>'
-		. '<div class="alle__bild">' . dct_feld_silhouette( array_keys( $zeiger ) ) . '<ul>' . $marken . '</ul></div>'
-		. '<p class="alle__links"><a class="knopf" href="' . esc_url( get_permalink( $seite ) ) . '">Jedes Spiel ansehen</a>' . ( $archiv && 'publish' === get_post_status( $archiv ) ? '<a class="pfeil" href="' . esc_url( get_permalink( $archiv ) ) . '">Zum Spielarchiv</a>' : '' ) . '</p></section>';
 }
 
 /**

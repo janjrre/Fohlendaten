@@ -83,13 +83,17 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$teile = array_keys( array_filter( (array) $t['text'], fn( $a ) => str_starts_with( $a, '### ' ) ) );
 	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
-	// Ein Satz aus der Geschichte steht noch einmal groß: array( in welchem Absatz er vorkommt, der Satz ). Er steht vor diesem Absatz und seiner
-	// Zwischenüberschrift, damit man ihn nicht zweimal hintereinander liest. Vorgelesen wird er nur an seiner Stelle im Text. Hat ihn ein anderer gesagt,
-	// steht dessen Name als drittes dabei.
+	// Ein Satz aus der Geschichte steht noch einmal groß: array( in welchem Absatz er vorkommt, der Satz ). Er steht zwischen zwei Absätzen und mindestens
+	// einen Absatz von seiner Stelle weg, damit man ihn nicht zweimal hintereinander liest. Geht das nicht, steht er vor dem Absatz und seiner
+	// Zwischenüberschrift. Vorgelesen wird er nur an seiner Stelle im Text. Hat ihn ein anderer gesagt, steht dessen Name als drittes dabei.
 	list( $stelle, $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
 	$absatz = array_values( array_diff( array_keys( (array) $t['text'] ), $teile ) );
 	$davor  = $zitat ? $absatz[ $stelle - 1 ] ?? -1 : -1;
-	$davor  = in_array( $davor - 1, $teile, true ) && ! ( $foto && $davor - 1 === $mitte ) ? $davor - 1 : $davor;
+	if ( $davor > -1 ) {
+		$weit  = array_filter( $absatz, fn( $i ) => in_array( $i - 1, $absatz, true ) && ( $i < $davor || $i > $davor + 1 ) );
+		usort( $weit, fn( $a, $b ) => abs( $a - $davor ) <=> abs( $b - $davor ) );
+		$davor = $weit[0] ?? ( in_array( $davor - 1, $teile, true ) && ! ( $foto && $davor - 1 === $mitte ) ? $davor - 1 : $davor );
+	}
 	foreach ( (array) $t['text'] as $i => $a ) {
 		$html .= ( $i === $davor ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' : '' ) . ( $i === $mitte && $foto ? $foto : '' )
 			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : '<p>' . esc_html( $a ) . '</p>' );

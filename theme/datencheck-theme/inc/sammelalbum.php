@@ -66,14 +66,23 @@ function dct_sammel_bild( $id, $eilig = false ) {
 /** Ein Platz im Album: geklebtes Bild oder leeres Feld mit Nummer, darunter Name und Jahre. */
 function dct_sammel_platz( $id, $p ) {
 	$zeit = dct_gladbacher_zeit( $p['e'] );
-	$jahr = $p['foto'] ? dct_lager()[ $p['foto'] ]['jahr'] : 0;
+	$foto = $p['foto'] ? dct_lager()[ $p['foto'] ] : array();
+	$jahr = $foto['jahr'] ?? 0;
 	$von  = $p['e']['z'][0][0] ?? 0;
 	$bis  = $p['e']['z'] ? end( $p['e']['z'] )[1] ?? 9999 : 0;
 	$html = '<li' . ( $p['foto'] ? ' class="ist-da"' : '' ) . '><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">'
 		. ( $p['foto'] ? dct_sammel_bild( $id ) : '<i data-nr="' . (int) $p['nr'] . '" aria-hidden="true"></i>' )
 		. '<b>' . esc_html( $p['e']['n'] ) . '</b></a><small>' . esc_html( $zeit );
-	// Wer erst Jahre später oder früher fotografiert wurde, trägt oft ein anderes Trikot. Dann steht dabei, von wann das Bild ist.
-	return $html . ( $jahr && ( $jahr < $von || $jahr > $bis ) ? ( $zeit ? ' ' : '' ) . '<span>Bild von ' . (int) $jahr . '</span>' : '' ) . '</small></li>';
+	// Wer erst Jahre später oder früher fotografiert wurde, trägt oft ein anderes Trikot. Dann steht dabei, von wann das Bild ist. Im Jahr eines Wechsels sagt „hemd“, für wen er da spielte.
+	$dazu = '';
+	if ( $foto && ! $jahr ) {
+		$dazu = $foto['wir'] ? '' : 'Bild von später';
+	} elseif ( $foto && ( $jahr < $von || $jahr > $bis ) ) {
+		$dazu = 'Bild von ' . (int) $jahr;
+	} elseif ( $foto && $foto['hemd'] ) {
+		$dazu = 'Hier für ' . $foto['hemd'];
+	}
+	return $html . ( $dazu ? ( $zeit ? ' ' : '' ) . '<span>' . esc_html( $dazu ) . '</span>' : '' ) . '</small></li>';
 }
 
 /** Eine Albumseite in klein: je Platz ein Kästchen, die beklebten hell. */

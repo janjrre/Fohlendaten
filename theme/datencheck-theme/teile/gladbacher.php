@@ -75,7 +75,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<p class="mann__achse" aria-hidden="true"><?php foreach ( $dct_marken as $dct_j ) : ?><span style="--x:<?php echo esc_attr( $dct_x( $dct_j ) ); ?>%"><?php echo (int) $dct_j; ?></span><?php endforeach; ?></p>
 	</section>
 	<?php endif; ?>
-	<?php if ( $dct_eigen ) : ?>
+	<?php if ( count( $dct_eigen ) > 1 || ( $dct_eigen && ! dct_gladbacher_gross( $dct_e['id'] ) ) ) : ?>
 	<section class="mann__eigen" aria-labelledby="m-eigen">
 		<h2 id="m-eigen"><?php echo esc_html( 1 === count( $dct_eigen ) ? 'Eine Sache über ' . $dct_nach : dct_zahlwort( count( $dct_eigen ), true ) . ' Dinge über ' . $dct_nach ); ?></h2>
 		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>
@@ -94,7 +94,8 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php if ( $dct_zeiten ) : ?>
 		<section class="mann__jahre" aria-labelledby="m-jahre">
 			<h2 class="ueberschrift" id="m-jahre">Gladbach in seinen Jahren</h2>
-			<p class="unterzeile"><?php echo esc_html( 'Der Platz am Saisonende. Je länger der Balken, desto besser' . ( $dct_tore ? '. Rechts stehen die Tore von ' . $dct_nach . ' in allen Wettbewerben' . ( $dct_e['j'][0] < 1965 ? ', gezählt ab 1965' : '' ) : '' ) ); ?></p>
+			<p class="unterzeile"><?php echo esc_html( 'Der Platz am Saisonende. Je länger der Balken, desto besser' . ( $dct_tore ? '. Gezählt sind die Tore in allen Wettbewerben' . ( $dct_e['j'][0] < 1965 ? ' seit 1965' : '' ) : '' ) ); ?></p>
+			<p class="mann__spalten" aria-hidden="true"><span>Platz</span><?php if ( $dct_tore ) : ?><span>Tore</span><?php endif; ?></p>
 			<?php foreach ( $dct_zeiten as list( $dct_wer, $dct_liste ) ) : ?>
 			<?php if ( $dct_wer ) : $dct_u = dct_bank_url( $dct_wer ); ?><h3>Trainer <?php echo $dct_u ? '<a href="' . esc_url( $dct_u ) . '">' . esc_html( $dct_wer ) . '</a>' : esc_html( $dct_wer ); ?></h3><?php endif; ?>
 			<ol><?php foreach ( $dct_liste as $dct_z ) : $dct_u = dct_spielzeit_url( $dct_z['jahr'] ); ?><li<?php echo $dct_z['art'] ? ' class="ist-' . esc_attr( $dct_z['art'] ) . '"' : ''; ?>><?php echo $dct_u ? '<a href="' . esc_url( $dct_u ) . '">' . esc_html( dct_torjaeger_zeit( $dct_z['jahr'] ) ) . '</a>' : '<b>' . esc_html( dct_torjaeger_zeit( $dct_z['jahr'] ) ) . '</b>'; ?><p style="--n:<?php echo (int) round( ( 19 - min( 18, $dct_z['platz'] ) ) / 18 * 100 ); ?>%"><b><?php echo (int) $dct_z['platz']; ?>.</b><i aria-hidden="true"></i><?php $dct_was = implode( ', ', array_filter( array( $dct_z['klasse'], $dct_z['laeuft'] ? 'bisher' : '', implode( ', ', $dct_z['was'] ) ) ) ); ?><?php if ( $dct_was ) : ?> <span><?php echo esc_html( $dct_was ); ?></span><?php endif; ?><?php if ( $dct_z['dann'] ) : ?> <small><?php echo esc_html( 'Später ' . dct_aufzaehlung( $dct_z['dann'] ) ); ?></small><?php endif; ?></p><span><?php if ( $dct_z['tore'] ) : ?><?php echo (int) $dct_z['tore']; ?> <span class="screen-reader-text"><?php echo 1 === $dct_z['tore'] ? 'Tor' : 'Tore'; ?></span><?php endif; ?></span></li><?php endforeach; ?></ol>
@@ -135,7 +136,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 	<?php $dct_weiter = dct_gladbacher_weiter( $dct_e ); ?>
 	<?php if ( 4 === count( $dct_weiter ) ) : ?>
 	<section class="mann__weiter" aria-labelledby="m-weiter">
-		<h2 class="ueberschrift" id="m-weiter"><?php echo esc_html( dct_gladbacher_seine_zeit( $dct_e, $dct_weiter ) ? 'Aus seiner Zeit ausführlich erzählt' : 'Auch ausführlich erzählt' ); ?></h2>
+		<h2 class="ueberschrift" id="m-weiter"><?php echo esc_html( dct_gladbacher_seine_zeit( $dct_e, $dct_weiter ) ? 'Andere aus seiner Zeit' : 'Auch ausführlich erzählt' ); ?></h2>
 		<?php echo dct_gladbacher_karten( $dct_weiter ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php dct_fotozeile_zu( $dct_weiter ); ?>
 	</section>

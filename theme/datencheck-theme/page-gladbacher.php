@@ -44,6 +44,7 @@ while ( have_posts() ) :
 		<p role="group" aria-label="Auswahl"><?php foreach ( array( '' => 'Alle', 'Tor' => 'Tor', 'Abwehr' => 'Abwehr', 'Mittelfeld' => 'Mittelfeld', 'Sturm' => 'Sturm', 'lang' => 'Ausführlich erzählt' ) as $dct_k => $dct_t ) : ?><button type="button" data-pos="<?php echo esc_attr( $dct_k ); ?>" aria-pressed="<?php echo '' === $dct_k ? 'true' : 'false'; ?>"><?php echo esc_html( $dct_t ); ?></button><?php endforeach; ?></p>
 		<p class="wand__stand" role="status" data-stand></p>
 	</form>
+	<nav class="wand__sprung" aria-label="Zu den Jahrzehnten"><ol><?php foreach ( array_keys( $dct_zehn ) as $dct_jahr ) : ?><li><a href="#w-<?php echo (int) $dct_jahr; ?>"><?php echo esc_html( 1950 === $dct_jahr ? 'Vor 1960' : $dct_jahr . 'er' ); ?></a></li><?php endforeach; ?></ol></nav>
 	<?php foreach ( $dct_zehn as $dct_jahr => $dct_liste ) : ?>
 	<section class="wand__zeit" aria-labelledby="w-<?php echo (int) $dct_jahr; ?>">
 		<h2 id="w-<?php echo (int) $dct_jahr; ?>"><?php echo esc_html( 1950 === $dct_jahr ? 'Vor 1960' : $dct_jahr . 'er' ); ?></h2>

@@ -32,10 +32,10 @@ while ( have_posts() ) :
 		<?php if ( $dct_tag['wichtig'] ) : ?>
 		<section class="halten" aria-labelledby="p-halten">
 			<div class="halten__kopf">
-				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Für wen du am ' . $dct_p['tag'] . '. Spieltag hältst' ); ?></h2>
+				<h2 class="ueberschrift" id="p-halten"><?php echo esc_html( 'Wem du am ' . $dct_p['tag'] . '. Spieltag die Daumen drückst' ); ?></h2>
 				<p>Unter jedem Ausgang steht, in wie vielen von 100 Fällen Gladbach dann direkt absteigt. Je kleiner die Zahl, desto besser, Grün hilft am meisten. <span class="nur-js mit-js">Jede Zahl gilt für dieses eine Spiel. Tipp mehrere an, dann rechnet die Leiste sie zusammen.</span></p>
 			</div>
-			<div class="halten__stand mit-js" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100, ohne Tipp</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
+			<div class="halten__stand mit-js" aria-live="polite"><p><b data-wert><?php echo esc_html( dct_hundert( $dct_wir['ab'] ) ); ?></b> <span data-text>von 100 Fällen enden im Abstieg</span></p><button type="button" data-bild hidden>Teilen</button><button type="button" data-leer hidden>Leeren</button></div>
 			<ol<?php echo 0 === ( count( $dct_tag['wichtig'] ) - 1 ) % 2 && ( count( $dct_tag['wichtig'] ) - 1 ) % 3 ? ' class="zu-zweit"' : ''; ?>>
 				<?php foreach ( $dct_tag['wichtig'] as $dct_s ) : ?>
 				<li data-spiel="<?php echo (int) $dct_s['nr']; ?>"<?php echo $dct_s['wir'] ? ' class="ist-wir"' : ''; ?>><div role="group" aria-label="<?php echo esc_attr( $dct_s['heim'] . ' gegen ' . $dct_s['gast'] ); ?>">

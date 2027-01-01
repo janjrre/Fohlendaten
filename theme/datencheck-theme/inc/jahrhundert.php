@@ -154,8 +154,7 @@ function dct_ehren_tore() {
 function dct_ehren_wahlen() {
 	return array(
 		array( 1971, 'berti-vogts', '', 'Fußballer des Jahres', 'Der erste Gladbacher. Gerade war die zweite Meisterschaft in Folge geschafft, das hatte in der Bundesliga noch keiner.' ),
-		array( 1972, 'guenter-netzer', '', 'Fußballer des Jahres', 'Im Sommer wurde er Europameister, in der Bundesliga hatte er 17-mal getroffen.' ),
-		array( 1973, 'guenter-netzer', '', 'Fußballer des Jahres', 'Im Pokalfinale wechselte er sich selbst ein und schoss das Tor zum 2:1. Danach ging er zu Real Madrid.' ),
+		array( 1973, 'guenter-netzer', '', 'Fußballer des Jahres', '1972 wurde er Europameister und traf 17-mal in der Bundesliga. 1973 wechselte er sich im Pokalfinale selbst ein und schoss das 2:1. Danach ging er zu Real Madrid.', array( 1972 ) ),
 		array( 1977, 'allan-simonsen', 'Europa', 'Europas Fußballer des Jahres', 'Er gewann den Goldenen Ball, als einziger Däne und als einziger Spieler, der gerade bei Gladbach war.' ),
 		array( 1979, 'berti-vogts', '', 'Fußballer des Jahres', 'In seiner letzten Saison, mit 32. Acht Jahre lagen zwischen den beiden Wahlen.' ),
 		array( 1987, 'uwe-rahn', '', 'Fußballer des Jahres', '24 Tore, so viele wie sonst keiner in der Liga. Er war eigentlich Mittelfeldspieler.' ),

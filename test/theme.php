@@ -84,7 +84,7 @@ $pruefe( 'Alle 61 Spielzeiten: Tabelle, Spiele und Verlauf passen zusammen', arr
 $pruefe( 'Fünfmal Meister', array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Deutscher Meister' ) ) ), array( 1969, 1970, 1974, 1975, 1976 ) );
 $pruefe( 'Abstiege und Aufstiege', array( array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Abstieg' ) ) ), array_keys( array_filter( $rang, fn( $r ) => str_contains( $r, 'Aufstieg' ) ) ) ), array( array( 1998, 2006 ), array( 2000, 2007 ) ) );
 $pruefe( 'Rang in Worten', array( $rang[1974], $rang[1998], $rang[2007] ), array( 'Deutscher Meister und UEFA-Cup-Sieger', "Platz\u{a0}18 und Abstieg", 'Zweitligameister und Aufstieg' ) );
-$pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen ganz oben' ) );
+$pruefe( 'Überschriften über der Kurve', array( dct_spielzeit_kurventitel( dct_spielzeit( 1970 ) ), dct_spielzeit_kurventitel( dct_spielzeit( 1976 ) ) ), array( 'Am letzten Spieltag zurück an die Spitze', 'Nach 25 von 34 Spielen Erster' ) );
 $pruefe(
 	'Überschriften über der Kurve: so genau wie möglich',
 	array_map( fn( $j ) => dct_spielzeit_kurventitel( dct_spielzeit( $j ) ), array( 1966, 1971, 1995, 2010, 2015, 2024 ) ),
@@ -1421,7 +1421,8 @@ $t_sp = dct_sammel_plaetze();
 $t_sb = dct_sammel_bilder();
 $pruefe( 'Sammelalbum: Jeder Gladbacher hat genau einen Platz, auch wenn das Plugin mit den Fotos fehlt', array( count( $t_sp ), array_sum( array_map( 'count', dct_sammel_seiten() ) ), array_column( $t_sp, 'nr' ) === range( 1, count( $t_sp ) ) ), array( count( dct_gladbacher() ), count( dct_gladbacher() ), true ) );
 $pruefe( 'Sammelalbum: Jedes Klebebild zeigt einen Gladbacher, der auf dem Foto genannt ist', array_filter( $t_sb, fn( $b, $w ) => ! isset( $t_sp[ $w ] ) || ! in_array( $w, dct_lager()[ $b[0] ]['wer'], true ), ARRAY_FILTER_USE_BOTH ), array() );
-$pruefe( 'Sammelalbum: Wer ein Foto im Lager hat, klebt auch im Album', array_filter( array_keys( $t_sp ), fn( $w ) => ! isset( $t_sb[ $w ] ) && dct_lager_von( $w ) ), array() );
+// Dresbach ist nur durchs Tornetz zu sehen, Insúa von hinten: Ihre Plätze bleiben leer, auf ihren Seiten stehen die Fotos trotzdem.
+$pruefe( 'Sammelalbum: Wer mit Gesicht im Lager ist, klebt auch im Album', array_values( array_diff( array_filter( array_keys( $t_sp ), fn( $w ) => ! isset( $t_sb[ $w ] ) && dct_lager_von( $w ) ), array( 'friedel-dresbach', 'federico-insua' ) ) ), array() );
 $pruefe( 'Sammelalbum: Die Mail bringt die Erlaubnis mit, jede Seite nennt alle Fotografen', array( str_contains( rawurldecode( dct_sammel_mail() ), 'Ich habe das Foto selbst gemacht' ), substr_count( dct_sammel_nachweise( $t_sp ), '<li>' ) ), array( true, count( $t_sb ) ) );
 $pruefe( 'Geburtsorte: Jede Geschichte gehört zu einem Punkt, der Steckbrief führt hin', array( array_diff_key( dct_wiege_erzaehlt(), $t_wl ), str_contains( dct_wiege_verweis( 'allan-simonsen' ), '/geburtsorte/#allan-simonsen">543' ), str_contains( dct_wiege_verweis( 'guenter-netzer' ), 'aus der Stadt' ), dct_wiege_verweis( 'gibtesnicht' ) ), array( array(), true, true, '' ) );
 $pruefe( 'Geburtsorte: Stadtteile zählen bei ihrer Stadt mit', array_map( fn( $o ) => count( dct_wiege_orte()[ $o ] ?? array() ) > count( array_filter( $t_wl, fn( $e ) => $o === $e['o'] ) ), array( 'Berlin', 'Essen', 'München', 'Duisburg', 'London' ) ), array( true, true, true, true, true ) );

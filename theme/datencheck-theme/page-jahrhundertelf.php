@@ -26,7 +26,7 @@ while ( have_posts() ) :
 			<script type="application/json"><?php echo wp_json_encode( $dct_daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON, spitze Klammern sind umgeschrieben ?></script>
 			<header class="jelf__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz">Als der Verein im Jahr 2000 hundert wurde, wählten die Fans ihre beste Elf. Reus, Sommer und Stindl kamen erst danach.<span class="mit-js"> Wen würdest du tauschen? Tipp ihn an.</span></p>
+				<p class="titelkopf__satz">Als der Verein im Jahr 2000 hundert wurde, wählten die Fans ihre beste Elf. Reus, Sommer und Stindl kamen erst danach.<span class="mit-js"> Tipp einen an, um ihn zu tauschen.</span></p>
 			</header>
 			<div class="jelf__tafel">
 				<div class="jelf__formation mit-js" role="group" aria-label="Formation"><?php foreach ( array_keys( dct_jelf_formationen() ) as $dct_f ) : ?><button type="button" data-formation="<?php echo esc_attr( $dct_f ); ?>" aria-pressed="<?php echo '4-4-2' === $dct_f ? 'true' : 'false'; ?>"><?php echo esc_html( $dct_f ); ?></button><?php endforeach; ?></div>
@@ -60,7 +60,7 @@ while ( have_posts() ) :
 		</div>
 		<section class="jelf__nie" aria-labelledby="je-nie">
 			<h2 class="ueberschrift" id="je-nie">Nie zusammen</h2>
-			<p class="unterzeile"><?php echo esc_html( 'Mehr als ' . dct_zahlwort( $dct_zeit[3] ) . ' von ihnen waren nie gleichzeitig da, und so viele auch nur ' . dct_jelf_spannen( $dct_zeit[4] ) . '. Als Andersson 1993 kam, war der letzte Meister aus dieser Elf schon sieben Jahre weg.' ); ?></p>
+			<p class="unterzeile"><?php echo esc_html( 'Höchstens ' . dct_zahlwort( $dct_zeit[3] ) . ' von ihnen waren gleichzeitig in Gladbach: ' . dct_jelf_spannen( $dct_zeit[4] ) . ', hier grau hinterlegt. Als Andersson 1993 kam, war der letzte Meister aus dieser Elf schon sieben Jahre weg.' ); ?></p>
 			<?php echo dct_jelf_zeit_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 		<section class="ehren__tore" aria-labelledby="je-tore">

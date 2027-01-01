@@ -11,6 +11,10 @@ $dct_zehner = array();
 foreach ( $dct_album as $dct_f ) {
 	$dct_zehner[ intdiv( $dct_f['tag'], 100000 ) * 10 ][] = $dct_f;
 }
+// Ein Jahrzehnt fängt mit Gladbach an. Die Stadien der anderen stehen am Ende.
+foreach ( $dct_zehner as $dct_z => $dct_l ) {
+	usort( $dct_zehner[ $dct_z ], fn( $a, $b ) => dct_album_fremd( $a ) <=> dct_album_fremd( $b ) );
+}
 ?>
 <main id="main" class="album">
 	<header class="titelkopf">

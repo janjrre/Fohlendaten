@@ -62,7 +62,7 @@ $dct_marken = array_filter( array( 1, 15, 30, 45, 60, 75, 90, 105, 120 ), fn( $m
 		<p><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b> <span><?php echo esc_html( dct_gegen( $dct_t ) . ', ' . wp_date( 'j. F Y', $dct_t['zeit'] ) . ( $dct_t['wett'] ? ', ' . $dct_t['wett'] : '' ) ); ?></span></p>
 		<ol style="--dauer:<?php echo (int) $dct_t['dauer']; ?>"><?php $dct_vor = -99; foreach ( $dct_gross['tore'] as $dct_x ) : $dct_tief = $dct_x['bei'] - $dct_vor < 10; $dct_vor = $dct_tief ? -99 : $dct_x['bei']; ?><li<?php echo $dct_tief ? ' class="ist-tief"' : ''; ?> style="--m:<?php echo (int) $dct_x['bei']; ?>"><?php echo esc_html( $dct_x['min'] ); ?><span class="screen-reader-text"><?php echo esc_html( ' Minute zum ' . $dct_x['zum'] ); ?></span></li><?php endforeach; ?></ol>
 		<?php $dct_url = dct_tor_url( $dct_t ); if ( $dct_url ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_url ); ?>">Zum Spielzettel</a></p><?php endif; ?>
-		<?php if ( count( $dct_d['gross'] ) > 1 ) : ?><p class="torseite__weitere"><?php echo esc_html( ( 2 === count( $dct_d['gross'] ) ? 'In einem weiteren Spiel waren' : 'In ' . dct_zahlwort( count( $dct_d['gross'] ) - 1 ) . ' weiteren Spielen waren' ) . ' es mindestens drei.' ); ?></p><?php endif; ?>
+		<?php if ( count( $dct_d['gross'] ) > 1 ) : ?><p class="torseite__weitere"><?php echo esc_html( 'Drei ' . ( array_filter( array_slice( $dct_d['gross'], 1 ), fn( $s ) => count( $s['tore'] ) > 3 ) ? 'oder mehr ' : '' ) . 'Tore in einem Spiel schoss er noch ' . ( 2 === count( $dct_d['gross'] ) ? 'ein weiteres Mal' : dct_mal( count( $dct_d['gross'] ) - 1 ) ) . '.' ); ?></p><?php endif; ?>
 	</section>
 	<?php endif; ?>
 	<section class="torseite__liste" aria-labelledby="s-liste">

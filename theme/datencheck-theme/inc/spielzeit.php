@@ -188,7 +188,7 @@ function dct_spielzeit_kurventitel( $z ) {
 		}
 		$oben = count( array_keys( $p, 1, true ) );
 		if ( $i + 1 < $n && $oben > $n / 2 && $oben > ( $n - $i ) * 1.5 ) {
-			return 'Nach ' . $oben . ' von ' . $n . ' Spielen ganz oben';
+			return 'Nach ' . $oben . ' von ' . $n . ' Spielen Erster';
 		}
 		return $i ? ( $i + 1 === $n ? ( in_array( 1, array_slice( $p, 4, -1 ), true ) ? 'Am letzten Spieltag zurück an die Spitze' : 'Erst am letzten Spieltag ganz oben' ) : 'Seit dem ' . ( $i + 1 ) . '. Spiel ganz oben' ) : 'Vom ersten bis zum letzten Spiel ganz oben';
 	}

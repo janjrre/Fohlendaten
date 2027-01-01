@@ -290,7 +290,7 @@ function dct_spieltag_zeit( $zeit ) {
 }
 
 /**
- * Was das Spiel für Gladbach heißt: vor dem Anpfiff, für wen man hält, danach, ob der Stand hilft. Werte: ohne Ergebnis, Heimsieg, Remis, Auswärtssieg.
+ * Was das Spiel für Gladbach heißt: vor dem Anpfiff, wem man die Daumen drückt, danach, ob der Stand hilft. Werte: ohne Ergebnis, Heimsieg, Remis, Auswärtssieg.
  */
 function dct_spieltag_wirkung( $s ) {
 	if ( ! $s['werte'] || $s['wir'] ) {

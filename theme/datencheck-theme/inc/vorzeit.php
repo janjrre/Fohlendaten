@@ -479,7 +479,7 @@ function dct_vorzeit_kader( $z ) {
 		return '';
 	}
 	$html = '';
-	foreach ( dct_mannschaft_gruppen( $alle ) as $name => $liste ) {
+	foreach ( dct_mannschaft_gruppen( $alle, $z['jahr'] ) as $name => $liste ) {
 		$html .= '<div><h3>' . $name . '</h3><ul role="list">' . $liste . '</ul></div>';
 	}
 	return '<section class="saisonkader" aria-labelledby="z-mannschaft"><h2 class="ueberschrift" id="z-mannschaft">' . esc_html( dct_zahlwort( count( $alle ), true ) . ' aus der Mannschaft' ) . '</h2><div class="saisonkader__teile">' . $html . '</div><p class="klein">'

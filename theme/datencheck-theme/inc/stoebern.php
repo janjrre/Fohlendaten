@@ -15,7 +15,7 @@ function dct_werkzeuge() {
 	}
 	$liste = array();
 	$alle  = array(
-		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und für wen du am Wochenende halten musst.', 'prognose abstieg steigt-gladbach absteigen wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
+		'prognose'        => array( 'Steigt Gladbach ab?', 'Der Rest der Saison, 20.000-mal durchgespielt. Und wem du am Wochenende die Daumen drückst.', 'prognose abstieg steigt-gladbach absteigen wahrscheinlichkeit relegation klassenerhalt simulation chance restprogramm', 'hell' ),
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen. Dazu jeder Spieltag der Saison.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi, jeder Einsatz, jedes Tor', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer vertrag vertraege staerken schwaechen', 'dunkel' ),
 		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
@@ -144,7 +144,7 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 		ob_start();
 		dct_fotozeile_zu( $gross );
 		$album = dct_seite_url( 'sammelalbum' );
-		$fuss  = '<div class="halle__fuss">' . ( $album ? '<p><a class="pfeil" href="' . esc_url( $album ) . '">Alle Gesichter im Sammelalbum</a></p>' : '' ) . ob_get_clean() . '</div>';
+		$fuss  = '<div class="halle__fuss">' . ( $album ? '<p><a class="pfeil" href="' . esc_url( $album ) . '">Alle Gesichter im Sammelalbum</a>' . ( 'h1' === $ebene ? '' : ' <a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Das ganze Archiv</a>' ) . '</p>' : '' ) . ob_get_clean() . '</div>';
 	}
 	$name = 'h1' === $ebene ? esc_html( get_the_title( $seite ) ) : '<a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a>';
 	return '<section class="halle" aria-labelledby="halle-titel"><div class="halle__oben"><' . $ebene . ' id="halle-titel">' . $name . '</' . $ebene . '><div><p>Wer hier spielte, wie es ausging und wo Gladbach am Ende stand: Hier kannst du alles nachschlagen. Und es kommt laufend etwas dazu.</p>' . $suche . '</div></div>'
@@ -374,7 +374,7 @@ function dct_werkzeug_fund( $w ) {
 	switch ( $w['slug'] ) {
 		case 'prognose':
 			$p = dct_prognose();
-			return $p ? 'Gerade steht der direkte Abstieg bei ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . "\u{a0}Prozent. Dazu, was jedes Spiel ändert und für wen du am Wochenende halten musst." : $w['text'];
+			return $p ? 'Gerade steht der direkte Abstieg bei ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . "\u{a0}Prozent. Dazu, was jedes Spiel ändert und wem du am Wochenende die Daumen drückst." : $w['text'];
 		case 'transfers':
 			$t = dct_transfers_kurz();
 			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
@@ -403,7 +403,7 @@ function dct_werkzeug_fund( $w ) {
 				$n[ $a['name'] ] = ( $n[ $a['name'] ] ?? 0 ) + count( $a['spiele'] );
 			}
 			arsort( $n );
-			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Wer kam danach, und was hat es gebracht?';
+			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Dazu die Bilanz von allen, die danach kamen.';
 		case 'jedes-spiel':
 			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
 		case 'minute-fuer-minute':
@@ -417,11 +417,11 @@ function dct_werkzeug_fund( $w ) {
 			$s = dct_rekord_hoechster();
 			return $s ? 'Vom ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' bis zu den Spielen, die schon verloren waren und dann doch nicht.' : $w['text'] . '.';
 		case 'schiedsrichter':
-			return 'Markus Merk pfiff 34-mal, und nur acht davon gewann Gladbach. Lag das an ihm? Wir haben 10.000-mal nachgerechnet.';
+			return 'Markus Merk pfiff 34-mal, und nur acht davon gewann Gladbach. Ob das an ihm lag, haben wir nachgerechnet.';
 		case 'praesidenten-und-manager':
 			return 'Zehn Präsidenten, neun Manager, zwölf Trikots: Seit 1949 liegt alles übereinander wie in einem Bohrkern.';
 		case 'jahrhundertelf':
-			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Wen würdest du tauschen?';
+			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Du darfst tauschen.';
 		case 'frauen':
 			$s = dct_frauen_spielzeiten();
 			return $s ? ucfirst( dct_mal( count( array_filter( array_column( $s, 'dann' ) ) ) ) ) . ' in ' . count( $s ) . ' Jahren ging es eine Liga rauf oder runter. Einmal mit ' . implode( ':', $s[2008]['tore'] ) . ' Toren, einmal mit ' . implode( ':', $s[2018]['tore'] ) . '.' : $w['text'] . '.';
@@ -449,7 +449,7 @@ function dct_werkzeug_fund( $w ) {
 			return $j ? $j[0]['n'] . ' war ' . dct_fohlen_alter( $j[0]['g'], $j[1][1] ) . ' alt, als er traf. Alle Tore nach dem Alter des Schützen.' : $w['text'] . '.';
 		case 'torjaeger':
 			$s = current( dct_torjaeger() );
-			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Wer kommt nach ihm, und wer schoss die Tore in deinem Geburtsjahr?' : $w['text'];
+			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Alle Torschützen, auch Jahr für Jahr.' : $w['text'];
 		case 'ueberraschungen':
 			$s = dct_chancen_liste( 's', 1 )[0] ?? null;
 			return $s ? 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ' hätte vorher kaum einer getippt: ' . $s['prozent'][0] . ' Prozent. Die zehn Siege und Niederlagen, mit denen keiner rechnete.' : $w['text'];
@@ -468,7 +468,7 @@ function dct_werkzeug_fund( $w ) {
 			$p = dct_heim_spiele( 'park' );
 			return $b && $p ? count( $b ) . ' Ligaspiele am Bökelberg, ' . count( $p ) . ' im Borussia-Park. Jedes hat hier seinen Platz auf der Tribüne.' : $w['text'] . '.';
 		case 'auswaerts':
-			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Wo gab es etwas zu holen, und wo nie?';
+			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Dazu die Orte, an denen nie etwas zu holen war.';
 		case 'spielzeiten':
 			return count( dct_spielzeit_jahre() ) . ' Spielzeiten haben eine eigene Seite, seit dem Aufstieg 1965 mit jedem Spieltag. Die Liste reicht zurück bis 1904.';
 		case 'spielarchiv':
@@ -568,6 +568,5 @@ function dct_stoebern_reihe() {
 	$sechs = array_diff( $sechs, $da ) ? array( 'jedes-spiel', 'geburtstag', 'grosse-abende', 'duelle', 'deine-spiele', 'spielzeiten' ) : $sechs;
 	$alle  = ! array_diff( $sechs, $da );
 	$html  = $alle ? dct_stoebern_kacheln( $sechs, 'h3', ' stoebern__wand--sechs' ) : dct_stoebern_kacheln( array( dct_chronik_seite() && dct_jedes_seite() ? 'jedes-spiel' : 'trainer', 'deine-elf', dct_dein_seite() ? 'deine-spiele' : 'duelle', 'geburtstag' ), 'h3' );
-	$seite = dct_stoebern_seite();
-	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-labelledby="stoebern-titel"><h2 class="ueberschrift" id="stoebern-titel">Zum Stöbern</h2>' . $html . ( $seite ? '<p><a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Das ganze Archiv</a></p>' : '' ) . '</section>';
+	return substr_count( $html, '<li' ) < 3 ? '' : '<section class="stoebern stoebern--reihe" aria-label="Seiten aus dem Archiv">' . $html . '</section>';
 }

@@ -16,7 +16,7 @@ while ( have_posts() ) :
 	<header class="sammel__kopf">
 		<div class="sammel__vorn">
 			<h1><?php the_title(); ?></h1>
-			<p class="titelkopf__satz"><?php echo esc_html( 'Jeder Gladbacher hat hier seinen Platz. ' . $dct_da . ' sind schon eingeklebt, ' . $dct_fehlt . ' fehlen uns noch. Tipp auf einen, dann kommst du zu seiner Seite.' ); ?></p>
+			<p class="titelkopf__satz"><?php echo esc_html( 'Für jeden der ' . count( $dct_alle ) . ' Gladbacher, die wir kennen, ist hier ein Platz. ' . $dct_da . ' sind schon eingeklebt, ' . $dct_fehlt . ' fehlen uns noch. Tipp auf einen, dann kommst du zu seiner Seite.' ); ?></p>
 			<p><a class="knopf" href="#mitmachen">Hast du einen, der uns fehlt?</a></p>
 		</div>
 		<?php if ( count( $dct_stapel ) > 3 ) : ?>
@@ -32,6 +32,7 @@ while ( have_posts() ) :
 	<?php foreach ( $dct_seiten as $dct_jahr => $dct_p ) : $dct_n = dct_sammel_da( $dct_p ); ?>
 	<section class="sammel__seite" id="s-<?php echo (int) $dct_jahr; ?>" aria-labelledby="h-<?php echo (int) $dct_jahr; ?>">
 		<header><h2 id="h-<?php echo (int) $dct_jahr; ?>"><?php echo esc_html( dct_sammel_name( $dct_jahr ) ); ?></h2> <p><b><?php echo (int) $dct_n; ?></b> von <?php echo count( $dct_p ); ?> eingeklebt</p></header>
+		<?php if ( 1950 === $dct_jahr ) : ?><p class="sammel__hinweis">Aus diesen Jahren fehlen uns nicht nur Bilder, sondern auch noch Namen.</p><?php endif; ?>
 		<ul><?php foreach ( $dct_p as $dct_id => $dct_x ) { echo dct_sammel_platz( $dct_id, $dct_x ) . ' '; } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul>
 		<?php if ( $dct_n ) : ?><details class="klapp sammel__wer"><summary><?php echo esc_html( 1 === $dct_n ? 'Von wem das Foto ist' : 'Von wem diese ' . dct_zahlwort( $dct_n ) . ' Fotos sind' ); ?></summary><p>Alle Bilder sind Ausschnitte.</p><ul><?php echo dct_sammel_nachweise( $dct_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></details><?php endif; ?>
 	</section>
@@ -47,7 +48,7 @@ while ( have_posts() ) :
 			<div><dt>Ein eigenes Foto</dt><dd>Du hast es selbst gemacht, ein Scan vom Papierbild geht auch. Zeitungsbilder, Autogrammkarten und alte Sammelbilder gehen leider nicht, die Rechte daran haben andere.</dd></div>
 			<div><dt>Wer, wann und wo</dt><dd>Eine Zeile reicht, zum Beispiel: Peter Wynhoff beim Training am Bökelberg, Sommer 1994.</dd></div>
 			<div><dt>Ein Name fürs Bild</dt><dd>Er steht daneben, wie bei allen Fotos hier. Ein Spitzname geht auch.</dd></div>
-			<div><dt>Deine Erlaubnis</dt><dd>Das Foto bleibt deins. Du erlaubst uns nur, es hier zu zeigen, und kannst das jederzeit zurücknehmen.</dd></div>
+			<div><dt>Deine Erlaubnis</dt><dd>Das Foto bleibt deins. Du erlaubst uns, es hier zu zeigen und dafür zuzuschneiden, auch wenn auf der Seite später einmal Werbung steht. Das kannst du jederzeit zurücknehmen.</dd></div>
 		</dl>
 	</section>
 	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="sammel__text entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>

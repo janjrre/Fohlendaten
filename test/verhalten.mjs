@@ -1173,7 +1173,7 @@ for ( const s of liste( 'TRANSFERS' ) ) {
 	await p.waitForTimeout( 500 );
 	const nach = await lies();
 	melde( ! vor.auf && nach.auf && nach.oben > -5 && nach.oben < 300, `${ s }: Vom Namen zum Eintrag, Gründe und Quellen gehen auf` );
-	const felder = await p.evaluate( () => [ ...document.querySelectorAll( '.geruecht .zehner' ) ].map( ( z ) => z.children.length ) );
+	const felder = await p.evaluate( () => [ ...document.querySelectorAll( '.geruechte .zehner' ) ].map( ( z ) => z.children.length ) );
 	melde( felder.length > 0 && felder.every( ( n ) => n === 10 ), `${ s }: Jeder Balken hat zehn Felder` );
 	await p.click( '.leiter__legende a' );
 	await p.waitForTimeout( 500 );
@@ -1223,7 +1223,7 @@ for ( const s of liste( 'PROGNOSE' ) ) {
 	} );
 	melde( r.ohne === r.jetzt && String( r.aus ) === String( r.da ), `${ s }: Server und Browser rechnen dasselbe (${ r.ohne }; ${ r.aus })` );
 	melde( r.kaesten === 100 && r.ab === r.zahl && Math.abs( r.ab - r.jetzt ) < 2, `${ s }: 100 Kästchen, davon ${ r.ab } abgestiegen` );
-	const stand = () => p.textContent( '.halten__stand' ), fertig = () => p.waitForFunction( () => ! document.querySelector( '.ist-dran' ), null, { timeout: 20000 } );
+	const stand = async () => ( await p.textContent( '.halten__stand' ) ).replace( /\u00a0/g, ' ' ), fertig = () => p.waitForFunction( () => ! document.querySelector( '.ist-dran' ), null, { timeout: 20000 } );
 	const knopf = p.locator( '.halten .ist-wir .ist-gut' ), vorher = await stand();
 	await knopf.click();
 	await fertig();
