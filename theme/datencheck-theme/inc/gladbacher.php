@@ -30,6 +30,7 @@ function dct_gladbacher() {
 	static $aus = null;
 	if ( null === $aus ) {
 		$aus = array();
+		$mit = wp_json_file_decode( get_template_directory() . '/daten/turniere.json', array( 'associative' => true ) )['mit'] ?? array();
 		foreach ( wp_json_file_decode( get_template_directory() . '/daten/gladbacher.json', array( 'associative' => true ) )['leute'] ?? array() as $id => $e ) {
 			$e       = array_merge( DCT_GLADBACHER_LEER, $e, array( 'id' => $id ) );
 			$teile   = array_filter( $e['s'] ? array( $e['s'] ) : array( $e['bu'], $e['zw'], $e['vo'] ) );
@@ -37,6 +38,8 @@ function dct_gladbacher() {
 			$e['to'] = $teile ? array_sum( array_column( $teile, 1 ) ) : null;
 			// „a“: ganze Spielzeiten, in denen er ausgeliehen war. Da gehörte er Gladbach, stand aber nicht im Kader.
 			$e['alle'] = $e['j'];
+			// Alle Turniere, bei denen er im Kader stand, auch aus der Zeit bei anderen Vereinen.
+			$e['t'] = $mit ? array_map( fn( $k ) => strtoupper( substr( $k, 0, 2 ) ) . ' ' . ( 'em2020' === $k ? '2021' : substr( $k, 2 ) ), $mit[ $id ] ?? array() ) : $e['t'];
 			$e['j']    = array_values( array_diff( $e['j'], array_keys( $e['a'] ) ) );
 			$aus[ $id ] = $e;
 		}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Seite „Trainer“: jede Amtszeit seit 1965 mit allen Ligaspielen als Kästchen, darunter was ein Wechsel gebracht hat.
+ * Seite „Trainer“: jede Amtszeit seit 1965 mit allen Ligaspielen als Kästchen, darunter die Trainer von 1946 bis 1964 und was ein Wechsel gebracht hat.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
@@ -60,6 +60,7 @@ while ( have_posts() ) :
 				<?php endforeach; ?>
 			</ol>
 		</section>
+		<?php echo dct_vorzeit_baenke_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php if ( $dct_wechsel ) : ?>
 		<section class="wechsel" aria-labelledby="t-wechsel">
 			<div class="wechsel__text">

@@ -66,13 +66,13 @@ const pruefe = async () => {
 		const hoch = [ ...bereich.getClientRects() ].filter( r => r.width > 1 ).map( r => r.top );
 		if ( hoch.length > 1 && Math.max( ...hoch ) - Math.min( ...hoch ) > 3 ) o.push( 'Zahl bricht um: ' + e.textContent.trim() + ' in ' + ( e.closest( '[class]' )?.className || '' ) );
 	}
-	// Text darf nie auf anderem Text liegen. In der Fußzeile lief der Name auf einem quer gehaltenen iPad schon einmal in die Spalte daneben.
+	// Text darf nie auf anderem Text liegen. Nur die Rückennummer steht mit Absicht hinter dem Namen. In der Fußzeile lief der Name auf einem quer gehaltenen iPad schon einmal in die Spalte daneben.
 	const klebt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( [ 'fixed', 'sticky' ].includes( getComputedStyle( e ).position ) ) return true; return false; };
 	const versteckt = ( e ) => { for ( ; e && e !== document.body; e = e.parentElement ) if ( getComputedStyle( e ).clipPath.startsWith( 'inset(' ) || e.clientWidth === 1 ) return true; return false; };
 	const zeilen = [], nochmal = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
 	while ( nochmal.nextNode() ) {
 		const t = nochmal.currentNode, e = t.parentElement;
-		if ( ! t.data.trim() || e.closest( 'script,style,noscript,option,svg,.screen-reader-text,.dcw-unsichtbar' ) || ! e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) ) continue;
+		if ( ! t.data.trim() || e.closest( 'script,style,noscript,option,svg,.screen-reader-text,.dcw-unsichtbar,.profi__name > [aria-hidden]' ) || ! e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ) ) continue;
 		bereich.selectNodeContents( t );
 		const hoch = parseFloat( getComputedStyle( e ).fontSize ) * .36;
 		for ( const r of bereich.getClientRects() ) if ( r.width > 3 && r.height > 3 ) zeilen.push( { e, t, l: r.left, r: r.right, o: ( r.top + r.bottom ) / 2 - hoch, u: ( r.top + r.bottom ) / 2 + hoch } );

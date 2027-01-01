@@ -299,6 +299,33 @@ function dct_tb_wechsel() {
 	);
 }
 
+/** „Gladbacher bei WM und EM“: je Turnier eine Säule aus Kästchen, eins für jeden Spieler. */
+function dct_tb_turniere() {
+	$alle = array_values( dct_turniere() );
+	$hoch = $alle ? max( array_map( fn( $t ) => count( $t['leute'] ), $alle ) ) : 0;
+	if ( $hoch < 5 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Gladbacher bei WM und EM',
+		'rubrik' => count( dct_turniere_wer() ) . ' Spieler, von ' . $alle[0]['jahr'] . ' bis heute',
+		'jahr'   => '',
+		'fuss'   => "Jedes Kästchen ist ein Spieler, jede Säule ein Turnier. Grün\u{a0}mit dem Titel",
+		'rechts' => function ( $bild ) use ( $alle, $hoch ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 536 / count( $alle );
+			$h = min( 3.2 * $b, 540 / $hoch );
+			foreach ( $alle as $i => $t ) {
+				dct_tb_flaeche( $bild, 632 + $i * $b, 592, $b - 2, 4, '#33433b' );
+				foreach ( $t['leute'] as $n => $x ) {
+					dct_tb_flaeche( $bild, 632 + $i * $b, 586 - ( $n + 1 ) * $h, $b - 2, $h - 3, $n < dct_turnier_gold( $t ) ? '#46c983' : ( 'WM' === $t['art'] ? '#ffffff' : '#b7c1ba' ) );
+				}
+			}
+		},
+		'spur'   => array_map( fn( $t ) => array( $t['k'], $t['leute'], $t['titel'] ), $alle ),
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );

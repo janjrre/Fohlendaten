@@ -121,6 +121,7 @@ function dct_vorzeit_mehr( $jahr ) {
 	$alle ??= array(
 		1949 => array(
 			'kopf'   => 'Zweiter, und das reichte',
+			'bank'   => 'Als Trainer nennen die Quellen Werner Sottong, andere schon [heinz-ditgens|Heinz Ditgens] und Paul Pohl.',
 			'text'   => array(
 				'Die 2. Liga West gab es in diesem Jahr zum ersten Mal, zwei Gruppen mit je 16 Vereinen. Gladbach wurde in seiner Gruppe Zweiter hinter den Sportfreunden Katernberg. Beide stiegen auf. Aus der anderen Gruppe kamen Fortuna Düsseldorf und der Nachbar mit, der Rheydter SV.',
 				'Am 14. Mai 1950 stand der Aufstieg fest. Seit dem Sommer davor durfte der Verein seine Spieler bezahlen, sie hießen Vertragsspieler.',
@@ -129,9 +130,10 @@ function dct_vorzeit_mehr( $jahr ) {
 		),
 		1950 => array(
 			'kopf'    => 'Zwei Punkte, die nicht zählten',
+			'bank'    => 'Trainer waren [heinz-ditgens|Heinz Ditgens] und Paul Pohl.',
 			'text'    => array(
 				'Am 3. September 1950 verlor Gladbach 0:5 gegen Borussia Dortmund. Später kam heraus, dass Dortmund einen Spieler ohne Spielberechtigung eingesetzt hatte. Gladbach bekam beide Punkte am grünen Tisch, die Tore fielen weg.',
-				'Ohne diese zwei Punkte wäre Gladbach nicht Vierzehnter geworden, sondern Fünfzehnter. So eine Entscheidung durfte aber nicht über den Abstieg bestimmen. Deshalb musste ein Entscheidungsspiel her, am 6. Mai 1951 in Köln gegen Alemannia Aachen. Gladbach verlor 1:5. Aachen ging in die Relegation und blieb drin, Gladbach stieg ab.',
+				'Ohne diese zwei Punkte wäre Gladbach nicht Vierzehnter geworden, sondern Fünfzehnter. So eine Entscheidung durfte aber nicht über den Abstieg bestimmen. Deshalb musste ein Entscheidungsspiel her, am 6. Mai 1951 in Köln gegen Alemannia Aachen. Gladbach verlor 1:5. Aachen ging in die Relegation und blieb drin, Gladbach stieg ab. Auch Rot-Weiß Oberhausen musste dorthin und verlor den Platz an Schwarz-Weiß Essen.',
 				'[willi-wicken|Willi Wicken] schoss in diesem ersten Jahr in der Oberliga zehn Tore, mehr als jeder andere Gladbacher.',
 			),
 			'schnitt' => 15133,
@@ -181,7 +183,7 @@ function dct_vorzeit_mehr( $jahr ) {
 		1955 => array(
 			'kopf'    => 'Ein 18-Jähriger namens Brülls',
 			'text'    => array(
-				'Im Sommer 1955 kam [albert-bruells|Albert Brülls], gerade 18. Fünf Jahre später schoss er das Siegtor im Pokalfinale.',
+				'Im Sommer 1955 rückte [albert-bruells|Albert Brülls] aus der Jugend auf, gerade 18. Fünf Jahre später schoss er das Siegtor im Pokalfinale.',
 				'60 Tore gelangen Gladbach in dieser Saison, so viele wie in keinem anderen Jahr in der Oberliga. Hinten fielen allerdings 70.',
 			),
 			'bank'    => 'Trainer war Klaus Dondorf.',
@@ -203,7 +205,7 @@ function dct_vorzeit_mehr( $jahr ) {
 			'kopf'    => 'Wieder nur ein Jahr unten',
 			'text'    => array(
 				'Wie schon 1952 dauerte es nur eine Saison, bis Gladbach zurück war. Erster wurde der STV Horst-Emscher, Gladbach Zweiter, mit einem Punkt Vorsprung auf den TSV Marl-Hüls. Im Tor stand ein Neuer, [guenter-jansen|Günter Jansen].',
-				'Viele Zuschauer hatte der Abstieg gekostet. Zum letzten Spiel der Saison kamen nur 1.000.',
+				'Im Schnitt kamen mehr Zuschauer als im Abstiegsjahr. Zum letzten Spiel der Saison waren es trotzdem nur 1.000.',
 			),
 			'bank'    => 'Trainer war wieder [fritz-pliska|Fritz Pliska].',
 			'schnitt' => 8467,
@@ -235,7 +237,7 @@ function dct_vorzeit_mehr( $jahr ) {
 			'text'    => array(
 				'Der Pokal der alten Saison war noch nicht zu Ende, da hatte Gladbach schon einen neuen Trainer. Mit Bernd Oles ging es im westdeutschen Finale in Düsseldorf gegen den 1. FC Köln. Gladbach gewann 3:1 und stand damit unter den letzten Vier in Deutschland.',
 				'Dort wartete der Deutsche Meister, der HSV mit Uwe Seeler. Gladbach siegte 2:0. Vier Wochen später war wieder Düsseldorf der Ort. Im Finale gegen den Karlsruher SC traf [karl-heinz-muelhausen|Karl-Heinz Mülhausen] nach fünf Minuten, [uli-kohn|Uli Kohn] machte das 2:1. Nach dem Ausgleich brauchte [albert-bruells|Albert Brülls] zwei Minuten für das 3:2.',
-				'Sechs Tage danach bekam auch die Stadt ihren heutigen Namen. Aus München-Gladbach wurde Mönchengladbach.',
+				'Sechs Tage danach bekam die Stadt ihren heutigen Namen. Aus München-Gladbach wurde Mönchengladbach.',
 				'Im Europapokal waren die Glasgow Rangers zu stark. In der Oberliga wurde es Platz 6, besser war Gladbach dort nie. Kohn schoss 21 Tore, im Westen trafen nur zwei öfter.',
 			),
 			'bank'    => 'Trainer war Bernd Oles.',
@@ -260,7 +262,7 @@ function dct_vorzeit_mehr( $jahr ) {
 			'text'    => array(
 				'Es war die letzte Saison der Oberliga. Für Gladbach endete sie am 11. Mai 1963 mit einem 4:4 in Herne. Fünf Vereine aus dem Westen kamen in die neue Bundesliga: der 1. FC Köln, Borussia Dortmund, der Meidericher SV, Preußen Münster und Schalke 04. Gladbach war nicht dabei und kam in die Regionalliga.',
 				'Mit dem Geld für Brülls baute der neue Trainer Fritz Langner um. [heinz-lowin|Heinz Lowin], [heinz-crawatzo|Heinz Crawatzo] und [siegfried-burkhardt|Siegfried Burkhardt] kamen. Die Hinrunde war schwach, und dass es noch Platz 11 wurde, lag vor allem an Torwart [manfred-orzessek|Manfred Orzessek].',
-				'1962 war die A-Jugend westdeutscher Meister geworden. Mit dabei waren [jupp-heynckes|Jupp Heynckes] und [herbert-laumen|Herbert Laumen].',
+				'1962 war die A-Jugend westdeutscher Meister geworden. Mit dabei waren [horst-dieter-hoettges|Horst-Dieter Höttges], [herbert-laumen|Herbert Laumen] und [walter-wimmer|Walter Wimmer].',
 			),
 			'bank'    => 'Trainer war Fritz Langner.',
 			'schnitt' => 11200,
@@ -284,7 +286,7 @@ function dct_vorzeit_mehr( $jahr ) {
 			'text'    => array(
 				'[uli-kohn|Uli Kohn], [horst-dieter-hoettges|Horst-Dieter Höttges] und [karl-heinz-muelhausen|Karl-Heinz Mülhausen] waren weg, und trotzdem hatte Gladbach nach zwölf Spielen 22:2 Punkte und 41:12 Tore. Vorn spielten [herbert-laumen|Herbert Laumen], [jupp-heynckes|Jupp Heynckes], [bernd-rupp|Bernd Rupp], [guenter-netzer|Günter Netzer] und [werner-waddey|Werner Waddey].',
 				'Im Schnitt war die Mannschaft 21,5 Jahre alt, keine in der Liga war jünger. Der Reporter Wilhelm August Hurtmanns schrieb in der Rheinischen Post, sie spielten wie junge Fohlen. Der Name blieb.',
-				'In der Aufstiegsrunde ging es gegen Worms, Kiel und Reutlingen. Das 7:0 gegen Reutlingen brachte die Entscheidung, danach durfte es in Kiel auch ein 2:4 sein. In der anderen Gruppe stieg der FC Bayern auf.',
+				'In der Aufstiegsrunde ging es gegen Worms, Kiel und Reutlingen. Nach dem 7:0 gegen Reutlingen fehlte nicht mehr viel. Dann gab es in Kiel ein 2:4, und am letzten Tag gegen Worms brauchte Gladbach noch einen Punkt. Worms führte, [guenter-netzer|Günter Netzer] schoss das 1:1. In der anderen Gruppe stieg der FC Bayern auf.',
 			),
 			'bank'    => 'Trainer war {Hennes Weisweiler}.',
 			'schnitt' => 22334,
@@ -304,9 +306,78 @@ function dct_vorzeit_text( $text ) {
 
 /** Die Trainer einer dieser Spielzeiten der Reihe nach. 1949 und 1950 widersprechen sich die Quellen, da bleibt die Liste leer. */
 function dct_vorzeit_trainer( $jahr ) {
-	$wer = array( 1951 => 'Fritz Pliska', 1953 => 'Fritz Silken', 1955 => 'Klaus Dondorf', 1957 => 'Fritz Pliska', 1960 => 'Bernd Oles', 1962 => 'Fritz Langner', 1964 => 'Hennes Weisweiler' );
-	$da  = array_filter( $wer, fn( $ab ) => $ab <= $jahr, ARRAY_FILTER_USE_KEY );
-	return $da ? array_merge( array( end( $da ) ), 1963 === $jahr ? array( 'Hennes Weisweiler' ) : array() ) : array();
+	$aus = array();
+	foreach ( dct_vorzeit_baenke() as $b ) {
+		if ( $b['von'] > 1948 && $b['von'] <= $jahr && $jahr <= $b['bis'] ) {
+			$aus[] = implode( ' und ', $b['wer'] );
+		}
+	}
+	return 1949 === $jahr ? array() : array_merge( $aus, 1963 === $jahr ? array( 'Hennes Weisweiler' ) : array() );
+}
+
+/**
+ * Die Trainer von 1946 bis zum Aufstieg in die Bundesliga. „von“ und „bis“ sind Spielzeiten.
+ *
+ * Die Reihe steht bei Wikipedia unter „Namen und Zahlen“. Für 1949/50 nennt der Vereinsartikel dort schon Ditgens und Pohl.
+ */
+function dct_vorzeit_baenke() {
+	$b = fn( $wer, $von, $bis, $zeit, $erfolg = '', $satz = '' ) => compact( 'wer', 'von', 'bis', 'zeit', 'erfolg', 'satz' );
+	return array(
+		$b( array( 'Hans Krätschmer' ), 1946, 1948, '1946 bis 1949', 'Meister der Bezirksliga 1947' ),
+		$b( array( 'Werner Sottong' ), 1949, 1949, '1949 bis 1950', 'Aufstieg 1950', 'Manche nennen für dieses Jahr schon seine beiden Nachfolger.' ),
+		$b( array( 'Heinz Ditgens', 'Paul Pohl' ), 1950, 1950, '1950 bis 1951', 'Abstieg 1951', 'Beide hatten früher selbst für Gladbach gespielt.' ),
+		$b( array( 'Fritz Pliska' ), 1951, 1952, '1951 bis 1953', 'Aufstieg 1952', 'Er spielte auch selbst mit.' ),
+		$b( array( 'Fritz Silken' ), 1953, 1954, '1953 bis 1955' ),
+		$b( array( 'Klaus Dondorf' ), 1955, 1956, '1955 bis 1957', 'Abstieg 1957', 'Im zweiten Jahr kassierte Gladbach 112 Gegentore.' ),
+		$b( array( 'Fritz Pliska' ), 1957, 1959, '1957 bis 1960', 'Aufstieg 1958' ),
+		$b( array( 'Bernd Oles' ), 1960, 1961, '1960 bis 1962', 'Pokalsieger 1960', 'Er kam mitten in der Pokalrunde und gewann sie.' ),
+		$b( array( 'Fritz Langner' ), 1962, 1963, 'Juli 1962 bis April 1964', '', 'Mit Herne war er 1959 Westmeister geworden. Aus Gladbach ging er zu Schalke.' ),
+		$b( array( 'Hennes Weisweiler' ), 1964, 1964, 'ab April 1964', 'Aufstieg 1965' ),
+	);
+}
+
+/** Der Abschnitt auf der Seite „Trainer“: wer vor der Bundesliga auf der Bank saß. */
+function dct_vorzeit_baenke_html() {
+	$plaetze = array_column( dct_urzeit(), 2, 0 );
+	$html    = '';
+	$namen   = array();
+	foreach ( dct_vorzeit_baenke() as $nr => $b ) {
+		if ( 1964 === $b['von'] ) {
+			continue;
+		}
+		$ober  = array( 0, 0, 0 );
+		$jahre = '';
+		foreach ( range( $b['von'], $b['bis'] ) as $jahr ) {
+			$z      = dct_vorzeit_spielzeit( $jahr );
+			$erste  = $z && 'Oberliga West' === $z['klasse'];
+			$ober   = $erste ? array( $ober[0] + $z['s'], $ober[1] + $z['u'], $ober[2] + $z['n'] ) : $ober;
+			$inhalt = '<b><span class="screen-reader-text">Platz </span>' . (int) ( $z['platz'] ?? $plaetze[ $jahr ] ) . '</b><span>' . esc_html( dct_zeit_name( $jahr ) ) . '</span>';
+			$jahre .= '<li' . ( $erste ? ' class="ist-erste"' : '' ) . '>' . ( $z ? '<a href="' . esc_url( dct_spielzeit_url( $jahr ) ) . '">' . $inhalt . '</a>' : '<p>' . $inhalt . '</p>' ) . '</li>';
+		}
+		$n     = array_sum( $ober );
+		$namen = array_merge( $namen, $b['wer'] );
+		$wer   = implode(
+			' und ',
+			array_map(
+				function ( $name ) {
+					$url = dct_bank_url( $name ) ?: dct_gladbacher_url( dct_duell_kurz( $name ) ); // phpcs:ignore Universal.Operators.DisallowShortTernary.Found -- zuerst die Trainerseite, sonst die als Spieler
+					return $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name );
+				},
+				$b['wer']
+			)
+		);
+		$html .= '<li id="v-' . (int) $nr . '"><div class="trainer__wer"><div><h3>' . $wer . '</h3><p>' . esc_html( $b['zeit'] ) . '</p></div>'
+			. ( $n ? '<p class="trainer__zahl"><b>' . number_format( ( 3 * $ober[0] + $ober[1] ) / $n, 2, ',', '' ) . '</b><small class="screen-reader-text">Punkte je Spiel in der Oberliga</small></p>' : '' ) . '</div>'
+			. '<ol class="vorbank__jahre">' . $jahre . '</ol>'
+			. ( $n ? '<p class="trainer__bilanz">' . esc_html( $n . ' Spiele in der Oberliga: ' . dct_menge( $ober[0], 'Sieg', 'Siege' ) . ', ' . $ober[1] . ' Remis, ' . dct_menge( $ober[2], 'Niederlage', 'Niederlagen' ) ) . '</p>' : '' )
+			. ( $b['satz'] ? '<p class="trainer__bilanz">' . esc_html( $b['satz'] ) . '</p>' : '' )
+			. ( $b['erfolg'] ? '<p class="trainer__titel' . ( str_starts_with( $b['erfolg'], 'Abstieg' ) ? ' ist-ab' : '' ) . '">' . esc_html( $b['erfolg'] ) . '</p>' : '' ) . '</li>';
+	}
+	return '<section class="vorbank" aria-labelledby="t-vorher"><h2 class="ueberschrift" id="t-vorher">Und vor Weisweiler?</h2>'
+		. '<p class="unterzeile">' . esc_html( dct_zahlwort( count( array_unique( $namen ) ), true ) . ' Trainer in 18 Jahren, Fritz Pliska gleich zweimal. Jede Kachel ist eine Spielzeit mit dem Platz am Ende, schwarz in der Oberliga, grau darunter. Rechts oben stehen die Punkte je Spiel in der Oberliga, drei für jeden Sieg.' ) . '</p>'
+		. '<ol class="vorbank__liste">' . $html . '</ol>'
+		. '<p class="vorbank__danach">' . dct_vorzeit_text( 'Im April 1964 übernahm {Hennes Weisweiler}. Ein Jahr später stieg Gladbach auf.' ) . '</p>' . dct_wege( array( array( dct_spielzeit_url( 1964 ), 'Zum Aufstieg 1964/65' ) ) )
+		. '<p class="klein">Trainer: <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. Tabellen: RSSSF. Das ganze Jahr zählt für den, der es begonnen hat.</p></section>';
 }
 
 /** Eine dieser Spielzeiten mit der ganzen Tabelle, für die eigene Seite. Sonst null. */
@@ -422,5 +493,5 @@ function dct_vorzeit_wand( $hier ) {
 		$inhalt = '<b aria-hidden="true">' . $v[2] . '</b><span>' . esc_html( dct_zeit_name( $v[0] ) ) . '<span class="screen-reader-text">' . esc_html( ', ' . dct_spielzeit_rang( dct_vorzeit_spielzeit( $v[0] ) ) ) . '</span></span>';
 		$html  .= '<li' . ( 'Oberliga West' === $v[1] ? '' : ' class="ist-zweite"' ) . '><a href="' . esc_url( dct_spielzeit_url( $v[0] ) ) . '"' . ( $hier === $v[0] ? ' aria-current="page"' : '' ) . '>' . $inhalt . '</a></li>';
 	}
-	return '<nav class="vorwand" aria-labelledby="z-wand"><h2 class="ueberschrift" id="z-wand">Die Jahre vor der Bundesliga</h2><p class="vorwand__satz">Die große Zahl ist der Platz am Ende.</p><ol>' . $html . '</ol></nav>';
+	return '<nav class="vorwand" aria-labelledby="z-wand"><h2 class="ueberschrift" id="z-wand">Die Jahre vor der Bundesliga</h2><p class="vorwand__satz">Die große Zahl ist der Platz am Ende, grau in der zweiten Liga.</p><ol>' . $html . '</ol></nav>';
 }

@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.92.0
+Version: 4.93.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4948,6 +4948,56 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (hover: hover) { .vorwand a:not([aria-current]):hover { background: #26342f; } }
 @media (min-width: 60rem) { .vorwand ol { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; } .vorwand a { padding: 1rem .9rem .8rem; } }
 @media (forced-colors: active) { .kaestchen i, .frueher__zahlen li::before { forced-color-adjust: none; outline: 1px solid CanvasText; outline-offset: -1px; } .vorwand a { border: 1px solid LinkText; } .vorwand [aria-current] { border-width: 4px; } }
+
+/* ---------- Trainer vor der Bundesliga ---------- */
+.vorbank { padding: 1rem var(--seite) 3rem; background: #fff; color: var(--schwarz); } .vorbank :focus-visible { outline-color: var(--gruen); }
+.vorbank > .unterzeile { max-width: 46em; } .vorbank > .klein { margin-top: 1rem; color: var(--grau); }
+.vorbank__liste { display: grid; gap: 0 3rem; margin-top: 1.5rem; list-style: none; } .vorbank__liste > li { padding: 1rem 0 1.5rem; border-top: 1px solid var(--linie); }
+.vorbank__liste > li:target { scroll-margin-top: 1rem; border-top: 3px solid var(--gruen); } .vorbank__danach { margin-top: .5rem; } .vorbank__danach a { text-decoration: underline; text-underline-offset: .15em; } .vorbank .wege { margin-top: .5rem; }
+.vorbank__jahre { display: flex; flex-wrap: wrap; gap: 4px; margin: .9rem 0 .75rem; list-style: none; }
+.vorbank__jahre :is(a, p) { display: grid; gap: .5rem; min-width: 4.9rem; padding: .7rem .6rem .55rem; background: var(--hell); color: var(--schwarz); text-decoration: none; }
+.vorbank__jahre b { font: 900 var(--g3)/.8 var(--titel); font-variant-numeric: tabular-nums; color: var(--grau); } .vorbank__jahre .ist-erste b { color: var(--schwarz); }
+.vorbank__jahre a > span { font-size: var(--t2); font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; } .vorbank__jahre p > span { font-size: var(--t2); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .vorbank__jahre a:hover { background: var(--gruen); color: #fff; } .vorbank__jahre li a:hover b { color: #fff; } }
+@media (min-width: 46rem) { .vorbank__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 75rem) { .vorbank__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (forced-colors: active) { .vorbank__jahre :is(a, p) { border: 1px solid CanvasText; } .vorbank__jahre a { border-color: LinkText; } }
+
+/* ---------- Gladbacher bei WM und EM ---------- */
+.turnier__kopf { padding: 2rem var(--seite) 2.25rem; background: var(--schwarz); color: #fff; } .turnier__kopf :focus-visible { outline-color: #fff; }
+.turnier h1 { font-size: var(--g7); } .turnier__kopf .titelkopf__satz { max-width: 30em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.turnier__bild { margin-top: 2.5rem; } .turnier__bild :is(ol, ul) { list-style: none; }
+.turnier__bild ol { display: grid; grid-template-columns: repeat(var(--viele), minmax(0, 1fr)); gap: 0 2px; align-items: end; padding-bottom: 1.75rem; }
+.turnier__bild ol li { position: relative; padding-top: 2px; } .turnier__bild ol li::after { content: ""; display: block; height: 3px; margin-top: 2px; background: var(--d-linie); }
+.turnier__bild ol span { display: grid; gap: 2px; } .turnier__bild i { display: block; aspect-ratio: 1; background: #fff; } .turnier__bild .ist-em i { background: var(--remis); } .turnier__bild i.ist-titel { background: var(--gruen-hell); }
+.turnier__bild b { position: absolute; top: 100%; left: 50%; padding-top: .35rem; transform: translateX(-50%); font-size: min(var(--t2), 4.5vw); font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.3; color: var(--d-text); }
+.turnier__bild ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; font-size: var(--t2); line-height: 1.35; color: var(--d-text); } .turnier__bild ul li { display: flex; gap: .5rem; align-items: center; } .turnier__bild ul i { width: .7rem; flex: none; }
+.turnier > section, .turnier__mitte { padding: 2.75rem var(--seite) 0; } .turnier > .turnier__alle > .unterzeile, .turnier__auch > .unterzeile { max-width: 46em; }
+.turnier :is(.turnier__liste, .turnier__wer ul, .turnier__laender ol, .turnier__oft ol, .turnier__auch ul) { list-style: none; }
+.turnier__liste { margin-top: 1.75rem; } .turnier__liste > li { padding: 1.1rem 0 1.75rem; border-top: 1px solid var(--linie); } .turnier__liste > li:target { scroll-margin-top: 1rem; }
+.turnier__wann h3 { font: 900 var(--g5)/.95 var(--titel); font-variant-numeric: tabular-nums; } .turnier__wann h3 span { color: var(--grau); }
+.turnier__wann p { margin-top: .35rem; line-height: 1.35; color: var(--grau); text-wrap: balance; } .turnier__liste .ist-titel { border-top: 3px solid var(--gruen); } .turnier__liste .ist-titel h3 span { color: var(--gruen); } .turnier__wann .turnier__titel { font-weight: 600; color: var(--gruen); }
+.turnier__wer { margin-top: 1rem; } .turnier__wer ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.75rem), 1fr)); gap: .9rem 1rem; }
+.turnier__wer li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .65rem; align-items: center; } .turnier__wer li:only-child { grid-column: 1 / -1; } .turnier__wer :is(.gesicht, .turnier__ohne) { width: 3rem; height: 3rem; object-fit: cover; }
+.turnier__ohne { display: grid; place-items: center; background: var(--hell); font: 900 var(--g3)/1 var(--titel); color: var(--grau); }
+.turnier__wer li p { font-stretch: 90%; line-height: 1.25; } .turnier__wer a { color: var(--schwarz); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: .15em; } .turnier__wer small { display: block; margin-top: .15rem; font-size: var(--t2); color: var(--grau); }
+.turnier__satz { max-width: 44em; margin-top: 1.1rem; line-height: 1.5; text-wrap: pretty; } .turnier__liste > .turnier__leer { padding: .85rem 0; color: var(--grau); }
+.turnier__mitte { display: grid; gap: 2.75rem; } .turnier__mitte ol { margin-top: 1.25rem; } .turnier__mitte ol > li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .75rem; align-items: start; padding: .8rem 0; border-top: 1px solid var(--linie); }
+.turnier__mitte ol > li > b { font: 900 var(--g3)/1 var(--titel); font-variant-numeric: tabular-nums; } .turnier__mitte h3 { font: 600 var(--t4)/1.25 var(--text); } .turnier__mitte :is(p, ul) { margin-top: .3rem; line-height: 1.4; color: var(--grau); text-wrap: pretty; } .turnier__mitte ul { margin-top: .45rem; list-style: none; } .turnier__mitte ul li { padding: .1rem 0; } .turnier__mitte ul a, .turnier__mitte p a { color: inherit; }
+.turnier__oft h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.turnier__laender i { display: block; width: calc(var(--n) / var(--hoch) * 100%); height: .5rem; margin-top: .4rem; background: var(--gruen); }
+.turnier__auch ul { display: grid; gap: 0 3rem; margin-top: 1.25rem; } .turnier__auch li { padding: .7rem 0; border-top: 1px solid var(--linie); line-height: 1.35; } .turnier__auch b { display: inline-block; min-width: 5rem; font-variant-numeric: tabular-nums; } .turnier__auch small { font-size: var(--t2); color: var(--grau); } .turnier__auch a { color: var(--schwarz); }
+.turnier__klein path { fill: #ffffff59; } .turnier__klein .ist-da { fill: var(--gruen-hell); }
+.turnier > .turnier__fuss { padding-bottom: 3rem; } .turnier__fuss .klein { max-width: 60em; }
+@media (min-width: 40rem) { .turnier__bild :is(ol, ol span) { gap: 4px; } .turnier__bild ol li { padding-top: 4px; } .turnier__bild ol li::after { margin-top: 4px; } .turnier__auch ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .turnier__liste > li:not(.turnier__leer) { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; } .turnier__wer { margin-top: .2rem; } }
+@media (min-width: 60rem) {
+	.turnier__kopf { padding-top: 3rem; } .turnier__kopf > div:first-child { display: grid; grid-template-columns: auto minmax(0, 27em); gap: 4rem; align-items: center; justify-content: space-between; } .turnier__kopf .titelkopf__satz { margin: 0; }
+	.turnier__bild { margin-top: 3.5rem; } .turnier > section, .turnier__mitte { padding-top: 4rem; } .turnier__mitte { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; }
+	.turnier__liste > li:not(.turnier__leer) { grid-template-columns: 18rem minmax(0, 1fr); gap: 4rem; } .turnier__wer ul { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); } .turnier__wer li { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .9rem; } .turnier__wer li p { font-stretch: 100%; } .turnier__wer :is(.gesicht, .turnier__ohne) { width: 4.5rem; height: 4.5rem; }
+}
+@media (min-width: 75rem) { .turnier__auch ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 18em) { .turnier__wer li, .turnier__mitte ol > li { grid-template-columns: minmax(0, 1fr); } .turnier__ohne { display: none; } .turnier__auch b { display: block; } }
+@media (forced-colors: active) { .turnier__bild { forced-color-adjust: none; background: #0a1210; } .turnier__laender i { forced-color-adjust: none; background: CanvasText; } .turnier__ohne { border: 1px solid CanvasText; } }
+@media print { .turnier__kopf { padding: 0; background: none; } .turnier__kopf :is(h1, p, li, b) { color: #000 !important; } .turnier__bild i { border: 1px solid #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .turnier__laender i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .turnier > section, .turnier__mitte { padding: 1rem 0 0; } .turnier__liste > li { break-inside: avoid; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

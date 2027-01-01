@@ -426,6 +426,9 @@ function dct_bank_zettel( $s ) {
 function dct_bank_wege( $b ) {
 	$id = dct_duell_kurz( $b['name'] );
 	$e  = dct_gladbacher()[ $id ] ?? null;
+	if ( 'hennes-weisweiler' === $id ) {
+		return array( array( dct_spielzeit_url( 1964 ), 'Sein erstes ganzes Jahr: der Aufstieg 1965' ) );
+	}
 	if ( ! $e || ! dct_gladbacher_url( $id ) ) {
 		return array();
 	}

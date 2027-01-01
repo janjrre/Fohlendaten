@@ -22,6 +22,9 @@ $dct_pass   = dct_gladbacher_pass( $dct_e );
 $dct_eigen  = dct_gladbacher_besonderes( $dct_e, $dct_s );
 $dct_dazu   = dct_spieler_beitraege( array( 'name' => $dct_e['n'] ) );
 $dct_wege   = dct_torseite_wege( array( 'name' => $dct_e['n'], 'wer' => $dct_e['wer'] ? $dct_e['wer'] : $dct_nach ) );
+if ( isset( dct_turniere_wer()[ $dct_e['id'] ] ) && dct_seite_url( 'wm-und-em' ) ) {
+	$dct_wege[] = array( dct_seite_url( 'wm-und-em' ), 'Alle Gladbacher bei WM und EM' );
+}
 $dct_viele  = $dct_s && $dct_s['liga'] > 9;
 $dct_tore   = $dct_s ? $dct_s['liga'] + $dct_s['zweite'] + $dct_s['pokal'] + $dct_s['europa'] + $dct_s['relegation'] : 0;
 $dct_vor    = $dct_nach === $dct_e['n'] ? '' : trim( substr( $dct_e['n'], 0, -strlen( $dct_nach ) ) );

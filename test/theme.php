@@ -1349,6 +1349,24 @@ $pruefe( 'Kamen und gingen: Diese zehn gingen zu den Bayern, Göktans Ende der L
 $t_wz = array_map( fn( $x ) => $x[0]['id'], dct_wechsel_zurueck() );
 $pruefe( 'Kamen und gingen: Heynckes, Effenberg und Kramer kamen zurück, der verliehene Löhe nicht, und jede Pause ist echt', array( array_values( array_diff( array( 'jupp-heynckes', 'stefan-effenberg', 'christoph-kramer' ), $t_wz ) ), in_array( 'frederic-loehe', $t_wz, true ), array_filter( dct_wechsel_zurueck(), fn( $x ) => count( $x[1] ) < 2 || $x[1][0][1] > $x[1][1][0] ) ), array( array(), false, array() ) );
 $pruefe( 'Kamen und gingen: Das größte Jahr der Abgänge ist das nach dem Abstieg 2007', array_keys( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ), max( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ) ), true ), array( 2007 ) );
+// Gladbacher bei WM und EM
+$t_wm = array_map( fn( $t ) => array_column( $t['leute'], 0 ), dct_turniere() );
+$pruefe( 'WM und EM: Kein Turnier fehlt, alle zwei Jahre eins', array( count( $t_wm ), array_unique( array_map( fn( $a, $b ) => (int) substr( $b, 2 ) - (int) substr( $a, 2 ), array_slice( array_keys( $t_wm ), 0, -1 ), array_slice( array_keys( $t_wm ), 1 ) ) ) ), array( 33, array( 2 ) ) );
+$pruefe( 'WM und EM: Europameister 1972 und Weltmeister 1974', array( $t_wm['em1972'], $t_wm['wm1974'] ), array( array( 'herbert-wimmer', 'jupp-heynckes', 'guenter-netzer', 'wolfgang-kleff', 'berti-vogts', 'rainer-bonhof' ), array( 'berti-vogts', 'herbert-wimmer', 'jupp-heynckes', 'rainer-bonhof', 'wolfgang-kleff' ) ) );
+$pruefe( 'WM und EM: 2014 kam nur Kramer mit dem Titel zurück, Xhaka fuhr für die Schweiz', array( dct_turnier_gold( dct_turniere()['wm2014'] ), count( $t_wm['wm2014'] ) ), array( 1, 2 ) );
+$t_wf = array();
+foreach ( dct_turniere() as $t_k => $t_t ) {
+	foreach ( $t_t['leute'] as $t_x ) {
+		if ( ! array_filter( (array) dct_gladbacher()[ $t_x[0] ]['z'], fn( $z ) => $z[0] <= $t_t['jahr'] && ( null === $z[1] || $z[1] >= $t_t['jahr'] ) ) ) {
+			$t_wf[] = $t_k . ' ' . $t_x[0];
+		}
+	}
+}
+$pruefe( 'WM und EM: Jeder spielte in dem Jahr auch hier', $t_wf, array() );
+$t_wb = dct_turniere_bild_html() . dct_turniere_html();
+$pruefe( 'WM und EM: Ein Kästchen und ein Eintrag je Spieler, ohne Warnung', array( substr_count( $t_wb, '<i></i>' ) + substr_count( $t_wb, '<i class="ist-titel"></i>' ) - 3, substr_count( $t_wb, '<small>' ) ), array( count( array_merge( ...array_values( $t_wm ) ) ), count( array_merge( ...array_values( $t_wm ) ) ) ) );
+$pruefe( 'WM und EM: Im Steckbrief stehen alle Turniere, auch die bei anderen Vereinen', array( dct_gladbacher()['lothar-matthaeus']['t'], dct_gladbacher()['valentino-lazaro']['t'] ), array( array( 'EM 1980', 'WM 1982', 'EM 1984', 'WM 1986', 'EM 1988', 'WM 1990', 'WM 1994', 'WM 1998', 'EM 2000' ), array( 'EM 2021' ) ) );
+$pruefe( 'WM und EM: Wer den Titel woanders holte, steht nicht doppelt', array_intersect( array_map( fn( $x ) => strtolower( $x[0] ) . $x[1] . $x[2], dct_turniere_auch() ), array_merge( ...array_values( array_map( fn( $k, $l ) => array_map( fn( $i ) => $k . $i, $l ), array_keys( $t_wm ), $t_wm ) ) ) ), array() );
 $t_vz = dct_vorzeit();
 $t_vb = array_filter( $t_vz, fn( $v ) => $v[3] );
 $pruefe( 'Vor 1965: 16 Spielzeiten ohne Lücke, Spiele gehen auf, der Platz passt in die Tabelle', array( array_column( $t_vz, 0 ), array_values( array_unique( array_map( fn( $v ) => $v[4] + $v[5] + $v[6], $t_vb ) ) ), array_filter( $t_vb, fn( $v ) => $v[2] > $v[3] ) ), array( range( 1949, 1964 ), array( 30, 38, 34 ), array() ) );
@@ -1371,6 +1389,11 @@ $pruefe( 'Vor 1965: Jeder Name im Text führt zu einem Gladbacher, kein Platzhal
 	$roh = implode( ' ', $z['text'] ) . ' ' . ( $z['bank'] ?? '' );
 	return preg_match( '/[\\[\\]{}|]/', wp_strip_all_tags( dct_vorzeit_text( $roh ) ) ) || preg_match_all( '/\\[/', $roh ) !== preg_match_all( '/href=\"[^\"]*gladbacher/', dct_vorzeit_text( $roh ) ) && dct_seite_url( 'gladbacher' );
 } ) ), array() );
+$t_ba = array_slice( dct_vorzeit_baenke(), 0, -1 );
+$pruefe( 'Vor 1965: Neun Amtszeiten ohne Lücke, jede Spielzeit genau einmal', array( count( $t_ba ), array_merge( ...array_map( fn( $b ) => range( $b['von'], $b['bis'] ), $t_ba ) ) ), array( 9, range( 1946, 1963 ) ) );
+$pruefe( 'Vor 1965: Auf der Seite Trainer stehen 18 Kacheln, 15 davon führen zu einer Spielzeit', array( substr_count( dct_vorzeit_baenke_html(), 'Platz </span>' ), preg_match_all( '~<a href="[^"]*spielzeit[^"]*"><b>~', dct_vorzeit_baenke_html() ) ), array( 18, 15 ) );
+$pruefe( 'Vor 1965: Der Trainer im Text der Spielzeit passt zur Liste', array_filter( $t_vs, fn( $z ) => $z && array_filter( dct_vorzeit_trainer( $z['jahr'] ), fn( $wer ) => ! str_contains( wp_strip_all_tags( dct_vorzeit_text( $z['bank'] ?? '' ) ), $wer ) ) ), array() );
+$pruefe( 'Suche nach Trainern vor 1965', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Trainer' === ( $t[0] ?? '' ) ), 1 ), array( 'Fritz Langner', 'Oles', 'Weisweiler' ) ), array( array( 'Fritz Langner' ), array( 'Bernd Oles' ), array( 'Hennes Weisweiler' ) ) );
 $pruefe( 'Vor 1965: Der Pokalsieg steht bei 1960/61, die Elf aus dem Finale hat elf Namen', array( dct_spielzeit_rang( $t_vs[11] ), count( array_intersect_key( dct_gladbacher(), array_flip( $t_vs[11]['elf'] ) ) ) ), array( "Oberliga West, Platz\u{a0}6 und Pokalsieger", 11 ) );
 $pruefe( 'Vor 1965: Auf der Spielerseite stehen auch diese Jahre, mit dem Trainer von damals', array_map( fn( $b ) => array( $b[0], array_column( $b[1], 'jahr' ) ), dct_gladbacher_jahre( dct_gladbacher()['albert-bruells'] ) ), array( array( 'Klaus Dondorf', array( 1955, 1956 ) ), array( 'Fritz Pliska', array( 1957, 1958, 1959 ) ), array( 'Bernd Oles', array( 1960, 1961 ) ) ) );
 $pruefe( 'Seit 1904: 39 Plätze, der Reihe nach, keiner doppelt', array( count( dct_urzeit() ), array_column( dct_urzeit(), 0 ) === array_unique( array_column( dct_urzeit(), 0 ) ), min( array_column( dct_urzeit(), 0 ) ), max( array_column( dct_urzeit(), 0 ) ) ), array( 39, true, 1904, 1948 ) );

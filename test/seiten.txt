@@ -13,6 +13,7 @@
 /torjaeger/ alt
 /juengste-torschuetzen/ alt
 /kamen-und-gingen/ alt
+/wm-und-em/ alt
 /gladbacher/ alt
 /gladbacher/jupp-heynckes/ alt
 /gladbacher/uwe-kamps/ alt

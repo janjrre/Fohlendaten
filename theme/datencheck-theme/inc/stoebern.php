@@ -28,6 +28,7 @@ function dct_werkzeuge() {
 		'ueberraschungen' => array( 'Größte Überraschungen', 'Welche Siege keiner kommen sah, und wie die Chancen vor jedem Bundesligaspiel standen', 'ueberraschung ueberraschungen sensation wunder aussenseiter favorit chance chancen wahrscheinlichkeit quote unerwartet blamage', 'dunkel' ),
 		'saisonschal'     => array( 'Der Saisonschal', 'Jede Saison seit 1965 als Schal, ein Streifen je Spiel, zum Teilen und Nachstricken', 'schal schals fanschal stricken strickanleitung wolle handarbeit streifen hintergrund hintergrundbild wallpaper handy geschenk', 'dunkel' ),
 		'kamen-und-gingen' => array( 'Kamen und gingen', 'Woher die Gladbacher kamen, wohin sie gingen und wer zurückkam', 'wechsel transfer transfers zugang zugaenge abgang abgaenge gewechselt verkauft gekauft verein vereine rueckkehr rueckkehrer zurueck bayern muenchen leihe frueher', 'gruen' ),
+		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele titel deutschland schweiz', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
 		'zu-hause'        => array( 'Zu Hause', 'Alle Heimspiele als zwei Tribünen, Bökelberg und Borussia-Park', 'zuhause heim heimspiel heimspiele heimstaerke heimbilanz stadion boekelberg borussia park tribuene platz sitz zuschauer ausverkauft besucher rheinstadion', 'dunkel' ),
@@ -74,7 +75,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'fotos',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'kamen-und-gingen', 'juengste-torschuetzen', 'trainer', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'duelle' ),
 			'Spiele'                   => array( 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende' ),
 		),
@@ -177,6 +178,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_fohlen_silhouette();
 		case 'kamen-und-gingen':
 			return dct_wechsel_silhouette();
+		case 'wm-und-em':
+			return dct_turniere_silhouette();
 		case 'ueberraschungen':
 			return dct_chancen_silhouette();
 		case 'saisonschal':
@@ -382,6 +385,9 @@ function dct_werkzeug_fund( $w ) {
 			$e = dct_gladbacher();
 			usort( $e, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
 			return $e ? count( $e ) . ' Namen, von ' . $e[0]['n'] . ' mit ' . $e[0]['sp'] . ' Ligaspielen bis zu denen, die nur einmal ran durften. Jeder hat seine eigene Seite.' : $w['text'] . '.';
+		case 'wm-und-em':
+			$e = dct_turniere_wer();
+			return $e ? count( $e ) . ' Spieler fuhren als Gladbacher zu einem Turnier. Am häufigsten ' . dct_gladbacher()[ key( $e ) ]['n'] . ', ' . dct_mal( count( current( $e ) ) ) . '.' : $w['text'] . '.';
 		case 'kamen-und-gingen':
 			$n = count( dct_wechsel_muenchen()[1] );
 			return $n ? dct_mal( $n, true ) . ' ging es nach München. Woher die anderen kamen, wohin sie gingen und wer zurückkam.' : $w['text'] . '.';
