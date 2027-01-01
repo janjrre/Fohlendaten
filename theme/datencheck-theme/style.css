@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.114.0
+Version: 4.115.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -1009,7 +1009,7 @@ mark.offen { padding: 0 .25rem; }
 .nav-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 .nav-links > * { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; font-weight: 700; }
 .nav-links .current { background: var(--schwarz); color: #fff; }
-.suche { max-width: min(34rem, 100%); }
+.suche { position: relative; max-width: min(34rem, 100%); }
 .suche label { display: block; margin-bottom: .5rem; font-weight: 600; }
 .suche__zeile { display: flex; max-width: 100%; }
 .suche input { flex: 1; min-width: 0; }
@@ -2404,6 +2404,7 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .gegen__alle ol { margin: .5rem 0 1.5rem; }
 .gegen__dazu .ueberschrift { margin-bottom: 1rem; }
 .gegen__alle .klein { font-weight: 400; }
+@media (max-width: 26.99rem) { .gegen .blaettern { column-gap: .5rem; font-size: var(--t2); } } /* „Braunschweig“ und „Chemnitz“ passen so in eine Zeile. */
 @media (max-width: 23rem) {
 	.gegen > .blaettern, .gegen__kopf .blaettern { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; } :is(.gegen > .blaettern, .gegen__kopf .blaettern) :nth-child(2) { grid-row: 1; grid-column: 1 / -1; justify-self: start; } :is(.gegen > .blaettern, .gegen__kopf .blaettern) :nth-child(3) { grid-column: 2; justify-self: end; text-align: right; }
 }
@@ -3283,6 +3284,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zeit :is(.zeit__kopf, .lauf) { background: none !important; } .zeit :is(.zeit__kopf, .lauf, .zeit__rang, .lauf *) { color: #000 !important; }
 	.lauf .hilfe { stroke: #bbb !important; } .lauf__zeiger { background: rgb(0 0 0 / .12) !important; }
 	.chancen li { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .chancen .ist-n { background: #fff !important; border: 2px solid #000; } .chancen .ist-u { background: #d5dbd7 !important; } .chancen :is(b, span) { color: #000 !important; } .vor__folge { background: none !important; } .vor__folge dl > div { border: 1px solid #000; } .vor__form ol, .vor__folge, .vor__vergleich tr { break-inside: avoid; }
+	.begriffe .eintrag { break-inside: avoid; }
 	.zettel__foto { max-width: 9cm; break-inside: avoid; } .zettel__foto * { color: #000 !important; } .zettel__foto--weg, .zettel__schal, .zettel__bilder { display: none !important; }
 	.zettel__kopf { background: none !important; } .zettel__kopf :is(.rubrik, h1, p, .spieltag__werte *) { color: #000 !important; } .uhr li b, .fuehrung__legende li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .zettel__raster, .fuehrung { grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem !important; } .uhr, .zettel__fakten li, .fuehrung__liste li { break-inside: avoid; }
 	.spieltag__titel, .spieltag__kopf { background: none !important; color: #000 !important; } .spieltag__titel p, .spieltag__fuss .pfeil { display: none !important; } .spieltag__kopf :is(.rubrik, .klein, span, .live__tore b) { color: #000 !important; } .spieltag__tafel span { border: 2px solid #000; } .spieltag__tafel .ist-wir, .spieltag__tafel .ist-wir b, .spieltag__spiele .ist-wir { background: none !important; color: #000 !important; border-color: #000; } .spieltag__spiele li > b { background: none !important; color: #000 !important; } .spieltag__spiele li { break-inside: avoid; min-height: 0; } .ist-live::before { display: none; }
@@ -4756,7 +4758,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .halle__oben :is(h1, h2) { font: 900 min(17.5vw, 9.5rem)/.86 var(--titel); letter-spacing: -.01em; -webkit-hyphens: manual; hyphens: manual; } .halle__oben h2 a { display: inline; text-decoration: none; }
 @media (hover: hover) { .halle__oben h2 a:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .08em; } }
 .halle__oben p { max-width: 30em; font-size: var(--t4); line-height: 1.5; } .halle .suche { margin-top: 1.25rem; } .halle__oben .halle__beispiele { margin-top: .25rem; font-size: var(--t3); } .halle__beispiele a { display: inline-block; margin-block: -.6rem; padding-block: .6rem; color: inherit; }
-.halle .suche input { border-color: #fff; } .halle .suche button { background: var(--schwarz); }
+.halle .suche input { border-color: #fff; color: var(--schwarz); } .halle .suche button { background: var(--schwarz); }
 .halle__wand { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; overflow: hidden; background: var(--gruen); } .halle__wand ul { display: contents; list-style: none; }
 .halle__wand > a { display: block; aspect-ratio: 1; background: var(--schwarz); } .halle__wand > a:nth-of-type(n + 13) { display: none; }
 .halle__wand img { display: block; width: 100%; max-width: none !important; height: 100%; object-fit: cover; }
@@ -5490,7 +5492,9 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 /* Die meisten drucken ohne Hintergrundfarben. Weiße Schrift macht der Browser dann nur hellgrau, deshalb wird sie hier schwarz. Der dunkle Grund fällt ganz weg, für alle, die ihn mitdrucken. */
 @media print {
 	:root { --d-text: #222; --d-leise: #555; --d-linie: #bbb; --gruen-hell: var(--gruen); }
-	:is(.profi, .mann__kopf, .chronik, .daheim, .daheim__tafel, .reise, .reise__fern, .jedes, .jedes__bild, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette) { background: none !important; color: #000 !important; }
+	/* Balken, Punkte und Kacheln bleiben farbig, auch wenn jemand ohne Hintergrundfarben druckt. Nur die großen Flächen dahinter fallen dann weg. */
+	*, ::before, ::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; } :is(html, body, main, section, header, footer, article, aside, main > div, button, select, input) { print-color-adjust: economy; -webkit-print-color-adjust: economy; } select { background: none !important; color: #000 !important; border: 1px solid #000 !important; }
+	:is(.profi, .mann__kopf, .chronik, .daheim, .daheim__tafel, .reise, .reise__fern, .jedes, .jedes__bild, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette, .profi__karte) { background: none !important; color: #000 !important; }
 	:is(.profi, .mann__kopf, .chronik, .daheim, .reise, .jedes, .zeiten, .auftritt__tafel, .album, .regal, .tipp, .sammel, .vorzeit, .urzeit, .kapitel__zahl, .start__fotos, .profis__bild, .schriftbild, .spieltag__wette, .suche__zeile, .blaettern--zahl, .nav-links, .geraet) :is(h1, h2, h3, p, a, span, b, small, label, button, li, dt, dd, time, summary, text) { color: #000 !important; }
 	.knopf, .suche__zeile button, .page-numbers.current { background: none !important; color: #000 !important; outline: 1px solid #000; outline-offset: -1px; }
 	:is(.profis__spiele, .gegnerband__balken, .reise__bilanz, .ist-schwer) :is(i, span, b), .ist-schwer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -5500,8 +5504,27 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 	.elf__feld .ist-frei i { border-color: #000; background: #fff; color: #000; }
 	:is(.jedes__legende, .reise__legende, .daheim__legende, .vorzeit__legende, .chronik__legende, .zeiten__legende) li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 	.gegen__foto, .torseite__bild { max-width: 9.5cm; break-inside: avoid; }
+	.kapitel__bahn { left: 1.1rem; width: calc(var(--weg) - 2.2rem); } .kapitel__bahn li b, .kapitel__bahn .ist-start::before { border-color: #000; background: #fff; } .kapitel__bahn .ist-meister b { background: var(--gruen); color: #fff !important; } .chronik__kurve .ist-pokal, .chronik__legende li:not(.ist-meister, .ist-jetzt)::before { background: #000; } .chronik__kurve .ist-jetzt, .chronik__legende .ist-jetzt::before { border-color: #000; background: #fff; } .chronik__kurve i { box-shadow: 0 0 0 .125rem #fff; } .chronik__achse span { background: #fff; }
+	.daheim__serie .ist-n b { color: #fff !important; } .dabei thead th { background: none; } .daheim__zeichen li:not(.ist-offen)::before { border-color: #000; } .reise__stufen i, .reise__stufen i *, .zweikampf__strich .ist-rechts { color: #fff !important; } .wiege__km { fill: #333; stroke: #fff; }
 	.bank figure img { width: auto !important; max-width: 100%; height: auto !important; max-height: 12cm; }
 }
+
+/* Vorschläge beim Tippen: eine weiße Liste unter dem Suchfeld, links je eine Kachel mit Porträt, Buchstabe oder Tabellenplatz. Auf dem Handy rückt das Menü darüber so lange weg. */
+.vorschlaege { position: absolute; z-index: 6; inset: 100% 0 auto; background: #fff; border: 2px solid var(--schwarz); border-top: 0; color: var(--schwarz); text-align: left; } @media (prefers-reduced-motion: no-preference) { .vorschlaege { animation: vorschlaege .14s ease-out; } } @keyframes vorschlaege { from { opacity: 0; } }
+.vorschlaege > p { padding: .7rem .75rem .6rem; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
+.vorschlaege ul { margin: 0; padding: 0; list-style: none; } .vorschlaege li { margin: 0; } .vorschlaege li + li { border-top: 1px solid var(--linie); }
+.vorschlaege.vorschlaege a { font-family: var(--text); font-stretch: 100%; font-weight: 400; letter-spacing: 0; line-height: 1.3; border: 0; } .vorschlaege.vorschlaege .vorschlag { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: .85rem; align-items: center; min-height: 3.25rem; padding: 0 .75rem 0 0; color: inherit; text-decoration: none; }
+.vorschlag__bild { align-self: stretch; display: grid; place-items: center; width: 3.25rem; height: auto; min-height: 3.25rem; background: #e3e8e4; color: #5d6b63; font: 900 1.6rem/1 var(--titel); } img.vorschlag__bild { height: 0; min-height: 100%; max-width: none; object-fit: cover; object-position: 50% 20%; }
+.ist-v .vorschlag__bild { background: var(--schwarz); color: #fff; } .ist-s .vorschlag__bild { background: #2b4436; color: #fff; } .ist-p span.vorschlag__bild, .ist-b span.vorschlag__bild { background: var(--gruen); }
+.ist-p .vorschlag__bild::before, .ist-b span.vorschlag__bild::before { content: ""; width: .7rem; height: .7rem; border: solid #fff; border-width: 3px 3px 0 0; transform: translateX(-.15rem) rotate(45deg); }
+.vorschlag__text { min-width: 0; padding-block: .45rem .5rem; } .vorschlag__text b { display: block; font-size: var(--t4); line-height: 1.25; } .vorschlag__text b i { font-style: normal; font-weight: 400; } .vorschlag__text span { display: block; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
+.vorschlaege li:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; border-top: 2px solid var(--schwarz); } .vorschlaege li:last-child a { display: flex; align-items: center; min-height: 2.9rem; padding: .35rem .75rem; color: inherit; font-size: var(--t2); overflow-wrap: anywhere; } .vorschlaege.vorschlaege .vorschlaege__alle { font-weight: 700; } .vorschlaege .vorschlaege__fotos { color: var(--grau); }
+.vorschlaege a:focus-visible { outline: 3px solid var(--gruen); outline-offset: -3px; } .vorschlag:focus-visible { background: #e8efe9; } @media (hover: hover) { .vorschlag:hover { background: #e8efe9; } .vorschlag:hover b { text-decoration: underline; } }
+@media (max-width: 59.99rem) { .menue__inhalt.sucht { min-height: 100vh; min-height: 100dvh; } .menue__inhalt.sucht nav { display: none; } .menue .vorschlaege { position: static; margin-top: 2px; } }
+@media (min-width: 60rem) { .vorschlaege { box-shadow: 0 1.25rem 2.5rem #0a12104d; } }
+@media (max-width: 18em) { .vorschlaege.vorschlaege .vorschlag { grid-template-columns: minmax(0, 1fr); padding-left: .6rem; } .vorschlaege .vorschlag__bild { display: none; } }
+@media (forced-colors: active) { .vorschlag__bild { border-right: 1px solid CanvasText; } .ist-p .vorschlag__bild::before, .ist-b span.vorschlag__bild::before { border-color: CanvasText; } }
+@media print { .vorschlaege { display: none; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

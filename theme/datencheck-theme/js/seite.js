@@ -1,5 +1,12 @@
 /* Menü mit Escape oder einem Klick daneben schließen, Hinweis an Tabellen, die breiter sind als der Bildschirm. */
 ( () => {
+	/* Die Vorschläge zur Suche lädt erst, wer ins Suchfeld geht. */
+	const hier = document.currentScript?.src, hole = ( e ) => {
+		if ( ! hier || ! e.target.closest?.( '[data-vorschlag]' ) ) return;
+		removeEventListener( 'focusin', hole );
+		document.head.append( Object.assign( document.createElement( 'script' ), { src: hier.replace( '/seite.js', '/suche.js' ) } ) );
+	};
+	addEventListener( 'focusin', hole );
 	const menue = document.querySelector( '.menue' );
 	if ( menue ) {
 		const knopf = menue.querySelector( 'summary' );

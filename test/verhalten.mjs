@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, JELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VORSCHLAG, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, JELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -35,6 +35,44 @@ for ( const s of liste( 'SUCHE' ) ) {
 	await feld.press( 'Enter' );
 	await p.waitForURL( /s=Dortmud/ );
 	melde( decodeURIComponent( s ).endsWith( '=' + wort ) && await feld.inputValue() === 'Dortmud' && await p.locator( 'main a[href*="Dortmund"]' ).count() > 0, `${ s }: Das Suchwort lässt sich auf der Ergebnisseite ändern` );
+	await p.close();
+}
+
+for ( const s of liste( 'VORSCHLAG' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } ), anfragen = [];
+	p.on( 'request', ( r ) => anfragen.push( r.url() ) );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const feld = p.locator( 'main .suche input' ).first(), zeilen = p.locator( 'main .vorschlag' ), wer = () => p.evaluate( () => document.activeElement.closest( '.vorschlag' )?.querySelector( 'b' ).textContent || document.activeElement.tagName );
+	await feld.focus();
+	await feld.pressSequentially( 'heynck' );
+	await zeilen.first().waitFor();
+	const erste = ( await zeilen.first().innerText() ).replace( /\s+/g, ' ' ), farben = await feld.evaluate( ( e ) => [ getComputedStyle( e ).color, getComputedStyle( e ).backgroundColor ] );
+	melde( erste.startsWith( 'Jupp Heynckes Spieler, 1964' ) && await zeilen.first().locator( 'b' ).innerHTML() === 'Jupp <i>Heynck</i>es' && farben[ 0 ] !== farben[ 1 ], `${ s }: „heynck“ schlägt Jupp Heynckes vor, das Getippte ist zu lesen (${ erste })` );
+	await feld.press( 'ArrowDown' );
+	const a = await wer();
+	await p.keyboard.press( 'ArrowUp' );
+	const c = await wer();
+	await p.keyboard.press( 'ArrowUp' );
+	const d = await p.evaluate( () => document.activeElement.closest( '.vorschlaege li:last-child' ) !== null );
+	await p.keyboard.press( 'Escape' );
+	melde( a === 'Jupp Heynckes' && c === 'INPUT' && d && await wer() === 'INPUT' && await zeilen.count() > 0 && ! await zeilen.first().isVisible(), `${ s }: Mit den Pfeiltasten durch die Vorschläge und wieder zurück, Escape schließt` );
+	const namen = [];
+	for ( const wort of [ 'Matthäus', 'matthaeus', 'matthaus', 'Mathäus' ] ) { await feld.fill( wort ); namen.push( ( await zeilen.first().locator( 'b' ).textContent() ) ); }
+	await feld.fill( 'xqzv' );
+	melde( namen.every( ( n ) => n === 'Lothar Matthäus' ) && ! await zeilen.first().isVisible(), `${ s }: Umlaute und kleine Tippfehler stören nicht, zu Unsinn kommt nichts (${ namen.join( ', ' ) })` );
+	melde( ! anfragen.some( ( u ) => /heynck|matth|xqzv/i.test( u ) && ! /\.webp/.test( u ) ) && anfragen.filter( ( u ) => u.includes( 'dct_vorschlag' ) ).length === 1 && await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Was jemand tippt, geht nicht an den Server, die Liste kommt einmal` );
+	await feld.fill( 'netzer' );
+	await zeilen.first().click();
+	await p.waitForURL( /guenter-netzer/ );
+	await p.locator( '.menue summary' ).click();
+	await p.locator( '.menue .suche input' ).focus();
+	await p.locator( '.menue .suche input' ).pressSequentially( 'bayern' );
+	await p.locator( '.menue .vorschlag' ).first().waitFor();
+	const weg = ! await p.locator( '.menue nav' ).isVisible();
+	await p.keyboard.press( 'Escape' );
+	const da = await p.locator( '.menue nav' ).isVisible();
+	await p.keyboard.press( 'Escape' );
+	melde( weg && da && ! await p.locator( '.menue nav' ).isVisible(), `${ s }: Im Handymenü machen die Punkte den Vorschlägen Platz, Escape schließt erst die Vorschläge, dann das Menü` );
 	await p.close();
 }
 

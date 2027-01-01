@@ -148,13 +148,20 @@ function dct_lager_trainer( $name, $von, $bis ) {
 
 /** Das kleine Porträt eines Trainers, erst eins als Trainer, sonst eins aus seiner Zeit als Spieler. Ohne Porträt leer. */
 function dct_lager_gesicht_trainer( $name, $jahr, $klasse = 'gesicht' ) {
-	$da = array_filter( dct_lager(), fn( $f ) => $name === $f['tr'] && true === $f['g'] );
-	uasort( $da, fn( $a, $b ) => abs( $a['jahr'] - $jahr ) <=> abs( $b['jahr'] - $jahr ) );
-	if ( $da ) {
-		return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( reset( $da ), '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
+	$da = dct_lager_gesicht_trainer_foto( $name, $jahr );
+	if ( $da && $name === $da['tr'] ) {
+		return '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $da, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">';
 	}
 	$id = array_search( $name, array_column( dct_gladbacher(), 'n', 'id' ), true );
 	return $id ? dct_lager_gesicht( $id, $klasse ) : '';
+}
+
+/** Der Eintrag im Lager dazu: das Foto als Trainer, das dem Jahr am nächsten ist, sonst das als Spieler, null ohne. */
+function dct_lager_gesicht_trainer_foto( $name, $jahr ) {
+	$da = array_filter( dct_lager(), fn( $f ) => $name === $f['tr'] && true === $f['g'] );
+	uasort( $da, fn( $a, $b ) => abs( $a['jahr'] - $jahr ) <=> abs( $b['jahr'] - $jahr ) );
+	$id = $da ? '' : array_search( $name, array_column( dct_gladbacher(), 'n', 'id' ), true );
+	return $da ? reset( $da ) : ( $id ? dct_lager_gesicht_foto( $id ) : null );
 }
 
 /** Alle kleinen Porträts mit Namen, Jahr und Nachweis für die Seite „Bildnachweise“, nach Nachnamen. */

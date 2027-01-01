@@ -36,7 +36,7 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 };
 ?>
 <main id="main" class="gegen">
-	<?php $dct_foto = dct_duell_foto( $dct_name ); ?>
+	<?php $dct_foto = dct_duell_foto( $dct_name, array_map( fn( $p ) => (string) ( dct_foto( $p )[0] ?? '' ), $dct_dazu ) ); ?>
 	<div class="gegen__kopf<?php echo $dct_foto ? ' hat-foto' : ''; ?>">
 		<?php echo $dct_blatt( 'oben' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<div>

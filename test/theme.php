@@ -165,6 +165,10 @@ if ( dct_seite_url( 'gladbacher' ) ) {
 	$pruefe( 'Suche: Mit Vornamen zählen nur die eigenen Tore, auch bei zwei Schulz oder zwei Nielsen', array( $schuss( 'Volker Danner' ), $schuss( 'Günter Jansen' ), $schuss( 'Dirk Wolf' ), $schuss( 'Marvin Schulz' ), $schuss( 'Nico Schulz' ), $schuss( 'Friedhelm Frontzeck' ), array_unique( array_map( fn( $t ) => substr( $t, -4 ), $schuss( 'Carsten Nielsen' ) ) ), $schuss( 'Norbert Meier' )[2] ?? '' ), array( array(), array(), array(), array(), array( 'Schulz trifft, 2:1 bei Mainz, 2017' ), array(), array( '1981' ), 'Meier trifft 1985 für Bremen, 1985' ) );
 	$pruefe( 'Suche: Zu „Peter Meyer“ gehört Trainer Hans Meyer nicht, zu „Michael Frontzeck“ der Trainer Frontzeck schon, „Delhaye“ findet Del’Haye', array_map( fn( $q ) => array_slice( $treffer( $q ), 0, 2 ), array( 'Peter Meyer', 'Bernd Meier', 'Michael Frontzeck', 'Delhaye' ) ), array( array( 'Gladbacher Peter Meyer', 'Torschütze Meyer trifft, 5:2 bei Köln' ), array( 'Gladbacher Bernd Meier' ), array( 'Gladbacher Michael Frontzeck', 'Trainer Michael Frontzeck' ), array( 'Gladbacher Karl Del’Haye', 'Torschütze Del’Haye trifft, 3:2 gegen Uerdingen' ) ) );
 	$pruefe( 'Suche: „Wolf“ meint erst Hannes und Dirk Wolf, „Peter Nielsen“ nicht auch Carsten, „Bögelund“ Kasper Bøgelund', array( $oben( 'Wolf', 2 ), $oben( 'Peter Nielsen', 3 ), dct_suche_umlaute( 'Bögelund' ), $oben( 'Bøgelund' ) ), array( 'Hannes Wolf, Dirk Wolf', 'Peter Nielsen', 'Bøgelund', 'Kasper Bøgelund' ) );
+	$t_vo = dct_vorschlag_zeilen();
+	$t_va = array_count_values( array_column( $t_vo, 0 ) );
+	$pruefe( 'Vorschläge: Jeder Gladbacher, jeder Trainer, jeder Gegner, jede Spielzeit und jede Seite genau einmal', array( $t_va['g'] >= count( dct_gladbacher() ), $t_va['t'] ?? 0, $t_va['v'], $t_va['s'], $t_va['p'], count( $t_vo ) - count( array_unique( array_map( fn( $z ) => $z[0] . $z[3], $t_vo ) ) ) ), array( true, count( dct_bank_alle() ), count( dct_duell_vereine() ), count( dct_spielzeit_jahre() ) + ( dct_seite_url( 'saison' ) ? 1 : 0 ), count( dct_werkzeuge() ), 0 ) );
+	$pruefe( 'Vorschläge: Jede Adresse liegt auf dieser Website, nirgends steht HTML', array_values( array_filter( $t_vo, fn( $z ) => ! str_starts_with( $z[3], '/' ) || preg_match( '/<|&#|&amp;/', $z[1] . $z[2] ) || '' === $z[1] || '' === $z[2] ) ), array() );
 }
 $gg = fn( $id, $ab = 20090700 ) => array_map( fn( $g ) => $g[0] . ' ' . $g[1] . ' ' . $g[2], array_values( array_filter( dct_gladbacher()[ $id ]['gg'] ?? array(), fn( $g ) => $g[0] > $ab ) ) );
 $pruefe( 'Tore gegen Gladbach stehen auch nach 2009 da: elf von Reus, zwei Vereine bei Hinteregger, Kleindienst vor seiner Zeit', array( count( $gg( 'marco-reus' ) ), $gg( 'marco-reus' )[0] ?? '', $gg( 'martin-hinteregger' ), $gg( 'tim-kleindienst' ), dct_gladbacher_gegen_uns( '20220220', 27, '1:0' )['n'] ?? '' ), array( 11, '20120929 Dortmund 35', array( '20161217 Augsburg 75', '20191027 Frankfurt 79' ), array( '20180505 Freiburg 59' ), 'Marco Reus' ) );
@@ -252,7 +256,7 @@ $pause = array( 'resultTypeID' => 1, 'pointsTeam1' => 1, 'pointsTeam2' => 0 );
 $pruefe( 'Nachspielzeit der ersten Hälfte', array_map( fn( $m ) => array_column( dct_live_lesen( $m, $spiel )['tore'], 'minute' ), array( array( 'goals' => array( $tor( 1, 0, 47, 'Eins' ) + array( 'isOvertime' => true ) ) ), array( 'goals' => array( $tor( 1, 0, 47, 'Eins' ), $tor( 2, 0, 47, 'Zwei' ) ), 'matchResults' => array( $pause ) ), array( 'goals' => array( $tor( 1, 0, 47, 'Eins' ) ) ) ) ), array( array( '45.+2' ), array( '45.+2', '47.' ), array( '47.' ) ) );
 $pruefe( 'Ohne gemeldetes Tor bleibt der Stand leer', dct_live_lesen( array( 'goals' => array() ), $spiel )['stand'], null );
 $html = fn( $seit, $geholt ) => wp_strip_all_tags( dct_live_html( $spiel + array( 'zeit' => time() - $seit * 60 ), array( 'stand' => null, 'tore' => array(), 'fertig' => false, 'gefragt' => 1, 'geholt' => $geholt ? time() : 0 ) ) );
-$pruefe( 'Ohne gemeldetes Tor steht es bis zur Pause 0:0, danach bleibt es offen', array_map( fn( $t ) => array( str_contains( $t, '0:0' ), str_contains( $t, 'Noch kein Tor' ), str_contains( $t, 'noch nichts gekommen' ) ), array( $html( 20, true ), $html( 100, true ), $html( 20, false ) ) ), array( array( true, true, false ), array( false, true, false ), array( false, false, true ) ) );
+$pruefe( 'Ohne gemeldetes Tor steht es bis zur Pause 0:0, danach bleibt es offen', array_map( fn( $t ) => array( (bool) preg_match( '/(?<!\d)0:0(?!\d)/', $t ), str_contains( $t, 'Noch kein Tor' ), str_contains( $t, 'noch nichts gekommen' ) ), array( $html( 20, true ), $html( 100, true ), $html( 20, false ) ) ), array( array( true, true, false ), array( false, true, false ), array( false, false, true ) ) );
 $um = fn( $seit, $l ) => dct_live_pause( time() - $seit * 60, $l );
 $pruefe( 'Halbzeit nur, solange wirklich Pause ist', array( $um( 40, array( 'pause' => true ) ), $um( 50, array( 'pause' => true ) ), $um( 50, array() ), $um( 56, array() ), $um( 63, array( 'pause' => true ) ), $um( 55, array( 'pause' => true, 'tore' => array( array( 'minute' => '46.' ) ) ) ), $um( 55, array( 'pause' => true, 'tore' => array( array( 'minute' => '45.+2' ) ) ) ) ), array( false, true, false, true, false, false, true ) );
 $bild = fn( $seit, $tore, $stand, $dazu = array() ) => preg_match( '/--x:([\d.]+)/', dct_live_lauf( $spiel + array( 'zeit' => time() - $seit * 60 ), $dazu + array( 'stand' => $stand, 'tore' => $tore ) ), $m ) ? (int) round( 93 * $m[1] ) : '';
@@ -463,16 +467,17 @@ $pruefe( 'Spielzettel: Neben den Gladbacher Torschützen steht bei allen ein Bil
 
 // Jeder Gegner hat im Kopf seiner Seite ein Stadion, und zwar eins aus der Zeit, in der Gladbach dort spielte.
 $t_du = array();
-foreach ( dct_lager() ? array_keys( dct_duell_vereine() ) : array() as $t_n ) {
+foreach ( dct_lager() ? array_keys( array_filter( dct_duell_vereine(), fn( $s ) => min( array_map( 'dct_tag', array_column( $s, 'datum' ) ) ) < dct_saison_beginn() * 10000 + 700 ) ) : array() as $t_n ) { // Ohne die erfundenen Gegner der Testdaten.
 	$t_f = dct_duell_foto( $t_n );
-	if ( ! $t_f || ! isset( dct_lager()[ $t_f[0] ] ) || ! dct_lager()[ $t_f[0] ]['wo'] || ! preg_match( '/^Hier spielten? .+( zu Hause|, als Gladbach zu Gast war)\.$|^Hier spielt .+ zu Hause\.$/u', $t_f[1] ) ) {
+	if ( ! $t_f || ! isset( dct_lager()[ $t_f[0] ] ) || ! dct_lager()[ $t_f[0] ]['wo'] || ! preg_match( '/^Zuletzt war Gladbach (am \d+\. \p{L}+|im \p{L}+) \d{4} hier und (verlor|gewann|holte ein|spielte) \d+:\d+.*\.$|^Hier spielt .+ zu Hause\.$/u', str_replace( "\u{a0}", ' ', $t_f[1] ) ) ) {
 		$t_du[] = $t_n;
 	}
 }
 $pruefe( 'Besonderheiten: Bernd Schmider traf, bevor er kam', (bool) preg_grep( '/^Bevor er kam/', array_map( fn( $b ) => wp_strip_all_tags( $b['text'] ), dct_gladbacher_besonderes( dct_gladbacher()['bernd-schmider'], null, 20 ) ) ), true );
 $pruefe( 'Duelle: Jeder Gegner hat ein Foto von seinem Stadion', $t_du, array() );
 if ( dct_lager() ) {
-	$pruefe( 'Duelle: Bochums Stadion von heute, das der Kickers aus ihrer Zeit', array( dct_duell_foto( 'Bochum' )[1], dct_duell_foto( 'Stuttgarter Kickers' )[1] ), array( 'Hier spielt Bochum zu Hause.', 'Hier spielten die Stuttgarter Kickers, als Gladbach zu Gast war.' ) );
+	$pruefe( 'Duelle: Unter dem Stadion steht, wann Gladbach zuletzt dort war, auch im Pokal', array_map( fn( $n ) => str_replace( "\u{a0}", ' ', dct_duell_foto( $n )[1] ), array( 'Stuttgarter Kickers', 'Aachen', 'Wattenscheid' ) ), array( 'Zuletzt war Gladbach am 12. November 2000 hier und holte ein 1:1.', 'Zuletzt war Gladbach am 18. August 2012 hier und gewann 2:0.', 'Zuletzt war Gladbach am 9. April 1994 hier und verlor 1:3.' ) );
+	$pruefe( 'Duelle: Das Wappen im Mittelkreis passt nicht zu 1860', dct_duell_foto( '1860 München' )[0], 'allianz-2008' );
 }
 $pruefe( 'Aufstellungen aus der Kull: zu jedem Namen gibt es eine Seite', array_values( array_unique( array_filter( array_merge( ...array_values( array_map( fn( $s ) => array_merge( $s['elf'], array_column( $s['ein'], 0 ), array( $s['trainer'] ) ), $n_elf ) ) ), fn( $n ) => ! isset( dct_namen()[ $n ] ) ) ) ), array() );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
@@ -894,7 +899,7 @@ if ( $bald ) {
 		$dc = get_posts( array( 'category_name' => 'datencheck', 'numberposts' => 1 ) )[0] ?? null;
 		$pruefe( 'Vorbericht: Kasten zum richtigen Spiel, in anderen Rubriken keiner', array( $sp['gegner'] ?? '', $sp && $sp['zeit'] > $am && $sp['zeit'] < $am + 14 * DAY_IN_SECONDS, substr_count( dct_spielkasten( $vor ), 'class="spielkasten"' ), $dc ? dct_spielkasten( $dc ) : '' ), array( 'Bayern', true, 1, '' ) );
 	}
-	$pruefe( 'Vorschau: das nächste Spiel ist dabei, kein gespieltes', array( current( $bald )['zeit'], array_filter( $bald, fn( $s ) => $s['tore'] ) ), array( dct_naechstes_spiel()['zeit'], array() ) );
+	$pruefe( 'Vorschau: das nächste Spiel ist dabei, kein gespieltes', array( current( array_filter( $bald, fn( $s ) => ! $s['offen'] ) )['zeit'] ?? 0, array_filter( $bald, fn( $s ) => $s['tore'] ) ), array( dct_naechstes_spiel()['zeit'], array() ) );
 	$p = dct_prognose();
 	foreach ( $bald as $kurz => $s ) {
 		$c = dct_vorschau_chancen( $s );
