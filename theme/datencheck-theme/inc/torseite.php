@@ -295,7 +295,7 @@ function dct_saisontore_html( $z ) {
 		$leute[ $t['wer'] ] ??= array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'l' => 0, 'p' => 0, 'wo' => array() );
 		$leute[ $t['wer'] ]['wo'][] = $liga ? 'liga' : $t['wo'];
 		++$leute[ $t['wer'] ][ $liga ? 'l' : 'p' ];
-		$wo += $liga ? array() : array( $t['wo'] => array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' )[ $t['wo'] ] );
+		$wo += $liga ? array() : array( $t['wo'] => true );
 	}
 	if ( ! $leute ) {
 		return '';
@@ -310,13 +310,19 @@ function dct_saisontore_html( $z ) {
 	// Am Anfang einer Saison traf noch niemand zweimal.
 	$eins = $mehr ? $eins : array();
 	$mehr = $mehr ? $mehr : $leute;
-	$orte   = dct_aufzaehlung( array_values( array_intersect_key( array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' ), $wo ) ) );
+	$alle   = array( 'pokal' => 'im DFB-Pokal', 'europa' => 'im Europapokal', 'relegation' => 'in der Relegation' );
+	$orte   = dct_aufzaehlung( array_values( array_intersect_key( $alle, $wo ) ) );
+	// Vorgelesen steht genau dabei, wie viele davon im DFB-Pokal fielen und wie viele im Europapokal.
+	$sonst  = function ( $tore ) use ( $alle ) {
+		$je = array_count_values( $tore );
+		return dct_aufzaehlung( array_map( fn( $ort ) => $je[ $ort ] . ' ' . $alle[ $ort ], array_keys( array_intersect_key( $alle, $je ) ) ) );
+	};
 	$html   = '';
 	$kader  = empty( $z['neu'] ) ? array() : dct_torjaeger_kader(); // In der laufenden Saison geht es zum Profil.
 	// Gesichter stehen nur da, wenn es mindestens eins gibt. Wer keins hat, bekommt dann seine Anfangsbuchstaben.
 	$koepfe = array_filter( array_map( fn( $s ) => dct_lager_gesicht_wer( $s['wer'] ), $mehr ) ) ? array_map( fn( $s ) => dct_lager_gesicht_wer( $s['wer'], true ), $mehr ) : array();
 	foreach ( $mehr as $k => $s ) {
-		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> ' . ( $koepfe[ $k ] ?? '' ) . '<span>' . ( isset( $kader[ $s['wer'] ] ) ? '<a href="' . esc_url( $kader[ $s['wer'] ] ) . '">' . esc_html( $s['name'] ) . '</a>' : dct_torseite_link( $s ) ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . $s['p'] . ' ' . esc_html( $orte ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
+		$html .= '<li style="--l:' . $s['l'] . ';--p:' . $s['p'] . '"><b>' . $s['l'] . '</b> ' . ( $koepfe[ $k ] ?? '' ) . '<span>' . ( isset( $kader[ $s['wer'] ] ) ? '<a href="' . esc_url( $kader[ $s['wer'] ] ) . '">' . esc_html( $s['name'] ) . '</a>' : dct_torseite_link( $s ) ) . ( $s['p'] ? ' <small><span aria-hidden="true">+' . $s['p'] . '</span><span class="screen-reader-text">, dazu ' . esc_html( $sonst( $s['wo'] ) ) . '</span></small>' : '' ) . '</span><i aria-hidden="true"></i></li>';
 	}
 	$koenig = DCT_TORKOENIGE[ $z['jahr'] ] ?? null;
 	$satz   = array_filter( array(

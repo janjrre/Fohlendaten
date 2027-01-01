@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.122.0
+Version: 4.123.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -589,7 +589,7 @@ mark.offen { padding: 0 .25rem; }
 	/* Schatten am Rand zeigen, dass sich die Tabelle schieben lässt. */
 	.wp-block-table { background: linear-gradient(90deg, #fff 40%, rgb(255 255 255 / 0)) 0 0 / 3.5rem 100% no-repeat local, linear-gradient(270deg, #fff 40%, rgb(255 255 255 / 0)) 100% 0 / 3.5rem 100% no-repeat local, linear-gradient(90deg, rgb(13 20 17 / .3), transparent) 0 0 / 1rem 100% no-repeat scroll, linear-gradient(270deg, rgb(13 20 17 / .3), transparent) 100% 0 / 1rem 100% no-repeat scroll; }
 	.entry-content .wp-block-table :is(th, td) { padding: .5rem .5rem .5rem 0; }
-	.entry-content .wp-block-table thead :is(th, td) { font-size: var(--t1); font-stretch: 80%; }
+	.entry-content .wp-block-table thead :is(th, td) { font-size: var(--t1); font-stretch: 80%; text-wrap: balance; }
 	.entry-content .wp-block-table .zahl { min-width: 3.1rem; padding-left: .25rem; }
 	/* Drei Spalten nur mit Text */
 	.entry-content .wp-block-table table:not(:has(.zahl)):has(th:nth-child(3)) { font-size: var(--t2); }
@@ -659,7 +659,7 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm__schluessel--2::before { background: var(--balken); }
 .dcw-diagramm__zeile { padding: .25rem 0; border: 0; }
 .dcw-diagramm__label { font-size: var(--t3); }
-@media (max-width: 39.99rem) { .dcw-diagramm--hanteln .dcw-diagramm__label { font-size: var(--t2); } }
+@media (max-width: 39.99rem) { .dcw-diagramm--hanteln .dcw-diagramm__label { padding-block: .3rem; font-size: var(--t2); font-stretch: 86%; } }
 .dcw-diagramm__spur { height: 1.7rem; }
 .dcw-diagramm--zwei .dcw-diagramm__spur { height: 1.3rem; }
 @media (min-width: 40rem) { .dcw-diagramm--zwei:not(.dcw-diagramm--hanteln) .dcw-diagramm__zeile { padding-block: .45rem; } }
@@ -681,17 +681,18 @@ mark.offen { padding: 0 .25rem; }
 .dcw-diagramm.ist-gemischt .dcw-diagramm__schluessel--2::before { background: linear-gradient(90deg, var(--gruen) 50%, var(--schwarz) 50%); }
 .dcw-diagramm.ist-gemischt-drei .dcw-diagramm__schluessel--2::before { width: 1.5rem; background: linear-gradient(90deg, var(--gruen) 33.3%, var(--gegen) 33.3% 66.6%, var(--schwarz) 66.6%); }
 /* Ab acht Paaren zwei Punkte je Zeile statt zwei Balken: Ring vorher, Punkt nachher, rechts die Werte. */
-.dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe { position: relative; display: grid; margin-right: 4.1rem; }
+.dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe { position: relative; display: grid; margin-right: 4.4rem; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::before, .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after { content: ""; position: absolute; top: calc(50% - 1px); left: 0; right: 0; height: 2px; background: var(--linie); }
 .dcw-diagramm--hanteln .dcw-diagramm__balken-gruppe::after { left: calc(min(var(--a), var(--b)) * 1%); right: calc(100% - max(var(--a), var(--b)) * 1%); top: calc(50% - 2px); height: 4px; background: var(--gegen); }
 .dcw-diagramm--hanteln .dcw-diagramm__zeile { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); gap: 0 1rem; align-items: center; padding: 0; border-bottom: 1px solid var(--linie); }
 @media (min-width: 40rem) { .dcw-diagramm--hanteln .dcw-diagramm__zeile { grid-template-columns: 11rem minmax(0, 1fr); } }
+@media (max-width: 18.5em) { .dcw-diagramm--hanteln .dcw-diagramm__zeile { grid-template-columns: minmax(0, 1fr); } .dcw-diagramm--hanteln .dcw-diagramm__label { padding-bottom: 0; } }
 .dcw-diagramm--hanteln .dcw-diagramm__spur { z-index: 1; grid-area: 1 / 1; height: 2rem; }
 .dcw-diagramm.dcw-diagramm--hanteln .dcw-diagramm__balken { background: none; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken::after { content: ""; position: absolute; top: 50%; right: 0; box-sizing: border-box; width: 1.2rem; height: 1.2rem; margin: -.6rem -.6rem 0 0; border: 3px solid var(--gegen); border-radius: 50%; background: #fff; }
 .dcw-diagramm--hanteln .dcw-diagramm__balken--2::after { width: .8rem; height: .8rem; margin: -.4rem -.4rem 0 0; border: 0; background: var(--gruen); }
 .dcw-diagramm--hanteln .dcw-diagramm__schluessel::before { border-radius: 50%; } .dcw-diagramm--hanteln .dcw-diagramm__schluessel--1::before { box-sizing: border-box; border: 3px solid var(--gegen); background: none !important; } .dcw-diagramm--hanteln .dcw-diagramm__schluessel--2:not(.dcw-diagramm__schluessel--weniger)::before { background: var(--gruen); }
-.dcw-diagramm--hanteln .dcw-diagramm__wert { left: auto !important; right: -2.35rem; width: 1.75rem; padding: 0; text-align: right; color: var(--grau); font-weight: 400; } .dcw-diagramm--hanteln .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { right: -4.1rem; color: var(--gruen); font-weight: 700; }
+.dcw-diagramm--hanteln .dcw-diagramm__wert { left: auto !important; right: -2.35rem; width: 1.75rem; padding: 0; text-align: right; color: var(--grau); font-weight: 400; } .dcw-diagramm--hanteln .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { right: -4.4rem; color: var(--gruen); font-weight: 700; }
 .dcw-diagramm--hanteln.ist-lang .dcw-diagramm__balken-gruppe { margin-right: 5.6rem; } .dcw-diagramm--hanteln.ist-lang .dcw-diagramm__wert { right: -2.95rem; width: 2.35rem; } .dcw-diagramm--hanteln.ist-lang .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { right: -5.6rem; }
 .dcw-diagramm--hanteln .ist-weniger .dcw-diagramm__balken--2::after, .dcw-diagramm__schluessel--weniger::before { background: var(--schwarz); } .dcw-diagramm--hanteln .ist-weniger .dcw-diagramm__spur + .dcw-diagramm__spur .dcw-diagramm__wert { color: inherit; }
 .dcw-diagramm__wert { padding-inline: .45rem; font-size: var(--t3); font-weight: 600; }

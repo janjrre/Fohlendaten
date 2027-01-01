@@ -75,7 +75,7 @@ add_filter( 'render_block_dcw/diagramm', function ( $html, $block ) {
 	if ( $gemischt ) {
 		$html      = $bunt;
 		$klassen[] = $zeilen['ist-remis'] ? 'ist-gemischt-drei' : 'ist-gemischt';
-	} elseif ( dct_ist_schlecht( $a['hervorheben'] ?? '' ) || dct_ist_verlust( $a['titel'] ?? '' ) || ( dct_ist_schlecht( $worum ) && ! dct_diagramm_besser( $a ) ) ) {
+	} elseif ( preg_match( '/;\s*abgestiegen/iu', $a['reihen'] ?? '' ) || dct_ist_schlecht( $a['hervorheben'] ?? '' ) || dct_ist_verlust( $a['titel'] ?? '' ) || ( dct_ist_schlecht( $worum ) && ! dct_diagramm_besser( $a ) ) ) {
 		$klassen[] = 'ist-gegen';
 	}
 	if ( $klassen ) {

@@ -120,6 +120,14 @@ function dct_pfeife_jahre( $p ) {
 	return $p['von'] === $p['bis'] ? (string) $p['von'] : $p['von'] . ' bis ' . $p['bis'];
 }
 
+/**
+ * Pfiff er wohl noch, als unsere Liste im Mai 2008 aufhört? Dann steht das dabei, sonst sieht es aus, als hätte Felix Brych 2007 aufgehört.
+ * Wack beendete seine Laufbahn 2007, Merk 2008.
+ */
+function dct_pfeife_offen( $p ) {
+	return $p['bis'] > 2004 && ! in_array( $p['kurz'], array( 'markus-merk', 'franz-xaver-wack' ), true );
+}
+
 /** „+0,52“ mit richtigem Minus. */
 function dct_pfeife_mehr( $n, $stellen = 2 ) {
 	return ( $n < 0 ? '−' : '+' ) . number_format( abs( $n ), $stellen, ',', '' );
@@ -243,13 +251,17 @@ function dct_pfeife_abc() {
 
 /** Ein Satz zur Karte. */
 function dct_pfeife_satz( $p ) {
-	$s = $p['spiele'][0];
+	$s     = $p['spiele'][0];
+	$offen = dct_pfeife_offen( $p );
+	$ende  = $offen ? ' Unsere Liste endet im Mai 2008, spätere Spiele stehen hier nicht.' : '';
 	if ( 1 === count( $p['spiele'] ) ) {
-		return 'Er pfiff Gladbach ein einziges Mal: ' . ( $s['wett'] ? ( in_array( $s['wett'], array( 'Landesmeister', 'Pokalsieger' ), true ) ? 'im Europapokal der ' : 'im ' ) . $s['wett'] : 'in der Liga' ) . ' ' . dct_gegen( $s ) . ', am ' . wp_date( 'j. F Y', $s['zeit'] ) . '.';
+		return ( $offen ? 'Bis 2008 pfiff er Gladbach' : 'Er pfiff Gladbach' ) . ' ein einziges Mal: ' . ( $s['wett'] ? ( in_array( $s['wett'], array( 'Landesmeister', 'Pokalsieger' ), true ) ? 'im Europapokal der ' : 'im ' ) . $s['wett'] : 'in der Liga' ) . ' ' . dct_gegen( $s ) . ', am ' . wp_date( 'j. F Y', $s['zeit'] ) . '.' . $ende;
 	}
-	$satz = ( 2 === $p['zahl'] ? 'Zwei' : dct_zahlwort( $p['zahl'], true ) ) . ' Spiele von Gladbach hat er gepfiffen, ' . ( $p['von'] === $p['bis'] ? 'alle im Jahr ' . $p['von'] : 'von ' . dct_pfeife_jahre( $p ) ) . '. ';
-	return $satz . ( $p['s'] === $p['zahl'] ? 'Gladbach gewann ' . ( 2 === $p['zahl'] ? 'beide' : 'alle' ) . '.' : ( $p['s'] ? dct_mal( $p['s'], true ) . ' gewann Gladbach.' : 'Gewonnen hat Gladbach keins davon.' ) )
-		. ( count( $p['spiele'] ) > $p['zahl'] ? ' Dazu kommt eins, das nicht gewertet wurde.' : '' );
+	$zwei = 2 === $p['zahl'];
+	$wann = $p['von'] === $p['bis'] ? ( $zwei ? 'beide' : 'alle' ) . ' im Jahr ' . $p['von'] : ( $offen ? 'das erste ' . $p['von'] : 'von ' . dct_pfeife_jahre( $p ) );
+	$satz = ( $zwei ? 'Zwei' : dct_zahlwort( $p['zahl'], true ) ) . ' Spiele von Gladbach hat er ' . ( $offen ? 'bis 2008 ' : '' ) . 'gepfiffen, ' . $wann . '. ';
+	return $satz . ( $p['s'] === $p['zahl'] ? 'Gladbach gewann ' . ( $zwei ? 'beide' : 'alle' ) . '.' : ( $p['s'] ? dct_mal( $p['s'], true ) . ' gewann Gladbach.' : 'Gewonnen hat Gladbach keins davon.' ) )
+		. ( count( $p['spiele'] ) > $p['zahl'] ? ' Dazu kommt eins, das nicht gewertet wurde.' : '' ) . $ende;
 }
 
 /** Die Eckdaten: array( Was, Wert ). */
@@ -278,8 +290,8 @@ function dct_pfeife_fakten( $p ) {
 function dct_pfeife_beschreibung( $p ) {
 	$s = $p['spiele'][0];
 	return 1 === count( $p['spiele'] )
-		? $p['name'] . ' war einmal Schiedsrichter bei Borussia Mönchengladbach: ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' am ' . str_replace( "\u{a0}", ' ', wp_date( 'j. F Y', $s['zeit'] ) ) . '.'
-		: $p['name'] . ' als Schiedsrichter bei Borussia Mönchengladbach: ' . $p['zahl'] . ' Spiele von ' . dct_pfeife_jahre( $p ) . ', ' . dct_pfeife_bilanz( $p ) . '. Jedes Ergebnis mit Datum.';
+		? $p['name'] . ' war ' . ( dct_pfeife_offen( $p ) ? 'bis 2008 ' : '' ) . 'einmal Schiedsrichter bei Borussia Mönchengladbach: ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' am ' . str_replace( "\u{a0}", ' ', wp_date( 'j. F Y', $s['zeit'] ) ) . '.'
+		: $p['name'] . ' als Schiedsrichter bei Borussia Mönchengladbach: ' . $p['zahl'] . ' Spiele ' . ( dct_pfeife_offen( $p ) ? 'bis 2008' : ( $p['von'] === $p['bis'] ? 'im Jahr ' : 'von ' ) . dct_pfeife_jahre( $p ) ) . ', ' . dct_pfeife_bilanz( $p ) . '. Jedes Ergebnis mit Datum.';
 }
 
 /** Nur wer oft da war oder eine Geschichte hat, kommt in die Suchmaschinen. Ein einzelnes Spiel findet man besser auf der Seite des Spiels. */
@@ -292,7 +304,7 @@ add_filter( 'wp_robots', function ( $r ) {
 }, 20 );
 add_filter( 'single_post_title', function ( $titel, $post = null ) {
 	$p = $post && 'schiedsrichter' === $post->post_name ? dct_pfeife_kopf() : array();
-	return $p ? $p['name'] . ': ' . ( 1 === count( $p['spiele'] ) ? 'Schiedsrichter bei Gladbach' : $p['zahl'] . ' Gladbach-Spiele als Schiedsrichter' ) : $titel;
+	return $p ? $p['name'] . ': ' . ( 1 === count( $p['spiele'] ) ? 'Schiedsrichter bei Gladbach' : $p['zahl'] . ' Gladbach-Spiele ' . ( dct_pfeife_offen( $p ) ? 'bis 2008' : 'als Schiedsrichter' ) ) : $titel;
 }, 10, 2 );
 add_filter( 'get_canonical_url', function ( $url, $post ) {
 	$p = 'schiedsrichter' === $post->post_name ? dct_pfeife_kopf() : array();

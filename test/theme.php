@@ -1405,6 +1405,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( get_tem
 	}
 }
 $pruefe( 'Abkürzungen: Zum Vorlesen steht überall das ganze Wort daneben', $t_kurz, array() );
+$pruefe( 'Saisonseite: Vorgelesen stehen Pokal und Europapokal getrennt', preg_match_all( '#, dazu ([^<]*)<#', str_replace( array( "\u{a0}", "\u{2060}" ), array( ' ', '' ), dct_saisontore_html( dct_spielzeit( 1974 ) ) ), $m ) ? array_slice( $m[1], 0, 2 ) : array(), array( '4 im DFB-Pokal und 11 im Europapokal', '1 im DFB-Pokal und 10 im Europapokal' ) );
 $pruefe( 'Saisonseite: Überschrift und Kästchen', array( $t_kopf( 1973 ), $t_kopf( 2006 ), $t_kopf( 2000 ), substr_count( dct_saisontore_html( dct_spielzeit( 1973 ) ), '--l:30;--p:10' ) ), array( 'Heynckes schoss 30 der 93 Tore', 'Kahê und Neuville schossen je vier der 23 Tore', 'Van Lent schoss 14 der 62 Tore', 1 ) );
 // Neben jedem Schützen steht ein Gesicht oder der Anfangsbuchstabe. Ohne ein einziges Porträt bleibt die Liste, wie sie war.
 $t_falsch = array();
@@ -1679,6 +1680,7 @@ foreach ( range( 1965, 2007 ) as $t_j ) {
 $pruefe( 'Schiedsrichter: Name und Ergebnis wie auf den Spielzetteln', $t_pf, array() );
 $t_pm = dct_pfeife( 'markus-merk' );
 $pruefe( 'Schiedsrichter: Merk 34-mal, 8 Siege, 9 Unentschieden, 17 Niederlagen, der erste Sieg beim achten Mal', array( $t_pm['zahl'], $t_pm['s'], $t_pm['u'], $t_pm['n'], array_search( 's', array_column( $t_pm['spiele'], 'art' ), true ) ), array( 34, 8, 9, 17, 7 ) );
+$pruefe( 'Schiedsrichter: Wer nach 2008 weiter pfiff, bei dem steht, dass unsere Liste im Mai 2008 endet, bei Merk nicht', array_map( fn( $k ) => array( str_contains( dct_pfeife_satz( dct_pfeife( $k ) ), 'Unsere Liste endet im Mai 2008' ), str_contains( dct_pfeife_beschreibung( dct_pfeife( $k ) ), 'bis 2008' ) ), array( 'felix-brych', 'deniz-aytekin', 'markus-merk', 'gerd-meuser' ) ), array( array( true, true ), array( true, true ), array( false, false ), array( false, false ) ) );
 $pruefe( 'Schiedsrichter: Zu jeder der acht Geschichten gibt es das Spiel, das Pokalfinale 1973 war nicht „bei Köln“', array( substr_count( dct_pfeife_geschichten_html(), '<li>' ), str_contains( dct_pfeife_geschichten_html(), '2:1 gegen Köln, 23.' ), dct_pfeife( 'jef-dorpmans' )['zahl'] ), array( 8, true, 0 ) );
 $pruefe( 'Schiedsrichter: Jeder mit mindestens zwölf Spielen und jede Geschichte kommt in die Suchmaschinen, sonst keiner', count( array_filter( array_keys( $t_pw ), fn( $k ) => dct_pfeife_im_index( dct_pfeife( $k ) ) ) ), count( array_unique( array_merge( array_column( dct_pfeife_viele(), 'kurz' ), array_keys( dct_pfeife_geschichten() ) ) ) ) );
 $pruefe( 'Schiedsrichter: Die Suche nach „Merk“ zeigt ihn zuerst, nicht Merkle', dct_suche_treffer( 'Merk' )[0][1], 'Markus Merk' );
