@@ -221,7 +221,7 @@ function dct_lager_zum_spiel( $z ) {
 				$fern = abs( $f['jahr'] - $jahr );
 				// Der Satz nennt den Torschützen, dann muss man ihn auf dem Bild auch erkennen.
 				if ( $fern < 16 && count( $f['wer'] ) < 3 && dct_lager_nennt( $f, $e ) ) {
-					$dazu( $k, 100 - 3 * $fern + 6 * count( $wann ) - ( $f['wir'] ? 0 : 12 ), dct_gladbacher_nach( $e ) . ' traf in diesem Spiel in der ' . dct_aufzaehlung( $wann ) . ' Minute.' );
+					$dazu( $k, 100 - 3 * $fern + 6 * count( $wann ) - ( $f['wir'] ? 0 : 12 ), dct_satzanfang( dct_gladbacher_nach( $e ) ) . ' traf in diesem Spiel in der ' . dct_aufzaehlung( $wann ) . ' Minute.' );
 				}
 			}
 		}
@@ -261,7 +261,7 @@ function dct_lager_zum_spiel( $z ) {
 			$dazu( $k, ( count( $f['wer'] ) === 1 || str_starts_with( $k, 'mannschaft-' ) ? 88 : 96 ) - 10 * $fern - ( $f['wo'] && in_array( $f['wo'], $daheim, true ) !== (bool) $z['heim'] ? 24 : 0 ), 'So sah Gladbach in diesen Jahren aus.' );
 		}
 		if ( 1 === $dabei && ! $fremde && 'spieler' === $f['art'] && $fern < 16 && $da( $kader[ $f['wer'][0] ] ) && dct_lager_nennt( $f, $kader[ $f['wer'][0] ] ) ) {
-			$dazu( $k, 78 - 1.5 * $fern - ( $f['wir'] ? 0 : 6 ), dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) . ' gehörte in dieser Saison zum Kader.' );
+			$dazu( $k, 78 - 1.5 * $fern - ( $f['wir'] ? 0 : 6 ), dct_satzanfang( dct_gladbacher_nach( $kader[ $f['wer'][0] ] ) ) . ' gehörte in dieser Saison zum Kader.' );
 		}
 		if ( $trainer && $trainer === $f['tr'] && $fern < 12 ) {
 			$dazu( $k, 78 - 3 * $fern, $trainer . ( $z['zeit'] > time() ? ' ist' : ' war an diesem Tag' ) . ' Gladbachs Trainer.' );
@@ -327,6 +327,11 @@ function dct_lager_scharf( $wahl ) {
 	return $wahl;
 }
 
+/** „ter Stegen“ wird am Anfang eines Satzes zu „Ter Stegen“. */
+function dct_satzanfang( $text ) {
+	return mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
+}
+
 /** Was vor diesem Foto steht: Liegt es nicht in seinen Jahren hier, sagt es das auch. */
 function dct_lager_zur_zeit_wort( $e, $k ) {
 	$von = $e['z'][0][0] ?? 0;
@@ -335,9 +340,9 @@ function dct_lager_zur_zeit_wort( $e, $k ) {
 }
 
 /** Das Archivbild mit seiner Zeile darunter. Vorn steht, was es nicht ist, damit es niemand für ein Foto von diesem Tag hält. */
-function dct_lager_figur( $wahl, $klasse, $davor, $danach = '', $form = 'halb-breit', $eilig = false ) {
+function dct_lager_figur( $wahl, $klasse, $davor, $danach = '', $form = 'halb-breit', $eilig = false, $link = '' ) {
 	list( $k, $satz ) = $wahl;
 	$f = dct_lager()[ $k ];
 	return '<figure class="' . esc_attr( $klasse ) . '" style="--v:' . esc_attr( dct_foto_mass( $k, 1.25 ) ) . '">' . dct_lager_html( $f, $form, '', $eilig )
-		. '<figcaption><span><b>' . esc_html( $davor ) . '</b> ' . esc_html( rtrim( $f['t'], '.' ) . '.' . ( $satz ? ' ' . $satz : '' ) . ( $danach ? ' ' . $danach : '' ) ) . '</span> <small>' . dct_lager_nachweis( $f ) . '</small></figcaption></figure>';
+		. '<figcaption><span><b>' . esc_html( $davor ) . '</b> ' . esc_html( rtrim( $f['t'], '.' ) . '.' . ( $satz ? ' ' . $satz : '' ) . ( $danach ? ' ' . $danach : '' ) ) . ( $link ? ' ' . $link : '' ) . '</span> <small>' . dct_lager_nachweis( $f ) . '</small></figcaption></figure>';
 }

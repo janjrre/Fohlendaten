@@ -318,6 +318,10 @@ function dct_gladbacher_nach( $e ) {
 
 /** „1963 bis 1967 und 1970 bis 1978“, ein einzelnes Jahr als „2016“, offen als „seit 2017“. Ist das Ende nicht geprüft, steht dort nur „ab 2017“. */
 function dct_gladbacher_zeit( $e ) {
+	// Martin Dahlin war 1996 nur ein paar Monate weg. „1991 bis 1996 und 1996 bis 1997“ sähe nach einem Versehen aus.
+	if ( 2 === count( $e['z'] ) && $e['z'][0][1] && $e['z'][1][1] && $e['z'][0][1] === $e['z'][1][0] ) {
+		return $e['z'][0][0] . ' bis ' . $e['z'][1][1] . ' mit kurzer Pause';
+	}
 	return dct_aufzaehlung( array_map( fn( $z ) => $z[1] ? ( $z[0] === $z[1] ? (string) $z[0] : $z[0] . ' bis ' . $z[1] ) : ( isset( dct_gladbacher_texte()[ $e['id'] ] ) ? 'seit ' : 'ab ' ) . $z[0], $e['z'] ) );
 }
 

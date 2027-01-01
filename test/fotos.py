@@ -95,6 +95,23 @@ for id, f in fotos.items():
             if os.path.getsize(pfad) > 600_000:
                 melde(f'-{endung}.webp ist mit {os.path.getsize(pfad) // 1000} KB sehr groß')
 
-print(f'{len(fotos)} Fotos, {len(quellen)} Quellen' + (f', Bilder in {BILDER}' if BILDER else ', ohne Bilddateien'))
+# Klebebilder fürs Sammelalbum: eins je Spieler, im Hochformat, und jede Datei gehört zu einem Eintrag.
+kleben = {}
+for id, f in fotos.items():
+    for wer, v in f.get('k', {}).items():
+        if wer in kleben:
+            fehler.append(f'{id}: „{wer}“ hat schon ein Klebebild aus {kleben[wer]}')
+        kleben[wer] = id
+        if wer not in f.get('wer', []) or not re.fullmatch(r'[0-9a-f]{4}', v):
+            fehler.append(f'{id}: Klebebild „{wer}“ gehört nicht auf dieses Foto oder hat keine Prüfziffer')
+        if BILDER:
+            pfad = os.path.join(BILDER, f'{wer}-k.webp')
+            m = masse(pfad) if os.path.exists(pfad) else None
+            if not m or abs(m[0] / m[1] - .75) > .02 or m[0] < 120:
+                fehler.append(f'{wer}-k.webp fehlt oder ist kein Hochformat drei zu vier: {m}')
+if BILDER:
+    fehler += [f'{n} steht nicht in fotos.json' for n in sorted(os.listdir(BILDER)) if n.endswith('-k.webp') and n[:-7] not in kleben]
+
+print(f'{len(fotos)} Fotos, {len(quellen)} Quellen, {len(kleben)} Klebebilder' + (f', Bilder in {BILDER}' if BILDER else ', ohne Bilddateien'))
 print('\n'.join('FEHLER ' + x for x in fehler) or 'Alle Angaben stimmen')
 sys.exit(bool(fehler))

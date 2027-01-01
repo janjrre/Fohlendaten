@@ -92,7 +92,7 @@ Ein neuer Gegner fehlt auf der Karte „Auswärts“, bis `werkzeuge/landkarte.p
 
 ## Die Frauen
 
-Die zweite Liga der Frauen gibt es bei OpenLigaDB nicht, deshalb rechnet die Seite nichts nach. In `daten/frauen.json` stehen die Saison von jetzt unter `jetzt` (Tabelle, Spiele, Tag unter `stand`) und jede frühere als Zeile in `spielzeiten`. Steht unter `jetzt` ein `weiter`, liest sich die Seite bis zu diesem Tag als Winterpause, danach steht dort „zur Winterpause“ und die Zahlen gelten als die vom Winter. Also nach dem ersten Spiel im neuen Jahr Tabelle und Spiele erneuern und `weiter` löschen, im Juni die Saison nach `spielzeiten` übernehmen.
+Die zweite Liga der Frauen pflegt bei OpenLigaDB niemand durchgehend (2023/24 steht unter `bl2f/2023`, 2025/26 unter `fbl2/2025`, für 2026/27 ist `ffb2/2026` angelegt, am 1. Januar 2027 aber leer), deshalb rechnet die Seite nichts nach. In `daten/frauen.json` stehen die Saison von jetzt unter `jetzt` (Tabelle, Spiele, Tag unter `stand`) und jede frühere als Zeile in `spielzeiten`. Steht unter `jetzt` ein `weiter`, liest sich die Seite bis zu diesem Tag als Winterpause, danach steht dort „zur Winterpause“ und die Zahlen gelten als die vom Winter. Also nach dem ersten Spiel im neuen Jahr Tabelle und Spiele erneuern und `weiter` löschen, im Juni die Saison nach `spielzeiten` übernehmen.
 
 ## Einmal im Juni
 

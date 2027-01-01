@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.105.0
+Version: 4.106.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -4581,6 +4581,8 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .werwars__foto figcaption b { font: 900 var(--g2)/1.05 var(--titel); }
 .werwars__loesung .klein { margin-top: .75rem; }
 /* Auf dem Handy quadratisch, damit Foto und Namen zusammen auf den Schirm passen */
+/* Solange geraten wird, öffnet langes Drücken oder ein Rechtsklick nichts: Im Menü stünde der Dateiname und damit die Lösung. */
+.werwars--bild.ist-bereit:not(.ist-geloest) .werwars__foto img { pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 @media (max-width: 39.99rem) { .werwars__foto img { aspect-ratio: 1; } }
 @media (min-width: 40rem) and (max-width: 59.99rem) { .werwars__foto { max-width: 26rem; } }
 @media (min-width: 60rem) {
@@ -5317,6 +5319,48 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .frauen__wer ul { grid-template-columns: minmax(0, 1fr); } .frauen__ligen { padding-left: 0; grid-template-columns: minmax(0, 1fr); } .frauen__ligen span { grid-column: 1; grid-row: auto; } .frauen__treppe li { grid-template-columns: 4.5em repeat(4, minmax(0, 1fr)); } .frauen__tafel { font-stretch: 84%; } .frauen__tafel :is(th, td):not(:first-child) { width: 3.1rem; } .frauen__tafel b { width: 2.9rem; } .frauen__tafel tbody th { padding-right: .3rem; } }
 @media (forced-colors: active) { .frauen :is(.frauen__treppe b, .frauen__legende i, .frauen__tafel b, .frauen__punkte i) { forced-color-adjust: none; } .frauen__treppe b { outline: 1px solid CanvasText; outline-offset: -1px; } .frauen__legende i { outline: 1px solid CanvasText; outline-offset: -1px; } .frauen__tafel .ist-offen { color: CanvasText; } .frauen__tafel .ist-n, .frauen__punkte .ist-n { outline: 1px solid CanvasText; outline-offset: -1px; } @media (min-width: 60rem) { .frauen__treppe li { forced-color-adjust: none; } } }
 @media print { .frauen > :is(div, section) { padding: 1rem 0 0 !important; background: none !important; } .frauen :is(h1, h2, h3, p, span, a, li, small, summary) { color: #000 !important; } .frauen :is(.frauen__treppe b, .frauen__legende i, .frauen__tafel b, .frauen__punkte i) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .frauen__treppe li { --bg: #ccd4ce; --fg: #000; } .frauen__treppe .ist-offen { --bg: #fff; } .frauen__treppe .ist-ab b, .frauen__legende .ist-ab { box-shadow: inset 0 0 0 2px #000; } .frauen :is(li, tr, figure) { break-inside: avoid; } .frauen .unterzeile { break-after: avoid; } }
+
+/* ---------- „Das Sammelalbum“: jeder Gladbacher hat seinen Platz ---------- */
+.sammel__kopf { display: grid; gap: 2rem; padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); color: #fff; } .sammel__kopf :focus-visible { outline-color: #fff; }
+.sammel__kopf h1 { font-size: var(--g7); text-wrap: balance; } .sammel__vorn .knopf { margin-top: 1.5rem; }
+/* Der Stapel: fünf Bilder wie auf den Tisch geworfen. */
+.sammel__stapel { position: relative; display: flex; justify-content: center; margin: 0; padding: 1.25rem 0 1rem; list-style: none; }
+.sammel__stapel li { flex: 0 1 11rem; min-width: 0; margin: 0 -.6rem; transform: translateY(var(--y, 0)) rotate(var(--w, 0deg)); transition: transform .25s; } .sammel__stapel li:nth-child(1) { --w: -11deg; --y: 1rem; } .sammel__stapel li:nth-child(2) { --w: 6deg; --y: -.25rem; } .sammel__stapel li:nth-child(3) { --w: -3deg; --y: .75rem; } .sammel__stapel li:nth-child(4) { --w: 8deg; --y: -.5rem; } .sammel__stapel li:nth-child(5) { --w: -4deg; --y: .5rem; }
+.sammel__stapel li:first-child { margin-left: .9rem; } .sammel__stapel li:last-child { margin-right: .5rem; } .sammel__stapel a { display: block; } .sammel__stapel img { display: block; width: 100%; height: auto; border: .35rem solid #fff; box-shadow: 0 .25rem 1rem #0008; }
+.sammel__stapel li:hover, .sammel__stapel li:focus-within { z-index: 1; transform: translateY(-.5rem); }
+/* Das Inhaltsverzeichnis: jede Seite in klein, ein Kästchen je Platz. */
+.sammel__inhalt ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem .75rem; margin: 0; padding: 1.5rem 0 0; border-top: 1px solid var(--d-linie); list-style: none; }
+.sammel__inhalt a { display: block; color: #fff; text-decoration: none; } .sammel__inhalt svg { display: block; width: 100%; height: auto; margin-top: .6rem; } .sammel__inhalt .ist-leer { fill: #2b3a33; } .sammel__inhalt .ist-da { fill: var(--gruen-hell); }
+.sammel__inhalt b { display: block; font: 900 var(--t4)/1.1 var(--titel); } .sammel__inhalt span { font-size: var(--t1); color: var(--d-leise); } .sammel__inhalt a:hover b { text-decoration: underline; text-underline-offset: .15em; }
+.sammel__mini .ist-leer { fill: #ffffff30; } .sammel__mini .ist-da { fill: var(--gruen-hell); }
+.sammel__wahl { padding: 1.5rem var(--seite) 0; background: var(--hell); } .sammel__wahl p { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; }
+.sammel__wahl button { flex: 0 1 auto; min-height: 2.75rem; padding: 0 min(.9rem, 2.4vw); border: 0; background: #dbe2dc; color: var(--schwarz); font-weight: 700; } .sammel__wahl [aria-pressed="true"] { background: var(--schwarz); color: #fff; }
+/* Eine Albumseite. */
+.sammel__seite { padding: 2.5rem var(--seite) 2rem; background: var(--hell); scroll-margin-top: var(--leiste); } .sammel__seite + .sammel__seite { border-top: 1px solid #cdd6cf; }
+.sammel__seite > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: 1.5rem; } .sammel__seite h2 { font-size: var(--g6); } .sammel__seite > header p { font-size: var(--t2); } .sammel__seite > header b { color: var(--gruen); }
+.sammel__seite > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.25rem), 1fr)); gap: 1.5rem .75rem; align-items: start; margin: 0; padding: 0; list-style: none; }
+.sammel__seite > ul a { display: block; color: inherit; text-decoration: none; } .sammel__seite > ul img, .sammel__seite > ul i { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 3 / 4; }
+.sammel__seite > ul img { border: .25rem solid #fff; object-fit: cover; box-shadow: 0 1px 2px #0a12104d; transform: rotate(var(--w, 0deg)); transition: transform .2s; } .sammel__seite li:nth-child(5n + 1) { --w: -1.2deg; } .sammel__seite li:nth-child(7n + 3) { --w: 1deg; } .sammel__seite li:nth-child(4n) { --w: .7deg; } .sammel__seite li:nth-child(6n + 5) { --w: -.6deg; }
+.sammel__seite > ul i { border: 1px solid #bcc7bf; background: #e3e9e4; font: 900 var(--g4)/1 var(--titel); color: #75837b; } .sammel__seite > ul i::before { content: attr(data-nr); }
+.sammel__seite > ul a:hover img { transform: scale(1.06); } .sammel__seite > ul a:hover i { border-color: var(--schwarz); color: var(--schwarz); }
+.sammel__seite > ul b { display: block; margin-top: .5rem; font: 900 var(--t3)/1.1 var(--titel); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; } .sammel__seite > ul a:hover b { text-decoration: underline; text-underline-offset: .15em; } .sammel__seite > ul small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.35; color: var(--grau); } .sammel__seite small span { display: block; }
+.zeigt-da .sammel__seite > ul > li:not(.ist-da), .zeigt-leer .sammel__seite > ul > .ist-da, .zeigt-leer .sammel__wer { display: none; }
+.sammel__wer { margin-top: 2rem; font-size: var(--t1); line-height: 1.5; } .sammel__wer > summary { min-height: 2.75rem; padding: .75rem 0; font-size: var(--t2); font-weight: 700; } .sammel__wer ul { margin: .5rem 0 0; padding: 0; list-style: none; } .sammel__wer li { padding-bottom: .5rem; break-inside: avoid; } .sammel__wer li a { display: inline-block; padding-block: .1rem; }
+/* Die Bitte um Fotos. */
+.sammel__bitte { display: grid; gap: 2rem; padding: 3rem var(--seite); background: var(--gruen); color: #fff; scroll-margin-top: var(--leiste); } .sammel__bitte :focus-visible { outline-color: #fff; }
+.sammel__bitte h2 { font-size: var(--g6); text-wrap: balance; } .sammel__bitte p { max-width: 32em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; } .sammel__bitte .knopf { margin-top: .5rem; background: #fff; color: var(--schwarz); } .sammel__bitte .klein { margin-top: .75rem; font-size: var(--t2); color: #fff; overflow-wrap: anywhere; }
+.sammel__bitte dl { margin: 0; } .sammel__bitte dl div { padding: 1rem 0; border-top: 1px solid #ffffff66; } .sammel__bitte dt { font: 900 var(--g1)/1.1 var(--titel); } .sammel__bitte dd { max-width: 34em; margin: .4rem 0 0; line-height: 1.5; }
+.sammel__text { padding: 2rem var(--seite); }
+@media (min-width: 40rem) {
+	.sammel__seite > ul { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 2rem 1.25rem; } .sammel__seite > ul img { border-width: .35rem; } .sammel__inhalt ol { grid-template-columns: repeat(8, minmax(0, 1fr)); } .sammel__wer ul { columns: 2; column-gap: 2rem; }
+}
+@media (min-width: 60rem) {
+	.sammel__kopf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem 3rem; align-items: center; padding-block: 3rem; } .sammel__inhalt { grid-column: 1 / -1; } .sammel__inhalt ol { gap: 1.5rem; } .sammel__bitte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; padding-block: 4rem; }
+	.sammel__seite { padding-block: 3.5rem 2.5rem; } .sammel__seite > ul { grid-template-columns: repeat(8, minmax(0, 1fr)); } .sammel__wer ul { columns: 3; }
+}
+@media (max-width: 18em) { .sammel__seite > ul, .sammel__inhalt ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (forced-colors: active) { .sammel__seite > ul i { border-color: CanvasText; } .sammel__seite > ul img, .sammel__stapel img { border-color: CanvasText; } .sammel__inhalt svg { forced-color-adjust: none; } .sammel__inhalt .ist-leer { fill: none; stroke: CanvasText; stroke-width: .6; } .sammel__inhalt .ist-da { fill: CanvasText; } .sammel__wahl button { border: 1px solid ButtonText; } .sammel__wahl [aria-pressed="true"] { border-color: Highlight; background: Highlight; color: HighlightText; } .sammel__bitte .knopf { border: 1px solid LinkText; } }
+@media print { .sammel__kopf, .sammel__bitte, .sammel__seite { background: none; color: #000; } .sammel__stapel, .sammel__wahl, .sammel__inhalt, .sammel__bitte { display: none; } .sammel__seite > ul { grid-template-columns: repeat(8, 1fr); } .sammel__seite > ul li { break-inside: avoid; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

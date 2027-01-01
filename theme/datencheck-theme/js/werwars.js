@@ -17,6 +17,7 @@ document.querySelectorAll( '[data-werwars]' ).forEach( ( feld ) => {
 			if ( falsch || richtig ) k.setAttribute( 'aria-label', `${ k.textContent }, ${ richtig ? 'richtig' : 'falsch' }` );
 		} );
 		hinweise.forEach( ( h, i ) => { h.hidden = fertig() || i >= tipps.length; } );
+		feld.classList.toggle( 'ist-geloest', fertig() );
 		if ( ! fertig() ) return;
 		$( '[data-urteil]' ).textContent = gut() ? `Richtig ${ WORT[ tipps.length - 1 ] }` : r.feld === 'bild' ? 'Diesmal nicht. Es ist' : 'Diesmal nicht. Es war';
 		loesung.hidden = false;

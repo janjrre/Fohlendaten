@@ -451,7 +451,31 @@ for ( const s of liste( 'MINUTEN' ) ) {
 	melde( await ohne.locator( '.torzeit__saeulen i' ).count() === 90 && await ohne.locator( '.torzeit__liste li' ).count() === 12 && ! await ohne.locator( '.torzeit__uhr button' ).first().isVisible() && ! await ohne.locator( '[data-mehr]' ).isVisible(), `${ s }: Ohne JavaScript bleiben Bild und Liste, ohne tote Knöpfe` );
 	await ohne.close();
 }
-// Vom Punkt: Tipp auf einen Ball, Auswahl, Knöpfe und Adresse zeigen immer denselben Elfmeter, und es leuchten genau die Bälle des Schützen.
+// Das Sammelalbum zuerst, danach die Geburtsorte. Vom Punkt: Tipp auf einen Ball, Auswahl, Knöpfe und Adresse zeigen immer denselben Elfmeter, und es leuchten genau die Bälle des Schützen.
+for ( const s of liste( 'SAMMEL' ) ) {
+	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
+		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
+		await p.goto( BASIS + s, { waitUntil: 'load' } );
+		const lies = () => p.evaluate( () => { const z = ( q ) => [ ...document.querySelectorAll( '.sammel__seite > ul > ' + q ) ].filter( ( x ) => x.getClientRects().length ).length; return { da: z( '.ist-da' ), leer: z( 'li:not(.ist-da)' ), an: [ ...document.querySelectorAll( '[data-zeig]' ) ].map( ( k ) => k.getAttribute( 'aria-pressed' ) ).join(), soll: [ ...document.querySelectorAll( '[data-zeig]' ) ].map( ( k ) => parseInt( k.textContent.replace( /\D/g, '' ), 10 ) ) }; } );
+		const alle = await lies();
+		melde( alle.da === alle.soll[ 1 ] && alle.leer === alle.soll[ 2 ] && alle.da + alle.leer === alle.soll[ 0 ] && alle.an === 'true,false,false', `${ s } ${ w }: Am Anfang stehen alle ${ alle.soll[ 0 ] } Plätze da` );
+		await p.focus( '[data-zeig="da"]' );
+		await p.keyboard.press( 'Enter' );
+		const da = await lies();
+		await p.click( '[data-zeig="leer"]' );
+		const leer = await lies();
+		melde( da.leer === 0 && da.da === alle.da && da.an === 'false,true,false' && leer.da === 0 && leer.leer === alle.leer && leer.an === 'false,false,true', `${ s } ${ w }: Die Knöpfe zeigen nur die beklebten oder nur die freien Plätze` );
+		await p.click( '.sammel__vorn .knopf' );
+		await p.waitForTimeout( 300 );
+		const mail = await p.evaluate( () => ( { oben: document.getElementById( 'mitmachen' ).getBoundingClientRect().top, ziel: decodeURIComponent( document.querySelector( '.sammel__bitte .knopf' ).href ) } ) );
+		melde( Math.abs( mail.oben ) < 160 && /^mailto:kontakt@[^?]+\?subject=Foto fürs Sammelalbum&body=/.test( mail.ziel ) && mail.ziel.includes( 'Ich habe das Foto selbst gemacht' ), `${ s } ${ w }: Der Knopf oben führt zur Bitte, die Mail ist vorbereitet` );
+		await p.close();
+	}
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( ! await ohne.locator( '[data-zeig]' ).first().isVisible() && await ohne.locator( '.sammel__seite li' ).first().isVisible(), `${ s }: Ohne JavaScript stehen alle Plätze da, ohne tote Knöpfe` );
+	await ohne.close();
+}
 for ( const s of liste( 'WIEGE' ) ) {
 	for ( const [ w, h ] of [ [ 390, 844 ], [ 1366, 768 ] ] ) {
 		const p = await seite( { viewport: { width: w, height: h }, reducedMotion: 'reduce' } );
@@ -1504,6 +1528,7 @@ for ( const s of liste( 'RAETSEL' ) ) for ( const [ ort, feld ] of [ [ '#gesicht
 	const start = await lies();
 	melde( r.namen.length === 12 && ! start.hinweise && ! start.falsch && ! start.loesung && ! start.stand[ feld ], `${ s }${ ort }: Zwölf Namen zur Wahl, nichts verraten, nichts gespeichert` );
 	if ( feld === 'bild' ) melde( r.alt.startsWith( 'Der Gesuchte' ), `${ s }${ ort }: Die Beschreibung des Fotos nennt keinen Namen (${ r.alt.slice( 0, 50 ) })` );
+	const griff = () => p.evaluate( ( o ) => getComputedStyle( document.querySelector( `${ o } img` ) ).pointerEvents, ort ), zu = feld === 'bild' && await griff();
 	await rate( falsch[ 0 ] ); await rate( falsch[ 0 ] ); await rate( falsch[ 1 ] );
 	const zwei = await lies();
 	melde( zwei.hinweise === 2 && zwei.falsch === 2 && ! zwei.loesung && zwei.fokus === `BUTTON ${ falsch[ 1 ] }` && ! zwei.quer, `${ s }${ ort }: Zwei falsche Namen, zwei Hinweise, derselbe Name zählt nicht doppelt (${ zwei.fokus })` );
@@ -1516,6 +1541,7 @@ for ( const s of liste( 'RAETSEL' ) ) for ( const [ ort, feld ] of [ [ '#gesicht
 	await rate( r.loesung );
 	const ende = await lies();
 	melde( ende.loesung && ende.richtig === 1 && ! ende.hinweise && ende.urteil === 'Richtig im dritten Versuch' && ende.fokus === 'H3 ', `${ s }${ ort }: Erkannt (${ ende.urteil })` );
+	if ( feld === 'bild' ) melde( zu === 'none' && await griff() === 'auto', `${ s }${ ort }: Das Foto lässt sich erst nach der Lösung anfassen, sonst verriete das Menü den Dateinamen` );
 	await rate( falsch[ 2 ] );
 	melde( ( await lies() ).falsch === 2, `${ s }${ ort }: Danach zählt kein Tipp mehr` );
 	await p.evaluate( () => localStorage.clear() );

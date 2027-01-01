@@ -477,6 +477,28 @@ function dct_tb_frauen() {
 	);
 }
 
+/** „Das Sammelalbum“: je Platz ein Kästchen, grün die beklebten. */
+function dct_tb_sammel() {
+	$p  = array_values( dct_sammel_plaetze() );
+	$da = dct_sammel_da( $p );
+	if ( ! $da ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Das Sammelalbum',
+		'rubrik' => count( $p ) . ' Gladbacher, ' . $da . ' mit Bild',
+		'jahr'   => '',
+		'fuss'   => 'Ein Kästchen je Spieler. Grün: eingeklebt',
+		'rechts' => function ( $bild ) use ( $p ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			foreach ( $p as $i => $x ) {
+				dct_tb_flaeche( $bild, 637 + 21 * ( $i % 25 ), 66 + 26 * intdiv( $i, 25 ), 17, 22, $x['foto'] ? '#46c983' : '#2b3a33' );
+			}
+		},
+		'spur'   => array( count( $p ), $da ),
+	);
+}
+
 /** „Die Geburtsorte“: die Karte mit Mönchengladbach in der Mitte, grün die Mannschaft von heute. */
 function dct_tb_wiege() {
 	$liste = dct_wiege_liste();

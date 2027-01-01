@@ -38,6 +38,8 @@ for name, titel, was, dabei in (
             assert any(d.endswith('-640.webp') for d in dateien(k)), k
             for d in dateien(k):
                 z.write(d, f'{name}/bilder/{os.path.basename(d)}')
+            for wer in fotos[k].get('k', {}):  # Klebebilder fürs Sammelalbum
+                z.write(os.path.join(HIER, 'bilder', f'{wer}-k.webp'), f'{name}/bilder/{wer}-k.webp')
     mb = os.path.getsize(pfad) / 1048576
     assert mb < 50, f'{name} ist mit {mb:.0f} MB zu groß'
     print(f'{os.path.basename(pfad)}: {len(fotos)} Fotos, {mb:.1f} MB')

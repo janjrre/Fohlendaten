@@ -36,6 +36,7 @@ function dct_werkzeuge() {
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
 		'elfmeter'        => array( 'Vom Punkt', 'Alle Elfmeter seit 1965 in einem Tor', 'elfmeter elfer strafstoss strafstoesse elfmeterpunkt elfmeterschuetze elfmeterschuetzen punkt verschossen verwandelt', 'dunkel' ),
 		'geburtsorte'     => array( 'Die Geburtsorte', 'Jeder Gladbacher auf einer Karte, in deren Mitte Mönchengladbach liegt', 'geburtsort geburtsorte geboren herkunft heimat woher land laender ausland nationalitaet karte weltkarte stadt stadtkind einheimisch', 'dunkel' ),
+		'sammelalbum'     => array( 'Das Sammelalbum', 'Alle Gladbacher als Klebebilder, und von wem uns noch eins fehlt', 'sammelalbum album sammelbild sammelbilder klebebild klebebilder sticker tauschen foto schicken einsenden mitmachen portraet portraets', 'dunkel' ),
 		'frauen'          => array( 'Die Frauen', '23 Spielzeiten, vier Ligen, zweimal Bundesliga und dazwischen kaum ein Jahr Ruhe', 'frauen frauenfussball fussballerinnen damen frauenmannschaft frauen-bundesliga grenzlandstadion spielerin spielerinnen maedchen juniorinnen torschuetzenkoenigin sabbah tichelkamp giesen frehse spengler cameron bellinghoven bogenschuetz zielinski', 'dunkel' ),
 		'geschichte'      => array( 'Rauf und runter', 'Gladbachs Geschichte von 1900 bis heute', 'geschichte chronik historie gruendung gegruendet titel meister abstieg aufstieg fohlen fohlenelf boekelberg legende', 'dunkel' ),
 		'fotos'           => array( 'Gladbach in Bildern', 'Alle Fotos nach Jahren, vom Bökelberg bis heute', 'foto fotos bild bilder album fotoalbum galerie aufnahme fotograf boekelberg frueher damals', 'dunkel' ),
@@ -82,7 +83,7 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
+			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'sammelalbum', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
 			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
 			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'fotos' ),
 		),
@@ -202,6 +203,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_vompunkt_silhouette();
 		case 'geburtsorte':
 			return dct_wiege_silhouette();
+		case 'sammelalbum':
+			return dct_sammel_silhouette();
 		case 'frauen':
 			return dct_frauen_silhouette();
 		case 'ueberraschungen':
@@ -421,6 +424,9 @@ function dct_werkzeug_fund( $w ) {
 		case 'frauen':
 			$s = dct_frauen_spielzeiten();
 			return $s ? ucfirst( dct_mal( count( array_filter( array_column( $s, 'dann' ) ) ) ) ) . ' in ' . count( $s ) . ' Jahren ging es eine Liga rauf oder runter. Einmal mit ' . implode( ':', $s[2008]['tore'] ) . ' Toren, einmal mit ' . implode( ':', $s[2018]['tore'] ) . '.' : $w['text'] . '.';
+		case 'sammelalbum':
+			$p = dct_sammel_plaetze();
+			return dct_sammel_da( $p ) ? dct_sammel_da( $p ) . ' Gladbacher kleben schon drin, ' . ( count( $p ) - dct_sammel_da( $p ) ) . ' fehlen noch. Hast du einen von ihnen fotografiert?' : $w['text'] . '.';
 		case 'geburtsorte':
 			$n = array_reverse( dct_wiege_liste(), true );
 			return $n ? count( array_filter( $n, fn( $e ) => 0 === $e['km'] ) ) . ' sind in der Stadt geboren, ' . current( $n )['n'] . ' in ' . current( $n )['o'] . '. Jeder ist ein Punkt auf einer Karte, in deren Mitte Mönchengladbach liegt.' : $w['text'] . '.';
