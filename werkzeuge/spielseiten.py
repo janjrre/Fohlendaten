@@ -103,7 +103,7 @@ GLEICH = {'Mieciel': 'Mięciel', 'Asanin': 'Ašanin', 'Sopic': 'Sopić', 'Pefok'
     'Raegis': 'Régis', 'Voronin': 'Woronin', 'Buric': 'Burić', 'Klasnić': 'Klasnic', 'Kovačević': 'Kovacevic', 'Štajner': 'Stajner', 'Di Salvo': 'di Salvo', 'Bjelanov': 'Belanow', 'Lymperopoulos': 'Liberopoulos', 'Roentved': 'Röntved', 'Szatmari': 'Szatmári', 'Kiessling': 'Kießling'}
 
 # RSSSF nennt Schiedsrichter mit allen Vor- und Vatersnamen. Hier heißen sie, wie man sie kennt.
-PFIFF = {'Sergei Gennadyevich Karasev': 'Sergei Karassjow', 'Sergei Gennadyevich Karasyov': 'Sergei Karassjow', 'Pavel Nikolayevich Kazakov': 'Pawel Kasakow', 'Vladislav Yuryevich Bezborodov': 'Wladislaw Besborodow',
+PFIFF = {'Gert Meuser': 'Gerd Meuser', 'Sergei Gennadyevich Karasev': 'Sergei Karassjow', 'Sergei Gennadyevich Karasyov': 'Sergei Karassjow', 'Pavel Nikolayevich Kazakov': 'Pawel Kasakow', 'Vladislav Yuryevich Bezborodov': 'Wladislaw Besborodow',
     'Yevhen Anatoliyovich Aranovskiy': 'Jewhen Aranowskyj', 'Yuriy Sergeyevich Savchenko': 'Juri Sawtschenko', 'Antonio Miguel Mateu Lahoz': 'Antonio Mateu Lahoz', 'Artur Manuel Ribeiro Soares Dias': 'Artur Soares Dias',
     'Craig Alexander Thomson': 'Craig Thomson', 'Danny Desmond Makkelie': 'Danny Makkelie', 'David F T Syme': 'David Syme', 'Duarte Nuno Pereira Gomes': 'Duarte Gomes', 'Jorge Emanuel Monteiro Coroado': 'Jorge Coroado',
     'Manuel Jorge Neves Moreira Sousa': 'Jorge Sousa', 'Pedro Proença Oliveira Alves Garcia': 'Pedro Proença', 'Rene H J Temmink': 'René Temmink', 'Robert Charles Paul Wurtz': 'Robert Wurtz',

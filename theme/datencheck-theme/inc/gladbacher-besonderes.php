@@ -242,7 +242,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 		if ( $spiele > 2 && $sieg === $spiele ) {
 			$rein( 66 + min( 12, $spiele ), 'tor', 'Immer gewonnen', $satz( 'serie', 'In ' . dct_zahlwort( $spiele ) . ' Spielen traf er, und jedes Mal gewann Gladbach.', 'Wenn er traf, war es ein Sieg. Das galt für alle ' . dct_zahlwort( $spiele ) . ' Spiele mit einem Tor von ihm.' ) );
 		} elseif ( $spiele > 3 && ! $aus_n ) {
-			$rein( 58 + min( 14, $spiele ), 'tor', 'Nie verloren', 'In ' . dct_zahlwort( $spiele ) . ' Spielen traf er, und nie verlor Gladbach: ' . dct_menge( $sieg, 'Sieg', 'Siege' ) . ' und ' . $remis . ' Remis.' );
+			$rein( 58 + min( 14, $spiele ), 'tor', 'Nie verloren', 'In ' . dct_zahlwort( $spiele ) . ' Spielen traf er, und Gladbach verlor keins davon: ' . ( $sieg > 12 ? $sieg . ' Siege und ' . $remis : ( 1 === $sieg ? 'ein Sieg' : dct_zahlwort( $sieg ) . ' Siege' ) . ' und ' . ( 1 === $remis ? 'ein' : dct_zahlwort( $remis ) ) ) . ' Remis.' );
 		} elseif ( $spiele > 1 && $aus_n === $spiele ) {
 			$rein( 63, 'tor', 'Kein Glück', ( 2 === $spiele ? 'Beide' : 'Alle ' . dct_zahlwort( $spiele ) ) . ' Spiele, in denen er traf, gingen verloren.' );
 		} elseif ( $spiele > 3 && ! $sieg ) {

@@ -153,11 +153,12 @@ function dct_saisonfoto_html( $z ) {
 	$wer  = 1 === count( $f['wer'] ) ? dct_gladbacher()[ $f['wer'][0] ] ?? null : null;
 	if ( $wer && in_array( $z['jahr'], $wer['j'], true ) ) {
 		$tore = '' === $wer['wer'] ? 0 : count( array_filter( dct_tore_saison( $z ), fn( $t ) => $t['wer'] === $wer['wer'] && in_array( $t['wo'], array( 'liga', 'zweite' ), true ) ) );
-		$satz = dct_gladbacher_nach( $wer ) . ( $tore > 4 ? ' schoss in dieser Saison ' . dct_zahlwort( $tore ) . ' Ligatore.' : ' gehörte in dieser Saison zum Kader.' );
+		// Die Spielzeit steht im Satz, denn das Foto davor ist oft aus einem anderen Jahr.
+		$satz = $tore > 4 ? dct_satzanfang( dct_zahlwort( $tore ) ) . ' Ligatore schoss ' . dct_gladbacher_nach( $wer ) . ' ' . dct_zeit_name( $z['jahr'] ) . '.' : dct_satzanfang( dct_gladbacher_nach( $wer ) ) . ' gehörte ' . dct_zeit_name( $z['jahr'] ) . ' zum Kader.';
 		// „Ganz rechts Uli Stielike“, im Jahr selbst aufgenommen: Mehr muss man nicht dazu sagen.
 		$satz = $dann && $tore < 5 ? '' : $satz;
 	} elseif ( $f['tr'] ) {
-		$satz = $f['tr'] . ( $z['neu'] ? ' ist' : ' war in dieser Saison' ) . ' Gladbachs Trainer.';
+		$satz = $f['tr'] . ( $z['neu'] ? ' ist' : ' war ' . dct_zeit_name( $z['jahr'] ) ) . ' Gladbachs Trainer.';
 	} elseif ( ! $dann && in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) ) {
 		$satz = dct_lager_zuhause( $f['wo'] );
 	}

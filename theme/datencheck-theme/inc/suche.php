@@ -879,6 +879,7 @@ const DCT_SUCHE_ADRESSEN = array(
 	'praesidenten-und-manager' => 'praesidenten praesident manager sportdirektoren',
 	'geschichte'               => 'historie chronik vereinsgeschichte',
 	'impressum'                => 'kontakt',
+	'barcelona'                => 'fc-barcelona',
 	'datenschutz'              => 'datenschutzerklaerung',
 	'ueber'                    => 'ueber-uns about',
 	'datencheck'               => 'datenchecks analyse analysen',
@@ -916,6 +917,9 @@ function dct_suche_adresse( $pfad ) {
 	$ohne = array_filter( $da, fn( $t ) => 'Schiedsrichter' !== $t[0] );
 	$da   = $ohne ? $ohne : $da;
 	$da   = $da ? $da : array_filter( $alle, fn( $t ) => 'Gegner' === $t[0] );
+	// Heißt ein Gegner genau so, gewinnt er: „Barcelona“ ist nicht Espanyol Barcelona.
+	$genau = array_filter( $da, fn( $t ) => str_ends_with( sanitize_title( remove_accents( $t[1], 'de_DE' ) ), '-gegen-' . $wort ) );
+	$da    = $genau ? $genau : $da;
 	return 1 === count( array_unique( array_column( $da, 1 ) ) ) ? reset( $da )[3] : '';
 }
 

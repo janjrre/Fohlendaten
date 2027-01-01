@@ -204,8 +204,9 @@ function dct_zettel_satz( $z ) {
 	$minute    = $wende[1][0];
 	$wann      = $wende[1][1] ? min( 45, $minute ) . '. Minute' : ( $minute > $z['dauer'] ? 'Nachspielzeit' : $minute . '. Minute' );
 	$spaet     = ! $wende[1][1] && $minute >= $z['dauer'] - 5;
-	$vorn      = 1 === $z_minuten[1] ? 'Eine Minute' : $z_minuten[1] . ' Minuten';
-	$hinten    = 1 === $z_minuten[-1] ? 'Eine Minute' : $z_minuten[-1] . ' Minuten';
+	$lang      = fn( $n, $gross = false ) => 1 === $n ? ( $gross ? 'Eine Minute' : 'eine Minute' ) : dct_zahlwort( $n, $gross ) . ' Minuten';
+	$vorn      = $lang( $z_minuten[1], true );
+	$hinten    = $lang( $z_minuten[-1], true );
 
 	if ( $z['pokal'] && 'n. V.' === $z['zusatz'] && ! $spaet && $weiter ) {
 		return $lage && 'Finale' === $z['runde'] ? ( $weiter > 0 ? 'Der Titel in der Verlängerung' : 'Das Finale in der Verlängerung verloren' ) : ( $weiter > 0 ? 'Weiter in der Verlängerung' : 'Raus in der Verlängerung' );
@@ -243,7 +244,7 @@ function dct_zettel_satz( $z ) {
 		return "Verloren in der $wann";
 	}
 	if ( $z_minuten[1] ) {
-		return 'Der Vorsprung hielt ' . ( 1 === $z_minuten[1] ? 'eine Minute' : "$z_minuten[1] Minuten" );
+		return 'Der Vorsprung hielt ' . $lang( $z_minuten[1] );
 	}
 	if ( ! $gleich ) {
 		return "Ab der $wann hinten";
@@ -251,7 +252,7 @@ function dct_zettel_satz( $z ) {
 	// Das Tor vor der letzten Wende war der Ausgleich.
 	$davor = $z['lauf'][ $wende[0] - 1 ];
 	$hielt = $minute - ( $davor[1] && ! $wende[1][1] ? min( 45, $davor[0] ) : $davor[0] );
-	return $hielt > 0 ? 'Der Ausgleich hielt ' . ( 1 === $hielt ? 'eine Minute' : "$hielt Minuten" ) : 'Der Ausgleich reichte nicht';
+	return $hielt > 0 ? 'Der Ausgleich hielt ' . $lang( $hielt ) : 'Der Ausgleich reichte nicht';
 }
 
 /**
@@ -918,7 +919,7 @@ function dct_minuten_kopf( $jahr ) {
 	}
 	$alle = array_keys( dct_minuten_jahre( 1965 ) );
 	$rang = array_search( (int) $jahr, $alle, true );
-	$satz = 'Je Spiel lag Gladbach ' . round( $m['schnitt'] ) . ' Minuten vorn.' . ( false === $rang ? '' : ' In dieser Wertung liegt die Saison auf Platz ' . ( $rang + 1 ) . ' von ' . count( $alle ) . '. Gezählt sind die Spielzeiten seit 1965, deren Torminuten bekannt sind.' );
+	$satz = 'Je Spiel lag Gladbach ' . dct_zahlwort( (int) round( $m['schnitt'] ) ) . ' Minuten vorn.' . ( false === $rang ? '' : ' In dieser Wertung liegt die Saison auf Platz ' . ( $rang + 1 ) . ' von ' . count( $alle ) . '. Gezählt sind die Spielzeiten seit 1965, deren Torminuten bekannt sind.' );
 	return '<div class="zeit__minuten">' . dct_minuten_legende( $m['summe'] ) . '<p>' . esc_html( $satz . ( $m['fehlt'] ? ' Gerechnet ohne ' . dct_menge( $m['fehlt'], 'Spiel', 'Spiele' ) . ', zu ' . ( 1 === $m['fehlt'] ? 'dem' : 'denen' ) . ' die Torminuten fehlen.' : '' ) ) . '</p><p class="unterzeile">Unter jedem Spiel sein Verlauf vom Anpfiff bis zum Abpfiff: Über der Linie lag Gladbach vorn, darunter hinten.</p></div>';
 }
 
