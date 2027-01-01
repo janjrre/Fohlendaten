@@ -350,14 +350,17 @@ function dct_spielzeit_geschichten( $jahr ) {
 }
 
 /**
- * Der Weg von einer Geschichte zu ihrer Spielzeit, für dct_wege().
+ * Die Wege von einer Geschichte zu ihrem Spiel und zu ihrer Spielzeit, für dct_wege().
  */
 function dct_spielzeit_weg( $post ) {
 	if ( ! preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', dct_feld( $post, 'tag' ), $m ) ) {
 		return array();
 	}
 	$jahr = dct_spielzeit_von( (int) ( $m[1] . $m[2] . $m[3] ) );
-	return array( array( dct_spielzeit_url( $jahr ), 'Die ganze Spielzeit ' . dct_zeit_name( $jahr ) ) );
+	$zeit = array_column( dct_elf_spiele(), 'zeit', 'post' )[ $post->ID ] ?? (int) gmmktime( 12, 0, 0, (int) $m[2], (int) $m[3], (int) $m[1] );
+	$url  = dct_zettel_am( $zeit );
+	$url  = $url ? $url : dct_zettel_am( $zeit, true );
+	return array_merge( $url ? array( array( $url, 'Der Spielzettel vom ' . wp_date( 'j.', $zeit ) . "\u{a0}" . wp_date( 'F Y', $zeit ) ) ) : array(), array( array( dct_spielzeit_url( $jahr ), 'Die ganze Spielzeit ' . dct_zeit_name( $jahr ) ) ) );
 }
 
 /* Titel, Beschreibung und Adresse für Suchmaschinen und geteilte Links. */

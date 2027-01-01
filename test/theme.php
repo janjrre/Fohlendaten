@@ -430,6 +430,18 @@ $pruefe( 'Album: Reihen ohne einzelnes Foto am Ende', array( $reihen( array( 1.5
 $pruefe( 'Album: Jede Reihe füllt die Breite', array_map( fn( $r ) => round( array_sum( array_column( $r, 0 ) ), 2 ), array_chunk( dct_album_reihen( array( 1.5, 1.33, 1.78, 1, 1.5, 1.5 ), 4.4 ), 3 ) ), array( 1.0, 1.0 ) );
 $pruefe( 'Album: Titel und Abstiege je Jahrzehnt', array( dct_album_taten( 1970 ), dct_album_taten( 1980 ), dct_album_taten( 1990 ), dct_album_taten( 2000 ) ), array( array( 'Meister 1970, 1971, 1975, 1976 und 1977', 'Pokalsieger 1973', 'UEFA-Cup-Sieger 1975 und 1979' ), array(), array( 'Pokalsieger 1995', 'Abgestiegen 1999' ), array( 'Aufgestiegen 2001 und 2008', 'Abgestiegen 2007' ) ) );
 $b_namen = array( 'xg', 'xga', 'xgot', 'grosschance', 'groschance', 'erwartete-punkte', 'zweikampfquote', 'klaerende-aktionen', 'klarende-aktionen', 'pressing', 'dreierkette', 'standards', 'passquote', 'linienbrechende-paesse', 'linienbrechende-passe', 'pro-90-minuten', 'perzentil', 'kleine-stichprobe', 'simulation' );
+// Namen in den Beiträgen führen zu ihren Seiten (inc/namen.php).
+$n_abs  = fn( $t ) => '<!-- wp:paragraph --><p>' . $t . '</p><!-- /wp:paragraph -->';
+$n_wer  = fn( $t ) => preg_match_all( '#<a class="wer" href="[^"]*/([^/"]+)/?">(.*?)</a>#', dct_namen_verlinken( $t ), $n_m ) ? array_map( fn( $a, $b ) => $a . ': ' . $b, $n_m[1], $n_m[2] ) : array();
+$n_da   = dct_gladbacher_url( 'guenter-netzer' ) && dct_bank_url( 'Hennes Weisweiler' );
+if ( $n_da ) {
+	$pruefe( 'Namen: jeder einmal, Spieler und Trainer, auch im Genitiv und mit Spitznamen', $n_wer( $n_abs( "Günter\u{a0}Netzers Tor, Hennes Weisweiler und Günter Netzer." ) . $n_abs( 'Ludwig „Luggi“ Müller kam, Ludwig Müller blieb.' ) ), array( "guenter-netzer: Günter\u{a0}Netzers", 'hennes-weisweiler: Hennes Weisweiler', 'ludwig-mueller: Ludwig „Luggi“ Müller' ) );
+	$pruefe( 'Namen: nicht in Links, Überschriften, Merkzetteln und bei den Quellen', $n_wer( '<!-- wp:heading --><h2>Günter Netzer</h2><!-- /wp:heading -->' . $n_abs( '<a href="#a">Günter Netzer</a> und [PRÜFEN: Günter Netzer]' ) . '<!-- wp:heading --><h2>Quellen und Methodik</h2><!-- /wp:heading -->' . $n_abs( 'Günter Netzer im Interview' ) ), array() );
+	$pruefe( 'Namen: nur ganze Namen, Gerd Müller und Netzer allein bleiben Text', $n_wer( $n_abs( 'Gerd Müller, Netzer, Jan-Günter Netzer und Raffael' ) ), array() );
+	$pruefe( 'Namen: Wer beides war, führt als Spieler zur Spielerseite, als Trainer zur Trainerseite', array( dct_namen_url( 'Jupp Heynckes' ) === dct_gladbacher_url( 'jupp-heynckes' ), dct_namen_url( 'Jupp Heynckes', true ) === dct_bank_url( 'Jupp Heynckes' ), dct_namen_url( 'Kalle Del’Haye' ) === dct_gladbacher_url( 'karl-del-haye' ), dct_namen_url( 'Gerd Müller' ) ), array( true, true, true, '' ) );
+}
+$n_elf = json_decode( (string) file_get_contents( get_template_directory() . '/daten/kull-elf.json' ), true );
+$pruefe( 'Aufstellungen aus der Kull: zu jedem Namen gibt es eine Seite', array_values( array_unique( array_filter( array_merge( ...array_values( array_map( fn( $s ) => array_merge( $s['elf'], array_column( $s['ein'], 0 ), array( $s['trainer'] ) ), $n_elf ) ) ), fn( $n ) => ! isset( dct_namen()[ $n ] ) ) ) ), array() );
 $pruefe( 'Begriffe: zu jedem eine heile Zeichnung, zu unbekannten keine', array( array_values( array_filter( $b_namen, fn( $n ) => ! simplexml_load_string( dct_begriff_bild( 'b-' . $n ) ) ) ), dct_begriff_bild( 'b-gibtesnicht' ) ), array( array(), '' ) );
 $pruefe( 'Pokal: Endspiele', array_map( fn( $e ) => $e[0] . ( $e[2] ? '+' : '-' ), dct_pokal_endspiele() ), array( '1960+', '1973-', '1973+', '1975+', '1977-', '1979+', '1980-', '1984-', '1992-', '1995+' ) );
 $wie = fn( $jahr, $art ) => dct_pokal_ende( dct_pokal_jahre()[ $jahr ][ $art ] ) . ': ' . dct_pokal_letztes( dct_pokal_jahre()[ $jahr ][ $art ] );
@@ -1453,11 +1465,13 @@ $pruefe( 'Nationalspieler: Der Steckbrief sagt, wie viele Länderspiele es als G
 $t_at = dct_ausger_tore();
 $t_aw = dct_ausger_schuetzen();
 $t_as = fn( $tag, $id ) => array_filter( $t_aw[ $id ] ?? array(), fn( $t ) => $t['tag'] === $tag );
-$pruefe( 'Ausgerechnet: Bis zum Sommer 2026 sind es 190 Tore, 97 danach, 77 davor, 16 dazwischen, jedes mit Spiel', ( function () use ( $t_at ) {
+$pruefe( 'Ausgerechnet: Bis zum Sommer 2026 sind es 196 Tore, 103 danach, 78 davor, 15 dazwischen, jedes mit Spiel', ( function () use ( $t_at ) {
 	$da = array_filter( $t_at, fn( $t ) => $t['tag'] < 20260701 );
 	return array( count( $da ), array_map( fn( $w ) => count( array_filter( $da, fn( $t ) => $t['wann'] === $w ) ), array( 'nach', 'vor', 'zwischen' ) ), array_filter( $da, fn( $t ) => ! dct_ausger_spiel( $t['tag'] ) || ! str_contains( dct_ausger_paarung( $t['tag'] ), '<a ' ) ) );
-} )(), array( 190, array( 97, 77, 16 ), array() ) );
+} )(), array( 196, array( 103, 78, 15 ), array() ) );
 $pruefe( 'Ausgerechnet: Reus elfmal in neun Spielen, alle verloren, Rupp siebenmal, davon drei am 7. Juni 1969', array( count( $t_aw['marco-reus'] ), dct_ausger_bilanz( $t_aw['marco-reus'] ), count( $t_aw['bernd-rupp'] ), array_column( $t_as( 19690607, 'bernd-rupp' ), 'min' ) ), array( 11, array( 0, 0, 9 ), 7, array( 8, 9, 25 ) ) );
+$pruefe( 'Ausgerechnet: Wer bald danach kam, auch Rückkehrer Lienen und Schmider, der im selben Herbst noch wechselte', array_intersect_key( dct_ausger_bald(), array( 'ewald-lienen' => 1, 'bernd-schmider' => 1, 'bernd-rupp' => 1, 'erwin-kremers' => 1 ) ), array( 'ewald-lienen' => 19820925, 'bernd-schmider' => 19800906 ) );
+$pruefe( 'Ausgerechnet: Erwin Kremers fünfmal für Schalke, Willibert Kremer einmal für den MSV, der damals noch Meiderich hieß, Helmut Kremers nie', array( array_column( $t_aw['erwin-kremers'] ?? array(), 'min' ), array_column( $t_aw['willibert-kremer'] ?? array(), 'tag' ), isset( $t_aw['helmut-kremers'] ) ), array( array( 36, 76, 44, 74, 17 ), array( 19661217 ), false ) );
 // Auf den Testwebsites spielt die laufende Saison mit erfundenen Namen, da fehlen die beiden von 2026.
 $pruefe( 'Ausgerechnet: Beim ersten Wiedersehen fiel wirklich ein Tor, und vorher gab es in der Zeit beim neuen Verein kein Ligaspiel', array_filter( array_diff_key( DCT_AUSGER_SOFORT, array( 'yannik-engelhardt' => 1, 'rocco-reitz' => 1 ) ), function ( $tag, $id ) use ( $t_as ) {
 	$tor = current( $t_as( $tag, $id ) );

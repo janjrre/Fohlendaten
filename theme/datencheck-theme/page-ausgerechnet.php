@@ -52,9 +52,9 @@ while ( have_posts() ) :
 			</section>
 		</div>
 		<section class="ausger__text">
-			<p>Marco Reus ging 2012 nach Dortmund und traf danach elfmal gegen Gladbach, so oft wie kein anderer. Die Tore fielen in neun Spielen, und Gladbach hat alle neun verloren.</p>
-			<p>Bernd Rupp spielte zweimal hier. Dazwischen war er fünf Jahre in Bremen und Köln und schoss sieben Tore gegen Gladbach, drei davon am letzten Spieltag 1969 in den ersten 25 Minuten. Bremen gewann 6:5, und Gladbach rutschte noch von Platz zwei auf drei.</p>
-			<p>Im Sommer 2026 gingen Rocco Reitz nach Leipzig und Yannik Engelhardt nach Freiburg. Am ersten Spieltag traf Reitz gegen Gladbach, zwei Wochen später Engelhardt gleich zweimal.</p>
+			<p><?php echo dct_namen_satz( 'Marco Reus ging 2012 nach Dortmund und traf danach elfmal gegen Gladbach, so oft wie kein anderer. Die Tore fielen in neun Spielen, und Gladbach hat alle neun verloren.' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+			<p><?php echo dct_namen_satz( 'Bernd Rupp spielte zweimal hier. Dazwischen war er fünf Jahre in Bremen und Köln und schoss sieben Tore gegen Gladbach, drei davon am letzten Spieltag 1969 in den ersten 25 Minuten. Bremen gewann 6:5, und Gladbach rutschte noch von Platz zwei auf drei.' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
+			<p><?php echo dct_namen_satz( 'Im Sommer 2026 gingen Rocco Reitz nach Leipzig und Yannik Engelhardt nach Freiburg. Am ersten Spieltag traf Reitz gegen Gladbach, zwei Wochen später Engelhardt gleich zweimal.' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>
 		<section class="ausger__paar">
 			<div>
@@ -82,7 +82,7 @@ while ( have_posts() ) :
 					<figure><?php echo dct_foto_html( $dct_s[0], 'mittel-breit', $dct_s[1] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_s[0] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure>
 					<h3><?php echo esc_html( $dct_s[3] ); ?></h3>
 					<p class="ausger__spiel"><?php echo dct_ausger_paarung( $dct_s[2] ) . ' ' . dct_ausger_ergebnis( $dct_s[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
-					<p><?php echo esc_html( $dct_s[4] ); ?></p>
+					<p><?php echo dct_namen_satz( $dct_s[4] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 				</article>
 				<?php endforeach; ?>
 			</div>

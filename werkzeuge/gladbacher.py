@@ -102,8 +102,9 @@ def zahl(wert):
 
 # So heißt der Verein im Spielarchiv.
 UNSER = {'Fortuna Düsseldorf': 'Düsseldorf', 'Hertha BSC': 'Hertha', 'Arminia Bielefeld': 'Bielefeld', 'FC Schalke 04': 'Schalke', '1. FC Kaiserslautern': 'Kaiserslautern', 'FC Bayern München': 'Bayern', 'KFC Uerdingen 05': 'Uerdingen', 'TSV 1860 München': '1860 München', '1. FC Nürnberg': 'Nürnberg', 'MSV Duisburg': 'Duisburg', 'Bayer 04 Leverkusen': 'Leverkusen', 'Eintracht Frankfurt': 'Frankfurt', 'VfB Stuttgart': 'Stuttgart', 'Alemannia Aachen': 'Aachen', 'Borussia Dortmund': 'Dortmund', 'VfL Wolfsburg': 'Wolfsburg', 'VfL Bochum': 'Bochum', 'FC Augsburg': 'Augsburg', 'Hannover 96': 'Hannover', 'SC Freiburg': 'Freiburg', '1. FC Köln': 'Köln', 'Karlsruher SC': 'Karlsruhe', 'Werder Bremen': 'Bremen', 'SC Paderborn 07': 'Paderborn', 'Hansa Rostock': 'Rostock', 'Hamburger SV': 'HSV', 'SpVgg Greuther Fürth': 'Fürth', 'Rot-Weiss Essen': 'Essen', 'Rot-Weiß Oberhausen': 'Oberhausen', 'VfL Osnabrück': 'Osnabrück', 'Kickers Offenbach': 'Offenbach', 'SC Fortuna Köln': 'Fortuna Köln', '1. FSV Mainz 05': 'Mainz', 'Rot Weiss Ahlen': 'Ahlen', 'TSG 1899 Hoffenheim': 'Hoffenheim', 'SSV Ulm 1846': 'Ulm', '1. FC Saarbrücken': 'Saarbrücken', 'Wuppertaler SV': 'Wuppertal', 'Eintracht Braunschweig': 'Braunschweig', 'FC St. Pauli': 'St. Pauli', 'SV Waldhof Mannheim': 'Mannheim', '1. FC Heidenheim 1846': 'Heidenheim', 'Energie Cottbus': 'Cottbus', 'Tennis Borussia Berlin': 'Tennis Borussia Berlin', 'SG Wattenscheid 09': 'Wattenscheid', 'FC 08 Homburg': 'Homburg', 'FC Erzgebirge Aue': 'Aue', 'FC Ingolstadt 04': 'Ingolstadt', 'TuS Koblenz': 'Koblenz', 'SV Darmstadt 98': 'Darmstadt', 'Dynamo Dresden': 'Dresden', '1. FC Union Berlin': 'Union Berlin', 'RB Leipzig': 'Leipzig', 'VfB Leipzig': 'VfB Leipzig', 'Chemnitzer FC': 'Chemnitz', 'Stuttgarter Kickers': 'Stuttgarter Kickers', 'SV Wehen Wiesbaden': 'Wehen Wiesbaden', 'SV Tasmania Berlin': 'Tasmania Berlin', 'SSV Reutlingen 05': 'Reutlingen', 'Holstein Kiel': 'Kiel', 'FC Carl Zeiss Jena': 'Jena', 'Borussia Neunkirchen': 'Neunkirchen'}
-# Bei ihnen lässt der Nachname offen, wer für den anderen Verein gegen Gladbach traf: Zwillinge in Schalke, zwei Müllers in Berlin.
-FREMD = {'Erwin Kremers', 'Helmut Kremers', 'Ludwig Müller'}
+# Im Archiv steht nur der Nachname, und das Tor schoss der andere: In Schalke traf gegen Gladbach jedes Mal Erwin Kremers, nie sein Zwilling Helmut,
+# bei Hertha 1975 Kurt Müller, nicht Ludwig (beides nach den Saisonseiten der RSSSF, duit73, duit75, duit76 und duit78).
+FREMD = {'Helmut Kremers', 'Ludwig Müller'}
 
 
 def vereinsname(name):
@@ -167,7 +168,9 @@ def gegen_uns(e, spiele, blaetter):
     if e['n'] in FREMD:
         return []
     for v in e.get('v', []):
-        for tag_, heim, wer, tor, gegentor in spiele.get(UNSER.get(v[0], '-'), []):
+        verein = UNSER.get(v[0], '-')
+        # Bis Januar 1967 steht der MSV Duisburg im Archiv als Meiderich.
+        for tag_, heim, wer, tor, gegentor in spiele.get(verein, []) + (spiele.get('Meiderich', []) if verein == 'Duisburg' else []):
             jahr_ = int(tag_[:4])
             if not v[1] <= jahr_ <= (v[2] or 9999):
                 continue

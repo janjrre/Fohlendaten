@@ -70,6 +70,13 @@ function dct_elf_auch( $name, $nummer ) {
 	return implode( ', ', array_filter( array( $jahre[0] ? 'auch ' . $jahre[0] : '', $jahre[1] ? ( $trainer ? "als\u{a0}Spieler " : "als\u{a0}Trainer " ) . $jahre[1] : '' ) ) );
 }
 
+/** Das kleine Porträt neben dem Namen, ohne Foto der Anfangsbuchstabe. Mit $jahr geht es um den Trainer von damals. */
+function dct_elf_gesicht( $name, $jahr = 0 ) {
+	$id   = dct_namen()[ $name ] ?? '';
+	$bild = $jahr ? dct_lager_gesicht_trainer( $name, $jahr ) : ( $id ? dct_lager_gesicht( $id ) : '' );
+	return $bild ? $bild : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( dct_elf_name( $name )[1], 0, 1 ) ) ) . '</span>';
+}
+
 /**
  * Die Mannschaft unter einer Geschichte. Leer, wenn es zu dem Spiel keine Aufstellung gibt.
  */
@@ -79,13 +86,16 @@ function dct_elf_mannschaft( $post ) {
 		return '';
 	}
 	$s    = dct_elf_spiele()[ $nummer ];
-	$feld = function ( $name, $davor = '' ) use ( $nummer ) {
+	$feld = function ( $name, $davor = '', $trainer = false ) use ( $nummer, $s ) {
 		list( $vor, $nach ) = dct_elf_name( $name );
 		$auch               = dct_elf_auch( $name, $nummer );
-		return '<li>' . ( $davor ? '<small>' . esc_html( $davor ) . '</small>' : '' ) . '<span>' . esc_html( $vor ) . '</span> <b>' . esc_html( $nach ) . '</b>' . ( $auch ? '<small>' . esc_html( $auch ) . '</small>' : '' ) . '</li>';
+		$url                = dct_namen_url( $name, $trainer );
+		$wer                = '<span>' . ( $trainer ? 'Trainer ' : '' ) . esc_html( $vor ) . '</span> <b>' . esc_html( $nach ) . '</b>';
+		return '<li>' . ( $davor ? '<small class="mannschaft__wann">' . esc_html( $davor ) . '</small>' : '' ) . dct_elf_gesicht( $name, $trainer ? (int) $s['jahr'] : 0 )
+			. ( $url ? '<a href="' . esc_url( $url ) . '">' . $wer . '</a>' : '<p>' . $wer . '</p>' ) . ( $auch ? '<small>' . esc_html( $auch ) . '</small>' : '' ) . '</li>';
 	};
 	$html = '<section class="kull mannschaft" aria-labelledby="elf-titel"><div class="kull__innen"><h2 class="ueberschrift" id="elf-titel">' . esc_html( ( $s['titel'] ?? 'Die Elf vom ' ) . wp_date( 'j. F Y', $s['zeit'] ) ) . '</h2>' . ( count( dct_elf_spiele() ) > 1 ? '<p class="kull__text">Unter den Namen steht, in welchen anderen Spielen aus der Kull sie dabei waren.</p>' : '' ) . '<ol>'
-		. implode( '', array_map( $feld, $s['elf'] ) ) . str_replace( '<span>', '<span>Trainer ', $feld( $s['trainer'] ) ) . '</ol>';
+		. implode( '', array_map( $feld, $s['elf'] ) ) . $feld( $s['trainer'], '', true ) . '</ol>';
 	if ( $s['ein'] ) {
 		$html .= '<h3>Eingewechselt</h3><ol>';
 		foreach ( $s['ein'] as $e ) {
@@ -94,7 +104,7 @@ function dct_elf_mannschaft( $post ) {
 		$html .= '</ol>';
 	}
 	$kat = dct_kategorie( 'kull' );
-	return $html . '<p class="mannschaft__quelle">Aufstellung: <a href="' . esc_url( $s['quelle'][1] ) . '" rel="noopener">' . esc_html( $s['quelle'][0] ) . '</a></p>'
+	return $html . '<p class="mannschaft__quelle">Aufstellung: <a href="' . esc_url( $s['quelle'][1] ) . '" rel="noopener">' . esc_html( $s['quelle'][0] ) . '</a>.' . dct_lager_portraet_satz() . '</p>'
 		. ( $kat && dct_elf_dabei() ? dct_wege( array( array( get_category_link( $kat ) . '#dabei', 'Wer in welchem Spiel dabei war' ) ) ) : '' ) . '</div></section>';
 }
 
@@ -121,7 +131,8 @@ function dct_elf_dabei() {
 	$html .= '</tr></thead><tbody>';
 	foreach ( $oft as $name => $r ) {
 		list( $vor, $nach ) = dct_elf_name( $name );
-		$html .= '<tr><th scope="row"><span>' . esc_html( $vor ) . ' </span>' . esc_html( $nach ) . '</th>';
+		$url   = dct_namen_url( $name );
+		$html .= '<tr><th scope="row">' . ( $url ? '<a href="' . esc_url( $url ) . '">' : '' ) . '<span>' . esc_html( $vor ) . ' </span>' . esc_html( $nach ) . ( $url ? '</a>' : '' ) . '</th>';
 		for ( $i = 0; $i < $n; $i++ ) {
 			$von   = array_key_first( $r );
 			$bis   = array_key_last( $r );

@@ -643,6 +643,9 @@ function dct_weiter_ausprobieren( $post ) {
 	$links = $kull
 		? array( 'quiz' => 'Quiz: Kennst du die Kull?', 'spielarchiv' => 'Alle Ligaspiele seit 1965', 'geburtstag' => 'Gladbach an deinem Geburtstag' )
 		: ( dct_ist_fans( $post ) ? array( 'auswaerts' => 'Alle Auswärtsfahrten auf der Karte', 'geschichte' => 'Gladbachs Geschichte seit 1900', 'quiz' => 'Quiz: Kennst du die Kull?' ) : array( 'deine-elf' => trim( 'Stell deine Elf ' . dct_elf_gegen() ) . ' auf', 'rettungsrechner' => "Reicht das\u{a0}noch? Selbst rechnen" ) + ( dct_tipp_seite() ? array( 'tippspiel' => 'Tipp das ' . ( dct_elf_gegen() ? 'Spiel ' . dct_elf_gegen() : 'nächste Spiel' ) ) : array( 'raetsel' => 'Rätsel des Tages: Welche Saison?' ) ) );
+	if ( count( $wege ) > 1 ) {
+		unset( $links['spielarchiv'] ); // Der Spielzettel führt schon ins Archiv.
+	}
 	foreach ( $links as $slug => $text ) {
 		$wege[] = array( dct_seite_url( $slug ), $text );
 	}

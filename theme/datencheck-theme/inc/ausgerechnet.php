@@ -78,7 +78,12 @@ function dct_ausger_von( $e ) {
 function dct_ausger_wann( $e, $tag ) {
 	$jahr = $e['z'][0][0];
 	$komm = $jahr * 10000 + ( $jahr > min( $e['j'] ) ? 101 : 701 );
-	return $tag < $komm ? 'vor' : ( max( $e['j'] ) > dct_spielzeit_von( $tag ) ? 'zwischen' : 'nach' );
+	$war  = dct_spielzeit_von( $tag );
+	if ( max( $e['j'] ) <= $war ) {
+		return $tag < $komm ? 'vor' : 'nach';
+	}
+	// Traf er in der Saison, in der er später noch kam, war er vorher nie hier: Bernd Schmider im September 1980 für Stuttgart.
+	return $tag < $komm || min( $e['j'] ) === $war ? 'vor' : 'zwischen';
 }
 
 /** Alle Tore, das älteste zuerst: tag, id, verein, min, stand, elf, wann. */
@@ -180,11 +185,13 @@ function dct_ausger_treppe( $ab = 3 ) {
 	return $aus;
 }
 
-/** Wer spätestens in der Saison nach seinem Tor selbst hier spielte: id => letztes Tor davor, das neueste zuerst. */
+/** Wer spätestens in der Saison nach seinem Tor selbst hier spielte, zum ersten Mal oder wieder: id => letztes Tor davor, das neueste zuerst. */
 function dct_ausger_bald() {
 	$aus = array();
 	foreach ( dct_ausger_tore() as $t ) {
-		if ( 'vor' === $t['wann'] && min( dct_gladbacher()[ $t['id'] ]['j'] ) - dct_spielzeit_von( $t['tag'] ) < 2 ) {
+		$war   = dct_spielzeit_von( $t['tag'] );
+		$jahre = array_filter( dct_gladbacher()[ $t['id'] ]['j'], fn( $j ) => 'vor' === $t['wann'] || $j > $war );
+		if ( 'nach' !== $t['wann'] && min( $jahre ) - $war < 2 ) {
 			$aus[ $t['id'] ] = $t['tag'];
 		}
 	}

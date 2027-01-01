@@ -156,13 +156,6 @@ $dct_pass     = array_filter( array(
 		<?php endif; ?>
 	</section>
 	<?php endif; ?>
-	<?php if ( $dct_dazu ) : ?>
-	<section class="profi__dazu" aria-labelledby="p-dazu">
-		<h2 class="ueberschrift" id="p-dazu">Dazu im Blog</h2>
-		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
-		<?php dct_fotozeile( $dct_dazu ); ?>
-	</section>
-	<?php endif; ?>
 	<?php
 	$dct_gid  = dct_spieler_gladbacher( $dct_s['id'] );
 	$dct_foto = isset( dct_gladbacher()[ $dct_gid ] ) ? dct_gladbacher_foto( dct_gladbacher()[ $dct_gid ], null ) : 0;
@@ -200,5 +193,12 @@ $dct_pass     = array_filter( array(
 		<?php endif; ?>
 		<p class="klein"><?php echo dct_spieler_quelle( $dct_weg ? $dct_s : array_intersect_key( $dct_s, array( 'id' => 1, 'wiki' => 1 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?><?php echo $dct_s['hinweis'] ? ' ' . esc_html( $dct_s['hinweis'] ) : ''; ?><?php if ( $dct_quelle ) : ?> <a href="<?php echo esc_url( $dct_quelle ); ?>"><?php echo $dct_weg ? 'Meldung des Vereins zum Abgang' : 'Meldung des Vereins zum Vertrag'; ?></a>.<?php endif; ?></p>
 	</section>
+	<?php if ( $dct_dazu ) : ?>
+	<section class="profi__dazu" aria-labelledby="p-dazu">
+		<h2 class="ueberschrift" id="p-dazu">Dazu im Blog</h2>
+		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
+		<?php dct_fotozeile( $dct_dazu ); ?>
+	</section>
+	<?php endif; ?>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

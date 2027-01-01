@@ -106,7 +106,12 @@ function dct_gladbacher_zitat( $t, $foto = -1 ) {
 		unset( $ohne[ $ab ], $weit[ $ab ] );
 	}
 	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );
-	return array( $nah ? (int) array_key_last( $nah ) : (int) array_search( max( $wahl ), $wahl, true ), '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
+	$ort    = $nah ? (int) array_key_last( $nah ) : (int) array_search( max( $wahl ), $wahl, true );
+	// Zwischen Überschrift und Text reißt der Satz beides auseinander. Darüber trennt er die Abschnitte.
+	if ( $ab && $ort === $ab && $ab - 1 !== $foto && ! str_starts_with( $text[ $ab - 1 ], '### „' ) ) {
+		--$ort;
+	}
+	return array( $ort, '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
 }
 
 /**
