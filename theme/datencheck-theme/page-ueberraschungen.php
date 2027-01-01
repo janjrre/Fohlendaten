@@ -94,7 +94,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="chance__probe" aria-labelledby="c-probe">
 			<div>
-				<h2 class="ueberschrift" id="c-probe"><?php echo esc_html( 'Bei ' . $dct_je100( $dct_probe, 1 ) . ' Prozent Chance gewannen ' . $dct_je100( $dct_probe, 2 ) . ' von 100' ); ?></h2>
+				<h2 class="ueberschrift" id="c-probe"><?php echo esc_html( $dct_je100( $dct_probe, 1 ) . ' von 100 erwartet, ' . $dct_je100( $dct_probe, 2 ) . ' gewonnen' ); ?></h2>
 				<p><?php echo esc_html( 'So gut trifft die Rechnung. Geprüft haben wir sie an allen ' . $dct_zahl( dct_chancen_datei()['liga'] ) . ' Bundesligaspielen von 1965 bis zum Sommer ' . ( 1 + max( array_keys( dct_chancen_datei()['spiele'] ) ) ) . ', auch an denen ohne Gladbach.' ); ?></p>
 			</div>
 			<ol><?php foreach ( $dct_stufen as $dct_k => $dct_s ) : ?><li style="--ist:<?php echo (int) $dct_je100( $dct_s, 2 ); ?>;--soll:<?php echo (int) $dct_je100( $dct_s, 1 ); ?>"><span><?php echo esc_html( ( $dct_k ? $dct_k * 10 . ' bis ' . ( $dct_k * 10 + 9 ) : 'unter 10' ) . "\u{a0}%" ); ?></span><i aria-hidden="true"></i><b><span class="screen-reader-text">Siege von 100: </span><?php echo (int) $dct_je100( $dct_s, 2 ); ?></b></li><?php endforeach; ?></ol>

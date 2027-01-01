@@ -131,7 +131,7 @@ function dct_pfeife_karte( $p ) {
 	foreach ( $p['spiele'] as $s ) {
 		$url   = dct_zettel_adresse( $s['kurz'], $s['saison'] );
 		$dazu  = dct_gegen( $s ) . ', ' . wp_date( 'j. F Y', $s['zeit'] ) . ( $s['dazu'] ? ', ' . $s['dazu'] : '' );
-		$innen = '<b>' . $s['tore'] . ':' . $s['gegen'] . '</b> <span class="screen-reader-text">' . esc_html( $dazu ) . '</span><small aria-hidden="true">' . intdiv( $s['tag'], 10000 ) . '</small>';
+		$innen = '<b>' . $s['tore'] . ':' . $s['gegen'] . '</b> <span class="screen-reader-text">' . esc_html( $dazu ) . '</span><small aria-hidden="true">' . intdiv( $s['tag'], 10000 ) . '</small>' . ( 'x' === $s['art'] && count( $p['spiele'] ) < 5 ? '<small aria-hidden="true">nicht gewertet</small>' : '' );
 		$html .= '<li class="ist-' . $s['art'] . '" title="' . esc_attr( $dazu ) . '">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . $innen . '</a>' : '<span>' . $innen . '</span>' ) . '</li>';
 	}
 	return '<ol class="pfeife__karte' . ( count( $p['spiele'] ) < 5 ? ' ist-kurz' : '' ) . '">' . $html . '</ol>';
@@ -166,6 +166,7 @@ function dct_pfeife_vergleich() {
 	$lose  = $d['zufall']['beispiel'];
 	$fach  = fn( $x ) => (int) floor( $x / .1 + .5 );
 	$rand  = max( array_map( fn( $x ) => abs( $fach( $x ) ), array_merge( $echt, $lose ) ) );
+	$achse = '<p class="pfeife__achse"><span>weniger Punkte als sonst</span><b>wie sonst</b><span>mehr Punkte als sonst</span></p>';
 	$reihe = function ( $werte ) use ( $fach, $rand ) {
 		$html = '';
 		sort( $werte );
@@ -175,8 +176,8 @@ function dct_pfeife_vergleich() {
 		}
 		return '<ol>' . $html . '</ol>';
 	};
-	return '<div class="pfeife__bild" style="--n:' . ( 2 * $rand + 1 ) . '" aria-hidden="true"><p class="pfeife__was">So war es wirklich</p>' . $reihe( $echt )
-		. '<p class="pfeife__achse"><span>weniger Punkte als sonst</span><b>wie sonst</b><span>mehr Punkte als sonst</span></p>' . $reihe( $lose ) . '<p class="pfeife__was">So hätte es nach einer Auslosung ausgesehen</p></div>';
+	return '<div class="pfeife__bild" style="--n:' . ( 2 * $rand + 1 ) . '" aria-hidden="true"><p class="pfeife__was">So war es wirklich <span>Ein Punkt ist ein Schiedsrichter</span></p>' . $reihe( $echt ) . $achse
+		. '<p class="pfeife__was">So sah es nach einer Auslosung aus</p>' . $reihe( $lose ) . $achse . '</div>';
 }
 
 /** Die besten oder schlechtesten fünf gegenüber dem, was Gladbach sonst holte. */

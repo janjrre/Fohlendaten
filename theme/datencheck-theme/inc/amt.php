@@ -287,7 +287,7 @@ function dct_amt_kern_html() {
 	$trainer = array_map( fn( $t ) => array( $t[2], $t[3], $t[1], $t[0], dct_bank_url( $t[0] ), $spanne( $t[2], $t[3] ) ), dct_amt_trainer() );
 	$brust   = array_map( fn( $b ) => array( $b['von'], $b['bis'], $b['wort'], $b['wort'], '', $spanne( $b['von'], $b['bis'] ) ), array_reverse( dct_amt_brust() ) );
 	$puma    = array_map( fn( $a ) => array( $a[1], $a[2], $a[0], $a[0], '', $spanne( $a[1], $a[2] ) ), dct_amt_ausruester() );
-	return '<div class="kern" style="--n:' . count( $zeiten ) . '"><p class="kern__kopf" aria-hidden="true"><span>Saison</span><span>Präsident</span><span>Manager</span><span>Trainer</span><span>Brust</span><span>Ausrüster</span></p>'
+	return '<div class="kern" style="--n:' . count( $zeiten ) . '"><p class="kern__kopf" aria-hidden="true"><span>Saison</span><span>Präsident</span><span>Manager</span><span>Trainer</span><span>Sponsor</span><span>Ausrüster</span></p>'
 		. '<div class="kern__flaeche"><h2 class="screen-reader-text">Spielzeiten und Plätze</h2><ol class="kern__jahre">' . $html . '</ol>'
 		. dct_amt_spalte( 'Präsidenten', 'praesident', $amt( dct_amt_praesidenten() ), $oben, $unten )
 		. dct_amt_spalte( 'Manager', 'manager', $amt( dct_amt_manager() ), $oben, $unten, 'Bis 1966 gab es keinen Manager' )

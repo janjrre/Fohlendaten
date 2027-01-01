@@ -42,7 +42,7 @@ function dct_vorzeit_html() {
 		foreach ( array( 's' => $s, 'u' => $u, 'n' => $n ) as $art => $zahl ) {
 			$reihe .= '<i class="ist-' . $art . '" style="--n:' . $zahl . '"></i>';
 		}
-		$html .= '<li' . ( 'Oberliga West' === $liga ? '' : ' class="ist-zweite"' ) . '><p class="vorzeit__jahr"><span><a href="' . esc_url( dct_spielzeit_url( $jahr ) ) . '">' . esc_html( dct_zeit_name( $jahr ) ) . '</a></span> <small>' . esc_html( $liga ) . '</small></p>'
+		$html .= '<li' . ( 1 === $platz ? ' class="ist-erster"' : '' ) . '><p class="vorzeit__jahr"><span><a href="' . esc_url( dct_spielzeit_url( $jahr ) ) . '">' . esc_html( dct_zeit_name( $jahr ) ) . '</a></span> <small>' . esc_html( $liga ) . '</small></p>'
 			. '<p class="vorzeit__platz"><span class="screen-reader-text">Platz </span>' . $platz . '<span class="screen-reader-text">' . ( $vereine ? ' von ' . $vereine : '' ) . '</span></p>'
 			. ( $spiele ? '<p class="vorzeit__spiele" style="--alle:' . $spiele . '" aria-hidden="true">' . $reihe . '</p>' : '<p class="vorzeit__punkte">' . esc_html( $v[10] ) . ' Punkte</p>' )
 			. '<p class="vorzeit__tore"><span class="screen-reader-text">' . esc_html( $spiele ? dct_menge( $s, 'Sieg', 'Siege' ) . ', ' . $u . ' Unentschieden, ' . dct_menge( $n, 'Niederlage', 'Niederlagen' ) . ', Tore ' : 'Tore ' ) . '</span>' . $tore . ':' . $gegen . '</p>'
@@ -326,7 +326,7 @@ function dct_vorzeit_baenke() {
 	return array(
 		$b( array( 'Hans Krätschmer' ), 1946, 1948, '1946 bis 1949', 'Meister der Bezirksliga 1947' ),
 		$b( array( 'Heinz Ditgens', 'Paul Pohl' ), 1949, 1949, '1949 bis 1950', 'Aufstieg 1950', 'Beide hatten früher selbst für Gladbach gespielt.' ),
-		$b( array( 'Werner Sottong' ), 1950, 1950, '1950 bis 1951', 'Abstieg 1951', 'Er kam von Rot-Weiß Oberhausen. In der Trainerliste bei Wikipedia stehen er und seine Vorgänger umgekehrt.' ),
+		$b( array( 'Werner Sottong' ), 1950, 1950, '1950 bis 1951', 'Abstieg 1951', 'Er kam von Rot-Weiß Oberhausen.' ),
 		$b( array( 'Fritz Pliska' ), 1951, 1952, '1951 bis 1953', 'Aufstieg 1952', 'Er spielte auch selbst mit.' ),
 		$b( array( 'Fritz Silken' ), 1953, 1954, '1953 bis 1955' ),
 		$b( array( 'Klaus Dondorf' ), 1955, 1956, '1955 bis 1957', 'Abstieg 1957', 'Im zweiten Jahr kassierte Gladbach 112 Gegentore.' ),

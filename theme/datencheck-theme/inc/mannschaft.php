@@ -154,6 +154,8 @@ function dct_saisonfoto_html( $z ) {
 	if ( $wer && in_array( $z['jahr'], $wer['j'], true ) ) {
 		$tore = '' === $wer['wer'] ? 0 : count( array_filter( dct_tore_saison( $z ), fn( $t ) => $t['wer'] === $wer['wer'] && in_array( $t['wo'], array( 'liga', 'zweite' ), true ) ) );
 		$satz = dct_gladbacher_nach( $wer ) . ( $tore > 4 ? ' schoss in dieser Saison ' . dct_zahlwort( $tore ) . ' Ligatore.' : ' gehörte in dieser Saison zum Kader.' );
+		// „Ganz rechts Uli Stielike“, im Jahr selbst aufgenommen: Mehr muss man nicht dazu sagen.
+		$satz = $dann && $tore < 5 ? '' : $satz;
 	} elseif ( $f['tr'] ) {
 		$satz = $f['tr'] . ( $z['neu'] ? ' ist' : ' war in dieser Saison' ) . ' Gladbachs Trainer.';
 	} elseif ( ! $dann && in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) ) {

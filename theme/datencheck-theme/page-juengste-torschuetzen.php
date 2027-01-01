@@ -27,7 +27,7 @@ while ( have_posts() ) :
 		<div class="fohlen__kopf">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_kind[0]['n'] . ' war ' . dct_fohlen_alter( $dct_kind[0]['g'], $dct_kind[1][1] ) . ' alt, als er für Gladbach traf. Jünger war seit 1965 kein Torschütze. Der älteste war ' . $dct_opa[0]['n'] . ' mit ' . $dct_opa[1][0] . '.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_kind[0]['n'] . ' war ' . dct_fohlen_alter( $dct_kind[0]['g'], $dct_kind[1][1] ) . ' alt, als er für Gladbach traf. So jung war seit 1965 kein anderer Torschütze. Der älteste war ' . $dct_opa[0]['n'] . ' mit ' . $dct_opa[1][0] . '.' ); ?></p>
 			</header>
 			<?php echo dct_fohlen_bild_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>

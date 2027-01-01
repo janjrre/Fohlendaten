@@ -301,7 +301,7 @@ function dct_bank_fakten( $b, $d ) {
 		array( $amt ? 'Zuletzt' : 'Das letzte Spiel', dct_bank_spiel( $letzt ) ),
 	), $aus, array(
 		array( 'Daheim und auswärts', $je( $punkte( true ) ) . ' Punkte je Heimspiel' . ( $zweite && $zweite < count( $d['spiele'] ) ? ' in der Bundesliga, ' : ', ' ) . $je( $punkte( false ) ) . ' auswärts' ),
-		$chance ? array( 'Geholt und erwartet', $chance ) : null,
+		$chance ? array( str_contains( $chance, ' mehr als' ) ? 'Mehr als erwartet' : ( str_contains( $chance, ' weniger als' ) ? 'Weniger als erwartet' : 'So viel wie erwartet' ), $chance ) : null,
 		$gut[0] > 3 ? array( 'Am längsten ungeschlagen', $gut[0] . ' Ligaspiele, ' . dct_zeitspanne( $gut[1], $gut[2] ) ) : null,
 		$mies[0] > 3 ? array( 'Am längsten ohne Sieg', $mies[0] . ' Ligaspiele, ' . dct_zeitspanne( $mies[1], $mies[2] ) ) : null,
 		$d['tief'] ? array( $d['tief_auch'] ? 'Die höchsten Niederlagen' : 'Die höchste Niederlage', dct_bank_spiel( $d['tief'] ) . dct_bank_auch( $d['tief_auch'] ) ) : null,

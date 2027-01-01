@@ -158,14 +158,14 @@ function dct_fohlen_bild_html() {
 		. ( $url ? '<p><a class="pfeil" data-weg href="' . esc_url( $url ) . '">Zur Seite von <span data-wen>' . esc_html( dct_gladbacher_nach( $w['e'] ) ) . '</span></a></p>' : '' )
 		. '<p class="torjaeger__auswahl mit-js"><button type="button" data-schritt="-1" aria-label="Vorheriger Name"><i class="winkel winkel--links"></i></button><label><span class="screen-reader-text">Torschütze</span><select data-wahl autocomplete="off">' . $felder . '</select></label><button type="button" data-schritt="1" aria-label="Nächster Name"><i class="winkel"></i></button></p><p class="screen-reader-text" role="status" data-ansage></p></div>'
 		. '<div class="fohlen__bild" aria-hidden="true"><p class="fohlen__marken">' . $marken . '</p><div class="fohlen__punkte" data-hoehe="' . $h . '" data-breit="' . $b . '"><svg viewBox="0 0 ' . $b . ' ' . $h . '" preserveAspectRatio="none" focusable="false"><path class="fohlen__gitter" d="' . $gitter . '"/><g class="fohlen__alle">' . $punkte . '</g><path class="fohlen__eine" d="' . $eine . '"/></svg><span class="fohlen__name" style="' . esc_attr( $ort ) . '">' . esc_html( dct_gladbacher_nach( $w['e'] ) ) . '</span></div><p class="fohlen__achse">' . $achse . '</p></div>'
-		. '<ul class="fohlen__legende"><li>Ein Punkt ist ein Tor, je höher, desto älter der Schütze</li><li class="ist-jung">Der Schütze war noch keine 20</li><li class="ist-wahl mit-js">Tippe auf einen Punkt, dann siehst du alle Tore dieses Schützen</li></ul>'
+		. '<ul class="fohlen__legende"><li>Ein Punkt ist ein Tor, je höher, desto älter der Schütze</li><li class="ist-jung">Der Schütze war noch keine 20</li><li class="ist-wahl mit-js">Die Tore des gewählten Schützen. Tipp auf einen Punkt, dann wählst du ihn aus</li></ul>'
 		. '<script type="application/json" id="f-daten">' . wp_json_encode( $daten, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script></section>';
 }
 
 /** Eine Zeile der Liste: Porträt, Name, Alter und das Spiel dazu. */
 function dct_fohlen_zeile( $e, $t ) {
-	$g = dct_lager_gesicht( $e['id'] );
-	return '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '><div><p>' . dct_gladbacher_link( $e ) . '</p><p class="fohlen__alter">' . esc_html( dct_fohlen_alter( $e['g'], $t[1] ) ) . '</p><p class="klein"><a href="' . esc_url( dct_tor_url( $t[3] ) ) . '">' . esc_html( ucfirst( dct_fohlen_spiel( $t[3] ) ) ) . '</a> <span class="fest">' . esc_html( wp_date( 'j.n.Y', $t[3]['zeit'] ) ) . '</span></p></div>' . $g . '</li>';
+	$g = dct_lager_gesicht_immer( $e );
+	return '<li class="hat-gesicht"><div><p>' . dct_gladbacher_link( $e ) . '</p><p class="fohlen__alter">' . esc_html( dct_fohlen_alter( $e['g'], $t[1] ) ) . '</p><p class="klein"><a href="' . esc_url( dct_tor_url( $t[3] ) ) . '">' . esc_html( ucfirst( dct_fohlen_spiel( $t[3] ) ) ) . '</a> <span class="fest">' . esc_html( wp_date( 'j.n.Y', $t[3]['zeit'] ) ) . '</span></p></div>' . $g . '</li>';
 }
 
 /** Alle Lebensjahre mit ihren Toren, daneben, wer in diesem Alter am öftesten traf. */
@@ -176,7 +176,7 @@ function dct_fohlen_jahre_html() {
 	$html  = '';
 	foreach ( $jahre as $a => $j ) {
 		$wer   = array_map( fn( $id ) => dct_gladbacher_link( $alle[ $id ] ), $j[1] );
-		$g     = 1 === count( $j[1] ) ? dct_lager_gesicht( $j[1][0] ) : '';
+		$g     = 1 === count( $j[1] ) ? dct_lager_gesicht_immer( $alle[ $j[1][0] ] ) : '';
 		$html .= '<li><b>' . $a . '<span class="screen-reader-text"> Jahre:</span></b><span class="fohlen__balken" style="--n:' . round( $j[0] / $hoch, 4 ) . '"><i aria-hidden="true"></i><span>' . $j[0] . '<span class="screen-reader-text"> ' . ( 1 === $j[0] ? 'Tor' : 'Tore' ) . '.</span></span></span>'
 			. '<p>' . ( count( $wer ) > 3 ? count( $wer ) . ' Spieler' : dct_aufzaehlung( $wer ) ) . ' <small>' . ( count( $wer ) > 1 ? 'je ' : '' ) . $j[2] . ( 1 === $j[2] ? ' Tor' : ' Tore' ) . '</small></p>' . $g . '</li>';
 	}

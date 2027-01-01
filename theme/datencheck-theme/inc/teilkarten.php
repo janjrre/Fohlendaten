@@ -508,7 +508,7 @@ function dct_tb_wiege() {
 	$jahr  = dct_wiege_start()[0];
 	$stadt = count( array_filter( $liste, fn( $e ) => 0 === $e['km'] ) );
 	return array(
-		'titel'  => 'Die Geburtsorte',
+		'titel'  => 'Geburtsorte',
 		'rubrik' => count( $liste ) . ' Gladbacher auf einer Karte',
 		'jahr'   => '',
 		'fuss'   => 'In der Mitte liegt Mönchengladbach. Grün die Mannschaft von ' . dct_zeit_name( $jahr ),

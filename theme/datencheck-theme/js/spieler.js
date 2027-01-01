@@ -56,7 +56,7 @@
 	// Die Säulen sind nur zum Ansehen. Vorleseprogramme und Tastatur haben dieselben Spiele in der Liste darunter.
 	const wink = document.createElement( 'span' );
 	wink.setAttribute( 'aria-hidden', 'true' );
-	wink.textContent = ' Tippe ein Spiel an.';
+	wink.textContent = ' Tipp ein Spiel an.';
 	document.querySelector( '.profi__saison .unterzeile' ).append( wink );
 	const zeige = ( z ) => {
 		const s = document.getElementById( `p-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a:not([data-bericht])' ), text = karte.querySelector( '[data-text]' );

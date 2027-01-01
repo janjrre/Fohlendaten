@@ -11,7 +11,12 @@ while ( have_posts() ) :
 	<main id="main" class="quizseite">
 		<div class="quizseite__innen">
 			<h1><?php the_title(); ?></h1>
-			<?php the_content(); ?>
+			<?php
+			$dct_inhalt = apply_filters( 'the_content', get_the_content() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Filter von WordPress
+			$dct_fragen = preg_match_all( '/<li[^>]*class="[^"]*\bfrage\b/', $dct_inhalt );
+			?>
+			<?php if ( $dct_fragen ) : ?><p class="titelkopf__satz"><?php echo esc_html( dct_zahlwort( $dct_fragen, true ) . ' Fragen zum alten Bökelberg. Jede richtige Antwort ist ein Tor für dich, jede falsche eins für die Kull.' ); ?></p><?php endif; ?>
+			<?php echo $dct_inhalt; // phpcs:ignore WordPress.Security.EscapeOutput -- fertiger Inhalt der Seite ?>
 			<noscript><p>Zum Mitspielen braucht das Quiz JavaScript. Die Auflösungen lassen sich auch so aufklappen.</p></noscript>
 		</div>
 		<?php $dct_foto = dct_foto( get_post() ); if ( $dct_foto ) : ?>

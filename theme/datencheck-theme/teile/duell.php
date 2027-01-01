@@ -45,12 +45,14 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	</div>
 	<section class="gegen__spiele" aria-labelledby="d-feld">
 		<h2 class="ueberschrift" id="d-feld"><?php echo esc_html( 1 === $dct_n ? 'Das einzige Duell' : ( 2 === $dct_n ? 'Beide Duelle' : 'Jedes Duell' ) ); ?></h2>
+		<?php if ( $dct_n > 2 ) : ?>
+		<p class="unterzeile">Oben das Heimspiel, unten das Auswärtsspiel. Grün hat Gladbach gewonnen.</p>
+		<?php endif; ?>
 		<div class="gegen__karte">
 			<p><b><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></b> <span data-ort><?php echo $dct_s['heim'] ? 'zu Hause' : 'auswärts'; ?></span></p>
 			<p data-text><?php echo esc_html( $dct_text( $dct_s ) ); ?></p>
 		</div>
 		<?php if ( $dct_n > 2 ) : ?>
-		<p class="unterzeile">Oben das Heimspiel, unten das Auswärtsspiel. Grün hat Gladbach gewonnen.</p>
 		<?php echo dct_duell_feld( $dct_spiele, $dct_wahl ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		<?php endif; ?>
 	</section>

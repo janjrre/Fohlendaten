@@ -117,6 +117,12 @@ function dct_lager_gesicht( $id, $klasse = 'gesicht' ) {
 	return $f ? '<img class="' . esc_attr( $klasse ) . '" src="' . esc_url( dct_lager_url( $f, '160' ) ) . '" width="160" height="160" alt="" loading="lazy" decoding="async">' : '';
 }
 
+/** Dasselbe, aber ohne Porträt steht dort sein Anfangsbuchstabe. Für Listen, in denen sonst Lücken blieben. */
+function dct_lager_gesicht_immer( $e ) {
+	$bild = dct_lager_gesicht( $e['id'] );
+	return $bild ? $bild : '<span class="gesicht gesicht--ohne" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) ) . '</span>';
+}
+
 /** Der Eintrag im Lager, aus dem das kleine Porträt stammt, null ohne. Bei mehreren im Bild steht in g, wen es zeigt. */
 function dct_lager_gesicht_foto( $id ) {
 	foreach ( dct_lager_von( $id ) as $k ) {

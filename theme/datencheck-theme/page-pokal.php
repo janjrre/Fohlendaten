@@ -41,13 +41,15 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 		<h2 class="ueberschrift" id="p-jahre">Wie weit kam Gladbach?</h2>
 		<div class="jahre__innen">
 			<div class="jahre__bild">
-				<p class="unterzeile">Je länger die Säule, desto weiter kam Gladbach. Oben der DFB-Pokal, unten Europa, Weiß ist ein Titel.</p>
+				<p class="unterzeile">Je länger die Säule, desto weiter kam Gladbach. Weiß ist ein Titel.</p>
+				<p class="jahre__halb" aria-hidden="true">DFB-Pokal</p>
 				<div class="jahre__feld">
 					<ul class="jahre__marken" aria-hidden="true"><?php foreach ( array( 7 => 'Titel', 6 => 'Finale', 5 => 'Halbfinale', 4 => 'Viertelfinale', 3 => 'Achtelfinale', 2 => 'früher raus' ) as $dct_s => $dct_t ) : ?><li style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><li class="ist-unten" style="--s:<?php echo (int) $dct_s; ?>"><span><?php echo esc_html( $dct_t ); ?></span></li><?php endforeach; ?></ul>
 					<div class="jahre__saeulen" role="img" aria-label="<?php echo esc_attr( 'Für jede Spielzeit seit ' . $dct_ab . ' eine Säule. Alle Jahre stehen weiter unten auch als Liste.' ); ?>"><?php foreach ( $dct_jahre as $dct_j => $dct_w ) : $dct_p = dct_pokal_stufe( $dct_w['dfb'] ); $dct_e = isset( $dct_w['europa'] ) ? dct_pokal_stufe( $dct_w['europa'] ) : 0; ?><i class="<?php echo esc_attr( trim( ( 7 === $dct_p ? 'ist-pokal ' : '' ) . ( 7 === $dct_e ? 'ist-europa' : '' ) ) ); ?>" style="--p:<?php echo (int) $dct_p; ?>;--e:<?php echo (int) $dct_e; ?>"><?php echo 0 === $dct_j % 10 ? '<small' . ( $dct_j % 20 ? ' class="ist-zwischen"' : '' ) . '>' . (int) $dct_j . '</small>' : ''; ?></i><?php endforeach; ?></div>
-					<i class="lauf__zeiger" aria-hidden="true"></i>
+					<i class="lauf__zeiger" aria-hidden="true"></i><b class="jahre__da mit-js" aria-hidden="true"><?php echo esc_html( dct_zeit_name( 1972 ) ); ?></b>
 					<input type="range" min="0" max="<?php echo (int) ( $dct_n - 1 ); ?>" value="<?php echo (int) $dct_wahl; ?>" aria-label="Spielzeit" autocomplete="off" hidden>
 				</div>
+				<p class="jahre__halb" aria-hidden="true">Europa</p>
 			</div>
 			<div class="jahre__karte">
 				<p class="jahre__zahl" data-jahr><?php echo esc_html( dct_zeit_name( 1972 ) ); ?></p>

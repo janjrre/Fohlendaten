@@ -25,11 +25,6 @@ function dct_jelf_formationen() {
 	);
 }
 
-/** „1965 bis 1979“, „1987 bis 1990 und 1994 bis 1998“, „seit 2021“ */
-function dct_jelf_jahre( $e ) {
-	return dct_aufzaehlung( array_map( fn( $z ) => null === $z[1] ? 'seit ' . $z[0] : ( $z[1] === $z[0] ? (string) $z[0] : $z[0] . ' bis ' . $z[1] ), $e['z'] ) );
-}
-
 /** Kurzer Name fürs Feld: der Nachname, bei zwei gleichen Nachnamen mit Anfangsbuchstaben. */
 function dct_jelf_kurz( $e ) {
 	static $doppelt = null;
@@ -64,7 +59,7 @@ function dct_jelf_auswahl() {
 		}
 		$bild  = preg_match( '~src="([^"]+)"~', dct_lager_gesicht( $id ), $m ) ? html_entity_decode( $m[1] ) : '';
 		$ziel  = dct_gladbacher_url( $id );
-		$aus[] = array( dct_jelf_schluessel( $e ), $e['n'], dct_jelf_kurz( $e ), dct_jelf_jahre( $e ), $e['p'], (int) $e['sp'], (int) $e['to'], dct_jelf_meister( $e ), $e['z'][0][0], end( $e['z'] )[1] ?? 9999, str_replace( $weg, '', $bild ), $url ? str_replace( $url, '', $ziel ) : '' );
+		$aus[] = array( dct_jelf_schluessel( $e ), $e['n'], dct_jelf_kurz( $e ), dct_gladbacher_zeit( $e ), $e['p'], (int) $e['sp'], (int) $e['to'], dct_jelf_meister( $e ), $e['z'][0][0], end( $e['z'] )[1] ?? 9999, str_replace( $weg, '', $bild ), $url ? str_replace( $url, '', $ziel ) : '' );
 	}
 	usort( $aus, fn( $a, $b ) => $b[5] <=> $a[5] ?: strcmp( $a[1], $b[1] ) );
 	return array( 'leute' => $aus, 'bilder' => $weg, 'seiten' => $url );
@@ -72,7 +67,7 @@ function dct_jelf_auswahl() {
 
 /** Ein Spieler in der Liste neben dem Feld. */
 function dct_jelf_zeile( $e ) {
-	return '<li>' . dct_gladbacher_link( $e ) . ' <span>' . esc_html( dct_jelf_jahre( $e ) . ', ' . dct_menge( (int) $e['sp'], 'Spiel', 'Spiele' ) . ( $e['to'] ? ', ' . dct_menge( (int) $e['to'], 'Tor', 'Tore' ) : '' ) ) . '</span></li>';
+	return '<li>' . dct_gladbacher_link( $e ) . ' <span>' . esc_html( dct_gladbacher_zeit( $e ) . ', ' . dct_menge( (int) $e['sp'], 'Spiel', 'Spiele' ) . ( $e['to'] ? ', ' . dct_menge( (int) $e['to'], 'Tor', 'Tore' ) : '' ) ) . '</span></li>';
 }
 
 /** Die Elf als Streifen über die Jahre: array( Streifen, erstes Jahr, letztes Jahr, meiste gleichzeitig, die Spielzeiten dazu ). */
@@ -119,7 +114,7 @@ function dct_jelf_zeit_html() {
 				$a        = null;
 			}
 		}
-		$html .= '<li><span>' . dct_gladbacher_link( $e, dct_gladbacher_nach( $e ) ) . ' <small>' . esc_html( dct_jelf_jahre( $e ) ) . '</small></span><span class="jelf__band" aria-hidden="true">' . $stuecke . '</span></li>';
+		$html .= '<li><span>' . dct_gladbacher_link( $e, dct_gladbacher_nach( $e ) ) . ' <small>' . esc_html( dct_gladbacher_zeit( $e ) ) . '</small></span><span class="jelf__band" aria-hidden="true">' . $stuecke . '</span></li>';
 	}
 	$achse = '';
 	for ( $j = (int) ceil( $von / 10 ) * 10; $j <= $bis; $j += 10 ) {
@@ -243,7 +238,7 @@ function dct_ehren_wahl_zeile( $w, $h = 'h3' ) {
 
 /** „In Gladbach 1991 bis 1996, 106 Ligaspiele, 50 Tore.“ */
 function dct_jelf_bilanz( $e ) {
-	return 'In Gladbach ' . dct_jelf_jahre( $e ) . ', ' . dct_menge( (int) $e['sp'], 'Ligaspiel', 'Ligaspiele' ) . ( $e['to'] ? ' und ' . dct_menge( (int) $e['to'], 'Tor', 'Tore' ) : '' ) . '.';
+	return 'In Gladbach ' . dct_gladbacher_zeit( $e ) . ', ' . dct_menge( (int) $e['sp'], 'Ligaspiel', 'Ligaspiele' ) . ( $e['to'] ? ' und ' . dct_menge( (int) $e['to'], 'Tor', 'Tore' ) : '' ) . '.';
 }
 
 /** Die Punkte beim Goldenen Ball nach Jahren als Balken, 1972 und 1977 stehen groß daneben. */

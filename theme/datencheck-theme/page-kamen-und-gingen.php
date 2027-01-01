@@ -24,7 +24,7 @@ while ( have_posts() ) :
 		<div class="kommen__kopf">
 			<header>
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( 'Seit 1965 kamen, soweit bekannt, die meisten von ' . dct_aufzaehlung( $dct_kam[1] ) . '. Die meisten gingen zu ' . dct_aufzaehlung( $dct_ging[1] ) . '. Tipp auf einen Verein, dann siehst du die Namen.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( 'Die meisten Neuen kamen seit 1965 von ' . dct_aufzaehlung( $dct_kam[1] ) . ', die meisten gingen zu ' . dct_aufzaehlung( $dct_ging[1] ) . '. Tipp auf einen Verein, dann siehst du die Namen.' ); ?></p>
 			</header>
 			<h2 class="screen-reader-text">Die Vereine mit den meisten Wechseln</h2>
 			<p class="tausch__kopf" aria-hidden="true"><span>Kamen</span><span>Gingen</span></p>
@@ -35,7 +35,7 @@ while ( have_posts() ) :
 			<h2 class="ueberschrift" id="w-bayern"><?php echo esc_html( dct_mal( count( $dct_bayern[1] ), true ) . ' ging es nach München' ); ?></h2>
 			<ol role="list">
 				<?php foreach ( $dct_bayern[1] as $dct_x ) : ?>
-				<li><p><b><?php echo (int) $dct_x[2]; ?></b> <?php echo dct_gladbacher_link( $dct_x[0] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php echo dct_lager_gesicht( $dct_x[0]['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li>
+				<li><p><b><?php echo (int) $dct_x[2]; ?></b> <?php echo dct_gladbacher_link( $dct_x[0] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php echo dct_lager_gesicht_immer( $dct_x[0] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></li>
 				<?php endforeach; ?>
 			</ol>
 				<?php if ( $dct_bayern[0] ) : ?>

@@ -124,7 +124,7 @@
 		offen = b.fahne?.[ 0 ] === 0;
 		gewaehlt = b.fahne ? spiele.findIndex( ( s ) => s.tag === b.fahne[ 0 ] ) : -1;
 		zeigt = -1;
-		zeile.textContent = matchMedia( '(hover: hover)' ).matches ? 'Zeig auf ein Kästchen.' : 'Tippe auf ein Kästchen.';
+		zeile.textContent = 'Tipp auf ein Kästchen.';
 		haenge();
 		const j = b.zeilen || b.jahre || [];
 		jahresmarken( j.length > 2 ? [ j[ 0 ], j[ j.length - 1 ] ] : j );

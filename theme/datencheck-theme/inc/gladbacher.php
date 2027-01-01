@@ -70,6 +70,37 @@ function dct_gladbacher_gross( $id ) {
 }
 
 /**
+ * Ein Satz aus der Geschichte steht noch einmal groß: array( vor welcher Zeile, fertiges Zitat ), ohne Zitat array( -1, '' ).
+ * In den Daten steht array( in welchem Absatz er vorkommt, der Satz, wer ihn sagt, wenn nicht er selbst ).
+ *
+ * Er bleibt immer in seinem eigenen Abschnitt, sonst bezieht man ihn auf die falsche Geschichte. Am liebsten steht er dort zwischen zwei Absätzen,
+ * gut 300 Zeichen von seiner Stelle weg, sonst am Anfang oder Ende des Abschnitts, je nachdem, was weiter weg ist. Vorgelesen wird er nur an
+ * seiner Stelle im Text. $foto ist die Zeile, vor der ein Foto steht.
+ */
+function dct_gladbacher_zitat( $t, $foto = -1 ) {
+	list( , $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
+
+	$text  = array_values( (array) ( $t['text'] ?? array() ) );
+	$kopf  = array_keys( array_filter( $text, fn( $a ) => str_starts_with( $a, '### ' ) ) );
+	$wo    = '' === $zitat ? array() : array_keys( array_filter( $text, fn( $a ) => str_contains( $a, $zitat ) && ! str_starts_with( $a, '### ' ) ) );
+	$wo    = $wo[0] ?? -1;
+	if ( $wo < 0 ) {
+		return array( -1, '' );
+	}
+	$ab   = max( array_merge( array( -1 ), array_filter( $kopf, fn( $k ) => $k < $wo ) ) ) + 1;
+	$bis  = min( array_merge( array( count( $text ) ), array_filter( $kopf, fn( $k ) => $k > $wo ) ) );
+	$da   = (int) mb_strpos( $text[ $wo ], $zitat );
+	$weit = array();
+	for ( $i = $ab; $i <= $bis; $i++ ) {
+		$weit[ $i ] = $i <= $wo ? $da + mb_strlen( implode( '', array_slice( $text, $i, $wo - $i ) ) ) : mb_strlen( implode( '', array_slice( $text, $wo, $i - $wo ) ) ) - $da - mb_strlen( $zitat );
+	}
+	$mitten = array_filter( $weit, fn( $w, $i ) => $w >= 300 && $i > $ab && $i < $bis, ARRAY_FILTER_USE_BOTH );
+	$ohne   = array_diff_key( $weit, array( $foto => 0 ) );
+	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );
+	return array( (int) array_search( max( $wahl ), $wahl, true ), '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
+}
+
+/**
  * Seine Geschichte mit Überschrift und Quellen, leer ohne. Auch für die Profile unter /spieler/.
  * Ein Absatz, der mit „### “ beginnt, ist eine Zwischenüberschrift. $oben ist das Foto, das schon über dem Text steht:
  * In einer langen Geschichte kommt vor die mittlere Zwischenüberschrift ein zweites.
@@ -83,20 +114,10 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$teile = array_keys( array_filter( (array) $t['text'], fn( $a ) => str_starts_with( $a, '### ' ) ) );
 	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
-	// Ein Satz aus der Geschichte steht noch einmal groß: array( in welchem Absatz er vorkommt, der Satz ). Er steht zwischen zwei Absätzen und mindestens
-	// einen Absatz von seiner Stelle weg, damit man ihn nicht zweimal hintereinander liest. Geht das nicht, steht er vor dem Absatz und seiner
-	// Zwischenüberschrift. Vorgelesen wird er nur an seiner Stelle im Text. Hat ihn ein anderer gesagt, steht dessen Name als drittes dabei.
-	list( $stelle, $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
-	$absatz = array_values( array_diff( array_keys( (array) $t['text'] ), $teile ) );
-	$davor  = $zitat ? $absatz[ $stelle - 1 ] ?? -1 : -1;
-	if ( $davor > -1 ) {
-		$weit  = array_filter( $absatz, fn( $i ) => in_array( $i - 1, $absatz, true ) && ( $i < $davor || $i > $davor + 1 ) );
-		usort( $weit, fn( $a, $b ) => abs( $a - $davor ) <=> abs( $b - $davor ) );
-		$davor = $weit[0] ?? ( in_array( $davor - 1, $teile, true ) && ! ( $foto && $davor - 1 === $mitte ) ? $davor - 1 : $davor );
-	}
-	foreach ( (array) $t['text'] as $i => $a ) {
-		$html .= ( $i === $davor ? '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' : '' ) . ( $i === $mitte && $foto ? $foto : '' )
-			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : '<p>' . esc_html( $a ) . '</p>' );
+	list( $davor, $zitat ) = dct_gladbacher_zitat( $t, $foto ? $mitte : -1 );
+	foreach ( array_merge( (array) $t['text'], array( '' ) ) as $i => $a ) {
+		$html .= ( $i === $davor ? $zitat : '' ) . ( $i === $mitte && $foto ? $foto : '' )
+			. ( in_array( $i, $teile, true ) ? '<h3>' . esc_html( trim( substr( $a, 4 ) ) ) . '</h3>' : ( '' === $a ? '' : '<p>' . esc_html( $a ) . '</p>' ) );
 	}
 	$html .= empty( $t['hinweis'] ) ? '' : dct_gladbacher_hinweis( $t['hinweis'] );
 	if ( ! empty( $t['quellen'] ) ) {

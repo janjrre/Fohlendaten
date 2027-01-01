@@ -35,7 +35,7 @@ while ( have_posts() ) :
 	<main id="main" class="archiv" data-daten="<?php echo esc_url( get_template_directory_uri() . '/daten/alle-spiele.json?ver=' . DCT_VERSION ); ?>">
 		<header class="titelkopf">
 			<h1><?php the_title(); ?></h1>
-			<p class="titelkopf__satz"><?php echo esc_html( 'Alle ' . $dct_punkt( $dct_n ) . ' Ligaspiele von Borussia Mönchengladbach seit dem Aufstieg 1965. Tippe auf ein Ergebnis und sieh nach, wann es das gab.' ); ?></p>
+			<p class="titelkopf__satz"><?php echo esc_html( 'Alle ' . $dct_punkt( $dct_n ) . ' Ligaspiele von Borussia Mönchengladbach seit dem Aufstieg 1965. Tipp auf ein Ergebnis und sieh nach, wann es das gab.' ); ?></p>
 		</header>
 		<?php if ( $dct_n ) : ?>
 		<section class="archiv__suche" aria-label="Spiele suchen">

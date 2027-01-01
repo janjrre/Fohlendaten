@@ -20,7 +20,7 @@
 	}
 	const feld = document.querySelector( '.gegen__feld' ), karte = document.querySelector( '.gegen__karte' );
 	if ( ! feld || ! karte ) return;
-	document.querySelector( '.gegen__spiele .unterzeile' ).insertAdjacentHTML( 'beforeend', ' <span class="gegen__tippe">Tippe ein Ergebnis an.</span>' );
+	document.querySelector( '.gegen__spiele .unterzeile' ).insertAdjacentHTML( 'beforeend', ' <span class="gegen__tippe">Tipp ein Ergebnis an.</span>' );
 	const zeige = ( z ) => {
 		const s = document.getElementById( `d-${ z.dataset.i }` ), p = s.querySelector( 'p' ), link = p.querySelector( 'a' ), text = karte.querySelector( '[data-text]' );
 		feld.querySelector( '.ist-da' )?.classList.remove( 'ist-da' );

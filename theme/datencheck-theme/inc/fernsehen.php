@@ -61,7 +61,7 @@ function dct_fernsehen( $s ) {
 
 /** Woher die Sender kommen und was nicht dabeisteht, für die Fußzeile. */
 function dct_fernsehen_quelle() {
-	return 'Sender: <a href="https://www.bundesliga.com/de/bundesliga/info/tv-plan" rel="noopener">TV-Plan der Bundesliga</a>, einzelne Spiele laufen zusätzlich frei bei RTL oder Sat.1. ';
+	return dct_zusammen( 'Sender: <a href="https://www.bundesliga.com/de/bundesliga/info/tv-plan" rel="noopener">TV-Plan der Bundesliga</a>, einzelne Spiele laufen zusätzlich frei bei RTL oder Sat.1. ' );
 }
 
 /** „Live bei …“ für das nächste Spiel aus dct_naechstes_spiel(). */

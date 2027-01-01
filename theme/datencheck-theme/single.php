@@ -56,7 +56,7 @@ while ( have_posts() ) :
 			?>
 			<section class="kull" aria-labelledby="mehr-titel">
 				<div class="kull__innen">
-					<h2 class="ueberschrift" id="mehr-titel"><?php echo 0 === $dct_stelle ? 'Danach' : ( count( $dct_liste ) - 1 === $dct_stelle ? 'Davor' : 'Davor und danach' ); ?></h2>
+					<h2 class="ueberschrift" id="mehr-titel"><?php echo 0 === $dct_stelle ? 'Wie es weiterging' : ( count( $dct_liste ) - 1 === $dct_stelle ? 'Was davor geschah' : 'Davor und danach' ); ?></h2>
 					<?php dct_zeitstrahl( $dct_p->ID ); ?>
 					<div class="kacheln kacheln--nachbarn">
 						<?php

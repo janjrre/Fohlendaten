@@ -33,7 +33,7 @@ while ( have_posts() ) :
 			</header>
 			<figure class="wiege__bild">
 				<?php echo dct_wiege_karte( $dct_jahr, $dct_da ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen und feste Klassen ?>
-				<figcaption>Jeder Ring ist zehnmal so weit weg wie der davor, deshalb sieht die Welt so verbogen aus. Die Himmelsrichtungen stimmen.</figcaption>
+				<figcaption>Jeder Ring ist zehnmal so weit weg wie der davor, deshalb sieht die Welt so verbogen aus. Die Himmelsrichtungen stimmen. Grün ist die gewählte Saison, grau sind alle anderen.</figcaption>
 			</figure>
 			<div class="wiege__wer<?php echo dct_lager_gesicht( $dct_da ) ? '' : ' ohne-bild'; ?>">
 				<span class="wiege__gesicht" data-gesicht><?php echo str_replace( 'loading="lazy"', 'loading="eager"', dct_lager_gesicht( $dct_da ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span>
@@ -76,7 +76,7 @@ while ( have_posts() ) :
 			<p class="unterzeile">Luftlinie vom Geburtsort nach Mönchengladbach in Kilometern. Diesmal ist nichts verbogen.</p>
 			<ol>
 				<?php foreach ( $dct_weit as $dct_id => $dct_x ) : ?>
-				<li style="--w:<?php echo esc_attr( round( $dct_x['km'] / $dct_erster['km'], 4 ) ); ?>"><span class="wiege__gesicht"><?php echo dct_lager_gesicht( $dct_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><div><h3><?php echo dct_gladbacher_link( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <small><?php echo esc_html( dct_wiege_ort( $dct_x ) ); ?></small></h3><p><i aria-hidden="true"></i><b><?php echo esc_html( number_format( round( $dct_x['km'], -1 ), 0, ',', '.' ) ); ?></b></p></div></li>
+				<li style="--w:<?php echo esc_attr( round( $dct_x['km'] / $dct_erster['km'], 4 ) ); ?>"><span class="wiege__gesicht"><?php echo dct_lager_gesicht_immer( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><div><h3><?php echo dct_gladbacher_link( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <small><?php echo esc_html( dct_wiege_ort( $dct_x ) ); ?></small></h3><p><i aria-hidden="true"></i><b><?php echo esc_html( number_format( round( $dct_x['km'], -1 ), 0, ',', '.' ) ); ?></b></p></div></li>
 				<?php endforeach; ?>
 				<li class="ist-vergleich" style="--w:<?php echo esc_attr( round( $dct_bayern / $dct_erster['km'], 4 ) ); ?>"><span></span><div><h3>Zum Vergleich: München</h3><p><i aria-hidden="true"></i><b><?php echo (int) $dct_bayern; ?></b></p></div></li>
 			</ol>
@@ -91,7 +91,7 @@ while ( have_posts() ) :
 						continue;
 					}
 					?>
-				<li><p class="wiege__ort"><?php echo esc_html( $dct_x['o'] ); ?></p><h3><?php echo dct_lager_gesicht( $dct_id ) . dct_gladbacher_link( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3><p><?php echo esc_html( $dct_text ); ?></p></li>
+				<li><p class="wiege__ort"><?php echo esc_html( $dct_x['o'] ); ?></p><h3><?php echo dct_lager_gesicht_immer( $dct_x ) . dct_gladbacher_link( $dct_x ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></h3><p><?php echo esc_html( $dct_text ); ?></p></li>
 				<?php endforeach; ?>
 			</ul>
 		</section>

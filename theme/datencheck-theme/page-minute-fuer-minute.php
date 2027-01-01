@@ -24,7 +24,7 @@ while ( have_posts() ) :
 			</header>
 			<section class="torzeit__feld" aria-labelledby="m-satz" style="--i:<?php echo (int) $dct_m - 1; ?>">
 				<div class="torzeit__anzeige">
-					<p class="torzeit__uhr"><button type="button" class="mit-js" data-schritt="-1" aria-label="Eine Minute früher">−</button><b data-minute><?php echo (int) $dct_m; ?>.</b><button type="button" class="mit-js" data-schritt="1" aria-label="Eine Minute später">+</button> <span>Minute</span></p>
+					<p class="torzeit__uhr"><button type="button" class="mit-js" data-schritt="-1" aria-label="Eine Minute früher">−</button><b data-minute><?php echo (int) $dct_m; ?>.</b> <span>Minute</span> <button type="button" class="mit-js" data-schritt="1" aria-label="Eine Minute später">+</button></p>
 					<h2 id="m-satz" data-satz><?php echo esc_html( dct_minuten_satz( $dct_m ) ); ?></h2>
 					<p data-wer><?php echo esc_html( dct_minuten_name( $dct_tore[ $dct_m ][0] ) . ' ' . dct_minuten_spiel( $dct_tore[ $dct_m ][0] ) ); ?></p>
 				</div>

@@ -105,7 +105,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php if ( $dct_mit ) : ?>
 		<section class="mann__mit" aria-labelledby="m-mit">
 			<h2 class="ueberschrift" id="m-mit"><?php echo $dct_einmal ? 'Damals im selben Kader' : 'Am längsten zusammen mit'; ?></h2>
-			<ol><?php foreach ( $dct_mit as list( $dct_m, $dct_x2 ) ) : ?><li><?php echo dct_gladbacher_link( $dct_m ) . dct_lager_gesicht( $dct_m['id'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <?php if ( ! $dct_einmal ) : ?><span><?php echo esc_html( 1 === $dct_x2 ? 'eine Spielzeit' : dct_zahlwort( $dct_x2 ) . ' Spielzeiten' ); ?></span><?php endif; ?></li><?php endforeach; ?></ol>
+			<ol><?php foreach ( $dct_mit as list( $dct_m, $dct_x2 ) ) : ?><li><?php echo dct_gladbacher_link( $dct_m ) . dct_lager_gesicht_immer( $dct_m ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <?php if ( ! $dct_einmal ) : ?><span><?php echo esc_html( 1 === $dct_x2 ? 'eine Spielzeit' : dct_zahlwort( $dct_x2 ) . ' Spielzeiten' ); ?></span><?php endif; ?></li><?php endforeach; ?></ol>
 			<?php if ( $dct_neue ) : ?><p><?php echo esc_html( 'In der Saison ' . dct_torjaeger_zeit( $dct_e['j'][0] ) . ' ' . ( 1 === count( $dct_neue ) ? 'kam auch ' : 'kamen auch ' ) ); ?><?php echo dct_aufzaehlung( array_map( 'dct_gladbacher_link', $dct_neue ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>.</p><?php endif; ?>
 		</section>
 		<?php endif; ?>

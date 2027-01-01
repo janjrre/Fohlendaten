@@ -49,8 +49,9 @@ $dct_nach   = array( $dct_abc[ $dct_nr - 1 ] ?? null, $dct_abc[ $dct_nr + 1 ] ??
 		</ol>
 	</section>
 	<nav class="blaettern pfeife__weiter" aria-label="Andere Schiedsrichter">
-		<?php foreach ( $dct_nach as $dct_i => $dct_n ) : if ( $dct_n ) : ?>
-			<a href="<?php echo esc_url( dct_pfeife_url( $dct_n['kurz'] ) ); ?>" rel="<?php echo $dct_i ? 'next' : 'prev'; ?>"><?php echo esc_html( $dct_n['name'] ); ?></a>
-		<?php endif; endforeach; ?>
+		<?php foreach ( array( -1, 1 ) as $dct_i => $dct_d ) : ?>
+			<?php echo $dct_nach[ $dct_i ] ? dct_blatt_link( $dct_d, dct_pfeife_url( $dct_nach[ $dct_i ]['kurz'] ), $dct_nach[ $dct_i ]['name'] ) : dct_blatt_link( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php if ( $dct_d < 0 ) : ?><a href="<?php echo esc_url( dct_seite_url( 'schiedsrichter' ) ); ?>">Alle Schiedsrichter</a><?php endif; ?>
+		<?php endforeach; ?>
 	</nav>
 </main>

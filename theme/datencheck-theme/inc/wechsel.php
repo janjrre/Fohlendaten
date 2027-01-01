@@ -61,9 +61,9 @@ function dct_wechsel_spitze( $wohin ) {
 	return array( $hoch, array_map( 'dct_wechsel_kurz', array_keys( $zahl, $hoch, true ) ) );
 }
 
-/** Ein Kästchen für einen Spieler: sein Porträt, sonst nur Farbe. */
-function dct_wechsel_kacheln( $liste, $klasse ) {
-	return '<span class="tausch__kacheln ' . $klasse . '" aria-hidden="true">' . implode( '', array_map( fn( $x ) => '<i>' . dct_lager_gesicht( $x[0]['id'] ) . '</i>', $liste ) ) . '</span>';
+/** Ein Kästchen für einen Spieler: sein Porträt, sonst sein Anfangsbuchstabe. Auf dem Handy steht darüber, ob sie kamen oder gingen. */
+function dct_wechsel_kacheln( $liste, $klasse, $wort ) {
+	return '<span class="tausch__reihe ' . $klasse . '" aria-hidden="true"><span class="tausch__wort">' . $wort . '</span><span class="tausch__kacheln">' . implode( '', array_map( fn( $x ) => '<i>' . dct_lager_gesicht_immer( $x[0] ) . '</i>', $liste ) ) . '</span></span>';
 }
 
 /** Namen mit Jahr, als Liste zum Anklicken. */
@@ -77,9 +77,11 @@ function dct_wechsel_tausch_html( $anzahl = 12 ) {
 	$max  = max( 1, ...array_map( fn( $w ) => max( count( $w[0] ), count( $w[1] ) ), array_values( $alle ) ) );
 	$html = '';
 	foreach ( $alle as $verein => $w ) {
-		$html .= '<li><details class="tausch__verein"><summary>' . dct_wechsel_kacheln( $w[0], 'ist-kam' )
-			. '<span class="tausch__name"><b>' . esc_html( $verein ) . '</b><span>' . count( $w[0] ) . ( 1 === count( $w[0] ) ? ' kam, ' : ' kamen, ' ) . count( $w[1] ) . ( 1 === count( $w[1] ) ? ' ging' : ' gingen' ) . ' <i class="winkel" aria-hidden="true"></i></span></span>'
-			. dct_wechsel_kacheln( $w[1], 'ist-ging' ) . '</summary><div class="tausch__namen">' . dct_wechsel_namen( $w[0], 'Kamen' ) . dct_wechsel_namen( $w[1], 'Gingen' ) . '</div></details></li>';
+		$kam   = count( $w[0] ) . ( 1 === count( $w[0] ) ? ' kam' : ' kamen' );
+		$ging  = count( $w[1] ) . ( 1 === count( $w[1] ) ? ' ging' : ' gingen' );
+		$html .= '<li><details class="tausch__verein"><summary>' . dct_wechsel_kacheln( $w[0], 'ist-kam', $kam )
+			. '<span class="tausch__name"><b>' . esc_html( $verein ) . '</b><span>' . $kam . ', ' . $ging . '</span> <i class="winkel" aria-hidden="true"></i></span>'
+			. dct_wechsel_kacheln( $w[1], 'ist-ging', $ging ) . '</summary><div class="tausch__namen">' . dct_wechsel_namen( $w[0], 'Kamen' ) . dct_wechsel_namen( $w[1], 'Gingen' ) . '</div></details></li>';
 	}
 	return '<ol class="tausch" role="list" style="--max:' . $max . '">' . $html . '</ol>';
 }
@@ -130,8 +132,7 @@ function dct_wechsel_zurueck_html() {
 		$erst   = $ort( $x[1][0][0] );
 		$letzt  = $ort( end( $x[1] )[1] ?? $bis - 1 );
 		$zeiten = array_map( fn( $z ) => null === ( $z[1] ?? null ) ? 'seit ' . $z[0] : $z[0] . '–' . $z[1], $x[1] );
-		$g      = dct_lager_gesicht( $x[0]['id'] );
-		$html  .= '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '>' . $g . '<div><p>' . dct_gladbacher_link( $x[0] ) . '</p><p class="klein"><span class="fest">' . implode( '</span>, <span class="fest">', $zeiten ) . '</span></p>' . ( $x[2] ? '<p class="klein">' . esc_html( 'Dazwischen ' . dct_aufzaehlung( $x[2] ) ) . '</p>' : '' ) . '</div>'
+		$html  .= '<li>' . dct_lager_gesicht_immer( $x[0] ) . '<div><p>' . dct_gladbacher_link( $x[0] ) . '</p><p class="klein"><span class="fest">' . implode( '</span>, <span class="fest">', $zeiten ) . '</span></p>' . ( $x[2] ? '<p class="klein">' . esc_html( 'Dazwischen ' . dct_aufzaehlung( $x[2] ) ) . '</p>' : '' ) . '</div>'
 			. '<div class="rueckkehr__zeit" aria-hidden="true"><s style="left:' . $erst . '%;width:' . round( $letzt - $erst, 2 ) . '%"></s>' . $teile . '</div></li>';
 	}
 	$achse = '';

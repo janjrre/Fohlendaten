@@ -311,15 +311,6 @@ function dct_spieltag_wirkung( $s ) {
 	return $wert ? ( $wert < 0 ? array( 'gut', $s['fertig'] ? 'Hat Gladbach geholfen' : 'Hilft Gladbach' ) : array( 'schlecht', $s['fertig'] ? 'Hat Gladbach geschadet' : 'Schadet Gladbach' ) ) : array( 'egal', '' );
 }
 
-/** Der Verlauf eines Spiels in einer Zeile: Über der Linie führte das Heimteam, darunter die Gäste. Während des Spiels endet er bei der Minute, in der es ungefähr ist. */
-function dct_spieltag_lauf( $s ) {
-	if ( null === ( $s['lauf'] ?? null ) || ! $s['stand'] || $s['wir'] ) {
-		return '';
-	}
-	$x = $s['laeuft'] ? round( dct_live_minute( $s, $s['lauf'] ) / 93, 3 ) : 1;
-	return '<span class="ausschlag" aria-hidden="true"' . ( $x < 1 ? ' style="--x:' . $x . '"' : '' ) . '>' . dct_ausschlag( $s['lauf'] ) . '</span>';
-}
-
 /** Vor dem Anpfiff: wie wahrscheinlich Heimsieg, Remis und Auswärtssieg sind. */
 function dct_spieltag_chance( $s ) {
 	if ( ! $s['chancen'] || $s['wir'] ) {
@@ -335,9 +326,9 @@ function dct_spieltag_chance( $s ) {
 
 function dct_spieltag_spiel( $s ) {
 	$w      = dct_spieltag_wirkung( $s );
-	$bild   = $s['stand'] || $s['laeuft'] ? dct_spieltag_lauf( $s ) : dct_spieltag_chance( $s );
+	$bild   = $s['stand'] || $s['laeuft'] ? '' : dct_spieltag_chance( $s );
 	$zettel = $s['wir'] ? dct_zettel_link( (int) ( $s['nr'] ?? 0 ), $s['fertig'] ) : array( '', '' );
-	$klasse = trim( ( $s['wir'] ? 'ist-wir' : '' ) . ( $bild && ! $s['stand'] ? ' ist-offen' : '' ) );
+	$klasse = trim( ( $s['wir'] ? 'ist-wir' : '' ) . ( $bild ? ' ist-offen' : '' ) );
 	$html   = '<li' . ( $klasse ? ' class="' . $klasse . '"' : '' ) . ' data-paar="' . esc_attr( $s['paar'] ) . '" data-stand="' . esc_attr( $s['stand'] ? implode( ':', $s['stand'] ) : '' ) . '"><p>' . esc_html( $s['heim'] . ' – ' . $s['gast'] ) . '</p>';
 	if ( $s['stand'] ) {
 		$html .= '<b' . ( $s['laeuft'] && ! dct_live_still( $s ) && ! dct_live_vorbei( $s['zeit'] ) ? ' class="ist-live"' : '' ) . '>' . (int) $s['stand'][0] . ':' . (int) $s['stand'][1] . '</b>';

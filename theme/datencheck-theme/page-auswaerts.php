@@ -27,7 +27,7 @@ while ( have_posts() ) :
 		<div class="reise__oben">
 			<header class="reise__kopf">
 				<h1><?php the_title(); ?></h1>
-				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_reisen ) ) . ' Spiele in ' . count( $dct_orte ) . ' Städten. Mönchengladbach liegt in der Mitte. Von dort aus stimmen alle Entfernungen.' ); ?></p>
+				<p class="titelkopf__satz"><?php echo esc_html( $dct_zahl( count( $dct_reisen ) ) . ' Spiele in ' . count( $dct_orte ) . ' Städten. Jede Entfernung ist von Mönchengladbach aus gemessen.' ); ?></p>
 				<ul class="reise__legende"><li class="ist-s">mehr Siege</li><li class="ist-u">gleich viele</li><li class="ist-n">mehr Niederlagen</li><li class="ist-gross">größer: öfter dort</li></ul>
 			</header>
 			<div class="reise__bild">

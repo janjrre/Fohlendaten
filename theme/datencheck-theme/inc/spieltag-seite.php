@@ -179,11 +179,9 @@ function dct_spieltag_rekord( $nr, $tore ) {
 
 /** Überschrift und Unterzeile über den Spielen. */
 function dct_spieltag_worte( $d, $jetzt ) {
-	$bilder = array_filter( $d['spiele'], fn( $s ) => ! $s['wir'] && $s['stand'] && null !== $s['lauf'] );
-	$linie  = $bilder ? 'Über der Linie führt das Heimteam, darunter die Gäste.' : '';
 	$zahlen = array_filter( $d['spiele'], fn( $s ) => ! $s['wir'] && $s['chancen'] ) ? 'Die Balken zeigen in Prozent, wie wahrscheinlich Heimsieg, Remis und Auswärtssieg sind.' : '';
 	if ( $jetzt ) {
-		return array( 'So steht es', $linie );
+		return array( 'So steht es', '' );
 	}
 	if ( ! $d['angefangen'] ) {
 		return array( 'Alle Spiele', $zahlen );
@@ -191,9 +189,9 @@ function dct_spieltag_worte( $d, $jetzt ) {
 	$da   = array_filter( $d['spiele'], fn( $s ) => $s['fertig'] && $s['stand'] );
 	$tore = array_sum( array_map( fn( $s ) => array_sum( $s['stand'] ), $da ) );
 	if ( ! $d['fertig'] || ! $da ) {
-		return array( 'Der Stand der Dinge', trim( "$linie $zahlen" ) );
+		return array( 'Der Stand der Dinge', $zahlen );
 	}
-	return array( dct_menge( $tore, 'Tor', 'Tore' ) . ' in ' . dct_zahlwort( count( $da ) ) . ( 1 === count( $da ) ? ' Spiel' : ' Spielen' ), trim( dct_spieltag_rekord( $d['nr'], $tore ) . ' ' . dct_spieltag_auffaellig( $d ) . ' ' . $linie ) );
+	return array( dct_menge( $tore, 'Tor', 'Tore' ) . ' in ' . dct_zahlwort( count( $da ) ) . ( 1 === count( $da ) ? ' Spiel' : ' Spielen' ), trim( dct_spieltag_rekord( $d['nr'], $tore ) . ' ' . dct_spieltag_auffaellig( $d ) ) );
 }
 
 /** Vor einem Spiel: wo beide heute stehen. */

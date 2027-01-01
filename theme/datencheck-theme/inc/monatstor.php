@@ -160,7 +160,7 @@ function dct_monatstor_zeile( $t ) {
 	$wann = ( $t['min'] ? rtrim( $t['min'], '.' ) . '. Minute' : '' );
 	$wo   = 'zum ' . $t['zum'] . ' ' . $t['wo'];
 	return '<li' . ( $t['jahr'] ? ' class="ist-jahr"' : '' ) . '><p class="monatstor__wann">' . esc_html( dct_monatstor_kurz( $t['monat'] ) ) . ' <b>' . (int) $t['monat'] . '</b></p>' . ( $g ? $g : '<span class="monatstor__ohne" aria-hidden="true">' . esc_html( mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) ) . '</span>' )
-		. '<div><h4>' . dct_gladbacher_link( $e ) . ( $t['jahr'] ? ' <em>Tor des Jahres</em>' : '' ) . '</h4><p>' . esc_html( $t['art'] ) . ' ' . ( $t['url'] ? '<a href="' . esc_url( $t['url'] ) . '">' . esc_html( $wo ) . '</a>' : esc_html( $wo ) ) . '</p><p class="monatstor__dazu">' . esc_html( implode( ', ', array_filter( array( $wann, $t['wett'] ) ) ) ) . '</p></div></li>';
+		. '<div><h4>' . ( $t['jahr'] ? '<em>Tor des Jahres</em> ' : '' ) . dct_gladbacher_link( $e ) . '</h4><p>' . esc_html( $t['art'] ) . ' ' . ( $t['url'] ? '<a href="' . esc_url( $t['url'] ) . '">' . esc_html( $wo ) . '</a>' : esc_html( $wo ) ) . '</p><p class="monatstor__dazu">' . esc_html( implode( ', ', array_filter( array( $wann, $t['wett'] ) ) ) ) . '</p></div></li>';
 }
 
 /** Alle Tore nach Jahrzehnten: Jahrzehnt => Zeilen. */
@@ -194,15 +194,11 @@ function dct_monatstor_erzaehlt() {
 	);
 }
 
-/** Ein Tor des Jahres: das Jahr mit seinen zwölf Monaten, der Schütze, die kurze Geschichte, der Weg zum Spiel. */
+/** Ein Tor des Jahres: das Jahr, der Schütze, die kurze Geschichte, der Weg zum Spiel. */
 function dct_monatstor_gross( $t ) {
 	$text = dct_monatstor_erzaehlt()[ $t['monat'] ] ?? '';
-	$html = '';
-	foreach ( dct_monatstor_felder()[ (int) $t['monat'] ] as $m => $art ) {
-		$html .= '<i' . ( (int) substr( $t['monat'], 5 ) === $m ? ' class="ist-jahr"' : ( 'leer' === $art ? ' class="ist-leer"' : '' ) ) . '></i>';
-	}
-	$wo = $t['zum'] . ' ' . $t['wo'];
-	return '<li><div class="monatstor__oben">' . dct_lager_gesicht( $t['id'] ) . '<p class="monatstor__zahl">' . (int) $t['monat'] . '</p></div><p class="monatstor__reihe" aria-hidden="true">' . $html . '</p><h3>' . dct_gladbacher_link( dct_gladbacher()[ $t['id'] ] ) . '</h3><p>' . ( $t['url'] ? '<a href="' . esc_url( $t['url'] ) . '">' . esc_html( $wo ) . '</a>' : esc_html( $wo ) ) . esc_html( ', ' . ( $t['wett'] ? $t['wett'] . ', ' : '' ) . wp_date( 'j. F Y', $t['zeit'] ) ) . '</p>' . ( $text ? '<p class="monatstor__text">' . esc_html( $text ) . '</p>' : '' ) . '</li>';
+	$wo   = $t['zum'] . ' ' . $t['wo'];
+	return '<li><div class="monatstor__oben">' . dct_lager_gesicht( $t['id'] ) . '<p class="monatstor__zahl">' . (int) $t['monat'] . '</p></div><h3>' . dct_gladbacher_link( dct_gladbacher()[ $t['id'] ] ) . '</h3><p>' . ( $t['url'] ? '<a href="' . esc_url( $t['url'] ) . '">' . esc_html( $wo ) . '</a>' : esc_html( $wo ) ) . esc_html( ', ' . ( $t['wett'] ? $t['wett'] . ', ' : '' ) . wp_date( 'j. F Y', $t['zeit'] ) ) . '</p>' . ( $text ? '<p class="monatstor__text">' . esc_html( $text ) . '</p>' : '' ) . '</li>';
 }
 
 /** Die Vereine mit den meisten Toren des Monats, ohne Nationalmannschaft: array( Name, Zahl, wir ). */

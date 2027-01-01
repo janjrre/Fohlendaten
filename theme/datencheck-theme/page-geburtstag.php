@@ -45,8 +45,9 @@ while ( have_posts() ) :
 				<p class="rechner__teilen"><button type="button" class="knopf" data-teilen hidden>Weitersagen</button> <span role="status"></span></p>
 			</section>
 			<section class="profil" aria-labelledby="g-profil" style="--n:<?php echo (int) $dct_n; ?>">
-				<h2 id="g-profil"><?php echo esc_html( $dct_oben . ' Spielzeiten Bundesliga als Gebirge' ); ?></h2>
-				<p class="unterzeile">Jede Säule ist eine Spielzeit. Je höher, desto besser der Platz am Ende. <span class="profil__hinweis mit-js">Fahr mit dem Finger oder der Maus darüber.</span></p>
+				<h2 id="g-profil"><?php echo esc_html( $dct_oben . ' Spielzeiten in der Bundesliga' ); ?></h2>
+				<p class="unterzeile">Jede Säule ist eine Spielzeit. Je höher, desto besser der Platz am Ende. <span class="profil__hinweis mit-js">Tipp auf eine Säule oder zieh darüber.</span></p>
+				<ul class="profil__legende"><li class="ist-meister">Meister</li><li class="ist-zweite">Zweite Liga</li><?php if ( $dct_letzte['laeuft'] ) : ?><li class="ist-laufend">Läuft noch</li><?php endif; ?></ul>
 				<div class="profil__bild">
 					<p class="profil__titel" style="--i:<?php echo (int) $dct_stelle( 1969 ); ?>"><span>Fünf Meistertitel, 1970 bis 1977</span></p>
 					<div class="profil__feld">

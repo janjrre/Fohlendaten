@@ -266,8 +266,14 @@ function dct_pokal_duelle( $name ) {
 			. ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : ( $url ? '<a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a>' : '' ) ) . '</p></li>';
 	}
 	$summe = array_sum( $runden );
+	// Im DFB-Pokal gab es nach einem Remis früher ein zweites Spiel. Dann stehen in der Liste mehr Spiele als Duelle.
+	// Nur 1971/72 und 1972/73 gab es auch dort Hin- und Rückspiel.
+	$dfb   = array_filter( $spiele, fn( $s ) => 'DFB-Pokal' === $s['wett'] && ! in_array( (int) $s['saison'], array( 1971, 1972 ), true ) );
+	$neu   = array_keys( array_filter( array_count_values( array_map( fn( $s ) => (int) $s['saison'], $dfb ) ), fn( $n ) => $n > 1 ) );
+	$neu   = array_map( fn( $jahr ) => wp_date( 'Y', max( array_column( array_filter( $dfb, fn( $s ) => (int) $s['saison'] === $jahr ), 'datum' ) ) ), array_reverse( $neu ) );
 	$satz  = 1 === $summe ? ( $runden[0] ? 'Ein Duell, und Gladbach kam weiter.' : 'Ein Duell, und Gladbach schied aus.' )
 		: ( ! $runden[1] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach kam jedes Mal weiter.' : ( ! $runden[0] ? dct_zahlwort( $summe, true ) . ' Duelle, und Gladbach schied jedes Mal aus.' : dct_zahlwort( $summe, true ) . ' Duelle: ' . dct_mal( $runden[0], true ) . ' kam Gladbach weiter, ' . dct_mal( $runden[1] ) . ' der Gegner.' ) );
+	$satz .= $neu ? ' ' . dct_aufzaehlung( $neu ) . ' gab es ein Wiederholungsspiel.' : '';
 	return '<section class="gegen__pokal archiv__liste zeit__spiele" aria-labelledby="d-pokal"><h2 class="ueberschrift" id="d-pokal">' . esc_html( array_filter( $spiele, fn( $s ) => 'DFB-Pokal' !== $s['wett'] ) ? 'Im Pokal und in Europa' : 'Im Pokal' ) . '</h2><p>' . esc_html( $satz ) . '</p><ol reversed>' . $html . '</ol></section>';
 }
 
@@ -342,7 +348,9 @@ function dct_pokal_auffaellig() {
 	}
 	$oft   = array_count_values( array_map( fn( $s ) => $s['gegner'], dct_pokal() ) );
 	arsort( $oft );
-	$aus[] = array( reset( $oft ), 'Spiele gegen ' . dct_gegner_den( (string) key( $oft ) ), 'so oft wie gegen keinen anderen' );
+	$wer   = (string) key( $oft );
+	$dfb   = count( array_filter( dct_pokal(), fn( $s ) => $s['gegner'] === $wer && 'DFB-Pokal' === $s['wett'] ) );
+	$aus[] = array( reset( $oft ), 'Spiele gegen ' . dct_gegner_den( $wer ), 'so oft wie gegen keinen anderen' . ( $dfb && $dfb < reset( $oft ) ? ', davon ' . dct_zahlwort( $dfb ) . ' im DFB-Pokal' : '' ) );
 	$start = count( array_filter( dct_pokal_jahre(), fn( $w ) => isset( $w['europa'] ) ) );
 	$aus[] = array( $start, 'Spielzeiten in Europa', 'die längste Pause: von 1996 bis 2012' );
 	return $aus;

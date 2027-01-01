@@ -61,12 +61,12 @@ while ( have_posts() ) :
 			<h2 class="ueberschrift" id="p-rang">Die Stammgäste</h2>
 			<p class="unterzeile">Alle mit mindestens zwölf Spielen. Jedes Kästchen ist ein Spiel, von links nach rechts: Grün hat Gladbach gewonnen, Schwarz verloren, Grau ist ein Unentschieden.</p>
 			<ol><?php echo implode( '', array_map( 'dct_pfeife_zeile', array_slice( $dct_viele, 0, $dct_lange ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
-			<details class="pfeife__mehr"><summary><?php echo esc_html( 'Die anderen ' . ( count( $dct_viele ) - $dct_lange ) . ' zeigen' ); ?></summary><ol><?php echo implode( '', array_map( 'dct_pfeife_zeile', array_slice( $dct_viele, $dct_lange ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol></details>
+			<details class="pfeife__mehr klapp"><summary><?php echo esc_html( 'Die anderen ' . ( count( $dct_viele ) - $dct_lange ) . ' zeigen' ); ?></summary><ol><?php echo implode( '', array_map( 'dct_pfeife_zeile', array_slice( $dct_viele, $dct_lange ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol></details>
 		</section>
 		<section class="pfeife__abc" aria-labelledby="p-abc">
 			<h2 class="ueberschrift" id="p-abc">Alle von A bis Z</h2>
 			<p class="unterzeile">Die Zahl sagt, wie viele Spiele es waren. Jeder Name führt zu den Ergebnissen.</p>
-			<details class="pfeife__mehr"><summary><?php echo esc_html( 'Alle ' . count( $dct_wer ) . ' Namen zeigen' ); ?></summary><dl>
+			<details class="pfeife__mehr klapp"><summary><?php echo esc_html( 'Alle ' . count( $dct_wer ) . ' Namen zeigen' ); ?></summary><dl>
 			<?php foreach ( dct_pfeife_abc() as $dct_b => $dct_liste ) : ?>
 				<div><dt><?php echo esc_html( $dct_b ); ?></dt><dd><?php echo implode( ', ', array_map( fn( $p ) => dct_pfeife_link( $p['name'] ) . '&nbsp;<small>' . count( $p['spiele'] ) . '</small>', $dct_liste ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div>
 			<?php endforeach; ?>

@@ -79,7 +79,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 	<?php if ( $dct_c && $dct_c['ab'] && ( $dct_vor || $dct_z['offen'] ) ) : ?>
 	<section class="vor__folge" aria-labelledby="v-folge">
 		<div>
-			<h2 class="ueberschrift" id="v-folge">Was der Ausgang ändert</h2>
+			<h2 class="ueberschrift" id="v-folge">Was dieses Spiel wert ist</h2>
 			<p><?php echo esc_html( 'So groß ist die Gefahr des direkten Abstiegs danach, in Prozent. Jetzt sind es ' . dct_hundert( $dct_c['jetzt'] ) . '.' ); ?></p>
 			<?php if ( dct_prognose_seite() ) : ?><p><a class="pfeil" href="<?php echo esc_url( get_permalink( dct_prognose_seite() ) ); ?>">Wie die Rechnung geht</a></p><?php endif; ?>
 		</div>

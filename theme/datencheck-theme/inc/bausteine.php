@@ -21,9 +21,9 @@ function dct_zusammen( $text ) {
 		'/\b([Zz]u) (?=Hause\b)|\b(St\.) (?=Pauli\b)|\b(le) (?=Fevre\b)|\b(Hannover|Darmstadt|Mainz|Como) (?=(?:96|98|05|1907)\b)/',
 		'/\b(Borussia|FotMob|Klaus|Hans|Karl|Jan|Heinz|Jean)-(?=[A-ZÄÖÜ][a-zäöü])/',
 		// Torschützen: „2:1 Simonsen (70.)“ bleibt zusammen.
-		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.|ter |van |de )|(?<=\d:\d ter) (?=\p{Lu})|(?<=\d\.,) (?=\d{1,3}\.[,)])|(?<=\bper) (?=Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b|von \d)|(?<=\d von) (?=\d)|(?<=\(ab) (?=\d)|(?<=\bRidle) (?=Baku\b)|(?<=: Ein|: Der|: Die|: Das|: Eine) (?=\p{Lu})/u',
-		// „S-Pulse“, „U-Bahn“ und „Serie A“ in „Serie-A-Saison“: Ein einzelner Buchstabe steht nie allein am Zeilenende.
-		'/(?<![\p{L}\p{N}-])(\p{Lu})-(?=\p{L})/u',
+		'/(?<=\p{L}) (?=\((?:\d{1,3}\.|Elfmeter|Eigentor))|(?<=\d:\d) (?=\p{Lu}|[ni]\.|ter |van |de )|(?<=\d:\d ter) (?=\p{Lu})|(?<=\d\.,) (?=\d{1,3}\.[,)])|(?<=\bper) (?=Elfmeter)|(?<=\d\.) (?=per Elfmeter)|(?<=\b\p{Lu}\.) (?=\p{Lu}\p{Ll})|(?<=\d) (?=davon\b|von \d)|(?<=\d von) (?=\d)|(?<=\(ab) (?=\d)|(?<=\bRidle) (?=Baku\b)|(?<=: Ein|: Der|: Die|: Das|: Eine) (?=\p{Lu})/u',
+		// „S-Pulse“, „U-Bahn“, „U-16-WM“ und „Serie A“ in „Serie-A-Saison“: Ein einzelner Buchstabe steht nie allein am Zeilenende.
+		'/(?<![\p{L}\p{N}-])(\p{Lu})-(?=[\p{L}\d])/u',
 		'/(?<=\p{Ll})-(\p{Lu})(?=-\p{Lu})/u',
 		'/\bt-(?=online\b)/',
 	);
@@ -536,7 +536,7 @@ function dct_wege_dazu() {
 		'abpfiff'        => 'Wann müsste Schluss sein?',
 		'rettungsrechner' => 'Restprogramm tippen',
 		'duelle'         => 'Gladbach gegen alle',
-		'trainer'        => 'Alle Trainer seit 1946',
+		'trainer'        => 'Alle Trainer',
 		'spielzeiten'    => 'Alle Spielzeiten seit 1904',
 		'spielarchiv'    => 'Alle Ligaspiele seit 1965',
 		'pokal'          => 'Pokal und Europa',

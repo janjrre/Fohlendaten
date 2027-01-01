@@ -22,6 +22,7 @@ $dct_fuss  = array_filter( array( $dct_kader['quelle'] ? 'Kader laut ' . $dct_ka
 		<header class="titelkopf elf__kopf">
 			<?php if ( $dct_n ) : ?><p class="rubrik"><?php echo esc_html( ucfirst( dct_spieltag_zeit( $dct_n['zeit'] ) ) . ', ' . $dct_n['ort'] ); ?></p><?php endif; ?>
 			<h1><?php echo esc_html( trim( get_the_title() . ' ' . $dct_gegen ) ); ?></h1>
+			<p class="titelkopf__satz mit-js">Stell elf Spieler auf und schick die Aufstellung deinen Leuten.</p>
 		</header>
 		<div class="elf__tafel mit-js">
 			<div class="elf__formation" role="group" aria-label="Formation"><?php foreach ( array_keys( $dct_daten['formationen'] ) as $dct_f ) : ?><button type="button" data-formation="<?php echo esc_attr( $dct_f ); ?>"><?php echo esc_html( $dct_f ); ?></button><?php endforeach; ?></div>

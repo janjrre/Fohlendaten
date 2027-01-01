@@ -27,7 +27,7 @@ const pruefe = async () => {
 	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
 		const r = e.getBoundingClientRect();
 		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
-		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle' ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
+		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle, .pokale__breit' ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 		if ( e.scrollWidth > e.clientWidth + 2 && ! [ 'inline', 'contents' ].includes( getComputedStyle( e ).display ) && e.clientWidth ) o.push( 'Text läuft über: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 	}
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
