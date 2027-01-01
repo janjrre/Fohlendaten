@@ -53,6 +53,8 @@
 /saison/1971-72/europa-gladbach-inter-mailand/ alt
 /saison/1983-84/pokal-bayern-gladbach/ alt
 /saison/2000-01/gladbach-mannheim/
+/saison/1997-98/duisburg-gladbach/
+/saison/2017-18/hoffenheim-gladbach/
 /saison/1970-71/europa-everton-gladbach/
 /saison/2010-11/gladbach-koeln/ alt
 /gladbacher/lothar-matthaeus/

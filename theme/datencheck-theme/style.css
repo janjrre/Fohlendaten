@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.108.0
+Version: 4.108.1
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2624,7 +2624,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zettel__pokal { font-size: var(--t4); }
 .zettel > .blaettern > :nth-child(2), .zettel__kopf .blaettern > :nth-child(2) { white-space: nowrap; }
 .zettel .spieltag__werte { grid-template-columns: minmax(4.6rem, auto) minmax(3.6rem, auto) minmax(0, 1fr); gap: 1rem; } .zettel .spieltag__werte li:not(:last-child) span { display: block; max-width: 5.4rem; }
-.zettel__neben { display: grid; gap: 3rem; } .zettel__bericht p { max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: wrap; }
+.zettel__neben { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; } .zettel__bericht p { overflow-wrap: break-word; max-width: 44em; margin-top: 1rem; line-height: 1.6; text-wrap: wrap; }
 .zettel__foto img, .zettel__bilder img { display: block; width: 100%; height: auto; aspect-ratio: var(--v); object-fit: cover; object-position: 50% 15%; }
 .zettel :is(.zettel__foto, .zettel__bilder) figcaption { padding-top: .5rem; font-size: var(--t2); line-height: 1.4; } .zettel__foto figcaption { color: var(--d-text); } .zettel__foto figcaption span { color: inherit; }
 .zettel :is(.zettel__foto, .zettel__bilder) small { display: block; margin-top: .25rem; font-size: var(--t1); line-height: 1.4; color: var(--grau); } .zettel .zettel__foto small { color: var(--d-leise); } :is(.zettel__foto, .zettel__bilder) small a { color: inherit; white-space: nowrap; }
@@ -2653,7 +2653,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 :is(.ausschlag, .uhr) path { fill: var(--f); } .ausschlag path.ist-gleich { fill: none; stroke: var(--f); stroke-width: 2px; vector-effect: non-scaling-stroke; } :is(.halbzeit, .uhr .strich) { fill: none !important; vector-effect: non-scaling-stroke; }
 .ausschlag { position: relative; display: block; align-self: stretch; } .ausschlag .halbzeit { stroke: var(--linie); stroke-width: 1px; }
 /* Der Weg zur Beschriftung ist im Bild ein Sechstel der Breite. */
-.uhr { --feld: clamp(4.6rem, 72vw - 9.8rem, 9rem); --weg: calc(var(--feld) * .2); max-width: 34rem; margin-top: 1.5rem; }
+.uhr { --feld: clamp(4.6rem, 72vw - 11rem, 9rem); --weg: calc(var(--feld) * .2); max-width: 34rem; margin-top: 1.5rem; }
 .uhr__seiten { display: grid; grid-template-columns: 1fr 1fr; width: var(--feld); font-size: var(--t2); line-height: 1.2; text-align: center; color: var(--grau); }
 @media (max-width: 22.49rem) { .uhr__seiten { display: flex; justify-content: space-between; font-size: var(--t1); line-height: 1.4; } }
 .uhr__rand { margin-left: calc(var(--feld) + var(--weg)); padding: .5rem 0; font-size: var(--t2); line-height: 1.2; color: var(--grau); } .uhr__rand b { color: var(--schwarz); }
@@ -4667,7 +4667,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 /* Fotos aus dem Lager: Archivbild auf einem Spielzettel und auf der Seite eines Gladbachers ohne eigenes Foto */
 .zettel__foto--archiv b { color: #fff; }
 @media (min-width: 22.41rem) { .uhr li > span { min-width: 6.5rem; } }
-@media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; } .uhr li:has(> .gesicht) > span { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
+@media (min-width: 22.41rem) and (max-width: 39.99rem) { .uhr li:has(> .gesicht) { right: 0; gap: .5rem; } .uhr li:has(> .gesicht) > span { min-width: 5.9rem; } .uhr .gesicht { margin-left: auto; } }
 .uhr .gesicht { flex: none; width: 2.25rem; height: 2.25rem; object-fit: cover; }
 @media (max-width: 22.4rem) { .uhr .gesicht { display: none; } }
 /* Kein freies Foto: Dann steht dort der Anfangsbuchstabe, damit die Namen trotzdem untereinander stehen. */
