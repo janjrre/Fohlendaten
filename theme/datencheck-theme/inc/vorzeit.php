@@ -121,7 +121,7 @@ function dct_vorzeit_mehr( $jahr ) {
 	$alle ??= array(
 		1949 => array(
 			'kopf'   => 'Zweiter, und das reichte',
-			'bank'   => 'Als Trainer nennen die Quellen Werner Sottong, andere schon [heinz-ditgens|Heinz Ditgens] und Paul Pohl.',
+			'bank'   => 'Trainer waren [heinz-ditgens|Heinz Ditgens] und Paul Pohl.',
 			'text'   => array(
 				'Die 2. Liga West gab es in diesem Jahr zum ersten Mal, zwei Gruppen mit je 16 Vereinen. Gladbach wurde in seiner Gruppe Zweiter hinter den Sportfreunden Katernberg. Beide stiegen auf. Aus der anderen Gruppe kamen Fortuna Düsseldorf und der Nachbar mit, der Rheydter SV.',
 				'Am 14. Mai 1950 stand der Aufstieg fest. Seit dem Sommer davor durfte der Verein seine Spieler bezahlen, sie hießen Vertragsspieler.',
@@ -130,7 +130,7 @@ function dct_vorzeit_mehr( $jahr ) {
 		),
 		1950 => array(
 			'kopf'    => 'Zwei Punkte, die nicht zählten',
-			'bank'    => 'Trainer waren [heinz-ditgens|Heinz Ditgens] und Paul Pohl.',
+			'bank'    => 'Trainer war Werner Sottong. Er kam von Rot-Weiß Oberhausen.',
 			'text'    => array(
 				'Am 3. September 1950 verlor Gladbach 0:5 gegen Borussia Dortmund. Später kam heraus, dass Dortmund einen Spieler ohne Spielberechtigung eingesetzt hatte. Gladbach bekam beide Punkte am grünen Tisch, die Tore fielen weg.',
 				'Ohne diese zwei Punkte wäre Gladbach nicht Vierzehnter geworden, sondern Fünfzehnter. So eine Entscheidung durfte aber nicht über den Abstieg bestimmen. Deshalb musste ein Entscheidungsspiel her, am 6. Mai 1951 in Köln gegen Alemannia Aachen. Gladbach verlor 1:5. Aachen ging in die Relegation und blieb drin, Gladbach stieg ab. Auch Rot-Weiß Oberhausen musste dorthin und verlor den Platz an Schwarz-Weiß Essen.',
@@ -304,7 +304,7 @@ function dct_vorzeit_text( $text ) {
 	return preg_replace_callback( '/\{([^}]+)\}/u', fn( $m ) => dct_bank_link( $m[1] ), $text );
 }
 
-/** Die Trainer einer dieser Spielzeiten der Reihe nach. 1949 und 1950 widersprechen sich die Quellen, da bleibt die Liste leer. */
+/** Die Trainer einer dieser Spielzeiten der Reihe nach. */
 function dct_vorzeit_trainer( $jahr ) {
 	$aus = array();
 	foreach ( dct_vorzeit_baenke() as $b ) {
@@ -312,20 +312,21 @@ function dct_vorzeit_trainer( $jahr ) {
 			$aus[] = implode( ' und ', $b['wer'] );
 		}
 	}
-	return 1949 === $jahr ? array() : array_merge( $aus, 1963 === $jahr ? array( 'Hennes Weisweiler' ) : array() );
+	return array_merge( $aus, 1963 === $jahr ? array( 'Hennes Weisweiler' ) : array() );
 }
 
 /**
  * Die Trainer von 1946 bis zum Aufstieg in die Bundesliga. „von“ und „bis“ sind Spielzeiten.
  *
- * Die Reihe steht bei Wikipedia unter „Namen und Zahlen“. Für 1949/50 nennt der Vereinsartikel dort schon Ditgens und Pohl.
+ * Die Reihe steht bei Wikipedia unter „Namen und Zahlen“. Nur 1949/50 und 1950/51 sind dort vertauscht: Sottong trainierte 1949/50 noch Oberhausen (Quelle: RWO-Chronik),
+ * und die Artikel von Schicks, Aben, Wicken und Grunert nennen Ditgens beim Aufstieg 1950 und Sottong danach.
  */
 function dct_vorzeit_baenke() {
 	$b = fn( $wer, $von, $bis, $zeit, $erfolg = '', $satz = '' ) => compact( 'wer', 'von', 'bis', 'zeit', 'erfolg', 'satz' );
 	return array(
 		$b( array( 'Hans Krätschmer' ), 1946, 1948, '1946 bis 1949', 'Meister der Bezirksliga 1947' ),
-		$b( array( 'Werner Sottong' ), 1949, 1949, '1949 bis 1950', 'Aufstieg 1950', 'Manche nennen für dieses Jahr schon seine beiden Nachfolger.' ),
-		$b( array( 'Heinz Ditgens', 'Paul Pohl' ), 1950, 1950, '1950 bis 1951', 'Abstieg 1951', 'Beide hatten früher selbst für Gladbach gespielt.' ),
+		$b( array( 'Heinz Ditgens', 'Paul Pohl' ), 1949, 1949, '1949 bis 1950', 'Aufstieg 1950', 'Beide hatten früher selbst für Gladbach gespielt.' ),
+		$b( array( 'Werner Sottong' ), 1950, 1950, '1950 bis 1951', 'Abstieg 1951', 'Er kam von Rot-Weiß Oberhausen. In der Trainerliste bei Wikipedia stehen er und seine Vorgänger umgekehrt.' ),
 		$b( array( 'Fritz Pliska' ), 1951, 1952, '1951 bis 1953', 'Aufstieg 1952', 'Er spielte auch selbst mit.' ),
 		$b( array( 'Fritz Silken' ), 1953, 1954, '1953 bis 1955' ),
 		$b( array( 'Klaus Dondorf' ), 1955, 1956, '1955 bis 1957', 'Abstieg 1957', 'Im zweiten Jahr kassierte Gladbach 112 Gegentore.' ),

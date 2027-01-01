@@ -57,6 +57,7 @@ $dct_pass     = array_filter( array(
 	'Karten'               => $dct_s['gelb'] || $dct_s['rot'] ? implode( ', ', array_filter( array( $dct_s['gelb'] ? $dct_s['gelb'] . "\u{a0}Gelbe" : '', $dct_s['rot'] ? $dct_s['rot'] . "\u{a0}Platzverweis" . ( $dct_s['rot'] > 1 ? 'e' : '' ) : '' ) ) ) : '',
 	'Höchsttempo'          => $dct_s['tempo'] ? dct_spieler_zahl( $dct_s['tempo'], 1 ) . "\u{a0}km/h" : '',
 	'Laufweg je 90 Minuten' => $dct_s['km'] && $dct_s['min'] >= 90 ? dct_spieler_zahl( $dct_s['km'] / $dct_s['min'] * 90, 1 ) . "\u{a0}km" : '',
+	'WM und EM'            => implode( ', ', array_map( fn( $t ) => str_replace( ' ', "\u{a0}", $t ), dct_gladbacher()[ dct_spieler_gladbacher( $dct_s['id'] ) ]['t'] ?? array() ) ),
 	'Früher bei'           => implode( ', ', $dct_s['vereine'] ),
 ) );
 ?>

@@ -326,6 +326,31 @@ function dct_tb_turniere() {
 	);
 }
 
+/** „Gladbachs Rekorde“: das 12:0 als Treppe, eine Stufe je Tor. */
+function dct_tb_rekorde() {
+	$s    = dct_rekord_hoechster();
+	$tore = $s ? dct_rekord_tore( $s ) : array();
+	if ( count( $tore ) < 5 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Gladbachs Rekorde',
+		'rubrik' => 'Höchste Siege, Aufholjagden, Serien',
+		'jahr'   => '',
+		'fuss'   => 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ', eine Stufe je Tor',
+		'rechts' => function ( $bild ) use ( $tore, $s ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$h = 590 / count( $tore );
+			foreach ( $tore as $i => $t ) {
+				$x = 600 + $t[0] * 600 / 93;
+				dct_tb_flaeche( $bild, $x, 630 - ( $i + 1 ) * $h, 1200 - $x, $h + 1, '#00803c' );
+			}
+			dct_tb_text( $bild, $s['tore'] . ':' . $s['gegen'], 'titel', 150, 640, 200, '#46c983' );
+		},
+		'spur'   => array( $s['tore'], $s['gegen'], $tore ),
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Seite „Gladbacher bei WM und EM“: wer während eines Turniers in Gladbach unter Vertrag stand und mitfuhr.
+ * Seite „Gladbacher bei WM und EM“: wer während eines Turniers für Gladbach spielte, auch auf Leihbasis, und mitfuhr.
  * Die Kader stehen in daten/turniere.json, gebaut von werkzeuge/turniere.py aus den Kaderlisten bei Wikipedia.
  */
 defined( 'ABSPATH' ) || exit;
@@ -105,7 +105,7 @@ function dct_turnier_satz( $k ) {
 		'wm2010' => 'Algerien und die USA waren in derselben Gruppe. Die USA gewannen das Spiel 1:0.',
 		'em2012' => 'Im Viertelfinale traf Reus beim 4:2 gegen Griechenland. Sein Wechsel nach Dortmund stand da seit Januar fest.',
 		'wm2014' => 'Kramer stand im Finale in der Elf. Nach einer halben Stunde musste er mit einer Gehirnerschütterung raus.',
-		'wm2018' => 'Beim 2:2 gegen Costa Rica schoss Drmić ein Tor für die Schweiz. In der Nachspielzeit prallte ein Elfmeter von der Latte an Sommers Rücken und von dort ins Netz.',
+		'wm2018' => 'Beim 2:2 gegen Costa Rica schoss Drmić ein Tor für die Schweiz. In der Nachspielzeit prallte ein Elfmeter von der Latte an Sommer und von dort ins Netz.',
 		'em2020' => 'Im Achtelfinale trafen sich zwei Kollegen im Elfmeterschießen. Thuram verwandelte für Frankreich, dann hielt Sommer den Schuss von Kylian Mbappé, und die Schweiz war weiter.',
 		'wm2022' => 'Itakura schlug den Pass zu Japans Siegtor gegen Deutschland. Im Finale bereitete Thuram das 2:2 von Kylian Mbappé vor, Frankreich verlor im Elfmeterschießen.',
 	);
@@ -148,23 +148,20 @@ function dct_turnier_spieler( $x ) {
 function dct_turniere_html() {
 	$html = '';
 	$leer = array();
-	$weg  = function () use ( &$leer, &$html ) {
-		$html .= $leer ? '<li class="turnier__leer"><p>' . esc_html( dct_aufzaehlung( $leer ) . ': kein Gladbacher dabei.' ) . '</p></li>' : '';
-		$leer  = array();
-	};
+	$weg  = fn( $ohne ) => $ohne ? '<li class="turnier__leer"><p>' . esc_html( dct_aufzaehlung( $ohne ) . ': kein Gladbacher dabei.' ) . '</p></li>' : '';
 	foreach ( dct_turniere() as $t ) {
 		if ( ! $t['leute'] ) {
 			$leer[] = $t['art'] . "\u{a0}" . $t['jahr'];
 			continue;
 		}
-		$weg();
+		$html .= $weg( $leer );
+		$leer  = array();
 		$satz  = dct_turnier_satz( $t['k'] );
 		$html .= '<li id="' . esc_attr( $t['k'] ) . '"' . ( $t['titel'] ? ' class="ist-titel"' : '' ) . '><div class="turnier__wann"><h3><span>' . esc_html( $t['art'] ) . '</span> ' . (int) $t['jahr'] . '</h3><p>' . esc_html( $t['ort'] ) . '</p>'
 			. ( $t['titel'] ? '<p class="turnier__titel">' . 'Titel für ' . esc_html( $t['sieger'] ) . '</p>' : '' ) . '</div><div class="turnier__wer"><ul>' . implode( '', array_map( 'dct_turnier_spieler', $t['leute'] ) ) . '</ul>'
 			. ( $satz ? '<p class="turnier__satz">' . esc_html( $satz ) . '</p>' : '' ) . '</div></li>';
 	}
-	$weg();
-	return '<ol class="turnier__liste">' . $html . '</ol>';
+	return '<ol class="turnier__liste">' . $html . $weg( $leer ) . '</ol>';
 }
 
 /** Wie oft jeder mitfuhr, die meisten zuerst: Kennung => Liste aus „WM 1974“. */

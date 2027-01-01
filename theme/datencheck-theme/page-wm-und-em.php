@@ -29,7 +29,7 @@ while ( have_posts() ) :
 		</header>
 		<section class="turnier__alle" aria-labelledby="w-alle">
 			<h2 class="ueberschrift" id="w-alle">Turnier für Turnier</h2>
-			<p class="unterzeile">Gezählt wird, wer beim Turnier in Gladbach unter Vertrag stand oder ausgeliehen war.</p>
+			<p class="unterzeile">Gezählt wird, wer damals für Gladbach spielte, auch auf Leihbasis. Wer gerade an einen anderen Verein verliehen war, fehlt.</p>
 			<?php echo dct_turniere_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 		<div class="turnier__mitte">

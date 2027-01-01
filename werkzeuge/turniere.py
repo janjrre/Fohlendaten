@@ -21,7 +21,8 @@ VEREIN = {('em1972', 'horst-koeppel'): 'VfB Stuttgart'}
 # Vereine, wie man sie hier nennt.
 KLUB = {'Bayern Munich': 'FC Bayern', 'Valencia': 'FC Valencia', 'Internazionale': 'Inter Mailand', 'Nantes': 'FC Nantes', 'Lyngby': 'Lyngby BK', 'Udinese': 'Udinese Calcio'}
 GLEICH = {'ulrich stielike': 'uli-stielike', 'karl delhaye': 'karl-del-haye', 'jens fritz castrop': 'jens-castrop',
-          'ihor belanov': 'igor-belanow', 'andriy voronin': 'andrij-woronin'}
+          'ihor belanov': 'igor-belanow', 'andriy voronin': 'andrij-woronin', 'yukhym konoplya': 'yukhym-konoplia',
+          'philipp degen': None}  # Davids Zwillingsbruder, am selben Tag geboren
 
 
 def schlicht(name):
