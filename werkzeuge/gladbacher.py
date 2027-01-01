@@ -139,6 +139,25 @@ def stationen(vereine):
     return klar
 
 
+def berichtigt(v, neu, name):
+    """Geprüfte Nachträge zu den Vereinen: weg [[Verein, ab]], ende [[Verein, ab, bis]], dazu [[Verein, von, bis, Spiele, Tore, Leihe]]."""
+    for was in ('weg', 'ende'):
+        for z in neu.get(was, []):
+            treffer = [x for x in v if x[:2] == z[:2]]
+            if len(treffer) != 1:
+                print('Station nicht gefunden:', name, z)
+            elif was == 'weg':
+                v.remove(treffer[0])
+            else:
+                treffer[0][2] = z[2]
+    for z in neu.get('dazu', []):
+        if any(x[:2] == z[:2] for x in v):
+            print('Station schon da:', name, z)
+        else:
+            v.append(list(z))
+    return sorted(v, key=lambda x: x[1]) if neu else v
+
+
 def gegen_uns(e, spiele, blaetter):
     """Tore gegen Gladbach, geschossen für einen anderen Verein: [Tag, Verein, Minute, Stand, Elfmeter]."""
     nach, aus = gleich(e['n'].split()[-1]), {}
@@ -292,6 +311,7 @@ def bauen(ordner, schuetzen):
         e['v'] = stationen(vereine)
         for v in e['v']:
             v[1:3] = f.get('stationen', {}).get(v[0], v[1:3])
+        e['v'] = berichtigt(e['v'], f.get('vereine', {}), e['n'])
         e['gg'] = gegen_uns(e, spiele_je, blaetter)
         if f.get('nationalelf'):
             e['e'] = f['nationalelf']

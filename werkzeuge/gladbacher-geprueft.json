@@ -1762,7 +1762,58 @@
     null
    ]
   ],
-  "wiki": "Elias_Kachunga"
+  "wiki": "Elias_Kachunga",
+  "vereine": {
+   "ende": [
+    [
+     "FC Ingolstadt 04",
+     2015,
+     2016
+    ]
+   ],
+   "dazu": [
+    [
+     "Huddersfield Town",
+     2016,
+     2020,
+     117,
+     16,
+     0
+    ],
+    [
+     "Sheffield Wednesday",
+     2020,
+     2021,
+     27,
+     0,
+     0
+    ],
+    [
+     "Bolton Wanderers",
+     2021,
+     2023,
+     72,
+     2,
+     0
+    ],
+    [
+     "Cambridge United",
+     2023,
+     2026,
+     96,
+     12,
+     0
+    ],
+    [
+     "Solihull Moors",
+     2026,
+     null,
+     null,
+     null,
+     0
+    ]
+   ]
+  }
  },
  "enrico-gaede": {
   "position": "Mittelfeld",
@@ -7259,8 +7310,7 @@
   "bundesliga": [
    6,
    1
-  ],
-  "wiki": "Oscar_Fraulo"
+  ]
  },
  "oscar-wendt": {
   "position": "Abwehr",

@@ -12,6 +12,7 @@
 /minute-fuer-minute/ alt
 /torjaeger/ alt
 /juengste-torschuetzen/ alt
+/kamen-und-gingen/ alt
 /gladbacher/ alt
 /gladbacher/jupp-heynckes/ alt
 /gladbacher/uwe-kamps/ alt

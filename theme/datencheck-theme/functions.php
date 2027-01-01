@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.88.0' );
+define( 'DCT_VERSION', '4.89.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/felder.php';
@@ -66,6 +66,7 @@ require get_template_directory() . '/inc/uebergang.php';
 require get_template_directory() . '/inc/album.php';
 require get_template_directory() . '/inc/mannschaft.php';
 require get_template_directory() . '/inc/fohlen.php';
+require get_template_directory() . '/inc/wechsel.php';
 require get_template_directory() . '/inc/bildrechte.php';
 require get_template_directory() . '/inc/begriffe-bilder.php';
 require get_template_directory() . '/inc/begriffe.php';

@@ -207,6 +207,49 @@ function dct_mannschaft_punkte( $jahr ) {
 	return '<div class="altersband" aria-hidden="true"><p>So alt war der Kader im Schnitt in jeder Spielzeit</p><div>' . $html . '<b>' . $oben . '</b><b>' . $unten . '</b></div><p><span>' . dct_zeit_name( $erst ) . '</span><span>' . dct_zeit_name( array_key_last( $alle ) ) . '</span></p></div>';
 }
 
+/** Der Verein vor oder nach einer Gladbacher Zeit, ohne zweite Mannschaften. Wer nur geliehen war, kam von seinem Verein und ging dorthin zurück. Zurück kommt array( Verein, Jahr, geliehen ), fehlt der Verein in den Daten, ist er leer. */
+function dct_mannschaft_verein( $e, $jahr, $neu ) {
+	$zeit  = array_filter( $e['z'], fn( $z ) => in_array( $neu ? $z[0] : $z[1], array( $jahr, $jahr + 1 ), true ) );
+	$z     = $neu ? reset( $zeit ) : end( $zeit );
+	$alle  = array_filter( $z ? $e['v'] : array(), fn( $v ) => ! $v[5] && ! str_ends_with( $v[0], ' II' ) && ! str_contains( $v[0], 'Mönchengladbach' ) );
+	$leihe = array_filter( $alle, fn( $v ) => $v[1] < $z[0] && $v[2] && $z[1] && $v[2] > $z[1] );
+	$da    = $leihe ? $leihe : array_filter( $alle, fn( $v ) => $neu ? $v[1] < $z[0] && ( ! $v[2] || $v[2] >= $z[0] - 1 ) : $v[1] >= $z[1] && $v[1] <= $z[1] + 1 );
+	usort( $da, fn( $a, $b ) => $neu || $leihe ? array( $b[1], $b[2] ) <=> array( $a[1], $a[2] ) : $a[1] <=> $b[1] );
+	return array( $da ? $da[0][0] : '', $z ? $z[ $neu ? 0 : 1 ] : null, (bool) $leihe );
+}
+
+/** Wer neu kam und wer danach ging: je array( Eckdaten, Verein, Jahr, geliehen ), die mit den meisten Spielen zuerst. */
+function dct_mannschaft_wechsel( $jahr ) {
+	$aus = array( array(), array() );
+	foreach ( dct_mannschaft( $jahr ) as $x ) {
+		foreach ( array( $jahr - 1, $jahr + 1 ) as $i => $nachbar ) {
+			if ( ! in_array( $nachbar, $x[0]['j'], true ) ) {
+				$aus[ $i ][] = array( $x[0], ...dct_mannschaft_verein( $x[0], $jahr, 0 === $i ) );
+			}
+		}
+	}
+	return $aus;
+}
+
+/** Kamen und gingen als zwei Listen. Wer ohne Verein in den Daten steht, kommt in einen Satz darunter. */
+function dct_mannschaft_wechsel_html( $jahr ) {
+	$html = '';
+	foreach ( dct_mannschaft_wechsel( $jahr ) as $i => $alle ) {
+		$mit  = array_filter( $alle, fn( $x ) => '' !== $x[1] );
+		$ohne = array_map( fn( $x ) => dct_gladbacher_link( $x[0] ), array_values( array_filter( $alle, fn( $x ) => '' === $x[1] ) ) );
+		if ( ! $alle ) {
+			continue;
+		}
+		$html .= '<div><h3>' . ( $i ? 'Danach weg' : 'Neu im Kader' ) . '</h3>';
+		if ( $mit ) {
+			$html .= '<ul role="list">' . implode( '', array_map( fn( $x ) => '<li><p>' . dct_gladbacher_link( $x[0] ) . '</p><span><span class="screen-reader-text">' . ( $i ? 'zu: ' : 'von: ' ) . '</span>' . esc_html( $x[1] . ( $x[3] ? ( $i ? ', Leihe zu Ende' : ', geliehen' ) : '' ) ) . '</span></li>', $mit ) ) . '</ul>';
+		}
+		$html .= $ohne ? '<p class="saisonkader__ohne">' . ( $mit ? 'Außerdem ' : '' ) . dct_aufzaehlung( $ohne ) . '.</p>' : '';
+		$html .= '</div>';
+	}
+	return $html ? '<div class="saisonkader__wechsel" id="z-wechsel">' . $html . '</div>' : '';
+}
+
 /** Der Abschnitt mit dem Kader: Porträts, soweit es freie gibt, das Alter und der Trainer. */
 function dct_mannschaft_html( $z ) {
 	$alle = empty( $z['neu'] ) ? dct_mannschaft( $z['jahr'] ) : array(); // Den heutigen Kader zeigt die Seite „Kader“.
@@ -247,7 +290,7 @@ function dct_mannschaft_html( $z ) {
 	}
 	$mittel = number_format( dct_mannschaft_schnitte()[ $z['jahr'] ], 1, ',', '.' );
 	return '<section class="saisonkader" aria-labelledby="z-mannschaft"><div class="saisonkader__kopf"><div><h2 class="ueberschrift" id="z-mannschaft">' . esc_html( 'Der Kader: ' . count( $alle ) . ' Mann, im Schnitt ' . $mittel . ' Jahre alt' ) . '</h2><p>'
-		. esc_html( dct_mannschaft_rang( $z['jahr'] ) . ' Der Jüngste war ' . $jung[0]['n'] . ' mit ' . $jung[1] . ', der Älteste ' . $lang[0]['n'] . ' mit ' . $lang[1] . '.' ) . '</p></div>' . dct_mannschaft_punkte( $z['jahr'] ) . '</div><div class="saisonkader__teile">' . $html . '</div><p class="klein">'
+		. esc_html( dct_mannschaft_rang( $z['jahr'] ) . ' Der Jüngste war ' . $jung[0]['n'] . ' mit ' . $jung[1] . ', der Älteste ' . $lang[0]['n'] . ' mit ' . $lang[1] . '.' ) . '</p></div>' . dct_mannschaft_punkte( $z['jahr'] ) . '</div><div class="saisonkader__teile">' . $html . '</div>' . dct_mannschaft_wechsel_html( $z['jahr'] ) . '<p class="klein">'
 		. 'Alter am 1. August. Hier stehen alle, die in dieser Saison zum Kader gehörten und irgendwann ein Pflichtspiel für Gladbach machten. Daten: Wikidata (CC0) und Wikipedia.' . dct_lager_portraet_satz() . '</p>'
 		. ( dct_seite_url( 'gladbacher' ) ? '<p><a class="pfeil" href="' . esc_url( dct_seite_url( 'gladbacher' ) ) . '">Alle Gladbacher</a></p>' : '' ) . '</section>';
 }

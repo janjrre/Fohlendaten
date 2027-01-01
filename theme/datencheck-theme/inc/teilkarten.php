@@ -251,6 +251,37 @@ function dct_tb_fohlen() {
 	);
 }
 
+/** „Kamen und gingen“: je Spielzeit oben die Neuen, unten die Abgänge. */
+function dct_tb_wechsel() {
+	$zeiten = array_map( fn( $w ) => array( count( $w[0] ), count( $w[1] ) ), array_values( dct_wechsel_zeiten() ) );
+	$oben   = max( array_column( $zeiten, 0 ) );
+	$unten  = max( array_column( $zeiten, 1 ) );
+	if ( count( $zeiten ) < 40 || $oben < 5 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Kamen und gingen',
+		'rubrik' => 'Woher Gladbachs Spieler kamen und wohin sie gingen',
+		'jahr'   => '',
+		'fuss'   => "Jede Spalte ist eine Spielzeit seit 1965. Grün\u{a0}die Neuen, grau\u{a0}die Abgänge",
+		'rechts' => function ( $bild ) use ( $zeiten, $oben, $unten ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$b = 536 / count( $zeiten );
+			$h = 556 / ( $oben + $unten );
+			$m = 34 + $oben * $h;
+			foreach ( $zeiten as $i => $z ) {
+				for ( $n = 0; $n < $z[0]; $n++ ) {
+					dct_tb_flaeche( $bild, 632 + $i * $b, $m - ( $n + 1 ) * $h, $b - 1.6, $h - 3, '#00803c' );
+				}
+				for ( $n = 0; $n < $z[1]; $n++ ) {
+					dct_tb_flaeche( $bild, 632 + $i * $b, $m + 6 + $n * $h, $b - 1.6, $h - 3, '#93a098' );
+				}
+			}
+		},
+		'spur'   => $zeiten,
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );

@@ -11,6 +11,7 @@ $dct_vor   = dct_spieler_texte()[''];
 $dct_tore  = fn( $s ) => implode( '', array( $s['t'] ? ', ' . dct_menge( $s['t'], 'Tor', 'Tore' ) : '', $s['v'] ? ', ' . dct_menge( $s['v'], 'Vorlage', 'Vorlagen' ) : '' ) );
 $dct_noten = dct_spieler_hat( 'note' );
 $dct_dann  = dct_spieler_vergleich_url( '' );
+$dct_bild  = 'mannschaft-' . dct_spielzeit_von( (int) wp_date( 'Ymd' ) ); // Mannschaftsfoto der laufenden Saison, wenn es eins mit freier Lizenz gibt
 $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $dct_daten['spiele'][0][0] ?? '' ) );
 ?>
 <main id="main" class="profis" style="--n:<?php echo count( dct_spieler_liga() ); ?>">
@@ -20,6 +21,7 @@ $dct_fort  = array_filter( $dct_daten['ehemalige'], fn( $s ) => $s['bis'] >= ( $
 		<?php if ( $dct_vor ) : ?><div class="titelkopf__satz"><?php echo wp_kses_post( $dct_vor ); ?></div><?php endif; ?>
 		<?php if ( $dct_dann ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_dann ); ?>">Zwei Spieler vergleichen</a></p><?php endif; ?>
 	</header>
+	<?php if ( dct_lager_foto( $dct_bild ) ) : ?><figure class="profis__bild"><?php echo dct_foto_html( $dct_bild, '(min-width: 84rem) 76rem, 92vw', '', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( $dct_bild ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 	<?php if ( ! $dct_alle ) : ?><p class="profis__leer">Die Zahlen zum Kader werden gerade neu ausgezählt. Bald stehen hier wieder alle Spieler.</p><?php else : ?>
 	<section class="profis__liste" aria-label="Alle Spieler">
 		<p class="trainer__sort mit-js" role="group" aria-label="Reihenfolge"><button type="button" data-sort="teil" aria-pressed="true">Position</button><button type="button" data-sort="min" aria-pressed="false">Minuten</button><?php if ( $dct_noten ) : ?><button type="button" data-sort="note" aria-pressed="false">Note</button><?php else : ?><button type="button" data-sort="tore" aria-pressed="false">Tore</button><?php endif; ?><button type="button" data-sort="alter" aria-pressed="false">Alter</button><button type="button" data-sort="vertrag" aria-pressed="false">Vertrag</button></p>

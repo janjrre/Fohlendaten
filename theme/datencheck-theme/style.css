@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.88.0
+Version: 4.89.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -69,7 +69,7 @@ h1, h2, h3, h4 { font-family: var(--titel); font-weight: 900; line-height: 1; le
 /* Als Raster, weil Safari bis 18 den Zeilenausgleich auslässt, sobald im selben Absatz ein Link oder ein ::after steht. */
 :is(h1, h2, h3) > a:not(:has(*)), .auftakt h1:has(> .screen-reader-text:only-child) { display: grid; grid-template-columns: minmax(0, 1fr); }
 img, svg { display: block; max-width: 100%; }
-img { height: auto; }
+img { height: auto; } img[loading="lazy"] { background: #8d9a9226; } /* Die Fläche ist sofort da, bevor das Foto geladen ist. */
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07em; }
 button, input, textarea { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
@@ -3636,6 +3636,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .profi__liste summary { min-height: 2.75rem; padding: .5rem 0 .5rem 1.375rem; text-indent: -1.375rem; text-wrap: balance; font: 900 var(--g3)/1.05 var(--titel); cursor: pointer; }
 .profi__liste ol { margin: .5rem 0 1.5rem; } .profi__liste .klein { margin-top: 1rem; font-weight: 400; }
 
+.profis__bild { padding: 0 var(--seite) 2rem; background: var(--schwarz); color: var(--d-text); } .profis__bild img { display: block; width: 100%; height: auto; } .profis__bild figcaption { margin-top: .6rem; font-size: var(--t2); line-height: 1.4; } .profis__bild figcaption :is(span, small), .profis__bild a { color: inherit; } .profis__bild :focus-visible { outline-color: #fff; }
 .profis__liste { padding: 2rem var(--seite) 1rem; } .profis__leer { max-width: 40rem; padding: 2.5rem var(--seite) 4rem; font-size: var(--t4); line-height: 1.5; }
 .profis__liste .trainer__sort button { flex: 0 1 auto; padding: 0 clamp(.35rem, 12vw - 2.35rem, 1rem); } @media (max-width: 29.99rem) { .profis__liste .trainer__sort button { flex-grow: 1; } } .profis__liste h2 { font-size: var(--g4); } .profis__liste > .klein { margin-top: 1rem; }
 .profis__liste [data-hinweis] { margin-top: 1rem; }
@@ -4772,12 +4773,20 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .saisonkader ul { display: grid; gap: 0 1.25rem; list-style: none; }
 .saisonkader li { display: grid; align-items: center; column-gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--linie); }
 .saisonkader .hat-gesicht { grid-template-columns: 3.25rem minmax(0, 1fr); } .saisonkader .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
-.saisonkader li p { font-weight: 600; line-height: 1.25; -webkit-hyphens: auto; hyphens: auto; } .saisonkader li small { display: block; margin-top: .1rem; font-size: var(--t2); font-weight: 400; color: var(--grau); }
+.saisonkader li p { font-weight: 600; line-height: 1.25; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; hyphenate-limit-chars: 12 5 5; } .saisonkader li small { display: block; margin-top: .1rem; font-size: var(--t2); font-weight: 400; color: var(--grau); }
 .saisonkader .klein { max-width: 60em; } .saisonkader .pfeil { margin-top: .75rem; }
 @media (min-width: 22.5rem) and (max-width: 59.99rem) { .saisonkader ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 40rem) and (max-width: 59.99rem) { .saisonkader ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Auf dem Handy stehen zwei Namen nebeneinander. Mit kleinerem Porträt und schmalerer Schrift passt fast jeder ohne Trennung. */
+@media (min-width: 18.01em) and (max-width: 29.99rem) { .saisonkader ul { column-gap: 1rem; } .saisonkader li { column-gap: .6rem; } .saisonkader .hat-gesicht { grid-template-columns: 2.75rem minmax(0, 1fr); } .saisonkader .gesicht { width: 2.75rem; height: 2.75rem; } .saisonkader li p { font-stretch: 84%; } }
 @media (min-width: 60rem) { .saisonkader { padding-block: 3rem; } .saisonkader__kopf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: end; } .saisonkader__teile { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; align-items: start; } }
 @media (max-width: 18em) { .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .saisonkader .gesicht { display: none; } }
+/* Kamen und gingen: links der Name, rechts der Verein. */
+.saisonkader__wechsel { display: grid; gap: 2rem; margin: 2.5rem 0 1.75rem; } .saisonkader .saisonkader__wechsel ul { grid-template-columns: minmax(0, 1fr); }
+.saisonkader .saisonkader__wechsel li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; column-gap: 1rem; } .saisonkader__wechsel li > span { font-size: var(--t3); line-height: 1.35; color: var(--grau); text-wrap: balance; }
+.saisonkader__ohne { margin-top: .75rem; font-size: var(--t3); color: var(--grau); text-wrap: pretty; } .saisonkader__ohne a { color: var(--schwarz); }
+@media (min-width: 40rem) { .saisonkader__wechsel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 18em) { .saisonkader .saisonkader__wechsel li { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .altersband i { forced-color-adjust: none; background: GrayText; } .altersband .ist-hier { background: CanvasText; } }
 @media print { .altersband { display: none; } .saisonkader { padding: 1rem 0; background: none; } .saisonkader .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .zeit__foto { max-width: 9cm; break-inside: avoid; } .zeit__foto * { color: #000 !important; } }
 
@@ -4838,6 +4847,47 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .fohlen__listen .hat-gesicht { grid-template-columns: minmax(0, 1fr); } .fohlen__listen li { min-height: 0; } .fohlen :is(.fohlen__listen, .fohlen__jahre) .gesicht { display: none; } .fohlen__jahre li { grid-template-columns: 2rem minmax(0, 1fr); } .fohlen__achse span:nth-child(even) { display: none; } }
 @media (forced-colors: active) { :is(.fohlen__bild, .fohlen__legende, .fohlen__klein) { forced-color-adjust: none; background: #0a1210; color: #fff; } .fohlen__balken i { forced-color-adjust: none; background: CanvasText; } }
 @media print { .fohlen__kopf { padding: 0; background: none; } .fohlen__kopf :is(h1, h2, p, li, span, a) { color: #000 !important; } .fohlen__punkte { height: 9cm; } .fohlen__punkte .fohlen__eine { stroke: #000; } .fohlen__punkte .ist-jung { stroke: var(--gruen); } .fohlen__legende li::before, .fohlen__balken i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .fohlen > :not(.fohlen__kopf) { padding: 1rem 0 0; } .fohlen li { break-inside: avoid; } }
+
+/* ---------- Kamen und gingen ---------- */
+.kommen__kopf { padding: 2rem var(--seite) 2.5rem; background: var(--schwarz); color: #fff; } .kommen__kopf :focus-visible { outline-color: #fff; }
+.kommen h1 { font-size: var(--g7); } .kommen .titelkopf__satz { max-width: 32em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
+.kommen > :not(.kommen__kopf) { padding: 2.75rem var(--seite) 0; } .kommen ol, .kommen ul { list-style: none; }
+.tausch__kopf { display: none; }
+.tausch { margin-top: 1.75rem; border-bottom: 1px solid var(--d-linie); } .tausch > li { border-top: 1px solid var(--d-linie); }
+.tausch summary { display: grid; gap: .5rem; padding: .9rem 0; list-style: none; cursor: pointer; } .tausch summary::-webkit-details-marker { display: none; }
+.tausch__name { grid-row: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem 1rem; } .tausch__name b { font: 900 var(--g2)/1.15 var(--titel); } .tausch__name > span { font-size: var(--t3); color: var(--d-text); }
+.tausch__name .winkel { display: inline-block; width: .5rem; height: .5rem; margin: 0 .2rem .15rem .55rem; border-width: .14rem .14rem 0 0; transform: rotate(135deg); } .tausch details[open] .winkel { margin-bottom: -.05rem; transform: rotate(-45deg); }
+.tausch__kacheln { display: grid; grid-auto-flow: column; grid-auto-columns: min(2.6rem, calc((100% - (var(--max) - 1) * 3px) / var(--max))); gap: 3px; min-height: 1px; }
+.tausch__kacheln i { display: block; aspect-ratio: 1; background: var(--gruen); border-bottom: 3px solid var(--gruen-hell); overflow: hidden; } .tausch__kacheln img { width: 100%; height: 100%; object-fit: cover; }
+.tausch__kacheln.ist-ging i { background: var(--d-nieder); border-color: var(--d-remis); }
+.tausch__namen { display: grid; gap: 1.5rem; padding: .25rem 0 1.5rem; } .tausch__namen h3 { font: 900 var(--g1)/1.1 var(--titel); } .tausch__namen ul { display: grid; gap: 0 1.5rem; margin-top: .35rem; } .tausch__namen li { padding: .35rem 0; } .tausch__namen a { color: #fff; } .tausch__namen small { font-size: var(--t2); color: var(--d-leise); }
+@media (hover: hover) { .tausch summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; } }
+@media (min-width: 40rem) { .tausch__namen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {
+	.kommen__kopf { padding-block: 3rem; }
+	.tausch__kopf { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem minmax(0, 1fr); gap: 1.25rem; margin-top: 2.25rem; font-weight: 600; color: var(--gruen-hell); } .tausch__kopf span:first-child { text-align: right; } .tausch__kopf span:last-child { grid-column: 3; color: var(--d-remis); }
+	.tausch { margin-top: .6rem; } .tausch summary { grid-template-columns: minmax(0, 1fr) 12.5rem minmax(0, 1fr); gap: 1.25rem; align-items: center; padding: .7rem 0; }
+	.tausch__name { grid-area: 1 / 2; display: block; text-align: center; } .tausch__name b { display: block; } .tausch .ist-kam { grid-area: 1 / 1; justify-content: end; } .tausch .ist-ging { grid-area: 1 / 3; }
+	.tausch__namen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15rem; } .tausch__namen ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tausch__namen > :only-child { grid-column: 1 / -1; }
+}
+.kommen__muenchen ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 1.25rem .75rem; margin-top: 1.25rem; } .kommen__muenchen .gesicht { width: 100%; max-width: 10rem; height: auto; aspect-ratio: 1; object-fit: cover; }
+.kommen__muenchen li { min-width: 0; padding-top: .6rem; border-top: 3px solid var(--schwarz); } .kommen__muenchen li p { min-height: 5.4rem; line-height: 1.3; font-size: var(--t3); } .kommen__muenchen li b { display: block; margin-bottom: .2rem; font: 900 var(--g3)/1 var(--titel); } .kommen__muenchen ol + p { max-width: 42em; margin-top: 1.5rem; }
+@media (min-width: 48rem) { .kommen__muenchen ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 75rem) { .kommen__muenchen ol { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+.rueckkehr { margin-top: 1.25rem; } .rueckkehr__achse { display: none; position: relative; height: 1.5rem; font-size: var(--t2); color: var(--grau); } .rueckkehr__achse span { position: absolute; top: 0; transform: translateX(-50%); }
+.rueckkehr li { display: grid; gap: .6rem .85rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--linie); } .rueckkehr .hat-gesicht { grid-template-columns: 3.25rem minmax(0, 1fr); } .rueckkehr .gesicht { width: 3.25rem; height: 3.25rem; object-fit: cover; }
+.rueckkehr li p:first-child { font-weight: 600; } .rueckkehr .klein { margin-top: .1rem; line-height: 1.4; }
+.rueckkehr__zeit { position: relative; grid-column: 1 / -1; height: 1rem; } .rueckkehr__zeit s { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--gegen); } .rueckkehr__zeit i { position: absolute; top: 0; height: 100%; background: var(--gruen); }
+@media (min-width: 60rem) { .rueckkehr li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 2rem; padding: 0; } .rueckkehr .hat-gesicht { grid-template-columns: 3.25rem minmax(0, calc((100% - 2rem) * 5 / 12 - 5.25rem)) minmax(0, 1fr); } .rueckkehr li > div:not(.rueckkehr__zeit), .rueckkehr .gesicht { margin: .7rem 0; } .rueckkehr__zeit { grid-column: auto; align-self: stretch; height: auto; background: repeating-linear-gradient(to right, transparent 0 var(--ab), var(--linie) var(--ab) calc(var(--ab) + 1px), transparent calc(var(--ab) + 1px) var(--schritt)); } .rueckkehr__zeit i { top: calc(50% - .6rem); height: 1.2rem; } .rueckkehr__achse { display: block; margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } }
+.umbruch { margin-top: 1.5rem; } .umbruch svg { display: block; width: 100%; height: 15rem; } .umbruch path { fill: var(--gruen); } .umbruch .ist-ging { fill: var(--gegen); } .umbruch p { position: relative; height: 1.5rem; margin-top: .4rem; font-size: var(--t2); color: var(--grau); } .umbruch p span { position: absolute; transform: translateX(-50%); }
+@media (min-width: 48rem) { .umbruch svg { height: 21rem; } }
+.kommen__listen { display: grid; gap: 2rem; margin-top: 2rem; } .kommen__listen h3 { padding-bottom: .5rem; border-bottom: 3px solid var(--schwarz); font: 900 var(--g2)/1.1 var(--titel); } .kommen__listen li { display: grid; grid-template-columns: minmax(2.6rem, max-content) minmax(0, 1fr); gap: 0 .75rem; align-items: baseline; padding: .6rem 0; border-bottom: 1px solid var(--linie); } .kommen__listen li b { font: 900 var(--g2)/1.1 var(--titel); }
+@media (min-width: 40rem) { .kommen__listen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; } }
+.kommen > .kommen__fuss { padding-bottom: 3rem; } .kommen__fuss .klein { max-width: 60em; margin-top: 1rem; }
+.umbruch__klein path { fill: #ffffff59; } .umbruch__klein .ist-da { fill: #fff; }
+@media (max-width: 18em) { .umbruch p span:nth-child(even) { display: none; } }
+@media (forced-colors: active) { .tausch__kacheln, .rueckkehr__zeit, .umbruch path { forced-color-adjust: none; } }
+@media print { .kommen__kopf { background: none; color: #000; } .kommen__kopf * { color: #000 !important; } .tausch__kacheln { display: none; } }
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {

@@ -1328,6 +1328,17 @@ $t_ms = dct_mannschaft_schnitte();
 $t_ml = array_filter( array_keys( $t_ms ), fn( $j ) => count( dct_mannschaft( $j ) ) < 14 || ! array_filter( dct_mannschaft( $j ), fn( $x ) => 'Tor' === $x[0]['p'] ) || array_filter( dct_mannschaft( $j ), fn( $x ) => null !== $x[1] && ( $x[1] < 15 || $x[1] > 42 ) ) );
 $pruefe( 'Kader je Spielzeit: 61 Spielzeiten, überall Torhüter, niemand unter 15 oder über 42', array( count( $t_ms ), array_values( $t_ml ) ), array( 61, array() ) );
 $pruefe( 'Kader 1974/75: Vogts, Heynckes und Bonhof dabei, Netzer nicht mehr', array_map( fn( $id ) => in_array( $id, array_map( fn( $x ) => $x[0]['id'], dct_mannschaft( 1974 ) ), true ), array( 'berti-vogts', 'jupp-heynckes', 'rainer-bonhof', 'guenter-netzer' ) ), array( true, true, true, false ) );
+$t_mw = fn( $jahr, $i ) => array_column( array_map( fn( $x ) => array( $x[0]['id'], $x[1] ), dct_mannschaft_wechsel( $jahr )[ $i ] ), 1, 0 );
+$pruefe( 'Kamen und gingen: Simonsen kam 1972 aus Vejle, Netzer ging 1973 zu Real Madrid, Fink kam 2011 von Beşiktaş', array( $t_mw( 1972, 0 )['allan-simonsen'] ?? '', $t_mw( 1972, 1 )['guenter-netzer'] ?? '', $t_mw( 2011, 0 )['michael-fink'] ?? '' ), array( 'Vejle BK', 'Real Madrid', 'Beşiktaş Istanbul' ) );
+$t_mz = array();
+foreach ( range( 1965, 2024 ) as $j ) {
+	$t_mz[] = count( dct_mannschaft( $j ) ) - count( dct_mannschaft_wechsel( $j )[1] ) + count( dct_mannschaft_wechsel( $j + 1 )[0] ) - count( dct_mannschaft( $j + 1 ) );
+}
+$pruefe( 'Kamen und gingen: Kader minus Abgänge plus Zugänge ergibt den nächsten Kader', array_values( array_unique( $t_mz ) ), array( 0 ) );
+$pruefe( 'Kamen und gingen: Diese neun gingen zu den Bayern, Göktans Ende der Leihe zählt nicht', array_map( fn( $x ) => $x[0]['id'] . ' ' . $x[2], dct_wechsel_muenchen()[1] ), array( 'karl-del-haye 1980', 'lothar-matthaeus 1984', 'stefan-effenberg 1990', 'stefan-effenberg 1998', 'patrik-andersson 1999', 'marcell-jansen 2007', 'dante 2012', 'michael-cuisance 2019', 'yann-sommer 2023' ) );
+$t_wz = array_map( fn( $x ) => $x[0]['id'], dct_wechsel_zurueck() );
+$pruefe( 'Kamen und gingen: Heynckes, Effenberg und Kramer kamen zurück, der verliehene Löhe nicht, und jede Pause ist echt', array( array_values( array_diff( array( 'jupp-heynckes', 'stefan-effenberg', 'christoph-kramer' ), $t_wz ) ), in_array( 'frederic-loehe', $t_wz, true ), array_filter( dct_wechsel_zurueck(), fn( $x ) => count( $x[1] ) < 2 || $x[1][0][1] > $x[1][1][0] ) ), array( array(), false, array() ) );
+$pruefe( 'Kamen und gingen: Das größte Jahr der Abgänge ist das nach dem Abstieg 2007', array_keys( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ), max( array_map( fn( $w ) => count( $w[1] ), dct_wechsel_zeiten() ) ), true ), array( 2007 ) );
 $t_sf = dct_saisonfotos();
 $t_sv = dct_saisonfoto_vorrat(); // Ohne das Foto-Plugin sind es nur wenige, dann kommt eins zwangsläufig öfter.
 $pruefe( 'Saisonfotos: keins doppelt, keins zeigt den leeren Bökelberg vor dem Abriss in einer Spielzeit davor', array( count( $t_sv ) > 300 ? array_diff_assoc( $t_sf, array_unique( $t_sf ) ) : array(), array_filter( $t_sf, fn( $k, $j ) => $j < 2003 && 'boekelberg' === $t_sv[ $k ]['wo'] && $t_sv[ $k ]['tag'] > 20040522, ARRAY_FILTER_USE_BOTH ) ), array( array(), array() ) );
