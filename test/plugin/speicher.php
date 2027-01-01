@@ -74,8 +74,13 @@ if ( $schoen ) {
 }
 
 // Die Hinweisseite gewinnt immer.
-holen( '/' );
-gleich( 'Vor der Hinweisseite aus dem Speicher', $da( holen( '/' ) ), true );
+// Läuft nebenher gerade eine Aufgabe von WordPress, ändert sich die Nummer dazwischen. Deshalb bis zu fünf Versuche.
+$n = 0;
+do {
+	holen( '/' );
+	$a = $da( holen( '/' ) );
+} while ( ! $a && ++$n < 5 );
+gleich( 'Vor der Hinweisseite aus dem Speicher', $a, true );
 update_option( 'dcw_start', array( 'an' => '1', 'text' => 'Bald geht es los.', 'schluessel' => 'nurfuertests' ) );
 holen( '/' );
 $a = holen( '/' );
