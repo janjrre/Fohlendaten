@@ -169,15 +169,21 @@ function dct_amt_erfolge( $zeiten ) {
 	return $aus;
 }
 
+/** Amtszeiten als Sekunden, vom Anfang des ersten bis zum Ende des letzten Tages. Das spart bei tausenden Toren das Umrechnen jedes Datums. */
+function dct_amt_sekunden( $zeiten ) {
+	return array_map( fn( $z ) => array( ( new DateTimeImmutable( (string) dct_amt_tag( $z[0] ), wp_timezone() ) )->getTimestamp(), ( new DateTimeImmutable( dct_amt_tag( $z[1] ) . ' 23:59:59', wp_timezone() ) )->getTimestamp() ), $zeiten );
+}
+
 /** Punkte je Bundesligaspiel in einer oder mehreren Amtszeiten, mit drei Punkten für einen Sieg. array( Spiele, Schnitt ), Schnitt null unter 30 Spielen. */
 function dct_amt_schnitt( $zeiten ) {
 	$n = 0;
 	$p = 0;
-	foreach ( dct_trainer_spiele() as $s ) {
-		$tag = (int) wp_date( 'Ymd', $s['datum'] );
-		if ( 1 === $s['liga'] && array_filter( $zeiten, fn( $z ) => $tag >= dct_amt_tag( $z[0] ) && $tag <= dct_amt_tag( $z[1] ) ) ) {
-			++$n;
-			$p += $s['punkte'];
+	foreach ( dct_amt_sekunden( $zeiten ) as $z ) {
+		foreach ( dct_trainer_spiele() as $s ) {
+			if ( 1 === $s['liga'] && $s['datum'] >= $z[0] && $s['datum'] <= $z[1] ) {
+				++$n;
+				$p += $s['punkte'];
+			}
 		}
 	}
 	return array( $n, $n < 30 ? null : $p / $n );
@@ -292,9 +298,9 @@ function dct_amt_trikot( $b, $i ) {
 	$bis  = dct_spielzeit_von( dct_amt_tag( $b['bis'] ) );
 	$tage = array( array( $b['von'], $b['bis'] ) );
 	$tore = array();
+	list( list( $ab, $ende ) ) = dct_amt_sekunden( $tage );
 	foreach ( dct_tor_liste() as $t ) {
-		$tag = (int) wp_date( 'Ymd', $t['zeit'] );
-		if ( $tag >= $b['von'] && $tag <= dct_amt_tag( $b['bis'] ) && '' !== $t['wer'] && 'Eigentor' !== $t['wer'] ) {
+		if ( $t['zeit'] >= $ab && $t['zeit'] <= $ende && '' !== $t['wer'] && 'Eigentor' !== $t['wer'] ) {
 			$tore[ $t['wer'] ] = ( $tore[ $t['wer'] ] ?? 0 ) + 1;
 		}
 	}
