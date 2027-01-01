@@ -247,7 +247,7 @@ function dct_torjaeger_liga( $jahr ) {
 /** Eine Zeile der Rangliste. */
 function dct_torjaeger_zeile( $s, $jahre, $hoch, $kader ) {
 	$zeit = implode( ', ', array_map( fn( $z ) => $z[0] === $z[1] ? $z[0] : $z[0] . '–' . $z[1], $s['zeiten'] ) );
-	return '<li value="' . (int) $s['platz'] . '"><span class="torjaeger__platz" aria-hidden="true">' . dct_lager_gesicht_wer( $s['wer'] ) . '<b>' . (int) $s['platz'] . '.</b></span><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $zeit ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
+	return '<li value="' . (int) $s['platz'] . '"><span class="torjaeger__platz" aria-hidden="true">' . dct_lager_gesicht_wer( $s['wer'], true ) . '<b>' . (int) $s['platz'] . '.</b></span><p><span data-wer="' . esc_attr( $s['kurz'] ) . '">' . dct_torseite_link( $s ) . '</span> <small>' . esc_html( $zeit ) . ( isset( $kader[ $s['wer'] ] ) ? ', <a href="' . esc_url( $kader[ $s['wer'] ] ) . '">im Kader</a>' : '' ) . '</small></p>' . dct_torjaeger_streifen( $s, $jahre, $hoch ) . '<strong>' . (int) $s['liga'] . '<span class="screen-reader-text"> Tore</span></strong></li>';
 }
 
 /** Die besten Schützen in einem Wettbewerb („pokal“, „europa“), bei Gleichstand auf dem letzten Platz kommen alle mit. */

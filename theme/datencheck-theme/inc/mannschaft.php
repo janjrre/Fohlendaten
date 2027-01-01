@@ -284,9 +284,12 @@ function dct_mannschaft_gruppen( $alle, $jahr = 0 ) {
 	$teile = array( 'Tor' => '', 'Abwehr' => '', 'Mittelfeld' => '', 'Sturm' => '' );
 	$bild  = fn( $x ) => dct_lager_gesicht( $x[0]['id'] );
 	usort( $alle, fn( $a, $b ) => (bool) $bild( $b ) <=> (bool) $bild( $a ) );
+	// Hat ein gutes Drittel ein Gesicht, bekommen die anderen ihren Anfangsbuchstaben, sonst stünden die Namen mal eingerückt und mal nicht.
+	$viele = 3 * count( array_filter( $alle, $bild ) ) >= count( $alle );
 	foreach ( $alle as $x ) {
-		$g    = $bild( $x );
-		$foto = $jahr && $g ? dct_lager_gesicht_foto( $x[0]['id'] )['jahr'] : 0;
+		$da   = $bild( $x );
+		$g    = $viele ? dct_lager_gesicht_immer( $x[0] ) : $da;
+		$foto = $jahr && $da ? dct_lager_gesicht_foto( $x[0]['id'] )['jahr'] : 0;
 		$dazu = implode( ', ', array_filter( array( null === $x[1] ? '' : $x[1] . ' Jahre', $x[2] ? 'neu' : '', $foto && abs( $foto - $jahr ) > 12 ? "Foto\u{a0}von\u{a0}" . $foto : '' ) ) );
 		$teile[ $x[0]['p'] && isset( $teile[ $x[0]['p'] ] ) ? $x[0]['p'] : 'Mittelfeld' ] .= '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '>' . $g . '<p>' . dct_gladbacher_link( $x[0] ) . ( $dazu ? '<small>' . esc_html( $dazu ) . '</small>' : '' ) . '</p></li>';
 	}

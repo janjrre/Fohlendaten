@@ -251,7 +251,8 @@ function dct_foto_sizes( $form, $mal = 1 ) {
 		'motiv'        => array( '63vw', '100vw' ),
 	)[ $form ] ?? array( '', '100vw' );
 	// Einfachen Handys zwischen ein und zwei Bildpunkten je Pixel reicht über die ganze Breite die kleine Datei mit 640 Punkten.
-	$sizes  = ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . ( '63vw' === $breite[0] ? '(max-width:639px) and (max-resolution:1.9dppx) 22rem, ' : '' ) . $breite[1];
+	// Bei genau zwei sind es mit 92vw so viele Punkte wie auf einem Handy mit drei, also die Datei mit 768 statt der mit 1024.
+	$sizes  = ( $breite[0] ? "(max-width:639px) and (min-resolution:2.1dppx) $breite[0], " : '' ) . ( '63vw' === $breite[0] ? '(max-width:639px) and (max-resolution:1.9dppx) 22rem, (max-width:639px) 92vw, ' : '' ) . $breite[1];
 	return $mal > 1 ? preg_replace_callback( '/([\d.]+)(vw|rem)/', fn( $m ) => round( $m[1] * $mal ) . $m[2], $sizes ) : $sizes;
 }
 

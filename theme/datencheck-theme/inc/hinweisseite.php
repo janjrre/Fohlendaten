@@ -65,7 +65,7 @@ function dct_hinweisseite( $text, $zeit ) {
 	<link rel="apple-touch-icon" href="<?php echo esc_url( "$basis/zeichen-180.png" ); ?>">
 	<link rel="preload" href="<?php echo esc_url( "$basis/fonts/sofia-latin.woff2?v=2" ); ?>" as="font" type="font/woff2" crossorigin>
 	<?php // phpcs:disable WordPress.WP.EnqueuedResources -- diese Seite läuft ohne wp_head, damit nichts vom Blog hineingerät ?>
-	<link rel="stylesheet" href="<?php echo esc_url( dct_stil_adresse( true ) . '?ver=' . DCT_VERSION ); ?>">
+	<link rel="stylesheet" href="<?php echo esc_url( dct_stil_adresse( 'blog' ) . '?ver=' . DCT_VERSION ); ?>">
 	<?php if ( $zeit ) : ?>
 		<script src="<?php echo esc_url( "$basis/js/hinweis.js?ver=" . DCT_VERSION ); ?>" defer></script>
 	<?php endif; ?>

@@ -123,6 +123,19 @@ function dct_gladbacher_davor( $rang ) {
 	return 1 === $rang ? 'Kein anderer Gladbacher' : 'Nur ' . ( 2 === $rang ? 'ein' : dct_zahlwort( $rang - 1 ) ) . ' Gladbacher';
 }
 
+/** Schoss er für einen dieser Gegner in 25 oder mehr Ligaspielen nur ein Tor, und zwar gegen Gladbach? array( Verein, Spiele ) oder null. */
+function dct_gladbacher_einziges( $e, $tore ) {
+	foreach ( $tore as $g ) {
+		$dort = array_filter( $e['v'], fn( $v ) => dct_archiv_verein( $v[0] ) === dct_archiv_verein( $g[1] ) );
+		$v    = reset( $dort );
+		$jahr = intdiv( $g[0], 10000 );
+		if ( 1 === count( $dort ) && 1 === $v[4] && $v[3] > 24 && $v[1] <= $jahr && $jahr <= ( $v[2] ?? 9999 ) ) {
+			return array( $g[1], $v[3] );
+		}
+	}
+	return null;
+}
+
 /**
  * Alles, was an ihm besonders ist, das Seltenste zuerst: art, wort (groß gesetzt), text (HTML). Höchstens zwei Punkte zum selben Thema.
  *
@@ -282,13 +295,19 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	/* Tore gegen Gladbach. */
 	$vor  = array_values( array_filter( $e['gg'], fn( $g ) => $erst && $g[0] < $erst * 10000 + 700 ) );
 	$nach = array_values( array_filter( $e['gg'], fn( $g ) => $erst && $g[0] > $erst * 10000 + 700 ) );
-	if ( $nach ) {
+	$wann = fn( $g ) => dct_gladbacher_spieltag( $g[0] ) . ' für ' . esc_html( dct_gegner_den( $g[1] ) );
+	$nur  = $nach ? dct_gladbacher_einziges( $e, $nach ) : null;
+	if ( $vor && $nach ) {
+		$n = count( $vor ) + count( $nach );
+		$rein( 83 + min( 4, $n ), 'gg', dct_mal( $n, true ) . ' gegen Gladbach', dct_mal( count( $vor ), true ) . ' traf er in der Liga, bevor er kam, ' . ( count( $vor ) > 1 ? 'zuerst ' : '' ) . $wann( $vor[0] ) . ', und ' . dct_mal( count( $nach ) ) . ' danach, ' . ( count( $nach ) > 1 ? 'zuletzt ' : '' ) . $wann( end( $nach ) ) . '.' );
+	} elseif ( $nur && 1 === count( $nach ) ) {
+		$rein( 88, 'gg', 'Nur gegen Gladbach', 'Später machte er ' . $nur[1] . ' Ligaspiele für ' . esc_html( dct_gegner_den( $nach[0][1] ) ) . ' und schoss dabei ein einziges Tor: ' . dct_gladbacher_spieltag( $nach[0][0] ) . ' gegen Gladbach.' );
+	} elseif ( $nach ) {
 		$n = count( $nach );
-		$rein( 83 + min( 4, $n ), 'gg', $n > 1 ? dct_mal( $n, true ) . ' gegen Gladbach' : 'Für ' . dct_gegner_den( $nach[0][1] ), $n > 1 ? 'So oft traf er später in der Liga, zuerst ' . dct_gladbacher_spieltag( $nach[0][0] ) . ' für ' . esc_html( dct_gegner_den( $nach[0][1] ) ) . '.' : 'Später traf er auch gegen Gladbach: ' . dct_gladbacher_spieltag( $nach[0][0] ) . ' in der ' . $nach[0][2] . '. Minute.' );
-	}
-	if ( $vor ) {
+		$rein( 83 + min( 4, $n ), 'gg', $n > 1 ? dct_mal( $n, true ) . ' gegen Gladbach' : 'Für ' . dct_gegner_den( $nach[0][1] ), $n > 1 ? 'So oft traf er später in der Liga, zuerst ' . $wann( $nach[0] ) . '.' . ( $nur ? ' Für ' . esc_html( dct_gegner_den( $nur[0] ) ) . ' war es in ' . $nur[1] . ' Ligaspielen sein einziges Tor.' : '' ) : 'Später traf er auch gegen Gladbach: ' . dct_gladbacher_spieltag( $nach[0][0] ) . ' in der ' . $nach[0][2] . '. Minute.' );
+	} elseif ( $vor ) {
 		$n = count( $vor );
-		$rein( 81 + min( 4, $n ), 'gg', $n > 1 ? 'Erst Gegner' : 'Für ' . dct_gegner_den( $vor[0][1] ), $n > 1 ? 'Bevor er kam, hatte er in der Liga ' . dct_mal( $n ) . ' gegen Gladbach getroffen, zuerst ' . dct_gladbacher_spieltag( $vor[0][0] ) . ' für ' . esc_html( dct_gegner_den( $vor[0][1] ) ) . '.' : 'Bevor er kam, hatte er gegen Gladbach getroffen: ' . dct_gladbacher_spieltag( $vor[0][0] ) . ' in der ' . $vor[0][2] . '. Minute.' );
+		$rein( 81 + min( 4, $n ), 'gg', $n > 1 ? 'Erst Gegner' : 'Für ' . dct_gegner_den( $vor[0][1] ), $n > 1 ? 'Bevor er kam, hatte er in der Liga ' . dct_mal( $n ) . ' gegen Gladbach getroffen, zuerst ' . $wann( $vor[0] ) . '.' : 'Bevor er kam, hatte er gegen Gladbach getroffen: ' . dct_gladbacher_spieltag( $vor[0][0] ) . ' in der ' . $vor[0][2] . '. Minute.' );
 	}
 
 	/* Kommen und Gehen. */

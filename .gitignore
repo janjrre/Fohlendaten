@@ -4,6 +4,7 @@ package-lock.json
 __pycache__/
 theme/datencheck-theme/stil.css
 theme/datencheck-theme/stil-blog.css
+theme/datencheck-theme/stil-blatt.css
 theme/datencheck-theme/stil-seiten.json
 /*.png
 /*.jpg

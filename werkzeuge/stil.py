@@ -1,13 +1,14 @@
-"""Macht aus style.css zwei kleinere Dateien für die Auslieferung, ohne Kommentare und überflüssige Leerzeichen.
+"""Macht aus style.css drei kleinere Dateien für die Auslieferung, ohne Kommentare und überflüssige Leerzeichen.
 
     python3 werkzeuge/stil.py theme/datencheck-theme/style.css ziel/stil.css
 
-stil.css enthält alles. stil-blog.css liegt daneben und ist für Startseite, Beiträge, Rubriken und Suche: dieselben Regeln
-in derselben Reihenfolge, nur ohne die, die eine Klasse aus den Seiten zum Stöbern verlangen. Wer aus einer Suche auf einem
-Beitrag landet, lädt so weniger als die Hälfte. Welche Klassen das sind, sagt werkzeuge/stil_blog.php.
+stil.css enthält alles. stil-blog.css liegt daneben und ist für Startseite, Beiträge, Rubriken und Suche, stil-blatt.css für die
+rund 3.200 Seiten zu einem Gladbacher, einem Spiel, einer Saison, einem Trainer oder einem Gegner: dieselben Regeln in derselben
+Reihenfolge, nur ohne die, die eine Klasse von anderen Seiten verlangen. Wer aus einer Suche auf einem Beitrag oder bei einem
+Spieler landet, lädt so weniger als die Hälfte. Welche Klassen das sind, sagt werkzeuge/stil_blog.php.
 
 Im Repo liegt nur style.css. Das Theme nimmt die kleinen Dateien, wenn es sie gibt (functions.php). Ob stil.css dasselbe
-bewirkt, prüft test/stil.mjs. Ob stil-blog.css auf den Seiten des Blogs dasselbe bewirkt, prüft test/stil_blog.mjs.
+bewirkt, prüft test/stil.mjs. Ob die beiden Teile auf ihren Seiten dasselbe bewirken, prüft test/stil_blog.mjs.
 """
 import json
 import os
@@ -108,13 +109,18 @@ def fuer_den_blog(css, seiten):
     return "".join(aus)
 
 
-k = json.loads(subprocess.check_output(["php", os.path.join(os.path.dirname(os.path.abspath(__file__)), "stil_blog.php"), os.path.dirname(os.path.abspath(quelle))]))
-anfaenge = tuple(w for w in k["blog"] if len(w) > 3 and w.endswith("-"))  # „kachel--' . $art“: jede Fortsetzung kann vorkommen
-# „children“ steht in vielen Skripten, ist bei WordPress aber auch die Klasse für Antworten auf Kommentare.
-seiten = {w for w in k["seiten"] if not w.startswith(anfaenge)} - {"children"}
-blog = fuer_den_blog(klein, seiten)
-with open(os.path.join(os.path.dirname(ziel), "stil-blog.css"), "w", encoding="utf-8") as datei:
-    datei.write("/* Fohlendaten, Teil für den Blog. Lesbar steht alles in style.css. */\n" + blog + "\n")
+teile = json.loads(subprocess.check_output(["php", os.path.join(os.path.dirname(os.path.abspath(__file__)), "stil_blog.php"), os.path.dirname(os.path.abspath(quelle))]))
+groessen, fehlt = [], {}
+for name, was in (("blog", "Teil für den Blog"), ("blatt", "Teil für Spieler, Spielzettel und Spielzeiten")):
+    k = teile[name]
+    anfaenge = tuple(w for w in k["da"] if len(w) > 3 and w.endswith("-"))  # „kachel--' . $art“: jede Fortsetzung kann vorkommen
+    # „children“ steht in vielen Skripten, ist bei WordPress aber auch die Klasse für Antworten auf Kommentare.
+    seiten = {w for w in k["fehlt"] if not w.startswith(anfaenge)} - {"children"}
+    kurz = fuer_den_blog(klein, seiten)
+    with open(os.path.join(os.path.dirname(ziel), f"stil-{name}.css"), "w", encoding="utf-8") as datei:
+        datei.write(f"/* Fohlendaten, {was}. Lesbar steht alles in style.css. */\n" + kurz + "\n")
+    fehlt[name] = sorted(c for c in seiten if re.search(r"\." + re.escape(c) + r"(?![\w-])", klein))
+    groessen.append(f"stil-{name}.css {len(kurz.encode()) // 1024} KB")
 with open(os.path.join(os.path.dirname(ziel), "stil-seiten.json"), "w", encoding="utf-8") as datei:
-    json.dump(sorted(c for c in seiten if re.search(r"\." + re.escape(c) + r"(?![\w-])", klein)), datei)  # nur für den Test
-print(f"{len(text.encode()) // 1024} KB, danach {len(klein.encode()) // 1024} KB, für den Blog {len(blog.encode()) // 1024} KB")
+    json.dump(fehlt, datei)  # nur für den Test
+print(f"{len(text.encode()) // 1024} KB, danach {len(klein.encode()) // 1024} KB, {', '.join(groessen)}")

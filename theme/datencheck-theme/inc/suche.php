@@ -33,18 +33,23 @@ function dct_suche_treffer( $frage ) {
 	// Hieß ein Gladbacher mit Nachnamen genau so, kommt er zuerst: „Wolf“ meint Hannes Wolf und nicht Wolfsburg, „Mori“ nicht Moritz Nicolas.
 	$name = $knipser && $knipser[0]['genau'];
 	$eng  = $name ? fn( $wort ) => str_contains( "-$q-", "-$wort-" ) : $hat;
-	$nur  = $name && str_contains( $nach, '-' ) ? fn( $wort ) => $wort === $nach : $nur;
+	// „de Jong“ und „Callsen-Bracker“ gehören zusammen: Ein anderer, der nur Jong heißt, ist nicht gemeint.
+	$paar = $name ? array_filter( dct_suche_doppelnamen(), fn( $n ) => str_contains( "-$nach-", "-$n-" ) ) : array();
+	$nur  = $paar ? fn( $wort ) => in_array( $wort, $paar, true ) : $nur;
 	// Bei „Mainz 2020“ ist der Verein gemeint, nicht der Torschütze Mainz.
 	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
 	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
 	$kader = dct_suche_spieler( $q, $eng, $gemeint );
-	$tore  = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $gemeint );
 	// Steht ein Name auch bei einer Seite als Suchwort, kommt erst der Mensch oder der Gegner, dann die Seite.
 	// Heynckes war beides: Dann steht der Spieler vorn, auf seiner Seite geht es auch um die Bank.
 	$selbst = array_intersect( array_column( $knipser, 1 ), array_column( $trainer, 1 ) );
 	$vorn   = $selbst || $name && ! array_filter( $trainer, fn( $t ) => str_ends_with( dct_duell_kurz( $t[1] ), "-$nach" ) );
 	$wer    = array_merge( dct_suche_gegner( $q, $eng, $frage ), dct_suche_europa( $q, $eng, $frage ) );
 	$sonst  = $name && ! $wer ? array_merge( dct_suche_gegner( $q, $hat, $frage ), dct_suche_europa( $q, $hat, $frage ) ) : array();
+	// „Stindl Bayern“ will die Tore aus diesen Spielen sehen. Und „Gerd Müller“ traf nie neben Thomas.
+	$dort = DCT_SUCHE_MUELLER[ $q ] ?? array( array_column( $wer, 'verein' ), 1965, 9999 );
+	$dort = array_diff( explode( '-', $q ), ...array_map( fn( $v ) => explode( '-', dct_duell_kurz( $v ) ), $dort[0] ) ) ? $dort : array();
+	$tore  = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $gemeint, $dort );
 	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser || $wer ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $knipser || $wer ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
@@ -69,8 +74,13 @@ function dct_suche_nachnamen( $q ) {
 	}
 	$ist  = fn( $w ) => (bool) array_filter( $vor, fn( $v ) => $v === $w || ( strlen( $w ) > 4 && $v[0] === $w[0] && dct_vertippt( $w, $v ) < 2 ) );
 	$rest = $worte;
-	// Der letzte Name ist nie ein Vorname: „Marek Heinz“.
-	foreach ( array_slice( $worte, 0, -1, true ) as $i => $w ) {
+	// Der letzte Name ist nie ein Vorname: „Marek Heinz“, auch nicht in „Hazard Dortmund“ oder „Max Köln 1995“.
+	$orte = array_merge( array_map( fn( $v ) => dct_duell_kurz( (string) $v ), array_keys( dct_duell_vereine() ) ), array_keys( DCT_SUCHE_SPITZNAMEN ) );
+	$ende = count( $worte ) - 1;
+	while ( $ende > 0 && ( is_numeric( $worte[ $ende ] ) || in_array( $worte[ $ende ], $orte, true ) ) ) {
+		--$ende;
+	}
+	foreach ( array_slice( $worte, 0, $ende, true ) as $i => $w ) {
 		if ( $ist( $w ) ) {
 			unset( $rest[ $i ] );
 		}
@@ -78,8 +88,8 @@ function dct_suche_nachnamen( $q ) {
 	return implode( '-', $rest );
 }
 
-/** „Delhaye“ und „Terstegen“: zusammengeschrieben, was bei uns getrennt steht. */
-function dct_suche_getrennt( $q ) {
+/** Nachnamen aus mehreren Teilen, zusammengeschrieben => mit Strich: terstegen => ter-stegen. */
+function dct_suche_doppelnamen() {
 	static $wie = null;
 	if ( null === $wie ) {
 		$wie = array();
@@ -90,7 +100,12 @@ function dct_suche_getrennt( $q ) {
 			}
 		}
 	}
-	return implode( '-', array_map( fn( $w ) => $wie[ $w ] ?? $w, explode( '-', $q ) ) );
+	return $wie;
+}
+
+/** „Delhaye“ und „Terstegen“: zusammengeschrieben, was bei uns getrennt steht. */
+function dct_suche_getrennt( $q ) {
+	return implode( '-', array_map( fn( $w ) => dct_suche_doppelnamen()[ $w ] ?? $w, explode( '-', $q ) ) );
 }
 
 /**
@@ -175,11 +190,6 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 	if ( ! dct_duelle_seite() ) {
 		return array();
 	}
-	$namen = array(
-		'bvb' => 'Dortmund', 'effzeh' => 'Köln', 'derby' => 'Köln', 's04' => 'Schalke', 'vfb' => 'Stuttgart', 'werder' => 'Bremen', 'eintracht-frankfurt' => 'Frankfurt', 'sge' => 'Frankfurt', 'hamburg' => 'HSV', 'hamburger-sv' => 'HSV',
-		'bayer' => 'Leverkusen', 'fcb' => 'Bayern', 'fc-bayern' => 'Bayern', 'bayern-muenchen' => 'Bayern', 'rb' => 'Leipzig', 'rbl' => 'Leipzig', 'tsg' => 'Hoffenheim', 'fck' => 'Kaiserslautern', 'msv' => 'Duisburg', 'meiderich' => 'Duisburg', 'meidericher' => 'Duisburg',
-		'union' => 'Union Berlin', 'arminia' => 'Bielefeld', 'club' => 'Nürnberg', 'fcn' => 'Nürnberg', 'ksc' => 'Karlsruhe', 'vfl-wolfsburg' => 'Wolfsburg', 'fca' => 'Augsburg', 'fsv' => 'Mainz', 'sechzig' => '1860 München', 'loewen' => '1860 München', 'alemannia' => 'Aachen', 'rwe' => 'Essen', 'kickers' => 'Offenbach', 'waldhof' => 'Mannheim', 'hansa' => 'Rostock', 'tebe' => 'Tennis Borussia Berlin',
-	);
 	$vereine = dct_duell_vereine();
 	$wahl    = array();
 	foreach ( array_keys( $vereine ) as $name ) {
@@ -187,7 +197,7 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 			$wahl[ $name ] = true;
 		}
 	}
-	foreach ( $namen as $kurz => $name ) {
+	foreach ( DCT_SUCHE_SPITZNAMEN as $kurz => $name ) {
 		if ( str_contains( "-$q-", "-$kurz-" ) && isset( $vereine[ $name ] ) ) {
 			$wahl[ $name ] = true;
 		}
@@ -216,7 +226,7 @@ function dct_suche_gegner( $q, $hat, $frage ) {
 	}
 	return array_merge( array_map( function ( $name ) use ( $vereine ) {
 		$b = dct_bilanz( $vereine[ $name ] );
-		return array( 'Gegner', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $vereine[ $name ] ), 'Ligaspiel', 'Ligaspielen' ), dct_duell_url( $name ) );
+		return array( 'Gegner', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $vereine[ $name ] ), 'Ligaspiel', 'Ligaspielen' ), dct_duell_url( $name ), 'verein' => $name );
 	}, $wahl ), array_values( $letzte ) );
 }
 
@@ -272,7 +282,7 @@ function dct_suche_europa( $q, $hat, $frage ) {
 			$gut   = count( array_filter( $worte, $hat ) );
 			if ( $gut && ( 'g' === $vor || count( $worte ) === $gut ) && ! isset( dct_duell_vereine()[ $name ] ) ) {
 				$b     = dct_bilanz( array_filter( $spiele, fn( $s ) => $s['zaehlt'] ) );
-				$aus[] = array( $gut, $name, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ) ) );
+				$aus[] = array( $gut, $name, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ), 'verein' => $name ) );
 			}
 		}
 	}
@@ -438,13 +448,37 @@ function dct_suche_gladbacher( $hat, $q, $nach ) {
 	return $aus;
 }
 
+/** Wie ein Gegner noch heißt. */
+const DCT_SUCHE_SPITZNAMEN = array(
+	'bvb' => 'Dortmund', 'effzeh' => 'Köln', 'derby' => 'Köln', 's04' => 'Schalke', 'vfb' => 'Stuttgart', 'werder' => 'Bremen', 'eintracht-frankfurt' => 'Frankfurt', 'sge' => 'Frankfurt', 'hamburg' => 'HSV', 'hamburger-sv' => 'HSV',
+	'bayer' => 'Leverkusen', 'fcb' => 'Bayern', 'fc-bayern' => 'Bayern', 'bayern-muenchen' => 'Bayern', 'rb' => 'Leipzig', 'rbl' => 'Leipzig', 'tsg' => 'Hoffenheim', 'fck' => 'Kaiserslautern', 'msv' => 'Duisburg', 'meiderich' => 'Duisburg', 'meidericher' => 'Duisburg',
+	'union' => 'Union Berlin', 'arminia' => 'Bielefeld', 'club' => 'Nürnberg', 'fcn' => 'Nürnberg', 'ksc' => 'Karlsruhe', 'vfl-wolfsburg' => 'Wolfsburg', 'fca' => 'Augsburg', 'fsv' => 'Mainz', 'sechzig' => '1860 München', '1860' => '1860 München', 'loewen' => '1860 München', 'alemannia' => 'Aachen', 'rwe' => 'Essen', 'kickers' => 'Offenbach', 'waldhof' => 'Mannheim', 'hansa' => 'Rostock', 'tebe' => 'Tennis Borussia Berlin',
+);
+
+/** Die vier bekannten Müllers, die gegen Gladbach trafen: Verein, erste und letzte Saison dort. */
+const DCT_SUCHE_MUELLER = array(
+	'gerd-mueller'   => array( array( 'Bayern' ), 1965, 1978 ),
+	'dieter-mueller' => array( array( 'Köln' ), 1973, 1980 ),
+	'hansi-mueller'  => array( array( 'Stuttgart' ), 1975, 1981 ),
+	'thomas-mueller' => array( array( 'Bayern' ), 2008, 2024 ),
+);
+
 /**
  * Wer seit 1965 für oder gegen Gladbach traf: die letzten drei Spiele mit einem Tor, auch in Pokal und Europapokal. Eigentore zählen nicht.
  * Ist es ein Gladbacher, kommen die Tore für Gladbach zuerst: Marco Reus traf später noch oft für Dortmund.
+ * $dort grenzt auf Gegner und Jahre ein: array( Vereine, von, bis ). Fiel da kein Tor, zählen wieder alle.
  */
-function dct_suche_tore( $hat, $gladbacher = false, $gemeint = array() ) {
+function dct_suche_tore( $hat, $gladbacher = false, $gemeint = array(), $dort = array() ) {
 	$wir = array();
 	$sie = array();
+	if ( $dort && $dort[0] ) {
+		for ( $jahr = min( $dort[2], (int) ( dct_saison()['jahr'] ?? dct_saison_beginn() ) ); $jahr >= $dort[1] && count( $wir ) < 3; $jahr-- ) {
+			$wir = array_merge( $wir, dct_suche_tore_saison( $hat, $jahr, $gemeint, $dort[0] ) );
+		}
+		if ( $wir ) {
+			return array_slice( $wir, 0, 3 );
+		}
+	}
 	for ( $jahr = (int) ( dct_saison()['jahr'] ?? dct_saison_beginn() ); $jahr >= 1965 && count( $wir ) < 3 && ( $gladbacher || count( $wir ) + count( $sie ) < 3 ); $jahr-- ) {
 		foreach ( dct_suche_tore_saison( $hat, $jahr, $gemeint ) as $t ) {
 			if ( $gladbacher && $t[4] ) {
@@ -458,21 +492,24 @@ function dct_suche_tore( $hat, $gladbacher = false, $gemeint = array() ) {
 }
 
 /** Der letzte Wert sagt, ob das Tor gegen Gladbach fiel. */
-function dct_suche_tore_saison( $hat, $jahr, $gemeint ) {
+function dct_suche_tore_saison( $hat, $jahr, $gemeint, $gegen = array() ) {
 	$aus = array();
 	// Steht ein Vorname dabei, zählen nur Tore von ihm selbst, für Gladbach und für seine anderen Vereine.
 	$seins = function ( $z, $t ) use ( $jahr, $gemeint ) {
 		if ( $t[2] === $z['heim'] ) {
 			return isset( $gemeint[ dct_gladbacher_schuetzen()[ dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $jahr ) ] ?? '' ] );
 		}
-		$e = empty( $z['fertig'] ) ? null : dct_gladbacher_gegen_uns( wp_date( 'Ymd', $z['zeit'] ), $t[0], $t[5] );
-		if ( $e || ! empty( $z['fertig'] ) ) {
+		$e = dct_gladbacher_gegen_uns( wp_date( 'Ymd', $z['zeit'] ), $t[0], $t[5] );
+		if ( $e || $jahr < dct_saison_beginn() ) {
 			return $e && isset( $gemeint[ $e['id'] ] );
 		}
 		// In der laufenden Saison steht das noch nicht in der Liste. Da reicht, dass er jetzt bei diesem Gegner spielt.
 		return (bool) array_filter( array_intersect_key( dct_gladbacher(), $gemeint ), fn( $e ) => (bool) array_filter( $e['v'], fn( $v ) => null === $v[2] && dct_archiv_verein( $v[0] ) === dct_archiv_verein( $z['gegner'] ) ) );
 	};
 	foreach ( array_reverse( dct_zettel( $jahr ) ) as $z ) {
+		if ( $gegen && ! in_array( dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] ), $gegen, true ) ) {
+			continue;
+		}
 		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && 'Eigentor' !== $t[4] && $hat( dct_duell_kurz( dct_zettel_schuetze( $z, $t ) ) ) && ( ! $gemeint || $seins( $z, $t ) ) );
 		if ( $tore ) {
 			$namen = array_unique( array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), $tore ) );
@@ -481,7 +518,7 @@ function dct_suche_tore_saison( $hat, $jahr, $gemeint ) {
 			$trifft = count( $namen ) > 1 ? ' treffen' : ' trifft';
 			// Das Ergebnis steht immer aus Gladbacher Sicht.
 			$fuer  = ! array_filter( $tore, fn( $t ) => $t[2] === $z['heim'] );
-			$aus[] = array( 'Torschütze', dct_aufzaehlung( $namen ) . $trifft . ( $fuer ? ' für ' . dct_gegner_den( $z['gegner'] ) : ', ' . $stand ), ( $fuer ? 'Gladbach ' . $stand . ', ' : '' ) . dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute, ' . wp_date( 'j. F Y', $z['zeit'] ), dct_zettel_url( $z, $jahr ), $fuer );
+			$aus[] = array( 'Torschütze', dct_aufzaehlung( $namen ) . $trifft . ( $fuer ? ' ' . wp_date( 'Y', $z['zeit'] ) . ' für ' . dct_gegner_den( $z['gegner'] ) : ', ' . $stand ), ( $fuer ? 'Gladbach ' . $stand . ', ' : '' ) . dct_aufzaehlung( array_map( fn( $t ) => dct_zettel_minute( $t, $z['dauer'] ), $tore ) ) . ' Minute, ' . wp_date( 'j. F Y', $z['zeit'] ), dct_zettel_url( $z, $jahr ), $fuer );
 		}
 	}
 	return $aus;

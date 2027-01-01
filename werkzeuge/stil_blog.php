@@ -1,11 +1,12 @@
 <?php
 /**
- * Welche Klassen können auf der Startseite, in Beiträgen, Rubriken, der Suche und auf der Fehlerseite vorkommen?
+ * Welche Klassen können im Blog vorkommen, also auf der Startseite, in Beiträgen, Rubriken, der Suche und auf der Fehlerseite?
+ * Und welche auf den einzelnen Blättern im Archiv, zum Beispiel bei einem Gladbacher oder auf einem Spielzettel?
  *
- * Folgt den Vorlagen des Blogs in jede Funktion, die sie erreichen, und sammelt alle Wörter ein, die dort stehen. Klassen,
- * die nur in den Seiten zum Stöbern vorkommen (page-*.php), bleiben übrig. werkzeuge/stil.py lässt sie in stil-blog.css weg.
+ * Folgt den Vorlagen in jede Funktion, die sie erreichen, und sammelt alle Wörter ein, die dort stehen. Was nur woanders
+ * vorkommt, bleibt übrig. werkzeuge/stil.py lässt es in stil-blog.css und stil-blatt.css weg.
  *
- *     php werkzeuge/stil_blog.php theme/datencheck-theme    gibt JSON aus: { "blog": […], "seiten": […] }
+ *     php werkzeuge/stil_blog.php theme/datencheck-theme    gibt JSON aus: { "blog": { "da": […], "fehlt": […] }, "blatt": … }
  */
 
 $ort      = rtrim( $argv[1], '/' ) . '/';
@@ -46,28 +47,34 @@ foreach ( glob( $ort . 'js/*.js' ) as $datei ) {
 	$worte[ 'dct-' . basename( $datei, '.js' ) ] = $sammle( file_get_contents( $datei ) );
 }
 
-// Los geht es bei den Vorlagen des Blogs und bei allem, was in den Dateien außerhalb von Funktionen steht (Haken und Filter).
-$offen = array();
-foreach ( array_keys( $worte ) as $name ) {
-	if ( str_starts_with( $name, 'datei:' ) && ! preg_match( '/^datei:(?:page|teile\/)/', $name ) ) {
-		$offen[] = $name;
-	}
-}
-// page.php zeigt Impressum und Datenschutz. Die beiden Skripte bindet functions.php über einen zusammengesetzten Namen ein.
-array_push( $offen, 'datei:page.php', 'dct-beitrag', 'dct-geschichte' );
-$da      = array();
-while ( $offen ) {
-	$name = array_pop( $offen );
-	if ( isset( $da[ $name ] ) ) {
-		continue;
-	}
-	$da[ $name ] = true;
-	foreach ( $worte[ $name ] as $w ) {
-		if ( isset( $worte[ $w ] ) && ! isset( $da[ $w ] ) ) {
-			$offen[] = $w;
+/** Alle Wörter, die von diesen Anfängen aus zu erreichen sind, und alle übrigen. */
+$folge = function ( $offen ) use ( $worte ) {
+	$da = array();
+	while ( $offen ) {
+		$name = array_pop( $offen );
+		if ( isset( $da[ $name ] ) ) {
+			continue;
+		}
+		$da[ $name ] = true;
+		foreach ( $worte[ $name ] as $w ) {
+			if ( isset( $worte[ $w ] ) && ! isset( $da[ $w ] ) ) {
+				$offen[] = $w;
+			}
 		}
 	}
-}
-$blog   = array_unique( array_merge( ...array_values( array_intersect_key( $worte, $da ) ) ) );
-$seiten = array_unique( array_merge( ...array_values( array_diff_key( $worte, $da ) ) ) );
-echo json_encode( array( 'blog' => array_values( $blog ), 'seiten' => array_values( array_diff( $seiten, $blog ) ) ) );
+	$hier  = array_unique( array_merge( ...array_values( array_intersect_key( $worte, $da ) ) ) );
+	$sonst = array_unique( array_merge( ...array_values( array_diff_key( $worte, $da ) ) ) );
+	return array( 'da' => array_values( $hier ), 'fehlt' => array_values( array_diff( $sonst, $hier ) ) );
+};
+
+// Der Blog: seine Vorlagen und alles, was in den Dateien außerhalb von Funktionen steht (Haken und Filter).
+$vorlagen = preg_grep( '/^datei:(?!page|teile\/)/', array_keys( $worte ) );
+// page.php zeigt Impressum und Datenschutz. Die beiden Skripte bindet functions.php über einen zusammengesetzten Namen ein.
+$blog = array_merge( $vorlagen, array( 'datei:page.php', 'dct-beitrag', 'dct-geschichte' ) );
+// Die Blätter: je eine Seite für einen Gladbacher, ein Spiel, eine Saison, einen Trainer, einen Gegner oder einen Schiedsrichter (dct_ist_blatt).
+$blatt = array_merge(
+	preg_grep( '/^datei:(?:inc\/|(?:header|footer|functions|searchform)\.php)/', $vorlagen ),
+	array_map( fn( $t ) => "datei:teile/$t.php", array( 'bank', 'duell', 'gladbacher', 'pfeife', 'spieler', 'spielzeit', 'spielzeit-frueher', 'spielzettel', 'tore', 'vorschau' ) ),
+	array( 'dct-bank', 'dct-duelle', 'dct-saison', 'dct-spieler', 'dct-spielzeit' )
+);
+echo json_encode( array( 'blog' => $folge( $blog ), 'blatt' => $folge( $blatt ) ) );

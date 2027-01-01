@@ -133,10 +133,10 @@ function dct_lager_gesicht_foto( $id ) {
 	return null;
 }
 
-/** Dasselbe zum Namen eines Torschützen, etwa „Nielsen, P.“. */
-function dct_lager_gesicht_wer( $wer ) {
+/** Dasselbe zum Namen eines Torschützen, etwa „Nielsen, P.“. Mit $immer steht ohne Porträt der Anfangsbuchstabe da. */
+function dct_lager_gesicht_wer( $wer, $immer = false ) {
 	$id = dct_gladbacher_schuetzen()[ $wer ] ?? '';
-	return $id ? dct_lager_gesicht( $id ) : '';
+	return ! $id ? '' : ( $immer ? dct_lager_gesicht_immer( dct_gladbacher()[ $id ] ) : dct_lager_gesicht( $id ) );
 }
 
 /** Das Foto eines Trainers, das seiner Amtszeit am nächsten kommt, 0 ohne. */

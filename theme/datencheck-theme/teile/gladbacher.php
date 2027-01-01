@@ -75,7 +75,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<p class="mann__achse" aria-hidden="true"><?php foreach ( $dct_marken as $dct_j ) : ?><span style="--x:<?php echo esc_attr( $dct_x( $dct_j ) ); ?>%"><?php echo (int) $dct_j; ?></span><?php endforeach; ?></p>
 	</section>
 	<?php endif; ?>
-	<?php if ( count( $dct_eigen ) > 1 || ( $dct_eigen && ! dct_gladbacher_gross( $dct_e['id'] ) ) ) : ?>
+	<?php if ( count( $dct_eigen ) > 1 || ( $dct_eigen && ( $dct_eigen[0]['p'] > 79 || ! dct_gladbacher_gross( $dct_e['id'] ) ) ) ) : ?>
 	<section class="mann__eigen" aria-labelledby="m-eigen">
 		<h2 id="m-eigen"><?php echo esc_html( 1 === count( $dct_eigen ) ? 'Eine Sache über ' . $dct_nach : dct_zahlwort( count( $dct_eigen ), true ) . ' Dinge über ' . $dct_nach ); ?></h2>
 		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.109.0' );
+define( 'DCT_VERSION', '4.110.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -134,11 +134,11 @@ add_action( 'after_setup_theme', function () {
 $GLOBALS['content_width'] = 680;
 
 /**
- * stil.css und stil-blog.css entstehen erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
- * In stil-blog.css fehlt, was nur die Seiten zum Stöbern brauchen (page-*.php).
+ * stil.css, stil-blog.css und stil-blatt.css entstehen erst beim Ausliefern (werkzeuge/stil.py): derselbe Inhalt wie style.css, nur kleiner.
+ * In stil-blog.css fehlt, was nur die eigenen Seiten brauchen (page-*.php), in stil-blatt.css, was nicht zu einem einzelnen Blatt gehört.
  */
-function dct_stil_adresse( $blog = false ) {
-	foreach ( $blog ? array( 'stil-blog.css', 'stil.css' ) : array( 'stil.css' ) as $datei ) {
+function dct_stil_adresse( $teil = '' ) {
+	foreach ( $teil ? array( "stil-$teil.css", 'stil.css' ) : array( 'stil.css' ) as $datei ) {
 		if ( is_readable( get_template_directory() . '/' . $datei ) ) {
 			return get_template_directory_uri() . '/' . $datei;
 		}
@@ -146,9 +146,15 @@ function dct_stil_adresse( $blog = false ) {
 	return get_stylesheet_uri();
 }
 
+/** Ein einzelner Gladbacher, ein Spiel, eine Saison, ein Trainer, ein Gegner oder ein Schiedsrichter? Dann reicht stil-blatt.css. */
+function dct_ist_blatt() {
+	$wahl = array( 'gladbacher' => 'dct_gladbacher_gewaehlt', 'saison' => 'dct_zettel_gewaehlt', 'spielzeiten' => 'dct_spielzeit_gewaehlt', 'spieler' => 'dct_spieler_gewaehlt', 'trainer' => 'dct_bank_gewaehlt', 'duelle' => 'dct_duell_gewaehlt', 'schiedsrichter' => 'dct_pfeife_gewaehlt' )[ is_page() ? get_queried_object()->post_name : '' ] ?? '';
+	return $wahl && $wahl();
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 	$basis = get_template_directory_uri();
-	wp_enqueue_style( 'dct-stil', dct_stil_adresse( ! is_page() || is_front_page() || 'page.php' === basename( get_page_template() ) ), array(), DCT_VERSION );
+	wp_enqueue_style( 'dct-stil', dct_stil_adresse( ! is_page() || is_front_page() || 'page.php' === basename( get_page_template() ) ? 'blog' : ( dct_ist_blatt() ? 'blatt' : '' ) ), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
 	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'elfmeter' => 'vompunkt', 'geburtsorte' => 'geburtsorte', 'sammelalbum' => 'sammelalbum', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'jahrhundertelf' => 'jahrhundertelf', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger', 'juengste-torschuetzen' => 'fohlen', 'gladbacher' => 'gladbacher', 'ueberraschungen' => 'chancen', 'saisonschal' => 'schal', 'zu-hause' => 'zu-hause' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
