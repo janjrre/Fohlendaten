@@ -365,6 +365,14 @@ def bauen(ordner, schuetzen):
         aus[i]['s'] = f.get('ligaspiele')
         aus[i]['j'] = f.get('saisons') or saisons([], f.get('zeit', []), s)
         aus[i]['l'] = f.get('land', [])
+    # Länderspiele: nachgeprüft in nationalelf.json, [Land, Spiele, Tore, von, bis]. „h“: so viele davon als Gladbacher, nur für Deutschland bekannt.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nationalelf.json'), encoding='utf-8') as f:
+        elf = json.load(f)
+    for i, e in aus.items():
+        if e.get('e') and i not in elf:
+            print('Nationalelf nicht nachgeprüft:', i, e['e'])
+        e['e'] = elf.get(i, {}).get('e', [])
+        e['eh'] = elf.get(i, {}).get('h')
     # Nachgeprüfte Spielzeiten gehen vor, zum Beispiel bei Wintertransfers. „a“: ganze Spielzeiten, in denen er an einen anderen Verein ausgeliehen war.
     for i, e in aus.items():
         f = fest.get(i, {})

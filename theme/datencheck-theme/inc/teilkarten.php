@@ -539,6 +539,34 @@ function dct_tb_wiege() {
 	);
 }
 
+/** „Nationalspieler“: jede Saison eine Säule, jeder Spieler im Kader ein Kästchen. */
+function dct_tb_nation() {
+	$liste = dct_nation_liste();
+	if ( count( $liste ) < 50 ) {
+		return null;
+	}
+	$jahre = dct_nation_saisons();
+	return array(
+		'titel'  => 'Nationalspieler',
+		'rubrik' => count( $liste ) . ' Gladbacher mit Länderspielen',
+		'jahr'   => '',
+		'fuss'   => 'Jedes Kästchen ein Spieler, jede Säule eine Saison. Grün: für Deutschland, hell: für andere Länder',
+		'rechts' => function ( $bild ) use ( $jahre ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 560 / count( $jahre );
+			$h = min( 15, 520 / max( array_column( $jahre, 2 ) ) );
+			$x = 620;
+			foreach ( $jahre as $j ) {
+				for ( $i = 0; $i < $j[2]; $i++ ) {
+					dct_tb_flaeche( $bild, $x, 575 - $h * ( $i + 1 ), $b - 1.5, $h - 1.5, $i < $j[0] ? '#46c983' : ( $i < $j[0] + $j[1] ? '#dbe3de' : '#26352e' ) );
+				}
+				$x += $b;
+			}
+		},
+		'spur'   => array( count( $liste ), $jahre ),
+	);
+}
+
 /** „Vom Punkt“: das Tor mit allen Elfmetern, grün die des besten Schützen. */
 function dct_tb_vompunkt() {
 	$liste = dct_vompunkt_liste();

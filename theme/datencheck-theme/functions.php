@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.110.0' );
+define( 'DCT_VERSION', '4.111.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -75,6 +75,7 @@ require get_template_directory() . '/inc/pfeife.php';
 require get_template_directory() . '/inc/monatstor.php';
 require get_template_directory() . '/inc/vompunkt.php';
 require get_template_directory() . '/inc/geburtsorte.php';
+require get_template_directory() . '/inc/nationalspieler.php';
 require get_template_directory() . '/inc/sammelalbum.php';
 require get_template_directory() . '/inc/frauen.php';
 require get_template_directory() . '/inc/jahrhundert.php';

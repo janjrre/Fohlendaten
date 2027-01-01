@@ -18,6 +18,7 @@
 /tore-des-monats/ alt
 /elfmeter/ alt
 /geburtsorte/ alt
+/nationalspieler/ alt
 /sammelalbum/ alt
 /frauen/ alt
 /jahrhundertelf/ alt

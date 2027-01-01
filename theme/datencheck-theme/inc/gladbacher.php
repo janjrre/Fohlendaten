@@ -101,6 +101,10 @@ function dct_gladbacher_zitat( $t, $foto = -1 ) {
 	$nah    = $kopf && ( $ab || 1 !== $bis ) ? array() : array_filter( $weit, fn( $w, $i ) => $i <= $wo && $w >= 150, ARRAY_FILTER_USE_BOTH );
 	$mitten = array_filter( $weit, fn( $w, $i ) => $w >= 300 && $i > $ab && $i < $bis, ARRAY_FILTER_USE_BOTH );
 	$ohne   = array_diff_key( $weit, array( $foto => 0 ) );
+	// Ist die Überschrift selbst ein Zitat, stehen sonst zwei übereinander.
+	if ( $ab && $bis > $ab + 1 && str_starts_with( $text[ $ab - 1 ], '### „' ) ) {
+		unset( $ohne[ $ab ], $weit[ $ab ] );
+	}
 	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );
 	return array( $nah ? (int) array_key_last( $nah ) : (int) array_search( max( $wahl ), $wahl, true ), '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
 }
@@ -333,8 +337,16 @@ add_filter( 'redirect_canonical', fn( $ziel ) => is_404() && get_query_var( 'gla
 
 /* ---------- Name und Zeit ---------- */
 
+/** Nachnamen aus zwei Wörtern, denen man es nicht ansieht. */
+const DCT_GLADBACHER_ZWEI = array( 'Ben Slimane', 'Oude Kamphuis', 'Borges Sanches', 'Pereira Cardoso' );
+
 /** Der Nachname: „Heynckes“, „ter Stegen“, „De Jong“, bei „Raffael“ der ganze Name. */
 function dct_gladbacher_nach( $e ) {
+	foreach ( DCT_GLADBACHER_ZWEI as $zwei ) {
+		if ( str_ends_with( $e['n'], ' ' . $zwei ) ) {
+			return $zwei;
+		}
+	}
 	$wer = explode( ',', $e['wer'] ?? '' )[0];
 	// Das Archiv der Tore schreibt manche anders: „Bögelund“ für Bøgelund, „Zé Antonio“ für Zé António.
 	if ( '' !== $wer && str_ends_with( mb_strtolower( $e['n'] ), mb_strtolower( $wer ) ) ) {
@@ -602,7 +614,7 @@ function dct_gladbacher_pass( $e ) {
 		'Gestorben'  => $e['x'] ? substr( $e['x'], 0, 4 ) : '',
 		'Position'   => $e['pg'] ? $e['pg'] : dct_gladbacher_position( $e ),
 		'Größe'      => $e['h'] ? dct_spieler_zahl( $e['h'] / 100, 2 ) . ' Meter' : '',
-		'Länderspiele' => implode( ', ', array_map( fn( $land, $z ) => $z[0] . ' für ' . dct_gladbacher_land( $land ) . ( $z[1] ? ' (' . dct_menge( $z[1], 'Tor', 'Tore' ) . ')' : '' ), array_keys( $elf ), $elf ) ),
+		'Länderspiele' => implode( ', ', array_map( fn( $land, $z ) => $z[0] . ' für ' . dct_gladbacher_land( $land ) . ( $z[1] ? ' (' . dct_menge( $z[1], 'Tor', 'Tore' ) . ')' : '' ), array_keys( $elf ), $elf ) ) . ( ! empty( $e['eh'] ) && $e['eh'] < $e['e'][0][1] ? ', ' . $e['eh'] . ' davon als Gladbacher' : '' ),
 		'Turniere'   => implode( ', ', $e['t'] ),
 		'Titel mit Gladbach' => $e['titel'],
 		'Auszeichnungen' => dct_ehren_pass( $e['id'] ),

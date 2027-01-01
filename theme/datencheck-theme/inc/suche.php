@@ -40,6 +40,9 @@ function dct_suche_treffer( $frage ) {
 	$orte = array_map( fn( $n ) => dct_duell_kurz( (string) $n ), array_keys( dct_duell_vereine() ) );
 	// „Hans Meyer“ war nur Trainer, die Tore schoss ein anderer Meyer.
 	$kader = dct_suche_spieler( $q, $eng, $gemeint );
+	// „Patrick Wimmer“ hieß bei uns keiner: Dann zählen nur Tore für andere Vereine, und Norbert Meier ist nicht „Alexander Meier“.
+	$fremd   = $nach !== $q && ! $gemeint && ! $knipser && ! $kader;
+	$trainer = $fremd ? array_values( array_filter( $trainer, fn( $t ) => str_contains( "-$q-", '-' . dct_duell_kurz( $t[1] ) . '-' ) ) ) : $trainer;
 	// Steht ein Name auch bei einer Seite als Suchwort, kommt erst der Mensch oder der Gegner, dann die Seite.
 	// Heynckes war beides: Dann steht der Spieler vorn, auf seiner Seite geht es auch um die Bank.
 	$selbst = array_intersect( array_column( $knipser, 1 ), array_column( $trainer, 1 ) );
@@ -49,7 +52,7 @@ function dct_suche_treffer( $frage ) {
 	// „Stindl Bayern“ will die Tore aus diesen Spielen sehen. Und „Gerd Müller“ traf nie neben Thomas.
 	$dort = DCT_SUCHE_MUELLER[ $q ] ?? array( array_column( $wer, 'verein' ), 1965, 9999 );
 	$dort = array_diff( explode( '-', $q ), ...array_map( fn( $v ) => explode( '-', dct_duell_kurz( $v ) ), $dort[0] ) ) ? $dort : array();
-	$tore  = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $gemeint, $dort );
+	$tore  = $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $fremd ? null : $gemeint, $dort );
 	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser || $wer ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $knipser || $wer ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
@@ -455,17 +458,20 @@ const DCT_SUCHE_SPITZNAMEN = array(
 	'union' => 'Union Berlin', 'arminia' => 'Bielefeld', 'club' => 'Nürnberg', 'fcn' => 'Nürnberg', 'ksc' => 'Karlsruhe', 'vfl-wolfsburg' => 'Wolfsburg', 'fca' => 'Augsburg', 'fsv' => 'Mainz', 'sechzig' => '1860 München', '1860' => '1860 München', 'loewen' => '1860 München', 'alemannia' => 'Aachen', 'rwe' => 'Essen', 'kickers' => 'Offenbach', 'waldhof' => 'Mannheim', 'hansa' => 'Rostock', 'tebe' => 'Tennis Borussia Berlin',
 );
 
-/** Die vier bekannten Müllers, die gegen Gladbach trafen: Verein, erste und letzte Saison dort. */
+/** Bekannte Namensvettern, die gegen Gladbach trafen: Vereine, erste und letzte Saison. Von 1981 bis 1984 spielten beide Rummenigges bei den Bayern. */
 const DCT_SUCHE_MUELLER = array(
 	'gerd-mueller'   => array( array( 'Bayern' ), 1965, 1978 ),
 	'dieter-mueller' => array( array( 'Köln' ), 1973, 1980 ),
 	'hansi-mueller'  => array( array( 'Stuttgart' ), 1975, 1981 ),
 	'thomas-mueller' => array( array( 'Bayern' ), 2008, 2024 ),
+	'karl-heinz-rummenigge' => array( array( 'Bayern' ), 1974, 1980 ),
+	'michael-rummenigge'    => array( array( 'Bayern', 'Dortmund' ), 1984, 1992 ),
 );
 
 /**
  * Wer seit 1965 für oder gegen Gladbach traf: die letzten drei Spiele mit einem Tor, auch in Pokal und Europapokal. Eigentore zählen nicht.
  * Ist es ein Gladbacher, kommen die Tore für Gladbach zuerst: Marco Reus traf später noch oft für Dortmund.
+ * $gemeint sagt, wer von uns es sein darf. null heißt: keiner, dann zählen nur die Tore der anderen.
  * $dort grenzt auf Gegner und Jahre ein: array( Vereine, von, bis ). Fiel da kein Tor, zählen wieder alle.
  */
 function dct_suche_tore( $hat, $gladbacher = false, $gemeint = array(), $dort = array() ) {
@@ -496,6 +502,9 @@ function dct_suche_tore_saison( $hat, $jahr, $gemeint, $gegen = array() ) {
 	$aus = array();
 	// Steht ein Vorname dabei, zählen nur Tore von ihm selbst, für Gladbach und für seine anderen Vereine.
 	$seins = function ( $z, $t ) use ( $jahr, $gemeint ) {
+		if ( null === $gemeint ) {
+			return $t[2] !== $z['heim'] && ! dct_gladbacher_gegen_uns( wp_date( 'Ymd', $z['zeit'] ), $t[0], $t[5] );
+		}
 		if ( $t[2] === $z['heim'] ) {
 			return isset( $gemeint[ dct_gladbacher_schuetzen()[ dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $jahr ) ] ?? '' ] );
 		}
@@ -510,7 +519,7 @@ function dct_suche_tore_saison( $hat, $jahr, $gemeint, $gegen = array() ) {
 		if ( $gegen && ! in_array( dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] ), $gegen, true ) ) {
 			continue;
 		}
-		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && 'Eigentor' !== $t[4] && $hat( dct_duell_kurz( dct_zettel_schuetze( $z, $t ) ) ) && ( ! $gemeint || $seins( $z, $t ) ) );
+		$tore = array_filter( $z['lauf'] ?? array(), fn( $t ) => '' !== $t[3] && 'Eigentor' !== $t[4] && $hat( dct_duell_kurz( dct_zettel_schuetze( $z, $t ) ) ) && ( array() === $gemeint || $seins( $z, $t ) ) );
 		if ( $tore ) {
 			$namen = array_unique( array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), $tore ) );
 			$stand = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
