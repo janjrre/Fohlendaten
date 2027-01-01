@@ -351,6 +351,42 @@ function dct_tb_rekorde() {
 	);
 }
 
+/** „Tore des Monats“: jeder Monat seit 1971 ein Kästchen, grün die von Gladbach. */
+function dct_tb_monatstor() {
+	$felder = dct_monatstor_felder();
+	$n      = count( dct_monatstore() );
+	if ( $n < 10 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Tore des Monats',
+		'rubrik' => $n . ' davon schoss ein Gladbacher',
+		'jahr'   => '',
+		'fuss'   => "Jedes Kästchen ist ein Monat seit 1971. Grün\u{a0}von Gladbach, mit weißem Kern Tor des Jahres",
+		'rechts' => function ( $bild ) use ( $felder ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			// Zwei Blöcke nebeneinander, sonst wären 56 Jahre zu flach.
+			$h = 566 / ceil( count( $felder ) / 2 );
+			$i = 0;
+			foreach ( $felder as $monate ) {
+				$spalte = $i >= ceil( count( $felder ) / 2 ) ? 1 : 0;
+				$y      = 32 + ( $i - $spalte * ceil( count( $felder ) / 2 ) ) * $h;
+				foreach ( $monate as $m => $art ) {
+					$x = 632 + $spalte * 276 + ( $m - 1 ) * 21.5;
+					if ( 'leer' !== $art ) {
+						dct_tb_flaeche( $bild, $x, $y, 19, $h - 3, 'wir' === $art || 'jahr' === $art ? '#46c983' : '#26332c' );
+					}
+					if ( 'jahr' === $art ) {
+						dct_tb_flaeche( $bild, $x + 6, $y + 5, 7, $h - 13, '#ffffff' );
+					}
+				}
+				++$i;
+			}
+		},
+		'spur'   => array( $n, dct_monatstor_daten()['bis'] ),
+	);
+}
+
 /** „Gladbachs größte Überraschungen“: jedes Spiel ein Kästchen, links die kleinen Chancen, rechts die großen. */
 function dct_tb_ueberraschungen() {
 	$saeulen = array_map( 'dct_chancen_bilanz', array_values( dct_chancen_saeulen() ) );

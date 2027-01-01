@@ -76,6 +76,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<h2 class="ueberschrift" id="z-verlauf">Wer wann vorn lag</h2>
 			<?php echo dct_minuten_legende( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $dct_z ), $dct_z['dauer'] ) ) ) . dct_zettel_uhr( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 			<?php $dct_mehr = trim( dct_zettel_offene_folge( $dct_z ) . ' ' . dct_zettel_beiwerk( $dct_z ) ); if ( $dct_mehr ) : ?><p class="zettel__mehr"><?php echo esc_html( $dct_mehr ); ?></p><?php endif; ?>
+			<?php if ( $dct_alt && dct_monatstor_spiel( $dct_z['zeit'] ) ) : ?><p class="zettel__mehr"><?php echo dct_monatstor_spiel( $dct_z['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 		</section>
 		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : $dct_tisch = dct_zettel_tisch( $dct_z ); ?>
 		<section class="zettel__verlauf" aria-labelledby="z-verlauf">

@@ -38,6 +38,8 @@ function dct_rekord_spiele() {
 				'saison'  => $p['jahr'],
 				'dauer'   => $z['dauer'],
 				'kurz'    => dct_zettel_kurz( $z ),
+				'leute'   => (int) ( $z['leute'] ?? 0 ),
+				'ort'     => $z['ort'] ?? '',
 				'lauf'    => array(),
 				'tief'    => array( 0, '' ),
 				'hoch'    => array( 0, '' ),
@@ -72,19 +74,20 @@ function dct_rekord_sortiert( $liste, $feld ) {
 	return $liste;
 }
 
-/** Der Spielverlauf als kleines Bild: über der Linie führt Gladbach, darunter der Gegner. Die Höhe ist der Abstand in Toren. */
+/** Der Spielverlauf als kleines Bild: über der Linie führt Gladbach, darunter der Gegner. Die Höhe ist der Abstand in Toren. Nach dem Abpfiff bleibt ein Stück, damit man auch ein Tor in der 90. Minute sieht. */
 function dct_rekord_verlauf( $s ) {
 	$pfad  = array( '', '' );
 	$ab    = 0;
 	$stand = 0;
-	foreach ( array_merge( $s['lauf'], array( array( $s['dauer'], 0 ) ) ) as list( $min, $neu ) ) {
+	$ende  = $s['dauer'] + 4;
+	foreach ( array_merge( $s['lauf'], array( array( $ende, 0 ) ) ) as list( $min, $neu ) ) {
 		if ( $stand && $min > $ab ) {
 			$pfad[ $stand > 0 ? 0 : 1 ] .= 'M' . $ab . ' 30V' . ( 30 - 10 * max( -3, min( 3, $stand ) ) ) . 'H' . $min . 'V30z';
 		}
 		$ab    = $min;
 		$stand = $neu;
 	}
-	return '<svg class="rekord__verlauf" viewBox="0 0 ' . (int) $s['dauer'] . ' 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ist-vorn" d="' . $pfad[0] . '"/><path class="ist-hinten" d="' . $pfad[1] . '"/><path class="rekord__null" d="M0 30H' . (int) $s['dauer'] . '"/></svg>';
+	return '<svg class="rekord__verlauf" viewBox="0 0 ' . (int) $ende . ' 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ist-vorn" d="' . $pfad[0] . '"/><path class="ist-hinten" d="' . $pfad[1] . '"/><path class="rekord__null" d="M0 30H' . (int) $ende . '"/></svg>';
 }
 
 /** Eine Karte mit Verlauf, Ergebnis, Gegner und Tag. Vorgelesen wird auch der Stand, von dem aus es kippte. */
@@ -113,10 +116,20 @@ function dct_rekord_spiel( $s ) {
  */
 function dct_rekord_tage() {
 	$alle = dct_alle_spiele();
-	$nach = function ( $passt, $wert, $wie_viele ) use ( $alle ) {
+	// Gleich hohe Ergebnisse stehen alle da oder gar nicht, sonst fehlte eines ohne Grund.
+	$nach = function ( $passt, $wert ) use ( $alle ) {
 		$da = array_values( array_filter( $alle, $passt ) );
 		usort( $da, fn( $a, $b ) => array( $wert( $b ), $a['datum'] ) <=> array( $wert( $a ), $b['datum'] ) );
-		return array_slice( $da, 0, $wie_viele );
+		$aus = array();
+		while ( $da ) {
+			$gleich = array_filter( $da, fn( $s ) => $wert( $s ) === $wert( $da[0] ) );
+			if ( $aus && count( $aus ) + count( $gleich ) > 7 ) {
+				break;
+			}
+			$aus = array_merge( $aus, $gleich );
+			$da  = array_slice( $da, count( $gleich ) );
+		}
+		return $aus;
 	};
 	$aus  = array();
 	foreach ( array(
@@ -125,7 +138,7 @@ function dct_rekord_tage() {
 		array( 'Höchste Niederlage', fn( $s ) => $s['tore'] < $s['gegen'], fn( $s ) => array( $s['gegen'] - $s['tore'], $s['gegen'] ) ),
 		array( 'Die meisten Tore ohne Sieger', fn( $s ) => $s['tore'] === $s['gegen'], fn( $s ) => $s['tore'] ),
 	) as list( $titel, $passt, $wert ) ) {
-		$da = $nach( $passt, $wert, 5 );
+		$da = $nach( $passt, $wert );
 		if ( $da ) {
 			$aus[] = array( $da[0]['tore'] . ':' . $da[0]['gegen'], $titel, dct_rekord_spiel( $da[0] ), array_map( fn( $s ) => '<b>' . $s['tore'] . ':' . $s['gegen'] . '</b> <span>' . dct_rekord_spiel( $s ) . '</span>', array_slice( $da, 1 ) ), $da[0]['tore'] <=> $da[0]['gegen'] );
 		}
@@ -185,7 +198,12 @@ function dct_rekord_leute() {
 	$bund = array_values( array_filter( $alle, fn( $e ) => ! empty( $e['bu'] ) ) );
 	usort( $bund, fn( $a, $b ) => $b['bu'][0] <=> $a['bu'][0] );
 	$tor  = array_values( dct_torjaeger() );
-	$elf  = $tor;
+	$elf  = array();
+	foreach ( dct_tor_liste() as $t ) {
+		if ( $t['elfer'] && $t['wer'] && 'Eigentor' !== $t['wer'] ) {
+			$elf[ $t['wer'] ] = array( 'wer' => $t['wer'], 'name' => dct_torjaeger_name( $t['wer'] ), 'elfer' => ( $elf[ $t['wer'] ]['elfer'] ?? 0 ) + 1 );
+		}
+	}
 	usort( $elf, fn( $a, $b ) => $b['elfer'] <=> $a['elfer'] );
 	$name = function ( $s ) {
 		$id = dct_gladbacher_schuetzen()[ $s['wer'] ] ?? '';
@@ -207,7 +225,7 @@ function dct_rekord_leute() {
 	if ( $bund ) {
 		$aus[] = array( $bund[0]['bu'][0], "Bundes\u{ad}ligaspiele", dct_lager_gesicht( $bund[0]['id'] ), dct_gladbacher_link( $bund[0] ) . ( $alle[0]['id'] !== $bund[0]['id'] ? '. Zählt die zweite Liga mit, liegt ' . dct_gladbacher_link( $alle[0] ) . ' mit ' . $alle[0]['sp'] . ' Spielen vorn' : '' ) . '.', array_map( fn( $e ) => $zeile( $e['bu'][0], dct_gladbacher_link( $e ) ), array_slice( $bund, 1, 4 ) ) );
 	}
-	if ( $tor ) {
+	if ( $tor && $elf ) {
 		$aus[] = array( $tor[0]['liga'], "Bundes\u{ad}ligatore", dct_lager_gesicht_wer( $tor[0]['wer'] ), $name( $tor[0] ) . '. Mit Pokal und Europa waren es ' . ( $tor[0]['liga'] + $tor[0]['zweite'] + $tor[0]['pokal'] + $tor[0]['europa'] + $tor[0]['relegation'] ) . '.', array_map( fn( $s ) => $zeile( $s['liga'], $name( $s ) ), array_slice( $tor, 1, 4 ) ) );
 		$aus[] = array( $elf[0]['elfer'], 'verwandelte Elfmeter', dct_lager_gesicht_wer( $elf[0]['wer'] ), $name( $elf[0] ) . ', in allen Wettbewerben zusammen.', array_map( fn( $s ) => $zeile( $s['elfer'], $name( $s ) ), array_slice( $elf, 1, 4 ) ) );
 	}
@@ -216,9 +234,33 @@ function dct_rekord_leute() {
 		$aus[] = array( $jahre( $alt[0] ), 'Jahre alt, der älteste Torschütze', dct_lager_gesicht( $alt[0][0]['id'] ), dct_gladbacher_link( $alt[0][0] ) . ' war ' . esc_html( dct_fohlen_alter( $alt[0][0]['g'], $alt[0][1][1] ) ) . ' alt.', array_map( $alter, array_slice( $alt, 1 ) ) );
 	}
 	if ( $bank ) {
-		$aus[] = array( $bank[0][0], 'Ligaspiele als Trainer', dct_lager_gesicht_trainer( $bank[0][1], 1970 ), dct_bank_link( $bank[0][1] ) . ', ' . esc_html( dct_aufzaehlung( $bank[0][2] ) ) . '.', array_map( fn( $b ) => $zeile( $b[0], dct_bank_link( $b[1] ) ), array_slice( $bank, 1, 4 ) ) );
+		$aus[] = array( $bank[0][0], 'Ligaspiele als Trainer', dct_lager_gesicht_trainer( $bank[0][1], 1970 ), dct_bank_link( $bank[0][1] ) . ', ' . esc_html( dct_aufzaehlung( $bank[0][2] ) . ( preg_match( '/^\D*19(?:[45]\d|6[0-4])/', $bank[0][2][0] ) ? ', gezählt ab dem Aufstieg 1965' : '' ) ) . '.', array_map( fn( $b ) => $zeile( $b[0], dct_bank_link( $b[1] ) ), array_slice( $bank, 1, 4 ) ) );
 	}
 	return $aus;
+}
+
+/**
+ * Pokal und Europa: die höchsten Siege und Niederlagen, die besten Schützen, das größte Heimspiel.
+ * Liste aus array( Zahl, Überschrift, Text, Adresse ), wie dct_pokal_auffaellig().
+ */
+function dct_rekord_pokal() {
+	$da  = dct_pokal_auffaellig();
+	$aus = array_slice( $da, 0, 4 );
+	foreach ( array( 'europa' => 'Tore in Europa', 'pokal' => 'Tore im DFB-Pokal' ) as $wo => $titel ) {
+		$tor = array_values( dct_torjaeger() );
+		usort( $tor, fn( $a, $b ) => array( $b[ $wo ], $b['liga'] ) <=> array( $a[ $wo ], $a['liga'] ) );
+		if ( count( $tor ) > 3 && $tor[2][ $wo ] ) {
+			$id    = dct_gladbacher_schuetzen()[ $tor[0]['wer'] ] ?? '';
+			$aus[] = array( $tor[0][ $wo ], $titel, $tor[0]['name'] . ', dahinter ' . $tor[1]['name'] . ( $tor[1][ $wo ] === $tor[2][ $wo ] ? ' und ' . $tor[2]['name'] . ' mit je ' : ' mit ' . $tor[1][ $wo ] . ' und ' . $tor[2]['name'] . ' mit ' ) . $tor[2][ $wo ], $id ? dct_gladbacher_url( $id ) : '' );
+		}
+	}
+	$heim = array_filter( dct_rekord_spiele()[0], fn( $s ) => $s['heim'] && ! $s['neutral'] && $s['leute'] );
+	usort( $heim, fn( $a, $b ) => $b['leute'] <=> $a['leute'] );
+	if ( $heim && $heim[0]['wett'] ) {
+		$s     = $heim[0];
+		$aus[] = array( number_format( $s['leute'], 0, ',', '.' ), 'Zuschauer beim größten Heimspiel', $s['tore'] . ':' . $s['gegen'] . ' gegen ' . dct_gegner_den( $s['gegner'] ) . ', ' . wp_date( 'j. F Y', $s['zeit'] ) . ( $s['ort'] ? ' in ' . $s['ort'] : '' ), dct_zettel_adresse( $s['kurz'], $s['saison'] ) );
+	}
+	return array_merge( $aus, array_slice( $da, 5, 1 ) );
 }
 
 /** Die meisten Tore eines Spielers in einem Pflichtspiel: Zahl, dann Listen aus array( Tore, Schütze als HTML, erstes Tor ). */

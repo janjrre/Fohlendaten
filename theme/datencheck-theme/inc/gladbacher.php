@@ -519,6 +519,7 @@ function dct_gladbacher_pass( $e ) {
 		'Länderspiele' => implode( ', ', array_map( fn( $land, $z ) => $z[0] . ' für ' . dct_gladbacher_land( $land ) . ( $z[1] ? ' (' . dct_menge( $z[1], 'Tor', 'Tore' ) . ')' : '' ), array_keys( $elf ), $elf ) ),
 		'Turniere'   => implode( ', ', $e['t'] ),
 		'Titel mit Gladbach' => $e['titel'],
+		'Tor des Monats' => dct_monatstor_pass( $e['id'] ),
 	) );
 }
 

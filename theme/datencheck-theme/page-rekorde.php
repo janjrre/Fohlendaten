@@ -18,7 +18,7 @@ while ( have_posts() ) :
 			$dct_dreh  = dct_rekord_gedreht();
 			$dct_weg   = dct_rekord_verspielt();
 			$dct_jahre = dct_rekord_jahre();
-			$dct_pokal = array_slice( dct_pokal_auffaellig(), 0, 4 );
+			$dct_pokal = dct_rekord_pokal();
 			$dct_titel = array_count_values( array_column( dct_titel_liste(), 1 ) );
 			$dct_zuletzt = max( array_map( fn( $t ) => 'Meister' === $t[1] ? intdiv( $t[0], 10000 ) : 0, dct_titel_liste() ) );
 			$dct_ist78 = '1978-04-29' === wp_date( 'Y-m-d', $dct_hoch['datum'] );
@@ -38,7 +38,7 @@ while ( have_posts() ) :
 		</header>
 		<section class="rekord__tage" aria-labelledby="r-tage">
 			<h2 class="ueberschrift" id="r-tage">An einem Nachmittag</h2>
-			<p class="unterzeile">Ergebnisse aus der ersten und zweiten Liga, die Tore eines Spielers aus allen Wettbewerben</p>
+			<p class="unterzeile">Die Ergebnisse sind aus der ersten und zweiten Liga, die Tore eines Spielers aus allen Wettbewerben.</p>
 			<ol>
 			<?php foreach ( $dct_tage as $dct_r ) : ?>
 				<li<?php echo array( ' class="ist-schwach"', ' class="ist-remis"', '' )[ $dct_r[4] + 1 ]; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>><b class="rekord__zahl"><?php echo esc_html( $dct_r[0] ); ?></b><div><h3><?php echo esc_html( $dct_r[1] ); ?></h3><p><?php echo $dct_r[2]; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></div><ul><?php echo '<li>' . implode( '</li><li>', $dct_r[3] ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></li>
@@ -47,7 +47,7 @@ while ( have_posts() ) :
 			if ( $dct_fuenf ) :
 				$dct_erste = array_filter( $dct_fuenf, fn( $x ) => $x[0] === $dct_fuenf[0][0] );
 				?>
-				<li><b class="rekord__zahl"><?php echo (int) $dct_fuenf[0][0]; ?></b><div><h3>Die meisten Tore eines Spielers</h3><?php echo '<p>' . implode( '</p><p>', array_column( $dct_erste, 1 ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><ul><?php echo implode( '', array_map( fn( $x ) => '<li><b>' . $x[0] . '</b> <span>' . $x[1] . '</span></li>', array_slice( $dct_fuenf, count( $dct_erste ), 4 ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></li>
+				<li><b class="rekord__zahl"><?php echo (int) $dct_fuenf[0][0]; ?></b><div><h3>Die meisten Tore eines Spielers</h3><?php echo '<p>' . implode( '</p><p>', array_column( $dct_erste, 1 ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><ul><?php echo implode( '', array_map( fn( $x ) => '<li><b>' . $x[0] . '</b> <span>' . $x[1] . '</span></li>', array_slice( $dct_fuenf, count( $dct_erste ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul></li>
 			<?php endif; ?>
 			</ol>
 		</section>

@@ -92,7 +92,13 @@ function dct_serien() {
 		$b       = end( $serie );
 		$jahre   = array_unique( array_map( fn( $s ) => (int) gmdate( 'Y', $s['datum'] ) - ( (int) gmdate( 'nd', $s['datum'] ) < 701 ? 1 : 0 ), $serie ) );
 		$laeuft  = end( $r[1] ) === $b;
-		$liste[] = array( count( $serie ), $r[0], dct_zeitspanne( $a['datum'], $b['datum'] ), $laeuft ? 'läuft noch' : ( array_diff( $jahre, $zweite ) ? '' : 'zweite Liga' ) );
+		$zusatz  = $laeuft ? 'läuft noch' : '';
+		if ( ! array_diff( $jahre, $zweite ) ) {
+			// Kam die Serie in der zweiten Liga zustande, steht die längste aus der Bundesliga dabei.
+			$eins   = dct_serie( array_filter( $r[1], fn( $s ) => ! in_array( dct_spielzeit_von( (int) wp_date( 'Ymd', $s['datum'] ) ), $zweite, true ) ), $r[2] );
+			$zusatz = ( $laeuft ? 'läuft noch, ' : '' ) . 'zweite Liga' . ( count( $eins ) > 1 ? '. In der Bundesliga waren es ' . count( $eins ) . ', ' . dct_zeitspanne( reset( $eins )['datum'], end( $eins )['datum'] ) : '' );
+		}
+		$liste[] = array( count( $serie ), $r[0], dct_zeitspanne( $a['datum'], $b['datum'] ), $zusatz );
 	}
 	return $liste;
 }
