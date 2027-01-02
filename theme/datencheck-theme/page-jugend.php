@@ -54,7 +54,7 @@ while ( have_posts() ) :
 				<li<?php echo $dct_f ? ' class="hat-foto"' : ''; ?>>
 					<?php if ( $dct_f ) : ?><figure><?php echo dct_foto_html( $dct_t[6], 'halb' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption><?php echo dct_unterschrift( $dct_t[6] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></figcaption></figure><?php endif; ?>
 					<p class="zweite__wann"><?php echo esc_html( $dct_t[0] ); ?></p>
-					<?php if ( $dct_t[1] ) : ?><p class="zweite__zahl"><b><?php echo esc_html( $dct_t[1] ); ?></b> <?php echo esc_html( $dct_t[2] ); ?></p><?php endif; ?>
+					<?php if ( $dct_t[1] ) : ?><p class="zweite__zahl<?php echo preg_match( '/^(\d+):(\d+)$/', $dct_t[1], $dct_m ) && $dct_m[1] < $dct_m[2] ? ' ist-n' : ''; ?>"><b><?php echo esc_html( $dct_t[1] ); ?></b> <?php echo esc_html( $dct_t[2] ); ?></p><?php endif; ?>
 					<h3><?php echo esc_html( $dct_t[3] ); ?></h3>
 					<p><?php echo esc_html( $dct_t[4] ); ?></p>
 					<p class="klein"><?php echo count( $dct_t[5] ) > 1 ? 'Quellen: ' : 'Quelle: '; ?><?php foreach ( $dct_t[5] as $dct_i => $dct_q ) : ?><?php echo $dct_i ? ', ' : ''; ?><a href="<?php echo esc_url( $dct_q[1] ); ?>"><?php echo esc_html( $dct_q[0] ); ?></a><?php endforeach; ?></p>

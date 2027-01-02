@@ -100,7 +100,7 @@ while ( have_posts() ) :
 		<section class="ewig__tafel" aria-labelledby="e-tafel" data-tafel>
 			<h2 class="ueberschrift" id="e-tafel">Alle <?php echo count( $dct_jetzt ); ?> Vereine</h2>
 			<p class="unterzeile"><?php echo esc_html( ( $dct_laeuft ? 'Die laufende Saison ist schon mitgezählt.' : 'Stand nach der Saison ' . dct_zeit_name( $dct_bis ) . '.' ) . ' Fett steht, wer gerade in der Bundesliga spielt.' . ( $dct_laeuft && $dct_neu ? ' Zum ersten Mal dabei: ' . dct_aufzaehlung( $dct_neu ) . '.' : '' ) ); ?></p>
-			<table>
+			<div class="rolle"><table>
 				<thead><tr><th scope="col"><abbr title="Platz" aria-hidden="true">Pl.</abbr><span class="screen-reader-text">Platz</span></th><th scope="col">Verein</th><th scope="col">Jahre</th><th scope="col" class="ist-lang">Spiele</th><th scope="col" class="ist-lang">Tore</th><th scope="col" aria-sort="descending"><span>Punkte</span></th><th scope="col"><span>je Spiel</span></th></tr></thead>
 				<tbody>
 					<?php
@@ -110,7 +110,7 @@ while ( have_posts() ) :
 					<tr class="<?php echo 'Gladbach' === $dct_name ? 'ist-wir' : ( isset( $dct_liga[ $dct_name ] ) ? 'ist-dabei' : 'ist-weg' ); ?>"><td><?php echo (int) $dct_p; ?></td><th scope="row"><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_name ) . '</a>' : esc_html( $dct_name ); ?></th><td><?php echo (int) $dct_dabei; ?></td><td class="ist-lang"><?php echo esc_html( dct_ewig_zahl( $dct_spiele ) ); ?></td><td class="ist-lang"><?php echo (int) $dct_tore . ':' . (int) $dct_gegen; ?></td><td class="ewig__p" data-w="<?php echo (int) $dct_punkte; ?>"><b><?php echo esc_html( dct_ewig_zahl( $dct_punkte ) ); ?></b><i style="--w:<?php echo esc_attr( round( $dct_punkte / $dct_meiste, 4 ) ); ?>" aria-hidden="true"></i></td><td data-w="<?php echo esc_attr( round( $dct_punkte / max( 1, $dct_spiele ), 4 ) ); ?>"><?php echo esc_html( number_format( $dct_punkte / max( 1, $dct_spiele ), 2, ',', '' ) ); ?></td></tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 		</section>
 		<section class="ewig__quelle" aria-labelledby="e-quelle">
 			<h2 class="ueberschrift" id="e-quelle">So haben wir gerechnet</h2>

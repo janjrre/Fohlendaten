@@ -91,9 +91,10 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'Spieler und Trainer' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
-			'Spiele und Gegner'   => array( 'rekorde', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter', 'deine-spiele' ),
-			'Jahre und Bilder'    => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'die-u23', 'jugend', 'geburtstag', 'sammelalbum', 'fotos' ),
+			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
+			'Spiele und Gegner'      => array( 'rekorde', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter' ),
+			'Jahre und Bilder'       => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
+			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
 		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),

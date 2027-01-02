@@ -22,12 +22,13 @@ const pruefe = async () => {
 	const W = document.documentElement.clientWidth, o = [];
 	if ( document.documentElement.scrollWidth > W + 1 ) o.push( 'Seite ist breiter als der Bildschirm: ' + document.documentElement.scrollWidth + ' statt ' + W );
 	// Der Fotostreifen im Album rollt am Handy mit Absicht seitwärts, das Stadionheft überall. Der Text darf trotzdem nicht überlaufen.
+	// Unter 320 Pixeln, also nur mit stark vergrößerter Schrift, lassen sich breite Tabellen schieben.
 	// Die Vereinsnamen über dem Vergleich im Heft ragen mit Absicht in die leere Zelle in der Mitte.
 	const darf = '.wp-block-table,.strahl,.heft__vergleich thead,.screen-reader-text,.dcw-unsichtbar,.dcw-hp,.kopf__breit,.vergleich,[aria-hidden=true],svg';
 	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
 		const r = e.getBoundingClientRect();
 		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
-		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle, .pokale__breit' ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
+		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle, .pokale__breit' ) && ! ( W < 320 && e.closest( '.rolle.ist-breit' ) ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 		if ( e.scrollWidth > e.clientWidth + 2 && ! [ 'inline', 'contents' ].includes( getComputedStyle( e ).display ) && e.clientWidth ) o.push( 'Text läuft über: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 	}
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.

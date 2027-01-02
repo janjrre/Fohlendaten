@@ -153,7 +153,7 @@ function dct_suche_saison( $q ) {
 		$t     = dct_spieltage( dct_liga( true ) )[ $nr ];
 		$aus[] = array( 'Spieltag', $nr . '. Spieltag', array_filter( $t['spiele'], fn( $s ) => isset( $s['tore'] ) ) ? 'Alle Ergebnisse und die Tabelle danach' : 'Alle Spiele und ihre Chancen', dct_spieltag_url( $nr ) );
 	}
-	if ( $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
+	if ( ! str_contains( $q, 'ewig' ) && $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
 		$platz = dct_tabelle_da( $d ) ? dct_platz( $d ) - 1 : false;
 		$aus[] = array( 'Saison', 'Tabelle', false === $platz ? 'Bundesliga, dazu nur Heim, nur auswärts und die Pausentabelle' : 'Gladbach ist ' . ( $platz + 1 ) . '. mit ' . dct_menge( $d['tabelle'][ $platz ]['punkte'], 'Punkt', 'Punkten' ), $url . '#s-tabelle' );
 	}
@@ -268,7 +268,9 @@ function dct_suche_spiele( $name, $frage ) {
 		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation', 'Ligapokal', 'Weltpokal', 'Supercup' ), true ),
 		default     => $w === $pokal,
 	};
-	if ( '' === $name ? ! $jahr || ! $pokal : ! $jahr && ! $erg && ! $pokal ) {
+	// Vom Ligapokal, Weltpokal, Supercup und aus der Relegation gibt es nur eine Handvoll Spiele, da braucht es kein Jahr.
+	$selten = in_array( $pokal, array( 'Ligapokal', 'Weltpokal', 'Supercup', 'Relegation' ), true );
+	if ( '' === $name ? ! $selten && ( ! $jahr || ! $pokal ) : ! $jahr && ! $erg && ! $pokal ) {
 		return array();
 	}
 	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_extraspiele() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
@@ -281,7 +283,8 @@ function dct_suche_spiele( $name, $frage ) {
 		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? ( isset( $s['wett'] ) ? dct_pokal_zettel_url( $s ) : dct_zettel_am( $s['datum'] ) ) : '';
 		if ( $url && count( $aus ) < 4 ) {
 			$lang  = empty( $s['elfer'] ) ? ( empty( $s['lang'] ) ? '' : ' n. V.' ) : ' n. E.';
-			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['wann'] ?? '' ?: wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
+			$heim  = $s['heim'] && ! in_array( dct_tag( $s['datum'] ), DCT_ZETTEL_ALS_GAST, true );
+			$aus[] = array( 'Spielzettel', ( $heim ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['wann'] ?? '' ?: wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
 		}
 	}
 	return $aus;
@@ -306,6 +309,11 @@ function dct_suche_europa( $q, $hat, $frage ) {
 				$aus[] = array( $gut, $name, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ), 'verein' => $name ) );
 			}
 		}
+	}
+	// Boca Juniors gab es nur im Weltpokal: gleich die Spiele zeigen.
+	$boca = array_filter( array_diff( array_unique( array_column( dct_extraspiele(), 'gegner' ) ), array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() + dct_pokal_dfb() ) ) ), fn( $n ) => $hat( strtok( dct_duell_kurz( $n ), '-' ) ) );
+	if ( ! $aus && $boca ) {
+		return dct_suche_spiele( reset( $boca ), $frage . ' Pokal' );
 	}
 	// „Real Madrid“ meint nicht auch Saragossa: Wer die meisten Wörter trifft, gewinnt.
 	$best = $aus ? max( array_column( $aus, 0 ) ) : 0;
