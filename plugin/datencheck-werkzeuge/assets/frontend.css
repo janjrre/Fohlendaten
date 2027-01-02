@@ -96,8 +96,8 @@
 .dcw-newsletter__knopf { margin-top: .8rem; padding: .65rem 1.2rem; background: var(--dcw-akzent); color: #fff; border: 0; border-radius: 4px; font-weight: 600; cursor: pointer; }
 .dcw-newsletter__einwilligung { display: flex; gap: .5rem; align-items: flex-start; font-size: .8125rem; color: var(--dcw-leise); margin-top: .75rem; }
 .dcw-newsletter__meldung { padding: .6rem .8rem; border-radius: 4px; font-size: .875rem; }
-.dcw-newsletter__meldung--ok { background: #e4f2e8; }
-.dcw-newsletter__meldung--fehler, .dcw-newsletter__meldung--voll { background: #fbe9e7; }
+.dcw-newsletter__meldung--ok, .dcw-newsletter__meldung--spaeter { background: #e4f2e8; }
+.dcw-newsletter__meldung--fehler, .dcw-newsletter__meldung--voll, .dcw-newsletter__meldung--andrang { background: #fbe9e7; }
 
 /* Unsichtbare Spamfallen */
 .dcw-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

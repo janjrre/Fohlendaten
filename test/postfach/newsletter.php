@@ -28,10 +28,11 @@ register_shutdown_function( function () use ( &$neu, &$rein, $stil, $regel ) {
 	foreach ( $neu as $id ) {
 		wp_delete_post( $id, true );
 	}
-	foreach ( array( 'dcw_newsletter', 'dcw_nl_ausgabe', 'dcw_nl_versand', 'dcw_nl_verlauf', 'dcw_nl_ruecklauf', 'dcw_nl_letzter_fehler', 'dcw_start', 'dcw_spieltag', 'wp_page_for_privacy_policy', 'fdp_tresor' ) as $o ) {
+	foreach ( array( 'dcw_newsletter', 'dcw_nl_ausgabe', 'dcw_nl_versand', 'dcw_nl_verlauf', 'dcw_nl_ruecklauf', 'dcw_nl_letzter_fehler', 'dcw_nl_verschickt', 'dcw_nl_postfach_seit', 'dcw_start', 'dcw_spieltag', 'wp_page_for_privacy_policy', 'fdp_tresor' ) as $o ) {
 		delete_option( $o );
 	}
 	wp_clear_scheduled_hook( 'dcw_nl_lauf' );
+	wp_clear_scheduled_hook( 'dcw_nl_warteschlange' );
 	switch_theme( $stil );
 } );
 switch_theme( 'datencheck-theme' );
@@ -96,6 +97,19 @@ gleich( 'Ohne verbundenes Postfach kein Formular', array( dcw_nl_postfach(), dcw
 fdp_tresor_schreiben( array( 'adresse' => 'jemand@example.com' ) + $tresor );
 gleich( 'Ein Postfach mit fremder Adresse zählt nicht', dcw_nl_postfach(), null );
 fdp_tresor_schreiben( $tresor );
+$alter = function ( $tage ) { // So alt ist das Postfach, und in der letzten Stunde ging noch nichts raus.
+	update_option( 'dcw_nl_postfach_seit', array( 'adresse' => 'kontakt@example.org', 'zeit' => time() - $tage * DAY_IN_SECONDS - MINUTE_IN_SECONDS ), false );
+	delete_option( 'dcw_nl_verschickt' );
+	delete_transient( 'dcw_nl_grenze_erreicht' );
+};
+delete_option( 'dcw_nl_postfach_seit' );
+$grenzen = array( dcw_nl_grenze() );
+foreach ( array( 0, 7, 8, 14, 15, 30, 31, 400 ) as $tage ) {
+	$alter( $tage );
+	$grenzen[] = dcw_nl_grenze();
+}
+gleich( 'Ein neues Postfach darf weniger, unbekannt heißt neu', $grenzen, array( 50, 50, 50, 100, 100, 400, 400, 500, 500 ) );
+gleich( 'Ein Fünftel bleibt frei, eine Ausgabe lässt noch mehr Platz', array( dcw_nl_frei( 'an' ), dcw_nl_frei( 'ausgabe' ) ), array( 100, 320 ) );
 $stand = array();
 foreach ( array( 'Nur das Wort Newsletter.', '<h2>Newsletter</h2>Verschickt wird über Brevo.', '<h2 class="x">Newsletter</h2><p>Über unser Postfach.</p>' ) as $text ) {
 	wp_update_post( array( 'ID' => $seite, 'post_content' => $text ) );
@@ -152,7 +166,99 @@ list( $e1, $e2 ) = $kasten();
 $sende( $weg( $link( $e1, 'an' ) ), array() );
 gleich( 'Zwei offene Anmeldungen ergeben einen Empfänger', array( $titel( $sende( $weg( $link( $e2, 'an' ) ), array() ) ), (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE email = 'zweimal@example.com' AND bestaetigt IS NOT NULL" ) ), array( 'Du bist dabei', 1 ) );
 
+/* ---------- Andrang ---------- */
+$an_alle = fn() => array_column( $kasten(), 'an' );
+$lauf    = function () { // Der Zeitplaner nimmt den Termin vor dem Lauf heraus.
+	wp_clear_scheduled_hook( 'dcw_nl_warteschlange' );
+	return dcw_nl_warteschlange();
+};
+$wpdb->query( "DELETE FROM $T" );
+$alter( 3 );
+$kasten();
+$antworten = array();
+for ( $i = 1; $i <= 45; $i++ ) {
+	$antworten[] = dcw_nl_anmelden( "abend$i@example.com", 'test' );
+}
+gleich( 'Startabend mit neuem Postfach: 40 Mails sofort, fünf Leute warten', array( array_count_values( $antworten ), count( $an_alle() ), dcw_nl_wartende(), (bool) wp_next_scheduled( 'dcw_nl_warteschlange' ) ), array( array( 'ok' => 40, 'spaeter' => 5 ), 40, 5, true ) );
+gleich( 'Das Formular sagt es auch so', array( $formular( 'abend46@example.com' ), count( $an_alle() ) ), array( 'spaeter', 0 ) );
+gleich( 'Wer wartet und es noch einmal versucht, steht nur einmal da', array( $formular( 'ABEND46@example.com' ), (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE email = 'abend46@example.com'" ) ), array( 'spaeter', 1 ) );
+gleich( 'In derselben Stunde geht nichts mehr, der nächste Lauf steht an', array( $lauf(), count( $an_alle() ), (bool) wp_next_scheduled( 'dcw_nl_warteschlange' ) ), array( 0, 0, true ) );
+gleich( 'Auch eine Ausgabe müsste warten', dcw_nl_frei( 'ausgabe' ), 0 );
+$alter( 3 );
+update_option( 'dcw_nl_verschickt', array( (int) floor( time() / 60 ) - 30 => array( 'an' => 38 ), (int) floor( time() / 60 ) - 70 => array( 'an' => 40 ) ), false );
+gleich( 'Sind zwei Plätze frei, bekommen ihn die Ersten in der Reihe, nicht die Neuen', array( dcw_nl_anmelden( 'abend47@example.com', 'test' ), $lauf(), $an_alle() ), array( 'spaeter', 2, array( 'abend41@example.com', 'abend42@example.com' ) ) );
+$alter( 3 );
+gleich( 'Eine Stunde später kommen alle anderen dran, jeder einmal', array( $lauf(), $an_alle(), dcw_nl_wartende(), wp_next_scheduled( 'dcw_nl_warteschlange' ) ), array( 5, array( 'abend43@example.com', 'abend44@example.com', 'abend45@example.com', 'abend46@example.com', 'abend47@example.com' ), 0, false ) );
+$alter( 3 );
+$formular( 'warter@example.com' );
+$kasten();
+$regel( 'grenze 1' );
+gleich( 'Sagt IONOS selbst „zu viele“, wird vorgemerkt statt verloren', array( $formular( 'vor@example.com' ), $formular( 'nach@example.com' ), $an_alle(), dcw_nl_wartende(), dcw_nl_frei( 'an' ), $lauf() ), array( 'ok', 'spaeter', array( 'vor@example.com' ), 1, 0, 0 ) );
+$regel( '' );
+$alter( 3 );
+gleich( 'Danach kommt die Mail, und ihr Link gilt', array( $lauf(), count( $m = $kasten() ), $titel( $sende( $weg( $link( $m[0], 'an' ) ), array() ) ), (bool) $zeile( 'nach@example.com' )->bestaetigt, (int) $zeile( 'nach@example.com' )->antwort ), array( 1, 1, 'Du bist dabei', true, 250 ) );
+$regel( 'spaeter' );
+gleich( 'Streikt der Mailserver kurz, geht auch niemand verloren', array( $formular( 'streik@example.com' ), $lauf(), dcw_nl_wartende(), (bool) wp_next_scheduled( 'dcw_nl_warteschlange' ) ), array( 'spaeter', 0, 1, true ) );
+$wpdb->query( $wpdb->prepare( "UPDATE $T SET wartet = %s WHERE wartet IS NOT NULL", wp_date( 'Y-m-d H:i:s', time() - 9 * HOUR_IN_SECONDS ) ) );
+$GLOBALS['warnungen'] = array();
+$lauf();
+$lauf();
+gleich( 'Dauert es länger als acht Stunden, kommt eine Warnung, ohne Adressen', array( count( $GLOBALS['warnungen'] ), str_contains( implode( $GLOBALS['warnungen'] ), '@example' ) ), array( 1, false ) );
+$regel( '' );
+gleich( '… und danach die Mail', array( $lauf(), $an_alle() ), array( 1, array( 'streik@example.com' ) ) );
+update_option( 'dcw_nl_verschickt', array( (int) floor( time() / 60 ) => array( 'an' => 40 ) ), false );
+gleich( 'Wer schon dabei ist, bekommt auch seine Auskunft später', array( $formular( 'nach@example.com' ), (int) $wpdb->get_var( "SELECT COUNT(*) FROM $T WHERE email = 'nach@example.com'" ) ), array( 'spaeter', 1 ) );
+$alter( 3 );
+$lauf();
+$m = $kasten();
+gleich( '… mit dem richtigen Text, und der Nachweis bleibt', array( count( $m ), str_contains( $m[0]['text'], 'schon dabei' ), (bool) $zeile( 'nach@example.com' )->bestaetigt ), array( 1, true, true ) );
+update_option( 'dcw_nl_verschickt', array( (int) floor( time() / 60 ) => array( 'an' => 40 ) ), false );
+$formular( 'nach@example.com' );
+$wpdb->query( "UPDATE $T SET abgemeldet = '2026-12-30 12:00:00' WHERE email = 'nach@example.com'" );
+$formular( 'alt@example.com' );
+$wpdb->query( $wpdb->prepare( "UPDATE $T SET wartet = %s WHERE email = 'alt@example.com'", wp_date( 'Y-m-d H:i:s', time() - 49 * HOUR_IN_SECONDS ) ) );
+$alter( 3 );
+gleich( 'Abgemeldete und Anmeldungen von vorgestern fallen aus der Schlange', array( $lauf(), count( $an_alle() ), dcw_nl_wartende() ), array( 0, 0, 0 ) );
+update_option( 'dcw_nl_verschickt', array( (int) floor( time() / 60 ) => array( 'an' => 40 ) ), false );
+$wpdb->query( "DELETE FROM $T" );
+for ( $i = 1; $i <= DCW_NL_WARTEN_MAX; $i++ ) {
+	$wpdb->insert( $T, array( 'zeit' => current_time( 'mysql' ), 'email' => "reihe$i@example.com", 'text' => 't', 'weg' => 'postfach', 'schluessel' => bin2hex( random_bytes( 16 ) ), 'wartet' => current_time( 'mysql' ) ) );
+}
+gleich( 'Ist die Schlange voll, sagt das Formular es ehrlich und merkt sich nichts', array( $formular( 'zuviel@example.com' ), $zeile( 'zuviel@example.com' ), dcw_nl_wartende() ), array( 'andrang', null, DCW_NL_WARTEN_MAX ) );
+$a = holen( '/?newsletter=andrang' )['text'];
+$b = holen( '/?newsletter=spaeter' )['text'];
+gleich( 'Beide Meldungen stehen im Formular', array( str_contains( $a, 'dcw-newsletter__meldung--andrang' ), str_contains( $b, 'Das kann ein paar Stunden dauern' ) ), array( true, true ) );
+$alter( 60 );
+$befehl = escapeshellarg( PHP_BINARY ) . ' -d openssl.cafile=' . escapeshellarg( $ziel . '/tls/ca.pem' ) . ' -r ' . escapeshellarg( '$_SERVER["HTTP_HOST"]="127.0.0.1"; require "' . $argv[1] . '/wp-load.php"; echo dcw_nl_warteschlange();' );
+$laeufe = array_map( fn() => popen( $befehl . ' 2>/dev/null', 'r' ), range( 1, 3 ) );
+$zahlen = array_map( fn( $l ) => (int) stream_get_contents( $l ), $laeufe );
+array_map( 'pclose', $laeufe );
+wp_cache_flush();
+$an = $an_alle();
+gleich( 'Drei Läufe gleichzeitig: 100 Mails, keine doppelt, der Rest wartet', array( count( $an ), count( array_unique( $an ) ), array_sum( $zahlen ), dcw_nl_wartende() ), array( 100, 100, 100, DCW_NL_WARTEN_MAX - 100 ) );
+$ip = function ( $zahl ) use ( $sende, $wpdb ) { // Ohne die Bremsen zu lösen, wie es $formular sonst tut.
+	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%dcw_nl_%'" );
+	$da = array();
+	for ( $i = 1; $i <= $zahl; $i++ ) {
+		$zeit = time() - 10;
+		$a    = $sende( '/wp-admin/admin-post.php', array( 'action' => 'dcw_newsletter', 'dcw_t' => $zeit, 'dcw_s' => wp_hash( 'dcw-nl|' . $zeit ), 'dcw_zurueck' => home_url( '/' ), 'dcw_email' => 1 === $i ? 'kaputt' : "kneipe$i@example.com", 'dcw_einwilligung' => '1' ) );
+		$da[] = preg_match( '/^Location: .*newsletter=(\w+)/mi', $a['text'], $m ) ? $m[1] : '?';
+	}
+	wp_cache_flush();
+	return array_count_values( $da );
+};
+$wpdb->query( "DELETE FROM $T" );
+$alter( 60 );
+gleich( 'Zwanzig Leute an einem Anschluss kommen durch, Tippfehler zählen nicht', $ip( 23 ), array( 'fehler' => 1, 'ok' => 20, 'voll' => 2 ) );
+$kasten();
+
 /* ---------- Eine Ausgabe ---------- */
+// Zurück zu dem Stand, auf dem die nächsten Prüfungen aufbauen: zwei Empfänger.
+$wpdb->query( "DELETE FROM $T" );
+foreach ( array( 'erika@example.com', 'zweimal@example.com' ) as $email ) {
+	$wpdb->insert( $T, array( 'zeit' => '2026-12-01 12:00:00', 'email' => $email, 'text' => 't', 'bestaetigt' => '2026-12-01 12:05:00', 'weg' => 'postfach', 'schluessel' => bin2hex( random_bytes( 16 ) ) ) );
+}
+$alter( 60 );
 $beitrag = function ( $titel, $text = '' ) use ( &$neu ) {
 	$id    = wp_insert_post( wp_slash( array( 'post_title' => $titel, 'post_status' => 'publish', 'post_content' => '<!-- wp:paragraph --><p>Erfundener Text.</p><!-- /wp:paragraph -->', 'post_date' => wp_date( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ), 'meta_input' => array( 'dcw_beschreibung' => $text ) ) ) );
 	$neu[] = $id;
@@ -181,6 +287,7 @@ $formular( 'offen@example.com' );
 $kasten();
 $weiter = function () {
 	dcw_nl_versand_merken( array( 'naechster' => 0, 'letzter' => 0 ) );
+	$GLOBALS['alter']( 60 );
 	return dcw_nl_lauf();
 };
 $r = dcw_nl_losschicken();
@@ -228,6 +335,7 @@ $start = function ( $zahl ) use ( $wpdb, $T, $leute, $beitrag, $kasten ) {
 	$GLOBALS['warnungen'] = array();
 	$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%dcw_nl_%'" );
 	wp_cache_flush();
+	$GLOBALS['alter']( 60 );
 	$kasten();
 	return dcw_nl_losschicken();
 };
@@ -237,6 +345,18 @@ gleich( 'Grenze von IONOS erreicht: eine Stunde Pause', array( dcw_nl_lauf(), dc
 $regel( '' );
 $an = array_column( $kasten(), 'an' );
 gleich( 'Danach kommen genau die übrigen dran', array( $weiter(), count( array_unique( array_merge( $an, array_column( $kasten(), 'an' ) ) ) ), dcw_nl_versand()['status'] ), array( 5, 8, 'fertig' ) );
+
+$start( 40 );
+$GLOBALS['alter']( 3 );
+dcw_nl_lauf();
+$a = count( $kasten() );
+dcw_nl_versand_merken( array( 'naechster' => 0, 'letzter' => time() - HOUR_IN_SECONDS ) );
+dcw_nl_lauf();
+$b = count( $kasten() );
+dcw_nl_versand_merken( array( 'naechster' => 0, 'letzter' => time() - HOUR_IN_SECONDS ) );
+gleich( 'Mit neuem Postfach gehen von einer Ausgabe 32 Mails in der Stunde raus, das ist keine Panne', array( $a, $b, dcw_nl_lauf(), count( $kasten() ), dcw_nl_versand()['status'], dcw_nl_versand()['pannen'] ), array( 25, 7, 0, 0, 'laeuft', 0 ) );
+gleich( 'Neue Anmeldungen kommen währenddessen noch durch', array( $formular( 'neben@example.com' ), count( $kasten() ) ), array( 'ok', 1 ) );
+gleich( 'Eine Stunde später der Rest', array( $weiter(), count( $kasten() ), dcw_nl_versand()['status'] ), array( 8, 8, 'fertig' ) );
 
 $start( 3 );
 $regel( 'spaeter' );
@@ -293,7 +413,7 @@ fdp_tresor_schreiben( array( 'passwort' => 'falsch' ) + $tresor );
 $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%dcw_nl_%'" );
 wp_cache_flush();
 $GLOBALS['warnungen'] = array();
-gleich( 'Falsches Passwort bei einer Anmeldung: Fehler und eine Warnung', array( dcw_nl_anmelden( 'neu@example.com', 'test' ), dcw_nl_anmelden( 'neu@example.com', 'test' ), count( $GLOBALS['warnungen'] ), str_contains( implode( $GLOBALS['warnungen'] ), '@example.com' ) ), array( false, false, 1, false ) );
+gleich( 'Falsches Passwort bei einer Anmeldung: Fehler und eine Warnung', array( dcw_nl_anmelden( 'neu@example.com', 'test' ), dcw_nl_anmelden( 'neu@example.com', 'test' ), dcw_nl_wartende(), count( $GLOBALS['warnungen'] ), str_contains( implode( $GLOBALS['warnungen'] ), '@example.com' ) ), array( 'fehler', 'fehler', 0, 1, false ) );
 $start( 2 );
 dcw_nl_lauf();
 $erst = dcw_nl_versand()['status'];
