@@ -145,6 +145,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ueber-ecken', 'post_title' => 'Über wie viele Ecken?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sammelalbum', 'post_title' => 'Das Sammelalbum' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'frauen', 'post_title' => 'Die Frauen' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'die-u23', 'post_title' => 'Die U23' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jahrhundertelf', 'post_title' => 'Die Jahrhundertelf' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'praesidenten-und-manager', 'post_title' => 'Präsidenten und Manager' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'schiedsrichter', 'post_title' => 'Die Schiedsrichter' ) );

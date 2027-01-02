@@ -1334,7 +1334,7 @@ function dct_tb_ecken() {
 	$leute = array_map( fn( $id ) => dct_ecken_leute()[ $id ], $weg );
 	return array(
 		'titel'  => 'Über wie viele Ecken?',
-		'rubrik' => dct_ecken_titel( $weg ) . ' von ' . $leute[0]['n'] . ' zu ' . end( $leute )['n'],
+		'rubrik' => preg_replace( '/^\S+ /', '', $leute[0]['n'] ) . ' und ' . preg_replace( '/^\S+ /', '', end( $leute )['n'] ) . ': ' . lcfirst( dct_ecken_titel( $weg ) ),
 		'jahr'   => '',
 		'fuss'   => 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen',
 		'rechts' => function ( $bild ) use ( $leute ) {
@@ -1356,5 +1356,31 @@ function dct_tb_ecken() {
 			}
 		},
 		'spur'   => array( $weg ),
+	);
+}
+
+/** „Die U23“: jede Saison seit 1980 als Säule, grün die vier ersten Plätze. */
+function dct_tb_u23() {
+	$alle = dct_u23_plaetze();
+	$n    = count( dct_u23_spiele() );
+	if ( count( $alle ) < 20 || ! $n ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die U23',
+		'rubrik' => $n . ' Ligaspiele seit 1997',
+		'jahr'   => '',
+		'fuss'   => 'Eine Säule je Saison seit 1980. Grün: Platz 1',
+		'rechts' => function ( $bild ) use ( $alle ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 530 / count( $alle );
+			$i = 0;
+			foreach ( $alle as $z ) {
+				$h = 500 * ( 19 - $z[1] ) / 18;
+				dct_tb_flaeche( $bild, (int) round( 635 + $b * $i ), (int) round( 565 - $h ), (int) round( $b - 3 ), (int) round( $h ), 1 === $z[1] ? '#46c983' : '#3a5046' );
+				++$i;
+			}
+		},
+		'spur'   => array( count( $alle ), $n ),
 	);
 }

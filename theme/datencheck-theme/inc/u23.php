@@ -114,8 +114,8 @@ function dct_u23_quelle( $jahr ) {
 	return 'https://de.wikipedia.org/wiki/' . str_replace( '%2F', '/', rawurlencode( $name ) );
 }
 
-/** Jede Saison seit 1980 als Säule: je höher, desto besser der Platz. */
-function dct_u23_saeulen() {
+/** Jede Saison seit 1980: Jahr => Liga, Platz und die wievielte Liga das damals war. */
+function dct_u23_plaetze() {
 	$alle = array();
 	foreach ( dct_u23_daten()['frueher'] ?? array() as $z ) {
 		$alle[ $z[0] ] = array( $z[2], $z[3], $z[1] );
@@ -123,6 +123,24 @@ function dct_u23_saeulen() {
 	foreach ( dct_u23_spielzeiten() as $jahr => $z ) {
 		$alle[ $jahr ] = array( $z['liga'], $z['platz'], $z['stufe'] );
 	}
+	return $alle;
+}
+
+/** Dieselben Säulen klein, fürs Archiv. */
+function dct_u23_silhouette() {
+	$html  = '';
+	$alle  = dct_u23_plaetze();
+	$breit = 232 / max( 1, count( $alle ) );
+	foreach ( array_values( $alle ) as $i => $z ) {
+		$hoch  = round( 108 * ( 19 - $z[1] ) / 18, 1 );
+		$html .= '<rect x="' . round( 4 + $breit * $i, 2 ) . '" y="' . ( 114 - $hoch ) . '" width="' . round( $breit - 1.2, 2 ) . '" height="' . $hoch . '"' . ( 1 === $z[1] ? ' class="ist-auf"' : '' ) . '/>';
+	}
+	return '<svg class="frauen__klein" viewBox="0 0 240 120" aria-hidden="true" focusable="false">' . $html . '</svg>';
+}
+
+/** Jede Saison seit 1980 als Säule: je höher, desto besser der Platz. */
+function dct_u23_saeulen() {
+	$alle = dct_u23_plaetze();
 	$html = '';
 	foreach ( $alle as $jahr => list( $liga, $platz, $stufe ) ) {
 		$art   = 1 === $platz ? 'ist-erster' : ( 3 === $stufe ? 'ist-oben' : '' );

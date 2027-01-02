@@ -1688,6 +1688,13 @@ $pruefe( 'Sammelalbum: Wer mit Gesicht im Lager ist, klebt auch im Album', array
 $pruefe( 'Sammelalbum: Die Mail bringt die Erlaubnis mit, jede Seite nennt alle Fotografen', array( str_contains( rawurldecode( dct_sammel_mail() ), 'Ich habe das Foto selbst gemacht' ), substr_count( dct_sammel_nachweise( $t_sp ), '<li>' ) ), array( true, count( $t_sb ) ) );
 $pruefe( 'Geburtsorte: Jede Geschichte gehört zu einem Punkt, der Steckbrief führt hin', array( array_diff_key( dct_wiege_erzaehlt(), $t_wl ), str_contains( dct_wiege_verweis( 'allan-simonsen' ), '/geburtsorte/#allan-simonsen">543' ), str_contains( dct_wiege_verweis( 'guenter-netzer' ), 'aus der Stadt' ), dct_wiege_verweis( 'gibtesnicht' ) ), array( array(), true, true, '' ) );
 $pruefe( 'Geburtsorte: Stadtteile zählen bei ihrer Stadt mit', array_map( fn( $o ) => count( dct_wiege_orte()[ $o ] ?? array() ) > count( array_filter( $t_wl, fn( $e ) => $o === $e['o'] ) ), array( 'Berlin', 'Essen', 'München', 'Duisburg', 'London' ) ), array( true, true, true, true, true ) );
+// Die U23
+$t_uz = dct_u23_spielzeiten();
+$t_up = dct_u23_plaetze();
+$pruefe( 'U23: In jeder Saison ergeben die Spiele genau die Zeile der Abschlusstabelle', array_keys( array_filter( $t_uz, fn( $z, $j ) => dct_u23_bilanz( dct_u23_spiele( $j ) ) !== array( $z['s'], $z['u'], $z['n'], $z['tore'][0], $z['tore'][1] ) || 3 * $z['s'] + $z['u'] !== $z['p'], ARRAY_FILTER_USE_BOTH ) ), array() );
+$pruefe( 'U23: Seit 1980 fehlt keine Saison, und jede mit Spielen hat auch eine Zeile', array( array_keys( $t_up ) === range( 1980, 1979 + count( $t_up ) ), array_keys( $t_uz ) === array_map( 'intval', array_keys( dct_u23_daten()['spiele'] ) ) ), array( true, true ) );
+$pruefe( 'U23: Viermal Erster, am häufigsten gegen Köln, 11:0 gegen Teveren, 86 Tore in einer Saison (so steht es fest im Text)', array( count( array_filter( $t_up, fn( $z ) => 1 === $z[1] ) ), array_key_first( dct_u23_gegner() ), dct_u23_nennen( dct_u23_hoechste( dct_u23_spiele() ) ), max( array_map( fn( $z ) => $z['tore'][0], $t_uz ) ), $t_uz[2007]['tore'][0] ), array( 4, 'Köln II', '11:0 gegen Teveren', 86, 86 ) );
+$pruefe( 'U23: Die Silhouette hat für jede Saison eine Säule, grün sind die ersten Plätze', array( substr_count( dct_u23_silhouette(), '<rect' ), substr_count( dct_u23_silhouette(), 'ist-auf' ) ), array( count( $t_up ), 4 ) );
 // Die Frauen
 $t_fz = dct_frauen_spielzeiten();
 $t_fb = dct_frauen_daten()['bundesliga'];

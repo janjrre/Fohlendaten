@@ -23,6 +23,7 @@
 /ueber-ecken/ alt
 /sammelalbum/ alt
 /frauen/ alt
+/die-u23/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
 /schiedsrichter/ alt
