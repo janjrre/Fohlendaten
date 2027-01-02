@@ -98,9 +98,19 @@ function dct_spielzeit( $jahr ) {
 	return $z;
 }
 
+/** Der erste Tag, der nicht mehr zum Spieltag von $tag zählt: Dienstag, unter der Woche Freitag, spätestens der Tag von Gladbachs nächstem Spiel. Alles als JJJJMMTT. */
+function dct_plaetze_grenze( $tag, $naechster ) {
+	if ( ! $naechster ) {
+		return 99999999;
+	}
+	$mittag = gmmktime( 12, 0, 0, intdiv( $tag, 100 ) % 100, $tag % 100, intdiv( $tag, 10000 ) );
+	$wtag   = (int) gmdate( 'N', $mittag );
+	$noch   = $wtag > 4 ? 8 - $wtag : ( 1 === $wtag ? 0 : 4 - $wtag );
+	return min( $naechster, (int) gmdate( 'Ymd', $mittag + ( $noch + 1 ) * DAY_IN_SECONDS ) );
+}
+
 /**
- * Der Tabellenplatz nach jedem Spieltag. Zum Spieltag zählt alles bis Montag, unter der Woche alles bis Donnerstag,
- * spätestens der Abend vor Gladbachs nächstem Spiel. Gegen die Spieltage seit 2009/10 geprüft: Alle 578 Plätze stimmen.
+ * Der Tabellenplatz nach jedem Spieltag, wie weit er reicht, steht in dct_plaetze_grenze(). Gegen die Spieltage seit 2009/10 geprüft: Alle 578 Plätze stimmen.
  */
 function dct_plaetze( $jahr, $tage ) {
 	$stand = dct_archiv()['stand'][ $jahr ] ?? array();
@@ -108,13 +118,7 @@ function dct_plaetze( $jahr, $tage ) {
 	$i     = 0;
 	$platz = $stand[0][1] ?? 0;
 	foreach ( $tage as $n => $tag ) {
-		$grenze = 99999999;
-		if ( isset( $tage[ $n + 1 ] ) ) {
-			$mittag = gmmktime( 12, 0, 0, intdiv( $tag, 100 ) % 100, $tag % 100, intdiv( $tag, 10000 ) );
-			$wtag   = (int) gmdate( 'N', $mittag );
-			$noch   = $wtag > 4 ? 8 - $wtag : ( 1 === $wtag ? 0 : 4 - $wtag );
-			$grenze = min( $tage[ $n + 1 ], (int) gmdate( 'Ymd', $mittag + ( $noch + 1 ) * DAY_IN_SECONDS ) );
-		}
+		$grenze = dct_plaetze_grenze( $tag, $tage[ $n + 1 ] ?? 0 );
 		while ( isset( $stand[ $i ] ) && ( $stand[ $i ][0] < $grenze || $stand[ $i ][0] <= $tag ) ) {
 			$platz = $stand[ $i ][1];
 			++$i;
@@ -247,18 +251,22 @@ function dct_platzlinie( $plaetze ) {
 	return $pfad;
 }
 
-/**
- * Wie dct_plaetze() für die laufende Saison: der Platz am Abend vor Gladbachs nächstem Spiel.
- */
-function dct_plaetze_jetzt() {
-	$l   = dct_liga();
-	$wir = $l ? array_values( array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) : array();
-	$aus = array();
-	foreach ( $wir as $i => $s ) {
-		$bis   = $wir[ $i + 1 ]['zeit'] ?? PHP_INT_MAX;
-		$aus[] = 1 + (int) array_search( DCT_VEREIN, array_column( dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $r ) => $r['zeit'] < $bis ) ) + $l ), 'id' ), true );
+/** Die Tabelle der laufenden Saison nach jedem Spieltag mit demselben Schnitt wie in dct_plaetze(): je Spiel von Gladbach die Vereine in ihrer Reihenfolge. */
+function dct_tafeln_jetzt() {
+	$l    = dct_liga();
+	$wir  = $l ? array_values( array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) : array();
+	$tage = array_map( fn( $s ) => dct_tag( $s['zeit'] ), $wir );
+	$aus  = array();
+	foreach ( $tage as $i => $tag ) {
+		$grenze = dct_plaetze_grenze( $tag, $tage[ $i + 1 ] ?? 0 );
+		$aus[]  = array_column( dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $r ) => dct_tag( $r['zeit'] ) < $grenze || dct_tag( $r['zeit'] ) <= $tag ) ) + $l ), 'id' );
 	}
 	return $aus;
+}
+
+/** Wie dct_plaetze() für die laufende Saison. */
+function dct_plaetze_jetzt() {
+	return array_map( fn( $t ) => 1 + (int) array_search( DCT_VEREIN, $t, true ), dct_tafeln_jetzt() );
 }
 
 /**

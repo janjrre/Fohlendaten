@@ -44,6 +44,7 @@
 		wahl.die.value = die;
 		$( '[data-zeigt="s"]' ).textContent = satz();
 		liste.replaceChildren( ...( alle ? l : l.slice( 0, d.kurz ) ).map( zeile ) );
+		$( '[data-zeigt="z"]' ).textContent = l.some( ( s ) => d.zwanzig.includes( s.tag ) ) ? '1991/92 gab es 20 Vereine. Platz 19 und 20 zählen hier als 18.' : '';
 		mehr.hidden = alle || l.length <= d.kurz;
 		mehr.textContent = `Alle ${ wort( l.length ) } zeigen`;
 	};
@@ -74,21 +75,30 @@
 	const alsBild = async () => {
 		const b = bilanz( spiele() ), n = spiele().length;
 		const ging = await window.dctBild?.( {
-			ueber: 'Gladbach gegen den Gegner:', zahl: `${ wir }. gegen ${ die }.`, satz: n ? reihe( teile( b ) ).replace( /^./, ( z ) => z.toUpperCase() ) : 'Das gab es noch nie', text: satz(), url: link(), datei: `gladbach-platz-${ wir }-gegen-platz-${ die }`, grafikHoehe: 620,
+			ueber: `Gladbach auf Platz ${ wir } gegen den`, zahl: den( die ), satz: n ? reihe( teile( b ) ).replace( /^./, ( z ) => z.toUpperCase() ) : 'Das gab es noch nie', text: satz(), url: link(), datei: `gladbach-platz-${ wir }-gegen-platz-${ die }`, grafikHoehe: 620,
 			alt: `Karopapier mit 18 mal 18 Feldern für jede Paarung in der Tabelle. Eingekreist ist Platz ${ wir } gegen Platz ${ die }.`,
-			grafik: ( c, breit, h ) => {
-				const k = h / 18, links = ( breit - h ) / 2;
+			grafik: ( c, breit, h, f ) => {
+				const k = ( h - 44 ) / 18, links = 46, oben = 44, FARBE = [ '#46c983', '#c3cdc6', '#55655c' ];
 				let meist = 1;
 				Object.values( felder ).forEach( ( l ) => { meist = Math.max( meist, l.length ); } );
-				Object.entries( felder ).forEach( ( [ f, l ] ) => {
-					const [ w, g ] = f.split( '-' ).map( Number ), gross = k * ( .4 + .5 * Math.sqrt( l.length / meist ) ), y = ( w - .5 ) * k - gross / 2;
+				Object.entries( felder ).forEach( ( [ paar, l ] ) => {
+					const [ w, g ] = paar.split( '-' ).map( Number ), gross = k * ( .4 + .5 * Math.sqrt( l.length / meist ) ), y = oben + ( w - .5 ) * k - gross / 2;
 					let x = links + ( g - .5 ) * k - gross / 2;
-					bilanz( l ).forEach( ( z, i ) => { const teil = gross * z / l.length; c.fillStyle = [ '#46c983', '#c3cdc6', '#55655c' ][ i ]; c.fillRect( x, y, teil, gross ); x += teil; } );
+					bilanz( l ).forEach( ( z, i ) => { const teil = gross * z / l.length; c.fillStyle = FARBE[ i ]; c.fillRect( x, y, teil, gross ); x += teil; } );
 				} );
-				c.strokeStyle = '#fff';
+				c.font = '500 30px Instrument';
+				[ 'Siege', 'Remis', 'Niederlagen' ].forEach( ( wort, i ) => { c.fillStyle = FARBE[ i ]; c.fillRect( breit - 196, oben + 8 + i * 48, 26, 26 ); c.fillStyle = f.WEISS; c.fillText( wort, breit - 156, oben + 32 + i * 48 ); } );
+				c.fillStyle = f.MATT;
+				c.fillText( 'Platz des Gegners', links + 4, 28 );
+				c.save();
+				c.translate( 28, oben + c.measureText( 'Platz von Gladbach' ).width + 4 );
+				c.rotate( -Math.PI / 2 );
+				c.fillText( 'Platz von Gladbach', 0, 0 );
+				c.restore();
+				c.strokeStyle = f.WEISS;
 				c.lineWidth = 7;
 				c.beginPath();
-				c.ellipse( links + ( die - .5 ) * k, ( wir - .5 ) * k, k * .95, k * .85, -.3, 0, 7 );
+				c.ellipse( links + ( die - .5 ) * k, oben + ( wir - .5 ) * k, k * .95, k * .85, -.3, 0, 7 );
 				c.stroke();
 			},
 		} );
@@ -103,6 +113,8 @@
 	feld.addEventListener( 'pointerdown', ( e ) => { if ( e.button ) return; davor = [ wir, die ]; feld.setPointerCapture?.( e.pointerId ); hierher( e ); } );
 	// Übernimmt der Browser den Finger zum Scrollen, gilt wieder die alte Paarung.
 	feld.addEventListener( 'pointercancel', () => setze( ...davor, false ) );
+	// Am Handy steht die Antwort unter dem Karopapier. Liegt sie außerhalb des Bildes, rückt sie herein.
+	feld.addEventListener( 'pointerup', () => { const u = $( '[data-zeigt="s"]' ).getBoundingClientRect(); if ( u.bottom > innerHeight ) scrollBy( { top: u.bottom - innerHeight + 24, behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } ); } );
 	feld.addEventListener( 'pointermove', ( e ) => { if ( feld.hasPointerCapture?.( e.pointerId ) ) hierher( e ); } );
 	kopf.addEventListener( 'click', ( e ) => {
 		const k = e.target.closest( 'button' );

@@ -13,14 +13,14 @@ const DCT_PAPIER_PLAETZE = 18;
 /** So viele Spiele stehen gleich in der Liste, die anderen nach einem Druck auf die Taste. */
 const DCT_PAPIER_KURZ = 6;
 
-/** Platz des Gegners vor jedem Ligaspiel der laufenden Saison, vor dem ersten steht 0. Derselbe Schnitt wie in dct_plaetze_jetzt(). */
+/** Platz des Gegners vor jedem Ligaspiel der laufenden Saison, vor dem ersten steht 0. */
 function dct_papier_jetzt() {
-	$l   = dct_liga();
-	$aus = array();
-	$wir = $l ? array_values( array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) : array();
+	$l      = dct_liga();
+	$tafeln = dct_tafeln_jetzt();
+	$aus    = array();
+	$wir    = $l ? array_values( array_filter( $l['spiele'], fn( $s ) => DCT_VEREIN === $s['heim'] || DCT_VEREIN === $s['gast'] ) ) : array();
 	foreach ( $wir as $i => $s ) {
-		$tab   = $i ? array_column( dct_liga_tabelle( array( 'spiele' => array_filter( $l['spiele'], fn( $r ) => $r['zeit'] < $s['zeit'] ) ) + $l ), 'id' ) : array();
-		$aus[] = $i ? 1 + (int) array_search( DCT_VEREIN === $s['heim'] ? $s['gast'] : $s['heim'], $tab, true ) : 0;
+		$aus[] = $i ? 1 + (int) array_search( DCT_VEREIN === $s['heim'] ? $s['gast'] : $s['heim'], $tafeln[ $i - 1 ], true ) : 0;
 	}
 	return $aus;
 }
@@ -100,6 +100,11 @@ function dct_papier_satz( $wir, $die, $b ) {
 	return 'Als ' . dct_papier_wort( $wir ) . ' spielte Gladbach ' . dct_mal( $n ) . ' gegen den ' . dct_papier_wort( $die, true ) . ': ' . dct_aufzaehlung( $teile ) . '.';
 }
 
+/** Der Zusatz unter der Liste, wenn ein Spiel aus der Saison mit 20 Vereinen dabei ist, in dem einer der beiden auf Platz 19 oder 20 stand. */
+function dct_papier_zwanzig( $liste ) {
+	return array_filter( $liste, fn( $p ) => max( $p['wir'], $p['die'] ) > DCT_PAPIER_PLAETZE ) ? '1991/92 gab es 20 Vereine. Platz 19 und 20 zählen hier als 18.' : '';
+}
+
 /** „3:2 gegen Bayern“ mit Link auf den Spielbericht. */
 function dct_papier_link( $p ) {
 	$url  = dct_zettel_am( $p['spiel']['datum'] );
@@ -121,7 +126,7 @@ function dct_papier_proben() {
 	for ( $i = 1; $i <= DCT_PAPIER_PLAETZE; $i++ ) {
 		if ( ! empty( $felder[ $i ][ $i ] ) ) {
 			$s     = reset( $felder[ $i ][ $i ] )['spiel'];
-			$aus[] = array( "#$i-$i", 'Beide auf Platz ' . $i, ( 1 === count( $felder[ $i ][ $i ] ) ? 'Nur einmal, ' : 'Zuletzt ' ) . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) );
+			$aus[] = array( "#$i-$i", 'Beide auf Platz ' . $i, 'Punkt- und torgleich, ' . ( 1 === count( $felder[ $i ][ $i ] ) ? '' : 'zuletzt ' ) . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) );
 			break;
 		}
 	}
@@ -170,8 +175,9 @@ function dct_papier_js() {
 			}
 		}
 	}
-	$start = dct_papier_start();
-	return array( 'plaetze' => DCT_PAPIER_PLAETZE, 'kurz' => DCT_PAPIER_KURZ, 'start' => array( $start[0], $start[1] ), 'vereine' => array_map( fn( $v ) => array_slice( $v, 1 ), array_values( $vereine ) ), 'spiele' => $spiele );
+	$start   = dct_papier_start();
+	$zwanzig = array_keys( array_filter( dct_papier_spiele(), fn( $p ) => '' !== dct_papier_zwanzig( array( $p ) ) ) );
+	return array( 'zwanzig' => $zwanzig, 'plaetze' => DCT_PAPIER_PLAETZE, 'kurz' => DCT_PAPIER_KURZ, 'start' => array( $start[0], $start[1] ), 'vereine' => array_map( fn( $v ) => array_slice( $v, 1 ), array_values( $vereine ) ), 'spiele' => $spiele );
 }
 
 /** Punkte pro Spiel nach dem Abstand in der Tabelle: array( Text, zu Hause, auswärts, Spiele zu Hause, Spiele auswärts ). Ein Sieg zählt immer drei Punkte. */
@@ -223,8 +229,9 @@ function dct_papier_fakt( $z ) {
 	$y     = min( DCT_PAPIER_PLAETZE, $p['die'] );
 	$liste = 2 === $p['liga'] || $p['nr'] < DCT_PAPIER_AB ? array() : dct_papier_felder()[ $x ][ $y ] ?? array();
 	$wer   = dct_gegner_heute( dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] );
-	$satz  = 'Vor dem Anpfiff war ' . $wer . ' ' . dct_papier_wort( $p['die'] ) . ' und Gladbach ' . dct_papier_wort( $p['wir'] ) . ( 2 === $p['liga'] ? ' der zweiten Liga' : '' ) . '.';
-	return array( $p['die'] . '.', 'Platz des Gegners', $satz, $seite && count( $liste ) > 1 ? "$seite#$x-$y" : '', dct_papier_wort( $x ) . ' gegen ' . dct_papier_wort( $y ) . ': alle ' . dct_zahlwort( count( $liste ) ) . ' Spiele' );
+	$satz  = 'Nach dem Spieltag davor war' . ( $p['wir'] === $p['die'] ? 'en beide ' : ' ' . $wer . ' ' . dct_papier_wort( $p['die'] ) . ' und Gladbach ' ) . dct_papier_wort( $p['wir'] ) . ( 2 === $p['liga'] ? ' der zweiten Liga' : '' ) . '.';
+	// Wer 1991/92 auf Platz 19 oder 20 stand, zählt auf der Seite als 18. Der Link hieße dann anders als der Satz.
+	return array( $p['die'] . '.', 'Platz des Gegners', $satz, $seite && count( $liste ) > 1 && max( $p['wir'], $p['die'] ) <= DCT_PAPIER_PLAETZE ? "$seite#$x-$y" : '', dct_papier_wort( $x ) . ' gegen ' . dct_papier_wort( $y ) . ': alle ' . dct_zahlwort( count( $liste ) ) . ' Spiele' );
 }
 
 /** Die Zeile unter dem Vergleich vor dem nächsten Ligaspiel: „Als Achtzehnter gegen den Vierten: sechs Spiele, zwei Siege“ */

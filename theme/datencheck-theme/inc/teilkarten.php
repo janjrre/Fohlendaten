@@ -1969,3 +1969,39 @@ function dct_tb_tag( $kurz ) {
 		'spur'   => array( $mt, $t['zahl'], $t['s'], $t['n'], $leute ),
 	);
 }
+
+/** „Wer trug die 10?“: ein weißes Trikot von hinten auf Grün, mit dem Namen des Besten und der 10. */
+function dct_tb_nummern() {
+	$nr    = DCT_NUMMERN_START;
+	$tore  = dct_nummern_tore()[ $nr ] ?? array( 0, array() );
+	$beste = reset( $tore[1] );
+	return array(
+		'titel'  => 'Wer trug die 10?',
+		'rubrik' => 'Alle Rückennummern seit ' . DCT_NUMMERN_AB,
+		'jahr'   => '',
+		'fuss'   => $beste ? $tore[0] . ' Tore fielen mit ihr, ' . $beste['tore'] . ' davon schoss ' . $beste['name'] : '',
+		'rechts' => function ( $bild ) use ( $nr, $beste ) {
+			$f = DCT_TB_FEIN;
+			$k = 1.34;
+			$p = fn( $x, $y ) => array( (int) round( ( 900 + ( $x - 200 ) * $k ) * $f ), (int) round( ( 315 + ( $y - 232 ) * $k ) * $f ) );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$punkte = array( array( 138, 34 ), array( 66, 62 ), array( 8, 158 ), array( 68, 198 ), array( 96, 160 ), array( 96, 416 ), array( 304, 416 ), array( 304, 160 ), array( 332, 198 ), array( 392, 158 ), array( 334, 62 ), array( 262, 34 ) );
+			// Der Ausschnitt am Hals ist ein flacher Bogen.
+			foreach ( range( 1, 11 ) as $i ) {
+				$t        = $i / 12;
+				$punkte[] = array( ( 1 - $t ) ** 2 * 262 + 2 * ( 1 - $t ) * $t * 200 + $t ** 2 * 138, ( 1 - $t ) ** 2 * 34 + 2 * ( 1 - $t ) * $t * 58 + $t ** 2 * 34 );
+			}
+			imagefilledpolygon( $bild, array_merge( ...array_map( fn( $q ) => $p( ...$q ), $punkte ) ), dct_tb_farbe( $bild, '#ffffff' ) );
+			imagesetthickness( $bild, 3 * $f );
+			foreach ( array( array( 96, 160, 104, 92 ), array( 304, 160, 296, 92 ), array( 20, 150, 74, 187 ), array( 380, 150, 326, 187 ), array( 96, 402, 304, 402 ) ) as $l ) {
+				imageline( $bild, ...array_merge( $p( $l[0], $l[1] ), $p( $l[2], $l[3] ), array( dct_tb_farbe( $bild, '#c5d1ca' ) ) ) );
+			}
+			imagesetthickness( $bild, 1 );
+			if ( $beste ) {
+				dct_tb_text( $bild, mb_strtoupper( $beste['nach'] ), 'titel', 50 * $k, 900, 315 + ( 138 - 232 ) * $k, '#0a1210', 'mitte' );
+			}
+			dct_tb_text( $bild, (string) $nr, 'titel', 208 * $k, 900, 315 + ( 346 - 232 ) * $k, '#00803c', 'mitte' );
+		},
+		'spur'   => 1,
+	);
+}

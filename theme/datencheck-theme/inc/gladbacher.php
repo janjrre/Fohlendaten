@@ -645,6 +645,7 @@ function dct_gladbacher_pass( $e ) {
 		'Geboren'    => trim( dct_gladbacher_tag( $e['g'] ) . ( $e['o'] ? ' in ' . $e['o'] : '' ) . ( null !== $alter && $alter < 90 && ! $e['x'] ? ', ' . $alter . ' Jahre' : '' ) ),
 		'Gestorben'  => $e['x'] ? substr( $e['x'], 0, 4 ) : '',
 		'Position'   => $e['pg'] ? $e['pg'] : dct_gladbacher_position( $e ),
+		( count( dct_nummern_leute()[ $e['id'] ] ?? array() ) > 1 ? 'Nummern' : 'Nummer' ) => dct_nummern_pass( $e ),
 		'Größe'      => $e['h'] ? dct_spieler_zahl( $e['h'] / 100, 2 ) . ' Meter' : '',
 		'Länderspiele' => implode( ', ', array_map( fn( $land, $z ) => $z[0] . ' für ' . dct_gladbacher_land( $land ) . ( $z[1] ? ' (' . dct_menge( $z[1], 'Tor', 'Tore' ) . ')' : '' ), array_keys( $elf ), $elf ) ) . ( ! empty( $e['eh'] ) && $e['eh'] < $e['e'][0][1] ? ', ' . $e['eh'] . ' davon als Gladbacher' : '' ),
 		'Turniere'   => implode( ', ', $e['t'] ),

@@ -35,6 +35,7 @@
 /ihr-schon-wieder/ alt
 /wetter/ alt
 /auf-dem-papier/ alt
+/rueckennummern/ alt
 /daten/ alt
 /kalender/ alt
 /kalender/24-september/ alt

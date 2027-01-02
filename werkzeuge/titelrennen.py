@@ -5,11 +5,11 @@ Ein Schritt je Spiel von Gladbach. Er reicht wie dct_plaetze() im Theme bis Mont
 vor dem nächsten Spiel. So stehen hier dieselben Plätze wie auf den Seiten der Spielzeiten. Nach dem letzten Schritt ist die Saison zu Ende.
 Ein Spiel sind vier Zeichen: Heim und Gast als Buchstabe (Platz in „vereine“), dann die Tore, 10 ist a, 12 ist c.
 Die Ergebnisse stehen bei RSSSF und in engsoccerdata, weicht eines ab, bricht das Programm ab, ebenso wenn die Abschlusstabelle nicht der in tabellen.json gleicht.
-Bei den Tagen gilt dieselbe Regel wie in alle_spiele.py.
+Die Tage kommen aus termine() in alle_spiele.py.
 
 Aufruf: titelrennen.py quellordner zielordner
 """
-import collections, datetime, json, pathlib, statistics, sys
+import collections, datetime, json, pathlib, sys
 import alle_spiele as A
 from spielnamen import KURZ
 
@@ -19,23 +19,9 @@ KURZ = KURZ | {A.WIR: 'Gladbach'}
 AB = 'abcdefghijklmnopqr'
 
 def termine(jahr, zwei):
-    _, sp = A.rsssf(jahr); m = A.namen({t for p in sp for t in p[2:4]}, sorted({h for h, _ in zwei}))
-    eigen, runden = {}, collections.defaultdict(list)
-    for r, d, h, a, x, y, _ in sp:
-        k = (m[h], m[a]); eigen[k] = (d, x, y); runden[r].append(k)
-        if zwei[k][1:] != (x, y): raise SystemExit(f'{jahr} {k}: {zwei[k][1:]} und {(x, y)}')
-    if len(eigen) != 306 or set(eigen) != set(zwei): raise SystemExit(f'{jahr}: {len(eigen)} Spiele')
-    runde_von = {k: r for r, ks in runden.items() for k in ks}; aus = {}
-    for k, (d, x, y) in eigen.items():
-        d2 = zwei[k][0]
-        if d != d2:
-            rest = [eigen[q][0].toordinal() for q in runden[runde_von[k]] if q != k and eigen[q][0] == zwei[q][0]]
-            mitte = statistics.median(rest) if len(rest) >= 3 else None
-            a, b = (abs(x.toordinal() - mitte) if x and mitte else 999 for x in (d, d2))
-            fest = A.DFB.get((jahr, 'H' if k[0] == A.WIR else 'A', k[1] if k[0] == A.WIR else k[0])) if A.WIR in k else None
-            d = datetime.date.fromisoformat(fest) if fest else d if a <= 2 < b - 3 else d2 if b <= 2 < a - 3 or not d else d if d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
-        aus[k] = (d, x, y)
-    return aus
+    schief = []; _, gut, _, _, _ = A.termine(jahr, zwei, collections.Counter(), schief)
+    if schief or len(gut) != 306: raise SystemExit(f'{jahr}: {len(gut)} Spiele, {schief}')
+    return gut
 
 def main():
     roh = A.zweit(); alle = {}; fertig = json.loads((ZIEL / 'tabellen.json').read_text())

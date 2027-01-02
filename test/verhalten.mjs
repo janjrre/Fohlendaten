@@ -1821,6 +1821,62 @@ for ( const s of liste( 'WETTER' ) ) {
 	melde( await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Gespeichert wird nichts` );
 	await p.close();
 }
+// Wer trug die 10? Zu jeder Nummer passen Satz, Liste und Trikot zusammen. Der eigene Name steht nur auf dem Trikot, nie in Adresse, Ansage oder Speicher.
+for ( const s of liste( 'NUMMERN' ) ) {
+	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const stand = ( x ) => x.evaluate( () => ( { satz: document.querySelector( '[data-zeigt="s"]' ).textContent, name: document.querySelector( '.rn__name' ).textContent, zahl: document.querySelector( '.rn__zahl' ).textContent, zeilen: [ ...document.querySelectorAll( '[data-zeigt="l"] li' ) ].map( ( l ) => `${ l.textContent } ${ l.querySelector( 'a' )?.pathname }` ).join( ' | ' ) } ) );
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const roh = await stand( ohne ), zu = await ohne.locator( '.rn .mit-js >> visible=true' ).count();
+	await ohne.close();
+	const p = await seite( { viewport: { width: 390, height: 844 } } ), anfragen = [];
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const mit = await stand( p );
+	melde( ! zu && mit.zahl === '10' && glatt( JSON.stringify( mit ) ) === glatt( JSON.stringify( roh ) ), `${ s }: Skript und Server schreiben dasselbe (${ glatt( roh.satz ) })` );
+	const lauf = await p.evaluate( () => {
+		const WORT = { Nur: 1, Zwei: 2, Drei: 3, Vier: 4, Fünf: 5, Sechs: 6, Sieben: 7, Acht: 8, Neun: 9, Zehn: 10, Elf: 11, Zwölf: 12 }, WORTE = [ '', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf' ], falsch = [], wege = new Set();
+		for ( const r of document.querySelectorAll( '[name="rn"]' ) ) {
+			r.click();
+			const satz = document.querySelector( '[data-zeigt="s"]' ).textContent, l = [ ...document.querySelectorAll( '[data-zeigt="l"] li' ) ], n = WORT[ satz.split( ' ' )[ 0 ] ] ?? +satz.split( ' ' )[ 0 ];
+			const tore = l.reduce( ( t, z ) => t + ( parseInt( z.querySelector( '.rn__tore' )?.textContent, 10 ) || 0 ), 0 ), wort = satz.match( /(\S+) Tore?\./ )?.[ 1 ] ?? '', soll = WORTE.indexOf( wort ) > 0 ? WORTE.indexOf( wort ) : +wort;
+			l.forEach( ( z ) => { const a = z.querySelector( 'a' ); if ( a ) wege.add( a.pathname ); } );
+			if ( n !== l.length || tore !== soll || document.querySelector( '.rn__zahl' ).textContent !== r.value || ! satz.includes( ` die ${ r.value }. ` ) || document.querySelector( '[data-mehr]' ).hidden !== l.length < 9 ) falsch.push( `${ r.value } ${ satz } ${ l.length } ${ tore }` );
+		}
+		return { n: document.querySelectorAll( '[name="rn"]' ).length, falsch: falsch.slice( 0, 3 ), wege: [ ...wege ] };
+	} );
+	melde( lauf.n > 40 && ! lauf.falsch.length, `${ s }: Alle ${ lauf.n } Nummern stimmen ${ lauf.falsch.join( ' | ' ) }` );
+	const tot = [];
+	for ( const w of lauf.wege.filter( ( x, i, l ) => i % Math.ceil( l.length / 12 ) === 0 ) ) { const r = await p.request.get( BASIS + w ); if ( r.status() !== 200 ) tot.push( `${ w } ${ r.status() }` ); }
+	melde( lauf.wege.length > 200 && ! tot.length, `${ s }: Die Seiten der ${ lauf.wege.length } Spieler gibt es ${ tot.join( ' ' ) }` );
+	await p.click( '.rn__wahl label:has-text("24")' );
+	await p.waitForTimeout( 600 );
+	melde( await p.evaluate( () => location.hash === '#24' && document.querySelector( '.rn__status' ).textContent === document.querySelector( '[data-zeigt="s"]' ).textContent ), `${ s }: Tippen auf die 24 steht in der Adresse und wird angesagt` );
+	p.on( 'request', ( r ) => anfragen.push( r.url() ) );
+	await p.fill( '#rn-name', 'Quappe' );
+	await p.keyboard.press( 'Enter' );
+	const eigen = await stand( p );
+	await p.click( '.rn__wahl label:has-text("33")' );
+	await p.waitForTimeout( 600 );
+	const danach = await stand( p );
+	await p.click( '.rn [data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	const bild = await p.evaluate( () => ( { hoch: document.querySelector( 'dialog[open] img' ).naturalHeight, text: document.querySelector( 'dialog[open]' ).innerHTML } ) );
+	await p.keyboard.press( 'Escape' );
+	const spuren = await p.evaluate( () => `${ location.href } ${ document.title } ${ document.querySelector( '.rn__status' ).textContent } ${ document.cookie } ${ JSON.stringify( { ...localStorage, ...sessionStorage } ) }` );
+	melde( eigen.name === 'QUAPPE' && eigen.zahl === '24' && danach.name === 'QUAPPE' && danach.zahl === '33' && bild.hoch === 1350 && ! /quappe/i.test( spuren + bild.text + anfragen.join() ), `${ s }: Der eigene Name steht nur auf dem Trikot` );
+	await p.fill( '#rn-name', '' );
+	melde( ( await stand( p ) ).name !== 'QUAPPE', `${ s }: Ohne eigenen Namen steht wieder der Spieler da` );
+	await p.click( '.rn__tafel li:nth-child(2) a' );
+	await p.waitForTimeout( 600 );
+	melde( await p.evaluate( () => location.hash === document.querySelector( '.rn__tafel li:nth-child(2) a' ).hash && Math.abs( document.querySelector( '.rn__kopf' ).getBoundingClientRect().top ) < 120 ), `${ s }: Eine Nummer aus der Tafel führt nach oben zum Trikot` );
+	for ( const [ raute, soll ] of [ [ '#7', '7' ], [ '#0', '10' ], [ '#99', '10' ], [ '#quatsch', '10' ] ] ) {
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + raute, { waitUntil: 'load' } );
+		melde( ( await stand( p ) ).zahl === soll, `${ s }${ raute }: zeigt die ${ soll }` );
+	}
+	melde( await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Gespeichert wird nichts` );
+	await p.close();
+}
 // Auf dem Papier: In jedem der 324 Felder passen Satz und Liste zusammen. Auswahl, Tippen ins Bild, Beispiele und Link führen zum selben Feld.
 for ( const s of liste( 'PAPIER' ) ) {
 	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();

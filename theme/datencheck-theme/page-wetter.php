@@ -97,7 +97,7 @@ while ( have_posts() ) :
 					<h3 id="w-<?php echo esc_attr( $dct_k ); ?>"><?php echo esc_html( $dct_r[0] ); ?></h3>
 					<ol>
 						<?php foreach ( dct_wetter_liste( $dct_r[1], $dct_r[2] ) as $dct_s ) : ?>
-						<li><b><?php echo esc_html( $dct_r[4]( $dct_s[ $dct_r[1] ] ) ); ?> <small><?php echo esc_html( $dct_r[3] ); ?></small></b><p><?php echo dct_wetter_link( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <span><?php echo esc_html( $dct_tag( $dct_s ) ); ?></span></p></li>
+						<li><b><?php echo esc_html( $dct_r[4]( $dct_s[ $dct_r[1] ] ) ); ?> <small><?php echo esc_html( $dct_r[3] ); ?></small></b><p><?php echo dct_wetter_link( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <span><?php echo esc_html( $dct_tag( $dct_s ) . ( 'regen' === $dct_k && null === $dct_s['rg'] ? ', gezählt bis zum nächsten Morgen' : '' ) ); ?></span></p></li>
 						<?php endforeach; ?>
 					</ol>
 				</section>
@@ -111,7 +111,7 @@ while ( have_posts() ) :
 				array( 'muengersdorf-2020-fans', '50% 60%', 'Der nasse Derbysieg', 'In der Hinrunde 2010/11 gewann Gladbach nur zwei von 17 Spielen. Eines davon war das 4:0 in Köln am 13. November 2010. Bis zum Anpfiff waren dort schon 22 Liter Regen auf den Quadratmeter gefallen, und es regnete weiter. Kein anderer Spieltag in unserer Liste war so nass. Im Mai rettete sich Gladbach über die Relegation.' ),
 				array( '', '', 'Ein Gewitter über Manchester', 'Am 13. September 2016 blitzte und donnerte es über dem Stadion von Manchester City, und es schüttete seit Stunden. 20 Minuten vor dem Anpfiff wurde Gladbachs erstes Spiel der Champions League abgesagt. Gespielt wurde einen Tag später. Rund 500 Gladbacher blieben dafür in der Stadt, und für ihre Chefs gab es ein Attest vom Verein.', 'manchester-2016', 'Ein Attest für den Chef' ),
 				array( 'park2021-luftbild', '50% 50%', 'Ein Orkan, und dann keine Zuschauer', 'Am 9. Februar 2020 sollte Köln zum Derby kommen, aber Orkan Sabine zog auf, und die Partie wurde verschoben. Nachgeholt wurde sie am 11. März 2020. Da hatte das Coronavirus die Bundesliga erreicht, und das Derby wurde zu ihrem ersten Geisterspiel. Gladbach gewann 2:1.' ),
-				array( 'ludwigspark-neu-2021', '50% 50%', 'Zweimal Regen in Saarbrücken', 'Im Viertelfinale des Pokals standen die Mannschaften am 7. Februar 2024 schon zum Aufwärmen auf dem Platz. Sieben Minuten vor dem Anpfiff wurde das Spiel abgesagt, nach dem vielen Regen war der Rasen nicht bespielbar. Beim Nachholtermin am 12. März 2024 fielen wieder 24 Liter Regen auf den Quadratmeter. Diesmal wurde gespielt, und Gladbach verlor beim Drittligisten 1:2.' ),
+				array( 'ludwigspark-neu-2021', '50% 50%', 'Zweimal Regen in Saarbrücken', 'Im Viertelfinale des Pokals standen die Mannschaften am 7. Februar 2024 schon zum Aufwärmen auf dem Platz. Sieben Minuten vor dem Anpfiff wurde das Spiel abgesagt, nach dem vielen Regen war der Rasen nicht bespielbar. Beim Nachholtermin am 12. März 2024 fielen bis Mitternacht wieder 14 Liter Regen auf den Quadratmeter. Diesmal wurde gespielt, und Gladbach verlor beim Drittligisten 1:2.' ),
 			) as $dct_x ) :
 				$dct_mehr = isset( $dct_x[4] ) ? dct_orte_weg( $dct_x[4] ) : '';
 				?>

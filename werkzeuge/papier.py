@@ -51,8 +51,8 @@ def main():
         wir = [p for p in sp if WIR in p[1:3]]; aus[jahr] = [0]
         for davor, (tag, h, a, _, _) in zip(wir, wir[1:]):
             bis = grenze(davor[0], tag); ich, er = platz(sp, jahr, bis, (WIR, a if h == WIR else h)); n += 1
-            soll = [s for s in d['stand'][str(jahr)] if s[0] <= int(bis.replace('-', ''))][-1][1:]  # Zwei Plätze stehen dort, wenn die Quellen bei einem Spieltag verschiedene Tage nennen.
-            if ich not in soll: raise SystemExit(f'{tag}: Gladbach auf Platz {ich}, in alle-spiele.json auf Platz {soll}')
+            soll = [s for s in d['stand'][str(jahr)] if s[0] <= int(bis.replace('-', ''))][-1][1]
+            if ich != soll: raise SystemExit(f'{tag}: Gladbach auf Platz {ich}, in alle-spiele.json auf Platz {soll}')
             aus[jahr].append(er)
     (DATEN / 'papier.json').write_text('{\n "quelle": "RSSSF und engsoccerdata, seit 2008/09 OpenLigaDB (ODbL 1.0)",\n "gegner": {\n' + ',\n'.join(f'  "{j}": ' + json.dumps(z, separators=(',', ':')) for j, z in aus.items()) + '\n }\n}\n')
     print(len(aus), 'Spielzeiten,', n, 'Spiele, Gladbachs Platz stimmt überall')

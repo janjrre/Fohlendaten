@@ -1968,6 +1968,35 @@ $t_wz = dct_wetter_fakt( dct_zettel_finden( '2009-10/hertha-gladbach' ) );
 $pruefe( 'Wetter: Die Zeile im Spielbericht führt zur Liste', array( $t_wz[0], $t_wz[1], $t_wz[4], str_ends_with( $t_wz[3], '/wetter/#kalt' ), dct_wetter_fakt( array( 'zeit' => time() + YEAR_IN_SECONDS ) ) ), array( '−9°', 'Schnee', 'Das kälteste Spiel seit 1965', true, array() ) );
 $pruefe( 'Wetter: Jeder große Tag ist dabei', array_diff( array_keys( dct_wetter_tage() ), array_keys( $t_wa ) ), array() );
 
+// „Wer trug die 10?“: Geprüft wird bis zur Spielzeit 2025/26, danach wachsen Kader und Tore mit.
+$t_rn = fn( $nr ) => array_filter( array_map( fn( $p ) => array_filter( $p['jahre'], fn( $j ) => $j < 2026 ), dct_nummern()[ $nr ] ) );
+$t_rt = dct_nummern_treffer();
+$t_rb = function ( $nr, $wer ) use ( $t_rt ) {
+	return array_sum( array_map( fn( $j ) => $j < 2026 ? $t_rt[ $j ][ $wer ] ?? 0 : 0, dct_nummern()[ $nr ][ $wer ]['jahre'] ) );
+};
+$pruefe( 'Nummern: Bis 2026 trugen zwölf Spieler die 10 und acht die 1', array( count( $t_rn( 10 ) ), count( $t_rn( 1 ) ) ), array( 12, 8 ) );
+$pruefe( 'Nummern: Die besten mit der 10, der 11, der 13 und der 9', array( $t_rb( 10, 'marcus-thuram' ), $t_rb( 11, 'raffael' ), $t_rb( 13, 'lars-stindl' ), $t_rb( 9, 'arie-van-lent' ) ), array( 44, 71, 83, 62 ) );
+$pruefe( 'Nummern: Was im Text steht', array_map( fn( $w ) => array_keys( dct_nummern_leute()[ $w ] ), array( 'marc-andre-ter-stegen', 'moritz-nicolas', 'patrick-herrmann' ) ), array( array( 41, 21, 1 ), array( 35, 33, 1 ), array( 42, 15, 7 ) ) );
+$pruefe( 'Nummern: 1995/96 und das Foto vom Juli 2006', array( dct_nummern_kader()[1995][1], dct_nummern_kader()[1995][4], dct_nummern_kader()[1995][9], dct_nummern_kader()[1995][10], dct_nummern_kader()[2006][6], dct_nummern_kader()[2006][16], dct_nummern_kader()[2006][20], dct_nummern_kader()[2006][24], dct_nummern_kader()[2006][2] ), array( array( 'uwe-kamps' ), array( 'patrik-andersson' ), array( 'martin-dahlin' ), array( 'stefan-effenberg' ), array( 'eugen-polanski' ), array( 'bernd-thijs' ), array( 'kasper-bogelund' ), array( 'peer-kluge' ), array( 'bo-svensson' ) ) );
+$t_r12 = array_filter( dct_nummern_kader(), fn( $n, $j ) => $j > 2002 && $j < 2026 && isset( $n[12] ), ARRAY_FILTER_USE_BOTH );
+$pruefe( 'Nummern: Die 12 war von 2003 bis 2026 frei, sonst kam bis zur 49 jede vor', array( $t_r12, array_diff( range( 1, 49 ), array_keys( dct_nummern() ) ) ), array( array(), array() ) );
+$t_rz = array();
+foreach ( dct_nummern_kader() as $t_j => $t_n ) {
+	foreach ( array_count_values( array_merge( ...array_values( $t_n ) ) ) as $t_w => $t_m ) {
+		if ( $t_m > 1 || ! str_starts_with( $t_w, '=' ) && ! isset( dct_gladbacher()[ $t_w ] ) ) {
+			$t_rz[] = "$t_j $t_w $t_m";
+		}
+	}
+}
+$pruefe( 'Nummern: Keiner hat in einer Spielzeit zwei, jede Kennung gibt es', $t_rz, array() );
+$t_rl = 0;
+foreach ( array_filter( $t_rt, fn( $j ) => $j < 2026, ARRAY_FILTER_USE_KEY ) as $t_j => $t_l ) {
+	$t_rl += array_sum( array_diff_key( $t_l, array_flip( array_merge( ...array_values( dct_nummern_kader()[ $t_j ] ) ) ) ) );
+}
+$pruefe( 'Nummern: Bei acht Toren fehlt die Nummer des Schützen', $t_rl, 8 );
+$pruefe( 'Nummern: Die Zeiten', array( dct_nummern_zeit( array( 2009 ) ), dct_nummern_zeit( array( 2009, 2010, 2011 ) ), dct_nummern_zeit( array( 2017, 2019 ) ), dct_nummern_zeit( array( dct_saison_beginn() - 1, dct_saison_beginn() ) ) ), array( '2009/10', '2009 bis 2012', '2017/18 und 2019/20', 'seit ' . ( dct_saison_beginn() - 1 ) ) );
+$pruefe( 'Nummern: Steckbrief und Kader einer Spielzeit', array( dct_gladbacher_pass( dct_gladbacher()['tony-jantschke'] )['Nummern'], dct_gladbacher_pass( dct_gladbacher()['uwe-kamps'] )['Nummern'], str_contains( preg_replace( '/[\s\x{a0}]+/u', ' ', implode( '', dct_mannschaft_gruppen( dct_mannschaft( 1995 ), 1995 ) ) ), 'Nr. 10, 26 Jahre' ) ), array( '37, dann 24', '1, dann 38 (seit 1995)', true ) );
+
 // „Auf dem Papier“: Gerechnet wird mit dem Platz vor jedem Spiel. Geprüft werden nur Spiele bis Juni 2026, danach wachsen die Zahlen mit.
 $t_pa = array_filter( dct_papier_alle(), fn( $tag ) => $tag < 20260701, ARRAY_FILTER_USE_KEY );
 $t_ps = array_filter( dct_papier_spiele(), fn( $tag ) => $tag < 20260701, ARRAY_FILTER_USE_KEY );
@@ -1977,10 +2006,12 @@ $pruefe( 'Papier: Spiele ab dem sechsten Spieltag, gegen den Ersten zu Hause und
 $pruefe( 'Papier: Als Letzter gegen den Ersten und umgekehrt', array( dct_papier_bilanz( array_filter( $t_ps, fn( $p ) => $p['wir'] > 17 && 1 === $p['die'] ) ), dct_papier_bilanz( array_filter( $t_ps, fn( $p ) => 1 === $p['wir'] && 18 === $p['die'] ) ) ), array( array( 1, 3, 5 ), array( 7, 0, 0 ) ) );
 $pruefe( 'Papier: Die Plätze in den drei Geschichten', array_map( fn( $tag ) => array( $t_pa[ $tag ]['wir'], $t_pa[ $tag ]['die'] ), array( 20110423, 20110430, 19700415, 19700418, 19700421, 19680106 ) ), array( array( 18, 1 ), array( 17, 3 ), array( 1, 2 ), array( 1, 16 ), array( 1, 16 ), array( 2, 16 ) ) );
 $pruefe( 'Papier: Der Platz davor ist der Platz nach dem Spiel davor', array_filter( $t_pa, fn( $p ) => ! in_array( $p['wir'], range( 1, 20 ), true ) || ! in_array( $p['die'], range( 1, 20 ), true ) ), array() );
+// Diese Tage waren bei RSSSF oder engsoccerdata verrutscht, alle_spiele.py sucht jetzt den richtigen.
+$pruefe( 'Papier: Spieltage, die in einer Quelle verrutscht waren', array_map( fn( $tag ) => array( $t_pa[ $tag ]['wir'], $t_pa[ $tag ]['die'] ), array( 19650918, 19651023, 19651218, 19681019, 19681026, 19750215, 19791027, 19800202, 19800301 ) ), array( array( $t_pa[19650918]['wir'], 5 ), array( $t_pa[19651023]['wir'], 10 ), array( 13, 12 ), array( $t_pa[19681019]['wir'], 13 ), array( $t_pa[19681026]['wir'], 12 ), array( 1, $t_pa[19750215]['die'] ), array( $t_pa[19791027]['wir'], 13 ), array( $t_pa[19800202]['wir'], 13 ), array( $t_pa[19800301]['wir'], 15 ) ) );
 $pruefe( 'Papier: Die laufende Saison hat für jedes Spiel einen Gegnerplatz', count( dct_papier_jetzt() ), count( dct_plaetze_jetzt() ) );
 $pruefe( 'Papier: Die Sätze', array( dct_papier_satz( 18, 4, array( 2, 1, 3 ) ), dct_papier_satz( 1, 18, array( 7, 0, 0 ) ), dct_papier_satz( 9, 9, array( 0, 1, 0 ) ), dct_papier_satz( 16, 11, array( 0, 0, 0 ) ), dct_papier_satz( 2, 1, array( 5, 1, 13 ) ) ), array( 'Als Achtzehnter spielte Gladbach sechsmal gegen den Vierten: zwei Siege, ein Remis und drei Niederlagen.', 'Als Erster spielte Gladbach siebenmal gegen den Achtzehnten: sieben Siege.', 'Als Neunter spielte Gladbach einmal gegen den Neunten: ein Remis.', 'Als Sechzehnter hat Gladbach noch nie gegen den Elften gespielt.', 'Als Zweiter spielte Gladbach 19-mal gegen den Ersten: fünf Siege, ein Remis und 13 Niederlagen.' ) );
 $t_pf = array_map( fn( $adresse ) => array_slice( dct_papier_fakt( dct_zettel_finden( $adresse ) ), 0, 3 ), array( '2010-11/gladbach-dortmund', '2007-08/koblenz-gladbach', '1965-66/neunkirchen-gladbach' ) );
-$pruefe( 'Papier: Die Zeile im Spielbericht', $t_pf, array( array( '1.', 'Platz des Gegners', 'Vor dem Anpfiff war Dortmund Erster und Gladbach Achtzehnter.' ), array( '9.', 'Platz des Gegners', 'Vor dem Anpfiff war Koblenz Neunter und Gladbach Zweiter der zweiten Liga.' ), array() ) );
+$pruefe( 'Papier: Die Zeile im Spielbericht', $t_pf, array( array( '1.', 'Platz des Gegners', 'Nach dem Spieltag davor war Dortmund Erster und Gladbach Achtzehnter.' ), array( '9.', 'Platz des Gegners', 'Nach dem Spieltag davor war Koblenz Neunter und Gladbach Zweiter der zweiten Liga.' ), array() ) );
 $t_pd = dct_papier_irrtum( true );
 $pruefe( 'Papier: Der größte Irrtum der Tabelle', array( dct_tag( $t_pd[0]['spiel']['datum'] ), dct_tag( dct_papier_irrtum( false )[0]['spiel']['datum'] ) ), array( 20110423, 19770305 ) );
 $t_pj = dct_papier_js();
@@ -2110,7 +2141,7 @@ $pruefe( 'Wo stand Gladbach: Jede Saison seit 1965, keine fehlt, zu jedem Spiel 
 $pruefe( 'Wo stand Gladbach: Nach dem letzten Spiel stimmt der Platz mit der Abschlusstabelle', array_keys( array_filter( $t_ws_j, fn( $z ) => $z['platz'] && end( $z['p'] ) !== $z['platz'] ) ), array() );
 $pruefe( 'Wo stand Gladbach: Farben gehen ohne Lücke von Platz 1 bis 20', array_map( 'dct_wostand_stufe', range( 1, 20 ) ), array( 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5 ) );
 $pruefe( 'Wo stand Gladbach: Farben zusammen ergeben alle Bundesligaspiele', array_sum( dct_wostand_zahlen() ), count( array_merge( ...array_column( dct_wostand_liga(), 's' ) ) ) );
-$pruefe( 'Wo stand Gladbach: 139 Spiele lang Erster, so viele wie im Titelrennen', dct_wostand_plaetze()[1] ?? 0, 139 );
+$pruefe( 'Wo stand Gladbach: 140 Spiele lang Erster, so viele wie im Titelrennen', dct_wostand_plaetze()[1] ?? 0, 140 );
 $t_ws_js = dct_wostand_js();
 $pruefe( 'Wo stand Gladbach: Das Skript baut dieselben Adressen und Tage wie der Server', array_filter( array_map( function ( $z, $x ) use ( $t_ws_js ) {
 	$falsch = array();
@@ -2179,7 +2210,7 @@ $pruefe( 'Titelrennen 1977/78: nie Erster, sechs zurück am 14. Januar, danach k
 $pruefe( 'Titelrennen 1983/84: nie Erster, am Ende drei mit 48 Punkten', array( min( array_column( $t_rv[1983], 'platz' ) ), array_map( fn( $t ) => array( $t['name'], $t['p'] ), array_slice( dct_rennen_tabelle( 1983, 34 ), 0, 3 ) ), dct_rennen_tabelle( 1983, 34 )[3]['p'] < 48 ), array( 2, array( array( 'Stuttgart', 48 ), array( 'HSV', 48 ), array( 'Gladbach', 48 ) ), true ) );
 $pruefe( 'Titelrennen: Mit drei Punkten bleiben alle fünf Titel hier, 1974 entscheidet ein Tor, 1984 ist der HSV Meister und Gladbach Zweiter', array( array_map( fn( $j ) => dct_rennen_tabelle( $j, 34, 3 )[0]['name'], $t_rj ), dct_rennen_abstand( dct_rennen_lage( dct_rennen_tabelle( 1973, 34, 3 ) ) ), dct_rennen_dazu( dct_rennen_lage( dct_rennen_tabelle( 1973, 34, 3 ) ) ), dct_rennen_lage( dct_rennen_tabelle( 1983, 34, 3 ) )['platz'] ), array( array( 'Gladbach', 'Gladbach', 'Bayern', 'Gladbach', 'Gladbach', 'Gladbach', 'Köln', 'HSV' ), 'punktgleich mit Bayern', 'Tordifferenz +41 zu +42.', 2 ) );
 $t_ro = array_map( fn( $p ) => count( array_keys( $p, 1, true ) ), array_filter( dct_rennen_oben(), fn( $j ) => $j < 2026, ARRAY_FILTER_USE_KEY ) );
-$pruefe( 'Titelrennen: Bis 2026 139-mal ganz oben, zuletzt nach dem 7. Dezember 2019', array( array_sum( $t_ro ), max( $t_ro ), array_key_last( $t_ro ), gmdate( 'Y-m-d', dct_spielzeit( 2019 )['spiele'][ max( array_keys( dct_spielzeit( 2019 )['plaetze'], 1, true ) ) ]['datum'] ) ), array( 139, 27, 2019, '2019-12-07' ) );
+$pruefe( 'Titelrennen: Bis 2026 140-mal ganz oben, zuletzt nach dem 7. Dezember 2019', array( array_sum( $t_ro ), max( $t_ro ), array_key_last( $t_ro ), gmdate( 'Y-m-d', dct_spielzeit( 2019 )['spiele'][ max( array_keys( dct_spielzeit( 2019 )['plaetze'], 1, true ) ) ]['datum'] ) ), array( 140, 27, 2019, '2019-12-07' ) );
 $pruefe( 'Titelrennen: Sätze und Säulen', array( wp_strip_all_tags( dct_rennen_titel( $t_rv[1976][33], true ) ), dct_rennen_abstand( $t_rv[1974][3] ), dct_rennen_abstand( $t_rv[1977][33] ), substr_count( dct_rennen_silhouette(), '<rect' ), substr_count( dct_rennen_kurve( 1976 ), '<i ' ), dct_rennen_rahmen() ), array( 'Meister, ein Punkt vor Schalke', 'zwei Punkte hinter dem HSV', 'punktgleich mit Köln', 34, 34, array( 7, 6 ) ) );
 // Die U23
 $t_uz = dct_u23_spielzeiten();

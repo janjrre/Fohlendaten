@@ -291,7 +291,8 @@ function dct_mannschaft_gruppen( $alle, $jahr = 0 ) {
 		$da   = $bild( $x );
 		$g    = $viele ? dct_lager_gesicht_immer( $x[0] ) : $da;
 		$foto = $jahr && $da ? dct_lager_gesicht_foto( $x[0]['id'] )['jahr'] : 0;
-		$dazu = implode( ', ', array_filter( array( null === $x[1] ? '' : $x[1] . ' Jahre', $x[2] ? 'neu' : '', $foto && abs( $foto - $jahr ) > 12 ? "Foto\u{a0}von\u{a0}" . $foto : '' ) ) );
+		$nr   = $jahr ? array_keys( array_filter( dct_nummern_leute()[ $x[0]['id'] ] ?? array(), fn( $j ) => in_array( $jahr, $j, true ) ) ) : array();
+		$dazu = implode( ', ', array_filter( array( $nr ? "Nr.\u{a0}$nr[0]" : '', null === $x[1] ? '' : $x[1] . ' Jahre', $x[2] ? 'neu' : '', $foto && abs( $foto - $jahr ) > 12 ? "Foto\u{a0}von\u{a0}" . $foto : '' ) ) );
 		$teile[ $x[0]['p'] && isset( $teile[ $x[0]['p'] ] ) ? $x[0]['p'] : 'Mittelfeld' ] .= '<li' . ( $g ? ' class="hat-gesicht"' : '' ) . '>' . $g . '<p>' . dct_gladbacher_link( $x[0] ) . ( $dazu ? '<small>' . esc_html( $dazu ) . '</small>' : '' ) . '</p></li>';
 	}
 	return array_filter( $teile );

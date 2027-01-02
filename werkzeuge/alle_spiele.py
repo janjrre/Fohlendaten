@@ -145,34 +145,52 @@ def schuetzen(kl, daheim, heim, gast):
 
 def date_min(liste): return datetime.date.fromisoformat(min(x['d'] for x in liste))
 
+def termine(jahr, zwei, bericht, schief):
+    """Jedes Spiel der Saison mit Tag und Ergebnis. Widersprechen sich die Quellen beim Tag, entscheidet der Reihe nach: der Spielplan
+    des DFB, ob einer der Vereine am selben oder am nächsten Tag schon ein anderes Spiel hatte, und der Rest des Spieltags."""
+    soll, sp = rsssf(jahr); lang = sorted({h for h, _ in zwei})
+    eigen, klammer, runden = {}, {}, collections.defaultdict(list)
+    fest = FEST.get(jahr, {}); m = fest | namen({t for p in sp for t in p[2:4]} - set(fest), lang)
+    for r, d, h, a, x, y, kl in sp:
+        k = (m[h], m[a])
+        if k not in zwei: zwei[k] = (d, x, y); bericht['nur RSSSF'] += 1
+        passt = zwei[k][1:] == (x, y)
+        if not passt: schief.append((jahr, k, (x, y), zwei[k][1:]))
+        # Steht eine Paarung zweimal da, war einmal Heim und Gast oder ein Verein verwechselt. Dann gilt die Zeile, deren Ergebnis stimmt.
+        if k in eigen and not passt: continue
+        for ks in runden.values():
+            if k in ks: ks.remove(k)
+        eigen[k] = (d,) + zwei[k][1:]; klammer[k] = kl; runden[r].append(k)
+    fehlt = set(zwei) - set(eigen); bericht['fehlt'] += len(fehlt)
+    for k in sorted(fehlt): schief.append((jahr, k, 'fehlt in der ersten Quelle')); eigen[k] = zwei[k]
+    gut = dict(eigen); offen = set(); runde_von = {k: r for r, ks in runden.items() for k in ks}
+    einig = {k: d for k, (d, _, _) in eigen.items() if d == zwei[k][0]}
+    def doppelt(k, d): return any(q != k and set(q) & set(k) and abs((t - d).days) < 2 for q, t in einig.items())
+    for k, (d, x, y) in eigen.items():
+        d2 = zwei[k][0]; bericht['spiele'] += 1
+        if d == d2: continue
+        if jahr in NUR_RUNDE: gut[k] = (d2, x, y); continue
+        bericht['datum anders'] += 1
+        rest = [zwei[q][0].toordinal() for q in runden.get(runde_von.get(k), []) if q != k and q in einig]
+        mitte = statistics.median(rest) if len(rest) >= 3 else None
+        a, b = (abs(d.toordinal() - mitte) if d and mitte else 999), (abs(d2.toordinal() - mitte) if mitte else 999)
+        fest = DFB.get((jahr, 'H' if k[0] == WIR else 'A', k[1] if k[0] == WIR else k[0])) if WIR in k else None
+        if fest: wahl = datetime.date.fromisoformat(fest); zwei[k] = (wahl, x, y)
+        elif d and doppelt(k, d) != doppelt(k, d2): wahl = d2 if doppelt(k, d) else d; bericht['sonst zwei Spiele'] += 1
+        elif a <= 2 < b - 3: wahl = d
+        elif b <= 2 < a - 3 or d is None: wahl = d2
+        else: offen.add(k); wahl = d if d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
+        gut[k] = (wahl, x, y)
+    for v in lang:
+        tage = sorted((d, k) for k, (d, _, _) in gut.items() if v in k)
+        for (d, k), (e, q) in zip(tage, tage[1:]):
+            if (e - d).days < 2: raise SystemExit(f'{jahr}: {v} spielt {d} {k} und {e} {q}')
+    return soll, gut, klammer, offen, eigen
+
 def main():
     z2 = zweit(); staende = {}; partien = {}; alles = []; saisons = []; bericht = collections.Counter(); unsicher = []; schief = []
     for jahr in range(1965, 2008):
-        zwei = z2[jahr]; lang = sorted({h for h, _ in zwei})
-        soll, sp = rsssf(jahr)
-        eigen, klammer, runden = {}, {}, collections.defaultdict(list)
-        fest = FEST.get(jahr, {}); m = fest | namen({t for p in sp for t in p[2:4]} - set(fest), lang)
-        for r, d, h, a, x, y, kl in sp:
-            k = (m[h], m[a]); eigen[k] = (d, x, y); klammer[k] = kl; runden[r].append(k)
-            if k not in zwei: zwei[k] = (d, x, y); bericht['nur RSSSF'] += 1
-            if zwei[k][1:] != (x, y): schief.append((jahr, k, (x, y), zwei[k][1:])); eigen[k] = (d,) + zwei[k][1:]
-        fehlt = set(zwei) - set(eigen); bericht['fehlt'] += len(fehlt)
-        for k in fehlt: schief.append((jahr, k, 'fehlt in der ersten Quelle')); eigen[k] = zwei[k]
-        # Datum: stimmen beide überein, ist es sicher. Sonst entscheidet der Rest des Spieltags.
-        gut = dict(eigen); offen = set(); runde_von = {k: r for r, ks in runden.items() for k in ks}
-        for k, (d, x, y) in eigen.items():
-            d2 = zwei[k][0]; bericht['spiele'] += 1
-            if d == d2: continue
-            if jahr in NUR_RUNDE: gut[k] = (d2, x, y); continue
-            bericht['datum anders'] += 1
-            rest = [zwei[q][0].toordinal() for q in runden.get(runde_von.get(k), []) if q != k and eigen[q][0] == zwei[q][0]]
-            mitte = statistics.median(rest) if len(rest) >= 3 else None
-            a, b = (abs(d.toordinal() - mitte) if d and mitte else 999), (abs(d2.toordinal() - mitte) if mitte else 999)
-            wahl = d if a <= 2 < b - 3 else d2 if b <= 2 < a - 3 or d is None else None
-            fest = DFB.get((jahr, 'H' if k[0] == WIR else 'A', k[1] if k[0] == WIR else k[0])) if WIR in k else None
-            if fest: wahl = datetime.date.fromisoformat(fest); zwei[k] = (wahl, x, y)
-            elif wahl is None: offen.add(k); wahl = d if d and d.weekday() in (4, 5, 6) and d2.weekday() not in (4, 5, 6) else d2
-            gut[k] = (wahl, x, y)
+        zwei = z2[jahr]; soll, gut, klammer, offen, eigen = termine(jahr, zwei, bericht, schief)
         platz, e = tabelle(gut, jahr)
         if (platz, e[1], e[2]) != (soll[0], soll[5], soll[6]): schief.append((jahr, 'Abschlusstabelle', platz, e, soll))
         s = u = n = 0; liste = []
@@ -189,7 +207,7 @@ def main():
         for t in tage:
             if t < erst: continue
             a, b = tabelle(gut, jahr, t)[0], tabelle(zwei, jahr, t)[0]; bericht['tage'] += 1; bericht['tage gleich'] += a == b
-            w = [a] if a == b else sorted((a, b))
+            w = [a]  # Nennt die zweite Liste andere Tage, käme manchmal ein anderer Platz heraus. Es gelten die Tage aus termine().
             if not folge or folge[-1][1] != w: folge.append([t.isoformat(), w])
         staende[jahr] = folge; partien[jahr] = sorted([d.isoformat(), h, a, x, y] for (h, a), (d, x, y) in gut.items())
         # Der gerechnete Platz zählt: RSSSF führt Gladbach 1968/69 als Vierten, nach dem Torquotienten war es Platz 3.

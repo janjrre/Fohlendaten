@@ -25,6 +25,7 @@ while ( have_posts() ) :
 				<p class="titelkopf__satz"><?php echo esc_html( 'Der Letzte gegen den Ersten, da ist doch alles klar? ' . number_format( count( $dct_alle ), 0, ',', '.' ) . ' Bundesligaspiele, sortiert danach, wo Gladbach und der Gegner vorher standen.' ); ?></p>
 			</header>
 			<div class="papier__bild">
+				<p class="papier__wie">Jedes Feld ist eine Paarung. Je größer es ist, desto öfter gab es sie, und die Farben zeigen, wie sie ausging.</p>
 				<p class="papier__legende"><span class="ist-s">Siege</span> <span class="ist-u">Remis</span> <span class="ist-n">Niederlagen</span></p>
 				<p class="papier__oben" aria-hidden="true">Platz des Gegners</p>
 				<div class="papier__feld" style="--x:<?php echo (int) $dct_die; ?>;--y:<?php echo (int) $dct_wir; ?>">
@@ -36,7 +37,6 @@ while ( have_posts() ) :
 					<?php endfor; ?>
 					<svg class="papier__kreis" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M24 4C11 1 2 11 3 22S15 38 25 36 38 24 36 15 24 2 12 7"/><path d="M24 4C11 1 2 11 3 22S15 38 25 36 38 24 36 15 24 2 12 7"/></svg>
 				</div>
-				<ul class="papier__proben mit-js"><?php foreach ( dct_papier_proben() as $dct_p ) : ?><li><a href="<?php echo esc_url( $dct_p[0] ); ?>"><?php echo esc_html( $dct_p[1] ); ?></a> <span><?php echo esc_html( $dct_p[2] ); ?></span></li><?php endforeach; ?></ul>
 			</div>
 			<section class="papier__zettel" aria-labelledby="p-wahl">
 				<h2 id="p-wahl">Wer gegen wen?</h2>
@@ -47,6 +47,7 @@ while ( have_posts() ) :
 				</p>
 				<p class="papier__satz" data-zeigt="s"><?php echo esc_html( dct_papier_satz( $dct_wir, $dct_die, $dct_b ) ); ?></p>
 				<ol class="papier__liste" data-zeigt="l"><?php echo implode( '', array_map( 'dct_papier_zeile', array_slice( $dct_liste, 0, DCT_PAPIER_KURZ ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ol>
+				<p class="papier__zwanzig" data-zeigt="z"><?php echo esc_html( dct_papier_zwanzig( $dct_liste ) ); ?></p>
 				<button type="button" class="papier__mehr mit-js" data-mehr<?php echo count( $dct_liste ) > DCT_PAPIER_KURZ ? '' : ' hidden'; ?>><?php echo esc_html( 'Alle ' . dct_zahlwort( count( $dct_liste ) ) . ' zeigen' ); ?></button>
 				<?php if ( $dct_naechstes ) : $dct_url = dct_zettel_adresse( dct_zettel_kurz( $dct_naechstes ) ); $dct_text = dct_gegen( $dct_naechstes ) . ' am ' . wp_date( 'j. F', $dct_naechstes['zeit'] ); ?>
 				<p class="papier__jetzt"><?php echo esc_html( 'Platz ' . $dct_wir . ' gegen Platz ' . $dct_die . ': So steht es vor dem Spiel ' ); ?><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . esc_html( $dct_text ) . '</a>' : esc_html( $dct_text ); ?>.</p>
@@ -54,6 +55,7 @@ while ( have_posts() ) :
 				<p class="papier__teilen mit-js"><button type="button" data-bild>Als Bild teilen</button> <button type="button" data-link>Link kopieren</button></p>
 				<p class="papier__status" role="status"></p>
 			</section>
+			<ul class="papier__proben mit-js"><?php foreach ( dct_papier_proben() as $dct_p ) : ?><li><a href="<?php echo esc_url( $dct_p[0] ); ?>"><?php echo esc_html( $dct_p[1] ); ?></a> <span><?php echo esc_html( $dct_p[2] ); ?></span></li><?php endforeach; ?></ul>
 		</div>
 			<?php
 			$dct_a      = dct_papier_abstand();
@@ -62,7 +64,7 @@ while ( have_posts() ) :
 		<section class="papier__stadion" aria-labelledby="p-stadion">
 			<div>
 				<h2 class="ueberschrift" id="p-stadion">Das Stadion zählt mehr als die Tabelle</h2>
-				<p><?php echo esc_html( 'Kam ein Verein, der zehn Plätze oder mehr über Gladbach stand, holte Gladbach zu Hause trotzdem ' . $dct_komma( $dct_a[0][1] ) . ' Punkte pro Spiel. ' . ( $dct_gleich ? 'Auswärts war es genauso viel, aber erst bei Vereinen, die zehn Plätze oder mehr unter Gladbach standen.' : 'Auswärts waren es selbst bei Vereinen, die zehn Plätze oder mehr unter Gladbach standen, ' . $dct_komma( $dct_a[5][2] ) . '.' ) ); ?></p>
+				<p><?php echo esc_html( 'Kam ein Verein, der zehn Plätze oder mehr über Gladbach stand, holte Gladbach zu Hause trotzdem ' . $dct_komma( $dct_a[0][1] ) . ' Punkte pro Spiel. ' . ( $dct_gleich ? 'So viel holte Gladbach auswärts nur gegen Vereine, die mindestens zehn Plätze tiefer standen.' : 'Auswärts waren es selbst bei Vereinen, die zehn Plätze oder mehr unter Gladbach standen, ' . $dct_komma( $dct_a[5][2] ) . '.' ) ); ?></p>
 				<p class="klein">Punkte pro Spiel, ein Sieg zählt in jeder Saison drei Punkte.</p>
 			</div>
 			<div>
@@ -126,7 +128,7 @@ while ( have_posts() ) :
 		<section class="papier__fuss" aria-labelledby="p-quelle">
 			<h2 id="p-quelle">Wie wir gezählt haben</h2>
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Es gilt die Tabelle nach dem Spieltag davor. Die ersten fünf Spieltage jeder Saison fehlen, weil die Tabelle da noch wenig sagt, und die drei Jahre in der zweiten Liga auch. Je größer ein Feld im Bild, desto öfter gab es die Paarung. 1991/92 hatte die Liga 20 Vereine: Wer damals auf Platz 19 oder 20 stand, steht im Bild bei 18.</p>
+			<p class="klein">Es gilt die Tabelle nach dem Spieltag davor. Die ersten fünf Spieltage jeder Saison fehlen, weil die Tabelle da noch wenig sagt, und die drei Jahre in der zweiten Liga auch. 1991/92 hatte die Liga 20 Vereine: Wer damals auf Platz 19 oder 20 stand, steht im Bild bei 18.</p>
 			<p class="klein">Die Plätze haben wir aus allen Ergebnissen der Liga selbst gerechnet, Spieltag für Spieltag, mit den Punktabzügen für Dresden 1993/94 und Kaiserslautern 2003/04. <?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>
 		<?php else : ?>
