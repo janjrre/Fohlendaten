@@ -1,8 +1,8 @@
 name: Website
 
 # Sieht von außen nach, ob fohlendaten.de läuft und ob Tabelle, Ergebnisse und Anstoßzeiten stimmen. Ändert nichts.
-# Jede Stunde kurz, morgens gründlich. Findet er etwas, steht es unter „Issues“ und GitHub schickt eine Mail.
-# GitHub startet Zeitpläne oft Stunden zu spät oder gar nicht. Deshalb stehen hier mehr Termine als nötig, und kurz oder gründlich
+# Tagsüber kurz, morgens gründlich. Findet er etwas, steht es unter „Issues“ und GitHub schickt eine Mail.
+# Von den stündlichen Terminen startet GitHub nur etwa alle sechs Stunden einen. Ein Ausfall fällt hier also spät auf. Kurz oder gründlich
 # entscheidet die Uhr beim Start, nicht der Termin.
 # Vor dem Start am 6. Januar 2027 prüft er nur die Hinweisseite.
 

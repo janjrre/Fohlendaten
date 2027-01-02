@@ -50,7 +50,7 @@ Das Postfach-Plugin hat einen eigenen Testaufbau mit Mailserver und erfundenen M
 | Geräte | Push auf `neues-design` | Chrome, Firefox und Safaris WebKit in 18 Bildschirmgrößen, Android-Emulator, Bedienung, Lesbarkeit, Barrierefreiheit und Ladezeit |
 | iPhone und iPad | Push auf `neues-design`: eine Auswahl, nachts alle | Safari auf simulierten iPhones und iPads |
 | Ältere Browser, Plugin, Postfach, Pakete | wenn sich dort etwas ändert | Safari 15 und 16, Firefox 102, PHP 8.1 bis 8.4, fertige Pakete |
-| Website | stündlich kurz, morgens gründlich | Läuft fohlendaten.de, stimmen Tabelle, Ergebnisse und Anstoßzeiten? Fehler landen unter „Issues“ |
+| Website | etwa alle sechs Stunden kurz, morgens gründlich | Läuft fohlendaten.de, stimmen Tabelle, Ergebnisse und Anstoßzeiten? Fehler landen unter „Issues“ |
 | Rundgang Website | einmal die Woche, nachts auf Donnerstag | Liest jede Seite von fohlendaten.de und folgt jedem Link, langsam und ohne Browser. Fehler landen unter „Issues“ |
 | Zahlen zum Spieltag | morgens und abends | Rechnet nach einem Spieltag alles neu und legt Bericht, CSV und Grafiken in den Zweig [`zahlen`](../../tree/zahlen) |
 
