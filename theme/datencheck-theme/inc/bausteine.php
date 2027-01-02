@@ -557,6 +557,7 @@ function dct_wege_dazu() {
 		'juengste-torschuetzen' => 'Die jüngsten Torschützen',
 		'kamen-und-gingen' => 'Woher sie kamen, wohin sie gingen',
 		'wm-und-em'      => 'Gladbacher bei WM und EM',
+		'titelrennen'    => 'Acht Titelrennen zum Ansehen',
 		'rekorde'        => 'Gladbachs Rekorde seit 1965',
 		'schiedsrichter' => 'Alle Schiedsrichter von 1965 bis 2008',
 		'elfmeter'       => 'Alle Elfmeter seit 1965',
@@ -581,7 +582,7 @@ function dct_wege_dazu() {
 	);
 	$dazu  = array(
 		'auswaerts'       => array( 'zu-hause', 'geburtsorte', 'deine-spiele', 'duelle' ),
-		'abpfiff'         => array( 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
+		'abpfiff'         => array( 'titelrennen', 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
 		'begriffe'        => array( 'spieler', 'vergleich', 'abpfiff', 'prognose' ),
 		'deine-elf'       => array( 'jahrhundertelf', 'spieler', 'vergleich', 'transfers', 'saison' ),
 		'deine-spiele'    => array( 'zu-hause', 'auswaerts', 'saisonschal', 'geburtstag' ),
@@ -614,9 +615,10 @@ function dct_wege_dazu() {
 		'rekorde'         => array( 'tore-des-monats', 'ueberraschungen', 'torjaeger', 'grosse-abende', 'spielarchiv' ),
 		'saisonschal'     => array( 'spielzeiten', 'jedes-spiel', 'stadionheft' ),
 		'spieler'         => array( 'transfers', 'gladbacher', 'torjaeger', 'minute-fuer-minute', 'deine-elf' ),
-		'spielzeiten'     => array( 'geschichte', 'rekorde', 'trainer', 'duelle' ),
+		'spielzeiten'     => array( 'titelrennen', 'geschichte', 'rekorde', 'trainer', 'duelle' ),
 		'stadionheft'     => array( 'deine-spiele', 'spieler', 'auswaerts', 'tippspiel' ),
 		'tippspiel'       => array( 'stadionheft', 'deine-spiele', 'ueberraschungen', 'raetsel' ),
+		'titelrennen'     => array( 'spielzeiten', 'abpfiff', 'grosse-abende', 'rekorde' ),
 		'torjaeger'       => array( 'elfmeter', 'tore-des-monats', 'juengste-torschuetzen', 'gladbacher', 'rekorde', 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
 		'tore-des-monats' => array( 'torjaeger', 'jahrhundertelf', 'rekorde', 'grosse-abende', 'minute-fuer-minute' ),
 		'trainer'         => array( 'praesidenten-und-manager', 'gladbacher', 'spielzeiten', 'ueberraschungen', 'torjaeger', 'duelle' ),

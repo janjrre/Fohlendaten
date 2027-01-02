@@ -1550,6 +1550,58 @@ for ( const s of liste( 'JELF' ) ) {
 	if ( process.env.JELFBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.JELFBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
 	await p.close();
 }
+// Titelrennen: Das Skript rechnet wie der Server, das Rennen läuft und hält an, Regler, drei Punkte, Link, Knopf bei der Geschichte, Bild.
+for ( const s of liste( 'RENNEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.addInitScript( () => { const a = window.setTimeout; window.setTimeout = ( f, t, ...r ) => a( f, t >= 600 ? t / 12 : t, ...r ); } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const glatt = ( t ) => t.replace( /&nbsp;|[\s\u00a0]+/g, ' ' );
+	const lies = async () => { const d = await p.evaluate( () => ( { wann: document.querySelector( '.rennen__wann' ).textContent, stand: document.querySelector( '#r-stand' ).textContent, spiel: document.querySelector( '.rennen__spiel' ).innerHTML, bahn: document.querySelector( '.rennen__tafel' ).innerHTML, zeit: document.querySelector( '.rennen__wo' ).innerHTML, regler: document.querySelector( '.rennen__lauf input' ).value, sagt: document.querySelector( '.rennen__lauf input' ).getAttribute( 'aria-valuetext' ), los: document.querySelector( '[data-los]' ).textContent, anker: location.hash, da: document.querySelectorAll( '.rennen__bild .ist-da' ).length, kommt: document.querySelectorAll( '.rennen__bild .ist-kommt' ).length, status: document.querySelector( '.rennen__status' ).textContent } ) ); return Object.fromEntries( Object.entries( d ).map( ( [ k, v ] ) => [ k, typeof v === 'string' ? glatt( v ) : v ] ) ); };
+	const roh = glatt( await ( await fetch( BASIS + s ) ).text() ), teil = ( r ) => roh.match( r )?.[ 1 ].trim();
+	const erst = await lies();
+	melde( erst.bahn === teil( /class="rennen__tafel">(.*?)<\/div>/ ) && erst.zeit === teil( /class="rennen__wo">(.*?)<\/div>/ ) && erst.spiel === teil( /class="rennen__spiel">(.*?)<\/p>/ ) && ! erst.anker, `${ s }: Das Skript zeichnet dasselbe wie der Server (${ erst.stand })` );
+	const gleich = await p.evaluate( async () => {
+		const kurve = ( w ) => [ ...w.querySelectorAll( '.rennen__kurve i' ) ].map( ( i ) => i.className.split( ' ' )[ 0 ] + i.style.getPropertyValue( '--v' ) ).join(), falsch = [];
+		const zeilen = [ ...document.querySelectorAll( '.rennen__drei tbody tr' ) ], namen = ( e, w ) => [ ...e.querySelectorAll( w ) ], drei = document.querySelector( '[data-drei]' );
+		for ( const [ x, k ] of [ ...document.querySelectorAll( '[data-jahr]' ) ].entries() ) {
+			k.click();
+			if ( kurve( document.querySelector( '.rennen__bild' ) ) !== kurve( document.querySelectorAll( '.rennen__jahr' )[ x ] ) ) falsch.push( `${ k.textContent } Säulen` );
+			for ( const z of [ 0, 1 ] ) {
+				drei.checked = !! z; drei.dispatchEvent( new Event( 'change' ) );
+				const soll = namen( zeilen[ x ].querySelectorAll( 'td' )[ z ], 'span' ).map( ( e ) => e.firstChild.textContent.trim() + e.querySelector( 'b' ).textContent ), ist = namen( document, '.rennen__bahn li' ).slice( 0, soll.length ).map( ( e ) => e.querySelector( 'b' ).textContent + e.querySelector( '.rennen__punkte' ).firstChild.textContent );
+				if ( soll.join() !== ist.join() ) falsch.push( `${ k.textContent } ${ z + 2 } Punkte: ${ ist } statt ${ soll }` );
+			}
+			drei.checked = false; drei.dispatchEvent( new Event( 'change' ) );
+		}
+		return falsch;
+	} );
+	melde( ! gleich.length, `${ s }: Alle Jahre mit zwei und drei Punkten wie auf dem Server ${ gleich.join( '; ' ) }` );
+	await p.locator( '.rennen__lauf input' ).focus();
+	await p.keyboard.press( 'Home' ); await p.keyboard.press( 'ArrowRight' );
+	const zwei = await lies();
+	melde( zwei.regler === '2' && /nach 2 Spielen/.test( zwei.wann ) && /^2\. Spiel, .+: .+, .+/.test( zwei.sagt ) && /^#\d{4}-\d\d&spiel=2$/.test( zwei.anker ) && zwei.da === 1 && zwei.kommt === 32 && zwei.los === 'Weiter laufen lassen', `${ s }: Der Regler geht mit den Pfeiltasten (${ zwei.sagt })` );
+	await p.click( '[data-los]' );
+	await p.waitForFunction( () => +document.querySelector( '.rennen__lauf input' ).value > 5 );
+	await p.click( '[data-los]' );
+	const halt = await lies(); await p.waitForTimeout( 250 );
+	melde( halt.regler === ( await lies() ).regler && halt.los === 'Weiter laufen lassen' && halt.anker.endsWith( `&spiel=${ halt.regler }` ), `${ s }: Das Rennen läuft los und hält an (${ halt.regler }. Spiel)` );
+	const q = await seite( { viewport: { width: 1280, height: 800 } } );
+	await q.goto( BASIS + s + halt.anker + '&punkte=3', { waitUntil: 'load' } );
+	melde( await q.inputValue( '.rennen__lauf input' ) === halt.regler && await q.isChecked( '[data-drei]' ), `${ s }: Der Link zeigt denselben Stand` );
+	await q.goto( 'about:blank' ); await q.goto( BASIS + s + '#1234-35&spiel=99', { waitUntil: 'load' } );
+	melde( glatt( await q.textContent( '#r-stand' ) ) === erst.stand, `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await q.close();
+	await p.click( '[data-lauf="1977"]' );
+	await p.waitForFunction( () => document.querySelector( '.rennen__status' ).textContent !== '' );
+	const ende = await lies();
+	melde( /^1977\/78 nach 34/.test( ende.wann ) && ende.status === `Die Saison 1977/78 ist zu Ende: ${ ende.stand }.` && ende.los === 'Rennen starten' && ende.anker === '#1977-78' && await p.evaluate( () => document.activeElement === document.querySelector( '[data-los]' ) ), `${ s }: Der Knopf bei der Geschichte lässt das Rennen bis zum Ende laufen (${ ende.status })` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( /1977\/78/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
+	if ( process.env.RENNENBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.RENNENBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.close();
+}
 // Über wie viele Ecken: Das Skript baut dieselbe Treppe wie der Server, Suche, anderer Weg, Link, Kürzel vom Steckbrief, niemand verbunden, Bild.
 for ( const s of liste( 'ECKEN' ) ) {
 	const p = await seite( { viewport: { width: 320, height: 640 } } );

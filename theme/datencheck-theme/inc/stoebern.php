@@ -32,6 +32,7 @@ function dct_werkzeuge() {
 		'wm-und-em'       => array( 'Gladbacher bei WM und EM', 'Wer als Gladbacher mitfuhr und wer mit dem Titel zurückkam', 'wm em weltmeister europameister weltmeisterschaft europameisterschaft turnier turniere nationalspieler nationalmannschaft laenderspiel laenderspiele deutschland schweiz', 'dunkel' ),
 		'nationalspieler' => array( 'Nationalspieler', 'Alle Gladbacher mit Länderspielen, dazu Deutschland gegen die Weltauswahl', 'nationalspieler nationalelf nationalmannschaft laenderspiel laenderspiele laender land deutschland dfb dfb-elf auswahl weltauswahl rekordnationalspieler daenemark schweiz oesterreich schweden belgien norwegen japan usa', 'dunkel' ),
 		'ausgerechnet'    => array( 'Ausgerechnet', 'Wer gegen Gladbach traf und selbst Gladbacher war oder wurde', 'ausgerechnet ex-gladbacher ex-spieler ehemalige ehemaliger alte bekannte gegentor gegentore tore-gegen-gladbach wiedersehen rueckkehr gegner reus siegtor', 'dunkel' ),
+		'titelrennen'     => array( 'Titelrennen', 'Acht Saisons, in denen es um die Meisterschaft ging, Spieltag für Spieltag zum Ansehen', 'titelrennen titelkampf meister meisterschaft meisterschaften meisterjahre meisterkampf deutscher-meister schale meisterschale tabellenfuehrer tabellenfuehrung tabellenspitze spitzenreiter herbstmeister vizemeister zweiter punktgleich vorsprung rueckstand drei-punkte zwei-punkte drei-punkte-regel 12:0', 'dunkel' ),
 		'ueber-ecken'     => array( 'Über wie viele Ecken?', 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen', 'ueber-wie-viele-ecken wie-viele-ecken ueber-ecken mitspieler teamkollege teamkollegen mannschaftskamerad mannschaftskameraden zusammengespielt verbindung verbindungen kennen kennt bekannte kette kevin-bacon', 'dunkel' ),
 		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach bis 2008 am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
 		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
@@ -88,7 +89,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'Spieler und Trainer' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
-			'Spiele und Gegner'   => array( 'rekorde', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter', 'deine-spiele' ),
+			'Spiele und Gegner'   => array( 'rekorde', 'titelrennen', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter', 'deine-spiele' ),
 			'Jahre und Bilder'    => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'die-u23', 'geburtstag', 'sammelalbum', 'fotos' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
@@ -215,6 +216,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_ausger_silhouette();
 		case 'ueber-ecken':
 			return dct_ecken_silhouette();
+		case 'titelrennen':
+			return dct_rennen_silhouette();
 		case 'sammelalbum':
 			return dct_sammel_silhouette();
 		case 'frauen':
@@ -454,6 +457,9 @@ function dct_werkzeug_fund( $w ) {
 			$n = array_map( 'count', dct_ausger_schuetzen() );
 			arsort( $n );
 			return $n ? array_sum( $n ) . '-mal traf in der Liga ein früherer oder späterer Gladbacher gegen uns. ' . dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' war es allein ' . dct_mal( current( $n ) ) . '.' : $w['text'] . '.';
+		case 'titelrennen':
+			$n = array_sum( array_map( fn( $p ) => count( array_keys( $p, 1, true ) ), dct_rennen_oben() ) );
+			return $n . '-mal war Gladbach nach einem Spieltag Erster der Bundesliga. Aus fünf dieser Jahre wurden Meisterschaften, 1978 fehlten am Ende drei Tore.';
 		case 'ueber-ecken':
 			$n = dct_ecken_ringe( DCT_ECKEN_MITTE );
 			return $n ? dct_gladbacher()[ DCT_ECKEN_MITTE ]['n'] . ' stand mit ' . $n[0] . ' anderen Gladbachern im Kader. Zu jedem übrigen sind es von ihm aus höchstens ' . dct_zahlwort( max( array_keys( $n ) ) ) . ' Ecken.' : $w['text'] . '.';
@@ -580,7 +586,7 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'titelrennen' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

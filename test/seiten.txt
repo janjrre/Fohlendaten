@@ -21,6 +21,7 @@
 /nationalspieler/ alt
 /ausgerechnet/ alt
 /ueber-ecken/ alt
+/titelrennen/ alt
 /sammelalbum/ alt
 /frauen/ alt
 /die-u23/ alt

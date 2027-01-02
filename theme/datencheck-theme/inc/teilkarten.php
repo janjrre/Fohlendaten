@@ -1384,3 +1384,27 @@ function dct_tb_u23() {
 		'spur'   => array( count( $alle ), $n ),
 	);
 }
+
+/** „Titelrennen“: Vorsprung und Rückstand nach jedem Spiel der Saison 1976/77. */
+function dct_tb_rennen() {
+	if ( ! isset( dct_rennen()[ DCT_RENNEN_START ] ) ) {
+		return null;
+	}
+	$vor = array_column( dct_rennen_verlauf( DCT_RENNEN_START ), 'vor' );
+	return array(
+		'titel'  => 'Titelrennen',
+		'rubrik' => 'Acht Saisons zum Ansehen',
+		'jahr'   => '',
+		'fuss'   => 'Vorsprung und Rückstand nach jedem Spiel, hier ' . dct_zeit_name( DCT_RENNEN_START ),
+		'rechts' => function ( $bild ) use ( $vor ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 530 / count( $vor );
+			$e = 500 / ( max( $vor ) - min( $vor ) );
+			$m = 65 + max( $vor ) * $e;
+			foreach ( $vor as $i => $v ) {
+				dct_tb_flaeche( $bild, (int) round( 635 + $b * $i ), (int) round( $v > 0 ? $m - $v * $e : ( $v ? $m : $m - 6 ) ), (int) round( $b - 3 ), (int) round( $v ? abs( $v ) * $e : 12 ), $v > 0 ? '#46c983' : ( $v ? '#55655c' : '#c3cdc6' ) );
+			}
+		},
+		'spur'   => array( $vor ),
+	);
+}
