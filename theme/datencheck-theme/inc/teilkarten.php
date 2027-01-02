@@ -1575,6 +1575,47 @@ function dct_tb_wostand() {
 	);
 }
 
+/** „Samstag, halb vier“: der Stundenplan, jedes Kästchen ein Spiel. */
+function dct_tb_anstoss() {
+	$plan = dct_anstoss_plan();
+	if ( count( $plan ) < 6 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Samstag, halb vier',
+		'rubrik' => 'Alle Anstoßzeiten seit ' . DCT_ZETTEL_AB,
+		'jahr'   => '',
+		'fuss'   => count( dct_anstoss_spiele() ) . ' Ligaspiele im Stundenplan',
+		'rechts' => function ( $bild ) use ( $plan ) {
+			$ton = array( '#00803c', '#b7c1ba', '#0a1210' );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$y = 78;
+			$x = 630;
+			foreach ( DCT_ANSTOSS_TAGE as $tag ) {
+				dct_tb_text( $bild, $tag[1], 'titel', 30, $x, 62, '#0a1210' );
+				$x += $tag[2] * 9.6 + 9;
+			}
+			foreach ( array_keys( DCT_ANSTOSS_ZEITEN ) as $zeit ) {
+				$x    = 630;
+				$hoch = 4;
+				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
+					$hoch = max( $hoch, (int) ceil( count( $plan[ "$t-$zeit" ] ?? array() ) / $tag[2] ) );
+				}
+				dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
+				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
+					foreach ( $plan[ "$t-$zeit" ] ?? array() as $i => $s ) {
+						dct_tb_flaeche( $bild, $x + $i % $tag[2] * 9.6, $y + 12 + intdiv( $i, $tag[2] ) * 9.6, 8, 8, $ton[ 1 - ( $s['tore'] <=> $s['gegen'] ) ] );
+					}
+					$x += $tag[2] * 9.6 + 9;
+				}
+				$y += $hoch * 9.6 + 21;
+			}
+			dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
+		},
+		'spur'   => array( count( dct_anstoss_spiele() ), 1 ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

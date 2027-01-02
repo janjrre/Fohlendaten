@@ -1711,6 +1711,50 @@ for ( const s of liste( 'NAMEN' ) ) {
 	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
 	await p.close();
 }
+// Samstag, halb vier: Das Skript zeigt dasselbe wie der Server, jedes Feld antippen, alle Spiele zeigen, Uhr, Link, Bild.
+for ( const s of liste( 'STUNDEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = document.querySelector( '.stundenplan__tafel' ), x = ( n ) => t.querySelector( `[data-zeigt="${ n }"]` ).textContent; return { titel: x( 'titel' ), uhr: x( 'uhr' ), satz: x( 'satz' ), b: [ ...t.querySelectorAll( '.stundenplan__bilanz b' ) ].map( ( e ) => +e.textContent ), liste: [ ...t.querySelectorAll( '.stundenplan__liste li' ) ].map( ( e ) => `${ e.className } ${ e.textContent } ${ e.querySelector( 'a' )?.pathname }` ), hier: document.querySelector( '[data-feld][aria-pressed="true"]' ).dataset.feld, zeiger: t.querySelector( '.stundenplan__stunde' ).style.transform, bald: t.querySelector( '[data-bald]' )?.hidden === false }; } );
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const vorher = await lies( ohne );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	const start = await lies();
+	melde( glatt( JSON.stringify( vorher ) ) === glatt( JSON.stringify( start ) ) && start.liste.length > 0 && start.liste.length <= 5, `${ s }: Ohne Skript steht dasselbe da (${ start.titel })` );
+	const felder = await p.locator( '[data-feld]' ).evaluateAll( ( l ) => l.map( ( k ) => [ k.dataset.feld, k.getAttribute( 'aria-label' ), k.disabled ] ) ), falsch = [];
+	for ( const [ f, label, aus ] of felder ) {
+		await p.click( `[data-feld="${ f }"]` );
+		const x = await lies(), n = +/: (\d+) Spiele?/.exec( glatt( label ) )?.[ 1 ];
+		if ( aus || x.hier !== f || ! glatt( label ).startsWith( glatt( x.titel ) ) || x.b.reduce( ( a, c ) => a + c, 0 ) !== n || x.liste.length !== Math.min( 5, n ) || ! x.satz || await p.evaluate( () => location.hash ) !== `#${ f }` ) falsch.push( f );
+	}
+	melde( felder.length >= 9 && ! falsch.length, `${ s }: Jedes Feld zeigt seine Spiele (${ falsch.join() || `${ felder.length } Felder` })` );
+	await p.click( '[data-feld="samstag-halb-vier"]' );
+	await p.waitForTimeout( 900 );
+	const vier = await lies(), oben = await p.evaluate( () => document.querySelector( '#s-feld' ).getBoundingClientRect().top );
+	melde( vier.zeiger === 'rotate(105deg)' && oben >= 0 && oben < 500, `${ s }: Die Uhr steht auf halb vier, und die Tafel ist zu sehen (${ Math.round( oben ) } Pixel)` );
+	await p.click( '[data-mehr]' );
+	const mehr = ( await lies() ).liste.length, sechste = await p.evaluate( () => document.activeElement.closest( 'li' ) === document.querySelectorAll( '.stundenplan__liste li' )[ 5 ] );
+	for ( let i = 0; i < 20 && /zeigen/.test( await p.textContent( '[data-mehr]' ) ) && ! /Weniger/.test( await p.textContent( '[data-mehr]' ) ); i++ ) await p.click( '[data-mehr]' );
+	const alle = await lies();
+	melde( mehr === 30 && sechste && alle.liste.length === vier.b.reduce( ( a, c ) => a + c, 0 ) && [ 'ist-s', 'ist-u', 'ist-n' ].every( ( k, i ) => alle.liste.filter( ( z ) => z.startsWith( k ) ).length === vier.b[ i ] ), `${ s }: Alle Spiele zeigen, und die Farben passen zur Bilanz (${ alle.liste.length })` );
+	await p.click( '[data-mehr]' );
+	melde( ( await lies() ).liste.length === 5, `${ s }: Wieder nur die letzten fünf` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#freitag-halb-neun` );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	const frei = await lies();
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#toString` );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	melde( frei.titel === 'Freitag, halb neun' && ! frei.bald === ( start.hier !== 'freitag-halb-neun' ) && ( await lies() ).titel === start.titel, `${ s }: Ein geteilter Link öffnet sein Feld, ein unbekannter ändert nichts` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Wo stand Gladbach: Das Skript zeigt dasselbe wie der Server, Kästchen antippen, Knöpfe, Farben, Link, Abspielen, Bild.
 for ( const s of liste( 'WOSTAND' ) ) {
 	const p = await seite( { viewport: { width: 360, height: 640 } } );

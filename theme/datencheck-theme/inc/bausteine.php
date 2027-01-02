@@ -563,6 +563,7 @@ function dct_wege_dazu() {
 		'zuschauer'      => 'Wie voll es im Stadion war, seit 1965',
 		'wo-stand-gladbach' => 'Jeder Tabellenplatz seit 1965 in einem Bild',
 		'vornamen'       => 'Tipp deinen Namen und sieh, wer so hieß',
+		'anstosszeiten'  => 'Alle Anstoßzeiten und was dabei herauskam',
 		'kalender'       => 'Jeder Tag im Gladbach-Kalender',
 		'rekorde'        => 'Gladbachs Rekorde seit 1965',
 		'schiedsrichter' => 'Alle Schiedsrichter von 1965 bis 2008',
@@ -588,7 +589,7 @@ function dct_wege_dazu() {
 		'stadionheft'    => 'Stadionheft zum Drucken und Falten',
 	);
 	$dazu  = array(
-		'auswaerts'       => array( 'zu-hause', 'zuschauer', 'geburtsorte', 'deine-spiele', 'duelle' ),
+		'auswaerts'       => array( 'zu-hause', 'zuschauer', 'anstosszeiten', 'geburtsorte', 'deine-spiele', 'duelle' ),
 		'abpfiff'         => array( 'wie-ging-das-aus', 'titelrennen', 'minute-fuer-minute', 'rettungsrechner', 'torjaeger' ),
 		'begriffe'        => array( 'spieler', 'vergleich', 'abpfiff', 'prognose' ),
 		'deine-elf'       => array( 'jahrhundertelf', 'spieler', 'vergleich', 'transfers', 'saison' ),
@@ -628,8 +629,9 @@ function dct_wege_dazu() {
 		'tippspiel'       => array( 'stadionheft', 'deine-spiele', 'ueberraschungen', 'raetsel' ),
 		'kalender'        => array( 'geburtstag', 'jedes-spiel', 'deine-spiele', 'grosse-abende' ),
 		'ewige-tabelle'   => array( 'wo-stand-gladbach', 'titelrennen', 'duelle', 'spielzeiten', 'abpfiff', 'rekorde' ),
-		'zuschauer'       => array( 'zu-hause', 'auswaerts', 'titelrennen', 'jedes-spiel', 'rekorde' ),
+		'zuschauer'       => array( 'zu-hause', 'auswaerts', 'anstosszeiten', 'titelrennen', 'jedes-spiel', 'rekorde' ),
 		'wie-ging-das-aus' => array( 'minute-fuer-minute', 'ueberraschungen', 'rekorde', 'jedes-spiel', 'abpfiff' ),
+		'anstosszeiten'   => array( 'zuschauer', 'auswaerts', 'wo-stand-gladbach', 'jedes-spiel', 'saison', 'kalender' ),
 		'vornamen'        => array( 'gladbacher', 'geburtsorte', 'geburtstag', 'sammelalbum', 'jahrhundertelf' ),
 		'wo-stand-gladbach' => array( 'titelrennen', 'spielzeiten', 'jedes-spiel', 'ewige-tabelle', 'abpfiff' ),
 		'titelrennen'     => array( 'wo-stand-gladbach', 'spielzeiten', 'ewige-tabelle', 'zuschauer', 'abpfiff', 'grosse-abende', 'rekorde' ),

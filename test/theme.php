@@ -1784,6 +1784,49 @@ $t_vn_k = dct_vornamen_js();
 $pruefe( 'Vornamen: Das Skript kennt alle und findet für jeden eine Seite', array( count( $t_vn_k['leute'] ), array_filter( $t_vn_k['leute'], fn( $x ) => '' === $x[0] || '' === $x[1] || '' === $x[2] || ! str_starts_with( $x[6], '/' ) && ! str_starts_with( $x[6], '?' ) ) ), array( count( dct_gladbacher() ), array() ) );
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
 
+// „Samstag, halb vier“: jedes Ligaspiel seit 2009 steht in genau einem Feld, und die Sätze folgen aus den Zahlen.
+$t_an   = dct_anstoss_spiele();
+$t_an_p = dct_anstoss_plan();
+$pruefe( 'Anstoß: Jedes Spiel steht in genau einem Feld', array_sum( array_map( 'count', $t_an_p ) ), count( $t_an ) );
+$pruefe( 'Anstoß: Alle fertigen Spielzeiten sind vollständig', array_filter( array_count_values( array_column( array_filter( $t_an, fn( $s ) => $s['jahr'] < ( dct_saison()['jahr'] ?? 0 ) ), 'jahr' ) ), fn( $n ) => 34 !== $n ), array() );
+$pruefe( 'Anstoß: Ein Feld heißt nach Tag und Stunde', array_map( fn( $x ) => dct_anstoss_platz( ( new DateTimeImmutable( $x, wp_timezone() ) )->getTimestamp() ), array( '2027-01-09 18:30', '2027-01-12 20:30', '2027-01-16 15:30', '2019-10-06 13:30', '2017-12-03 18:00', '2025-05-09 20:30', '2026-12-20 19:30' ) ), array( 'samstag-halb-sieben', 'woche-halb-neun', 'samstag-halb-vier', 'sonntag-halb-zwei', 'sonntag-halb-sechs', 'freitag-halb-neun', 'sonntag-halb-acht' ) );
+$pruefe( 'Anstoß: Keine Uhrzeit liegt weiter als eine halbe Stunde neben ihrer Zeile', array_filter( $t_an, function ( $s ) {
+	list( $h, $m ) = explode( ':', DCT_ANSTOSS_ZEITEN[ explode( '-', $s['platz'], 2 )[1] ][1] );
+	return abs( (int) wp_date( 'G', $s['zeit'] ) * 60 + (int) wp_date( 'i', $s['zeit'] ) - 60 * (int) $h - (int) $m ) > 30;
+} ), array() );
+$t_an_h = array_values( array_filter( $t_an, fn( $s ) => '2015-03-22' === wp_date( 'Y-m-d', $s['zeit'] ) ) );
+$pruefe( 'Anstoß: Gladbachs Tore stehen vorn, auch auswärts', array( $t_an_h[0]['tore'] ?? 0, $t_an_h[0]['gegen'] ?? 0, $t_an_h[0]['gegner'] ?? '' ), array( 2, 0, 'Bayern' ) );
+$t_an_g = array();
+foreach ( range( 2009, ( dct_saison()['jahr'] ?? 2026 ) - 1 ) as $t_an_s ) {
+	foreach ( array_slice( dct_spielzeit( $t_an_s )['tabelle'], 0, 4 ) as $t_an_x ) {
+		$t_an_g[ $t_an_x[0] ] = ( $t_an_g[ $t_an_x[0] ] ?? 0 ) + 1;
+	}
+}
+arsort( $t_an_g );
+$t_an_v = array_slice( array_keys( $t_an_g ), 0, 4 );
+sort( $t_an_v );
+$pruefe( 'Anstoß: Diese vier standen am häufigsten unter den ersten vier', array( $t_an_v, array_values( $t_an_g )[3] > array_values( $t_an_g )[4] ), array( DCT_ANSTOSS_GROSSE, true ) );
+$t_an_t = dct_anstoss_topspiel();
+$pruefe( 'Anstoß: Die drei Gruppen überschneiden sich nicht', count( $t_an_t[0] ) + count( $t_an_t[1] ), count( $t_an_p['samstag-halb-sieben'] ) );
+$pruefe( 'Anstoß: Die Überschrift zum Samstagabend', dct_anstoss_topspiel_text()[0], 'Um halb sieben liegt es am Gegner' );
+$pruefe( 'Anstoß: Jedes Ligaspiel seit 1965 hat einen Wochentag', array( array_sum( array_map( 'array_sum', dct_anstoss_saisons() ) ), array_sum( array_map( fn( $w ) => count( $w[1] ), dct_anstoss_wochentage() ) ), dct_anstoss_saisons()[1965], dct_anstoss_saisons()[2007][0] ), array( count( dct_alle_spiele() ), count( dct_alle_spiele() ), array( 32, 0, 0, 2 ), 0 ) );
+$t_an_w = array();
+foreach ( dct_anstoss_wochentage() as list( $t_an_n, $t_an_l, $t_an_x ) ) {
+	preg_match_all( '/(\d{1,2})\. (\p{Lu}\p{Ll}+) (\d{4})/u', $t_an_x, $t_an_m, PREG_SET_ORDER );
+	foreach ( $t_an_m as $t_an_d ) {
+		$t_an_w[] = array( $t_an_n, DCT_ANSTOSS_WOCHE[ (int) ( new DateTimeImmutable( sprintf( '%d-%02d-%02d', $t_an_d[3], array_search( $t_an_d[2], array( 1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ), true ), $t_an_d[1] ) ) )->format( 'N' ) ] );
+	}
+}
+$pruefe( 'Anstoß: Jedes genannte Spiel fiel wirklich auf diesen Wochentag', array( count( $t_an_w ), array_filter( $t_an_w, fn( $x ) => $x[0] !== $x[1] ) ), array( 11, array() ) );
+$pruefe( 'Anstoß: Und jedes davon führt auf seine Seite', array_map( fn( $w ) => substr_count( dct_mit_spielen( $w[2] ), '<a ' ), dct_anstoss_wochentage() ), array( 1, 1, 1, 2, 3, 2, 1 ) );
+$pruefe( 'Anstoß: Ohne Montag in der Bundesliga außer dem einen', count( array_filter( dct_anstoss_wochentage()[0][1], fn( $s ) => ! in_array( dct_spielzeit_von( dct_tag( $s['datum'] ) ), array( 1999, 2000, 2007 ), true ) ) ), 1 );
+$t_an_r = dct_anstoss_reisen();
+$pruefe( 'Anstoß: Die weiteste Fahrt zuerst', array( array_key_first( $t_an_r ), $t_an_r['München']['km'] ?? 0, array_column( $t_an_r, 'km' ) ), array( 'München', 501, ( function ( $k ) { rsort( $k ); return $k; } )( array_column( $t_an_r, 'km' ) ) ) );
+$t_an_j = dct_anstoss_js();
+$pruefe( 'Anstoß: Das Skript kennt jedes Feld mit allen Spielen und ihren Seiten', array( array_map( fn( $f ) => count( $f['spiele'] ), $t_an_j['felder'] ), array_filter( array_merge( ...array_column( array_values( $t_an_j['felder'] ), 'spiele' ) ), fn( $s ) => str_contains( $s[4], '://' ) ) ), array( array_map( 'count', $t_an_p ), array() ) );
+$pruefe( 'Anstoß: Der Hinweis vor einem Spiel führt auf sein Feld, unter zehn Spielen steht keiner', array( preg_match( '~/anstosszeiten/#samstag-halb-sieben">Samstags um halb sieben gewann Gladbach (\\d+) von (\\d+) Ligaspielen<~', preg_replace( '/[\\s\\x{a0}]+/u', ' ', dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-09 18:30', wp_timezone() ) )->getTimestamp() ) ) ), str_contains( dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-12 20:30', wp_timezone() ) )->getTimestamp() ), 'Unter der Woche um halb neun' ), dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-10 13:30', wp_timezone() ) )->getTimestamp() ) ), array( 1, true, '' ) );
+$pruefe( 'Anstoß: Die Uhr zeigt halb vier', substr_count( dct_anstoss_uhr( 'halb-vier' ), 'rotate(105deg)' ) + substr_count( dct_anstoss_uhr( 'halb-vier' ), 'rotate(180deg)' ), 2 );
+
 $t_ws   = dct_wostand();
 $t_ws_j = array_column( $t_ws, null, 'j' );
 $t_ws_e = fn( $j, $von, $n ) => implode( '', array_map( fn( $x ) => $x['tore'] > $x['gegen'] ? 'S' : ( $x['tore'] === $x['gegen'] ? 'U' : 'N' ), array_slice( $t_ws_j[ $j ]['s'], $von, $n ) ) );

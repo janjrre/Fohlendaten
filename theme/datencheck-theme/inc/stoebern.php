@@ -37,6 +37,7 @@ function dct_werkzeuge() {
 		'wie-ging-das-aus' => array( 'Wie ging das aus?', 'Minute und Spielstand einstellen und sehen, wie Gladbachs Spiele von da an endeten', 'pausenstand halbzeitstand zur-pause fuehrung rueckstand vorsprung halbzeit gedreht drehen wende aufholjagd verspielt noch-gewonnen noch-verloren wahrscheinlichkeit reicht-das wie-endeten verlauf spielverlauf', 'dunkel' ),
 		'wo-stand-gladbach' => array( 'Wo stand Gladbach?', 'Jeder Tabellenplatz nach jedem Ligaspiel seit 1965 in einem Bild', 'tabellenplatz tabellenplaetze tabelle platz platzierung verlauf tabellenverlauf tabellenfuehrer tabellenfuehrung spitzenreiter erster letzter schlusslicht abstiegsplatz abstiegsplaetze fieberkurve stand damals aufholjagd absturz', 'dunkel' ),
 		'vornamen'        => array( 'Heißt einer wie du?', 'Tipp deinen Namen und sieh, welche Gladbacher so hießen', 'vorname vornamen name namen nachname nachnamen heisst heissen heisse wie heisst du haeufigster haeufigste namensvetter thomas', 'gruen' ),
+		'anstosszeiten'   => array( 'Samstag, halb vier', 'Ein Stundenplan mit allen Anstoßzeiten seit 2009 und was dabei herauskam', 'anstoss anstosszeit anstosszeiten anpfiff anpfiffzeit anpfiffzeiten uhrzeit uhrzeiten wochentag wochentage samstag samstags sonntag sonntags freitag freitags freitagabend samstagabend sonntagabend montag montags montagsspiel montagsspiele dienstag mittwoch donnerstag englische-woche halb-vier halb-sieben halb-neun topspiel abendspiel abendspiele flutlicht flutlichtspiel stundenplan 15-30 18-30 20-30 17-30', 'dunkel' ),
 		'zuschauer'       => array( 'Volle Hütte', 'Wie viele Zuschauer seit 1965 kamen, jede Saison als Blick ins Stadion', 'zuschauer zuschauerzahl zuschauerzahlen zuschauerschnitt besucher besucherzahl kulisse ausverkauft auslastung voll leer stadion fans raenge geisterspiel geisterspiele corona minuskulisse zuschauerrekord zuschauerminusrekord tasmania 827', 'dunkel' ),
 		'ewige-tabelle'   => array( 'Ewige Tabelle', 'Alle Bundesligaspiele seit 1963 in einer Tabelle, mit Gladbachs Weg und dem Vergleich mit jedem anderen Verein', 'ewige tabelle bundesliga ewig aller-zeiten alltime all-time gesamttabelle bundesligatabelle rangliste platz punkte vergleich drei-punkte-regel vorsprung rueckstand abstand koeln bayern hsv dino tasmania', 'dunkel' ),
 		'ueber-ecken'     => array( 'Über wie viele Ecken?', 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen', 'ueber-wie-viele-ecken wie-viele-ecken ueber-ecken mitspieler teamkollege teamkollegen mannschaftskamerad mannschaftskameraden zusammengespielt verbindung verbindungen kennen kennt bekannte kette kevin-bacon', 'dunkel' ),
@@ -96,7 +97,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'vornamen', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
-			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
+			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'anstosszeiten', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
 			'Jahre und Bilder'       => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
@@ -234,6 +235,9 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_wostand_silhouette();
 		case 'vornamen':
 			$svg = dct_vornamen_silhouette();
+			break;
+		case 'anstosszeiten':
+			$svg = dct_anstoss_silhouette();
 			break;
 		case 'ewige-tabelle':
 			return dct_ewig_silhouette();
@@ -488,6 +492,8 @@ function dct_werkzeug_fund( $w ) {
 		case 'vornamen':
 			$n = dct_vornamen_haeufig();
 			return $n ? dct_mal( current( $n ), true ) . ' ' . key( $n ) . ', ' . dct_mal( array_values( $n )[1] ) . ' ' . array_keys( $n )[1] . '. Und wie viele hießen wie du?' : $w['text'] . '.';
+		case 'anstosszeiten':
+			return dct_anstoss_fund( $w['text'] );
 		case 'wo-stand-gladbach':
 			$n = dct_wostand_plaetze();
 			return ( $n[1] ?? 0 ) > 1 ? 'Nach jedem der ' . number_format( array_sum( $n ), 0, ',', '.' ) . ' Bundesligaspiele ein Tabellenplatz, alle in einem Bild. Am häufigsten war es Platz ' . array_keys( $n, max( $n ), true )[0] . '.' : $w['text'] . '.';
@@ -629,7 +635,7 @@ function dct_stoebern_zufall() {
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
 	// Am 6. Januar steht die sechste vorn: die stärksten Bilder kommen zum Start zuerst.
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 
