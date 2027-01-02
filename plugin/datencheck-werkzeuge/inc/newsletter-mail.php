@@ -2,11 +2,14 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * So sehen die Mails aus: die Wochenausgabe und die Bestätigung der Anmeldung.
+ * So sehen die Mails aus: die Ausgabe vor dem Spiel und die Bestätigung der Anmeldung.
  *
  * Mailprogramme kennen nur Tabellen und Stile direkt am Element, deshalb sieht das Markup altmodisch aus.
  * In den Mails stecken keine Bilder und keine fremden Schriften. Zu Fotos müsste sonst in jeder Mail stehen, von wem sie sind.
  * Versprechen darf man damit nichts: Brevo kann ein eigenes Zählbild einsetzen.
+ *
+ * {{ unsubscribe }} und {{ params.DOIurl }} sind Platzhalter. Brevo füllt sie selbst aus, beim Versand über das eigene
+ * Postfach macht das dcw_nl_brief_ausgabe() in newsletter-versand.php. Dort geht jede Mail auch als reiner Text mit.
  */
 
 /** Text für die Mail. Geschweifte Klammern sind bei Brevo Platzhalter und dürfen nicht aus einem Beitrag kommen. */
@@ -81,7 +84,7 @@ function dcw_nl_abschnitt( $inhalt, $abstand = '30px 36px' ) {
 }
 
 /**
- * Die Wochenausgabe.
+ * Die Ausgabe vor dem Spiel.
  *
  * @param array $i datum, betreff, vorschau, gruss, beitraege (label, titel, text, link), zahl (zahl, text, quelle), spiel (paarung, wann, was, link).
  */
@@ -134,8 +137,57 @@ function dcw_nl_bestaetigung_betreff() {
 function dcw_nl_mail_bestaetigung() {
 	$ort = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 	$p   = '<p class="schrift" style="margin:0 0 20px;font-size:17px;line-height:26px;color:#0a1210">';
-	$z   = dcw_nl_abschnitt( $p . 'Auf ' . dcw_nl_sicher( $ort ) . ' hat sich jemand mit dieser Adresse für den wöchentlichen Newsletter angemeldet. Warst du das? Dann bestätige es bitte hier:</p>'
+	$z   = dcw_nl_abschnitt( $p . 'Auf ' . dcw_nl_sicher( $ort ) . ' hat sich jemand mit dieser Adresse für den Newsletter angemeldet. Warst du das? Dann bestätige es bitte hier:</p>'
 		. dcw_nl_knopf( '{{ params.DOIurl }}', 'Anmeldung bestätigen' )
 		. '<p class="leise" style="margin:22px 0 0;font-size:14px;line-height:21px;color:#4c5952">Falls der Knopf nicht funktioniert, kopiere diese Adresse in deinen Browser:<br><span style="word-break:break-all">{{ params.DOIurl }}</span></p>', '32px 36px 34px' );
 	return dcw_nl_rahmen( dcw_nl_bestaetigung_betreff(), 'Ein Klick fehlt noch, dann bist du dabei.', '', $z, 'Warst du das nicht? Dann musst du nichts tun. Ohne den Klick bekommst du keinen Newsletter, und wir löschen die Adresse nach etwa 30 Tagen.' );
+}
+
+/** Für alle, die sich noch einmal anmelden, obwohl sie den Newsletter schon bekommen. Auf der Website steht davon nichts, sonst ließe sich dort jede Adresse abfragen. */
+function dcw_nl_schon_betreff() {
+	return 'Du bekommst den Newsletter von ' . dcw_nm_blog() . ' schon';
+}
+function dcw_nl_mail_schon( $link ) {
+	$z = dcw_nl_abschnitt( '<p class="schrift" style="margin:0;font-size:17px;line-height:26px;color:#0a1210">Mit dieser Adresse hat sich gerade jemand noch einmal für den Newsletter angemeldet. Du bist aber schon dabei und musst nichts tun.</p>', '32px 36px 34px' );
+	return dcw_nl_rahmen( dcw_nl_schon_betreff(), 'Du musst nichts tun.', '', $z, '<a href="' . esc_url( $link ) . '" class="leise" style="color:#4c5952;text-decoration:underline">Hier kannst du dich abmelden</a>.' );
+}
+
+/* ---------- Dieselben Mails als reiner Text ---------- */
+
+/** Ein Absatz. Geschweifte Klammern fallen weg, damit kein Beitrag einen Platzhalter einschleust. */
+function dcw_nl_klartext( $text ) {
+	return trim( str_replace( array( '{', '}' ), '', wp_specialchars_decode( wp_strip_all_tags( $text ), ENT_QUOTES ) ) );
+}
+function dcw_nl_text_fuss() {
+	$zeilen = array( dcw_nm_blog() . ', unabhängiger Fanblog', home_url( '/' ) );
+	foreach ( array( 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz' ) as $slug => $name ) {
+		$seite = get_page_by_path( $slug );
+		if ( $seite && $seite->post_status === 'publish' ) {
+			$zeilen[] = $name . ': ' . get_permalink( $seite );
+		}
+	}
+	return "-- \n" . implode( "\n", $zeilen ) . "\n";
+}
+function dcw_nl_text_ausgabe( $i ) {
+	$teile = array( dcw_nl_klartext( $i['gruss'] ) );
+	foreach ( array_values( $i['beitraege'] ) as $nr => $b ) {
+		$teile[] = implode( "\n", array_filter( array( dcw_nl_klartext( ( $b['label'] !== '' ? $b['label'] . ': ' : '' ) . $b['titel'] ), dcw_nl_klartext( $b['text'] ), $b['link'] ) ) );
+		if ( $nr === 0 && $i['zahl'] ) {
+			$teile[] = dcw_nl_klartext( 'Die Zahl der Woche: ' . $i['zahl']['zahl'] ) . "\n" . dcw_nl_klartext( $i['zahl']['text'] ) . "\n" . dcw_nl_klartext( 'Quelle: ' . $i['zahl']['quelle'] );
+		}
+	}
+	if ( $i['spiel'] ) {
+		$s       = $i['spiel'];
+		$teile[] = implode( "\n", array_filter( array( dcw_nl_klartext( 'Nächstes Spiel: ' . $s['paarung'] ), dcw_nl_klartext( $s['wann'] ), dcw_nl_klartext( $s['was'] ), $s['link'] !== '' ? 'Vorbericht: ' . $s['link'] : '' ) ) );
+	}
+	$teile[] = "Du bekommst diese Mail, weil du dich für den Newsletter angemeldet hast. Hier kannst du dich abmelden:\n{{ unsubscribe }}";
+	$teile[] = dcw_nl_text_fuss();
+	return implode( "\n\n", array_filter( $teile ) );
+}
+function dcw_nl_text_bestaetigung( $link ) {
+	$ort = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	return "Auf $ort hat sich jemand mit dieser Adresse für den Newsletter angemeldet. Warst du das? Dann bestätige es bitte hier:\n\n$link\n\nWarst du das nicht? Dann musst du nichts tun. Ohne die Bestätigung bekommst du keinen Newsletter, und wir löschen die Adresse nach etwa 30 Tagen.\n\n" . dcw_nl_text_fuss();
+}
+function dcw_nl_text_schon( $link ) {
+	return "Mit dieser Adresse hat sich gerade jemand noch einmal für den Newsletter angemeldet. Du bist aber schon dabei und musst nichts tun.\n\nHier kannst du dich abmelden:\n$link\n\n" . dcw_nl_text_fuss();
 }

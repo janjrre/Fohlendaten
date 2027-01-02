@@ -10,7 +10,7 @@ add_filter('pre_http_request',function($r,$a,$u){ if(!str_contains($u,'api.brevo
  if(preg_match('#/lists/(\d+)$#',$u,$m))return $GLOBALS['listok']?$mk(200,['id'=>(int)$m[1]]):$mk(404,['message'=>'x']);
  $e=rawurldecode(basename(parse_url($u,PHP_URL_PATH))); if($a['method']==='DELETE'){$GLOBALS['del'][]=$e;return $mk(204,'');}
  [$c,$b]=$GLOBALS['B'][$e]??[404,['message'=>'Contact not found']]; return $mk($c,$b);},10,3);
-update_option('dcw_newsletter',['api_key'=>'k','liste'=>'7','vorlage'=>'1','pixel'=>'1']);
+update_option('dcw_newsletter',['weg'=>'brevo','an'=>'1','api_key'=>'k','liste'=>'7','vorlage'=>'1','pixel'=>'1']);
 $run=function($name,$rows,$brevo,$pruef,$listok=true)use($wpdb,$T){ $wpdb->query("DELETE FROM $T"); delete_transient('dcw_af_warnung'); $GLOBALS['B']=$brevo;$GLOBALS['del']=[];$GLOBALS['listok']=$listok;$GLOBALS['mail']=0;
  foreach($rows as $r){$d=fn($t)=>$t===null?null:date('Y-m-d H:i:s',current_time('timestamp')-$t*86400); $wpdb->insert($T,['email'=>$r[0],'zeit'=>$d($r[1]),'bestaetigt'=>$d($r[2]),'abgemeldet'=>$d($r[3]),'antwort'=>$r[4]??201,'text'=>'t']);}
  dcw_af_newsletter(); $o=$wpdb->get_results("SELECT email,bestaetigt,abgemeldet,brevo_weg w FROM $T ORDER BY id"); $s=implode(' ; ',array_map(fn($x)=>$x->email.':'.($x->bestaetigt?'B':'-').($x->abgemeldet?'A':'-').$x->w,$o)).' | DEL '.implode(',',$GLOBALS['del']).' | MAIL '.$GLOBALS['mail'];
