@@ -24,6 +24,7 @@ function dct_orte() {
 			'wo'     => 'Alsstraße, Eicken',
 			'text'   => array(
 				'Am 17. November 1899 treffen sich ein paar junge Fußballer in einer Wirtschaft und gründen einen Verein. In den einen Quellen heißt das Lokal Anton Schmitz, in den anderen Jägerhof. Die meisten nennen die Alsstraße, sicher ist auch das nicht. Der Punkt auf der Karte ist deshalb nur ungefähr gesetzt.',
+				'Zu sehen gibt es in Eicken dafür etwas anderes. In der Fußgängerzone, Ecke Schwogenstraße, stehen seit 1975 die Fohlen-Kicker: Berti Vogts, Herbert Wimmer und Günter Netzer in Bronze. Ein paar Schritte weiter liegt ein Fußball aus Granit, rund zehn Tonnen schwer. Den hat der Verein der Stadt 2010 geschenkt.',
 			),
 			'foto'   => array( 'eickener-strasse-2010', 'So baute man in Eicken um 1900: ein Haus an der Eickener Straße, ganz in der Nähe der Alsstraße. Das Foto ist von 2010.' ),
 			'wege'   => array( array( 'geschichte', 'Die ganze Geschichte' ) ),
@@ -37,7 +38,7 @@ function dct_orte() {
 			'wo'     => 'Kirche St. Maria Rosenkranz, Eicken',
 			'text'   => array(
 				'Die jungen Fußballer haben einen Verein, aber keinen Platz. Den hat der Kaplan von St. Maria Rosenkranz. Anfang 1900 treten sie geschlossen in die Marianische Jünglingskongregation der Gemeinde ein. Am 1. August wird aus der Gruppe offiziell der FK Borussia 1900.',
-				'Lange geht das nicht gut. Gespielt wird am Sonntag, und dann fehlen die Leute in der Kirche. Am 24. Mai 1903 treten die Borussen wieder aus, einstimmig. Vergessen haben sie den Anfang nicht: 1951 bezahlt der Verein mit den Einnahmen aus einem Freundschaftsspiel Reparaturen an der Kirche. Und als Gladbach am 30. April 1970 zum ersten Mal Meister wird, läuten in Eicken um 21.48 Uhr die Glocken.',
+				'Lange geht das nicht gut. Gespielt wird am Sonntag, und dann fehlen die Leute in der Kirche. Am 24. Mai 1903 treten die Borussen wieder aus, einstimmig. Vergessen haben sie den Anfang nicht: 1951 gibt der Verein die Einnahmen aus einem Freundschaftsspiel dazu, als die Kriegsschäden in der Kirche beseitigt werden. Und als Gladbach am 30. April 1970 zum ersten Mal Meister wird, läuten in Eicken um 21.48 Uhr die Glocken.',
 			),
 			'foto'   => array( 'eicken-kirche-2018', null ),
 			'wege'   => array(),
@@ -50,7 +51,7 @@ function dct_orte() {
 			'titel'  => 'Aus der Kull wird ein Stadion',
 			'wo'     => 'Bökelstraße, Eicken',
 			'text'   => array(
-				'Im März 1914 kauft der Verein eine alte Kiesgrube, die Kull. Am 20. September 1919 wird dort das Stadion eröffnet. Seit dem Aufstieg 1965 hat Gladbach hier {berg} Ligaspiele bestritten und {bergsiege} gewonnen, das letzte am 22. Mai 2004 mit 3:1 gegen 1860 München.',
+				'Im März 1914 kauft der Verein eine alte Kiesgrube, die Kull. Am 20. September 1919 wird dort das Stadion eröffnet. Vom Aufstieg 1965 bis 2004 hat Gladbach hier {berg} Ligaspiele gespielt und {bergsiege} gewonnen, das letzte am 22. Mai 2004 mit 3:1 gegen 1860 München.',
 				'Heute stehen auf dem Gelände rund 70 Häuser. Ein Teil der alten Ränge ist als Grünanlage geblieben. An der Bökelstraße erinnert seit Dezember 2019 eine Gedenkstätte mit Flutlichtmast, Stufen und Anzeigetafel. Auf der Tafel führt Borussia 1:0, für immer.',
 			),
 			'foto'   => array( 'boekelberg-eicken-1973', null ),
@@ -94,8 +95,8 @@ function dct_orte() {
 			'nacht'  => true,
 			'wo'     => 'Waldhausener Straße, Altstadt',
 			'text'   => array(
-				'Im April 1971 eröffnet Netzer in einem früheren Friseursalon eine Diskothek, die Lovers’ Lane. Hennes Weisweiler erfährt es zwei Tage vorher. „Das ist das Ende“, sagt der Trainer. Er sieht seinen Spielmacher schon jede Nacht hinter der Theke stehen. Im Juni ist Gladbach wieder Meister.',
-				'1988 war dort Schluss. Seit dem Sommer 2021 sieht das Haus von außen wieder aus wie damals: Die Altstadt-Initiative hat die Fassade schwarz gestrichen, und an der Tür hängt ein Nachbau des alten Schilds.',
+				'Im April 1971 eröffnet Netzer in einem früheren Friseursalon eine Diskothek, die Lovers’ Lane. Hennes Weisweiler erfährt es zwei Tage vorher. „Das ist das Ende“, sagt der Trainer, so erzählt es Netzer. Er sieht seinen Spielmacher schon jede Nacht hinter der Theke stehen. Im Juni ist Gladbach wieder Meister.',
+				'1980 bekam der Laden einen neuen Namen, 1988 war Schluss. Seit dem Sommer 2021 sieht das Haus von außen wieder aus wie damals: Die Altstadt-Initiative hat die Fassade schwarz gestrichen, und an der Tür hängt ein Nachbau des alten Schilds.',
 			),
 			'foto'   => null,
 			'wege'   => array( array( 'spielzeiten/1970-71', 'Die Meistersaison 1970/71' ) ),
@@ -106,9 +107,10 @@ function dct_orte() {
 			'name'   => 'Rathaus',
 			'wann'   => '4. Mai 1970',
 			'titel'  => 'Der Meister kommt im Cabrio',
-			'wo'     => 'Rathaus Abtei, Innenstadt',
+			'wo'     => 'Rathaus Abtei und Alter Markt, Innenstadt',
 			'text'   => array(
 				'Am Tag nach dem letzten Spiel der ersten Meistersaison rollt ein Autokorso durch die Stadt. Ganz vorn im Cabrio: Hennes Weisweiler, Günter Netzer und Berti Vogts mit der Schale. 30.000 bis 40.000 Menschen feiern sie auf dem Weg zum Rathaus, so steht es beim Vereinsmuseum. Dort trägt sich die Mannschaft ins Goldene Buch der Stadt ein.',
+				'Spätere Fahrten mit Schale oder Pokal endeten am Alten Markt, ein paar Schritte weiter. Dort zeigte die Mannschaft sie von einem Balkon neben der Polizeiwache.',
 			),
 			'foto'   => array( 'rathaus-abtei-2010', null ),
 			'wege'   => array( array( 'spielzeiten/1969-70', 'Die Meistersaison 1969/70' ) ),
@@ -135,7 +137,7 @@ function dct_orte() {
 			'titel'  => 'Für immer bei Gladbach',
 			'wo'     => 'Friedhof Preyerstraße, Rheydt',
 			'text'   => array(
-				'Auf dem städtischen Friedhof steht seit Mai 2018 eine Urnenwand für Gladbacher, das Borussia-Kolumbarium. Es hat 48 Kammern hinter schwarzen Marmorplatten, in jede passen bis zu zwei Urnen. Der Boden ist eine Raute in Schwarz und Weiß. Eine Eibenhecke fasst sie ein, und vier Bänke stehen dabei.',
+				'Auf dem städtischen Friedhof steht seit Mai 2018 eine Urnenwand für Fans, das Borussia-Kolumbarium. Es hat 48 Kammern hinter schwarzen Marmorplatten, in jede passen bis zu zwei Urnen. Der Boden ist eine Raute in Schwarz und Weiß. Eine Eibenhecke fasst sie ein.',
 			),
 			'foto'   => null,
 			'wege'   => array(),
@@ -192,7 +194,7 @@ function dct_orte_werte() {
 
 /** Der Satz unter dem Titel. */
 function dct_orte_satz() {
-	return 'Vom Gründungslokal in Eicken bis zum Borussia-Park sind es Luftlinie ' . number_format( dct_orte_km( 'gruendung', 'park' ), 1, ',', '.' ) . ' Kilometer. Dazwischen liegen ein Kaplan, eine Kiesgrube, eine Diskothek und fast alles, was Gladbach ausmacht.';
+	return 'Vom Gründungslokal in Eicken bis zum Borussia-Park sind es Luftlinie gut ' . dct_zahlwort( (int) floor( dct_orte_km( 'gruendung', 'park' ) ) ) . ' Kilometer. Dazwischen liegen eine Kirche, eine Kiesgrube, eine Diskothek und fast alles, was Gladbach ausmacht.';
 }
 
 /** Die Adresse zu einem Weg: eine Seite, eine Spielzeit oder ein Beitrag. Leer, solange es sie nicht gibt. */

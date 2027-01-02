@@ -1801,6 +1801,21 @@ $pruefe( 'Vornamen: Jede Spielerin, die auf der Seite der Frauen vorkommt, ist d
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
 
 // „Gladbachs Orte“: Punkte und Namensschilder liegen auf der Karte, und was im Text steht, ist ausgerechnet.
+$t_fz = dct_frueh();
+$pruefe( 'Die ersten 50 Jahre: 23 Tabellen von 1909 bis 1935, jede mit Text', array( count( $t_fz ), array_key_first( $t_fz ), array_key_last( $t_fz ), array_keys( array_diff_key( dct_frueh_texte(), $t_fz ) ), array_filter( $t_fz, fn( $z ) => '' === $z['kopf'] || '' === $z['text'] ) ), array( 23, 1909, 1935, array(), array() ) );
+$pruefe( 'Die ersten 50 Jahre: Jede Tabelle geht auf', array_keys( array_filter( $t_fz, function ( $z ) {
+	$summe = fn( $k ) => array_sum( array_column( $z['z'], $k ) );
+	$wir   = array_filter( $z['z'], 'dct_frueh_wir' );
+	return 1 !== count( $wir ) || $summe( 2 ) !== $summe( 4 ) || $summe( 5 ) !== $summe( 6 ) || array_filter( $z['z'], fn( $r ) => $r[1] !== $r[2] + $r[3] + $r[4] );
+} ) ), array() );
+$t_uz = array_column( dct_urzeit(), 2, 0 );
+$pruefe( 'Die ersten 50 Jahre: Der Platz ist derselbe wie auf der Seite Spielzeiten', array( array_filter( $t_fz, fn( $z ) => $t_uz[ $z['j'] ] !== $z['p'] ), array_filter( dct_frueh_rest(), fn( $r ) => ( $t_uz[ $r[0] ] ?? 0 ) !== $r[2] ) ), array( array(), array() ) );
+$pruefe( 'Die ersten 50 Jahre: Keine Spielzeit fehlt oder steht doppelt', array( array_diff( array_keys( $t_uz ), array_keys( $t_fz ), array_column( dct_frueh_rest(), 0 ) ), array_intersect( array_keys( $t_fz ), array_column( dct_frueh_rest(), 0 ) ) ), array( array(), array() ) );
+$t_nb = dct_frueh_nachbarn();
+$pruefe( 'Die ersten 50 Jahre: Die Nachbarn', array( array_key_first( $t_nb ), $t_nb['rheydt'], $t_nb['sc']['vor'], dct_frueh_vorn() ), array( 'rheydt', array( 'name' => 'Rheydter SV', 'vor' => 7, 'hinter' => 8 ), 3, array( 22, 12 ) ) );
+$t_kz = array_merge( ...array_column( $t_fz, 'danach' ) );
+$pruefe( 'Die ersten 50 Jahre: Die sechs Spiele gegen Köln stehen auch bei ihren Spielzeiten', array( array_filter( dct_frueh_koeln(), fn( $k ) => ! array_filter( $t_kz, fn( $s ) => array_slice( $s, 0, 3 ) === array_slice( $k, 0, 3 ) ) ), count( array_filter( dct_frueh_koeln(), fn( $k ) => $k[0] > $k[1] ) ) ), array( array(), 3 ) );
+$pruefe( 'Die ersten 50 Jahre: Das nächste Mal Dritter in der höchsten Klasse erst 1968', min( array_filter( range( 1965, 1975 ), fn( $j ) => dct_spielzeit( $j )['platz'] <= 3 ) ), 1967 );
 $t_or   = dct_orte();
 $t_or_p = array_map( fn( $o ) => dct_orte_punkt( $o['lage'] ), $t_or );
 $pruefe( 'Orte: Alle zehn liegen auf der Karte, auch ihre Namen', array( count( $t_or ), array_filter( array_merge( $t_or_p, array_map( fn( $o ) => array_slice( $o['schild'], 0, 2 ), array_values( $t_or ) ) ), fn( $p ) => $p[0] < 10 || $p[0] > 990 || $p[1] < 20 || $p[1] > DCT_ORTE_HOCH - 20 ) ), array( 10, array() ) );

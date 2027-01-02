@@ -1617,6 +1617,31 @@ function dct_tb_anstoss() {
 	);
 }
 
+/** „Die ersten 50 Jahre“: jede Tabelle ein Turm, grün der Platz von Gladbach. */
+function dct_tb_fruehzeit() {
+	$alle = dct_frueh();
+	return array(
+		'titel'  => 'Die ersten 50 Jahre',
+		'rubrik' => 'Gladbach von 1900 bis 1949',
+		'jahr'   => '',
+		'fuss'   => 'Jede Säule ist eine Tabelle, grün ist Gladbach, weiß sind die Nachbarn. Quelle: RSSSF',
+		'rechts' => function ( $bild ) use ( $alle ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 540 / max( 1, count( $alle ) );
+			$x = 630;
+			foreach ( $alle as $z ) {
+				foreach ( $z['z'] as $i => $r ) {
+					dct_tb_flaeche( $bild, $x, 92 + $i * 36, $b - 4, 32, dct_frueh_wir( $r ) ? '#46c983' : ( isset( $r[7] ) ? '#ffffff' : '#34463d' ) );
+				}
+				$x += $b;
+			}
+			dct_tb_text( $bild, '1909', 'titel', 30, 630, 74, '#ffffff' );
+			dct_tb_text( $bild, '1936', 'titel', 30, 1166, 74, '#ffffff', 'rechts' );
+		},
+		'spur'   => array( count( $alle ), 1 ),
+	);
+}
+
 /** „Gladbachs Orte“: derselbe Stadtplan wie auf der Seite, gezeichnet aus bilder/orte.svg. */
 function dct_tb_orte() {
 	$plan = (string) file_get_contents( get_template_directory() . '/bilder/orte.svg' );
@@ -1628,7 +1653,7 @@ function dct_tb_orte() {
 		'titel'  => 'Gladbachs Orte',
 		'rubrik' => 'Zehn Orte, eine Geschichte',
 		'jahr'   => '',
-		'fuss'   => number_format( dct_orte_km( 'gruendung', 'park' ), 1, ',', '.' ) . ' Kilometer vom Gründungslokal bis zum Borussia-Park. Karte: © OpenStreetMap',
+		'fuss'   => number_format( dct_orte_km( 'boekelberg', 'park' ), 1, ',', '.' ) . ' Kilometer vom Bökelberg bis zum Borussia-Park. Karte: © OpenStreetMap',
 		'rechts' => function ( $bild ) use ( $wege, $orte ) {
 			$f  = .6 * DCT_TB_FEIN;
 			$x0 = 600 * DCT_TB_FEIN;
@@ -1670,7 +1695,7 @@ function dct_tb_orte() {
 			}
 			imagesetclip( $bild, 0, 0, imagesx( $bild ) - 1, imagesy( $bild ) - 1 );
 		},
-		'spur'   => array( count( $orte ), strlen( $plan ), 2 ),
+		'spur'   => array( count( $orte ), strlen( $plan ), 3 ),
 	);
 }
 

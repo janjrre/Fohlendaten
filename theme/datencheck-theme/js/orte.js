@@ -1,7 +1,13 @@
 /* Gladbachs Orte: Der Ort, den du gerade liest, leuchtet auf der Karte. */
 ( () => {
-	const karte = document.querySelector( '.orte__karte ol' );
+	const karte = document.querySelector( '.orte__karte ol' ), blatt = karte?.parentElement;
 	if ( ! karte || ! window.IntersectionObserver ) return;
+
+	// Auf einer Karte tippt man zuerst auf den Punkt: Liegt einer in der Nähe, zählt der nächste.
+	const nah = ( e ) => [ ...karte.children ].map( ( li ) => { const r = li.querySelector( 'i' ).getBoundingClientRect(); return [ Math.hypot( e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2 ), li.querySelector( 'a' ) ]; } ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).find( ( [ weit ] ) => weit < 26 )?.[ 1 ];
+	blatt.addEventListener( 'click', ( e ) => { if ( ! e.target.closest( 'a' ) ) nah( e )?.click(); } );
+	blatt.addEventListener( 'pointermove', ( e ) => { if ( e.pointerType === 'mouse' ) blatt.style.cursor = nah( e ) ? 'pointer' : ''; } );
+
 	const zeigt = ( id ) => karte.querySelectorAll( 'li' ).forEach( ( li ) => {
 		const a = li.querySelector( 'a' ), hier = a.hash === '#' + id;
 		li.classList.toggle( 'ist-hier', hier );

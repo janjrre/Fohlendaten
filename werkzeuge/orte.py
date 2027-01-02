@@ -129,7 +129,7 @@ def zeichne(ordner):
         elif t.get('leisure') == 'park' or t.get('landuse') in ('cemetery', 'forest') or t.get('natural') == 'wood':
             gruen.append(p)
     hoch = round(H)
-    aus = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {hoch}"><rect width="1000" height="{hoch}" fill="#0a1210"/>'
+    aus = f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{hoch}" viewBox="0 0 1000 {hoch}"><rect width="1000" height="{hoch}" fill="#0a1210"/>'
     aus += '<path fill="#13271e" d="' + ''.join(weg(p, True, 1.5) for p in gruen) + '"/>'
     aus += '<path fill="#1d3a44" d="' + ''.join(weg(p, True, 1) for p in wasser) + '"/>'
     aus += '<g fill="none" stroke-linejoin="round" stroke-linecap="round">'

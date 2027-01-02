@@ -37,6 +37,7 @@ function dct_werkzeuge() {
 		'wie-ging-das-aus' => array( 'Wie ging das aus?', 'Minute und Spielstand einstellen und sehen, wie Gladbachs Spiele von da an endeten', 'pausenstand halbzeitstand zur-pause fuehrung rueckstand vorsprung halbzeit gedreht drehen wende aufholjagd verspielt noch-gewonnen noch-verloren wahrscheinlichkeit reicht-das wie-endeten verlauf spielverlauf', 'dunkel' ),
 		'wo-stand-gladbach' => array( 'Wo stand Gladbach?', 'Jeder Tabellenplatz nach jedem Ligaspiel seit 1965 in einem Bild', 'tabellenplatz tabellenplaetze tabelle platz platzierung verlauf tabellenverlauf tabellenfuehrer tabellenfuehrung spitzenreiter erster letzter schlusslicht abstiegsplatz abstiegsplaetze fieberkurve stand damals aufholjagd absturz', 'dunkel' ),
 		'vornamen'        => array( 'Heißt einer wie du?', 'Tipp deinen Namen und sieh, welche Gladbacher so hießen', 'vorname vornamen name namen nachname nachnamen heisst heissen heisse wie heisst du haeufigster haeufigste namensvetter thomas', 'gruen' ),
+		'die-ersten-50-jahre' => array( 'Die ersten 50 Jahre', 'Alle bekannten Tabellen von 1909 bis 1936, als die Gegner Odenkirchen und Lürrip hießen', 'anfang anfaenge fruehzeit frueher frueh damals kaiserzeit vorkriegszeit gruenderzeit 1900 1909 1912 1920 1929 1933 1936 1945 1949 gauliga rheinbezirksliga rheinbezirksmeister zehnerliga kreisliga aklasse westdeutscher westdeutsche meister meisterschaft vftur germania fcmg sc eintracht rheydter rheydt sv odenkirchen luerrip waldhausen dohr viktoria koelner bc suelz nachbarn stadtrivale stadtderby lokalderby derby weimarer republik nationalsozialismus nazizeit ns krieg weltkrieg', 'dunkel' ),
 		'orte'            => array( 'Gladbachs Orte', 'Zehn Orte in der Stadt auf einer Karte, von der Gründungskneipe bis zum Borussia-Park', 'ort orte stadt stadtplan stadtfuehrung stadtrundgang rundgang radtour karte eicken rheydt altstadt alter markt rathaus kirche gruendung gruendungskneipe gruendungslokal kneipe jaegerhof lovers lane disco diskothek tante titti elternhaus netzers friedhof kolumbarium grenzlandstadion jahnstadion meistereiche sehenswuerdigkeiten', 'dunkel' ),
 		'anstosszeiten'   => array( 'Samstag, halb vier', 'Ein Stundenplan mit allen Anstoßzeiten seit 2009 und was dabei herauskam', 'anstoss anstosszeit anstosszeiten anpfiff anpfiffzeit anpfiffzeiten uhrzeit uhrzeiten wochentag wochentage samstag samstags sonntag sonntags freitag freitags freitagabend samstagabend sonntagabend montag montags montagsspiel montagsspiele dienstag mittwoch donnerstag englische-woche halb-vier halb-sieben halb-neun topspiel abendspiel abendspiele flutlicht flutlichtspiel stundenplan 15-30 18-30 20-30 17-30', 'dunkel' ),
 		'zuschauer'       => array( 'Volle Hütte', 'Wie viele Zuschauer seit 1965 kamen, jede Saison als Blick ins Stadion', 'zuschauer zuschauerzahl zuschauerzahlen zuschauerschnitt besucher besucherzahl kulisse ausverkauft auslastung voll leer stadion fans raenge geisterspiel geisterspiele corona minuskulisse zuschauerrekord zuschauerminusrekord tasmania 827', 'dunkel' ),
@@ -99,7 +100,7 @@ function dct_regale() {
 			'geschichte',
 			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'vornamen', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
 			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'anstosszeiten', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
-			'Jahre und Bilder'       => array( 'spielzeiten', 'orte', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
+			'Jahre und Bilder'       => array( 'spielzeiten', 'die-ersten-50-jahre', 'orte', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
@@ -239,6 +240,8 @@ function dct_werkzeug_bild( $slug ) {
 			break;
 		case 'orte':
 			return dct_orte_silhouette();
+		case 'die-ersten-50-jahre':
+			return dct_frueh_silhouette();
 		case 'anstosszeiten':
 			$svg = dct_anstoss_silhouette();
 			break;
@@ -536,6 +539,8 @@ function dct_werkzeug_fund( $w ) {
 			return isset( $z[2007] ) ? dct_zuschauer_zahl( $z[2007] ) . ' Zuschauer im Schnitt in der zweiten Liga' : $w['text'];
 		case 'auswaerts':
 			return $zahl( dct_reise_km( dct_reisen() ) ) . ' Kilometer in ' . count( dct_reise_orte() ) . ' Städte';
+		case 'die-ersten-50-jahre':
+			return 'In ' . dct_frueh_vorn()[1] . ' von ' . count( dct_frueh() ) . ' Tabellen lag ein Nachbar vorn';
 		case 'orte':
 			return ucfirst( dct_zahlwort( count( dct_orte() ) ) ) . ' Orte vom Gründungslokal bis zum Park';
 		case 'anstosszeiten':
@@ -723,7 +728,7 @@ function dct_stoebern_zufall() {
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
 	// Am 6. Januar steht die sechste vorn: die stärksten Bilder kommen zum Start zuerst.
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend', 'orte' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend', 'orte', 'die-ersten-50-jahre' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

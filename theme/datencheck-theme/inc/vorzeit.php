@@ -62,11 +62,11 @@ function dct_urzeit() {
 		array( 1907, '2. Klasse', 3 ),
 		array( 1908, 'B-Klasse', 1 ),
 		array( 1909, 'A-Klasse', 4 ),
-		array( 1910, 'A-Klasse', 5 ),
+		array( 1910, 'A-Klasse', 4 ),
 		array( 1911, 'A-Klasse', 1 ),
-		array( 1912, 'Verbandsliga', 6 ),
+		array( 1912, 'Zehnerliga', 6 ),
 		array( 1913, 'Kreisliga', 3 ),
-		array( 1915, 'Nordkreis', 2 ),
+		array( 1915, 'Kriegsmeisterschaft', 2 ),
 		array( 1919, 'Kreisliga', 2 ),
 		array( 1920, 'Kreisliga', 2 ),
 		array( 1921, 'Rheingauliga', 3 ),
@@ -75,8 +75,8 @@ function dct_urzeit() {
 		array( 1924, 'Rheingauliga', 5 ),
 		array( 1925, 'Rheingauliga', 2 ),
 		array( 1926, 'Rheinbezirksliga', 2 ),
-		array( 1927, 'Rheinbezirksklasse', 2 ),
-		array( 1928, 'Rheinbezirksklasse', 1 ),
+		array( 1927, 'Rheinbezirksliga', 2 ),
+		array( 1928, 'Rheinbezirksliga', 1 ),
 		array( 1929, 'Rheinbezirksliga', 4 ),
 		array( 1930, 'Rheinbezirksliga', 8 ),
 		array( 1931, 'Rheinbezirksliga', 5 ),
@@ -102,11 +102,13 @@ function dct_urzeit() {
 function dct_urzeit_html() {
 	$html = '';
 	$erst = 0;
+	$url  = dct_seite_url( 'die-ersten-50-jahre' );
+	$da   = $url ? dct_frueh() : array();
 	foreach ( dct_urzeit() as list( $jahr, $liga, $platz ) ) {
 		$erst += 1 === $platz ? 1 : 0;
-		$html .= '<li' . ( 1 === $platz ? ' class="ist-erster"' : '' ) . '><b><span class="screen-reader-text">Platz </span>' . $platz . '</b><p>' . esc_html( dct_zeit_name( $jahr ) ) . '<small>' . esc_html( $liga ) . '</small></p></li>';
+		$html .= '<li' . ( 1 === $platz ? ' class="ist-erster"' : '' ) . '><b><span class="screen-reader-text">Platz </span>' . $platz . '</b><p>' . ( isset( $da[ $jahr ] ) ? '<a href="' . esc_url( $url . '#s-' . $jahr ) . '">' . esc_html( dct_zeit_name( $jahr ) ) . '</a>' : esc_html( dct_zeit_name( $jahr ) ) ) . '<small>' . esc_html( $liga ) . '</small></p></li>';
 	}
-	return '<section class="urzeit" aria-labelledby="z-urzeit"><h2 class="ueberschrift" id="z-urzeit">Noch früher: jeder Platz seit 1904</h2><p>' . esc_html( 'Die Ligen waren klein und hießen alle paar Jahre anders. ' . dct_zahlwort( $erst, true ) . 'mal wurde Gladbach Erster, hier in Grün.' ) . '</p><ol>' . $html . '</ol>'
+	return '<section class="urzeit" aria-labelledby="z-urzeit"><h2 class="ueberschrift" id="z-urzeit">Noch früher: jeder Platz seit 1904</h2><p>' . esc_html( 'Die Ligen waren klein und hießen alle paar Jahre anders. ' . dct_zahlwort( $erst, true ) . 'mal wurde Gladbach Erster, hier in Grün.' . ( $da ? ' Wo ein Link steht, gibt es die ganze Tabelle dazu.' : '' ) ) . '</p><ol>' . $html . '</ol>'
 		. '<p class="klein">1905/06 machte der Verein nicht mit. 1914, 1916 und 1944 war Krieg, da wurde nicht zu Ende gespielt oder gar nicht. Für 1918/19 ist kein Platz bekannt. Quelle: Wikipedia.</p></section>';
 }
 

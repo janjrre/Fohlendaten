@@ -1718,6 +1718,35 @@ for ( const s of liste( 'NAMEN' ) ) {
 	await p.close();
 }
 // Gladbachs Orte: Der gelesene Ort leuchtet auf der Karte, die Namen springen zu ihrem Ort, am Handy geht es zurück zur Karte.
+// Die ersten 50 Jahre: Turm, Knöpfe und Adresse zeigen immer dieselbe Tabelle, am Handy rollt nur das Band.
+for ( const s of liste( 'FRUEH' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const stand = () => p.evaluate( () => ( { blaetter: [ ...document.querySelectorAll( '.frueh__jahr' ) ].filter( ( b ) => b.offsetHeight ).map( ( b ) => b.id ).join(), turm: [ ...document.querySelectorAll( '.frueh__band [aria-current]' ) ].map( ( a ) => a.hash.slice( 1 ) ).join(), adresse: location.hash.slice( 1 ), quer: document.documentElement.scrollWidth - innerWidth } ) );
+	const anfang = await stand();
+	melde( anfang.blaetter === 's-1919' && anfang.turm === 's-1919' && anfang.quer <= 0, `${ s }: Zu Beginn steht 1919/20 da (${ JSON.stringify( anfang ) })` );
+	const tuerme = await p.$$eval( '.frueh__band a', ( l ) => l.map( ( a ) => a.hash.slice( 1 ) ) ), daneben = [];
+	for ( const t of tuerme ) {
+		await p.click( `.frueh__band a[href="#${ t }"]` );
+		const o = await stand(), platz = await p.evaluate( ( id ) => [ 1 + [ ...document.querySelectorAll( `#${ id } tbody tr` ) ].findIndex( ( z ) => z.classList.contains( 'ist-gladbach' ) ), 1 + +document.querySelector( `a[href="#${ id }"] b` ).style.getPropertyValue( '--p' ), +document.querySelector( `a[href="#${ id }"] .screen-reader-text` ).textContent.match( /\d+/ )[ 0 ] ], t );
+		if ( o.blaetter !== t || o.turm !== t || o.adresse !== t || new Set( platz ).size !== 1 ) daneben.push( `${ t }: ${ JSON.stringify( o ) } ${ platz }` );
+	}
+	melde( tuerme.length === 23 && ! daneben.length, `${ s }: Jeder Turm zeigt seine Tabelle (${ daneben.join( ' ' ) || tuerme.length })` );
+	const ende = await p.getAttribute( '[data-weiter="1"]', 'aria-disabled' );
+	await p.click( '[data-weiter="1"]', { force: true } );
+	const bleibt = ( await stand() ).turm;
+	await p.click( '[data-weiter="-1"]' );
+	melde( ende === 'true' && bleibt === 's-1935' && ( await stand() ).turm === 's-1934', `${ s }: „Davor“ und „Danach“ gehen eine Spielzeit weiter und hören am Ende auf` );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#s-1928', { waitUntil: 'load' } );
+	const direkt = await stand();
+	melde( direkt.blaetter === 's-1928' && direkt.turm === 's-1928', `${ s }: Ein Link führt zu seiner Spielzeit (${ direkt.blaetter })` );
+	await p.click( '[data-bild]' );
+	melde( await p.waitForSelector( 'dialog[open] img, dialog[open] canvas', { timeout: 8000 } ).then( () => true, () => false ), `${ s }: „Als Bild teilen“ zeigt das Bild` );
+	await p.keyboard.press( 'Escape' );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 for ( const s of liste( 'ORTE' ) ) {
 	const gross = await seite( { viewport: { width: 1366, height: 768 } } );
 	await gross.goto( BASIS + s, { waitUntil: 'load' } );
@@ -1729,6 +1758,19 @@ for ( const s of liste( 'ORTE' ) ) {
 		const lage = await gross.evaluate( ( h ) => { const o = document.querySelector( h ).getBoundingClientRect(), k = document.querySelector( '.orte__blatt' ).getBoundingClientRect(); return [ o.top, k.top, k.bottom ]; }, z );
 		if ( lage[ 0 ] < -5 || lage[ 0 ] > 500 || lage[ 1 ] < 0 || lage[ 2 ] > 768 || await hier( gross ) !== z ) daneben.push( `${ z } (${ lage.map( Math.round ).join( '/' ) })` );
 	}
+	const punkte = [];
+	for ( const q of [ gross, await seite( { viewport: { width: 360, height: 640 } } ) ] ) {
+		if ( q !== gross ) await q.goto( BASIS + s, { waitUntil: 'load' } );
+		for ( const z of ziele ) {
+			await q.evaluate( () => { history.replaceState( null, '', location.pathname ); document.querySelector( '#karte' ).scrollIntoView( { behavior: 'instant', block: 'start' } ); } );
+			await q.waitForTimeout( 300 ); // Die Kopfleiste fährt ein oder aus, und die Karte rückt nach.
+			const o = await q.evaluate( ( h ) => { const r = document.querySelector( `.orte__karte a[href$="${ h }"]` ).parentElement.querySelector( 'i' ).getBoundingClientRect(); return [ r.left + r.width / 2, r.top + r.height / 2 ]; }, z );
+			await q.mouse.click( ...o );
+			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( z );
+		}
+		if ( q !== gross ) await q.close();
+	}
+	melde( ! punkte.length, `${ s }: Auch ein Tipp auf den Punkt führt zum Ort, bei engen Nachbarn zum nächsten (${ punkte.join( ', ' ) || 'alle, am Rechner und am Handy' })` );
 	melde( ziele.length === 10 && ! daneben.length, `${ s }: Jeder Name auf der Karte führt zu seinem Ort, und die Karte bleibt stehen (${ daneben.join( ', ' ) || `${ ziele.length } Orte` })` );
 	await gross.close();
 	const p = await seite( { viewport: { width: 360, height: 640 } } );
