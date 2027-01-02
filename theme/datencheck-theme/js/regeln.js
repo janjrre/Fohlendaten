@@ -28,7 +28,6 @@
 		tafel.style.setProperty( '--n', n );
 		$( '.regel__damals' ).innerHTML = zeilen.map( ( z, i ) => li( i, i, wert( z, damals ), art( i, neu.indexOf( i ) ) ) ).join( '' );
 		$( '.regel__neu' ).innerHTML = neu.map( ( i, platz ) => li( i, platz, wert( zeilen[ i ], regel ), art( i, platz ) ) ).join( '' );
-		$( '.regel__tafel [data-name]' ).textContent = d.regeln[ regel ].name;
 		$( '.regel__tafel [data-wert]' ).textContent = d.regeln[ regel ].viele;
 		const svg = tafel.querySelector( 'svg' ), linie = ( i, y ) => `M0 ${ i + .5 }L100 ${ y + .5 }`;
 		svg.setAttribute( 'viewBox', `0 0 100 ${ n }` );

@@ -53,12 +53,12 @@ function dct_csv_dateien() {
 		'tore'             => array(
 			'name'    => 'Gladbachs Tore seit 1965',
 			'reiter'  => 'Tore',
-			'text'    => 'Jedes Tor in Liga, Pokal und Europa: wer es schoss, in welcher Minute und wie es danach stand.',
+			'text'    => 'Jedes Tor in Liga, Pokal, Europapokal und Relegation: wer es schoss, in welcher Minute und wie es danach stand.',
 			'von'     => 1965,
 			'bis'     => 0,
 			'quelle'  => $rsssf . ', Wikipedia und OpenLigaDB',
 			'lizenz'  => 'odbl',
-			'spalten' => array( 'Saison' => $saison, 'Wettbewerb' => '', 'Datum' => $datum, 'Ort' => 'Heim, Auswärts oder Neutral', 'Gegner' => 'Kurzname', 'Minute' => 'Spielminute', 'Nachspielzeit' => 'bei 90+3 steht hier die 3', 'Schütze' => '„Eigentor“, wenn es der Gegner selbst war', 'Elfmeter' => 'ja oder leer', 'Stand' => 'Tore von Gladbach nach diesem Tor', 'Stand Gegner' => 'Tore des Gegners in diesem Moment', 'Endstand' => 'Tore von Gladbach am Ende', 'Endstand Gegner' => 'Tore des Gegners am Ende' ),
+			'spalten' => array( 'Saison' => $saison, 'Wettbewerb' => 'ohne Ligapokal, Supercup und Weltpokal und ohne die zwei annullierten Spiele gegen Inter (1971) und Karlsruhe (1993)', 'Datum' => $datum, 'Ort' => 'Heim, Auswärts oder Neutral', 'Gegner' => 'Kurzname', 'Minute' => 'Spielminute', 'Nachspielzeit' => 'bei 90+3 steht hier die 3', 'Schütze' => '„Eigentor“, wenn es der Gegner selbst war', 'Elfmeter' => 'ja oder leer', 'Stand' => 'Tore von Gladbach nach diesem Tor, auch beim abgebrochenen Spiel mit dem Pfostenbruch', 'Stand Gegner' => 'Tore des Gegners in diesem Moment', 'Endstand' => 'Tore von Gladbach am Ende', 'Endstand Gegner' => 'Tore des Gegners am Ende' ),
 			'formel'  => array( '=ZÄHLENWENNS(H:H;"Jupp Heynckes";F:F;">75")', 'Tore von Jupp Heynckes nach der 75. Minute', fn( $z ) => 'Jupp Heynckes' === $z[7] && $z[5] > 75, -1 ),
 		),
 		'spielzeiten'      => array(
@@ -80,7 +80,7 @@ function dct_csv_dateien() {
 			'bis'     => 0,
 			'quelle'  => 'Wikidata (CC0) und Wikipedia, Tore auch RSSSF und OpenLigaDB',
 			'lizenz'  => 'cc',
-			'spalten' => array( 'Name' => '', 'Position' => 'Tor, Abwehr, Mittelfeld oder Sturm', 'Land' => '', 'Von' => 'erstes Jahr in Gladbach', 'Bis' => 'letztes Jahr, leer bei allen, die noch da sind', 'Ligaspiele' => 'für Gladbach, leer, wo wir die Zahl nicht kennen', 'Ligatore' => 'für Gladbach', 'Seite' => 'mehr über ihn auf Fohlendaten' ),
+			'spalten' => array( 'Name' => '', 'Position' => 'Tor, Abwehr, Mittelfeld oder Sturm', 'Land' => '', 'Von' => 'erstes Jahr in Gladbach', 'Bis' => 'letztes Jahr, leer bei allen, die noch da sind', 'Ligaspiele' => 'für Gladbach, Stand ' . dct_gladbacher_stand() . ', leer, wo wir die Zahl nicht kennen', 'Ligatore' => 'für Gladbach, mit demselben Stand. Bei Karl Del’Haye sind sich die Quellen nicht einig, die Datei mit den Toren zählt bei ihm eins mehr', 'Seite' => 'mehr über ihn auf Fohlendaten' ),
 			'formel'  => array( '=ZÄHLENWENNS(C:C;"Dänemark")', 'Dänen', fn( $z ) => 'Dänemark' === $z[2], -1 ),
 		),
 		'frauen'           => array(
@@ -158,7 +158,7 @@ function dct_csv_zeilen( $kurz ) {
 			$wo = array( 'liga' => 'Bundesliga', 'zweite' => '2. Bundesliga', 'pokal' => 'DFB-Pokal', 'relegation' => 'Relegation' );
 			foreach ( dct_tor_liste() as $t ) {
 				$zum   = array_pad( explode( ':', $t['zum'] ), 2, '' );
-				$aus[] = array( dct_csv_saison( $t['saison'] ), $wo[ $t['wo'] ] ?? $t['wett'], dct_tag_iso( $t['zeit'] ), $ort[ $t['neutral'] ? 2 : (int) $t['heim'] ], $t['gegner'], (int) $t['min'], preg_match( '/\+(\d+)/', $t['min'], $m ) ? (int) $m[1] : '', 'Eigentor' === $t['wer'] ? 'Eigentor' : dct_torjaeger_name( $t['wer'] ), $t['elfer'] ? 'ja' : '', '' === $zum[0] ? '' : (int) $zum[0], '' === $zum[1] ? '' : (int) $zum[1], $t['tore'], $t['gegen'] );
+				$aus[] = array( dct_csv_saison( $t['saison'] ), $wo[ $t['wo'] ] ?? $t['wett'], dct_tag_iso( $t['zeit'] ), $ort[ $t['neutral'] ? 2 : (int) $t['heim'] ], 'Union' === $t['gegner'] ? 'Union Berlin' : $t['gegner'], (int) $t['min'], preg_match( '/\+(\d+)/', $t['min'], $m ) ? (int) $m[1] : '', 'Eigentor' === $t['wer'] ? 'Eigentor' : dct_torjaeger_name( $t['wer'] ), $t['elfer'] ? 'ja' : '', '' === $zum[0] ? '' : (int) $zum[0], '' === $zum[1] ? '' : (int) $zum[1], $t['tore'], $t['gegen'] );
 			}
 			break;
 		case 'spielzeiten':

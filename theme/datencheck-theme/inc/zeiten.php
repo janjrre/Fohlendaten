@@ -179,7 +179,7 @@ function dct_saisonvergleich( $d ) {
 		. '<p class="damals__kurz">' . $kurz . '</p>'
 		. '<p class="damals__wir"><b>' . esc_html( dct_zeit_name( $d['jahr'] ) ) . ':</b> ' . esc_html( dct_menge( $punkte, 'Punkt', 'Punkte' ) . " nach $n Spielen." ) . '</p>'
 		. '<p class="damals__satz" aria-live="polite">' . esc_html( $satz( $wahl, $frueh[ $wahl ] ) ) . '</p>'
-		. '<p><button type="button" class="archiv__leeren" data-bild hidden data-n="' . (int) $n . '" data-punkte="' . (int) $punkte . '" data-saison="' . esc_attr( dct_zeit_name( $d['jahr'] ) ) . '">Als Bild teilen</button></p></div></div></section>';
+		. '<p><button type="button" class="archiv__leeren" data-bild hidden data-n="' . (int) $n . '" data-punkte="' . (int) $punkte . '" data-saison="' . esc_attr( dct_zeit_name( $d['jahr'] ) ) . '">Als Bild teilen</button></p>' . ( dct_seite_url( 'saisonvergleich' ) ? '<p class="damals__mehr"><a href="' . esc_url( dct_seite_url( 'saisonvergleich' ) ) . '">Welche Saisons dieser am ähnlichsten waren</a></p>' : '' ) . '</div></div></section>';
 }
 
 /**

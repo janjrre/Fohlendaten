@@ -1811,9 +1811,47 @@ $pruefe( 'Regeln: 2009 hätte Gladbach mit zwei Punkten pro Sieg in die Relegati
 $pruefe( 'Regeln: 1974 sind Bayern und Gladbach mit drei Punkten pro Sieg punktgleich', array_map( fn( $l ) => array( $l['name'], $l['wert'], $l['zeile'][4] - $l['zeile'][5] ), array_slice( dct_regel_tabelle( 1973, 'drei' ), 0, 2 ) ), array( array( 'Bayern', 69, 42 ), array( 'Gladbach', 69, 41 ) ) );
 $pruefe( 'Regeln: 1978 hilft Gladbach keine der sechs Regeln', array_filter( array_keys( DCT_REGELN ), fn( $r ) => dct_regel_platz( 1977, $r )[1] <= 1 + array_search( 'Köln', $t_neu( 1977, $r ), true ) - 1 ), array() );
 $pruefe( 'Regeln: Die fünf Meistertitel bleiben nach jeder Punktregel', array_unique( array_map( fn( $r ) => implode( ' ', dct_regel_titel()[ $r ] ), array( 'echt', 'drei', 'zwei', 'quot' ) ) ), array( '1970 1971 1975 1976 1977' ) );
-$pruefe( 'Regeln: Nur 1983 und 1984 hätte eine andere Punktregel den Meister geändert', array_map( fn( $m ) => $m[0] . ' ' . $m[2], dct_regel_meister() ), array( '1982 Bremen', '1983 HSV' ) );
+$pruefe( 'Regeln: 1983, 1984, 2000 und 2001 hätte eine andere Punktregel den Meister geändert', array_map( fn( $m ) => $m[0] . ' ' . $m[2] . ' ' . $m[3], dct_regel_meister() ), array( '1982 Bremen drei', '1983 HSV drei', '1999 Leverkusen zwei', '1999 Leverkusen quot', '2000 Schalke zwei', '2000 Schalke quot' ) );
+$pruefe( 'Regeln: Ohne Gladbach in der Bundesliga stehen die ersten Zwei mit 34 Spielen da', array_merge( array_diff( array_keys( array_filter( array_combine( $t_rj, array_map( fn( $j ) => 1 !== dct_spielzeit( $j )['liga'], $t_rj ) ) ) ), array_keys( DCT_REGEL_OHNE_UNS ) ), array_filter( array_merge( ...array_values( DCT_REGEL_OHNE_UNS ) ), fn( $r ) => 34 !== $r[1] + $r[2] + $r[3] || 3 * $r[1] + $r[2] !== $r[6] ) ), array() );
+$pruefe( 'Regeln: Wer Meister gewesen wäre und wer nicht, wer absteigt und wer in die Relegation muss', array( dct_regel_satz( 1973, 'siege' ), dct_regel_satz( 1981, 'tore' )[1], dct_regel_satz( 1965, 'zwei' ) ), array( array( 'Gladbach wäre Meister geworden, nicht Zweiter', 'Bayern wäre den Titel los gewesen. Zwölf von 18 Vereinen hätten auf einem anderen Platz gestanden.' ), 'Leverkusen wäre direkt abgestiegen, Darmstadt hätte in die Relegation gemusst. 14 von 18 Vereinen hätten auf einem anderen Platz gestanden.', array( 'Gladbach wurde Dreizehnter', 'Zwei Punkte für einen Sieg gab es 1965/66 wirklich. Bei gleichen Punkten zählte aber der Torquotient und nicht die Tordifferenz. Geändert hätte das nichts.' ) ) );
 $pruefe( 'Regeln: Die Geschichten nennen Zahlen, die in den Tabellen stehen', array( dct_spielzeit( 2008 )['tabelle'][17], array_slice( dct_regel_tabelle( 2000, 'zwei' )[0], 0, 4 ), array_column( array_slice( dct_regel_tabelle( 1983, 'drei' ), 0, 3 ), 'wert', 'name' ) ), array( array( 'Bielefeld', 4, 16, 14, 29, 56, 28 ), array( 'name' => 'Gladbach', 'alt' => 2, 'wert' => 45, 'rang' => array( 45, 31, 62 ) ), array( 'HSV' => 69, 'Gladbach' => 69, 'Stuttgart' => 67 ) ) );
 $pruefe( 'Regeln: Der Satz auf der Seite der Spielzeit', array( wp_strip_all_tags( dct_regel_zur_saison( 2008 ) ), wp_strip_all_tags( dct_regel_zur_saison( 1975 ) ), dct_regel_zur_saison( 1950 ) ), array( 'Mit zwei Punkten pro Sieg wäre Gladbach Sechzehnter geworden, nicht Fünfzehnter.', 'Mit drei Punkten pro Sieg hätte Gladbach genauso gestanden.', '' ) );
+
+// „Das hatten wir schon mal“: Die Punkte stimmen mit den Tabellen überein, und was unter den fünf Paaren steht, stimmt noch.
+$t_zw  = dct_zwilling_alle();
+$t_zwl = array_filter( $t_zw, fn( $z ) => 1 === $z['l'] && $z['platz'] );
+$t_zwa = fn( $a, $b, $n = 99 ) => array_map( fn( $x, $y ) => abs( $x - $y ), array_slice( $t_zw[ $a ]['r'], 0, min( $n, count( $t_zw[ $a ]['r'] ), count( $t_zw[ $b ]['r'] ) ) ), array_slice( $t_zw[ $b ]['r'], 0, min( $n, count( $t_zw[ $a ]['r'] ), count( $t_zw[ $b ]['r'] ) ) ) );
+$pruefe( 'Zwilling: 3 Punkte je Sieg und einer je Remis, in jeder Spielzeit', array_keys( array_filter( $t_zw, fn( $z, $j ) => $z['platz'] && end( $z['r'] ) !== 3 * dct_spielzeit( $j )['s'] + dct_spielzeit( $j )['u'], ARRAY_FILTER_USE_BOTH ) ), array() );
+$pruefe( 'Zwilling: Der Abstand ist derselbe, egal von welcher Seite', round( dct_zwilling_abstand( $t_zw[1970], $t_zw[1999] ) - dct_zwilling_abstand( $t_zw[1999], $t_zw[1970] ), 9 ), 0.0 );
+$t_zwp = array();
+foreach ( $t_zwl as $a => $x ) {
+	foreach ( $t_zwl as $b => $y ) {
+		if ( $a < $b ) {
+			$t_zwp[ $a . ' ' . $b ] = round( dct_zwilling_abstand( $x, $y ), 6 );
+		}
+	}
+}
+asort( $t_zwp );
+$pruefe( 'Zwilling: Die engsten Verwandten sind 1967/68 und 1984/85, genauso nah nur 2023/24 und 2025/26', array( array_keys( $t_zwp, min( $t_zwp ), true ), min( $t_zwp ), max( $t_zwa( 1967, 1984 ) ) ), array( array( '1967 1984', '2023 2025' ), 1.0, 3 ) );
+$pruefe( 'Zwilling: Am weitesten auseinander sind 1969/70 und 1998/99', array( array_key_last( $t_zwp ), end( $t_zw[1969]['r'] ) - end( $t_zw[1998]['r'] ), $t_zw[1969]['r'][10] > end( $t_zw[1998]['r'] ), $t_zw[1969]['r'][9] > end( $t_zw[1998]['r'] ) ), array( '1969 1998', 53, true, false ) );
+$pruefe( 'Zwilling: Zweimal zehn Punkte und Platz 18 nach der Hinrunde', array( $t_zw[1998]['r'][16], $t_zw[2010]['r'][16], $t_zw[1998]['p'][16], $t_zw[2010]['p'][16], array_sum( $t_zwa( 1998, 2010, 17 ) ), end( $t_zw[1998]['r'] ) - 10, end( $t_zw[2010]['r'] ) - 10 ), array( 10, 10, 18, 18, 17, 11, 26 ) );
+$pruefe( 'Zwilling: 1970/71 und 1975/76 gleichauf vom zweiten bis zum achten und vom 15. bis zum 20. Spiel', array( implode( '', array_slice( $t_zwa( 1970, 1975 ), 0, 9 ) ), implode( '', array_slice( $t_zwa( 1970, 1975 ), 13, 8 ) ), $t_zw[1970]['r'][16], end( $t_zw[1970]['r'] ) - end( $t_zw[1975]['r'] ) ), array( '200000001', '20000003', 34, 9 ) );
+$t_zwg = array();
+foreach ( $t_zw as $a => $x ) {
+	foreach ( $t_zw as $b => $y ) {
+		if ( $a < $b ) {
+			$t_zwg[ $a . ' ' . $b ] = strspn( implode( '', array_map( fn( $v ) => min( 1, $v ), $t_zwa( $a, $b ) ) ), '0' );
+		}
+	}
+}
+arsort( $t_zwg );
+$pruefe( 'Zwilling: Neun Spiele im Gleichschritt, sonst höchstens sieben', array( array_slice( $t_zwg, 0, 1 ), array_values( $t_zwg )[1], dct_wostand_spiel( $t_zw[1987]['s'][9] ) === '' ), array( array( '1968 1987' => 9 ), 7, false ) );
+$pruefe( 'Zwilling: Die Plätze am Ende stimmen', array( $t_zw[1967]['platz'], $t_zw[1984]['platz'], $t_zw[1970]['platz'], $t_zw[1975]['platz'], $t_zw[1968]['platz'] < $t_zw[1987]['platz'] ), array( 3, 4, 1, 1, true ) );
+list( $t_zwj, $t_zwb, $t_zwn ) = dct_zwilling_start();
+$pruefe( 'Zwilling: Die Seite beginnt mit der jüngsten Saison und der, die ihr am nächsten kommt', array( $t_zwj >= 2025, $t_zwj !== $t_zwb, $t_zwn <= count( $t_zw[ $t_zwj ]['r'] ), count( dct_zwilling_nah( $t_zwj ) ), count( dct_zwilling_nah( 1999 ) ) ), array( true, true, true, 5, 2 ) );
+$pruefe( 'Zwilling: Sätze', array( dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 17 ), dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 34 ), dct_zwilling_titel( $t_zw[1970], $t_zw[1975], 9 ), dct_zwilling_ende( $t_zw[2010] ), str_replace( "\u{a0}", ' ', dct_zwilling_ende( $t_zw[2008] ) ), dct_zwilling_fazit( $t_zw[1976], array( 1969 => 1, 1998 => 1, 2008 => 1 ) ), dct_zwilling_fazit( $t_zw[1976], array( 2008 => 1 ) ) ), array( 'Nach 17 Spielen stand es gleich', 'Nach 34 Spielen lag 2010/11 um 15 Punkte vorn', 'Nach 9 Spielen lag 1970/71 um einen Punkt vorn', "Platz\u{a0}16 und Rettung in der Relegation, 36 Punkte", 'Platz 15 mit 31 Punkten', 'Meister wurde Gladbach in einer davon: 1969/70. Abgestiegen ist Gladbach in einer davon: 1998/99.', 'Keine davon endete mit der Meisterschaft oder dem Abstieg.' ) );
+$pruefe( 'Zwilling: Die Zahlen nebeneinander', dct_zwilling_zahlen( $t_zw[2008], 34 ), array( 'punkte' => 31, 's' => 8, 'u' => 7, 'n' => 19, 'tore' => 39, 'gegen' => 62, 'heim' => 19, 'weg' => 12 ) );
+$pruefe( 'Zwilling: Auf der Seite der Spielzeit steht die ähnlichste', array( wp_strip_all_tags( dct_zwilling_zur_saison( 1967 ) ), str_contains( dct_zwilling_zur_saison( 1967 ), '#1967-1984' ), dct_zwilling_zur_saison( 1950 ) ), array( 'Am ähnlichsten verlief 1984/85, Spiel für Spiel verglichen.', true, '' ) );
 
 // „Daten zum Mitnehmen“: Die Dateien müssen dasselbe sagen wie die Seiten, und jede Tabellenkalkulation muss sie lesen können.
 $t_cd = dct_csv_dateien();
@@ -1844,6 +1882,14 @@ foreach ( dct_csv_zeilen( 'tabellen' ) as $r ) {
 }
 $pruefe( 'Daten: In jeder Tabelle fallen so viele Tore wie Gegentore, nur zweimal geht es schon in der Quelle nicht auf', array_filter( $t_cs ), array( '1949/1950' => 9, '1957/1958' => -1 ) );
 $pruefe( 'Daten: Was die Formel über dem Blatt ergibt', array( dct_csv_ergebnis( 'spielzeiten' ), dct_csv_ergebnis( 'ligaspiele' ), dct_csv_ergebnis( 'tore' ) ), array( 5, count( array_filter( dct_heim_spiele( '' ), fn( $s ) => 'Bayern' === $s['gegner'] && $s['tore'] > $s['gegen'] ) ), count( array_filter( dct_tor_liste(), fn( $t ) => 'Jupp Heynckes' === dct_torjaeger_name( $t['wer'] ) && (int) $t['min'] > 75 ) ) ) );
+$t_cs = array_column( dct_csv_zeilen( 'spieler' ), null, 0 );
+$t_cg = array();
+foreach ( dct_csv_zeilen( 'tore' ) as $r ) {
+	$t_cg[ $r[7] ] = ( $t_cg[ $r[7] ] ?? 0 ) + (int) str_contains( $r[1], 'Bundesliga' );
+}
+unset( $t_cg['Eigentor'] );
+$pruefe( 'Daten: Jeder Torschütze steht auch in der Datei mit den Spielern, mit derselben Zahl an Ligatoren', array_keys( array_filter( $t_cg, fn( $n, $wer ) => ! isset( $t_cs[ $wer ] ) || ( $n !== $t_cs[ $wer ][6] && $t_cs[ $wer ][3] >= 1965 && '' !== $t_cs[ $wer ][4] ), ARRAY_FILTER_USE_BOTH ) ), array( 'Karl Del’Haye' ) );
+$pruefe( 'Daten: Ein Gegner heißt in jeder Datei gleich', array_diff( array_column( dct_csv_zeilen( 'tore' ), 4 ), array_column( dct_csv_zeilen( 'ligaspiele' ), 5 ), array_column( dct_csv_zeilen( 'pokal-und-europa' ), 5 ) ), array() );
 $pruefe( 'Daten: Ein Feld mit Semikolon oder Anführungszeichen steht in Anführungszeichen', dct_csv_zeile( array( 'a;b', 'c"d', 1, '' ) ), '"a;b";"c""d";1;' . "\r\n" );
 $pruefe( 'Daten: Die Seiten führen zu ihrer Datei', array_filter( array_keys( $t_cd ), fn( $k ) => ! str_contains( dct_csv_hinweis( $k ), '/daten/#' . $k . '"' ) ), array() );
 

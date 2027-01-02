@@ -24,7 +24,7 @@ while ( have_posts() ) :
 			</nav>
 			<?php foreach ( $dct_dateien as $dct_k => $dct_d ) : ?>
 			<section class="csv__datei<?php echo 'ligaspiele' === $dct_k ? ' ist-offen' : ''; ?>" id="<?php echo esc_attr( $dct_k ); ?>" aria-labelledby="c-<?php echo esc_attr( $dct_k ); ?>">
-				<p class="csv__formel"><span aria-hidden="true">fx</span><code translate="no"><?php echo str_replace( ';', ';<wbr>', str_replace( '&quot;', '"', esc_html( $dct_d['formel'][0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- davor maskiert ?></code> <span class="csv__ergebnis"><span class="screen-reader-text">ergibt </span><b><?php echo esc_html( dct_zuschauer_zahl( dct_csv_ergebnis( $dct_k ) ) ); ?></b> <?php echo esc_html( $dct_d['formel'][1] ); ?></span></p>
+				<p class="csv__formel"><span aria-hidden="true">fx</span><code translate="no"><?php echo str_replace( ';', ';<wbr>', str_replace( array( '&quot;', "\u{2060}" ), array( '"', '' ), esc_html( $dct_d['formel'][0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- davor maskiert ?></code> <span class="csv__ergebnis"><span class="screen-reader-text">ergibt </span><b><?php echo esc_html( dct_zuschauer_zahl( dct_csv_ergebnis( $dct_k ) ) ); ?></b> <?php echo esc_html( $dct_d['formel'][1] ); ?></span></p>
 				<div class="csv__blatt" tabindex="0" role="region" aria-label="<?php echo esc_attr( 'Ausschnitt aus der Datei ' . $dct_d['name'] ); ?>"><?php echo dct_csv_blatt( $dct_k ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion maskiert ?></div>
 				<div class="csv__dazu">
 					<div>

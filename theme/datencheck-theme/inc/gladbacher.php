@@ -47,6 +47,12 @@ function dct_gladbacher() {
 	return $aus;
 }
 
+/** Bis wann die Spiele und Tore gezählt sind: „1. Januar 2027“. */
+function dct_gladbacher_stand() {
+	$d = wp_json_file_decode( get_template_directory() . '/daten/gladbacher.json', array( 'associative' => true ) );
+	return wp_date( 'j. F Y', strtotime( ( $d['stand'] ?? '2027-01-01' ) . ' 12:00' ) );
+}
+
 /** Die Geschichten: Kürzel => array( satz, text, quellen ). */
 function dct_gladbacher_texte() {
 	static $aus = null;
@@ -693,6 +699,10 @@ function dct_gladbacher_silhouette() {
 function dct_gladbacher_quelle( $e = null, $tore = true ) {
 	$text = 'Lebensdaten, Stationen und Spiele: ' . ( $e && $e['wd'] ? '<a href="' . esc_url( 'https://www.wikidata.org/wiki/' . $e['wd'] ) . '" rel="noopener">Wikidata</a> (CC0)' : 'Wikidata (CC0)' )
 		. ( $e && $e['w'] ? ' und <a href="' . esc_url( 'https://de.wikipedia.org/wiki/' . $e['w'] ) . '" rel="noopener">Wikipedia</a>' : ' und Wikipedia' ) . '. Gezählt sind Ligaspiele, vor 1965 auch die in der Oberliga und der Regionalliga. ';
+	// Steht in der Statistik eine andere Zahl als in den Spielberichten, sagen wir das.
+	$s     = $e && $e['wer'] && $e['z'] && $e['z'][0][0] >= 1965 && end( $e['z'] )[1] && null !== $e['to'] ? dct_torjaeger()[ $e['wer'] ] ?? null : null;
+	$liga  = $s ? $s['liga'] + $s['zweite'] : 0;
+	$text .= $s && $liga !== $e['to'] ? 'Bei den Ligatoren sind sich die Quellen nicht einig: In der Statistik stehen ' . (int) $e['to'] . ', in den Spielberichten ' . (int) $liga . '. ' : '';
 	return $text . ( $tore ? 'Tore: RSSSF, Wikipedia und OpenLigaDB. ' : '' ) . dct_archiv_quelle();
 }
 

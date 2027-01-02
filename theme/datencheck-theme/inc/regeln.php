@@ -10,13 +10,19 @@ defined( 'ABSPATH' ) || exit;
 const DCT_REGELN = array(
 	'drei'  => array( 'Drei Punkte', 'die Regel seit 1995', 'Mit drei Punkten pro Sieg', 'Punkt', 'Punkte' ),
 	'zwei'  => array( 'Zwei Punkte', 'die Regel bis 1995', 'Mit zwei Punkten pro Sieg', 'Punkt', 'Punkte' ),
-	'quot'  => array( 'Torquotient', 'die Regel bis 1969', 'Mit dem Torquotienten', 'Punkt', 'Punkte' ),
+	'quot'  => array( 'Torquotient', 'zwei Punkte, dann Tore durch Gegentore', 'Mit dem Torquotienten', 'Punkt', 'Punkte' ),
 	'siege' => array( 'Nur Siege', 'ein Remis bringt nichts', 'Wenn nur Siege zählten', 'Sieg', 'Siege' ),
 	'tore'  => array( 'Nur Tore', 'wer am meisten trifft', 'Wenn nur Tore zählten', 'Tor', 'Tore' ),
 	'gegen' => array( 'Nur Gegentore', 'wer am wenigsten kassiert', 'Wenn nur Gegentore zählten', 'Gegentor', 'Gegentore' ),
 );
 /** Damit fängt die Seite an: Mit der alten Regel hätte Gladbach 2009 in die Relegation gemusst. */
 const DCT_REGEL_START = array( 2008, 'zwei' );
+/** Die Bundesliga in den drei Jahren, in denen Gladbach in der 2. Liga spielte: nur die ersten Zwei, für die Frage nach dem Meister. Zeilen wie in daten/tabellen.json, Quelle RSSSF. */
+const DCT_REGEL_OHNE_UNS = array(
+	1999 => array( array( 'Bayern', 22, 7, 5, 73, 28, 73 ), array( 'Leverkusen', 21, 10, 3, 74, 36, 73 ) ),
+	2000 => array( array( 'Bayern', 19, 6, 9, 62, 37, 63 ), array( 'Schalke', 18, 8, 8, 65, 35, 62 ) ),
+	2007 => array( array( 'Bayern', 22, 10, 2, 68, 21, 76 ), array( 'Bremen', 20, 6, 8, 75, 45, 66 ) ),
+);
 
 /** Die Spielzeiten seit dem Aufstieg, von 1965/66 an. Aus der Oberliga davor gibt es eigene Seiten. */
 function dct_regel_jahre() {
@@ -54,11 +60,12 @@ function dct_regel_wert( $r, $regel, $jahr ) {
  */
 function dct_regel_tabelle( $jahr, $regel ) {
 	$z = dct_spielzeit( $jahr );
-	if ( ! $z || ! $z['tabelle'] ) {
-		return array();
-	}
+	return $z && $z['tabelle'] ? dct_regel_sortiert( $z['tabelle'], $jahr, $regel ) : array();
+}
+
+function dct_regel_sortiert( $tabelle, $jahr, $regel ) {
 	$liste = array();
-	foreach ( $z['tabelle'] as $i => $r ) {
+	foreach ( $tabelle as $i => $r ) {
 		$wert = dct_regel_wert( $r, $regel, $jahr );
 		$diff = $r[4] - $r[5];
 		// Je größer, desto weiter oben. Steht es danach immer noch gleich, bleibt die Reihenfolge von damals.
@@ -131,9 +138,14 @@ function dct_regel_satz( $jahr, $regel ) {
 	if ( dct_regel_damals( $jahr ) === $regel ) {
 		return array( 'Gladbach wurde ' . $wort( $alt ), 'So wurde ' . $wie . ' wirklich gerechnet. Es bleibt alles, wie es war.' );
 	}
-	$titel = $alt === $neu ? 'Gladbach wäre auch so ' . $wort( $alt ) . ' geworden' : 'Gladbach wäre ' . $wort( $neu ) . ' geworden, nicht ' . $wort( $alt );
-	$text  = array();
-	if ( $nach[0] !== $vor[0] && 'Gladbach' !== $nach[0] ) {
+	// Bis 1969 gab es die zwei Punkte wirklich, anders war nur, was bei gleichen Punkten zählte.
+	$fast  = $jahr < 1969 && 'zwei' === $regel;
+	$titel = $alt === $neu ? ( $fast ? 'Gladbach wurde ' . $wort( $alt ) : '' ) : 'Gladbach wäre ' . $wort( $neu ) . ' geworden, nicht ' . $wort( $alt );
+	$titel = $titel ? $titel : 'Gladbach wäre auch so ' . $wort( $alt ) . ' geworden';
+	$text  = $fast ? array( 'Zwei Punkte für einen Sieg gab es ' . $wie . ' wirklich. Bei gleichen Punkten zählte aber der Torquotient und nicht die Tordifferenz.' ) : array();
+	if ( $nach[0] !== $vor[0] && 'Gladbach' === $nach[0] ) {
+		$text[] = ucfirst( dct_regel_wer( array( $vor[0] ) ) ) . ' wäre den Titel los gewesen.';
+	} elseif ( $nach[0] !== $vor[0] ) {
 		$text[] = $eins . ' wäre ' . dct_regel_wer( array( $nach[0] ) ) . ' gewesen' . ( 'Gladbach' === $vor[0] ? '.' : ' und nicht ' . dct_regel_wer( array( $vor[0] ) ) . '.' );
 	}
 	$wechsel = function ( $wer, $eins, $viele ) {
@@ -141,11 +153,17 @@ function dct_regel_satz( $jahr, $regel ) {
 	};
 	if ( 1 === $z['liga'] ) {
 		list( $ab, $releg ) = dct_regel_unten( $jahr );
-		$wer = $statt( $n - $ab, $ab );
-		if ( $wer[0] ) {
-			$text[] = $wechsel( $wer, 'Abgestiegen wäre', 'Abgestiegen wären' );
+		$runter = $statt( $n - $ab, $ab );
+		$wer    = $releg ? $statt( $releg - 1, 1 ) : array( array(), array() );
+		if ( 1 === count( $runter[0] ) && $runter[0] === $wer[1] && $runter[1] === $wer[0] ) {
+			// Zwei haben nur die Plätze getauscht.
+			$text[] = ucfirst( dct_regel_wer( $runter[0] ) ) . ( dct_regel_viele( $runter[0] ) ? ' wären' : ' wäre' ) . ' direkt abgestiegen, ' . dct_regel_wer( $wer[0] ) . ( dct_regel_viele( $wer[0] ) ? ' hätten' : ' hätte' ) . ' in die Relegation gemusst.';
+			$runter = array( array(), array() );
+			$wer    = $runter;
 		}
-		$wer = $releg ? $statt( $releg - 1, 1 ) : array( array() );
+		if ( $runter[0] ) {
+			$text[] = $wechsel( $runter, 'Abgestiegen wäre', 'Abgestiegen wären' );
+		}
 		if ( $wer[0] ) {
 			$text[] = 'In die Relegation ' . ( dct_regel_viele( $wer[0] ) ? 'hätten ' : 'hätte ' ) . dct_regel_wer( $wer[0] ) . ' gemusst und nicht ' . dct_regel_wer( $wer[1] ) . '.';
 		}
@@ -156,7 +174,7 @@ function dct_regel_satz( $jahr, $regel ) {
 		}
 	}
 	$anders = count( array_filter( $tab, fn( $l ) => $l['alt'] !== $l['neu'] ) );
-	$text[] = $anders ? ( $n === $anders ? 'Kein einziger Verein hätte auf seinem Platz gestanden.' : dct_zahlwort( $anders, true ) . ' von ' . $n . ' Vereinen hätten auf einem anderen Platz gestanden.' ) : 'Auch sonst hätte sich kein Platz geändert.';
+	$text[] = $anders ? ( $n === $anders ? 'Kein einziger Verein hätte auf seinem Platz gestanden.' : dct_zahlwort( $anders, true ) . ' von ' . $n . ' Vereinen hätten auf einem anderen Platz gestanden.' ) : ( $fast ? 'Geändert hätte das nichts.' : 'Auch sonst hätte sich kein Platz geändert.' );
 	return array( $titel, implode( ' ', $text ) );
 }
 
@@ -219,7 +237,7 @@ function dct_regel_tafel( $jahr, $regel ) {
 	}
 	return '<div class="regel__tafel" style="--n:' . $n . '"><div><p class="regel__spalte"><span>So war es</span> <span>Punkte</span></p><ol class="regel__damals">' . $links . '</ol></div>'
 		. '<svg viewBox="0 0 100 ' . $n . '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . $weg . '</svg>'
-		. '<div><p class="regel__spalte"><span data-name>' . esc_html( DCT_REGELN[ $regel ][0] ) . '</span> <span data-wert>' . esc_html( DCT_REGELN[ $regel ][4] ) . '</span></p><ol class="regel__neu">' . $neu . '</ol></div></div>';
+		. '<div><p class="regel__spalte"><span>So wäre es</span> <span data-wert>' . esc_html( DCT_REGELN[ $regel ][4] ) . '</span></p><ol class="regel__neu">' . $neu . '</ol></div></div>';
 }
 
 /** Je Spielzeit eine Säule: nach oben, wenn Gladbach besser gestanden hätte, nach unten, wenn schlechter. */
@@ -255,17 +273,15 @@ function dct_regel_titel() {
 	return $aus;
 }
 
-/** Spielzeiten, in denen nach einer der echten Punktregeln ein anderer Meister geworden wäre: Liste aus Jahr, Meister damals, Meister nach der anderen Regel. */
+/** Spielzeiten seit 1965, in denen nach einer der echten Punktregeln ein anderer Meister geworden wäre, auch ohne Gladbach: Liste aus Jahr, Meister damals, Meister nach der anderen Regel, Regel. */
 function dct_regel_meister() {
 	$aus = array();
 	foreach ( dct_regel_jahre() as $jahr ) {
-		if ( 1 !== dct_spielzeit( $jahr )['liga'] ) {
-			continue;
-		}
+		$tabelle = DCT_REGEL_OHNE_UNS[ $jahr ] ?? dct_spielzeit( $jahr )['tabelle'];
 		foreach ( array( 'drei', 'zwei', 'quot' ) as $r ) {
-			$tab = dct_regel_tabelle( $jahr, $r );
+			$tab = dct_regel_sortiert( $tabelle, $jahr, $r );
 			if ( 1 !== $tab[0]['alt'] ) {
-				$aus[] = array( $jahr, dct_spielzeit( $jahr )['tabelle'][0][0], $tab[0]['name'], $r );
+				$aus[] = array( $jahr, $tabelle[0][0], $tab[0]['name'], $r );
 			}
 		}
 	}
@@ -291,7 +307,7 @@ function dct_regel_geschichten() {
 			'Am 29. April 1978 gewann Gladbach 12:0 gegen Dortmund, und trotzdem wurde Köln Meister, mit drei Toren Vorsprung. Die Kölner hatten gleich viele Punkte und genau gleich viele Tore geschossen, 86.',
 			'Köln hat öfter gewonnen und weniger Tore kassiert. Gladbach bleibt nach allen sechs Regeln dahinter.',
 		), array( 1, 2 ), '', '' ),
-		array( 2000, 'zwei', 'Fast eine Trophäe', array(
+		array( 2000, 'zwei', 'Ein Titel mehr', array(
 			'Beim Aufstieg 2001 lag Nürnberg drei Punkte vor Gladbach. Nach der alten Zählung wären es 45 für beide gewesen, und Gladbach hatte die bessere Tordifferenz.',
 			'Dann wäre Gladbach schon 2001 Zweitligameister gewesen und nicht erst 2008.',
 		), array( 1, 3 ), '', '' ),

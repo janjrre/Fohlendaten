@@ -88,8 +88,7 @@ while ( have_posts() ) :
 			<div>
 				<h2 class="ueberschrift" id="w-schalen">Fünf Titel, nach jeder Punktregel</h2>
 				<p><?php echo esc_html( 'Zwei Punkte, drei Punkte, Torquotient: An den fünf Meisterschaften ändert das nichts. Nur wer gar keine Punkte mehr zählt, kommt auf andere Jahre.' . ( 1 === count( $dct_immer ) ? ' ' . $dct_immer[0] . ' wäre Gladbach sogar nach allen sechs Regeln Meister gewesen.' : '' ) ); ?></p>
-				<?php $dct_meister = dct_regel_meister(); ?>
-				<p>Sonst hätten andere Punktregeln nur zweimal den Meister geändert. Mit drei Punkten pro Sieg wäre <?php echo esc_html( 'Bremen 1983 an der Stelle des HSV Meister geworden und der HSV 1984 an der Stelle von Stuttgart.' ); ?></p>
+				<p><?php echo esc_html( 'Anderen hätte das Umrechnen mehr gebracht. Mit drei Punkten pro Sieg wäre Bremen 1983 Meister geworden und der HSV 1984. Mit den alten zwei Punkten hätte Leverkusen 2000 den Titel geholt und Schalke 2001, der Meister der Herzen.' ); ?></p>
 			</div>
 			<table>
 				<caption class="screen-reader-text">In welchen Jahren Gladbach nach welcher Regel Meister gewesen wäre</caption>

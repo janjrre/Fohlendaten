@@ -1770,6 +1770,66 @@ for ( const s of liste( 'REGELN' ) ) {
 	melde( await ohne.locator( '.regel__neu li >> visible=true' ).count() === 18 && await ohne.locator( '.regel .mit-js >> visible=true' ).count() === 0, `${ s }: Ohne Skript steht 2008/09 da` );
 	await ohne.close();
 }
+// Das hatten wir schon mal: Jedes Paar rechnet auf der Seite dasselbe wie der Server, Regler, Auswahl, Liste und Link führen zum richtigen Stand.
+for ( const s of liste( 'ZWILLING' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const stand = async () => {
+		const o = await p.evaluate( () => {
+			const q = ( x ) => [ ...document.querySelectorAll( x ) ], t = ( x ) => q( x ).map( ( e ) => e.textContent ), bild = document.querySelector( '.zwilling__bild' ), sel = q( '.zwilling select' ).map( ( e ) => +e.value );
+			const d = JSON.parse( document.querySelector( '[data-zwilling] script' ).textContent ), n = +bild.style.getPropertyValue( '--x' );
+			const soll = sel.map( ( j ) => { const z = d.saisons.find( ( x ) => x.j === j ), sp = z.p.map( ( _, i ) => z.s.slice( 4 * i, 4 * i + 4 ) ); return { punkte: sp.slice( 0, n ).reduce( ( a, x ) => a + ( x[ 1 ] > x[ 2 ] ? 3 : +( x[ 1 ] === x[ 2 ] ) ), 0 ), platz: z.p[ n - 1 ], tore: sp.slice( 0, n ).reduce( ( a, x ) => a + x[ 1 ], 0 ), lang: sp.length, letzte: `${ sp[ n - 1 ][ 1 ] }:${ sp[ n - 1 ][ 2 ] }` }; } );
+			return { wahl: sel, n, soll, punkte: t( '[data-punkte]' ).map( Number ), platz: t( '[data-platz]' ).map( ( x ) => +x.replace( /\D*(\d+).*/, '$1' ) ), tore: t( '[data-zeile="tore"] b' ).map( Number ), titel: document.querySelector( '#w-vorn' ).textContent, zahlen: document.querySelector( '#w-zahlen' ).textContent, spiele: t( '.zwilling__spiele li' ), links: q( '.zwilling__spiele a' ).map( ( a ) => a.pathname ),
+				felder: q( '.zwilling__streifen' ).map( ( e ) => e.children.length ), nah: t( '.zwilling__nah li b' ), nahTitel: document.querySelector( '#w-nah' ).textContent, fazit: document.querySelector( '.zwilling__fazit' ).textContent, schnitt: t( '.zwilling__nah small' ), gedrueckt: q( '.zwilling__nah [aria-pressed="true"]' ).length, regler: [ +document.querySelector( '.zwilling__bild input' ).value, +document.querySelector( '.zwilling__bild input' ).max ], dazu: t( '[data-dazu] td' ), wege: q( '[data-zeit]' ).map( ( a ) => a.pathname ), hash: location.hash, quer: document.documentElement.scrollWidth - innerWidth };
+		} );
+		for ( const k of [ 'titel', 'zahlen', 'nahTitel', 'fazit' ] ) o[ k ] = glatt( o[ k ] );
+		for ( const k of [ 'spiele', 'nah', 'schnitt', 'dazu' ] ) o[ k ] = o[ k ].map( glatt );
+		return o;
+	};
+	const gut = ( o ) => o.quer <= 0 && o.soll.every( ( x, i ) => x.punkte === o.punkte[ i ] && x.platz === o.platz[ i ] && x.tore === o.tore[ i ] && x.lang === o.felder[ i ] && o.spiele[ i ].startsWith( `${ x.letzte } ` ) ) && o.regler[ 0 ] === o.n && o.regler[ 1 ] === Math.min( ...o.felder );
+	const anfang = await stand();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const roh = { titel: glatt( await ohne.textContent( '#w-vorn' ) ), nah: await ohne.$$eval( '.zwilling__nah li b', ( l ) => l.map( ( e ) => e.textContent ) ), fazit: glatt( await ohne.textContent( '.zwilling__fazit' ) ), dazu: ( await ohne.$$eval( '[data-dazu] td', ( l ) => l.map( ( e ) => e.textContent ) ) ).map( glatt ), schnitt: ( await ohne.$$eval( '.zwilling__nah small', ( l ) => l.map( ( e ) => e.textContent ) ) ).map( glatt ), spiele: ( await ohne.$$eval( '.zwilling__spiele li', ( l ) => l.map( ( e ) => e.textContent ) ) ).map( glatt ), zu: await ohne.locator( '.zwilling .mit-js >> visible=true' ).count() };
+	await ohne.close();
+	melde( gut( anfang ) && ! anfang.hash && anfang.nah.length === 5 && anfang.gedrueckt === 1 && ! roh.zu, `${ s }: Zu Beginn stehen zwei Saisons da (${ JSON.stringify( anfang ).slice( 0, 400 ) })` );
+	melde( [ 'titel', 'nah', 'fazit', 'dazu', 'spiele' ].every( ( k ) => JSON.stringify( roh[ k ] ) === JSON.stringify( anfang[ k ] ) ), `${ s }: Ohne Skript steht dasselbe da (${ JSON.stringify( roh ).slice( 0, 300 ) })` );
+	// Einmal weg und zurück: Was das Skript neu schreibt, gleicht dem, was der Server geschrieben hat.
+	await p.selectOption( '#z-a', '1976' );
+	const andere = await stand();
+	await p.selectOption( '#z-a', String( anfang.wahl[ 0 ] ) );
+	const zurueck = await stand();
+	melde( andere.nahTitel.includes( '1976/77' ) && andere.nah.length === 5 && [ 'titel', 'nah', 'fazit', 'dazu', 'spiele', 'nahTitel', 'wege', 'links' ].every( ( k ) => JSON.stringify( zurueck[ k ] ) === JSON.stringify( anfang[ k ] ) ) && JSON.stringify( zurueck.schnitt ) === JSON.stringify( roh.schnitt ), `${ s }: Skript und Server rechnen dasselbe (${ JSON.stringify( [ zurueck.nah, zurueck.schnitt, roh.schnitt, zurueck.fazit, zurueck.wege, anfang.wege ] ) })` );
+	const daneben = [], jahre = await p.$$eval( '#z-a option', ( l ) => l.map( ( e ) => e.value ) );
+	for ( let i = 0; i < jahre.length; i++ ) {
+		await p.evaluate( ( [ a, b ] ) => { for ( const [ k, v ] of [ [ 'a', a ], [ 'b', b ] ] ) { const e = document.querySelector( `#z-${ k }` ); e.value = v; e.dispatchEvent( new Event( 'change', { bubbles: true } ) ); } }, [ jahre[ i ], jahre[ ( i * 7 + 3 ) % jahre.length ] ] );
+		const o = await stand();
+		if ( ! gut( o ) || o.wahl[ 0 ] === o.wahl[ 1 ] ) daneben.push( JSON.stringify( [ o.wahl, o.n, o.punkte, o.soll ] ) );
+	}
+	melde( jahre.length >= 62 && ! daneben.length, `${ s }: Jede Saison lässt sich wählen (${ daneben.slice( 0, 2 ).join( ' ' ) || jahre.length })` );
+	await p.click( '[data-zeig="2010 1998 17"]' );
+	await p.waitForTimeout( 900 );
+	const paar = await stand();
+	melde( gut( paar ) && paar.titel === 'Nach 17 Spielen stand es gleich' && paar.hash === '#2010-1998-17' && await p.evaluate( () => { const r = document.querySelector( '.zwilling__buehne' ).getBoundingClientRect(); return r.top > -5 && r.top < innerHeight / 2; } ), `${ s }: Ein Paar von unten liegt oben nebeneinander (${ paar.titel } ${ paar.hash })` );
+	await p.click( '[data-schritt="1"]' );
+	melde( ( await stand() ).titel === 'Nach 18 Spielen lag 2010/11 um drei Punkte vorn', `${ s }: Ein Spiel weiter (${ ( await stand() ).titel })` );
+	await p.focus( '.zwilling__bild input' );
+	await p.keyboard.press( 'End' );
+	melde( ( await stand() ).n === 34 && await p.getAttribute( '[data-schritt="1"]', 'aria-disabled' ) === 'true', `${ s }: Am Ende geht es nicht weiter` );
+	const breit = await p.locator( '.zwilling__flaeche' ).evaluate( ( e ) => e.offsetWidth );
+	await p.click( '.zwilling__flaeche', { position: { x: breit * 4.5 / 34, y: 60 } } );
+	melde( ( await stand() ).n === 5, `${ s }: Ein Tipp ins Bild wählt das Spiel (${ ( await stand() ).n })` );
+	// Links dieselbe Saison wie rechts: Die beiden tauschen.
+	await p.selectOption( '#z-a', '1998' );
+	melde( ( await stand() ).wahl.join() === '1998,2010', `${ s }: Zweimal dieselbe Saison geht nicht, dann tauschen sie (${ ( await stand() ).wahl })` );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#1991-1999-38', { waitUntil: 'load' } );
+	const lang = await stand();
+	melde( gut( lang ) && lang.n === 34 && lang.felder.join() === '38,34', `${ s }: 38 Spieltage und zweite Liga passen auch (${ JSON.stringify( [ lang.n, lang.felder ] ) })` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Daten zum Mitnehmen: Jeder Reiter zeigt sein Blatt, jede Datei kommt an und hat so viele Zeilen wie angegeben, ohne Skript steht alles untereinander.
 for ( const s of liste( 'DATEN' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );

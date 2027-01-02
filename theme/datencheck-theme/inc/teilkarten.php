@@ -1648,6 +1648,34 @@ function dct_tb_regeln() {
 	);
 }
 
+/** „Das hatten wir schon mal“: die Punkte von 1998/99 und 2010/11 als zwei Treppen. Bis zur Winterpause liegen sie aufeinander. */
+function dct_tb_zwilling() {
+	$alle  = dct_zwilling_alle();
+	$linie = array( '#ffffff' => $alle[1998] ?? null, '#46c983' => $alle[2010] ?? null );
+	return array(
+		'titel'  => 'Das hatten wir schon mal',
+		'rubrik' => count( $alle ) . ' Gladbacher Saisons',
+		'jahr'   => '',
+		'fuss'   => 'Die Punkte von 1998/99 und 2010/11: bis zur Winterpause fast gleich, dann Abstieg und Rettung',
+		'rechts' => function ( $bild ) use ( $linie ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			foreach ( array_filter( $linie ) as $hex => $z ) {
+				$d   = '#ffffff' === $hex ? 6 : 10;
+				$y   = fn( $p ) => 590 - $p * 14.5;
+				$vor = 0;
+				foreach ( array_slice( $z['r'], 0, 34 ) as $i => $p ) {
+					$x = 632 + $i * 13.5;
+					dct_tb_flaeche( $bild, $x - $d / 2, $y( $p ) - $d / 2, $d, $y( $vor ) - $y( $p ) + $d, $hex );
+					dct_tb_flaeche( $bild, $x - $d / 2, $y( $p ) - $d / 2, 13.5 + $d, $d, $hex );
+					$vor = $p;
+				}
+				dct_tb_text( $bild, (string) $vor, 'titel', 66, 1106, $y( $vor ) + 24, $hex, 'links' );
+			}
+		},
+		'spur'   => array( 1998, 2010, 1 ),
+	);
+}
+
 /** „Daten zum Mitnehmen“: ein Stück vom Blatt mit den letzten Ligaspielen. */
 function dct_tb_daten() {
 	$zeilen = dct_csv_zeilen( 'ligaspiele' );
