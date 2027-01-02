@@ -114,13 +114,12 @@ while ( have_posts() ) :
 			$dct_mehr = array_slice( $dct_alle, 0, 6 );
 			$dct_wen  = array_slice( $dct_alle, -6 );
 			$dct_max  = max( $dct_mehr[0][1], -end( $dct_wen )[1] );
-			$dct_bek  = count( dct_zuschauer_spiele( 'berg' ) ) + count( dct_zuschauer_spiele( 'park' ) );
 			?>
 		<section class="huette__gaeste" aria-labelledby="h-gaeste">
 			<div>
 				<h2 class="ueberschrift" id="h-gaeste">Wer die Hütte voll macht</h2>
 				<p><?php echo esc_html( 'Kommen die Bayern, kommen ' . $dct_mehr[0][1] . ' Prozent mehr Leute als im Schnitt derselben Saison. Das Derby gegen Köln liegt auf Platz zwei. Die meisten Plätze blieben gegen ' . $dct_wen[5][0] . ' frei.' ); ?></p>
-				<p class="klein"><?php echo esc_html( 'Gerechnet aus ' . $dct_z( $dct_bek ) . ' Heimspielen, deren Zuschauerzahl wir kennen, ohne die Corona-Jahre. Dabei sind Gegner mit mindestens zehn Spielen.' ); ?></p>
+				<p class="klein"><?php echo esc_html( 'Gerechnet aus ' . $dct_z( dct_zuschauer_gerechnet() ) . ' Heimspielen, deren Zuschauerzahl wir kennen, ohne die Corona-Jahre. Dabei sind Gegner mit mindestens zehn Spielen.' ); ?></p>
 			</div>
 			<div class="huette__spalten">
 				<?php foreach ( array( array( 'Da wurde es voll', $dct_mehr, 'ist-mehr' ), array( 'Da blieb Platz', array_reverse( $dct_wen ), 'ist-weniger' ) ) as list( $dct_t, $dct_liste, $dct_k ) ) : ?>

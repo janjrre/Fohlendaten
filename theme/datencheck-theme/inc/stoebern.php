@@ -36,6 +36,7 @@ function dct_werkzeuge() {
 		'titelrennen'     => array( 'Titelrennen', 'Acht Saisons, in denen es um die Meisterschaft ging, Spieltag für Spieltag zum Ansehen', 'titelrennen titelkampf meister meisterschaft meisterschaften meisterjahre meisterkampf deutscher-meister schale meisterschale tabellenfuehrer tabellenfuehrung tabellenspitze spitzenreiter herbstmeister vizemeister zweiter punktgleich vorsprung rueckstand drei-punkte zwei-punkte drei-punkte-regel 12:0', 'dunkel' ),
 		'wie-ging-das-aus' => array( 'Wie ging das aus?', 'Minute und Spielstand einstellen und sehen, wie Gladbachs Spiele von da an endeten', 'pausenstand halbzeitstand zur-pause fuehrung rueckstand vorsprung halbzeit gedreht drehen wende aufholjagd verspielt noch-gewonnen noch-verloren wahrscheinlichkeit reicht-das wie-endeten verlauf spielverlauf', 'dunkel' ),
 		'wo-stand-gladbach' => array( 'Wo stand Gladbach?', 'Jeder Tabellenplatz nach jedem Ligaspiel seit 1965 in einem Bild', 'tabellenplatz tabellenplaetze tabelle platz platzierung verlauf tabellenverlauf tabellenfuehrer tabellenfuehrung spitzenreiter erster letzter schlusslicht abstiegsplatz abstiegsplaetze fieberkurve stand damals aufholjagd absturz', 'dunkel' ),
+		'vornamen'        => array( 'Heißt einer wie du?', 'Tipp deinen Namen und sieh, welche Gladbacher so hießen', 'vorname vornamen name namen nachname nachnamen heisst heissen heisse wie heisst du haeufigster haeufigste namensvetter thomas', 'gruen' ),
 		'zuschauer'       => array( 'Volle Hütte', 'Wie viele Zuschauer seit 1965 kamen, jede Saison als Blick ins Stadion', 'zuschauer zuschauerzahl zuschauerzahlen zuschauerschnitt besucher besucherzahl kulisse ausverkauft auslastung voll leer stadion fans raenge geisterspiel geisterspiele corona minuskulisse zuschauerrekord zuschauerminusrekord tasmania 827', 'dunkel' ),
 		'ewige-tabelle'   => array( 'Ewige Tabelle', 'Alle Bundesligaspiele seit 1963 in einer Tabelle, mit Gladbachs Weg und dem Vergleich mit jedem anderen Verein', 'ewige tabelle bundesliga ewig aller-zeiten alltime all-time gesamttabelle bundesligatabelle rangliste platz punkte vergleich drei-punkte-regel vorsprung rueckstand abstand koeln bayern hsv dino tasmania', 'dunkel' ),
 		'ueber-ecken'     => array( 'Über wie viele Ecken?', 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen', 'ueber-wie-viele-ecken wie-viele-ecken ueber-ecken mitspieler teamkollege teamkollegen mannschaftskamerad mannschaftskameraden zusammengespielt verbindung verbindungen kennen kennt bekannte kette kevin-bacon', 'dunkel' ),
@@ -94,7 +95,7 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
+			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'vornamen', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
 			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
 			'Jahre und Bilder'       => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
@@ -231,6 +232,9 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_zuschauer_silhouette();
 		case 'wo-stand-gladbach':
 			return dct_wostand_silhouette();
+		case 'vornamen':
+			$svg = dct_vornamen_silhouette();
+			break;
 		case 'ewige-tabelle':
 			return dct_ewig_silhouette();
 		case 'kalender':
@@ -481,6 +485,9 @@ function dct_werkzeug_fund( $w ) {
 			return $n ? array_sum( $n ) . '-mal traf in der Liga ein früherer oder späterer Gladbacher gegen uns. ' . dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' war es allein ' . dct_mal( current( $n ) ) . '.' : $w['text'] . '.';
 		case 'kalender':
 			return dct_tage_satz( dct_tage_heute() ) . ' Welcher Tag ist deiner?';
+		case 'vornamen':
+			$n = dct_vornamen_haeufig();
+			return $n ? dct_mal( current( $n ), true ) . ' ' . key( $n ) . ', ' . dct_mal( array_values( $n )[1] ) . ' ' . array_keys( $n )[1] . '. Und wie viele hießen wie du?' : $w['text'] . '.';
 		case 'wo-stand-gladbach':
 			$n = dct_wostand_plaetze();
 			return ( $n[1] ?? 0 ) > 1 ? 'Nach jedem der ' . number_format( array_sum( $n ), 0, ',', '.' ) . ' Bundesligaspiele ein Tabellenplatz, alle in einem Bild. Am häufigsten war es Platz ' . array_keys( $n, max( $n ), true )[0] . '.' : $w['text'] . '.';
@@ -621,7 +628,8 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'titelrennen', 'ewige-tabelle', 'kalender', 'jugend', 'wie-ging-das-aus', 'zuschauer', 'wo-stand-gladbach' );
+	// Am 6. Januar steht die sechste vorn: die stärksten Bilder kommen zum Start zuerst.
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

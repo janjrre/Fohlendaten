@@ -50,7 +50,7 @@ while ( have_posts() ) :
 						<li class="st-<?php echo (int) $dct_i; ?>"><button type="button" data-nur="<?php echo (int) $dct_i; ?>" aria-pressed="false" disabled><i aria-hidden="true"></i><span><?php echo esc_html( $dct_t ); ?></span> <b><?php echo (int) $dct_liste[ $dct_i ]; ?></b></button></li>
 						<?php endforeach; ?>
 					</ul>
-					<p class="klein"><span class="mit-js-satz">Tipp auf eine Farbe, dann bleibt nur sie stehen.</span> Die drei schmalen Säulen sind die Jahre in der zweiten Liga, sie zählen hier nicht mit.</p>
+					<p class="klein"><span class="mit-js-satz">Tipp auf eine Farbe, dann bleibt nur sie stehen.</span> Die drei schmalen Säulen sind die Jahre in der zweiten Liga, sie zählen hier nicht mit. 1991/92 reicht tiefer als die anderen: Nach der Einheit spielten 20 Vereine mit, das machte 38 Spiele.</p>
 				</div>
 				<p class="wostand__teilen mit-js"><button type="button" data-bild>Als Bild teilen</button> <button type="button" data-link>Link kopieren</button></p>
 				<p class="wostand__status" role="status"></p>
@@ -81,6 +81,7 @@ while ( have_posts() ) :
 			?>
 		<section class="wostand__wege" aria-labelledby="w-wege">
 			<h2 class="ueberschrift" id="w-wege">Die weitesten Wege durch die Tabelle</h2>
+			<p class="unterzeile">Gerechnet vom dritten Spiel an. Davor springt jeder durch die Tabelle.</p>
 			<div class="wostand__paar">
 				<?php foreach ( array( 'Nach oben', 'Nach unten' ) as $dct_r => $dct_t ) : ?>
 				<div class="<?php echo $dct_r ? 'ist-runter' : 'ist-rauf'; ?>">

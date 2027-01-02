@@ -174,7 +174,7 @@ function dct_ewig_text( $name ) {
 			$letzte = isset( $v[ $name ] ) ? $jahr : $letzte;
 		}
 		if ( $erste === $laeuft ) {
-			$satz[] = 'Es ist ' . ( str_starts_with( $der, 'die ' ) ? 'ihr' : 'das' ) . ' erste Jahr in der Bundesliga.';
+			$satz[] = 'Für ' . preg_replace( array( '/^der /', '/^die /' ), array( 'den ', 'die ' ), $der ) . ' ist es das erste Jahr in der Bundesliga.';
 		} elseif ( $letzte <= $ab ) {
 			$satz[] = 'In der Bundesliga ' . ( str_starts_with( $der, 'die ' ) ? 'waren' : 'war' ) . ' ' . $der . ' zuletzt ' . dct_zeit_name( $letzte ) . '.';
 		}
@@ -286,7 +286,7 @@ function dct_ewig_geschichten() {
 	return array(
 		1965 => array( 'Zwei Jahre zu spät', 'Die Bundesliga ging 1963 ohne Gladbach los. Der Aufstieg gelang erst 1965, gemeinsam mit Bayern. Da hatten die anderen schon zwei Jahre lang Punkte gesammelt. Nach der ersten Saison waren 21 Vereine in der Tabelle, und nur drei standen schlechter da.', 'kiel1965-heynckes-netzer', '50% 50%' ),
 		1977 => array( '15 Punkte hinter Bayern', 'Fünf Titel in acht Jahren, dann noch einmal Zweiter, und Bayern wurde nur Zwölfter. Näher als in diesem Sommer kam Gladbach nie heran. Trainer war Udo Lattek, der vorher mit Bayern dreimal Meister geworden war. Heute sind es ' . dct_ewig_zahl( -end( $bayern ) ) . ' Punkte.', 'udo-lattek-training-1973', '60% 18%' ),
-		1982 => array( 'Netzers HSV zieht vorbei', 'Zehn Jahre lang stand Gladbach vor dem HSV. Dann wurde der dreimal Meister, 1979, 1982 und 1983. Der Manager in Hamburg hieß Günter Netzer. Es dauerte 40 Jahre, bis Gladbach wieder vorn war.', 'guenter-netzer-1979', '50% 12%' ),
+		1982 => array( 'Netzers HSV zieht vorbei', 'Zehn Jahre lang stand Gladbach vor dem HSV. Der wurde 1979, 1982 und 1983 Meister und zog vorbei. Der Manager in Hamburg hieß Günter Netzer. Es dauerte 40 Jahre, bis Gladbach wieder vorn war.', 'guenter-netzer-1979', '50% 12%' ),
 		2000 => array( 'Der Abstieg kostet drei Plätze', 'Zwei Jahre spielte Gladbach in der 2. Liga, und die Bundesliga sammelte ohne Gladbach weiter. Erst ging Bremen vorbei, dann Stuttgart und Kaiserslautern. Vor dem Abstieg 1999 war Gladbach Vierter, bei der Rückkehr Siebter.', 'boekelberg1999', '50% 50%' ),
 		2005 => array( 'Köln ist überholt', 'Köln wurde 1964 der erste Meister der Bundesliga und führte die ewige Tabelle bis 1980 an. 1967 lag Gladbach 144 Punkte zurück. Dann stieg Köln zwischen 1998 und 2006 viermal ab, und beim vierten Mal stand Gladbach davor.', 'muengersdorf-2006', '50% 50%' ),
 		2022 => array( 'Der HSV ist eingeholt', '2018 stieg der HSV zum ersten Mal ab. Seine Punkte blieben stehen, Gladbachs wurden mehr. Fünf Jahre später reichte es für Platz fünf. So gut stand Gladbach seit 2000 nicht mehr da.', 'volkspark-2016', '50% 60%' ),

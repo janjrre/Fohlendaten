@@ -1674,6 +1674,43 @@ for ( const s of liste( 'HUETTE' ) ) {
 	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
 	await p.close();
 }
+// Heißt einer wie du: Namen eintippen, ähnliche Namen, Familien, Nachnamen, Frauen, Leertreffer, Link, Bild. Nichts davon darf den Browser verlassen.
+for ( const s of liste( 'NAMEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = () => p.evaluate( () => { const e = document.querySelector( '.heisst__ergebnis' ); return e.hidden ? null : { titel: e.querySelector( 'h2' ).textContent, teile: [ ...e.querySelectorAll( 'h3' ) ].map( ( x ) => x.textContent ).join(), leute: [ ...e.querySelectorAll( '.heisst__leute li > div > :first-child' ) ].map( ( x ) => x.textContent ).join(), formen: [ ...e.querySelectorAll( '.heisst__formen b' ) ].map( ( x ) => x.textContent ).join(), text: e.textContent, wege: [ ...e.querySelectorAll( '.heisst__leute a' ) ].map( ( a ) => a.pathname + a.search ).join(), wand: document.querySelectorAll( '.heisst__wand .ist-treffer' ).length }; } );
+	const tipp = async ( n ) => { await p.fill( '#h-name', n ); const r = await lies(); return r && { ...r, titel: glatt( r.titel ), text: glatt( r.text ) }; };
+	const raus = [];
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	p.on( 'request', ( r ) => raus.push( r.url() ) );
+	melde( await lies() === null, `${ s }: Ohne Namen steht kein Ergebnis da` );
+	const thomas = await tipp( 'thomas' );
+	melde( /^Du heißt wie (\S+) Gladbacher\.$/.test( thomas.titel ) && thomas.leute.split( ',' ).length >= 12 && thomas.wege.includes( 'thomas-eichin' ) && thomas.wand >= 1 && thomas.wand < 4, `${ s }: Ein häufiger Name (${ thomas.titel })` );
+	const paare = [];
+	for ( const [ a, b ] of [ [ 'Joerg', 'Jörg Stiel' ], [ 'Torsten', 'Thorsten Albustin' ], [ 'Ralph', 'Ralf Bödeker' ], [ 'Günther', 'Günter Netzer' ], [ 'Stephan', 'Stefan Effenberg' ], [ 'Marko', 'Marco Reus' ] ] ) if ( ! ( await tipp( a ) ).leute.includes( b ) ) paare.push( `${ a } findet ${ b } nicht` );
+	melde( ! paare.length, `${ s }: Gleich klingende Namen finden sich (${ paare.join() || 'alle sechs' })` );
+	const petra = await tipp( 'Petra' ), ben = await tipp( 'Ben' );
+	melde( petra.titel === 'So hieß noch kein Gladbacher.' && petra.teile.startsWith( 'Aber ' ) && petra.formen.includes( 'Peter' ) && petra.text.includes( 'Petra ist die weibliche Form von Peter.' ) && ben.text.includes( 'Ben kommt von Benjamin.' ), `${ s }: Verwandte Namen (${ petra.teile })` );
+	const nach = await tipp( 'ter Stegen' ), ganz = await tipp( 'Peter Nielsen' ), christina = await tipp( 'Christina' ), anna = await tipp( 'Anna' );
+	melde( nach.titel === 'Mit Nachnamen heißt du wie ein Gladbacher.' && nach.leute === 'Marc-André ter Stegen' && ganz.titel === 'So heißt schon einer.' && ganz.leute.startsWith( 'Peter Nielsen,' ), `${ s }: Nachname und ganzer Name (${ nach.leute }, ${ ganz.titel })` );
+	melde( christina.titel === 'Du heißt wie Christina Bellinghoven.' && christina.leute.startsWith( 'Christina Bellinghoven' ) && anna.titel === 'Du heißt fast wie Ana Leite.', `${ s }: Auch die Frauen zählen (${ christina.titel } ${ anna.titel })` );
+	const leer = [ await tipp( 'Xaver' ), await tipp( 'Ali' ), await tipp( '' ) ];
+	melde( leer[ 0 ].text.includes( 'Mit X fing überhaupt noch keiner an.' ) && leer[ 1 ].text.includes( 'Am nächsten kommt dir Uli' ) && leer[ 2 ] === null && await p.evaluate( () => document.querySelectorAll( '.heisst__wand .ist-treffer, .heisst__wand .ist-sippe' ).length ) === 0, `${ s }: Kein Treffer, und leer wird alles wieder wie vorher` );
+	await p.fill( '#h-name', '<b>Jan</b>' );
+	melde( await p.locator( '.heisst__ergebnis b' ).evaluateAll( ( l ) => l.every( ( x ) => x.closest( '.heisst__formen' ) || x.closest( 'li' ) ) ), `${ s }: Eingetippte Zeichen bleiben Text` );
+	await p.click( '.heisst__proben [data-probe] >> nth=0' );
+	melde( await p.inputValue( '#h-name' ) === 'Jan' && ( await lies() ).titel.includes( 'Gladbacher' ), `${ s }: Ein Beispiel antippen` );
+	await p.locator( '.heisst__wand [data-name="Berti"], .heisst__wand [data-name="Rainer"]' ).first().click();
+	melde( [ 'Berti', 'Rainer' ].includes( await p.inputValue( '#h-name' ) ), `${ s }: Ein Name im großen Bild antippen` );
+	melde( await p.evaluate( () => location.hash ) === '' && raus.every( ( u ) => /gesichter\.webp|zeichen\.svg$/.test( u ) ), `${ s }: Kein Name verlässt den Browser (${ [ ...new Set( raus ) ].map( ( u ) => u.split( '/' ).pop() ).join() || 'keine Anfrage' })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#J%C3%B6rg` );
+	melde( await p.inputValue( '#h-name' ) === 'Jörg' && /Du heißt wie/.test( ( await lies() )?.titel ), `${ s }: Ein geteilter Link trägt den Namen ein` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Wo stand Gladbach: Das Skript zeigt dasselbe wie der Server, Kästchen antippen, Knöpfe, Farben, Link, Abspielen, Bild.
 for ( const s of liste( 'WOSTAND' ) ) {
 	const p = await seite( { viewport: { width: 360, height: 640 } } );
@@ -1760,6 +1797,10 @@ for ( const s of liste( 'AUSGANG' ) ) {
 	melde( /weitergingen/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
 	if ( process.env.AUSGANGBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.AUSGANGBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
 	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.keyboard.press( 'Escape' );
+	await p.evaluate( () => document.querySelector( '[data-stand="45-0-2"]' ).scrollIntoView( { block: 'center' } ) );
+	await p.click( '[data-stand="45-0-2"]' );
+	melde( await p.waitForFunction( () => { const r = document.querySelector( '#a-titel' ).getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; }, null, { timeout: 4000 } ).then( () => true, () => false ), `${ s }: Wer auf dem Handy ein Beispiel antippt, sieht die Antwort` );
 	await p.close();
 }
 // Über wie viele Ecken: Das Skript baut dieselbe Treppe wie der Server, Suche, anderer Weg, Link, Kürzel vom Steckbrief, niemand verbunden, Bild.

@@ -26,6 +26,7 @@
 /wie-ging-das-aus/ alt
 /zuschauer/ alt
 /wo-stand-gladbach/ alt
+/vornamen/ alt
 /kalender/ alt
 /kalender/24-september/ alt
 /kalender/24-dezember/

@@ -117,6 +117,11 @@
 		return true;
 	};
 
+	/* Auf dem Handy stehen die Beispiele unter dem Bild. Wer eins antippt, soll die Antwort auch sehen. */
+	const nachOben = () => {
+		const buehne = $( '.ausgang__buehne' );
+		if ( $( '#a-titel' ).getBoundingClientRect().top < 80 ) buehne.scrollIntoView( { behavior: matchMedia( '(prefers-reduced-motion:reduce)' ).matches ? 'auto' : 'smooth', block: 'start' } );
+	};
 	regler.addEventListener( 'input', () => setze( { m: +regler.value }, false ) );
 	main.addEventListener( 'click', ( e ) => {
 		const k = e.target.closest( 'button' );
@@ -124,7 +129,7 @@
 		const t = k.dataset;
 		if ( t.feld ) { const [ u, o ] = GRENZEN[ t.feld ]; setze( { [ t.feld ]: Math.max( u, Math.min( o, wahl[ t.feld ] + +t.schritt ) ) } ); }
 		else if ( 'ort' in t ) setze( { ort: t.ort } );
-		else if ( t.stand ) { const [ m, wir, die ] = t.stand.split( '-' ).map( Number ); setze( { m, wir, die, wie: -1 } ); }
+		else if ( t.stand ) { const [ m, wir, die ] = t.stand.split( '-' ).map( Number ); setze( { m, wir, die, wie: -1 } ); nachOben(); }
 		else if ( 'wie' in t ) { wahl.wie = wahl.wie === +t.wie ? -1 : +t.wie; zeigeListe(); }
 		else if ( 'link' in t ) ( navigator.clipboard?.writeText( link() ) ?? Promise.reject() ).then( () => { status.textContent = 'Der Link ist kopiert.'; }, () => { status.textContent = link(); } );
 		else if ( 'bild' in t ) bild();

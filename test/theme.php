@@ -1741,6 +1741,49 @@ $pruefe( 'Wie ging das aus: Wer den Namen der Seite sucht, findet sie zuerst', a
 $pruefe( 'Wie ging das aus: Fotos im Lager', array_filter( array_column( dct_ausgang_fotos(), 0 ), fn( $f ) => dct_lager() && ! isset( dct_lager()[ $f ] ) ), array() );
 
 // Wo stand Gladbach?
+// „Heißt einer wie du?“: jeder Gladbacher steht genau einmal da, und die Sätze folgen aus den Daten.
+$t_vn   = dct_vornamen();
+$t_vn_h = dct_vornamen_haeufig();
+$pruefe( 'Vornamen: Jeder Gladbacher steht genau einmal da', array( array_sum( $t_vn_h ), count( array_unique( array_column( array_merge( ...array_values( $t_vn ) ), 'id' ) ) ) ), array( count( dct_gladbacher() ), count( dct_gladbacher() ) ) );
+$t_vn_j = array_map( fn( $l ) => $l[0]['z'][0][0], array_values( $t_vn ) );
+$t_vn_s = $t_vn_j;
+sort( $t_vn_s );
+$pruefe( 'Vornamen: Sie stehen in der Reihenfolge der Jahre', $t_vn_j, $t_vn_s );
+$pruefe( 'Vornamen: Thomas steht vorn', array( key( $t_vn_h ), current( $t_vn_h ) >= 12 ), array( 'Thomas', true ) );
+$pruefe( 'Vornamen: Doppelnamen bleiben ganz, ein einzelner Name auch', array( dct_vorname( 'Hans-Jörg Criens' ), dct_vorname( 'Raffael' ) ), array( 'Hans-Jörg', 'Raffael' ) );
+$t_vn_w = dct_vornamen_wand();
+$pruefe( 'Vornamen: Im Bild steht jeder Name einmal', substr_count( $t_vn_w, 'data-name=' ), count( $t_vn ) );
+$pruefe( 'Vornamen: Zwischen den Namen stehen die Jahrzehnte', preg_match_all( '/ist-jahr">(\d{4})</', $t_vn_w, $t_vn_m ) ? array( $t_vn_m[1][0], array_unique( $t_vn_m[1] ) === $t_vn_m[1] ) : array(), array( '1950', true ) );
+list( $t_vn_t, $t_vn_p ) = dct_vornamen_elf_text();
+$pruefe( 'Vornamen: Die Überschrift zur Mannschaft', $t_vn_t, 'Zwölfmal Thomas, kein Torwart' );
+$pruefe( 'Vornamen: Alle mit diesem Namen stehen auf dem Feld', array_sum( array_map( 'count', dct_vornamen_elf()[1] ) ), current( $t_vn_h ) );
+$pruefe( 'Vornamen: Der erste Satz zählt sie nach Posten', $t_vn_p[0], 'Neun Abwehrspieler, ein Mittelfeldspieler und zwei Stürmer: Für eine ganze Mannschaft reicht es, nur ins Tor müsste einer von ihnen.' );
+$pruefe( 'Vornamen: Der letzte Thomas', end( $t_vn_p ), 'Der letzte war Thomas Kleine, er ging 2010.' );
+$t_vn_z = dct_vornamen_zeiten();
+$pruefe( 'Vornamen: Auf einer Bahn überschneidet sich niemand', array_filter( array_merge( ...array_column( $t_vn_z, 2 ) ), function ( $b ) {
+	foreach ( array_slice( $b, 1 ) as $i => $x ) {
+		if ( $b[ $i ][1] > $x[0] ) {
+			return true;
+		}
+	}
+	return false;
+} ), array() );
+$pruefe( 'Vornamen: Jeder Strich ist ein Spieler', array_map( fn( $x ) => array_sum( array_map( 'count', $x[2] ) ), $t_vn_z ), array_map( fn( $x ) => array_sum( array_map( fn( $e ) => count( $e['z'] ), $x[1] ) ), $t_vn_z ) );
+$pruefe( 'Vornamen: Die Zeichnung hat keine Striche ohne Breite', preg_match( '/width="(?:-|0")/', implode( '', array_map( fn( $x ) => dct_vornamen_bahnen( $x[2], DCT_VORNAMEN_AB, 2027 ), $t_vn_z ) ) ), 0 );
+$t_vn_f = dct_vornamen_sippen();
+$pruefe( 'Vornamen: Johannes gewinnt mit seinen Verwandten', array( $t_vn_f[0][0], $t_vn_f[0][1] > current( $t_vn_h ), isset( $t_vn_f[0][2]['Hans-Jürgen'], $t_vn_f[0][2]['Jan'] ) ), array( 'Johannes', true, true ) );
+$t_vn_d = array();
+foreach ( DCT_VORNAMEN_SIPPEN as $t_vn_n => $t_vn_x ) {
+	foreach ( array_filter( explode( ' ', $t_vn_x[0] . ' ' . $t_vn_x[1] ) ) as $t_vn_y ) {
+		$t_vn_d[ $t_vn_y ][] = $t_vn_n;
+	}
+}
+$pruefe( 'Vornamen: Kein Name gehört zu zwei Familien, und keiner steht doppelt', array_filter( $t_vn_d, fn( $x ) => count( $x ) > 1 ), array() );
+$pruefe( 'Vornamen: Jede Familie hat einen Gladbacher', count( $t_vn_f ), count( DCT_VORNAMEN_SIPPEN ) );
+$t_vn_k = dct_vornamen_js();
+$pruefe( 'Vornamen: Das Skript kennt alle und findet für jeden eine Seite', array( count( $t_vn_k['leute'] ), array_filter( $t_vn_k['leute'], fn( $x ) => '' === $x[0] || '' === $x[1] || '' === $x[2] || ! str_starts_with( $x[6], '/' ) && ! str_starts_with( $x[6], '?' ) ) ), array( count( dct_gladbacher() ), array() ) );
+$pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
+
 $t_ws   = dct_wostand();
 $t_ws_j = array_column( $t_ws, null, 'j' );
 $t_ws_e = fn( $j, $von, $n ) => implode( '', array_map( fn( $x ) => $x['tore'] > $x['gegen'] ? 'S' : ( $x['tore'] === $x['gegen'] ? 'U' : 'N' ), array_slice( $t_ws_j[ $j ]['s'], $von, $n ) ) );

@@ -36,7 +36,7 @@ function dct_sonderspiele() {
 		array( 'Ligapokal', 'Viertelfinale', 19721011, 0, 'Bielefeld', 3, 0, '', '', 'Das Rückspiel am 16. Januar 1973 zu Hause endete 9:3, damit stand Gladbach im Halbfinale.', array( 'B', 'K' ) ),
 		array( 'Ligapokal', 'Viertelfinale', 19730116, 1, 'Bielefeld', 9, 3, '', '', 'Mit dem Hinspiel zusammen 12:3, damit stand Gladbach im Halbfinale.', array( 'B', 'K' ) ),
 		array( 'Ligapokal', 'Halbfinale', 19730403, 1, 'Frankfurt', 3, 1, '', 'Der Ball geht erst im Nachschuss rein', 'Das Rückspiel am 21. April 1973 in Frankfurt endete 0:1, damit stand Gladbach im Finale.', array( 'E', 'K' ) ),
-		array( 'Ligapokal', 'Halbfinale', 19730421, 0, 'Frankfurt', 0, 1, '', '0:1 verloren und trotzdem im Finale', 'Mit dem Hinspiel zusammen 3:2, damit stand Gladbach im Finale.', array( 'E', 'K' ) ),
+		array( 'Ligapokal', 'Halbfinale', 19730421, 0, 'Frankfurt', 0, 1, '', 'Verloren und trotzdem im Finale', 'Mit dem Hinspiel zusammen 3:2, damit stand Gladbach im Finale.', array( 'E', 'K' ) ),
 		array( 'Ligapokal', 'Finale', 19730606, 0, 'HSV', 0, 4, '', 'Im Finale gibt es vier Gegentore', 'Der erste Ligapokal ging an den HSV. 17 Tage später gewann Gladbach dafür den DFB-Pokal. Einen zweiten Ligapokal gab es erst 1997.', array( 'K', 'W' ) ),
 		array( 'Weltpokal', 'Hinspiel', 19780321, 0, 'Boca Juniors', 2, 2, 'Buenos Aires', 'Zwei Tore in der Bombonera', 'Der FC Liverpool hatte den Europapokal der Landesmeister gewonnen und wollte nicht antreten, also durfte der Verlierer des Finales. Das Rückspiel folgte erst am 1. August 1978 in Karlsruhe und ging 0:3 aus.', array( 'R', 'X' ) ),
 		array( 'Weltpokal', 'Rückspiel', 19780801, 1, 'Boca Juniors', 0, 3, 'Karlsruhe', 'Nach 37 Minuten war der Weltpokal weg', 'Weil am Bökelberg gebaut wurde, war Karlsruhe der Ort für das Heimspiel. Mit dem 2:2 aus Buenos Aires zusammen stand es 2:5, und Boca nahm den Weltpokal mit nach Hause.', array( 'R', 'X' ) ),
@@ -137,5 +137,5 @@ function dct_sonder_abschnitt() {
 	foreach ( DCT_SONDER as $wett => $x ) {
 		$html .= '<li><b>' . esc_html( $x[0] ) . '</b><h3>' . esc_html( $x[1] ) . '</h3><p>' . dct_sonder_text( $wett ) . '</p></li>';
 	}
-	return '<section class="sonder" aria-labelledby="p-sonder"><h2 class="ueberschrift" id="p-sonder">Drei Pokale für ein einziges Mal</h2><ol>' . $html . '</ol></section>';
+	return '<section class="sonder" aria-labelledby="p-sonder"><h2 class="ueberschrift" id="p-sonder">Ein einziges Mal dabei</h2><ol>' . $html . '</ol></section>';
 }

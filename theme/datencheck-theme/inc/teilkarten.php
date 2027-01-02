@@ -1522,6 +1522,31 @@ function dct_tb_zuschauer() {
 	);
 }
 
+/** „Heißt einer wie du?“: die häufigsten Vornamen, groß nach Zahl. */
+function dct_tb_vornamen() {
+	$n = array_slice( dct_vornamen_haeufig(), 0, 7, true );
+	if ( count( $n ) < 7 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Heißt einer wie du?',
+		'rubrik' => 'Alle Vornamen der Gladbacher',
+		'jahr'   => '',
+		'fuss'   => count( dct_vornamen() ) . ' Namen von ' . count( dct_gladbacher() ) . ' Gladbachern',
+		'rechts' => function ( $bild ) use ( $n ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$y = 24;
+			foreach ( $n as $name => $x ) {
+				$px = 36 + 92 * ( $x - min( $n ) ) / max( 1, max( $n ) - min( $n ) );
+				$y += $px * .82 + 14;
+				dct_tb_text( $bild, $name, 'titel', $px, 644, $y, '#ffffff' );
+				dct_tb_text( $bild, (string) $x, 'titel', $px, 1156, $y, '#0a1210', 'rechts' );
+			}
+		},
+		'spur'   => array( $n, count( dct_gladbacher() ), 1 ),
+	);
+}
+
 /** „Wo stand Gladbach?“: jede Saison eine Säule, jedes Spiel ein Kästchen in der Farbe des Platzes. */
 function dct_tb_wostand() {
 	$alle = dct_wostand();

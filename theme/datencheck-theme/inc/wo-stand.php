@@ -210,7 +210,7 @@ function dct_wostand_warum( $jahr ) {
 	return array(
 		1965 => 'Es war Gladbachs erstes Jahr in der Bundesliga.',
 		1974 => 'Von den 24 Spielen danach verlor Gladbach nur noch eins.',
-		1977 => 'Am Ende fehlten drei Tore zur nächsten Meisterschaft.',
+		1977 => 'Zur nächsten Meisterschaft fehlten drei Tore.',
 		1986 => 'Die letzten zehn Spiele gewann Gladbach alle.',
 		1989 => 'Nach 16 Spielen war Gladbach sogar Letzter und blieb doch drin.',
 		1998 => 'Nach dem ersten Spiel war Gladbach noch Tabellenführer.',

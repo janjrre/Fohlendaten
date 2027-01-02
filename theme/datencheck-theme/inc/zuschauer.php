@@ -198,6 +198,9 @@ function dct_zuschauer_saeulen( $saisons, $wahl = 0 ) {
 	return '<svg viewBox="0 0 ' . count( $saisons ) * 10 . ' 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' . $html . '</svg>';
 }
 
+/** Jahre mit leeren oder halb gesperrten Rängen. */
+const DCT_ZUSCHAUER_OHNE = array( 2019, 2020, 2021 );
+
 /**
  * Wer die Ränge füllt: je Gegner mit mindestens zehn bekannten Heimspielen array( Name, Abstand zum Schnitt der Saison in Prozent, Spiele ), die Größten zuerst.
  * Verglichen wird mit den Spielen derselben Saison, sonst lägen alle vorn, die oft im großen Borussia-Park zu Gast waren.
@@ -207,7 +210,7 @@ function dct_zuschauer_gegner() {
 	$aus = array();
 	foreach ( dct_zuschauer_spiele() as $s ) {
 		// Mit leeren oder halb gesperrten Rängen sagt der Vergleich nichts.
-		if ( in_array( $s['wo'], array( 'berg', 'park' ), true ) && ! empty( $z[ $s['saison'] ] ) && ! in_array( $s['saison'], array( 2019, 2020, 2021 ), true ) ) {
+		if ( in_array( $s['wo'], array( 'berg', 'park' ), true ) && ! empty( $z[ $s['saison'] ] ) && ! in_array( $s['saison'], DCT_ZUSCHAUER_OHNE, true ) ) {
 			$aus[ dct_gegner_heute( $s['gegner'] ) ][] = $s['leute'] / $z[ $s['saison'] ];
 		}
 	}
@@ -215,6 +218,11 @@ function dct_zuschauer_gegner() {
 	$aus = array_map( fn( $name, $l ) => array( (string) $name, (int) round( array_sum( $l ) / count( $l ) * 100 - 100 ), count( $l ) ), array_keys( $aus ), $aus );
 	usort( $aus, fn( $a, $b ) => $b[1] <=> $a[1] ?: $b[2] <=> $a[2] );
 	return $aus;
+}
+
+/** Aus so vielen Heimspielen entsteht der Vergleich der Gegner: alle mit bekannter Zahl, ohne die Corona-Jahre. */
+function dct_zuschauer_gerechnet() {
+	return count( array_filter( dct_zuschauer_spiele(), fn( $s ) => in_array( $s['wo'], array( 'berg', 'park' ), true ) && ! in_array( $s['saison'], DCT_ZUSCHAUER_OHNE, true ) ) );
 }
 
 /** Hohe Siege vor wenigen Leuten: mindestens fünf Gladbacher Tore und höchstens 10.000 Zuschauer, das leerste Stadion zuerst. */
