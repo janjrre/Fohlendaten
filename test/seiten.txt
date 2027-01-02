@@ -28,6 +28,7 @@
 /sammelalbum/ alt
 /frauen/ alt
 /die-u23/ alt
+/jugend/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
 /schiedsrichter/ alt

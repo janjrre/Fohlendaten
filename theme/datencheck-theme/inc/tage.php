@@ -69,7 +69,7 @@ function dct_tage_geboren( $mt ) {
 	return dct_gladbacher_geburtstage()[ sprintf( '%04d', $mt ) ] ?? array();
 }
 
-/** Spiele der U23 und der Frauen an diesem Tag, die jüngsten zuerst. In den Farben des Jahres zählen sie nicht mit. */
+/** Spiele von U23, Frauen, U19 und U17 an diesem Tag, die jüngsten zuerst. In den Farben des Jahres zählen sie nicht mit. */
 function dct_tage_zweite( $mt ) {
 	static $alle = null;
 	if ( null === $alle ) {
@@ -79,6 +79,19 @@ function dct_tage_zweite( $mt ) {
 		}
 	}
 	return $alle[ $mt ] ?? array();
+}
+
+/** „Die U23“, „U19 und U17“ oder „Andere Mannschaften“. */
+function dct_tage_mannschaften( $wer ) {
+	$namen = array_intersect_key( array( 'u23' => 'U23', 'frauen' => 'Frauen', 'u19' => 'U19', 'u17' => 'U17' ), array_flip( $wer ) );
+	return count( $namen ) > 2 ? 'Andere Mannschaften' : ( 1 === count( $namen ) ? 'Die ' : '' ) . implode( ' und ', $namen );
+}
+
+/** Die Saison auf der Seite der Mannschaft, leer solange die nicht online ist. */
+function dct_tage_zweite_url( $s ) {
+	$jung = in_array( $s['wer'], array( 'u19', 'u17' ), true );
+	$url  = dct_seite_url( $jung ? 'jugend' : array( 'u23' => 'die-u23', 'frauen' => 'frauen' )[ $s['wer'] ] );
+	return $url ? $url . '#' . ( $jung ? dct_jugend_anker( $s['wer'], $s['jahr'] ) : 'saison-' . str_replace( '/', '-', dct_zeit_name( $s['jahr'] ) ) ) : '';
 }
 
 /** Gibt es zu dem Tag irgendetwas? */

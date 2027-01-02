@@ -41,14 +41,14 @@ function dct_u23_spiele( $jahr = 0, $alle = false ) {
 	return array_filter( $liste, fn( $s ) => ( ! $jahr || $s['jahr'] === $jahr ) && ( $alle || 'x' !== $s['art'] ) );
 }
 
-/** Aus Jahr => Gegner, zu Hause, auswärts wird eine Liste mit einem Eintrag je Spiel. Die Frauen nehmen sie auch. */
+/** Aus Jahr => Gegner, zu Hause, auswärts wird eine Liste mit einem Eintrag je Spiel. Die Frauen und die Jugend nehmen sie auch. */
 function dct_spiele_liste( $saisons ) {
 	$liste = array();
 	foreach ( $saisons as $jahr => $gegner ) {
 		foreach ( $gegner as $g ) {
 			foreach ( array( 1, 2 ) as $ort ) {
 				if ( ! empty( $g[ $ort ] ) ) {
-					$liste[] = array( 'jahr' => (int) $jahr, 'gegner' => $g[0], 'heim' => 1 === $ort, 'tore' => $g[ $ort ][0], 'gegen' => $g[ $ort ][1], 'art' => $g[ $ort ][2] ?? '' );
+					$liste[] = array( 'jahr' => (int) $jahr, 'gegner' => $g[0], 'heim' => 1 === $ort, 'tore' => $g[ $ort ][0], 'gegen' => $g[ $ort ][1], 'art' => $g[ $ort ][2] ?? '', 'tag' => $g[ $ort ][3] ?? '' );
 				}
 			}
 		}
@@ -57,8 +57,8 @@ function dct_spiele_liste( $saisons ) {
 }
 
 /**
- * Alle Spiele von U23 und Frauen, deren Tag wir kennen, das älteste zuerst. Gestrichene bleiben draußen.
- * Die Tage der Ligaspiele kommen aus OpenLigaDB (daten/spieltage.json), die aus dem Pokal und der Relegation stehen in daten/frauen.json unter „tage“.
+ * Alle Spiele von U23, Frauen, U19 und U17, deren Tag wir kennen, das älteste zuerst. Gestrichene bleiben draußen.
+ * Die Tage der Ligaspiele von U23 und Frauen stehen in daten/spieltage.json, die aus dem Pokal und der Relegation in daten/frauen.json unter „tage“. Bei der Jugend steht der Tag in daten/jugend.json gleich neben dem Ergebnis.
  */
 function dct_spiele_mit_tag() {
 	static $aus = null;
@@ -94,6 +94,7 @@ function dct_spiele_mit_tag() {
 			$aus[] = $frauen( $wann, $jahr, $f['danach'][ $jahr ][0], $f['danach'][ $jahr ][1], ! $i, $f['danach'][ $jahr ][ 2 + $i ] );
 		}
 	}
+	$aus = array_merge( $aus, dct_jugend_mit_tag() );
 	usort( $aus, fn( $a, $b ) => $a['tag'] <=> $b['tag'] );
 	return $aus;
 }

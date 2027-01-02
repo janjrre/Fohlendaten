@@ -47,9 +47,9 @@
 	/* Der Zeitstrahl ist auf dem Handy breiter als der Schirm. Die Geschichte, die man gerade liest, steht darin in der Mitte. */
 	const jahr = document.querySelector( '.strahl [aria-current]' ), strahl = jahr?.closest( '.strahl' );
 	if ( strahl ) strahl.scrollLeft += jahr.getBoundingClientRect().left + jahr.offsetWidth / 2 - strahl.getBoundingClientRect().left - strahl.clientWidth / 2;
-	/* Wer oben auf einen Namen tippt, sieht unten auch die Gründe und Quellen. */
-	const auf = () => { const e = location.hash.length > 1 && document.getElementById( decodeURIComponent( location.hash.slice( 1 ) ) ), d = e && e.matches( '.geruecht' ) && e.querySelector( 'details' ); if ( d ) d.open = true; };
-	if ( document.querySelector( '.geruecht details' ) ) { addEventListener( 'hashchange', auf ); auf(); }
+	/* Wer oben auf einen Namen tippt, sieht unten auch die Gründe und Quellen. Wer aus dem Kalender oder von der Messlatte kommt, findet seine Saison aufgeklappt. */
+	const auf = () => { const e = location.hash.length > 1 && document.getElementById( decodeURIComponent( location.hash.slice( 1 ) ) ), d = e && ( e.matches( 'details.zweite__saison' ) ? e : e.matches( '.geruecht' ) && e.querySelector( 'details' ) ); if ( d ) d.open = true; };
+	if ( document.querySelector( '.geruecht details, details.zweite__saison' ) ) { addEventListener( 'hashchange', auf ); auf(); }
 	/* Firefox und Safari bis 18 lassen am Ende eines Absatzes gern ein kurzes Wort allein stehen, text-wrap: pretty hilft dort nicht. Deshalb bleiben die letzten beiden Wörter zusammen, wo die Zeile dafür breit genug ist. Safari bis 17.4 kennt auch text-wrap: balance nicht, dort gilt das ebenso für Überschriften. */
 	const binde = ( wahl, muster, zeichen, breite ) => [ ...document.querySelectorAll( wahl ) ].map( ( e ) => {
 		let n = e.lastChild;

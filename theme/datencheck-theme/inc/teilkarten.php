@@ -1385,6 +1385,39 @@ function dct_tb_u23() {
 	);
 }
 
+/** „Die Jugend“: die Messlatte, links die U17, rechts die U19, grün die Jahre als Erster der Staffel. */
+function dct_tb_jugend() {
+	$da = array( -1 => dct_jugend_plaetze( 'u17' ), 1 => dct_jugend_plaetze( 'u19' ) );
+	$n  = dct_jugend_anzahl();
+	if ( ! $n || ! $da[-1] || ! $da[1] ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die Jugend',
+		'rubrik' => $n . ' Spiele von U17 und U19',
+		'jahr'   => '',
+		'fuss'   => 'Eine Marke je Saison. Links U17, rechts U19. Oben ist Platz 1',
+		'rechts' => function ( $bild ) use ( $da ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$tief = max( array_map( 'max', $da ) );
+			$h    = 520 / $tief;
+			dct_tb_flaeche( $bild, 872, 40, 56, 550, '#ffffff' );
+			for ( $i = 0; $i <= $tief; $i++ ) {
+				dct_tb_flaeche( $bild, 872, 55 + $i * $h, 18, 3, '#0a1210' );
+				dct_tb_flaeche( $bild, 910, 55 + $i * $h, 18, 3, '#0a1210' );
+			}
+			foreach ( $da as $seite => $plaetze ) {
+				$schon = array();
+				foreach ( $plaetze as $platz ) {
+					$i = $schon[ $platz ] = ( $schon[ $platz ] ?? -1 ) + 1;
+					dct_tb_flaeche( $bild, $seite > 0 ? 942 + 34 * $i : 830 - 34 * $i, 55 + ( $platz - 1 ) * $h + 11, 28, $h - 20, 1 === $platz ? '#46c983' : '#5f6e66' );
+				}
+			}
+		},
+		'spur'   => array( $da, $n ),
+	);
+}
+
 /** „Titelrennen“: Vorsprung und Rückstand nach jedem Spiel der Saison 1976/77. */
 function dct_tb_rennen() {
 	if ( ! isset( dct_rennen()[ DCT_RENNEN_START ] ) ) {
