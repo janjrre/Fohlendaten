@@ -284,7 +284,7 @@ function dcw_zl_erklaerung( $d ) {
 		<ul>
 			<li><strong>Seitenaufruf:</strong> Jemand öffnet eine Seite. Wer drei Beiträge liest, zählt dreimal.</li>
 			<li><strong>Besuch:</strong> Jemand kommt von außen auf die Website, zum Beispiel über Google. Wer abends noch einmal kommt, zählt wieder. Wie viele verschiedene Menschen das sind, lässt sich ohne Cookies nicht sagen.</li>
-			<li><strong>Nicht gezählt</strong> werden du selbst, solange du angemeldet bist, Suchmaschinen und alle, die im Browser „Do Not Track“ oder „Global Privacy Control“ eingeschaltet haben. Programme, die sich als Mensch ausgeben, rutschen manchmal durch.</li>
+			<li><strong>Nicht mitgezählt:</strong> du selbst, solange du angemeldet bist, dazu Suchmaschinen und alle, die im Browser „Do Not Track“ oder „Global Privacy Control“ eingeschaltet haben. Programme, die sich als Mensch ausgeben, rutschen manchmal durch.</li>
 			<li><strong>Gespeichert</strong> werden nur Summen je Tag, keine IP-Adressen und keine Cookies.</li>
 		</ul>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
