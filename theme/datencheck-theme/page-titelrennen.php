@@ -87,6 +87,7 @@ while ( have_posts() ) :
 				<h2 class="ueberschrift" id="r-drei">Und mit drei Punkten für einen Sieg?</h2>
 				<p>Bis 1995 gab es in der Bundesliga zwei Punkte für einen Sieg, seitdem sind es drei. An den fünf Meisterschaften würde das nichts ändern, die wären alle in Gladbach geblieben.</p>
 				<p>1974 wären Gladbach und Bayern punktgleich gewesen, und Bayern hätte den Titel wegen eines einzigen Tores geholt. 1984 wäre der HSV Meister geworden und nicht Stuttgart. Gladbach wäre auf Platz 2 gekommen.</p>
+				<?php if ( dct_seite_url( 'andere-regeln' ) ) : ?><p><a href="<?php echo esc_url( dct_seite_url( 'andere-regeln' ) ); ?>">So hätten alle anderen Tabellen ausgesehen</a></p><?php endif; ?>
 			</div>
 			<table>
 				<caption class="screen-reader-text">Wer oben gestanden hätte, mit zwei und mit drei Punkten für einen Sieg</caption>

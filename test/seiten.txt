@@ -30,6 +30,7 @@
 /anstosszeiten/ alt
 /orte/ alt
 /die-ersten-50-jahre/ alt
+/andere-regeln/ alt
 /daten/ alt
 /kalender/ alt
 /kalender/24-september/ alt

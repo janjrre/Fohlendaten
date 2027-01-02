@@ -1617,6 +1617,37 @@ function dct_tb_anstoss() {
 	);
 }
 
+/** „Wäre, wäre, Fahrradkette“: die Tabelle von 2008/09 und daneben dieselbe mit zwei Punkten pro Sieg, für jeden Verein ein Strich. */
+function dct_tb_regeln() {
+	list( $jahr, $regel ) = DCT_REGEL_START;
+	$tab = dct_regel_tabelle( $jahr, $regel );
+	return array(
+		'titel'  => 'Wäre, wäre, Fahrradkette',
+		'rubrik' => count( dct_regel_jahre() ) . ' Tabellen, sechs Regeln',
+		'jahr'   => '',
+		'fuss'   => 'Die Saison ' . dct_zeit_name( $jahr ) . ', links wie sie war, rechts mit zwei Punkten pro Sieg',
+		'rechts' => function ( $bild ) use ( $tab ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$f = DCT_TB_FEIN;
+			usort( $tab, fn( $a, $b ) => ( 'Gladbach' === $a['name'] ) <=> ( 'Gladbach' === $b['name'] ) );
+			foreach ( $tab as $l ) {
+				$wir = 'Gladbach' === $l['name'];
+				$hex = $wir ? '#46c983' : ( $l['alt'] === $l['neu'] ? '#4d5c54' : '#ffffff' );
+				$y   = fn( $platz ) => 33 + ( $platz - 1 ) * 33;
+				$d   = $wir ? 6 : 1.75;
+				imagefilledpolygon( $bild, array_map( fn( $z ) => (int) round( $z * $f ), array( 690, $y( $l['alt'] ) - $d, 1110, $y( $l['neu'] ) - $d, 1110, $y( $l['neu'] ) + $d, 690, $y( $l['alt'] ) + $d ) ), dct_tb_farbe( $bild, $hex ) );
+				if ( $wir ) {
+					dct_tb_flaeche( $bild, 622, $y( $l['alt'] ) - 21, 60, 42, '#46c983' );
+					dct_tb_flaeche( $bild, 1118, $y( $l['neu'] ) - 21, 60, 42, '#46c983' );
+				}
+				dct_tb_text( $bild, (string) $l['alt'], 'titel', $wir ? 36 : 26, 652, $y( $l['alt'] ) + ( $wir ? 13 : 9 ), $wir ? '#0a1210' : $hex, 'mitte' );
+				dct_tb_text( $bild, (string) $l['neu'], 'titel', $wir ? 36 : 26, 1148, $y( $l['neu'] ) + ( $wir ? 13 : 9 ), $wir ? '#0a1210' : $hex, 'mitte' );
+			}
+		},
+		'spur'   => array( $tab, 1 ),
+	);
+}
+
 /** „Daten zum Mitnehmen“: ein Stück vom Blatt mit den letzten Ligaspielen. */
 function dct_tb_daten() {
 	$zeilen = dct_csv_zeilen( 'ligaspiele' );

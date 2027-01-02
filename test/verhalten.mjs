@@ -1718,6 +1718,58 @@ for ( const s of liste( 'NAMEN' ) ) {
 	await p.close();
 }
 // Gladbachs Orte: Der gelesene Ort leuchtet auf der Karte, die Namen springen zu ihrem Ort, am Handy geht es zurück zur Karte.
+// Wäre, wäre, Fahrradkette: Jede Regel und jede Saison sortiert die Tabelle richtig, die Striche enden bei ihrem Verein, der Link führt zurück.
+for ( const s of liste( 'REGELN' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const stand = () => p.evaluate( () => {
+		const d = JSON.parse( document.querySelector( '[data-regeln] script' ).textContent ), q = ( x ) => [ ...document.querySelectorAll( x ) ], namen = ( x ) => q( `${ x } b` ).map( ( b ) => b.textContent ), a = namen( '.regel__damals' ), b = namen( '.regel__neu' );
+		const werte = q( '.regel__neu li span' ).map( ( e ) => +e.textContent ), regel = document.querySelector( '[data-regel][aria-pressed="true"]' ).dataset.regel, n = a.length;
+		// Die Striche stehen in der Reihenfolge von damals, nur Gladbach kommt zuletzt.
+		const wer = [ ...a.filter( ( x ) => x !== 'Gladbach' ), 'Gladbach' ], wege = q( '.regel__tafel path' ).map( ( w ) => w.getAttribute( 'd' ) );
+		return { jahr: document.querySelector( '.regel__wann b' ).textContent, regel, titel: document.querySelector( '#w-stand' ).textContent, n, gleich: [ ...a ].sort().join() === [ ...b ].sort().join(), sortiert: werte.every( ( w, i ) => ! i || ( regel === 'gegen' ? w >= werte[ i - 1 ] : w <= werte[ i - 1 ] ) ),
+			wege: wege.length === n && wege.every( ( w, i ) => w === `M0 ${ a.indexOf( wer[ i ] ) + .5 }L100 ${ b.indexOf( wer[ i ] ) + .5 }` ), platz: b.indexOf( 'Gladbach' ) + 1, hier: q( '.regel__saeulen i' ).findIndex( ( i ) => 'hier' in i.dataset ), regler: +document.querySelector( '.regel__zeit input' ).value, saison: Object.keys( d.jahre ).length, quer: document.documentElement.scrollWidth - innerWidth, hash: location.hash };
+	} );
+	const gut = ( o ) => o.gleich && o.sortiert && o.wege && o.quer <= 0;
+	const anfang = await stand();
+	melde( gut( anfang ) && anfang.jahr === '2008/09' && anfang.regel === 'zwei' && anfang.platz === 16 && ! anfang.hash, `${ s }: Zu Beginn steht 2008/09 mit zwei Punkten da (${ JSON.stringify( anfang ) })` );
+	const daneben = [];
+	for ( const r of [ 'drei', 'zwei', 'quot', 'siege', 'tore', 'gegen' ] ) {
+		await p.click( `[data-regel="${ r }"]` );
+		await p.waitForTimeout( 620 );
+		const o = await stand();
+		if ( ! gut( o ) || o.regel !== r || o.hash !== `#2008-09&regel=${ r }` ) daneben.push( JSON.stringify( o ) );
+	}
+	melde( ! daneben.length, `${ s }: Jede Regel sortiert die Tabelle neu (${ daneben.join( ' ' ) || 6 })` );
+	daneben.length = 0;
+	const jahre = anfang.saison;
+	for ( let i = 0; i < jahre; i++ ) {
+		const o = await p.evaluate( ( x ) => { const f = document.querySelector( '.regel__zeit input' ); f.value = +f.min + x; f.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, i ).then( stand );
+		if ( ! gut( o ) || o.hier !== i || o.regler !== 1965 + i ) daneben.push( JSON.stringify( o ) );
+	}
+	melde( jahre >= 61 && ! daneben.length, `${ s }: Der Regler zeigt jede Saison (${ daneben.slice( 0, 2 ).join( ' ' ) || jahre })` );
+	await p.click( '[data-weiter="1"]', { force: true } );
+	melde( ( await stand() ).hier === jahre - 1 && await p.getAttribute( '[data-weiter="1"]', 'aria-disabled' ) === 'true', `${ s }: Nach der letzten Saison geht es nicht weiter` );
+	await p.click( '[data-weiter="-1"]' );
+	melde( ( await stand() ).hier === jahre - 2, `${ s }: Ein Schritt zurück` );
+	const feld = await p.locator( '.regel__saeulen' ).evaluate( ( e ) => e.offsetWidth );
+	await p.click( '.regel__saeulen', { position: { x: feld * ( 8.5 / jahre ), y: 30 } } );
+	melde( ( await stand() ).jahr === '1973/74', `${ s }: Ein Tipp auf die Säulen wählt die Saison (${ ( await stand() ).jahr })` );
+	await p.click( '[data-zeig="1983 drei"]' );
+	await p.waitForTimeout( 900 );
+	const fall = await stand();
+	melde( fall.jahr === '1983/84' && fall.regel === 'drei' && fall.platz === 2 && await p.evaluate( () => { const r = document.querySelector( '.regel__buehne' ).getBoundingClientRect(); return r.top > -5 && r.top < innerHeight / 2; } ), `${ s }: Eine Geschichte zeigt ihre Tabelle (${ JSON.stringify( fall ) })` );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#1976-77&regel=tore', { waitUntil: 'load' } );
+	const direkt = await stand();
+	melde( direkt.jahr === '1976/77' && direkt.regel === 'tore' && direkt.platz === 8 && gut( direkt ), `${ s }: Ein Link führt zu seiner Tabelle (${ direkt.jahr } ${ direkt.regel } ${ direkt.platz })` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.regel__neu li >> visible=true' ).count() === 18 && await ohne.locator( '.regel .mit-js >> visible=true' ).count() === 0, `${ s }: Ohne Skript steht 2008/09 da` );
+	await ohne.close();
+}
 // Daten zum Mitnehmen: Jeder Reiter zeigt sein Blatt, jede Datei kommt an und hat so viele Zeilen wie angegeben, ohne Skript steht alles untereinander.
 for ( const s of liste( 'DATEN' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );

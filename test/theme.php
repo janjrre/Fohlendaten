@@ -1800,6 +1800,21 @@ $pruefe( 'Vornamen: Und kein Rufname steht schon in der Liste', array_intersect(
 $pruefe( 'Vornamen: Jede Spielerin, die auf der Seite der Frauen vorkommt, ist dabei', array_diff( array( 'Sarah Abu Sabbah', 'Sarah Schmitz', 'Emily Tichelkamp', 'Mia Giesen', 'Jil Frehse', 'Luca Graf', 'Yvonne Zielinski', 'Kerstin Bogenschütz' ), array_keys( DCT_VORNAMEN_FRAUEN ) ), array() );
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
 
+// „Wäre, wäre, Fahrradkette“: Nach der Regel, die damals galt, muss jede Tabelle genau so herauskommen, wie sie war.
+$t_rj  = dct_regel_jahre();
+$t_neu = fn( $j, $r ) => array_column( dct_regel_tabelle( $j, $r ), 'name' );
+$pruefe( 'Regeln: 61 Spielzeiten seit dem Aufstieg', array( count( $t_rj ) >= 61, $t_rj[0] ), array( true, 1965 ) );
+$pruefe( 'Regeln: Mit der Regel von damals bleibt jede Tabelle, wie sie war', array_values( array_filter( $t_rj, fn( $j ) => array_column( dct_spielzeit( $j )['tabelle'], 0 ) !== $t_neu( $j, dct_regel_damals( $j ) ) ) ), array() );
+$pruefe( 'Regeln: Die Punkte von damals stimmen auch', array_values( array_filter( $t_rj, fn( $j ) => array_filter( dct_regel_tabelle( $j, dct_regel_damals( $j ) ), fn( $l ) => $l['wert'] !== $l['zeile'][6] ) ) ), array() );
+$pruefe( 'Regeln: Jede Tabelle hat alle Vereine genau einmal', array_sum( array_map( fn( $j ) => count( array_filter( array_keys( DCT_REGELN ), fn( $r ) => count( array_unique( $t_neu( $j, $r ) ) ) !== dct_spielzeit( $j )['vereine'] ) ), $t_rj ) ), 0 );
+$pruefe( 'Regeln: 2009 hätte Gladbach mit zwei Punkten pro Sieg in die Relegation gemusst', array( dct_regel_platz( 2008, 'zwei' ), dct_regel_satz( 2008, 'zwei' )[0], str_contains( dct_regel_satz( 2008, 'zwei' )[1], 'In die Relegation hätte Gladbach gemusst und nicht Cottbus.' ), array_column( dct_regel_tabelle( 2008, 'zwei' ), 'wert', 'name' )['Bielefeld'] ), array( array( 15, 16 ), 'Gladbach wäre Sechzehnter geworden, nicht Fünfzehnter', true, 24 ) );
+$pruefe( 'Regeln: 1974 sind Bayern und Gladbach mit drei Punkten pro Sieg punktgleich', array_map( fn( $l ) => array( $l['name'], $l['wert'], $l['zeile'][4] - $l['zeile'][5] ), array_slice( dct_regel_tabelle( 1973, 'drei' ), 0, 2 ) ), array( array( 'Bayern', 69, 42 ), array( 'Gladbach', 69, 41 ) ) );
+$pruefe( 'Regeln: 1978 hilft Gladbach keine der sechs Regeln', array_filter( array_keys( DCT_REGELN ), fn( $r ) => dct_regel_platz( 1977, $r )[1] <= 1 + array_search( 'Köln', $t_neu( 1977, $r ), true ) - 1 ), array() );
+$pruefe( 'Regeln: Die fünf Meistertitel bleiben nach jeder Punktregel', array_unique( array_map( fn( $r ) => implode( ' ', dct_regel_titel()[ $r ] ), array( 'echt', 'drei', 'zwei', 'quot' ) ) ), array( '1970 1971 1975 1976 1977' ) );
+$pruefe( 'Regeln: Nur 1983 und 1984 hätte eine andere Punktregel den Meister geändert', array_map( fn( $m ) => $m[0] . ' ' . $m[2], dct_regel_meister() ), array( '1982 Bremen', '1983 HSV' ) );
+$pruefe( 'Regeln: Die Geschichten nennen Zahlen, die in den Tabellen stehen', array( dct_spielzeit( 2008 )['tabelle'][17], array_slice( dct_regel_tabelle( 2000, 'zwei' )[0], 0, 4 ), array_column( array_slice( dct_regel_tabelle( 1983, 'drei' ), 0, 3 ), 'wert', 'name' ) ), array( array( 'Bielefeld', 4, 16, 14, 29, 56, 28 ), array( 'name' => 'Gladbach', 'alt' => 2, 'wert' => 45, 'rang' => array( 45, 31, 62 ) ), array( 'HSV' => 69, 'Gladbach' => 69, 'Stuttgart' => 67 ) ) );
+$pruefe( 'Regeln: Der Satz auf der Seite der Spielzeit', array( wp_strip_all_tags( dct_regel_zur_saison( 2008 ) ), wp_strip_all_tags( dct_regel_zur_saison( 1975 ) ), dct_regel_zur_saison( 1950 ) ), array( 'Mit zwei Punkten pro Sieg wäre Gladbach Sechzehnter geworden, nicht Fünfzehnter.', 'Mit drei Punkten pro Sieg hätte Gladbach genauso gestanden.', '' ) );
+
 // „Daten zum Mitnehmen“: Die Dateien müssen dasselbe sagen wie die Seiten, und jede Tabellenkalkulation muss sie lesen können.
 $t_cd = dct_csv_dateien();
 $t_cl = array();
