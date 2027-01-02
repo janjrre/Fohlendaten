@@ -311,6 +311,11 @@ function dcw_nl_bestaetigung_schicken( $smtp, #[\SensitiveParameter] array $date
 
 add_action( 'dcw_nl_warteschlange', 'dcw_nl_warteschlange' );
 
+/**
+ * Wie viele Mails warten. Die Zahl ändert sich, während die Schlange läuft.
+ *
+ * @phpstan-impure
+ */
 function dcw_nl_wartende() {
 	global $wpdb;
 	return get_option( 'dcw_nl_db' ) === DCW_NL_DB ? (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . dcw_nl_tabelle() . ' WHERE wartet IS NOT NULL' ) : 0; // phpcs:ignore WordPress.DB
