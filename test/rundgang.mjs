@@ -97,6 +97,10 @@ async function lies( weg ) {
 		const { leute } = JSON.parse( daten );
 		if ( Array.isArray( leute ) ) for ( const l of leute ) [ l[ 0 ], ...( art === 'w' ? l[ 8 ] : [] ) ].forEach( ( w ) => s.wahl.add( String( w ) ) );
 	}
+	// Auf „Über wie viele Ecken?“ ist es ein Gladbacher, auf „Titelrennen“ eine Saison wie „1976-77“.
+	const ecken = html.match( /data-ecken>\s*<script type="application\/json">([\s\S]*?)<\/script>/ )?.[ 1 ], rennen = html.match( /data-rennen>\s*<script type="application\/json">([\s\S]*?)<\/script>/ )?.[ 1 ];
+	if ( ecken ) JSON.parse( ecken ).leute.forEach( ( l ) => s.wahl.add( String( l[ 0 ] ) ) );
+	if ( rennen ) Object.keys( JSON.parse( rennen ).jahre ).forEach( ( j ) => s.ids.add( `${ j }-${ String( ( +j + 1 ) % 100 ).padStart( 2, '0' ) }` ) );
 	// Alles ohne Skripte und Stile, denn dort sind „null“ und „undefined“ erlaubt.
 	const sicht = html.replace( /<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ' ).replace( /<!--[\s\S]*?-->/g, ' ' );
 	for ( const m of sicht.matchAll( /<a\b[^>]*>/gi ) ) {
