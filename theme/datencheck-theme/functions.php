@@ -85,6 +85,7 @@ require get_template_directory() . '/inc/tage.php';
 require get_template_directory() . '/inc/sammelalbum.php';
 require get_template_directory() . '/inc/frauen.php';
 require get_template_directory() . '/inc/u23.php';
+require get_template_directory() . '/inc/jugend.php';
 require get_template_directory() . '/inc/jahrhundert.php';
 require get_template_directory() . '/inc/amt.php';
 require get_template_directory() . '/inc/vorzeit.php';

@@ -71,17 +71,17 @@ $dct_galerie = $dct_fotos ? '<section class="kal__fotos" aria-labelledby="k-foto
 		<?php endif; ?>
 		<?php if ( $dct_zweite ) : ?>
 		<section class="kal__spiele" aria-labelledby="k-zweite">
-			<h2 class="ueberschrift" id="k-zweite"><?php echo esc_html( array( 'u23' => 'Die U23', 'frauen' => 'Die Frauen', 'beide' => 'U23 und Frauen' )[ count( array_unique( array_column( $dct_zweite, 'wer' ) ) ) > 1 ? 'beide' : $dct_zweite[0]['wer'] ] . ' am ' . $dct_name ); ?></h2>
+			<h2 class="ueberschrift" id="k-zweite"><?php echo esc_html( dct_tage_mannschaften( array_column( $dct_zweite, 'wer' ) ) . ' am ' . $dct_name ); ?></h2>
 			<ol>
 				<?php
 				foreach ( $dct_zweite as $dct_s ) :
-					$dct_url = dct_seite_url( 'u23' === $dct_s['wer'] ? 'die-u23' : 'frauen' );
-					$dct_wem = esc_html( ( 'u23' === $dct_s['wer'] ? 'Die U23 ' : 'Die Frauen ' ) . dct_gegen( $dct_s ) );
+					$dct_url = dct_tage_zweite_url( $dct_s );
+					$dct_wem = esc_html( dct_tage_mannschaften( array( $dct_s['wer'] ) ) . ' ' . dct_gegen( $dct_s ) );
 					?>
-				<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tag']; ?></b><span class="kal__stand"><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></span><div><?php echo $dct_url ? '<a href="' . esc_url( $dct_url . ( 'frauen' === $dct_s['wer'] && ( dct_frauen_daten()['jetzt']['jahr'] ?? 0 ) === $dct_s['jahr'] ? '#f-jetzt' : '#saison-' . str_replace( '/', '-', dct_zeit_name( $dct_s['jahr'] ) ) ) ) . '">' . $dct_wem . '</a>' : '<span>' . $dct_wem . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?><small><?php echo esc_html( $dct_s['wett'] . ( $dct_s['zusatz'] ? ', ' . $dct_s['zusatz'] : '' ) ); ?></small></div></li>
+				<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tag']; ?></b><span class="kal__stand"><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></span><div><?php echo $dct_url ? '<a href="' . esc_url( $dct_url ) . '">' . $dct_wem . '</a>' : '<span>' . $dct_wem . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?><small><?php echo esc_html( $dct_s['wett'] . ( $dct_s['zusatz'] ? ', ' . $dct_s['zusatz'] : '' ) ); ?></small></div></li>
 				<?php endforeach; ?>
 			</ol>
-			<p class="klein">Diese Spiele: OpenLigaDB (ODbL 1.0), Wikipedia (CC BY-SA 4.0)</p>
+			<p class="klein">Diese Spiele: OpenLigaDB (ODbL 1.0), Wikipedia (CC BY-SA 4.0), borussia.de</p>
 		</section>
 		<?php endif; ?>
 		</div>

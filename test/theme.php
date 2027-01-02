@@ -1760,11 +1760,50 @@ $t_fj = dct_frauen_daten()['jetzt'];
 $t_ft = $t_fj['tabelle'][ dct_frauen_platz( $t_fj['tabelle'] ) - 1 ];
 $pruefe( 'Frauen: Die Spiele der laufenden Saison ergeben Gladbachs Zeile, die Tabelle ist sortiert', array( dct_frauen_bilanz( $t_fj['spiele'] ), array_column( $t_fj['tabelle'], 7 ) ), array( array_slice( $t_ft, 2, 5 ), ( function ( $p ) { rsort( $p ); return $p; } )( array_column( $t_fj['tabelle'], 7 ) ) ) );
 $pruefe( 'Frauen: Sechsmal rauf, viermal runter', array( count( array_filter( $t_fz, fn( $z ) => 1 === $z['dann'] ) ), count( array_filter( $t_fz, fn( $z ) => -1 === $z['dann'] ) ) ), array( 6, 4 ) );
-// Tage der Spiele von U23 und Frauen
+// Die Jugend
+$t_jd = dct_jugend_daten();
+$t_jr = array();
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( $t_jd[ $t_w ] as $t_j => $t_l ) {
+		foreach ( $t_l as $t_r ) {
+			$t_jr[] = array( "$t_w $t_j {$t_r[0]}", array_slice( $t_r, 2, 5 ), $t_r[7] );
+		}
+	}
+}
+$pruefe( 'Jugend: Wo die Spiele einer Runde da sind, ergeben sie genau die Tabelle', array_column( array_filter( $t_jr, fn( $r ) => $r[2] && dct_u23_bilanz( dct_spiele_liste( array( 2000 => $r[2] ) ) ) !== $r[1] ), 0 ), array() );
+$pruefe( 'Jugend: Seit 2003 und 2007 fehlt keine Saison, ohne einzelne Spiele sind zehn der U17 und zwölf der U19', array( array_map( fn( $w, $ab ) => array_keys( $t_jd[ $w ] ) === range( $ab, $ab - 1 + count( $t_jd[ $w ] ) ), array( 'u17', 'u19' ), array( 2007, 2003 ) ), dct_jugend_luecken( 'u17' ), dct_jugend_luecken( 'u19' ) ), array( array( true, true ), 10, 12 ) );
+$pruefe( 'Jugend (fest im Text): U19 siebenmal Dritter, am besten 2023/24 Zweiter, U17 Erster 2008/09 und 2020/21, danach Neunter und mit der U19 Vierter', array( count( array_keys( dct_jugend_plaetze( 'u19' ), 3, true ) ), array_keys( dct_jugend_plaetze( 'u19' ), min( dct_jugend_plaetze( 'u19' ) ), true ), min( dct_jugend_plaetze( 'u19' ) ), array_keys( dct_jugend_plaetze( 'u17' ), 1, true ), dct_jugend_plaetze( 'u17' )[2010], dct_jugend_plaetze( 'u19' )[2012] ), array( 7, array( 2023 ), 2, array( 2008, 2020 ), 9, 4 ) );
+$pruefe( 'Jugend (fest im Text): 2008/09 eine Niederlage in 26 Spielen mit 68 Toren, zwölf Punkte vor Köln, Herbst 2024 ohne Niederlage und 46:9', array( array_slice( $t_jd['u17'][2008][0], 2, 5 ), 3 * 21 + 4 - ( 3 * 16 + 7 ), array_slice( $t_jd['u19'][2024][0], 2, 5 ) ), array( array( 21, 4, 1, 68, 14 ), 12, array( 12, 2, 0, 46, 9 ) ) );
+$pruefe( 'Jugend (fest im Text): zwölf Punkte in der Youth League, die Profis zehn, zu jedem Spiel gibt es eins der Profis', array( dct_jugend_punkte( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'u19' ) ), dct_jugend_punkte( array_filter( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'profis' ) ) ), count( array_filter( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'profis' ) ) ) ), array( 12, 10, 12 ) );
+$t_jg = array_column( array_filter( dct_gladbacher(), fn( $e ) => in_array( $e['n'], array( 'Jupp Heynckes', 'Herbert Laumen', 'Tony Jantschke' ), true ) ), 'bu', 'n' );
+$pruefe( 'Jugend (fest im Text): Heynckes und Laumen schossen 292 Bundesligatore, Jantschke machte 247 Spiele', array( $t_jg['Jupp Heynckes'][1] + $t_jg['Herbert Laumen'][1], $t_jg['Tony Jantschke'][0] ), array( 292, 247 ) );
+$t_jw = fn( $r, $i ) => null === $r[2][0][1] || array_sum( array_column( $r[2], 1 ) ) === array_sum( array_column( $r[2], 2 ) ) ? ( preg_match( '/^(\d+):(\d+) im Elf/', $r[3], $t_m ) ? $t_m[1] > $t_m[2] : null ) : array_sum( array_column( $r[2], 1 ) ) > array_sum( array_column( $r[2], 2 ) );
+$t_jk = array();
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( dct_jugend_jahre( $t_w ) as $t_j ) {
+		foreach ( array_intersect_key( dct_jugend_pokale( $t_w, $t_j ), array( 'Deutsche Meisterschaft' => 1, 'DFB-Pokal' => 1 ) ) as $t_n => $t_l ) {
+			$t_weiter = array_map( $t_jw, $t_l, array_keys( $t_l ) );
+			if ( in_array( false, array_slice( $t_weiter, 0, -1 ), true ) || in_array( null, $t_weiter, true ) || ( 2020 !== $t_j && end( $t_weiter ) && 'Deutscher Meister' !== dct_jugend_weit( array( $t_n => $t_l ) ) ) ) {
+				$t_jk[] = "$t_w $t_j $t_n";
+			}
+		}
+	}
+}
+$pruefe( 'Jugend: In Pokal und Endrunde war jede Runde außer der letzten gewonnen (2020/21 war der Pokal danach abgebrochen), Meister wurde die U17 zweimal', array( $t_jk, array_keys( array_filter( $t_jd['meister']['u17'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array_filter( $t_jd['meister']['u19'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array( array(), array( 1980, 2024 ), array() ) );
+$t_js = '';
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( dct_jugend_jahre( $t_w ) as $t_j ) {
+		$t_js .= dct_jugend_saison( $t_w, $t_j );
+	}
+}
+preg_match_all( '/href="#([^"]+)"/', dct_jugend_latte(), $t_ja );
+$pruefe( 'Jugend: Jede Marke an der Latte führt zu einer Saison in der Liste, kein Anker kommt zweimal vor', array( array_filter( $t_ja[1], fn( $a ) => 1 !== substr_count( $t_js, 'id="' . $a . '"' ) ), count( $t_ja[1] ) ), array( array(), 2 + count( dct_jugend_plaetze( 'u17' ) ) + count( dct_jugend_plaetze( 'u19' ) ) ) );
+$pruefe( 'Jugend: Die kleine Latte hat für jede Saison eine Marke, grün sind Latte und erste Plätze', array( substr_count( dct_jugend_silhouette(), '<rect' ), substr_count( dct_jugend_silhouette(), 'ist-auf' ) ), array( 1 + count( dct_jugend_plaetze( 'u17' ) ) + count( dct_jugend_plaetze( 'u19' ) ), 3 ) );
+// Tage der Spiele von U23, Frauen und Jugend
 $t_st  = dct_spiele_mit_tag();
 $t_roh = json_decode( file_get_contents( get_theme_file_path( 'daten/spieltage.json' ) ), true );
-$pruefe( 'Tage von U23 und Frauen: Zu jedem gibt es ein Spiel, 206 der U23 und 102 der Frauen', array( array_count_values( array_column( $t_st, 'wer' ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 2024, true ), fn( $s ) => 'x' === $s['art'] ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 206, 'frauen' => 102 ), 206, 78 ) );
-$pruefe( 'Tage von U23 und Frauen: Kein Spiel außerhalb seiner Saison, keine Mannschaft zweimal am selben Tag, jede Liga vollständig', array( array_filter( $t_st, fn( $s ) => $s['tag'] < $s['jahr'] . '-07-20' || $s['tag'] > ( $s['jahr'] + 1 ) . '-07-01' ), count( array_unique( array_map( fn( $s ) => $s['wer'] . $s['tag'], $t_st ) ) ), array_filter( array_keys( $t_roh['u23'] ), fn( $j ) => count( $t_roh['u23'][ $j ] ) !== count( dct_u23_spiele( $j, true ) ) ) ), array( array(), count( $t_st ), array() ) );
+$pruefe( 'Tage der anderen Mannschaften: Zu jedem gibt es ein Spiel, 274 der U23, 102 der Frauen, 213 der U19 und 168 der U17', array( array_merge( array( 'u23' => 0, 'frauen' => 0, 'u19' => 0, 'u17' => 0 ), array_count_values( array_column( $t_st, 'wer' ) ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 2024, true ), fn( $s ) => 'x' === $s['art'] ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 274, 'frauen' => 102, 'u19' => 213, 'u17' => 168 ), 274, 78 ) );
+$pruefe( 'Tage der anderen Mannschaften: Kein Spiel außerhalb seiner Saison (die Endspiele der Jugend waren bis Ende Juli), keine Mannschaft zweimal am selben Tag, jede Liga vollständig', array( array_filter( $t_st, fn( $s ) => $s['tag'] < $s['jahr'] . '-07-20' || $s['tag'] > ( $s['jahr'] + 1 ) . ( in_array( $s['wer'], array( 'u19', 'u17' ), true ) ? '-07-31' : '-07-01' ) ), count( array_unique( array_map( fn( $s ) => $s['wer'] . $s['tag'], $t_st ) ) ), array_filter( array_keys( $t_roh['u23'] ), fn( $j ) => count( $t_roh['u23'][ $j ] ) !== count( dct_u23_spiele( $j, true ) ) ) ), array( array(), count( $t_st ), array() ) );
 // Kalender
 $t_kt = dct_tage();
 $pruefe( 'Kalender: 366 Tage mit eigener Adresse, jedes gewertete Spiel mit sicherem Datum genau einmal', array( count( $t_kt ), count( array_unique( array_map( 'dct_tage_kurz', dct_tage_liste() ) ) ), dct_tage_kurz( 301 ), array_sum( array_column( $t_kt, 'zahl' ) ), array_sum( array_column( $t_kt, 's' ) ) + array_sum( array_column( $t_kt, 'u' ) ) + array_sum( array_column( $t_kt, 'n' ) ) ), array( 366, 366, '1-maerz', $t_kn = count( array_filter( array_merge( dct_alle_spiele(), dct_pokal(), dct_extraspiele() ), fn( $s ) => $s['sicher'] && ( $s['zaehlt'] ?? true ) ) ), $t_kn ) );
@@ -1772,7 +1811,7 @@ $pruefe( 'Kalender: Nach Silvester kommt Neujahr, auf den 28. Februar folgt der 
 $pruefe( 'Kalender: Jeder Tag hat einen Satz, der Titel passt in 60 Zeichen, die Beschreibung in 155', array_filter( dct_tage_liste(), fn( $mt ) => ! str_ends_with( dct_tage_satz( $mt ), '.' ) || ! str_contains( dct_tage_satz( $mt ), dct_tage_name( $mt ) ) || mb_strlen( dct_tage_titel( $mt ) ) > 60 || mb_strlen( dct_tage_beschreibung( $mt ) ) > 155 || mb_strlen( dct_tage_beschreibung( $mt ) ) < 90 ), array() );
 $pruefe( 'Kalender: Der 24. September ist der beste Tag, der 16. April der schlechteste', array( dct_tage_satz( 924 ), $t_kt[416]['s'], $t_kt[416]['zahl'] > 8 ), array( 'Alle elf Spiele an einem 24. September hat Gladbach gewonnen.', 0, true ) );
 $pruefe( 'Kalender: Alle zehn Titel stehen an ihrem Tag, auf zwei davon am 21. Mai', array( array_filter( array_keys( DCT_TAGE_TITEL ), fn( $tag ) => ! in_array( intdiv( $tag, 10000 ), array_merge( array_column( $t_kt[ $tag % 10000 ]['spiele'], 'jahr' ), array_column( dct_tage_ereignisse( $tag % 10000 ), 0 ) ), true ) ), count( DCT_TAGE_TITEL ), str_replace( "\u{a0}", ' ', dct_tage_titel_satz( 521 ) ) ), array( array(), count( dct_titel_liste() ), '1975 UEFA-Cup gewonnen, 1977 Deutscher Meister' ) );
-$pruefe( 'Kalender: Die Spiele von U23 und Frauen sind alle untergebracht', array_sum( array_map( fn( $mt ) => count( dct_tage_zweite( $mt ) ), dct_tage_liste() ) ), count( dct_spiele_mit_tag() ) );
+$pruefe( 'Kalender: Die Spiele der anderen Mannschaften sind alle untergebracht', array_sum( array_map( fn( $mt ) => count( dct_tage_zweite( $mt ) ), dct_tage_liste() ) ), count( dct_spiele_mit_tag() ) );
 $pruefe( 'Kalender: Der Geburtstag im Steckbrief führt auf sein Blatt, ein bloßes Jahr nicht', array( str_contains( dct_tage_am( esc_html( dct_gladbacher_tag( '1944-09-14' ) . ' in Mönchengladbach' ), '1944-09-14' ), '/kalender/14-september/">14.' ), dct_tage_am( '1944', '1944' ) ), array( '' !== dct_seite_url( 'kalender' ), '1944' ) );
 $pruefe( 'Kalender: Die Suche kennt Tage mit und ohne Namen, den 30. Februar nicht', array_map( fn( $q ) => dct_suche_kalender( $q )[0][1] ?? '', array( '31. Oktober', '31.10.', 'Heiligabend', '1. März', '30.2.', '3:1', '12. Spieltag', '1. FC Köln' ) ), dct_seite_url( 'kalender' ) ? array( '31. Oktober', '31. Oktober', '24. Dezember', '1. März', '', '', '', '' ) : array_fill( 0, 8, '' ) );
 // Tore des Monats
