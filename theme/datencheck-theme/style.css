@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.141.0
+Version: 4.142.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -2590,36 +2590,55 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.stoebern .stoebern__wand--sechs .stoeber:is(:nth-child(3n + 1), :nth-child(3n)) { grid-column: span 5; }
 	.stoebern .stoebern__wand--sechs .stoeber:nth-child(3n + 1) { padding-right: 3rem; padding-left: var(--seite); } .stoebern .stoebern__wand--sechs .stoeber:nth-child(3n) { padding-right: calc(var(--seite) + 1.5rem); }
 }
-/* Drei Regale: das Erste groß mit Bild, der Rest als Liste mit Fundstücken. */
-.regal { display: grid; gap: 1.5rem; padding: 2rem var(--seite) 1.5rem; background: var(--hell); }
+/* Das Archiv: drei Regale in drei Farben, darin die Fächer. */
+.regal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding: 2.5rem var(--seite) 2.5rem; background: var(--hell); }
 .regal--dunkel { background: var(--schwarz); color: #fff; } .regal--gruen { background: var(--gruen); color: #fff; }
-.regal__gross { display: grid; gap: 3rem; min-width: 0; } @media (max-width: 59.99rem) { .regal__gross + div { margin-top: 1rem; } }
+.regal__gross { display: grid; gap: 3rem; min-width: 0; }
 .regal .chronik__kurve { margin: 0; padding: .5rem 2rem 1.75rem 0; } .regal .chronik__kurve svg { height: 100%; } .regal .chronik__dazu { display: none; }
-.regal > h2 { font: 700 var(--t3)/1.35 var(--text); }
 .regal .stoeber { grid-template-rows: auto; gap: 1.5rem; padding: 0; background: none; }
 .regal .stoeber h3 { font-size: clamp(2.4rem, 12.5cqw, 4.6rem); line-height: 1; } .regal .stoeber h3 { display: grid; grid-template-columns: auto 1fr; align-items: center; padding-right: .1em; } .regal .stoeber h3::after { content: ""; width: .3em; height: .3em; margin-left: .15em; border: solid; border-width: .085em .085em 0 0; transform: rotate(45deg); } .regal .stoeber p { max-width: 30em; margin-top: .5rem; font-size: var(--t4); line-height: 1.5; }
-.regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; } .regal__foto img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 35%); } .regal .stoeber figcaption { line-height: 1.45; } .regal .stoeber figcaption :is(span, small) { color: inherit; } .regal .stoeber figcaption a { position: relative; z-index: 1; text-decoration: underline; } .regal .stoeber figcaption a::after { content: none; }
-.regal__liste { list-style: none; } .regal__gruppe { margin-bottom: .75rem; font: 700 var(--t3)/1.35 var(--text); } .regal__fach + .regal__fach, .regal__fach .stoeber { margin-top: 2.5rem; } .regal__liste > li { position: relative; padding: 1rem 2.5rem 1rem 0; border-top: 1px solid rgb(10 18 16 / .22); }
-.regal__liste > .regal__zeile { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 1.25rem; padding-right: 0; } .regal__liste > .regal__zeile::after { display: none; }
-.regal .regal__bild.regal__bild { display: block; margin: .25rem 0 0; } .regal--hell .regal__bild.regal__bild { align-self: start; padding: .5rem; background: var(--schwarz); } .regal.regal .regal__bild.regal__bild .silhouette { width: 100%; height: auto; aspect-ratio: 16/9; }
-.regal__liste > li::after { content: ""; position: absolute; top: calc(1rem + var(--g2) * .5 - .3rem); right: .5rem; width: .6rem; height: .6rem; border: solid; border-width: .17rem .17rem 0 0; rotate: 45deg; }
-.regal:is(.regal--dunkel, .regal--gruen) .regal__liste > li { border-color: rgb(255 255 255 / .28); }
-.regal li h3 { font: 900 var(--g2)/1.05 var(--titel); } .regal li p { max-width: 34em; margin-top: .25rem; line-height: 1.5; }
+.regal .stoeber .regal__dazu { margin-top: .75rem; font-size: var(--t2); opacity: .85; } .regal__foto img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 35%); } .regal figcaption { margin-top: .6rem; font-size: var(--t2); line-height: 1.45; } .regal figcaption :is(span, small) { color: inherit; } .regal figcaption a { position: relative; z-index: 1; text-decoration: underline; } .regal figcaption a:not(.pfeil)::after { content: none; }
+/* Ein Fach: der Name groß, darunter das Foto des Tages, daneben die Seiten als kurze Zeilen mit Bild. */
+.fach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1rem; border-top: 3px solid; scroll-margin-top: calc(var(--oben, 0rem) + 1rem); }
+.fach__kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; } .fach__kopf h2 { font: 900 clamp(2.4rem, 11vw, 3rem)/1 var(--titel); text-wrap: balance; } .fach__drin { min-width: 0; }
+.fach .regal__foto .pfeil { display: table; margin-top: .25rem; padding-block: .5rem; font-weight: 700; }
+.fach .regal__gross { margin-bottom: 2rem; } .fach .stoeber:not(.regal__bild) h3 { font-size: var(--g4); }
+.regal__liste { list-style: none; }
+.regal__zeile { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 4.6rem; padding: .7rem 0; border-top: 1px solid rgb(10 18 16 / .22); } .regal:is(.regal--dunkel, .regal--gruen) .regal__zeile { border-color: rgb(255 255 255 / .28); }
+.regal .regal__bild.regal__bild { display: block; grid-column: 1; grid-row: 1; margin: 0; } .regal--hell .regal__bild.regal__bild { padding: .4rem; background: var(--schwarz); } .regal.regal .regal__bild.regal__bild > * { display: block; width: 100%; height: auto; aspect-ratio: 16/9; }
+.regal__zeile h3 { font: 900 var(--g2)/1.05 var(--titel); } .regal__zeile p { margin-top: .2rem; font-size: var(--t3); line-height: 1.35; }
 .regal a { color: inherit; text-decoration: none; } .regal li a::after { content: ""; position: absolute; inset: 0; } @media (hover: hover) { .regal li:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; } }
 .regal a:not(figcaption a):focus-visible { outline: 0; } .regal :is(li, .stoeber):has(a:not(figcaption a):focus-visible) { outline: 3px solid var(--schwarz); outline-offset: 2px; } .regal:is(.regal--dunkel, .regal--gruen) :is(li, .stoeber):has(a:not(figcaption a):focus-visible) { outline-color: #fff; }
-@media (min-width: 60rem) {
-	.regal { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem 5rem; padding-block: 3rem 3rem; }
-	.regal > h2 { grid-column: 1 / -1; } .regal__gross { gap: 4rem; align-content: space-between; } .regal .stoeber { gap: 2rem; align-content: start; } .regal__liste > li:first-child { padding-top: .75rem; } .regal__liste > li:first-child::after { top: calc(.75rem + var(--g2) * .5 - .3rem); }
-	/* Das Archiv selbst: oben zwei große Bilder, darunter drei Fächer nebeneinander. */
-	.regal.regal--faecher { grid-template-columns: minmax(0, 1fr); } .regal--faecher .regal__gross { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; }
-	.regal--faecher .regal__rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; margin-top: 2.5rem; } .regal--faecher .regal__fach + .regal__fach { margin-top: 0; }
-	/* Ein viertes Fach liegt quer unter den drei anderen. */
-	.regal--faecher .regal__fach:nth-child(n+4) { grid-column: 1 / -1; } .regal--faecher .regal__fach:nth-child(n+4) .regal__liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3rem; } .regal--faecher .regal__fach:nth-child(n+4) li:first-child { padding-top: 1rem; }
-	.regal.regal--faecher :is(.silhouette, .chronik__kurve) { height: 26rem; } .regal.regal--faecher .regal__foto img { aspect-ratio: 3/2; }
+/* Ganz oben: ein Sprung zu jedem Fach. */
+.register { background: var(--schwarz); color: #fff; } .register ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0 var(--seite); list-style: none; }
+.register a { display: flex; align-items: center; gap: .75rem; height: 100%; min-height: 3.5rem; padding: .6rem .75rem .6rem 0; border-bottom: 1px solid rgb(255 255 255 / .28); color: inherit; font: 900 var(--g1)/1.05 var(--titel); text-decoration: none; }
+.register a::after { content: ""; flex: none; width: .5em; height: .5em; margin: 0 .2em .3em auto; border: solid; border-width: 0 .14em .14em 0; transform: rotate(45deg); } .register li:nth-child(even) a { padding-left: .75rem; border-left: 1px solid rgb(255 255 255 / .28); }
+@media (hover: hover) { .register a:hover { background: var(--gruen); } } .register a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+@media (min-width: 40rem) {
+	.register ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .register li:nth-child(n) a { padding-left: .9rem; border-left: 1px solid rgb(255 255 255 / .28); } .register li:nth-child(3n + 1) a { padding-left: 0; border-left: 0; }
+	.regal__liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; } .fach .regal__gross { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+	/* Steht nur eine Seite groß, liegt ihr Bild neben dem Text. */
+	.fach .regal__gross > .stoeber:only-child { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; align-items: end; }
 }
-@media (max-width: 18em) { .regal__liste > .regal__zeile { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .regal .regal__bild.regal__bild { width: 6.5rem; } }
-@media print { .regal__gruppe { break-after: avoid; } .regal__liste > .regal__zeile { display: block; } .regal .regal__bild.regal__bild { display: none; } }
-@media (min-width: 60rem) and (max-width: 74.99rem) { .regal.regal--faecher .ist-zwischen { display: none; } .regal--faecher .regal__rest { gap: 2.25rem; } .regal--faecher .regal__fach:nth-child(n+4) .regal__liste { column-gap: 2.25rem; } .regal--faecher .regal__liste > .regal__zeile { grid-template-columns: minmax(0, 1fr) 4.5rem; gap: .9rem; } }
+@media (min-width: 60rem) {
+	.register ul { grid-template-columns: repeat(6, auto); } .register li:nth-child(n) a { padding-inline: 1rem; border-left: 1px solid rgb(255 255 255 / .28); border-bottom: 0; } .register li:first-child a { padding-left: 0; border-left: 0; }
+	.regal { gap: 4rem; padding-block: 3.5rem; } .regal > .regal__gross { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 4rem; } .regal .stoeber { gap: 2rem; align-content: start; }
+	.regal > .regal__gross :is(.silhouette, .chronik__kurve) { height: 26rem; }
+	.fach { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 3rem; padding-top: 1.5rem; } .fach__kopf.fach__kopf { grid-template-columns: minmax(0, 1fr); } .fach .regal__gross .silhouette { height: auto; aspect-ratio: 16/9; }
+	.fach__drin > .regal__liste:first-child { margin-top: -1.5rem; } .fach__drin > .regal__liste:first-child > li:nth-child(-n + 2) { border-top: 0; }
+	.fach__kopf .stoeber.stoeber h3 { font-size: var(--g3); } .fach__kopf .stoeber.stoeber { gap: 1.25rem; } .fach__kopf .stoeber.stoeber p { font-size: var(--t3); }
+	.regal__zeile { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.25rem; padding: .9rem 0; }
+}
+/* Am Tablet steht das Foto rechts neben dem Namen, sein Text darunter links. */
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+	.fach__kopf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; } .fach__kopf .stoeber { grid-column: 1 / -1; grid-template-columns: inherit; gap: inherit; }
+	.fach__kopf > figure { display: contents; } .fach__kopf > figure > :not(figcaption) { grid-column: 2; grid-row: 1 / 3; } .fach__kopf > figure > figcaption { align-self: end; margin: 0; }
+}
+/* Der Name bleibt stehen, solange die Zeilen daneben vorbeiziehen. */
+@media (min-width: 60rem) and (min-height: 42rem) { .fach__kopf { position: sticky; top: calc(var(--oben, 0rem) + 1.5rem); align-self: start; } }
+@media (min-width: 60rem) and (max-width: 74.99rem) { .regal > .regal__gross .ist-zwischen { display: none; } .regal__zeile { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; } .regal__liste { column-gap: 1.75rem; } .register a { font-size: 1.05rem; } }
+@media (max-width: 18em) { .regal__zeile { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .regal .regal__bild.regal__bild { grid-row: auto; width: 6.5rem; } .register ul { grid-template-columns: minmax(0, 1fr); } .register li:nth-child(n) a { padding-left: 0; border-left: 0; } }
+@media print { .register { display: none; } .regal__gross { display: block; } .regal .stoeber:not(.regal__bild) { --strich: #000; break-inside: avoid; } .regal .regal__gross .stoeber + .stoeber { margin-top: 2rem; } .regal.regal .regal__gross > .stoeber { align-items: start; } .regal > .regal__gross :is(.silhouette, .chronik__kurve) { height: 18rem; } .fach { display: block; } .fach__kopf { position: static; break-inside: avoid; break-after: avoid; } .fach__drin { margin-top: 1.25rem; } .regal__zeile { display: block; min-height: 0; break-inside: avoid; } .regal.regal .regal__liste > li { border-color: #999; } .regal .regal__bild.regal__bild { display: none; } }
 
 /* ---------- Spieltag live ---------- */
 .spieltag__titel { padding-bottom: 0; }
@@ -3302,7 +3321,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.zeiten__raster li > *, .abpfiff__tafel p, .saisonleiste li { color: #fff; } .saeulen li { color: var(--schwarz); } .zeiten__raster .ist-pokal > * { color: var(--schwarz); }
 
 	/* 5 Weiße Linien, die auf hellem Grund unsichtbar sind */
-	:is(.raetsel__linie, .abpfiff__feld, .lage__linie, .chronik__kurve) path, .lage__linie .ist-bisher path { stroke: CanvasText; }
+	:is(.raetsel__linie, .abpfiff__feld, .lage__linie, .chronik__kurve) path, .lage__linie .ist-bisher path { stroke: CanvasText; } .regal .chronik__kurve path { forced-color-adjust: none; stroke: var(--gruen-hell); }
 	:is(.raetsel__linie, .abpfiff__feld, .lage__linie) .hilfe { stroke: GrayText; }
 	:is(.abpfiff__feld, .lage__linie) .ist-danach, :is(.abpfiff__feld, .lage__linie) .ist-danach path { stroke: GrayText; stroke-dasharray: 3 5; }
 	:is(.abpfiff__feld .lauf__zeiger, .lage__linie i, .jahre__feld .jahre__da), .abpfiff__feld .lauf__zeiger::after { forced-color-adjust: none; background: Highlight; }
@@ -5946,8 +5965,8 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media print { .wostand :is(.wostand__kopf, section) { padding: 1rem 0 0 !important; background: none !important; color: #000; } .wostand .mit-js, .wostand__status { display: none !important; } .wostand :is(h1, h2, h3, h4, p, span, a, b, figcaption, small, li) { color: #000 !important; } .wostand :is(.wostand__buehne, .wostand__damals, .wostand__herbst) { display: block; } .wostand__feld { height: 14rem; margin-top: 1rem; } .wostand__farben ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wostand__platz b { border: 1px solid #000; background: none !important; } .wostand :is(li, figure, .wostand__bild, .wostand__balken) { break-inside: avoid; } .wostand svg, .wostand__farben i, .wostand__balken li { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .wostand__kurve i { border-color: #000 !important; background: #fff !important; } }
 
 /* ---------- Heißt einer wie du: alle Vornamen ---------- */
-.heisst :is(ol, ul) { list-style: none; } .heisst > section { padding: 2.75rem var(--seite) 3rem; } .heisst:not(.ist-bereit) .mit-js { display: none; }
-@media (scripting: enabled) { .heisst:not(.ist-bereit) .mit-js { display: block; visibility: hidden; } }
+.heisst :is(ol, ul) { list-style: none; } .heisst > section { padding: 2.75rem var(--seite) 3rem; } .heisst:not(.ist-bereit) :is(.mit-js, .mit-js-satz) { display: none; }
+@media (scripting: enabled) { .heisst:not(.ist-bereit) .mit-js { display: block; visibility: hidden; } .heisst:not(.ist-bereit) .mit-js-satz { display: inline; visibility: hidden; } }
 @media (scripting: enabled) and (min-width: 60rem) { .heisst:not(.ist-bereit) .heisst__form { display: grid; } }
 .heisst__kopf { padding: 2rem var(--seite) 2.75rem; } .heisst h1 { font-size: min(var(--g8), 13.5vw); text-wrap: balance; } .heisst__kopf .titelkopf__satz { max-width: 33em; margin-top: 1rem; font-size: var(--t4); line-height: 1.5; color: var(--grau); }
 .heisst__form { margin-top: 2rem; scroll-margin-top: calc(var(--leiste) + 1rem); } .heisst__form label { display: block; font: 900 var(--g5)/1.05 var(--titel); }
@@ -5987,7 +6006,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .heisst__leute li, .heisst__liste dl > div, .heisst__zeiten li { grid-template-columns: minmax(0, 1fr); } .heisst__leute .gesicht { display: none; } .heisst__zeiten li p { text-align: left; } .heisst__achse span:nth-child(even) { display: none; } .heisst__sippen p > span { white-space: normal; } }
 @media (forced-colors: active) { .heisst__feld { border: 1px solid CanvasText; } .heisst__zeiten svg { forced-color-adjust: none; background-color: #fff; } .heisst__wand .ist-heute { text-decoration: underline; } .heisst__form input { border: 2px solid CanvasText; } .heisst__form input:focus { outline: 3px solid Highlight; } }
 @media (prefers-reduced-motion: reduce) { .heisst__wand li { transition: none; } }
-@media print { .heisst :is(.heisst__kopf, section) { padding: 1rem 0 0 !important; background: none !important; color: #000; } .heisst .mit-js, .heisst__teilen { display: none !important; } .heisst :is(h1, h2, h3, p, span, a, b, small, li, dt, dd) { color: #000 !important; } .heisst .heisst__feld { background: none; } .heisst__feld { border: 1px solid #000; } .heisst__reihe, .heisst__zeiten li, .heisst__sippen li { break-inside: avoid; } .heisst__wand { font-size: .9rem; } .heisst :is(.heisst__farbe, .heisst__wand .ist-heute) { color: #00803c !important; } .heisst__wand .ist-jahr { border: 1px solid #000; background: none; } .heisst__elf figure { max-width: 11rem; } .heisst__leer { border-color: #000; } .heisst__zeiten svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media print { .heisst :is(.heisst__kopf, section) { padding: 1rem 0 0 !important; background: none !important; color: #000; } .heisst :is(.mit-js, .mit-js-satz), .heisst__teilen { display: none !important; } .heisst :is(h1, h2, h3, p, span, a, b, small, li, dt, dd) { color: #000 !important; } .heisst .heisst__feld { background: none; } .heisst__feld { border: 1px solid #000; } .heisst__reihe, .heisst__zeiten li, .heisst__sippen li { break-inside: avoid; } .heisst__wand { font-size: .9rem; } .heisst :is(.heisst__farbe, .heisst__wand .ist-heute) { color: #00803c !important; } .heisst__wand .ist-jahr { border: 1px solid #000; background: none; } .heisst__elf figure { max-width: 11rem; } .heisst__leer { border-color: #000; } .heisst__zeiten svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
 /* ---------- Samstag, halb vier: der Stundenplan mit allen Anstoßzeiten ---------- */
 .stundenplan { --s: var(--gruen); --u: var(--remis); --n: var(--schwarz); } .stundenplan :is(ol, ul) { list-style: none; } .stundenplan > section { padding: 2.75rem var(--seite) 3rem; } .stundenplan:not(.ist-bereit) :is(.mit-js, .mit-js-satz) { display: none; }
@@ -6011,7 +6030,7 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 .stundenplan__tasten { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .6rem; } .stundenplan__tasten button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; font: 600 var(--t3)/1.3 var(--text); text-decoration: underline; text-underline-offset: .2em; } .stundenplan__status { min-height: 1.5em; font-size: var(--t2); color: var(--d-text); overflow-wrap: anywhere; }
 .stundenplan > section p:not(.stundenplan__balken, .stundenplan__achse) { max-width: 38em; line-height: 1.6; } .stundenplan h2.ueberschrift + p:not(.unterzeile) { margin-top: 1rem; } .stundenplan > section p + p { margin-top: .8rem; }
 .stundenplan :is(.stundenplan__abend, .stundenplan__frueher, .stundenplan__morgen) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-.stundenplan__drei { display: grid; gap: 1.5rem; } .stundenplan__drei h3 { font: 700 var(--t3)/1.3 var(--text); } .stundenplan__drei b { font: 900 min(var(--g6), 3.6rem)/1 var(--titel); } .stundenplan__drei > div { padding-top: .8rem; border-top: 3px solid var(--schwarz); } .stundenplan__drei p:first-of-type { margin-top: .3rem; }
+.stundenplan__drei { display: grid; gap: 1.75rem; } .stundenplan__drei h3 { font: 700 var(--t3)/1.3 var(--text); } .stundenplan__drei b { flex: none; font: 900 min(var(--g6), 3.6rem)/1 var(--titel); } .stundenplan__drei > div { display: grid; gap: 1rem; padding-top: .8rem; border-top: 3px solid var(--schwarz); } .stundenplan__drei p { display: flex; gap: .75rem; align-items: center; } .stundenplan__drei p span { max-width: 10em; font-size: var(--t3); line-height: 1.3; }
 .stundenplan__balken { display: flex; gap: 2px; margin-top: .5rem !important; } .stundenplan__balken > span { flex: var(--w) 1 0; min-width: 1.6em; padding: .3rem 0 .25rem; background: var(--f); font: 900 var(--g1)/1 var(--titel); text-align: center; font-variant-numeric: tabular-nums; } .stundenplan__balken > :is(.ist-s, .ist-n) { color: #fff; }
 .stundenplan > .stundenplan__frueher { background: var(--hell); } .stundenplan__saeulen { height: 15rem; } .stundenplan__saeulen svg { display: block; width: 100%; height: 100%; } .stundenplan .tag-0 { --f: var(--schwarz); } .stundenplan .tag-1 { --f: #77867e; } .stundenplan .tag-2 { --f: #b3beb7; } .stundenplan .tag-3 { --f: #fff; } .stundenplan__saeulen path { fill: var(--f); } .stundenplan__achse { position: relative; height: 1.5em; margin-top: .4rem; font-size: var(--t2); color: var(--grau); } .stundenplan__achse span { position: absolute; left: calc((var(--x) + .5) * 100% / var(--n)); transform: translateX(-50%); }
 .stundenplan__frueher figcaption { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .7rem; font-size: var(--t2); } .stundenplan__frueher figcaption span::before { content: ""; display: inline-block; width: .85em; height: .85em; margin-right: .45em; background: var(--f); box-shadow: 0 0 0 1px var(--grau); }

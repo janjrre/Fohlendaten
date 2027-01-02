@@ -1522,6 +1522,14 @@ $t_st = array();
 $t_rg = dct_regale();
 array_walk_recursive( $t_rg, function ( $slug ) use ( &$t_st ) { $t_st[] = $slug; } );
 $pruefe( 'Archiv: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', array( array_diff( array_column( dct_werkzeuge(), 'slug' ), $t_st ), array_diff_assoc( $t_st, array_unique( $t_st ) ) ), array( array(), array() ) );
+$t_rz = array_filter( array_map( fn( $w ) => html_entity_decode( dct_werkzeug_fund( $w ) ), array_filter( array_column( dct_werkzeuge(), null, 'slug' ), fn( $w ) => ! in_array( $w['slug'], array( 'jedes-spiel', 'geschichte', 'prognose', 'spieler', 'fotos', 'raetsel' ), true ) ) ), fn( $x ) => mb_strlen( $x ) > 60 || str_ends_with( $x, '.' ) || ! trim( $x ) );
+$pruefe( 'Archiv: Jede Zeile ist kurz und endet ohne Punkt', array_diff_key( $t_rz, array( 'transfers' => 1 ) ), array() );
+$t_rs = dct_archiv_register() . dct_stoebern_regal( 'dunkel', dct_regale()['archiv'] ) . dct_stoebern_regal( 'hell', dct_regale()['saison'], 'Diese Saison', 2 ) . dct_stoebern_regal( 'gruen', dct_regale()['raten'], 'Raten und nachlesen', 1 );
+preg_match_all( '~href="#([^"]+)"~', $t_rs, $t_ra );
+preg_match_all( '~<section class="fach" id="([^"]+)"~', $t_rs, $t_rb );
+$pruefe( 'Archiv: Der Sprung oben führt zu jedem Fach, in derselben Reihenfolge', $t_ra[1], $t_rb[1] );
+$pruefe( 'Archiv: Jede Seite steht dort genau einmal', array_keys( array_filter( array_column( dct_werkzeuge(), 'url', 'slug' ), fn( $u ) => 1 !== substr_count( $t_rs, '<h3><a href="' . esc_url( $u ) . '"' ) ) ), array() );
+$pruefe( 'Archiv: Zu jedem Foto neben den Spielen gibt es die Spielseite', dct_lager() ? array_filter( DCT_FACH_SPIELE, fn( $id ) => ! isset( dct_lager()[ $id ] ) || ! ( dct_zettel_am( (int) strtotime( dct_lager()[ $id ]['tag'] . ' 12:00' ), true ) ?: dct_zettel_am( (int) strtotime( dct_lager()[ $id ]['tag'] . ' 12:00' ), false ) ) ) : array(), array() );
 $t_sd = array_map( fn( $t ) => array_merge( array( 'jedes-spiel', 'geburtstag', 'deine-spiele' ), dct_stoebern_drei( $t ) ), range( 0, 365 ) );
 $pruefe( 'Startseite: An jedem Tag sechs verschiedene Kacheln, und jede gibt es', array( array_keys( array_filter( $t_sd, fn( $d ) => 6 !== count( array_unique( $d ) ) ) ), array_values( array_diff( array_unique( array_merge( ...$t_sd ) ), $t_st ) ) ), array( array(), array() ) );
 // Der Kader jeder Spielzeit: genug Leute, Tor und Abwehr besetzt, der Jüngste ist wirklich jünger als der Älteste.
@@ -1781,7 +1789,13 @@ foreach ( DCT_VORNAMEN_SIPPEN as $t_vn_n => $t_vn_x ) {
 $pruefe( 'Vornamen: Kein Name gehört zu zwei Familien, und keiner steht doppelt', array_filter( $t_vn_d, fn( $x ) => count( $x ) > 1 ), array() );
 $pruefe( 'Vornamen: Jede Familie hat einen Gladbacher', count( $t_vn_f ), count( DCT_VORNAMEN_SIPPEN ) );
 $t_vn_k = dct_vornamen_js();
-$pruefe( 'Vornamen: Das Skript kennt alle und findet für jeden eine Seite', array( count( $t_vn_k['leute'] ), array_filter( $t_vn_k['leute'], fn( $x ) => '' === $x[0] || '' === $x[1] || '' === $x[2] || ! str_starts_with( $x[6], '/' ) && ! str_starts_with( $x[6], '?' ) ) ), array( count( dct_gladbacher() ), array() ) );
+$pruefe( 'Vornamen: Das Skript kennt alle und findet für jeden eine Seite', array( count( $t_vn_k['leute'] ), array_filter( $t_vn_k['leute'], fn( $x ) => '' === $x[0] || '' === $x[2] || str_contains( $x[1], $x[0] ) || ! str_starts_with( $x[6], '/' ) && ! str_starts_with( $x[6], '?' ) ) ), array( count( dct_gladbacher() ), array() ) );
+$pruefe( 'Vornamen: Nur wer unter einem Namen spielte, steht ohne Nachnamen da', array_values( array_map( fn( $e ) => $e['n'], array_filter( dct_gladbacher(), fn( $e ) => '' === dct_vornamen_nach( $e ) ) ) ), array_values( array_map( fn( $e ) => $e['n'], array_filter( dct_gladbacher(), fn( $e ) => ! str_contains( $e['n'], ' ' ) ) ) ) );
+$pruefe( 'Vornamen: Bei Zé António steht der Name nicht doppelt', dct_vornamen_nach( dct_gladbacher()['ze-antonio'] ), 'António' );
+$pruefe( 'Vornamen: Karlheinz zählt wie Karl-Heinz', array( dct_vornamen_teile( 'Karlheinz' ), dct_vornamen_teile( 'Karl-Heinz' ), dct_vornamen_teile( 'Karl' ), isset( array_column( $t_vn_f, 2, 0 )['Heinrich']['Karlheinz'] ) ), array( array( 'Karl', 'Heinz' ), array( 'Karl', 'Heinz' ), array( 'Karl' ), true ) );
+$pruefe( 'Vornamen: Hinter jedem Rufnamen steht ein Gladbacher', array_filter( DCT_VORNAMEN_RUFNAMEN, fn( $x ) => array_diff( explode( ' ', $x ), array_merge( array_keys( $t_vn ), array( 'Georg' ) ) ) ), array() );
+$pruefe( 'Vornamen: Und kein Rufname steht schon in der Liste', array_intersect( array_keys( DCT_VORNAMEN_RUFNAMEN ), array_merge( array_keys( $t_vn ), array_keys( $t_vn_d ) ) ), array() );
+$pruefe( 'Vornamen: Jede Spielerin, die auf der Seite der Frauen vorkommt, ist dabei', array_diff( array( 'Sarah Abu Sabbah', 'Sarah Schmitz', 'Emily Tichelkamp', 'Mia Giesen', 'Jil Frehse', 'Luca Graf', 'Yvonne Zielinski', 'Kerstin Bogenschütz' ), array_keys( DCT_VORNAMEN_FRAUEN ) ), array() );
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
 
 // „Samstag, halb vier“: jedes Ligaspiel seit 2009 steht in genau einem Feld, und die Sätze folgen aus den Zahlen.
@@ -1807,8 +1821,9 @@ $t_an_v = array_slice( array_keys( $t_an_g ), 0, 4 );
 sort( $t_an_v );
 $pruefe( 'Anstoß: Diese vier standen am häufigsten unter den ersten vier', array( $t_an_v, array_values( $t_an_g )[3] > array_values( $t_an_g )[4] ), array( DCT_ANSTOSS_GROSSE, true ) );
 $t_an_t = dct_anstoss_topspiel();
-$pruefe( 'Anstoß: Die drei Gruppen überschneiden sich nicht', count( $t_an_t[0] ) + count( $t_an_t[1] ), count( $t_an_p['samstag-halb-sieben'] ) );
-$pruefe( 'Anstoß: Die Überschrift zum Samstagabend', dct_anstoss_topspiel_text()[0], 'Um halb sieben liegt es am Gegner' );
+$pruefe( 'Anstoß: Die vier Gruppen überschneiden sich nicht', array( count( $t_an_t[0] ) + count( $t_an_t[2] ), array_sum( array_map( 'count', $t_an_t ) ) ), array( count( $t_an_p['samstag-halb-sieben'] ), count( $t_an ) ) );
+$pruefe( 'Anstoß: Was gegen die vier am Abend fehlt, steht dabei', array( preg_match( '/gegen diese vier mehr, (\d,\d\d) statt (\d,\d\d) Punkte\. Am Samstagabend musste die Mannschaft allerdings auch öfter zu ihnen hin, in (\d+) von (\d+) Spielen/', end( dct_anstoss_topspiel_text()[1] ), $t_an_m ), (int) ( $t_an_m[4] ?? 0 ) ), array( 1, count( $t_an_t[0] ) ) );
+$pruefe( 'Anstoß: Die Überschrift zum Samstagabend', dct_anstoss_topspiel_text()[0], 'Um halb sieben liegt es vor allem am Gegner' );
 $pruefe( 'Anstoß: Jedes Ligaspiel seit 1965 hat einen Wochentag', array( array_sum( array_map( 'array_sum', dct_anstoss_saisons() ) ), array_sum( array_map( fn( $w ) => count( $w[1] ), dct_anstoss_wochentage() ) ), dct_anstoss_saisons()[1965], dct_anstoss_saisons()[2007][0] ), array( count( dct_alle_spiele() ), count( dct_alle_spiele() ), array( 32, 0, 0, 2 ), 0 ) );
 $t_an_w = array();
 foreach ( dct_anstoss_wochentage() as list( $t_an_n, $t_an_l, $t_an_x ) ) {

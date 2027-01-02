@@ -88,11 +88,68 @@ const DCT_VORNAMEN_FRAUEN = array(
 	'Isabel Schenk'          => 'ab 2017',
 	'Madita Giehl'           => 'ab 2018',
 	'Vanessa Fürst'          => '2018/19',
+	'Sarah Abu Sabbah'       => '2020/21',
+	'Sarah Schmitz'          => '2022/23',
+	'Emily Tichelkamp'       => '2022/23',
+	'Jil Frehse'             => '2024/25',
+	'Yvonne Zielinski'       => 'ab 2024',
+	'Luca Graf'              => '2026/27',
+	'Mia Giesen'             => '2026/27',
+);
+
+/** Wie man sich am Stammtisch vorstellt: kurze Form => die Namen dahinter. */
+const DCT_VORNAMEN_RUFNAMEN = array(
+	'Olli'     => 'Oliver',
+	'Micha'    => 'Michael',
+	'Michi'    => 'Michael',
+	'Mischa'   => 'Michael',
+	'Basti'    => 'Sebastian',
+	'Flo'      => 'Florian',
+	'Tobi'     => 'Tobias',
+	'Manni'    => 'Manfred',
+	'Matze'    => 'Matthias',
+	'Kalle'    => 'Karl Karl-Heinz',
+	'Kalli'    => 'Karl Karl-Heinz',
+	'Hansi'    => 'Hans',
+	'Wolle'    => 'Wolfgang',
+	'Jogi'     => 'Joachim',
+	'Siggi'    => 'Siegfried',
+	'Hotte'    => 'Horst',
+	'Didi'     => 'Dieter Dietmar',
+	'Günni'    => 'Günter',
+	'Nobby'    => 'Norbert',
+	'Winnie'   => 'Winfried',
+	'Ralle'    => 'Ralf',
+	'Klausi'   => 'Klaus',
+	'Dani'     => 'Daniel',
+	'Fabi'     => 'Fabian',
+	'Phil'     => 'Philipp',
+	'Schorsch' => 'Georg',
 );
 
 /** Der Vorname, unter dem einer spielte: „Hans-Jörg“, bei „Raffael“ der ganze Name. */
 function dct_vorname( $name ) {
 	return explode( ' ', $name )[0];
+}
+
+/** Der Nachname, auch bei „Zé António“. Leer, wenn einer nur unter einem Namen spielte wie Dante. */
+function dct_vornamen_nach( $e ) {
+	$vor  = dct_vorname( $e['n'] );
+	$nach = dct_gladbacher_nach( $e );
+	return $vor === $nach ? '' : ( str_starts_with( $nach, "$vor " ) ? substr( $nach, strlen( $vor ) + 1 ) : $nach );
+}
+
+/** Die Namen in einem Doppelnamen. „Karlheinz“ zählt wie „Karl-Heinz“. */
+function dct_vornamen_teile( $form ) {
+	return array_map( fn( $t ) => mb_strtoupper( mb_substr( $t, 0, 1 ) ) . mb_substr( $t, 1 ), explode( '-', preg_replace( '/^(Karl|Hans|Heinz|Klaus|Franz|Ernst)(heinz|dieter|georg|jörg|jürgen|peter|josef|werner|joachim|günter|günther)$/u', '$1-$2', $form ) ) );
+}
+
+/** Ob einer heute im Kader steht. Wer nur verliehen ist, hat zwar kein Ende in der Liste, ist aber nicht da. */
+function dct_vornamen_da( $e ) {
+	static $kader = null;
+	$anders       = dct_gladbacher_kader();
+	$kader      ??= array_intersect( array_map( fn( $id ) => $anders[ $id ] ?? $id, array_keys( dct_gladbacher() ) ), array_keys( dct_spieler_alle() ) );
+	return null === end( $e['z'] )[1] && ( count( $kader ) < 11 || in_array( $anders[ $e['id'] ] ?? $e['id'], $kader, true ) );
 }
 
 /** Alle Vornamen in der Reihenfolge, in der sie zu Gladbach kamen: Name => die Einträge, der früheste zuerst. */
@@ -118,7 +175,7 @@ function dct_vornamen_haeufig() {
 
 /** Ob einer mit diesem Namen heute im Kader steht. */
 function dct_vornamen_heute( $leute ) {
-	return (bool) array_filter( $leute, fn( $e ) => null === end( $e['z'] )[1] );
+	return (bool) array_filter( $leute, 'dct_vornamen_da' );
 }
 
 /** Die Stufe der Schrift im großen Bild, 1 bis 6. */
@@ -196,7 +253,7 @@ function dct_vornamen_elf_text() {
 function dct_vornamen_zeiten() {
 	$aus = array();
 	foreach ( dct_vornamen() as $name => $leute ) {
-		if ( count( $leute ) < DCT_VORNAMEN_REIHE && ! ( count( $leute ) > 2 && count( array_filter( $leute, fn( $e ) => null === end( $e['z'] )[1] ) ) > 1 ) ) {
+		if ( count( $leute ) < DCT_VORNAMEN_REIHE && ! ( count( $leute ) > 2 && count( array_filter( $leute, 'dct_vornamen_da' ) ) > 1 ) ) {
 			continue;
 		}
 		$bahnen = array();
@@ -207,7 +264,7 @@ function dct_vornamen_zeiten() {
 				while ( isset( $bahnen[ $b ] ) && end( $bahnen[ $b ] )[1] > $z[0] ) {
 					++$b;
 				}
-				$bahnen[ $b ][] = array( $z[0], max( $bis, $z[0] + 1 ), null === $z[1] );
+				$bahnen[ $b ][] = array( $z[0], max( $bis, $z[0] + 1 ), null === $z[1] && dct_vornamen_da( $e ) );
 			}
 		}
 		$aus[] = array( $name, $leute, $bahnen );
@@ -251,7 +308,7 @@ function dct_vornamen_sippen() {
 		$maenner = array_unique( explode( ' ', $formen[0] ) );
 		$da      = array();
 		foreach ( dct_vornamen_haeufig() as $form => $n ) {
-			if ( array_intersect( explode( '-', $form ), $maenner ) ) {
+			if ( array_intersect( dct_vornamen_teile( $form ), $maenner ) ) {
 				$da[ $form ] = $n;
 			}
 		}
@@ -269,7 +326,7 @@ function dct_vornamen_js() {
 	$leute = array();
 	foreach ( dct_vornamen() as $gruppe ) {
 		foreach ( $gruppe as $e ) {
-			$leute[] = array( $e['n'], dct_gladbacher_nach( $e ), dct_gladbacher_zeit( $e ), dct_gladbacher_position( $e ), $bogen['wer'][ $e['id'] ] ?? -1, (int) $e['sp'], str_replace( home_url(), '', dct_gladbacher_url( $e['id'] ) ) );
+			$leute[] = array( $e['n'], dct_vornamen_nach( $e ), dct_gladbacher_zeit( $e ), dct_gladbacher_position( $e ), $bogen['wer'][ $e['id'] ] ?? -1, (int) $e['sp'], str_replace( home_url(), '', dct_gladbacher_url( $e['id'] ) ) );
 		}
 	}
 	$spieler = array_column( dct_gladbacher(), 'n' );
@@ -295,6 +352,8 @@ function dct_vornamen_js() {
 		'leute'  => $leute,
 		'dazu'   => $dazu,
 		'sippen' => $sippen,
+		'ruf'    => array_map( fn( $x ) => explode( ' ', $x ), DCT_VORNAMEN_RUFNAMEN ),
+		'frauen' => count( DCT_VORNAMEN_FRAUEN ),
 		'heim'   => home_url(),
 		'bogen'  => $bogen ? array( $bogen['url'], $bogen['spalten'], $bogen['zeilen'] ) : null,
 	);

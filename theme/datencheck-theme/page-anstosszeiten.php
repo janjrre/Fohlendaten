@@ -78,8 +78,8 @@ while ( have_posts() ) :
 			</div>
 		</div>
 			<?php
-			list( $dct_gross, $dct_klein, $dct_sonst ) = array_map( 'dct_anstoss_bilanz', dct_anstoss_topspiel() );
-			list( $dct_t, $dct_s )                     = dct_anstoss_topspiel_text();
+			$dct_vier = array_map( 'dct_anstoss_bilanz', dct_anstoss_topspiel() );
+			list( $dct_t, $dct_s ) = dct_anstoss_topspiel_text();
 			?>
 		<section class="stundenplan__abend" aria-labelledby="s-abend">
 			<div>
@@ -87,8 +87,16 @@ while ( have_posts() ) :
 				<?php foreach ( $dct_s as $dct_x ) : ?><p><?php echo esc_html( $dct_x ); ?></p><?php endforeach; ?>
 			</div>
 			<div class="stundenplan__drei">
-				<?php foreach ( array( array( 'Samstagabend gegen ' . dct_aufzaehlung( DCT_ANSTOSS_GROSSE ), $dct_gross ), array( 'Samstagabend gegen alle anderen', $dct_klein ), array( 'Alle anderen zu den übrigen Zeiten', $dct_sonst ) ) as list( $dct_w, $dct_b ) ) : ?>
-				<div><h3><?php echo esc_html( $dct_w ); ?></h3><p><b><?php echo esc_html( dct_anstoss_zahl( $dct_b[3] ) ); ?></b> Punkte im Schnitt</p><?php echo dct_anstoss_balken( $dct_b ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></div>
+				<?php foreach ( array( 'Gegen ' . dct_aufzaehlung( DCT_ANSTOSS_GROSSE ), 'Gegen alle anderen' ) as $dct_i => $dct_w ) : ?>
+				<div>
+					<h3><?php echo esc_html( $dct_w ); ?></h3>
+					<?php
+					foreach ( array( 'am Samstagabend', 'zu den übrigen Zeiten' ) as $dct_k => $dct_wann ) :
+						$dct_b = $dct_vier[ 2 * $dct_i + $dct_k ];
+						?>
+					<div><p><b><?php echo esc_html( dct_anstoss_zahl( $dct_b[3] ) ); ?></b> <span>Punkte im Schnitt <?php echo esc_html( $dct_wann ); ?></span></p><?php echo dct_anstoss_balken( $dct_b ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></div>
+					<?php endforeach; ?>
+				</div>
 				<?php endforeach; ?>
 			</div>
 		</section>

@@ -28,7 +28,7 @@ while ( have_posts() ) :
 		</div>
 		<section class="heisst__bild" aria-labelledby="h-wand">
 			<h2 class="ueberschrift" id="h-wand"><?php echo esc_html( 'Von ' . array_key_first( $dct_alle ) . ' bis ' . array_key_last( $dct_alle ) ); ?></h2>
-			<p><?php echo esc_html( 'Alle Vornamen in der Reihenfolge, in der sie zu Gladbach kamen. Je größer, desto öfter.' ); ?> <span class="heisst__farbe">Grün: So heißt heute noch einer im Kader.</span></p>
+			<p><?php echo esc_html( 'Alle Vornamen in der Reihenfolge, in der sie zu Gladbach kamen. Je größer, desto öfter.' ); ?> <span class="mit-js-satz">Tipp auf einen Namen, dann steht oben, wer so hieß.</span> <span class="heisst__farbe">Grün: So heißt heute noch einer im Kader.</span></p>
 			<?php echo dct_vornamen_wand(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 			<?php
@@ -93,14 +93,14 @@ while ( have_posts() ) :
 				?>
 				<dl>
 					<?php foreach ( $dct_abc as $dct_n => $dct_leute ) : ?>
-					<div><dt><?php echo esc_html( $dct_n ); ?></dt><dd><?php echo implode( ', ', array_map( fn( $e ) => dct_gladbacher_link( $e, dct_gladbacher_nach( $e ) ), $dct_leute ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div>
+					<div><dt><?php echo esc_html( $dct_n ); ?></dt><dd><?php echo implode( ', ', array_map( fn( $e ) => dct_gladbacher_link( $e, dct_vornamen_nach( $e ) ? dct_vornamen_nach( $e ) : 'spielte ohne Nachnamen' ), $dct_leute ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div>
 					<?php endforeach; ?>
 				</dl>
 			</details>
 		</section>
 		<section class="heisst__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Gezählt wird der Name, unter dem einer spielte: Jupp statt Josef, Berti statt Hans-Hubert. Dabei sind alle Spieler, die bei uns eine <a href="<?php echo esc_url( dct_seite_url( 'gladbacher' ) ); ?>">eigene Seite</a> haben. Von den Frauen sind noch keine ganzen Listen frei zu haben, deshalb findet die Suche dort erst neun Namen.</p>
+			<p class="klein">Gezählt wird der Name, unter dem einer spielte: Jupp statt Josef, Berti statt Hans-Hubert. Dabei sind alle Spieler, die bei uns eine <a href="<?php echo esc_url( dct_seite_url( 'gladbacher' ) ); ?>">eigene Seite</a> haben. Von den Frauen sind noch keine ganzen Listen frei zu haben, deshalb findet die Suche dort erst <?php echo esc_html( dct_zahlwort( count( DCT_VORNAMEN_FRAUEN ) ) ); ?> Namen.</p>
 			<p class="klein">Welche Namen zusammengehören, steht in den Artikeln der <a href="https://de.wikipedia.org/wiki/Kategorie:M%C3%A4nnlicher_Vorname" rel="noopener">Wikipedia zu den Vornamen</a>. <?php echo wp_kses_post( dct_gladbacher_quelle( null, false ) ); ?></p>
 		</section>
 		<?php else : ?>

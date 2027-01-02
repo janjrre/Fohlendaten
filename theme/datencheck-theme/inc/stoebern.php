@@ -413,179 +413,231 @@ function dct_stoebern_kacheln( $welche = array(), $ebene = 'h2', $klasse = '' ) 
 }
 
 /**
- * Was auf der Seite gerade zu finden ist, in ein bis zwei Sätzen aus den Daten. Ohne Daten steht dort, was sie kann.
+ * Was auf der Seite gerade zu finden ist, kurz genug für eine Zeile am Handy und aus den Daten. Ohne Daten steht dort, was sie kann.
+ * Die sechs mit großem Bild haben Platz für ein, zwei Sätze.
  */
 function dct_werkzeug_fund( $w ) {
-	$mal = 'dct_mal';
+	$mal  = 'dct_mal';
+	$zahl = fn( $n ) => number_format( $n, 0, ',', '.' );
 	switch ( $w['slug'] ) {
+		// Groß.
+		case 'jedes-spiel':
+			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . $zahl( count( dct_alle_spiele() ) ) . ' Kästchen, und jedes kannst du antippen.';
+		case 'geschichte':
+			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.';
 		case 'prognose':
 			$p = dct_prognose();
 			return $p ? 'Gerade steht der direkte Abstieg bei ' . dct_hundert( $p['vereine'][ DCT_VEREIN ]['ab'] ) . "\u{a0}Prozent. Dazu, was jedes Spiel ändert und wem du am Wochenende die Daumen drückst." : $w['text'];
-		case 'transfers':
-			$t = dct_transfers_kurz();
-			return $t && $t['fazit'] ? $t['fazit'] . ' Alle Namen mit Einschätzung und Quellen.' : $w['text'];
 		case 'spieler':
 			return dct_spieler_spitze() . ' Alle ' . count( dct_spieler_daten()['spieler'] ) . ' Profis mit ' . dct_spieler_was() . '.';
+		case 'fotos':
+			$a = dct_album();
+			return $a ? count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ) . ': der Bökelberg in der Kiesgrube, der UEFA-Cup in Enschede, das letzte Heimspiel vor dem Abstieg.' : $w['text'];
+		case 'raetsel':
+			return 'Eine Kurve, ein Jahr. Erkennst du die Saison? Dazu jeden Tag ein Gesicht und ein Torjäger.';
+		// Diese Saison.
+		case 'transfers':
+			$t = dct_transfers_kurz();
+			return $t && $t['fazit'] ? rtrim( $t['fazit'], '.' ) : 'Wer kommt, wer geht, mit allen Quellen';
 		case 'vergleich':
 			$z = dct_spieler_paare();
-			return ( $z ? dct_spieler_ganz( $z[0][0] ) . ' oder ' . dct_spieler_ganz( $z[0][1] ) . '? ' : '' ) . $w['text'] . '.';
+			return $z ? dct_spieler_ganz( $z[0][0] ) . ' oder ' . dct_spieler_ganz( $z[0][1] ) . '?' : $w['text'];
+		case 'spieltag':
+			return 'Alle Stände und was sie heißen';
 		case 'abpfiff':
 			$l = dct_liga();
-			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) . '. Stell die Uhr selbst.' : $w['text'];
+			return $l ? dct_abpfiff_satz( $l, dct_abpfiff_minute( $l ) ) : $w['text'];
 		case 'rettungsrechner':
 			$z = dct_ziel( array_filter( dct_grenzen() ) );
-			return "{$z[0]} Punkte reichten in {$z[1]} von " . count( array_filter( dct_grenzen() ) ) . ' Jahren zum Klassenerhalt. Tipp das Restprogramm und schau, wo Gladbach landet.';
+			return "{$z[0]} Punkte reichten in {$z[1]} von " . count( array_filter( dct_grenzen() ) ) . ' Jahren';
 		case 'deine-elf':
 			$n = dct_naechstes_spiel();
 			return $n ? 'Wen würdest du ' . dct_gegen( $n ) . ' aufstellen?' : $w['text'];
-		case 'duelle':
-			$b = array_map( 'dct_bilanz', dct_duell_vereine() );
-			$s = array_map( fn( $x ) => $x[0], $b );
-			$n = array_map( fn( $x ) => $x[2], $b );
-			return 'Am häufigsten gewann Gladbach gegen ' . dct_gegner_den( (string) array_search( max( $s ), $s, true ) ) . ', nämlich ' . $mal( max( $s ) ) . '. Am häufigsten verloren hat es gegen ' . dct_gegner_den( (string) array_search( max( $n ), $n, true ) ) . ', ' . $mal( max( $n ) ) . '.';
+		case 'stadionheft':
+			$n = dct_heft_spiel();
+			return $n ? 'Das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $n ) ) . ' zum Falten' : 'Das nächste Spiel zum Falten';
+		// Spieler und Trainer.
+		case 'gladbacher':
+			return dct_gladbacher() ? count( dct_gladbacher() ) . ' Spieler, jeder mit eigener Seite' : $w['text'];
+		case 'torjaeger':
+			$t = current( dct_torjaeger() );
+			return $t ? $t['name'] . ' vorn mit ' . $t['liga'] . ' Ligatoren' : $w['text'];
+		case 'vornamen':
+			$n = dct_vornamen_haeufig();
+			return $n ? dct_mal( current( $n ), true ) . ' ' . key( $n ) . ', ' . dct_mal( array_values( $n )[1] ) . ' ' . array_keys( $n )[1] : $w['text'];
+		case 'jahrhundertelf':
+			return 'Die Wahl der Fans, und du darfst tauschen';
+		case 'geburtsorte':
+			$n = array_reverse( dct_wiege_liste(), true );
+			return $n ? count( array_filter( $n, fn( $e ) => 0 === $e['km'] ) ) . ' aus der Stadt, ' . ( 1 === count( array_keys( array_column( $n, 'o' ), current( $n )['o'], true ) ) ? 'einer' : 'mancher' ) . ' aus ' . current( $n )['o'] : $w['text'];
+		case 'kamen-und-gingen':
+			$n = count( dct_wechsel_muenchen()[1] );
+			return $n ? dct_mal( $n, true ) . ' ging es nach München' : $w['text'];
+		case 'ueber-ecken':
+			$n = dct_ecken_ringe( DCT_ECKEN_MITTE );
+			return $n ? 'Von ' . dct_gladbacher()[ DCT_ECKEN_MITTE ]['n'] . ' aus nie mehr als ' . dct_zahlwort( max( array_keys( $n ) ) ) : $w['text'];
+		case 'ausgerechnet':
+			$n = array_map( 'count', dct_ausger_schuetzen() );
+			arsort( $n );
+			return $n ? dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' traf ' . dct_mal( current( $n ) ) . ' gegen uns' : $w['text'];
+		case 'nationalspieler':
+			$n = dct_nation_liste();
+			return $n ? count( $n ) . ' für ihr Land, ' . count( array_filter( $n, fn( $e ) => $e['d'] ) ) . ' davon für Deutschland' : $w['text'];
+		case 'wm-und-em':
+			$e = dct_turniere_wer();
+			return $e ? count( $e ) . ' fuhren mit, ' . dct_gladbacher()[ key( $e ) ]['n'] . ' ' . dct_mal( count( current( $e ) ) ) : $w['text'];
+		case 'juengste-torschuetzen':
+			$j = dct_fohlen_rang( 1 );
+			$j = reset( $j );
+			return $j ? $j[0]['n'] . ' traf mit ' . dct_gladbacher_alter( $j[0]['g'], $j[1][1] ) . ' Jahren' : $w['text'];
 		case 'trainer':
 			$n = array();
 			foreach ( dct_trainer_amtszeiten() as $a ) {
 				$n[ $a['name'] ] = ( $n[ $a['name'] ] ?? 0 ) + count( $a['spiele'] );
 			}
 			arsort( $n );
-			return key( $n ) . ' saß bei ' . reset( $n ) . ' Ligaspielen auf der Bank, länger als jeder andere. Dazu die Bilanz von allen, die danach kamen.';
-		case 'jedes-spiel':
-			return 'Vom 1:1 in Neunkirchen 1965 bis heute: ' . number_format( count( dct_alle_spiele() ), 0, ',', '.' ) . ' Kästchen, und jedes kannst du antippen.';
-		case 'minute-fuer-minute':
-			$m = dct_minuten_warten( 1 )[0];
-			return 'In der ' . $m . '. Minute traf Gladbach zuletzt ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] ) . '. Alle Ligatore, nach der Uhr sortiert.';
-		case 'gladbacher':
-			$e = dct_gladbacher();
-			usort( $e, fn( $a, $b ) => $b['sp'] <=> $a['sp'] );
-			return $e ? count( $e ) . ' Namen, von ' . $e[0]['n'] . ' mit ' . $e[0]['sp'] . ' Ligaspielen bis zu denen, die nur einmal ran durften. Jeder hat seine eigene Seite.' : $w['text'] . '.';
+			return key( $n ) . ', ' . reset( $n ) . ' Ligaspiele';
+		case 'praesidenten-und-manager':
+			return 'Wer den Verein seit 1949 führte';
+		// Spiele und Gegner.
 		case 'rekorde':
 			$s = dct_rekord_hoechster();
-			return $s ? 'Vom ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' bis zu den Spielen, die schon verloren waren und dann doch nicht.' : $w['text'] . '.';
-		case 'schiedsrichter':
-			return 'Markus Merk pfiff 34-mal, und nur acht davon gewann Gladbach. Ob das an ihm lag, haben wir nachgerechnet.';
-		case 'praesidenten-und-manager':
-			return 'Zehn Präsidenten, neun Manager, zwölf Trikots: Seit 1949 liegt alles übereinander wie in einem Bohrkern.';
-		case 'jahrhundertelf':
-			return 'Kleff, Vogts, Netzer, Heynckes: Im Jahr 2000 wählten die Fans ihre beste Elf. Reus und Sommer kamen erst danach. Du darfst tauschen.';
-		case 'die-u23':
-			$n = count( dct_u23_spiele() );
-			return $n ? $n . ' Ligaspiele seit 1997, das höchste gewann die Zweite 11:0 gegen Teveren. Viermal wurde sie Erster, und einmal stand sie im DFB-Pokal.' : $w['text'] . '.';
-		case 'jugend':
-			$n = dct_jugend_anzahl();
-			return $n ? 'Die U17 holte 1981 und 2025 die deutsche Meisterschaft, beide Endspiele waren in Mönchengladbach. ' . $n . ' Spiele von U17 und U19 stehen schon drin.' : $w['text'] . '.';
-		case 'frauen':
-			$s = dct_frauen_spielzeiten();
-			return $s ? ucfirst( dct_mal( count( array_filter( array_column( $s, 'dann' ) ) ) ) ) . ' in ' . count( $s ) . ' Jahren ging es eine Liga rauf oder runter. Einmal mit ' . implode( ':', $s[2008]['tore'] ) . ' Toren, einmal mit ' . implode( ':', $s[2018]['tore'] ) . '.' : $w['text'] . '.';
-		case 'sammelalbum':
-			$p = dct_sammel_plaetze();
-			return dct_sammel_da( $p ) ? dct_sammel_da( $p ) . ' Gladbacher kleben schon drin, ' . ( count( $p ) - dct_sammel_da( $p ) ) . ' fehlen noch. Hast du einen von ihnen fotografiert?' : $w['text'] . '.';
-		case 'geburtsorte':
-			$n = array_reverse( dct_wiege_liste(), true );
-			return $n ? count( array_filter( $n, fn( $e ) => 0 === $e['km'] ) ) . ' sind in der Stadt geboren, ' . current( $n )['n'] . ' in ' . current( $n )['o'] . '. Jeder ist ein Punkt auf einer Karte, in deren Mitte Mönchengladbach liegt.' : $w['text'] . '.';
-		case 'ausgerechnet':
-			$n = array_map( 'count', dct_ausger_schuetzen() );
-			arsort( $n );
-			return $n ? array_sum( $n ) . '-mal traf in der Liga ein früherer oder späterer Gladbacher gegen uns. ' . dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' war es allein ' . dct_mal( current( $n ) ) . '.' : $w['text'] . '.';
-		case 'kalender':
-			return dct_tage_satz( dct_tage_heute() ) . ' Welcher Tag ist deiner?';
-		case 'vornamen':
-			$n = dct_vornamen_haeufig();
-			return $n ? dct_mal( current( $n ), true ) . ' ' . key( $n ) . ', ' . dct_mal( array_values( $n )[1] ) . ' ' . array_keys( $n )[1] . '. Und wie viele hießen wie du?' : $w['text'] . '.';
-		case 'anstosszeiten':
-			return dct_anstoss_fund( $w['text'] );
+			return $s ? 'Höchster Sieg: ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) : $w['text'];
 		case 'wo-stand-gladbach':
 			$n = dct_wostand_plaetze();
-			return ( $n[1] ?? 0 ) > 1 ? 'Nach jedem der ' . number_format( array_sum( $n ), 0, ',', '.' ) . ' Bundesligaspiele ein Tabellenplatz, alle in einem Bild. Am häufigsten war es Platz ' . array_keys( $n, max( $n ), true )[0] . '.' : $w['text'] . '.';
-		case 'zuschauer':
-			$z = dct_heim_zuschauer();
-			return isset( $z[1972], $z[2007] ) ? 'Als Gladbach 1973 den Pokal holte, kamen in der Liga im Schnitt ' . dct_zuschauer_zahl( $z[1972] ) . '. In der zweiten Liga waren es 2007/08 ' . dct_zuschauer_zahl( $z[2007] ) . '.' : $w['text'] . '.';
-		case 'wie-ging-das-aus':
-			$b = dct_ausgang_kurz( 45, 0, 1 );
-			return array_sum( $b ) ? 'Zur Pause lag Gladbach in ' . array_sum( $b ) . ' Ligaspielen 0:1 hinten. ' . dct_satzanfang( dct_zahlwort( $b[0] ) ) . ' davon hat es noch gewonnen.' : $w['text'] . '.';
-		case 'ewige-tabelle':
-			return dct_ewig() ? 'In der ewigen Tabelle der Bundesliga ist Gladbach ' . dct_platz_wort( dct_ewig_platz( array_key_last( dct_ewig() ) ), 0 ) . ', ' . dct_ewig_titel( DCT_EWIG_GEGNER, array_slice( dct_ewig_abstand( DCT_EWIG_GEGNER ), -1 )[0] ) . '.' : $w['text'] . '.';
+			return ( $n[1] ?? 0 ) > 1 ? 'Am häufigsten auf Platz ' . array_keys( $n, max( $n ), true )[0] : $w['text'];
 		case 'titelrennen':
-			$n = array_sum( array_map( fn( $p ) => count( array_keys( $p, 1, true ) ), dct_rennen_oben() ) );
-			return $n . '-mal war Gladbach nach einem Spieltag Erster der Bundesliga. Aus fünf dieser Jahre wurden Meisterschaften, 1978 fehlten am Ende drei Tore.';
-		case 'ueber-ecken':
-			$n = dct_ecken_ringe( DCT_ECKEN_MITTE );
-			return $n ? dct_gladbacher()[ DCT_ECKEN_MITTE ]['n'] . ' stand mit ' . $n[0] . ' anderen Gladbachern im Kader. Zu jedem übrigen sind es von ihm aus höchstens ' . dct_zahlwort( max( array_keys( $n ) ) ) . ' Ecken.' : $w['text'] . '.';
-		case 'nationalspieler':
-			$n = dct_nation_liste();
-			return $n ? count( $n ) . ' Gladbacher spielten für ihr Land, ' . count( array_filter( $n, fn( $e ) => $e['d'] ) ) . ' davon für Deutschland. Auf einem Feld treten die elf mit den meisten Länderspielen gegen die Weltauswahl an.' : $w['text'] . '.';
-		case 'elfmeter':
-			$s = dct_vompunkt_schuetzen();
-			return $s ? array_sum( array_column( $s, 'n' ) ) . ' waren drin, und alle hängen in einem Tor. Die meisten schoss ' . current( $s )['name'] . ( current( $s )['v'] === max( array_column( $s, 'v' ) ) ? '. Die meisten verschoss er auch.' : '.' ) : $w['text'] . '.';
+			return array_sum( array_map( fn( $p ) => count( array_keys( $p, 1, true ) ), dct_rennen_oben() ) ) . '-mal Erster, fünfmal Meister';
+		case 'ewige-tabelle':
+			return dct_ewig() ? 'Platz ' . dct_ewig_platz( array_key_last( dct_ewig() ) ) . ', ' . dct_ewig_titel( DCT_EWIG_GEGNER, array_slice( dct_ewig_abstand( DCT_EWIG_GEGNER ), -1 )[0] ) : $w['text'];
+		case 'duelle':
+			$b = array_map( 'dct_bilanz', dct_duell_vereine() );
+			$s = array_map( fn( $x ) => $x[0], $b );
+			return $s ? count( $b ) . ' Bilanzen, ' . max( $s ) . ' Siege gegen ' . dct_gegner_den( (string) array_search( max( $s ), $s, true ) ) : $w['text'];
 		case 'tore-des-monats':
 			$n = dct_monatstore();
-			return $n ? dct_mal( count( $n ), true ) . ' wählten die Zuschauer der Sportschau ein Tor von Gladbach. Allein 1973 waren es ' . dct_zahlwort( count( array_filter( $n, fn( $t ) => 1973 === (int) $t['monat'] ) ) ) . '.' : $w['text'] . '.';
-		case 'wm-und-em':
-			$e = dct_turniere_wer();
-			return $e ? count( $e ) . ' Spieler fuhren als Gladbacher zu einem Turnier. Am häufigsten ' . dct_gladbacher()[ key( $e ) ]['n'] . ', ' . dct_mal( count( current( $e ) ) ) . '.' : $w['text'] . '.';
-		case 'kamen-und-gingen':
-			$n = count( dct_wechsel_muenchen()[1] );
-			return $n ? dct_mal( $n, true ) . ' ging es nach München. Woher die anderen kamen, wohin sie gingen und wer zurückkam.' : $w['text'] . '.';
-		case 'juengste-torschuetzen':
-			$j = dct_fohlen_rang( 1 );
-			$j = reset( $j );
-			return $j ? $j[0]['n'] . ' war ' . dct_fohlen_alter( $j[0]['g'], $j[1][1] ) . ' alt, als er traf. Alle Tore nach dem Alter des Schützen.' : $w['text'] . '.';
-		case 'torjaeger':
-			$s = current( dct_torjaeger() );
-			return $s ? $s['name'] . ' traf ' . $mal( $s['liga'] ) . ' in der Bundesliga. Alle Torschützen, auch Jahr für Jahr.' : $w['text'];
-		case 'ueberraschungen':
-			$s = dct_chancen_liste( 's', 1 )[0] ?? null;
-			return $s ? 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ' hätte vorher kaum einer getippt: ' . $s['prozent'][0] . ' Prozent. Die zehn Siege und Niederlagen, mit denen keiner rechnete.' : $w['text'];
-		case 'saisonschal':
-			$s = dct_schal_besondere()[0] ?? null;
-			return $s ? 'Ein Streifen für jedes Spiel. Am grünsten ist der Schal von ' . dct_zeit_name( $s[0] ) . '. Als Bild zum Teilen, fürs Handy und zum Nachstricken.' : $w['text'] . '.';
-		case 'deine-spiele':
-			return 'Tipp an, wo du im Stadion warst. Dann steht hier, wie viele Siege du gesehen hast und ob du Glück bringst.';
-		case 'geschichte':
-			return dct_chronik_satz() . ' Gladbachs Geschichte von 1900 bis heute.';
-		case 'fotos':
-			$a = dct_album();
-			return $a ? count( $a ) . ' Fotos von ' . intdiv( $a[0]['tag'], 10000 ) . ' bis ' . intdiv( end( $a )['tag'], 10000 ) . ': der Bökelberg in der Kiesgrube, der UEFA-Cup in Enschede, das letzte Heimspiel vor dem Abstieg.' : $w['text'];
-		case 'zu-hause':
-			$b = dct_heim_spiele( 'berg' );
-			$p = dct_heim_spiele( 'park' );
-			return $b && $p ? count( $b ) . ' Ligaspiele am Bökelberg, ' . count( $p ) . ' im Borussia-Park. Jedes hat hier seinen Platz auf der Tribüne.' : $w['text'] . '.';
-		case 'auswaerts':
-			return number_format( dct_reise_km( dct_reisen() ), 0, ',', '.' ) . ' Kilometer Luftlinie in ' . count( dct_reise_orte() ) . ' Städte. Dazu die Orte, an denen nie etwas zu holen war.';
-		case 'spielzeiten':
-			return count( dct_spielzeit_jahre() ) . ' Spielzeiten haben eine eigene Seite, seit dem Aufstieg 1965 mit jedem Spieltag. Die Liste reicht zurück bis 1904.';
+			return $n ? count( $n ) . ' Tore, allein 1973 ' . dct_zahlwort( count( array_filter( $n, fn( $t ) => 1973 === (int) $t['monat'] ) ) ) : $w['text'];
+		case 'elfmeter':
+			$s = dct_vompunkt_schuetzen();
+			return $s ? array_sum( array_column( $s, 'n' ) ) . ' Elfmetertore, alle in einem Tor' : $w['text'];
 		case 'spielarchiv':
 			$n = array_count_values( array_map( fn( $s ) => $s['tore'] . ':' . $s['gegen'], dct_alle_spiele() ) );
 			arsort( $n );
-			return 'Am häufigsten endete ein Spiel ' . key( $n ) . ', nämlich ' . $mal( reset( $n ) ) . ( isset( $n['12:0'] ) ? '. Ein 12:0 gab es ' . $mal( $n['12:0'] ) : '' ) . '.';
+			return ucfirst( $mal( reset( $n ) ) ) . ' ' . key( $n ) . ( isset( $n['12:0'] ) ? ', ' . $mal( $n['12:0'] ) . ' 12:0' : '' );
+		case 'zu-hause':
+			$b = dct_heim_spiele( 'berg' );
+			$p = dct_heim_spiele( 'park' );
+			return $b && $p ? $mal( count( $b ) ) . ' Bökelberg, ' . $mal( count( $p ) ) . ' Borussia-Park' : $w['text'];
+		case 'zuschauer':
+			$z = dct_heim_zuschauer();
+			return isset( $z[2007] ) ? dct_zuschauer_zahl( $z[2007] ) . ' im Schnitt, in der zweiten Liga' : $w['text'];
+		case 'auswaerts':
+			return $zahl( dct_reise_km( dct_reisen() ) ) . ' Kilometer in ' . count( dct_reise_orte() ) . ' Städte';
+		case 'anstosszeiten':
+			return dct_anstoss_fund( $w['text'] );
+		case 'minute-fuer-minute':
+			$m = dct_minuten_warten( 1 )[0];
+			return 'Letztes Tor in der ' . $m . '.: ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] );
+		case 'wie-ging-das-aus':
+			$b = dct_ausgang_kurz( 45, 0, 1 );
+			return array_sum( $b ) ? '0:1 zur Pause, ' . dct_mal( $b[0] ) . ' noch gewonnen' : $w['text'];
+		case 'ueberraschungen':
+			$s = dct_chancen_liste( 's', 1 )[0] ?? null;
+			return $s ? 'Das ' . $s['tore'] . ':' . $s['gegen'] . ' ' . dct_gegen( $s ) . ' ' . wp_date( 'Y', $s['datum'] ) . ', Chance ' . $s['prozent'][0] . "\u{a0}Prozent" : $w['text'];
+		case 'schiedsrichter':
+			return 'Markus Merk pfiff 34-mal';
+		// Jahre und Bilder.
+		case 'spielzeiten':
+			return count( dct_spielzeit_jahre() ) . ' Jahre, jedes mit eigener Seite';
+		case 'kalender':
+			$t = dct_tage()[ dct_tage_heute() ];
+			return dct_tage_name( dct_tage_heute() ) . ': ' . ( $t['zahl'] ? dct_menge( $t['zahl'], 'Spiel', 'Spiele' ) . ', ' . dct_menge( $t['s'], 'Sieg', 'Siege' ) : 'noch nie gespielt' );
+		case 'saisonschal':
+			return 'Ein Streifen für jedes Spiel';
 		case 'pokal':
 			$e = dct_pokal_endspiele();
-			return ucfirst( dct_zahlwort( count( $e ) ) ) . ' Endspiele, ' . dct_zahlwort( count( array_filter( array_column( $e, 2 ) ) ) ) . ' davon gewonnen. Und wie weit es in den anderen Jahren ging.';
+			return ucfirst( dct_zahlwort( count( $e ) ) ) . ' Endspiele, ' . dct_zahlwort( count( array_filter( array_column( $e, 2 ) ) ) ) . ' davon gewonnen';
 		case 'grosse-abende':
-			return 'In Florenz lag Gladbach 2017 insgesamt drei Tore zurück und kam trotzdem weiter. Dazu ' . ( count( dct_abende() ) - 1 ) . ' andere Abende, jeder mit seiner Kurve.';
+			return 'Drei Tore zurück und trotzdem weiter';
 		case 'geburtstag':
-			$n = count( array_filter( dct_alle_spiele(), fn( $s ) => $s['sicher'] && wp_date( 'md', $s['datum'] ) === wp_date( 'md' ) ) );
-			return 'An einem ' . wp_date( 'j. F' ) . ' hat Gladbach ' . ( $n ? 'schon ' . $mal( $n ) : 'noch nie' ) . ' in der Liga gespielt. Und an deinem Geburtstag?';
+			return $w['text'];
+		case 'deine-spiele':
+			return 'Wie viele Siege hast du gesehen?';
+		case 'sammelalbum':
+			$p = dct_sammel_plaetze();
+			return dct_sammel_da( $p ) ? dct_sammel_da( $p ) . ' kleben schon, ' . ( count( $p ) - dct_sammel_da( $p ) ) . ' fehlen noch' : 'Alle Gladbacher als Klebebilder';
+		// Frauen, U23 und Jugend.
+		case 'frauen':
+			$s = dct_frauen_spielzeiten();
+			return $s ? ucfirst( dct_mal( count( array_filter( array_column( $s, 'dann' ) ) ) ) ) . ' rauf oder runter in ' . count( $s ) . ' Jahren' : $w['text'];
+		case 'die-u23':
+			$n = count( dct_u23_spiele() );
+			return $n ? $n . ' Ligaspiele seit 1997' : $w['text'];
+		case 'jugend':
+			return dct_jugend_anzahl() ? 'Zwei Meistertitel der U17' : $w['text'];
+		// Zum Mitraten und Nachlesen.
 		case 'tippspiel':
 			$n = dct_naechstes_spiel();
-			return $n ? 'Wie geht das Spiel ' . dct_gegen( $n ) . ' aus? Tipp mit und schau, ob du besser liegst als unsere Rechnung.' : $w['text'];
-		case 'stadionheft':
-			$n = dct_heft_spiel();
-			return $n ? 'Das Spiel gegen ' . dct_gegner_den( dct_heft_gegner( $n ) ) . ' auf einem Blatt A4. Drucken, einmal schneiden, falten, mitnehmen.' : $w['text'] . '.';
-		case 'raetsel':
-			return 'Eine Kurve, ein Jahr. Erkennst du die Saison? Dazu jeden Tag ein Gesicht und ein Torjäger.';
+			return $n ? 'Wie geht das Spiel ' . dct_gegen( $n ) . ' aus?' : $w['text'];
 		case 'begriffe':
 			$n = dct_begriffe();
-			return count( $n ) > 4 ? 'Von ' . $n[0]['worte'][0] . ' bis ' . end( $n )['worte'][0] . ': ' . count( $n ) . ' Begriffe aus den Datenchecks, kurz erklärt.' : $w['text'];
+			return count( $n ) > 4 ? 'Von ' . $n[0]['worte'][0] . ' bis ' . end( $n )['worte'][0] . ', ' . count( $n ) . ' Wörter' : $w['text'];
 	}
 	return $w['text'];
 }
 
+/** Spiele, aus denen es ein gutes Querformat gibt. Im Archiv steht jeden Tag ein anderes neben dem Fach. */
+const DCT_FACH_SPIELE = array( 'enschede1975-einlauf', 'jubel2015', 'dillenburg-angriff', 'enschede1973-kopfball', 'frankfurt2022-abklatschen', 'enschede1975-jubel', 'dillenburg-matthaeus-schuss', 'frankfurt2022-kreis', 'enschede1975-runde', 'max-kruse-ecke' );
+
+/** Die Adresse eines Fachs auf der Seite, zum Hinspringen. */
+function dct_fach_id( $name ) {
+	return sanitize_title( $name );
+}
+
+/** Die Fächer im Archiv, zu denen es schon eine Seite gibt, in der Reihenfolge der Seite. */
+function dct_archiv_faecher() {
+	$da  = array_column( dct_werkzeuge(), 'slug' );
+	$aus = array_filter( dct_regale()['archiv'], 'is_array' ) + array( 'Diese Saison' => dct_regale()['saison'], 'Raten und nachlesen' => dct_regale()['raten'] );
+	return array_keys( array_filter( $aus, fn( $slugs ) => (bool) array_intersect( $slugs, $da ) ) );
+}
+
+/** Oben im Archiv: ein Sprung zu jedem Fach. */
+function dct_archiv_register() {
+	$f = dct_archiv_faecher();
+	return count( $f ) < 2 ? '' : '<nav class="register" aria-label="Fächer im Archiv"><ul>' . implode( '', array_map( fn( $n ) => '<li><a href="#' . esc_attr( dct_fach_id( $n ) ) . '">' . esc_html( $n ) . '</a></li>', $f ) ) . '</ul></nav>';
+}
+
 /**
- * Ein Regal im Archiv: das Erste groß mit Bild, der Rest als Liste. Ein Eintrag wie 'Spiele' => array( … ) wird ein eigenes Fach mit Überschrift.
- * Das Fotoalbum steht unter seinem Fach groß, mit dem Foto des Tages.
+ * Das Foto neben einem Fach, jeden Tag ein anderes: id, url und worauf der Link führt. Ohne Fotolager gibt es keins.
  */
-function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) {
+function dct_fach_foto( $name ) {
+	$tag = (int) wp_date( 'z' );
+	if ( 'Spieler und Trainer' === $name ) {
+		$k = dct_gladbacher_heute( 4 );
+		return $k ? array( current( $k ), dct_gladbacher_url( key( $k ) ), dct_gladbacher()[ key( $k ) ]['n'], dct_gladbacher_blick( current( $k ) ) ) : null;
+	}
+	if ( 'Spiele und Gegner' === $name ) {
+		$da = array_values( array_filter( DCT_FACH_SPIELE, fn( $id ) => isset( dct_lager()[ $id ] ) ) );
+		$id = $da ? $da[ $tag % count( $da ) ] : '';
+		$am = $id ? (int) strtotime( dct_lager()[ $id ]['tag'] . ' 12:00' ) : 0;
+		$u  = $id ? ( dct_zettel_am( $am, true ) ?: dct_zettel_am( $am, false ) ) : '';
+		return $u ? array( $id, $u, 'Das ganze Spiel', '' ) : null;
+	}
+	$id = 'Frauen, U23 und Jugend' === $name ? 'frauen-grenzlandstadion-2013' : '';
+	return isset( dct_lager()[ $id ] ) && dct_seite_url( 'frauen' ) ? array( $id, dct_seite_url( 'frauen' ), 'Die Frauen', '' ) : null;
+}
+
+/**
+ * Ein Regal im Archiv. Steht nur eine Liste darin, ist es ein einziges Fach. Gibt es Fächer wie 'Spiele und Gegner' => array( … ), stehen die
+ * Seiten davor groß darüber. Ein Fach: links der Name und das Foto des Tages, rechts die Zeilen, darüber bis zu zwei große Bilder.
+ *
+ * @param string $art     Farbe: dunkel, hell oder gruen.
+ * @param array  $welche  Aus dct_regale().
+ * @param string $name    Name des Fachs, wenn es nur eins ist.
+ * @param int    $gross   So viele Seiten stehen darin groß.
+ * @param string $dazu_li Noch eine Zeile am Ende.
+ */
+function dct_stoebern_regal( $art, $welche, $name = '', $gross = 0, $dazu_li = '' ) {
 	$da      = array_column( dct_werkzeuge(), null, 'slug' );
 	$nimm    = fn( $slugs ) => array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $slugs ) ) );
 	$gruppen = array_filter( array_map( $nimm, array_filter( $welche, 'is_array' ) ) );
@@ -593,7 +645,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 	if ( ! $liste && ! $gruppen ) {
 		return '';
 	}
-	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
+	$text  = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
 	$zeile = fn( $w ) => '<li class="regal__zeile"><div>' . $text( $w ) . '</div><div class="regal__bild stoeber stoeber--' . ( 'hell' === $art ? 'dunkel' : esc_attr( $art ) ) . '">' . dct_werkzeug_bild( $w['slug'] ) . '</div></li>';
 	// Groß mit Bild, das Fotoalbum mit dem Foto des Tages.
 	$kachel = function ( $oben ) use ( $text, $art ) {
@@ -607,15 +659,24 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 			'spieler'     => 'Die elf mit den meisten Minuten, jedes Feld ist ein Ligaspiel. Grün steht für die Zeit auf dem Platz.',
 			'jedes-spiel' => 'Jede Zeile ist eine Spielzeit, links die Siege, rechts die Niederlagen.',
 			'geschichte'  => 'Der Tabellenplatz am Ende jeder Saison seit 1950. Grau sind die Jahre vor der Bundesliga.',
-			'duelle'      => 'Jedes Ligaspiel gegen Köln seit 1965. Hellgrün sind die Siege.',
 		)[ $oben['slug'] ] ?? '' );
 		return '<div class="stoeber stoeber--' . esc_attr( $art ) . '"><div>' . $text( $oben ) . '</div><div>' . ( 'spieler' === $oben['slug'] ? '<svg viewBox="0 0 159 54" aria-hidden="true" focusable="false">' . dct_spieler_feld( 11, 55 ) . '</svg>' : dct_werkzeug_bild( $oben['slug'] ) ) . ( $dazu ? '<p class="regal__dazu">' . esc_html( $dazu ) . '</p>' : '' ) . '</div></div>';
 	};
 	// Ohne Album bleibt auch sein Eintrag eine Zeile.
 	$album = fn( $w ) => 'fotos' === $w['slug'] && dct_album_heute();
-	$fach  = fn( $name, $drin ) => '<div class="regal__fach"><p class="regal__gruppe" id="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . esc_html( $name ) . '</p><ul class="regal__liste" aria-labelledby="' . esc_attr( 'regal-' . sanitize_title( $name ) ) . '">' . implode( '', array_map( $zeile, array_filter( $drin, fn( $w ) => ! $album( $w ) ) ) ) . '</ul>' . implode( '', array_map( $kachel, array_filter( $drin, $album ) ) ) . '</div>';
-	return '<section class="regal regal--' . esc_attr( $art ) . ( $gruppen ? ' regal--faecher' : '' ) . '"><h2>' . esc_html( $titel ) . '</h2><div class="regal__gross">' . implode( '', array_map( $kachel, array_splice( $liste, 0, $gross ) ) ) . '</div>'
-		. '<div class="regal__rest">' . ( $liste || ! $gruppen && $dazu_li ? '<ul class="regal__liste">' . implode( '', array_map( $zeile, $liste ) ) . $dazu_li . '</ul>' : '' ) . implode( '', array_map( $fach, array_keys( $gruppen ), $gruppen ) ) . '</div></section>';
+	$fach  = function ( $name, $drin, $vorn, $dazu_li = '' ) use ( $album, $kachel, $zeile ) {
+		$id   = dct_fach_id( $name );
+		$foto = dct_fach_foto( $name );
+		$bild = implode( '', array_map( $kachel, array_filter( $drin, $album ) ) );
+		if ( $foto ) {
+			$bild .= '<figure class="regal__foto">' . dct_foto_html( $foto[0], '(min-width:960px) 25vw, (min-width:640px) 50vw, 100vw', $foto[3] ) . '<figcaption class="regal__dazu">' . dct_unterschrift( $foto[0] ) . ' <a class="pfeil" href="' . esc_url( $foto[1] ) . '">' . esc_html( $foto[2] ) . '</a></figcaption></figure>';
+		}
+		return '<section class="fach" id="' . esc_attr( $id ) . '" aria-labelledby="' . esc_attr( $id ) . '-titel"><div class="fach__kopf"><h2 id="' . esc_attr( $id ) . '-titel">' . esc_html( $name ) . '</h2>' . $bild . '</div><div class="fach__drin">'
+			. ( $vorn ? '<div class="regal__gross">' . implode( '', array_map( $kachel, $vorn ) ) . '</div>' : '' )
+			. '<ul class="regal__liste">' . implode( '', array_map( $zeile, array_filter( $drin, fn( $w ) => ! $album( $w ) ) ) ) . $dazu_li . '</ul></div></section>';
+	};
+	return '<div class="regal regal--' . esc_attr( $art ) . '">' . ( $gruppen ? ( $liste ? '<div class="regal__gross"><h2 class="screen-reader-text">Auf einen Blick</h2>' . implode( '', array_map( $kachel, $liste ) ) . '</div>' : '' ) . implode( '', array_map( fn( $n, $drin ) => $fach( $n, $drin, array() ), array_keys( $gruppen ), $gruppen ) )
+		: $fach( $name, array_slice( $liste, $gross ), array_slice( $liste, 0, $gross ), $dazu_li ) ) . '</div>';
 }
 
 /**
@@ -624,7 +685,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 function dct_stoebern_zufall() {
 	$url = dct_zufall_url();
 	$n   = $url ? array_sum( array_map( fn( $z ) => count( dct_zettel_frueher( $z[0], false ) ), dct_archiv()['zeiten'] ) ) : 0;
-	return $n ? '<li class="regal__zeile"><div><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen zwischen 1965 und ' . ( max( array_column( dct_archiv()['zeiten'], 0 ) ) + 1 ) . ' aus, mit allen Toren und wer wann vorn lag.' ) . '</p></div><div class="regal__bild stoeber stoeber--gruen">' . dct_werkzeug_bild( 'zufall' ) . '</div></li>' : '';
+	return $n ? '<li class="regal__zeile"><div><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall nimmt eins von ' . number_format( $n, 0, ',', '.' ) ) . '</p></div><div class="regal__bild stoeber stoeber--gruen">' . dct_werkzeug_bild( 'zufall' ) . '</div></li>' : '';
 }
 
 /**

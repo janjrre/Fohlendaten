@@ -1590,29 +1590,30 @@ function dct_tb_anstoss() {
 			$ton = array( '#00803c', '#b7c1ba', '#0a1210' );
 			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
 			$y = 78;
-			$x = 630;
+			$x = 706;
 			foreach ( DCT_ANSTOSS_TAGE as $tag ) {
-				dct_tb_text( $bild, $tag[1], 'titel', 30, $x, 62, '#0a1210' );
-				$x += $tag[2] * 9.6 + 9;
+				dct_tb_text( $bild, $tag[1], 'titel', 28, $x, 62, '#0a1210' );
+				$x += $tag[2] * 8.2 + 9;
 			}
-			foreach ( array_keys( DCT_ANSTOSS_ZEITEN ) as $zeit ) {
-				$x    = 630;
+			foreach ( DCT_ANSTOSS_ZEITEN as $zeit => $uhr ) {
+				$x    = 706;
 				$hoch = 4;
 				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
 					$hoch = max( $hoch, (int) ceil( count( $plan[ "$t-$zeit" ] ?? array() ) / $tag[2] ) );
 				}
 				dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
+				dct_tb_text( $bild, $uhr[1], 'titel', 28, 630, $y + 36, '#0a1210' );
 				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
 					foreach ( $plan[ "$t-$zeit" ] ?? array() as $i => $s ) {
-						dct_tb_flaeche( $bild, $x + $i % $tag[2] * 9.6, $y + 12 + intdiv( $i, $tag[2] ) * 9.6, 8, 8, $ton[ 1 - ( $s['tore'] <=> $s['gegen'] ) ] );
+						dct_tb_flaeche( $bild, $x + $i % $tag[2] * 8.2, $y + 14 + intdiv( $i, $tag[2] ) * 8.2, 6.8, 6.8, $ton[ 1 - ( $s['tore'] <=> $s['gegen'] ) ] );
 					}
-					$x += $tag[2] * 9.6 + 9;
+					$x += $tag[2] * 8.2 + 9;
 				}
-				$y += $hoch * 9.6 + 21;
+				$y += max( 50, $hoch * 8.2 + 29 );
 			}
 			dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
 		},
-		'spur'   => array( count( dct_anstoss_spiele() ), 1 ),
+		'spur'   => array( count( dct_anstoss_spiele() ), 2 ),
 	);
 }
 

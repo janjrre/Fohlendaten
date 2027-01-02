@@ -159,29 +159,36 @@ function dct_anstoss_kaestchen( $spiele, $breit, $kommt = false ) {
 	return $html . ( $kommt ? '<path class="ist-kommt" d="M' . ( $n % $breit + .08 ) . ' ' . ( intdiv( $n, $breit ) + .08 ) . 'h.68v.68h-.68z"/>' : '' ) . '</svg>';
 }
 
-/** Die Abende am Samstag, getrennt nach Gegnern: array( gegen die vier Großen, gegen alle anderen, alle anderen zu anderen Zeiten ). */
+/** Samstagabend und der Rest, getrennt nach Gegnern: array( abends gegen die vier Großen, sonst gegen die vier, abends gegen alle anderen, sonst gegen alle anderen ). */
 function dct_anstoss_topspiel() {
 	$gross  = fn( $s ) => in_array( $s['gegner'], DCT_ANSTOSS_GROSSE, true );
 	$abend  = dct_anstoss_plan()['samstag-halb-sieben'] ?? array();
-	$andere = array_filter( dct_anstoss_spiele(), fn( $s ) => ! $gross( $s ) && 'samstag-halb-sieben' !== $s['platz'] );
-	return array( array_filter( $abend, $gross ), array_filter( $abend, fn( $s ) => ! $gross( $s ) ), $andere );
+	$sonst  = array_filter( dct_anstoss_spiele(), fn( $s ) => 'samstag-halb-sieben' !== $s['platz'] );
+	$klein  = fn( $s ) => ! $gross( $s );
+	return array( array_filter( $abend, $gross ), array_filter( $sonst, $gross ), array_filter( $abend, $klein ), array_filter( $sonst, $klein ) );
 }
 
 /** Überschrift und Text dazu. Ob es am Gegner liegt, entscheidet die Rechnung. */
 function dct_anstoss_topspiel_text() {
-	list( $gross, $klein, $sonst ) = array_map( 'dct_anstoss_bilanz', dct_anstoss_topspiel() );
+	list( $gross, $gross_sonst, $klein, $sonst ) = array_map( 'dct_anstoss_bilanz', dct_anstoss_topspiel() );
 	$abend  = dct_anstoss_plan()['samstag-halb-sieben'] ?? array();
 	$mittag = dct_anstoss_plan()['samstag-halb-vier'] ?? array();
 	$n      = count( dct_anstoss_topspiel()[0] );
 	$liegt  = abs( $klein[3] - $sonst[3] ) < .12;
+	// Wie oft es zu den vieren hinging, am Abend und sonst.
+	$weg    = array_map( fn( $l ) => array( count( array_filter( $l, fn( $s ) => ! $s['heim'] ) ), count( $l ) ), array_slice( dct_anstoss_topspiel(), 0, 2 ) );
+	$oefter = $weg[0][1] && $weg[1][1] && $weg[0][0] / $weg[0][1] > $weg[1][0] / $weg[1][1] + .05;
 	$text   = array(
-		'Samstags um halb sieben holt Gladbach im Schnitt ' . dct_anstoss_zahl( dct_anstoss_bilanz( $abend )[3] ) . ' Punkte, um halb vier sind es ' . dct_anstoss_zahl( dct_anstoss_bilanz( $mittag )[3] ) . '. Am Flutlicht liegt das nicht: ' . $n . ' der ' . count( $abend ) . ' Spiele gingen gegen Bayern, Dortmund, Leipzig oder Leverkusen, die Stammgäste ganz oben in der Tabelle. Gewonnen hat Gladbach davon ' . dct_zahlwort( $gross[0] ) . '.',
+		'Samstags um halb sieben holt Gladbach im Schnitt ' . dct_anstoss_zahl( dct_anstoss_bilanz( $abend )[3] ) . ' Punkte, um halb vier sind es ' . dct_anstoss_zahl( dct_anstoss_bilanz( $mittag )[3] ) . '. Das liegt vor allem am Gegner: ' . $n . ' der ' . count( $abend ) . ' Spiele gingen gegen Bayern, Dortmund, Leipzig oder Leverkusen, die Stammgäste ganz oben in der Tabelle. Gewonnen hat Gladbach davon ' . dct_zahlwort( $gross[0] ) . '.',
 		'Gegen alle anderen sind es auch am Abend ' . dct_anstoss_zahl( $klein[3] ) . ' Punkte, zu den übrigen Zeiten ' . dct_anstoss_zahl( $sonst[3] ) . '.',
 	);
 	if ( ! $liegt ) {
-		$text[0] = str_replace( 'Am Flutlicht liegt das nicht: ', '', $text[0] );
+		$text[0] = str_replace( 'Das liegt vor allem am Gegner: ', '', $text[0] );
 	}
-	return array( $liegt ? 'Um halb sieben liegt es am Gegner' : 'Samstagabend, Zeit fürs Topspiel', $text );
+	if ( $gross_sonst[3] - $gross[3] > .1 ) {
+		$text[] = ( $liegt ? 'Ganz weg ist der Unterschied damit nicht. Zu den übrigen Zeiten' : 'Zu den übrigen Zeiten' ) . ' holt Gladbach auch gegen diese vier mehr, ' . dct_anstoss_zahl( $gross_sonst[3] ) . ' statt ' . dct_anstoss_zahl( $gross[3] ) . ' Punkte.' . ( $oefter ? ' Am Samstagabend musste die Mannschaft allerdings auch öfter zu ihnen hin, in ' . $weg[0][0] . ' von ' . $weg[0][1] . ' Spielen.' : '' );
+	}
+	return array( $liegt ? 'Um halb sieben liegt es vor allem am Gegner' : 'Samstagabend, Zeit fürs Topspiel', $text );
 }
 
 /** Wie viele Ligaspiele jeder Saison auf welchen Tag fielen: Startjahr => array( Samstag, Sonntag, Freitag, Montag bis Donnerstag ). */
@@ -233,7 +240,7 @@ function dct_anstoss_frueher() {
 	return array(
 		$ohne ? dct_zeit_name( $ohne[0] ) . ' gab es keinen einzigen Samstag' : 'Früher war Samstag',
 		array(
-			'In der ersten Bundesligasaison fielen ' . $erste[0] . ' von ' . array_sum( $erste ) . ' Spielen auf einen Samstag. In den ersten zwanzig Jahren waren es ' . $anteil( $jahre( 1965, 1984 ) ) . ' Prozent, seit 2009 sind es ' . $anteil( $jahre( 2009, 9999 ) ) . '. ' . dct_zeit_name( $jahr ) . ' blieben noch ' . $fertig[ $jahr ][0] . ' Samstage übrig.',
+			'In der ersten Bundesligasaison fielen ' . $erste[0] . ' von ' . array_sum( $erste ) . ' Spielen auf einen Samstag. In den ersten zwanzig Jahren waren es ' . $anteil( $jahre( 1965, 1984 ) ) . ' Prozent, seit 2009 sind es ' . $anteil( $jahre( 2009, 9999 ) ) . '. ' . dct_zeit_name( $jahr ) . ' blieben ' . $fertig[ $jahr ][0] . ' Samstage übrig.',
 			$ohne ? 'Am weitesten weg vom Samstag war Gladbach in der zweiten Liga. Die spielte damals freitags, sonntags und montags, und so kam ' . dct_zeit_name( $ohne[0] ) . ' kein einziger zusammen. Aufgestiegen ist Gladbach trotzdem.' : '',
 		),
 	);
@@ -327,11 +334,8 @@ function dct_anstoss_silhouette() {
 
 /** Der Satz für die Kachel im Archiv und auf der Startseite. */
 function dct_anstoss_fund( $sonst ) {
-	$plan = dct_anstoss_plan();
-	if ( empty( $plan['samstag-halb-vier'] ) || empty( $plan['samstag-halb-sieben'] ) ) {
-		return $sonst . '.';
-	}
-	return 'Samstags um halb vier holt Gladbach im Schnitt ' . dct_anstoss_zahl( dct_anstoss_bilanz( $plan['samstag-halb-vier'] )[3] ) . ' Punkte, um halb sieben ' . dct_anstoss_zahl( dct_anstoss_bilanz( $plan['samstag-halb-sieben'] )[3] ) . '. Alle Anstoßzeiten in einem Stundenplan.';
+	$n = array_sum( array_map( 'count', dct_anstoss_plan() ) );
+	return $n ? "$n Spiele in einem Stundenplan" : $sonst;
 }
 
 /** Vor einem Spiel: wie es zu dieser Zeit sonst ausging, mit Link auf das Feld im Stundenplan. Erst ab zehn Spielen. */
