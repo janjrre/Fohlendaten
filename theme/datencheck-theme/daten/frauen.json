@@ -1,7 +1,7 @@
 {
  "stand": "2026-12-20",
  "quelle": "Wikipedia deutsch und englisch (CC BY-SA 4.0), 55 Spiele verglichen mit OpenLigaDB (ODbL 1.0), zwei Ergebnisse von 2013/14 berichtigt nach soccerdonna.de",
- "hinweis": "spielzeiten: Jahr, Ligastufe, Liga, Platz, S, U, N, Tore, Gegentore, Punkte, letzte Runde im DFB-Pokal. spiele: Jahr => Gegner, zu Hause, auswärts, Gladbachs Tore vorn, w = am grünen Tisch gewertet. pokal: Jahr => Runde, Gegner, 1 = zu Hause, Ergebnis, Zusatz. danach: Jahr => worum es ging, Gegner, zu Hause, auswärts.",
+ "hinweis": "spielzeiten: Jahr, Ligastufe, Liga, Platz, S, U, N, Tore, Gegentore, Punkte, letzte Runde im DFB-Pokal. spiele: Jahr => Gegner, zu Hause, auswärts, Gladbachs Tore vorn, w = am grünen Tisch gewertet. pokal: Jahr => Runde, Gegner, 1 = zu Hause, Ergebnis, Zusatz. danach: Jahr => worum es ging, Gegner, zu Hause, auswärts. tage: die Tage zu pokal und danach in derselben Reihenfolge, leer = unbekannt. Die Tage der Ligaspiele stehen in spieltage.json.",
  "spielzeiten": [
   [2003, 4, "Niederrheinliga", 5, 7, 5, 6, 40, 40, 26, "Qualifikation"],
   [2004, 4, "Niederrheinliga", 6, 6, 3, 7, 26, 38, 21, ""],
@@ -63,5 +63,6 @@
   "2020": ["Um den Klassenerhalt", "Hoffenheim II", [0, 1], [1, 2]],
   "2022": ["Um den Aufstieg", "Elversberg", [2, 1], [3, 1]]
  },
+ "tage": {"pokal": {"2010": ["", "2010-09-01"], "2015": ["2015-08-23", "2015-09-27"], "2017": ["2017-08-27", "2017-10-08"], "2018": ["2018-09-09", "2018-11-18", "2019-03-13"], "2019": ["2019-09-08"], "2020": ["2020-09-20"], "2021": ["2021-08-23"], "2023": ["2023-08-15", "2023-09-09"], "2024": ["2024-08-18", "2024-09-08", "2024-11-23", "2025-02-12"], "2025": ["2025-08-19"]}, "danach": {"2020": ["2021-06-20", "2021-06-27"], "2022": ["2023-06-11", "2023-06-18"]}},
  "jetzt": {"jahr": 2026, "weiter": "2027-01-31", "tabelle": [["Viktoria Berlin", 15, 13, 0, 2, 29, 8, 39], ["Essen", 15, 12, 2, 1, 43, 10, 38], ["Hertha", 14, 8, 2, 4, 24, 21, 26], ["Bochum", 14, 7, 4, 3, 31, 17, 25], ["Meppen", 15, 6, 5, 4, 22, 15, 23], ["Gladbach", 15, 7, 1, 7, 26, 22, 22], ["Ingolstadt", 14, 6, 3, 5, 22, 19, 21], ["Sand", 15, 6, 3, 6, 19, 17, 21], ["Andernach", 15, 6, 1, 8, 16, 27, 19], ["Jena", 15, 5, 2, 8, 20, 26, 17], ["Frankfurt II", 15, 5, 1, 9, 9, 24, 16], ["Hoffenheim II", 15, 3, 2, 10, 22, 33, 11], ["Potsdam", 14, 3, 2, 9, 11, 27, 11], ["Köln II", 15, 1, 2, 12, 9, 37, 5]], "spiele": [["Viktoria Berlin", [0, 2], null], ["Essen", null, [1, 5]], ["Hertha", [2, 3], null], ["Bochum", [2, 1], null], ["Meppen", [2, 0], null], ["Ingolstadt", null, [0, 0]], ["Sand", [1, 2], null], ["Andernach", null, [0, 1]], ["Jena", [1, 2], [4, 0]], ["Frankfurt II", null, [3, 1]], ["Hoffenheim II", [3, 1], null], ["Potsdam", [1, 2], [4, 1]], ["Köln II", null, [2, 1]]]}
 }

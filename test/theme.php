@@ -1730,6 +1730,11 @@ $t_fj = dct_frauen_daten()['jetzt'];
 $t_ft = $t_fj['tabelle'][ dct_frauen_platz( $t_fj['tabelle'] ) - 1 ];
 $pruefe( 'Frauen: Die Spiele der laufenden Saison ergeben Gladbachs Zeile, die Tabelle ist sortiert', array( dct_frauen_bilanz( $t_fj['spiele'] ), array_column( $t_fj['tabelle'], 7 ) ), array( array_slice( $t_ft, 2, 5 ), ( function ( $p ) { rsort( $p ); return $p; } )( array_column( $t_fj['tabelle'], 7 ) ) ) );
 $pruefe( 'Frauen: Sechsmal rauf, viermal runter', array( count( array_filter( $t_fz, fn( $z ) => 1 === $z['dann'] ) ), count( array_filter( $t_fz, fn( $z ) => -1 === $z['dann'] ) ) ), array( 6, 4 ) );
+// Tage der Spiele von U23 und Frauen
+$t_st  = dct_spiele_mit_tag();
+$t_roh = json_decode( file_get_contents( get_theme_file_path( 'daten/spieltage.json' ) ), true );
+$pruefe( 'Tage von U23 und Frauen: Zu jedem gibt es ein Spiel, 206 der U23 und 100 der Frauen', array( array_count_values( array_column( $t_st, 'wer' ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 2024, true ), fn( $s ) => 'x' === $s['art'] ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 206, 'frauen' => 100 ), 206, 78 ) );
+$pruefe( 'Tage von U23 und Frauen: Kein Spiel außerhalb seiner Saison, keine Mannschaft zweimal am selben Tag, jede Liga vollständig', array( array_filter( $t_st, fn( $s ) => $s['tag'] < $s['jahr'] . '-07-20' || $s['tag'] > ( $s['jahr'] + 1 ) . '-07-01' ), count( array_unique( array_map( fn( $s ) => $s['wer'] . $s['tag'], $t_st ) ) ), array_filter( array_keys( $t_roh['u23'] ), fn( $j ) => count( $t_roh['u23'][ $j ] ) !== count( dct_u23_spiele( $j, true ) ) ) ), array( array(), count( $t_st ), array() ) );
 // Tore des Monats
 $t_mt = dct_monatstore();
 $pruefe( 'Tore des Monats: 36 von Gladbach, jedes mit Spielstand, 33 mit Minute und Link, drei Testspiele', array( count( $t_mt ), count( array_filter( $t_mt, fn( $t ) => $t['zum'] ) ), count( array_filter( $t_mt, fn( $t ) => $t['min'] && $t['url'] ) ), count( array_filter( $t_mt, fn( $t ) => 'Testspiel' === $t['wett'] ) ) ), array( 36, 36, 33, 3 ) );

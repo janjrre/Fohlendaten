@@ -56,6 +56,48 @@ function dct_spiele_liste( $saisons ) {
 	return $liste;
 }
 
+/**
+ * Alle Spiele von U23 und Frauen, deren Tag wir kennen, das älteste zuerst. Gestrichene bleiben draußen.
+ * Die Tage der Ligaspiele kommen aus OpenLigaDB (daten/spieltage.json), die aus dem Pokal und der Relegation stehen in daten/frauen.json unter „tage“.
+ */
+function dct_spiele_mit_tag() {
+	static $aus = null;
+	if ( null !== $aus ) {
+		return $aus;
+	}
+	$aus  = array();
+	$tage = json_decode( (string) file_get_contents( get_theme_file_path( 'daten/spieltage.json' ) ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- eigene Datei im Theme
+	$f    = dct_frauen_daten();
+	foreach ( array( 'u23' => array( dct_u23_spiele(), dct_u23_spielzeiten(), 'liga' ), 'frauen' => array( dct_spiele_liste( $f['spiele'] ?? array() ), dct_frauen_spielzeiten(), 'name' ) ) as $wer => list( $spiele, $zeiten, $feld ) ) {
+		$tag = array();
+		foreach ( $tage[ $wer ] ?? array() as $jahr => $liste ) {
+			foreach ( $liste as $z ) {
+				$tag[ $jahr ][ $z[1] ][ $z[2] ] = $z[0];
+			}
+		}
+		foreach ( $spiele as $s ) {
+			$wann = $tag[ $s['jahr'] ][ $s['gegner'] ][ (int) $s['heim'] ] ?? '';
+			if ( $wann ) {
+				$aus[] = array( 'tag' => $wann, 'wer' => $wer, 'wett' => $zeiten[ $s['jahr'] ][ $feld ], 'zusatz' => '' ) + $s;
+			}
+		}
+	}
+	$frauen = fn( $wann, $jahr, $wett, $gegner, $heim, $e, $zusatz = '' ) => array( 'tag' => $wann, 'wer' => 'frauen', 'wett' => $wett, 'zusatz' => $zusatz, 'jahr' => (int) $jahr, 'gegner' => $gegner, 'heim' => (bool) $heim, 'tore' => $e[0], 'gegen' => $e[1], 'art' => '' );
+	foreach ( $f['tage']['pokal'] ?? array() as $jahr => $liste ) {
+		foreach ( array_filter( $liste ) as $i => $wann ) {
+			$p     = $f['pokal'][ $jahr ][ $i ];
+			$aus[] = $frauen( $wann, $jahr, 'DFB-Pokal, ' . $p[0], $p[1], $p[2], $p[3], $p[4] ?? '' );
+		}
+	}
+	foreach ( $f['tage']['danach'] ?? array() as $jahr => $liste ) {
+		foreach ( $liste as $i => $wann ) {
+			$aus[] = $frauen( $wann, $jahr, $f['danach'][ $jahr ][0], $f['danach'][ $jahr ][1], ! $i, $f['danach'][ $jahr ][ 2 + $i ] );
+		}
+	}
+	usort( $aus, fn( $a, $b ) => $a['tag'] <=> $b['tag'] );
+	return $aus;
+}
+
 /** Siege, Unentschieden, Niederlagen, Tore und Gegentore. */
 function dct_u23_bilanz( $spiele ) {
 	$b = array( 0, 0, 0, 0, 0 );
