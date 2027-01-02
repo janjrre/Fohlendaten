@@ -178,11 +178,18 @@ function dct_frauen_quellen( $jahr, $name ) {
 	if ( isset( dct_frauen_daten()['pokal'][ $jahr ] ) ) {
 		$aus['zum Pokal'] = $wiki( "DFB-Pokal $zeit (Frauen)" );
 	}
-	return 'zum Pokal' === array_key_first( $aus ) ? array( 'Wikipedia zum Pokal' => $aus['zum Pokal'] ) : $aus;
+	if ( isset( dct_frauen_daten()['niederrhein'][ $jahr ] ) && ! in_array( $jahr, DCT_FRAUEN_BERICHTE, true ) ) {
+		$aus['zum Niederrheinpokal'] = $wiki( 'Fußball-Niederrheinpokal (Frauen)' );
+	}
+	$erste = (string) array_key_first( $aus );
+	return str_starts_with( $erste, 'zum ' ) ? array( "Wikipedia $erste" => $aus[ $erste ] ) + array_slice( $aus, 1 ) : $aus;
 }
 
-/** „9:0 gegen Neckarhausen (auswärts)“, bei Bedarf mit Zusatz. */
+/** „9:0 gegen Neckarhausen (auswärts)“, bei Bedarf mit Zusatz. Kennen wir nur das Elfmeterschießen, steht es vorn. */
 function dct_frauen_nennen( $gegner, $heim, $e, $zusatz = '' ) {
+	if ( ! $e ) {
+		return $zusatz . ' gegen ' . $gegner;
+	}
 	return $e[0] . ':' . $e[1] . ' gegen ' . $gegner . ( $heim ? '' : ' (auswärts)' ) . ( $zusatz ? ', ' . $zusatz : '' );
 }
 
@@ -191,7 +198,10 @@ function dct_frauen_saison( $jahr, $z ) {
 	$d    = dct_frauen_daten();
 	$mehr = array();
 	foreach ( $d['pokal'][ $jahr ] ?? array() as $p ) {
-		$mehr[ 'Pokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] ?? '' );
+		$mehr[ 'DFB-Pokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] ?? '' );
+	}
+	foreach ( $d['niederrhein'][ $jahr ] ?? array() as $p ) {
+		$mehr[ 'Niederrheinpokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] );
 	}
 	if ( isset( $d['danach'][ $jahr ] ) ) {
 		list( $wort, $gegner, $heim, $weg ) = $d['danach'][ $jahr ];

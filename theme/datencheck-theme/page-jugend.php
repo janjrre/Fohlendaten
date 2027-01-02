@@ -83,7 +83,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="zweite__liste jugend__liste" aria-labelledby="j-spiele">
 			<h2 class="ueberschrift" id="j-spiele">Jede Saison und was wir von ihr haben</h2>
-			<p class="unterzeile">Gladbachs Tore stehen immer vorn. Tipp auf eine Saison, dann klappt sie auf.</p>
+			<p class="unterzeile">Gladbachs Tore stehen immer vorn. Seit 2019 ist auch der Niederrheinpokal dabei, seitdem gewann ihn die U17 viermal und die U19 einmal. Tipp auf eine Saison, dann klappt sie auf.</p>
 			<ul class="zweite__legende" aria-hidden="true"><li><i class="ist-s"></i>gewonnen</li><li><i class="ist-u"></i>unentschieden</li><li><i class="ist-n"></i>verloren</li></ul>
 			<div>
 				<?php foreach ( array( 'u17' => 2007, 'u19' => 2003 ) as $dct_w => $dct_ab ) : ?>
@@ -104,7 +104,7 @@ while ( have_posts() ) :
 				</div>
 				<?php endforeach; ?>
 			</div>
-			<p class="frauen__fehlt"><?php echo esc_html( 'Uns fehlen die einzelnen Ligaspiele aus ' . dct_zahlwort( dct_jugend_luecken( 'u17' ) ) . ' Spielzeiten der U17 und ' . dct_zahlwort( dct_jugend_luecken( 'u19' ) ) . ' der U19, dazu alles, was vor der Bundesliga am Niederrhein gespielt wurde.' ); ?> Du hast noch alte Spielberichte, Tabellen oder ein Stadionheft? <a href="<?php echo esc_attr( dct_jugend_mail() ); ?>">Schreib uns, was darin steht.</a></p>
+			<p class="frauen__fehlt"><?php echo esc_html( 'Uns fehlen die einzelnen Ligaspiele aus ' . dct_zahlwort( dct_jugend_luecken( 'u17' ) ) . ' Spielzeiten der U17 und ' . dct_zahlwort( dct_jugend_luecken( 'u19' ) ) . ' der U19, dazu der Niederrheinpokal vor 2019 und alles, was vor der Bundesliga am Niederrhein gespielt wurde.' ); ?> Du hast noch alte Spielberichte, Tabellen oder ein Stadionheft? <a href="<?php echo esc_attr( dct_jugend_mail() ); ?>">Schreib uns, was darin steht.</a></p>
 		</section>
 		<section class="jugend__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
