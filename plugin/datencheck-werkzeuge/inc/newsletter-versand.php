@@ -5,8 +5,8 @@ defined( 'ABSPATH' ) || exit;
  * Verschickt eine Ausgabe über das eigene Postfach und kümmert sich um Mails, die zurückkommen.
  *
  * Angestoßen wird der Versand nur von Hand unter Beiträge → Newsletter. Ab dann steht fest, was in der Mail steht.
- * Verschickt wird in kleinen Schüben, weil IONOS höchstens 500 Mails in der Stunde annimmt, bei einem Postfach
- * im ersten Monat weniger: https://www.ionos.de/hilfe/e-mail/allgemeine-themen/welche-beschraenkungen-gibt-es-beim-versand-von-massenmails/
+ * Verschickt wird in kleinen Schüben, weil IONOS nur eine begrenzte Zahl Mails in der Stunde annimmt, bei einem Postfach
+ * im ersten Monat besonders wenige (dcw_nl_frei() in newsletter-postfach.php).
  * Ein Rest bleibt frei für die normale Post. Sagt IONOS trotzdem „limit exceeded“, geht es nach einer Stunde weiter.
  *
  * Niemand bekommt eine Ausgabe doppelt: Vor jeder Mail trägt sich ihre Nummer beim Empfänger ein (Spalte „ausgabe“),
@@ -123,6 +123,7 @@ function dcw_nl_testmail( $an ) {
 	}
 	list( $code, $grund ) = dcw_nl_zustellen( $smtp, $daten, dcw_nl_brief_ausgabe( $v, null, $an ) );
 	$smtp->quit();
+	dcw_nl_verschickt( 'ausgabe', 250 === $code ? 1 : 0 );
 	return 250 === $code ? array( true, 'Die Testmail an ' . $an . ' ist raus.' ) : array( false, 'Die Testmail ging nicht raus. ' . $grund );
 }
 
@@ -240,13 +241,17 @@ function dcw_nl_schub() {
 		$v = dcw_nl_versand_merken( array( 'status' => 'laeuft', 'beginn' => current_time( 'mysql' ) ) );
 	}
 
+	$frei = dcw_nl_frei( 'ausgabe' );
+	if ( ! $frei ) {
+		return 0; // Für diese Stunde ist Schluss.
+	}
 	list( $smtp, $daten, $grund, $zugang ) = dcw_nl_verbinden();
 	if ( ! $smtp ) {
 		$zugang ? dcw_nl_anhalten( $grund ) : dcw_nl_panne( $v, $grund );
 		return 0;
 	}
 	$dabei = dcw_nl_dabei_sql();
-	$menge = min( DCW_NL_SCHUB_MAX, max( DCW_NL_SCHUB, $v['letzter'] ? (int) floor( ( $jetzt - $v['letzter'] ) * DCW_NL_SCHUB / ( 5 * MINUTE_IN_SECONDS ) ) : 0 ) );
+	$menge = min( $frei, DCW_NL_SCHUB_MAX, max( DCW_NL_SCHUB, $v['letzter'] ? (int) floor( ( $jetzt - $v['letzter'] ) * DCW_NL_SCHUB / ( 5 * MINUTE_IN_SECONDS ) ) : 0 ) );
 	$raus  = 0;
 	$warte = 0;
 	$abgelehnt = array(); // Adressen, die der eigene Mailserver gerade hintereinander abgelehnt hat.
@@ -269,6 +274,7 @@ function dcw_nl_schub() {
 		list( $code, $text, $wo ) = dcw_nl_zustellen( $smtp, $daten, dcw_nl_brief_ausgabe( $v, $z ) );
 		if ( 250 === $code || -1 === $code ) {
 			++$raus;
+			dcw_nl_verschickt( 'ausgabe', 1 );
 			$abgelehnt = $notieren( $abgelehnt );
 			if ( -1 === $code ) {
 				break; // Die Verbindung ist weg, der nächste Schub macht weiter.
@@ -296,7 +302,7 @@ function dcw_nl_schub() {
 			return $raus;
 		}
 		$grund = $text;
-		if ( preg_match( '/limit exceeded|too many|\brate\b/i', $text ) ) {
+		if ( dcw_nl_grenze_erreicht( $text ) ) {
 			$warte = HOUR_IN_SECONDS;
 			break;
 		}

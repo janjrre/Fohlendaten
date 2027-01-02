@@ -291,7 +291,7 @@ function dcw_nl_versand_zeigen() {
 		$z    = dcw_nl_versand_zahlen( $v );
 		$text = array(
 			'geplant'    => 'Geplant für ' . wp_date( 'l, j. F, H:i', $v['ab'] ) . ' Uhr an ' . $z['offen'] . ' Leute.',
-			'laeuft'     => 'Geht gerade raus: ' . $z['raus'] . ' verschickt, ' . $z['offen'] . ' noch offen. Alle fünf Minuten gehen bis zu ' . DCW_NL_SCHUB . ' Mails raus.' . ( $v['naechster'] > time() + 6 * MINUTE_IN_SECONDS ? ' Der Mailserver braucht eine Pause, weiter geht es gegen ' . wp_date( 'H:i', $v['naechster'] ) . ' Uhr.' : '' ),
+			'laeuft'     => 'Geht gerade raus: ' . $z['raus'] . ' verschickt, ' . $z['offen'] . ' noch offen. Alle fünf Minuten gehen bis zu ' . DCW_NL_SCHUB . ' Mails raus.' . dcw_nl_takt_text() . ( $v['naechster'] > time() + 6 * MINUTE_IN_SECONDS ? ' Der Mailserver braucht eine Pause, weiter geht es gegen ' . wp_date( 'H:i', $v['naechster'] ) . ' Uhr.' : '' ),
 			'angehalten' => 'Angehalten: ' . $z['raus'] . ' verschickt, ' . $z['offen'] . ' noch offen. ' . $v['grund'],
 		);
 		echo '<div class="notice notice-' . ( $v['status'] === 'angehalten' ? 'warning' : 'info' ) . ' inline"><p><strong>„' . esc_html( $v['betreff'] ) . '“</strong><br>' . esc_html( $text[ $v['status'] ] ) . '</p>'
@@ -375,7 +375,8 @@ function dcw_nl_ausgabe_seite() {
 		if ( ! $leute ) {
 			echo '<p>Noch hat niemand den Newsletter bestellt.</p>';
 		} else {
-			echo '<p>Verschickt wird genau das, was oben in der Vorschau steht.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dcw_nl_ausgabe"><input type="hidden" name="stand" value="' . esc_attr( dcw_nl_ausgabe_stand() ) . '">';
+			$dauer = (int) ceil( $leute / max( 1, floor( dcw_nl_grenze() * 0.64 ) ) );
+			echo '<p>Verschickt wird genau das, was oben in der Vorschau steht.' . esc_html( dcw_nl_takt_text() . ( $dauer > 1 ? ' Bis alle die Ausgabe haben, dauert es etwa ' . $dauer . ' Stunden.' : '' ) ) . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dcw_nl_ausgabe"><input type="hidden" name="stand" value="' . esc_attr( dcw_nl_ausgabe_stand() ) . '">';
 			wp_nonce_field( 'dcw_nl_ausgabe' );
 			echo '<p><label><input type="radio" name="wann" value="sofort" checked> jetzt</label><br><label><input type="radio" name="wann" value="termin"> zu diesem Termin:</label> <input type="datetime-local" name="termin" aria-label="Termin" min="' . esc_attr( wp_date( 'Y-m-d\TH:i' ) ) . '"></p>'
 				. '<p><label><input type="checkbox" name="sicher" value="1" required> Ja, diese Mail an ' . (int) $leute . ' ' . ( $leute === 1 ? 'Person' : 'Leute' ) . ' verschicken</label></p><p><button class="button button-primary" name="was" value="los">Verschicken</button></p></form>';

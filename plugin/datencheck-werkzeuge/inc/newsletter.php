@@ -24,7 +24,7 @@ require_once __DIR__ . '/newsletter-versand.php';
 
 // Bei jeder Änderung am Einwilligungstext die Version erhöhen. Der Wortlaut steht zusätzlich in jedem Eintrag.
 define( 'DCW_NL_TEXT_VERSION', '2' );
-define( 'DCW_NL_DB', '3' );
+define( 'DCW_NL_DB', '4' );
 
 function dcw_nl_ueber_brevo() {
 	return 'brevo' === dcw_nl_einstellungen()['weg'];
@@ -51,6 +51,7 @@ function dcw_nl_tabelle_anlegen() {
 		text text NOT NULL,
 		ip varchar(64) NOT NULL DEFAULT '',
 		antwort smallint(5) NOT NULL DEFAULT 0,
+		wartet datetime DEFAULT NULL,
 		bestaetigt datetime DEFAULT NULL,
 		abgemeldet datetime DEFAULT NULL,
 		geprueft datetime DEFAULT NULL,
@@ -195,20 +196,20 @@ function dcw_nl_seite() {
 		<p>Aktueller Einwilligungstext (Version <?php echo esc_html( DCW_NL_TEXT_VERSION ); ?>): „<?php echo esc_html( dcw_nl_einwilligungstext() ); ?>“</p>
 		<?php
 		global $wpdb;
-		$eintraege = get_option( 'dcw_nl_db' ) === DCW_NL_DB ? $wpdb->get_results( 'SELECT zeit, email, quelle, text_version, ip, weg, antwort, bestaetigt, abgemeldet, grund FROM ' . dcw_nl_tabelle() . ' ORDER BY id DESC LIMIT 50', ARRAY_A ) : array(); // phpcs:ignore WordPress.DB
+		$eintraege = get_option( 'dcw_nl_db' ) === DCW_NL_DB ? $wpdb->get_results( 'SELECT zeit, email, quelle, text_version, ip, weg, antwort, wartet, bestaetigt, abgemeldet, grund FROM ' . dcw_nl_tabelle() . ' ORDER BY id DESC LIMIT 50', ARRAY_A ) : array(); // phpcs:ignore WordPress.DB
 		$gruende   = array( 'hand' => ' (von Hand)', 'unzustellbar' => ' (Adresse unzustellbar)' );
 		?>
 		<?php if ( ! $eintraege ) : ?>
 			<p>Noch keine Anmeldungen.</p>
 		<?php else : ?>
-			<p><strong><?php echo (int) dcw_nl_empfaenger(); ?></strong> Leute bekommen den Newsletter über das Postfach.</p>
+			<p><strong><?php echo (int) dcw_nl_empfaenger(); ?></strong> Leute bekommen den Newsletter über das Postfach.<?php echo esc_html( dcw_nl_takt_text() ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="dcw_nl_hand"><?php wp_nonce_field( 'dcw_nl_hand' ); ?>
 				<p><label for="dcw-nl-hand">Hat jemand per Mail um die Abmeldung gebeten?</label> <input id="dcw-nl-hand" type="email" name="email" required placeholder="Adresse"> <button class="button">Abmelden</button></p>
 			</form>
 			<table class="widefat striped"><thead><tr><th>Zeit</th><th>E-Mail</th><th>Formular</th><th>Textversion</th><th>IP (gekürzt)</th><th>Weg</th><th>Antwort</th><th>Bestätigt</th><th>Abgemeldet</th></tr></thead><tbody>
 			<?php foreach ( $eintraege as $z ) : ?>
-				<tr><td><?php echo esc_html( $z['zeit'] ); ?></td><td><?php echo esc_html( $z['email'] ); ?></td><td><?php echo esc_html( $z['quelle'] ); ?></td><td><?php echo esc_html( $z['text_version'] ); ?></td><td><?php echo esc_html( $z['ip'] ); ?></td><td><?php echo esc_html( 'brevo' === $z['weg'] ? 'Brevo' : 'Postfach' ); ?></td><td><?php echo esc_html( $z['antwort'] ); ?></td><td><?php echo esc_html( (string) $z['bestaetigt'] ); ?></td><td><?php echo esc_html( $z['abgemeldet'] . ( $z['abgemeldet'] ? $gruende[ $z['grund'] ] ?? '' : '' ) ); ?></td></tr>
+				<tr><td><?php echo esc_html( $z['zeit'] ); ?></td><td><?php echo esc_html( $z['email'] ); ?></td><td><?php echo esc_html( $z['quelle'] ); ?></td><td><?php echo esc_html( $z['text_version'] ); ?></td><td><?php echo esc_html( $z['ip'] ); ?></td><td><?php echo esc_html( 'brevo' === $z['weg'] ? 'Brevo' : 'Postfach' ); ?></td><td><?php echo esc_html( $z['wartet'] ? 'Mail wartet' : $z['antwort'] ); ?></td><td><?php echo esc_html( (string) $z['bestaetigt'] ); ?></td><td><?php echo esc_html( $z['abgemeldet'] . ( $z['abgemeldet'] ? $gruende[ $z['grund'] ] ?? '' : '' ) ); ?></td></tr>
 			<?php endforeach; ?>
 			</tbody></table>
 			<p class="description">Die letzten 50 Einträge. Alte Einträge löscht die Seite selbst: nie bestätigte nach 30 Tagen, abgemeldete drei Jahre nach Ende des Jahres der Abmeldung.</p>
@@ -244,10 +245,12 @@ function dcw_nl_formular() {
 	$sig    = wp_hash( 'dcw-nl|' . $zeit );
 
 	$meldungen = array(
-		'ok'     => 'Fast geschafft: Bitte bestätige die Anmeldung über den Link in der Mail, die gerade unterwegs ist.',
-		'fehler' => 'Das hat nicht geklappt. Bitte prüfe die Adresse und versuche es noch einmal.',
-		'dabei'  => 'Du bist dabei. Die nächste Mail kommt vor dem nächsten Spiel.',
-		'voll'   => 'Zu viele Versuche in kurzer Zeit. Bitte versuche es später noch einmal.',
+		'ok'      => 'Fast geschafft: Wir haben dir eine Mail geschickt. Bitte bestätige die Anmeldung über den Link darin. Findest du sie nicht, schau auch im Spam nach.',
+		'spaeter' => 'Fast geschafft: Gerade ist viel los, deshalb kommt deine Mail etwas später. Das kann ein paar Stunden dauern. Bitte bestätige die Anmeldung dann über den Link darin.',
+		'fehler'  => 'Das hat nicht geklappt. Bitte prüfe die Adresse und versuche es noch einmal.',
+		'dabei'   => 'Du bist dabei. Die nächste Mail kommt vor dem nächsten Spiel.',
+		'voll'    => 'Über deinen Internetanschluss haben sich gerade sehr viele angemeldet. In einer Stunde geht es wieder.',
+		'andrang' => 'Gerade melden sich zu viele Leute gleichzeitig an. Bitte versuche es in einer Stunde noch einmal.',
 	);
 
 	ob_start();
@@ -309,35 +312,43 @@ function dcw_nl_verarbeiten() {
 	$ip            = function_exists( 'dcw_sz_ip_netz' ) ? dcw_sz_ip_netz() : '';
 	$ip_schluessel = 'dcw_nl_' . md5( wp_salt() . $ip );
 	$versuche      = (int) get_transient( $ip_schluessel );
-	if ( $versuche >= 5 ) {
+	if ( $versuche >= 20 ) { // Im Handynetz und in der Kneipe teilen sich viele einen Anschluss.
 		$weiter( 'voll' );
 	}
-	set_transient( $ip_schluessel, $versuche + 1, HOUR_IN_SECONDS );
 
 	$email = isset( $_POST['dcw_email'] ) ? sanitize_email( wp_unslash( $_POST['dcw_email'] ) ) : '';
 	if ( ! is_email( $email ) || empty( $_POST['dcw_einwilligung'] ) ) {
 		$weiter( 'fehler' );
 	}
 
-	// Schutz vor Mail-Bombing: Wer fremde Adressen einträgt, soll damit keine Flut von
-	// Bestätigungsmails auslösen. Pro Adresse höchstens 2 Mails am Tag, insgesamt 30 pro Stunde.
-	$mail_schluessel = 'dcw_nl_m_' . md5( wp_salt() . strtolower( $email ) );
-	$pro_mail        = (int) get_transient( $mail_schluessel );
-	$gesamt          = (int) get_transient( 'dcw_nl_gesamt' );
-	if ( $pro_mail >= 2 || $gesamt >= 30 ) {
-		$weiter( 'ok' ); // Gleiche Meldung, damit niemand erfährt, ob eine Adresse schon eingetragen ist.
-	}
-	set_transient( $mail_schluessel, $pro_mail + 1, DAY_IN_SECONDS );
-	set_transient( 'dcw_nl_gesamt', $gesamt + 1, HOUR_IN_SECONDS );
-
 	$d = dcw_nl_einstellungen();
 	$key = dcw_nl_schluessel();
 	if ( ! dcw_nl_bereit() ) {
 		$weiter( 'fehler' );
 	}
-	if ( ! dcw_nl_ueber_brevo() ) {
-		$weiter( dcw_nl_anmelden( $email, $zurueck ) ? 'ok' : 'fehler' );
+	set_transient( $ip_schluessel, $versuche + 1, HOUR_IN_SECONDS );
+
+	// Schutz vor Mail-Bombing: Wer fremde Adressen einträgt, soll damit keine Flut von Bestätigungsmails auslösen.
+	// Pro Adresse höchstens 2 Mails am Tag. Wie viele es insgesamt sind, regelt beim Postfach dcw_nl_frei().
+	$mail_schluessel = 'dcw_nl_m_' . md5( wp_salt() . strtolower( $email ) );
+	$pro_mail        = (int) get_transient( $mail_schluessel );
+	if ( $pro_mail >= 2 ) {
+		$weiter( ! dcw_nl_ueber_brevo() && dcw_nl_wartet( $email ) ? 'spaeter' : 'ok' ); // Gleiche Meldung, damit niemand erfährt, ob eine Adresse schon eingetragen ist.
 	}
+	set_transient( $mail_schluessel, $pro_mail + 1, DAY_IN_SECONDS );
+
+	if ( ! dcw_nl_ueber_brevo() ) {
+		$ergebnis = dcw_nl_anmelden( $email, $zurueck );
+		if ( in_array( $ergebnis, array( 'fehler', 'andrang' ), true ) ) {
+			set_transient( $mail_schluessel, $pro_mail, DAY_IN_SECONDS ); // Es ging keine Mail raus, der Versuch zählt nicht.
+		}
+		$weiter( $ergebnis );
+	}
+	$gesamt = (int) get_transient( 'dcw_nl_gesamt' );
+	if ( $gesamt >= 100 ) {
+		$weiter( 'andrang' );
+	}
+	set_transient( 'dcw_nl_gesamt', $gesamt + 1, HOUR_IN_SECONDS );
 
 	$antwort = wp_remote_post( 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation', array(
 		'timeout' => 10,
