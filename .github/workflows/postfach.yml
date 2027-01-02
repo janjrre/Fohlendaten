@@ -1,9 +1,9 @@
-# Prüft das Postfach-Plugin mit einem eigenen kleinen Mailserver und erfundenen Mails.
+# Prüft das Postfach-Plugin und den Newsletter mit einem eigenen kleinen Mailserver und erfundenen Mails.
 name: Postfach
 
 on:
   push:
-    paths: ['plugin/fohlendaten-postfach/**', 'test/postfach/**', '.github/workflows/postfach.yml']
+    paths: ['plugin/fohlendaten-postfach/**', 'plugin/datencheck-werkzeuge/inc/newsletter*.php', 'test/postfach/**', '.github/workflows/postfach.yml']
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,7 @@ jobs:
       # Unter /tmp, weil Dovecot mit eigenen Benutzern läuft und in den Ordner des Runners nicht hineinkommt.
       - run: sudo env "PATH=$PATH" test/postfach/aufbau.sh /tmp/postfach
       - run: sudo env "PATH=$PATH" php test/postfach/einheiten.php /tmp/postfach
+      - run: sudo env "PATH=$PATH" php -d openssl.cafile=/tmp/postfach/tls/ca.pem test/postfach/newsletter.php /tmp/postfach
       - run: sudo env "PATH=$PATH" "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" LAUT=1 node test/postfach/pruefen.mjs /tmp/postfach
       - run: sudo chmod -R a+rX /tmp/postfach
         if: ${{ !cancelled() }}

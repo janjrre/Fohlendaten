@@ -165,7 +165,7 @@ gleich( 'Zahl mit Quelle', array( str_contains( $mail, '>15<' ), str_contains( $
 gleich( 'Zahl ohne Quelle fällt weg', dcw_nl_ausgabe_inhalt( array( 'zahl_quelle' => '' ) + dcw_nl_ausgabe() )['zahl'], null );
 gleich( 'Nächstes Spiel ohne Link auf den Entwurf', array( $i['spiel']['paarung'], $i['spiel']['was'], $i['spiel']['link'], str_contains( $mail, 'Zum Vorbericht' ) ), array( 'Musterstadt – Gladbach', 'Bundesliga, 17. Spieltag', '', false ) );
 update_option( 'dcw_spieltag', array( 'link' => get_permalink( $check ) ) + get_option( 'dcw_spieltag' ) );
-gleich( 'Vorbericht verlinkt, sobald er erschienen ist', dcw_nl_spiel()['link'], get_permalink( $check ) );
+gleich( 'Vorbericht verlinkt, sobald er erschienen ist', dcw_nl_spiel()['link'], get_permalink( $check ) . '?utm_source=newsletter' );
 update_option( 'dcw_spieltag', array( 'anstoss' => wp_date( 'Y-m-d\TH:i', time() - HOUR_IN_SECONDS ) ) + get_option( 'dcw_spieltag' ) );
 gleich( 'Angepfiffenes Spiel fällt weg', dcw_nl_spiel(), null );
 preg_match_all( '/href="([^"]+)"/', $mail, $m );

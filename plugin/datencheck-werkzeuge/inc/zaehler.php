@@ -89,7 +89,8 @@ function dcw_zl_anfang() {
 		status_header( 204 );
 		exit;
 	}
-	if ( 'GET' !== $weise || dcw_zl_angemeldet() ) {
+	// Auch nicht die Seiten hinter den Links im Newsletter. Ihre Adresse ist die der Startseite, die hieße in der Übersicht sonst „Newsletter abbestellen“.
+	if ( 'GET' !== $weise || isset( $_GET['nl'] ) || dcw_zl_angemeldet() ) { // phpcs:ignore WordPress.Security.NonceVerification -- hier wird nichts geändert
 		return;
 	}
 	if ( dcw_zl_auf_vorrat() ) {

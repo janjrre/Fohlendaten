@@ -117,8 +117,13 @@ function dcw_nl_spiel( $wann = 0 ) {
 		'paarung' => $d['ort'] === 'heim' ? 'Gladbach – ' . $d['gegner'] : $d['gegner'] . ' – Gladbach',
 		'wann'    => wp_date( 'l, j. F, H:i', $anstoss->getTimestamp() ) . ' Uhr',
 		'was'     => trim( $d['wettbewerb'] . ( $d['runde'] !== '' ? ', ' . $d['runde'] : '' ) ),
-		'link'    => $bericht && dcw_nl_hindernis( $bericht ) === '' ? get_permalink( $bericht ) : '',
+		'link'    => $bericht && dcw_nl_hindernis( $bericht ) === '' ? dcw_nl_mail_link( $bericht ) : '',
 	);
+}
+
+/** Link zu einem Beitrag. Der Zusatz ist in jeder Mail gleich: Der Besucherzähler sieht, dass ein Besuch vom Newsletter kommt, aber nicht, von wem. */
+function dcw_nl_mail_link( $beitrag ) {
+	return add_query_arg( 'utm_source', 'newsletter', get_permalink( $beitrag ) );
 }
 
 /** Alles, was in der Mail steht. $wann: Zeitpunkt des Versands, 0 heißt jetzt. */
@@ -129,7 +134,7 @@ function dcw_nl_ausgabe_inhalt( $a, $wann = 0 ) {
 			'label' => dcw_format_label( $p ),
 			'titel' => dcw_seo_text( get_the_title( $p ) ),
 			'text'  => dcw_seo_beschreibung( $p ),
-			'link'  => get_permalink( $p ),
+			'link'  => dcw_nl_mail_link( $p ),
 		);
 	}
 	$zahl = trim( $a['zahl'] ) !== '' && trim( $a['zahl_text'] ) !== '' && trim( $a['zahl_quelle'] ) !== '';
