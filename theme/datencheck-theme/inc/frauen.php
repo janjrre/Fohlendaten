@@ -13,6 +13,9 @@ const DCT_FRAUEN_LIGEN = array(
 	4 => array( 'Niederrheinliga', "Nieder\u{ad}rhein\u{ad}liga" ),
 );
 
+/** Spielzeiten, deren Ergebnisse aus den Spielberichten auf borussia.de stammen. */
+const DCT_FRAUEN_BERICHTE = array( 2021, 2022 );
+
 /** Die Datei mit allen Zahlen. */
 function dct_frauen_daten() {
 	static $d = null;
@@ -143,7 +146,7 @@ function dct_frauen_gesichter() {
 	);
 }
 
-/** Was man zu einer Saison wissen muss. Belege: die Saisonartikel der Wikipedia, für 2013/14 die Spielberichte bei soccerdonna.de. */
+/** Was man zu einer Saison wissen muss. Belege: die Saisonartikel der Wikipedia, für 2013/14 die Spielberichte bei soccerdonna.de, für 2021/22 die auf borussia.de. */
 function dct_frauen_hinweise() {
 	return array(
 		2012 => 'Gegen Essen II stand es am Ende 2:2. Gewertet wurde das Spiel später als 2:0 für Gladbach.',
@@ -151,15 +154,20 @@ function dct_frauen_hinweise() {
 		2014 => 'Ungeschlagen Meister. In der Tabelle stehen 99:8 Tore, die Spiele ergeben aber 99:9. Wo das eine Gegentor zu viel steht, wissen wir noch nicht.',
 		2019 => 'Wegen Corona war nach 16 Spielen Schluss. Zehn Spiele fanden nicht mehr statt.',
 		2020 => 'Cloppenburg war pleite und zog seine Mannschaft im Oktober zurück. Deshalb sind es nur 16 Spiele.',
+		2021 => 'Das 100. Tor der Saison fiel am letzten Spieltag, beim 6:0 in Moers. Zum Aufstieg reichte es trotzdem nicht.',
+		2022 => 'Berghofen zog seine Mannschaft mitten in der Saison zurück. Deshalb sind es nur 24 Spiele.',
 	);
 }
 
-/** Die Saisonartikel der Wikipedia, aus denen die Ergebnisse stammen: Name => Adresse. */
+/** Woher die Ergebnisse stammen, meist aus den Saisonartikeln der Wikipedia: Name => Adresse. */
 function dct_frauen_quellen( $jahr, $name ) {
 	$wiki = fn( $artikel, $wo = 'de' ) => "https://$wo.wikipedia.org/wiki/" . str_replace( '%2F', '/', rawurlencode( str_replace( ' ', '_', $artikel ) ) );
 	$zeit = dct_zeit_name( $jahr );
 	$aus  = array();
-	if ( in_array( $jahr, array( 2019, 2020 ), true ) ) { // Die deutschen Artikel nennen für diese Jahre nur die Tabelle.
+	if ( in_array( $jahr, DCT_FRAUEN_BERICHTE, true ) ) { // Diese Artikel nennen nur die Tabelle.
+		$aus['Spielberichte auf borussia.de'] = 'https://www.borussia.de/news';
+		$aus[ "Tabelle bei Wikipedia, $zeit" ] = $wiki( "Fußball-Regionalliga $zeit (Frauen)" );
+	} elseif ( in_array( $jahr, array( 2019, 2020 ), true ) ) { // Die deutschen Artikel nennen für diese Jahre nur die Tabelle.
 		$aus[ "Wikipedia, $zeit (englisch)" ] = $wiki( $jahr . '–' . ( $jahr - 1999 ) . ' 2. Frauen-Bundesliga', 'en' );
 	} elseif ( isset( dct_frauen_daten()['spiele'][ $jahr ] ) ) {
 		$aus[ "Wikipedia, $zeit" ] = $wiki( str_starts_with( $name, '2.' ) ? "2. Frauen-Bundesliga $zeit" : 'Fußball-' . strtok( $name, ' ' ) . " $zeit (Frauen)" );
@@ -169,9 +177,6 @@ function dct_frauen_quellen( $jahr, $name ) {
 	}
 	if ( isset( dct_frauen_daten()['pokal'][ $jahr ] ) ) {
 		$aus['zum Pokal'] = $wiki( "DFB-Pokal $zeit (Frauen)" );
-	}
-	if ( 2022 === $jahr ) {
-		$aus['Wikipedia, 2022/23'] = $wiki( 'Fußball-Regionalliga 2022/23 (Frauen)' );
 	}
 	return 'zum Pokal' === array_key_first( $aus ) ? array( 'Wikipedia zum Pokal' => $aus['zum Pokal'] ) : $aus;
 }
