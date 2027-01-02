@@ -1674,6 +1674,47 @@ for ( const s of liste( 'HUETTE' ) ) {
 	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
 	await p.close();
 }
+// Wo stand Gladbach: Das Skript zeigt dasselbe wie der Server, Kästchen antippen, Knöpfe, Farben, Link, Abspielen, Bild.
+for ( const s of liste( 'WOSTAND' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ), f = document.querySelector( '.wostand__feld' ).style; return { jahr: t( 't' ).textContent, nach: t( 'nach' ).textContent, platz: t( 'p' ).textContent, farbe: t( 'p' ).className, satz: t( 's' ).textContent, url: t( 's' ).querySelector( 'a' )?.getAttribute( 'href' ).replace( /^https?:\/\/[^/]+/, '' ), x: f.getPropertyValue( '--x' ), y: f.getPropertyValue( '--y' ) }; } );
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const server = await lies( ohne ).catch( () => null );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await lies();
+	if ( server ) melde( Object.keys( da ).every( ( k ) => glatt( da[ k ] ) === glatt( server[ k ] ) ), `${ s }: Das Skript zeigt dasselbe wie der Server (${ Object.keys( da ).filter( ( k ) => glatt( da[ k ] ) !== glatt( server[ k ] ) ).join() || 'alles gleich' })` );
+	const feld = p.locator( '.wostand__feld' ), tippe = async ( x, y ) => { await feld.scrollIntoViewIfNeeded(); const r = await feld.boundingBox(), n = await feld.evaluate( ( e ) => +e.style.getPropertyValue( '--n' ) ); await p.mouse.click( r.x + ( x + .5 ) * r.width / n, r.y + ( y + .5 ) * r.height / 38 ); };
+	await tippe( 54, 13 );
+	await p.waitForTimeout( 600 );
+	const bayern = await lies();
+	melde( bayern.jahr === '2019/20' && bayern.platz === '1' && glatt( bayern.satz ).startsWith( '2:1 gegen Bayern am 7. Dezember 2019. Am Ende: Platz 4' ) && bayern.url.endsWith( '/2019-20/gladbach-bayern/' ) && await p.evaluate( () => location.hash ) === '#2019-14', `${ s }: Ein Kästchen antippen (${ bayern.jahr }, ${ glatt( bayern.satz ) })` );
+	await tippe( 33, 37 );
+	melde( ( await lies() ).jahr === '1998/99' && ( await lies() ).nach === 'Nach 34 Spielen', `${ s }: Unter einer Säule gilt ihr letztes Spiel` );
+	await p.click( '[data-saison="-1"]' );
+	await p.click( '[data-spiel="-1"]' );
+	melde( ( await lies() ).jahr === '1997/98' && ( await lies() ).nach === 'Nach 33 Spielen', `${ s }: Eine Saison und ein Spiel zurück` );
+	await p.click( 'button[data-nur="5"]' );
+	const nur = await p.evaluate( () => [ '5', '0' ].map( ( i ) => getComputedStyle( document.querySelector( `.wostand__feld .st-${ i }` ) ).opacity ).concat( document.querySelector( 'button[data-nur="5"]' ).getAttribute( 'aria-pressed' ) ).join() );
+	await p.click( 'button[data-nur="5"]' );
+	melde( nur === '1,0.13,true' && await p.evaluate( () => getComputedStyle( document.querySelector( '.wostand__feld .st-0' ) ).opacity ) === '1', `${ s }: Eine Farbe allein und wieder alle (${ nur })` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#1965-1` );
+	const erstes = await lies();
+	melde( erstes.jahr === '1965/66' && erstes.nach === 'Nach dem ersten Spiel' && glatt( erstes.satz ).startsWith( '1:1 bei Neunkirchen am 14. August 1965.' ), `${ s }: Link auf das erste Spiel (${ glatt( erstes.satz ) })` );
+	await p.click( '[data-laufen]' );
+	await p.waitForTimeout( 1000 );
+	await p.click( '[data-laufen]' );
+	const lauf = await lies();
+	await p.waitForTimeout( 700 );
+	melde( +lauf.y > 1 && ( await lies() ).y === lauf.y && await p.locator( '[data-laufen]' ).textContent() === 'Saison abspielen', `${ s }: Abspielen und Anhalten (${ lauf.nach })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Wie ging das aus: Das Skript zeigt dasselbe wie der Server, Knöpfe, Regler, Beispiele, Ort, Filter, Link, seltener Stand, Bild.
 for ( const s of liste( 'AUSGANG' ) ) {
 	const p = await seite( { viewport: { width: 360, height: 640 } } );

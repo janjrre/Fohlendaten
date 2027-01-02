@@ -1522,6 +1522,34 @@ function dct_tb_zuschauer() {
 	);
 }
 
+/** „Wo stand Gladbach?“: jede Saison eine Säule, jedes Spiel ein Kästchen in der Farbe des Platzes. */
+function dct_tb_wostand() {
+	$alle = dct_wostand();
+	if ( ! $alle ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Wo stand Gladbach?',
+		'rubrik' => 'Jeder Tabellenplatz seit 1965',
+		'jahr'   => '',
+		'fuss'   => ( dct_wostand_plaetze()[1] ?? 0 ) . '-mal ganz oben',
+		'rechts' => function ( $bild ) use ( $alle ) {
+			$ton = array( '#00803c', '#5cb283', '#b9dec7', '#e1e7e2', '#8d9a92', '#0a1210' );
+			$b   = 600 / count( $alle );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			foreach ( $alle as $x => $z ) {
+				$links = (int) round( 600 + $x * $b );
+				$breit = (int) round( 600 + ( $x + 1 ) * $b ) - $links - 1;
+				foreach ( $z['p'] as $y => $p ) {
+					$oben = (int) round( $y * 630 / 34 );
+					dct_tb_flaeche( $bild, $links + ( 1 === $z['l'] ? 0 : 3 ), $oben, $breit - ( 1 === $z['l'] ? 0 : 5 ), (int) round( ( $y + 1 ) * 630 / 34 ) - $oben, $ton[ dct_wostand_stufe( $p ) ] );
+				}
+			}
+		},
+		'spur'   => array( count( $alle ), count( end( $alle )['p'] ), 2 ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

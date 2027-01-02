@@ -1740,6 +1740,44 @@ $pruefe( 'Wie ging das aus: Während des Spiels aus Gladbacher Sicht, zur Pause 
 $pruefe( 'Wie ging das aus: Wer den Namen der Seite sucht, findet sie zuerst', array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ), dct_seite_url( 'wie-ging-das-aus' ) ? array( 'Wie ging das aus?', true ) : array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ) );
 $pruefe( 'Wie ging das aus: Fotos im Lager', array_filter( array_column( dct_ausgang_fotos(), 0 ), fn( $f ) => dct_lager() && ! isset( dct_lager()[ $f ] ) ), array() );
 
+// Wo stand Gladbach?
+$t_ws   = dct_wostand();
+$t_ws_j = array_column( $t_ws, null, 'j' );
+$t_ws_e = fn( $j, $von, $n ) => implode( '', array_map( fn( $x ) => $x['tore'] > $x['gegen'] ? 'S' : ( $x['tore'] === $x['gegen'] ? 'U' : 'N' ), array_slice( $t_ws_j[ $j ]['s'], $von, $n ) ) );
+$pruefe( 'Wo stand Gladbach: Jede Saison seit 1965, keine fehlt, zu jedem Spiel ein Platz', array( array_keys( $t_ws_j ), array_filter( $t_ws, fn( $z ) => count( $z['p'] ) !== count( $z['s'] ) || min( $z['p'] ) < 1 || max( $z['p'] ) > $z['v'] ) ), array( range( 1965, 1964 + count( $t_ws ) ), array() ) );
+$pruefe( 'Wo stand Gladbach: Nach dem letzten Spiel stimmt der Platz mit der Abschlusstabelle', array_keys( array_filter( $t_ws_j, fn( $z ) => $z['platz'] && end( $z['p'] ) !== $z['platz'] ) ), array() );
+$pruefe( 'Wo stand Gladbach: Farben gehen ohne Lücke von Platz 1 bis 20', array_map( 'dct_wostand_stufe', range( 1, 20 ) ), array( 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5 ) );
+$pruefe( 'Wo stand Gladbach: Farben zusammen ergeben alle Bundesligaspiele', array_sum( dct_wostand_zahlen() ), count( array_merge( ...array_column( dct_wostand_liga(), 's' ) ) ) );
+$pruefe( 'Wo stand Gladbach: 139 Spiele lang Erster, so viele wie im Titelrennen', dct_wostand_plaetze()[1] ?? 0, 139 );
+$t_ws_js = dct_wostand_js();
+$pruefe( 'Wo stand Gladbach: Das Skript baut dieselben Adressen und Tage wie der Server', array_filter( array_map( function ( $z, $x ) use ( $t_ws_js ) {
+	$falsch = array();
+	foreach ( $z['s'] as $i => $s ) {
+		list( $k, $t, $g, $tage ) = array_slice( $x['s'], 4 * $i, 4 );
+		$v   = $t_ws_js['vereine'][ $k >> 1 ];
+		$url = home_url( $t_ws_js['adresse'] . str_replace( '/', '-', $x['t'] ) . '/' . ( $k % 2 ? 'gladbach-' . $v[2] : $v[2] . '-gladbach' ) . '/' );
+		if ( dct_zettel_am( $s['datum'] ) !== ( $x['u'] ? $url : '' ) || gmdate( 'Ymd', $x['los'] + $tage * DAY_IN_SECONDS ) !== (string) dct_tag( $s['datum'] ) || array( $t, $g, $v[ $k % 2 ? 0 : 1 ] ) !== array( $s['tore'], $s['gegen'], dct_gegen( $s ) ) ) {
+			$falsch[] = $z['j'] . '-' . ( $i + 1 );
+		}
+	}
+	return $falsch;
+}, $t_ws, $t_ws_js['saisons'] ) ), array() );
+$t_ws_w = dct_wostand_wege();
+$pruefe( 'Wo stand Gladbach: Die weitesten Wege nach oben und unten', array_map( fn( $l ) => array_map( fn( $w ) => $w['z']['j'] . ' ' . $w['z']['p'][ $w['n'] - 1 ] . '-' . $w['z']['platz'], $l ), $t_ws_w ), array( array( '2015 18-4', '1986 16-3', '1977 11-2', '1974 10-1' ), array( '2006 4-18', '1965 2-13', '1998 8-18', '1989 7-15' ) ) );
+$pruefe( 'Wo stand Gladbach: Zu jedem dieser Jahre steht ein Satz', array_filter( array_merge( ...$t_ws_w ), fn( $w ) => '' === dct_wostand_warum( $w['z']['j'] ) ), array() );
+$pruefe( 'Wo stand Gladbach: Die Sätze stimmen mit den Ergebnissen', array( substr_count( $t_ws_e( 1974, 10, 24 ), 'N' ), $t_ws_e( 1986, 24, 10 ), $t_ws_j[1989]['p'][15], substr_count( $t_ws_e( 2006, 7, 27 ), 'S' ), $t_ws_e( 2015, 0, 11 ), $t_ws_j[1998]['p'][0] ), array( 1, 'SSSSSSSSSS', 18, 2, 'NNNNNSSSSSS', 1 ) );
+$t_ws_k = dct_wostand_laengste();
+$t_ws_u = dct_wostand_laengste( true );
+$pruefe( 'Wo stand Gladbach: Am längsten Erster 1975/76, am längsten Letzter 1998/99', array( $t_ws_k['z']['j'], $t_ws_k['von'], $t_ws_k['bis'], $t_ws_u['z']['j'], $t_ws_u['von'], $t_ws_u['bis'] ), array( 1975, 12, 34, 1998, 9, 34 ) );
+$pruefe( 'Wo stand Gladbach: Der Abstand zum Ende wird kleiner', array( count( dct_wostand_abstand() ), dct_wostand_abstand()[0] > dct_wostand_abstand()[9], dct_wostand_abstand()[9] > dct_wostand_abstand()[32] ), array( 33, true, true ) );
+$t_ws_d = fn( $platz, $tief, $j ) => dct_wostand_damals_text( array( 'n' => 14, 'platz' => $platz, 'tief' => $tief, 'wie' => array_values( array_intersect_key( $t_ws_j, array_flip( $j ) ) ), 'ab' => array_values( array_filter( array_intersect_key( $t_ws_j, array_flip( $j ) ), fn( $z ) => $z['ab'] ) ) ) )[1];
+$pruefe( 'Wo stand Gladbach: Vergleich mit früheren Jahren in ganzen Sätzen', array( $t_ws_d( 18, true, array( 1991, 1992, 1998, 2010 ) ), $t_ws_d( 17, true, array( 1991 ) ), $t_ws_d( 18, true, array( 1998, 2006 ) ), $t_ws_d( 9, false, array( 1992, 2017 ) ) ), array(
+	'Nach 14 Spielen steht Gladbach auf Platz 18. In der Bundesliga lag der Verein zu dieser Zeit erst viermal auf 16 oder tiefer. Abgestiegen ist Gladbach danach nur einmal, 1998/99.',
+	'Nach 14 Spielen steht Gladbach auf Platz 17. In der Bundesliga lag der Verein zu dieser Zeit erst einmal auf 16 oder tiefer. Abgestiegen ist Gladbach danach nicht.',
+	'Nach 14 Spielen steht Gladbach auf Platz 18. In der Bundesliga lag der Verein zu dieser Zeit erst zweimal auf 16 oder tiefer. Beide Male stieg Gladbach ab.',
+	'Nach 14 Spielen steht Gladbach auf Platz 9. Auf diesem oder einem Platz daneben lag der Verein zu dieser Zeit zweimal. Am Ende wurde es beide Male Platz 9.',
+) );
+
 // Volle Hütte
 $t_vh_s = dct_zuschauer_saisons();
 $pruefe( 'Volle Hütte: Jede fertige Saison seit 1965 hat einen Schnitt, keine fehlt', array_column( $t_vh_s, 'j' ), range( 1965, 1964 + count( $t_vh_s ) ) );
