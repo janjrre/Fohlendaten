@@ -20,6 +20,7 @@
 /geburtsorte/ alt
 /nationalspieler/ alt
 /ausgerechnet/ alt
+/ueber-ecken/ alt
 /sammelalbum/ alt
 /frauen/ alt
 /jahrhundertelf/ alt

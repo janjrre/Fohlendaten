@@ -1324,3 +1324,37 @@ function dct_tb_pfeife( $kurz ) {
 		'spur'   => array( $p['kurz'], $p['zahl'], $p['s'], $p['n'] ),
 	);
 }
+
+/** „Über wie viele Ecken?“: die Treppe von Netzer zu Reus. */
+function dct_tb_ecken() {
+	$weg = dct_ecken_weg( ...DCT_ECKEN_START );
+	if ( count( $weg ) < 3 ) {
+		return null;
+	}
+	$leute = array_map( fn( $id ) => dct_ecken_leute()[ $id ], $weg );
+	return array(
+		'titel'  => 'Über wie viele Ecken?',
+		'rubrik' => dct_ecken_titel( $weg ) . ' von ' . $leute[0]['n'] . ' zu ' . end( $leute )['n'],
+		'jahr'   => '',
+		'fuss'   => 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen',
+		'rechts' => function ( $bild ) use ( $leute ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$jahre = array_merge( ...array_column( $leute, 'j' ) );
+			$von   = min( $jahre );
+			$k     = fn( $j ) => 640 + 520 * ( $j - $von ) / ( max( $jahre ) + 1 - $von );
+			$h     = 540 / count( $leute );
+			foreach ( $leute as $i => $e ) {
+				$y = 45 + $i * $h;
+				if ( isset( $leute[ $i + 1 ] ) ) {
+					foreach ( dct_ecken_stuecke( array_values( array_intersect( $e['j'], $leute[ $i + 1 ]['j'] ) ) ) as $s ) {
+						dct_tb_flaeche( $bild, $k( $s[0] ), $y, $k( $s[1] + 1 ) - $k( $s[0] ), $h, '#ffffff' );
+					}
+				}
+				foreach ( dct_ecken_stuecke( $e['j'] ) as $s ) {
+					dct_tb_flaeche( $bild, $k( $s[0] ), $y, $k( $s[1] + 1 ) - $k( $s[0] ), 26, '#46c983' );
+				}
+			}
+		},
+		'spur'   => array( $weg ),
+	);
+}

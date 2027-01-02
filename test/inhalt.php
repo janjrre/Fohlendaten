@@ -142,6 +142,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'geburtsorte', 'post_title' => 'Geburtsorte' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'nationalspieler', 'post_title' => 'Nationalspieler' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ausgerechnet', 'post_title' => 'Ausgerechnet' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ueber-ecken', 'post_title' => 'Über wie viele Ecken?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sammelalbum', 'post_title' => 'Das Sammelalbum' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'frauen', 'post_title' => 'Die Frauen' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jahrhundertelf', 'post_title' => 'Die Jahrhundertelf' ) );

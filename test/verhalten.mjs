@@ -1,5 +1,5 @@
 // Prüft, was sich auf den Seiten bewegt: Spielstand, Schieberegler, Kommentarformular, Menü.
-// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VORSCHLAG, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, JELF, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
+// node verhalten.mjs [chromium|webkit|firefox]   Umgebung: BASIS, KEKS, PROXY, PLAYWRIGHT, CHROME, SPIELE, SUCHE, VORSCHLAG, VERGLEICH, BEITRAG, RECHNER, SAISON, QUIZ, GEBURT, BEGRIFF, ARCHIV, ZEITEN, TRAINER, BANK, CHANCE, HEIM, SCHAL, RAETSEL, DUELLE, ELF, JELF, ECKEN, POKAL, ALBUM, HEFT, ABPFIFF, PROGNOSE, JEDES, AUSWAERTS, MINUTEN, TORE, TORSEITE, SPIELTAG, DEINE, TIPP, DABEI, SPIELER, PROFI, ZWEI (Pfade)
 import { createRequire } from 'node:module';
 const pw = createRequire( import.meta.url )( process.env.PLAYWRIGHT || 'playwright' );
 const art = process.argv[2] || 'chromium';
@@ -1548,6 +1548,53 @@ for ( const s of liste( 'JELF' ) ) {
 	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
 	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).split( ',' ).length === 12, `${ s }: Bild zum Teilen mit allen Namen` );
 	if ( process.env.JELFBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.JELFBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	await p.close();
+}
+// Über wie viele Ecken: Das Skript baut dieselbe Treppe wie der Server, Suche, anderer Weg, Link, Kürzel vom Steckbrief, niemand verbunden, Bild.
+for ( const s of liste( 'ECKEN' ) ) {
+	const p = await seite( { viewport: { width: 320, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = ( w = p ) => w.evaluate( () => ( { titel: document.querySelector( '#e-zahl' ).textContent, satz: document.querySelector( '.ecken__satz' ).textContent.replace( /\u00a0/g, ' ' ), namen: [ ...document.querySelectorAll( '.ecken__plan h3' ) ].map( ( e ) => e.textContent ), wahl: [ ...document.querySelectorAll( '[data-wer] b' ) ].map( ( e ) => e.textContent ), anker: location.hash, da: document.activeElement.id, anders: ! document.querySelector( '[data-anders]' ).hidden, bild: ! document.querySelector( '[data-bild]' ).hidden } ) );
+	const treppe = ( w ) => w.evaluate( () => document.querySelector( '.ecken__plan' ).innerHTML.replace( /&nbsp;|\s+/g, ' ' ).replace( /<(?:img|span) class="gesicht[^>]*>(?:[^<]<\/span>)?/g, '' ) );
+	const erst = await lies(), vomServer = await treppe( p );
+	melde( /^(?:\S+ Ecken|Eine Ecke)$/.test( erst.titel ) && erst.namen[ 0 ] === erst.wahl[ 0 ] && erst.namen.at( -1 ) === erst.wahl[ 1 ] && erst.namen.length > 3 && ! erst.anker, `${ s }: ${ erst.titel } (${ erst.namen.join( ', ' ) })` );
+	const q = await seite( { viewport: { width: 390, height: 844 } } );
+	await q.goto( `${ BASIS + s }#guenter-netzer+marco-reus`, { waitUntil: 'load' } );
+	const gleich = await treppe( q );
+	melde( gleich === vomServer && ( await lies( q ) ).satz === erst.satz, `${ s }: Das Skript baut dieselbe Treppe wie der Server` );
+	await p.click( '[data-wer="1"]' );
+	const auf = await p.evaluate( () => ( { frage: document.activeElement.textContent, n: document.querySelectorAll( '[data-nimm]' ).length, auf: document.querySelector( '[data-wer="1"]' ).getAttribute( 'aria-expanded' ) } ) );
+	await p.fill( '#e-suche', 'netzer' );
+	const schon = await p.textContent( '.ecken__leute' );
+	await p.fill( '#e-suche', 'simonsen' );
+	await p.press( '#e-suche', 'Enter' );
+	const neu = await lies();
+	melde( auf.frage === 'Zu wem soll es gehen?' && auf.n === 12 && auf.auf === 'true' && schon === 'Der ist schon ausgewählt.' && neu.wahl[ 1 ] === 'Allan Simonsen' && neu.titel === 'Keine Ecke' && neu.namen.length === 2 && neu.da === 'e-zahl' && neu.anker === '#guenter-netzer+allan-simonsen' && ! neu.anders, `${ s }: Suche und Enter wählen Simonsen, der stand mit Netzer im Kader (${ neu.satz })` );
+	await p.click( '[data-paar]:nth-child(1)' );
+	const paar = await lies(), wege = [ paar.namen.join() ];
+	for ( let i = 0; i < 6; i++ ) { await p.click( '[data-anders]' ); wege.push( ( await lies() ).namen.join() ); }
+	const letzter = await lies();
+	melde( paar.anders && wege.slice( 1 ).every( ( w, i ) => w !== wege[ i ] ) && new Set( wege ).size > 3 && letzter.namen.length === paar.namen.length && letzter.titel === paar.titel, `${ s }: „Anderer Weg“ zeigt immer einen anderen, gleich kurzen (${ new Set( wege ).size } verschiedene bei ${ wege.length } Mal)` );
+	await q.goto( 'about:blank' );
+	await q.goto( BASIS + s + letzter.anker, { waitUntil: 'load' } );
+	const fremd = await lies( q );
+	melde( fremd.namen.join() === letzter.namen.join(), `${ s }: Der Link führt zu genau diesem Weg` );
+	await p.click( '[data-zufall]' );
+	const zufall = await lies();
+	melde( zufall.namen.length > 2 && zufall.wahl[ 0 ] !== zufall.wahl[ 1 ], `${ s }: Zwei zufällige (${ zufall.wahl.join( ' und ' ) }: ${ zufall.titel })` );
+	await q.goto( BASIS + s + '#edmund-pulheim', { waitUntil: 'load' } );
+	await q.reload( { waitUntil: 'load' } );
+	const allein = await lies( q );
+	melde( allein.titel === 'Kein Weg' && /Edmund Pulheim/.test( allein.satz ) && ! allein.namen.length && ! allein.bild && ! allein.anders, `${ s }: Wer keinen Mitspieler im Archiv hat, hat keinen Weg` );
+	await q.goto( BASIS + s + '#gibt-es+nicht', { waitUntil: 'load' } );
+	await q.reload( { waitUntil: 'load' } );
+	melde( ( await lies( q ) ).namen.join() === erst.namen.join(), `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await q.close();
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( ( await p.getAttribute( 'dialog img', 'alt' ) ).includes( zufall.wahl[ 0 ] ), `${ s }: Bild zum Teilen mit dem Weg` );
+	if ( process.env.ECKENBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.ECKENBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => ! Object.keys( localStorage ).some( ( k ) => /eck/i.test( k ) ) && ! Object.keys( sessionStorage ).some( ( k ) => /eck/i.test( k ) ) ), `${ s }: Im Browser wird nichts gespeichert` );
 	await p.close();
 }
 // Rätsel des Tages: falsch raten gibt Hinweise und engt den Regler ein, der Stand übersteht das Neuladen, die Serie zählt weiter.

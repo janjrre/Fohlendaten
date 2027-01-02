@@ -1641,6 +1641,44 @@ $pruefe( 'Ausgerechnet: Ein Tor aus der laufenden Saison zählt nur mit Nachname
 	$z = dct_zettel( dct_saison_beginn() );
 	return array_filter( dct_ausger_jetzt(), fn( $tore, $id ) => ! isset( dct_gladbacher()[ $id ] ) || array_filter( $tore, fn( $t ) => ! array_filter( $z, fn( $s ) => dct_tag( $s['zeit'] ) === $t[0] && dct_archiv_verein( $s['gegner'] ) === $t[1] ) ), ARRAY_FILTER_USE_BOTH );
 } )(), array() );
+// Über wie viele Ecken
+$t_el = dct_ecken_leute();
+$t_en = dct_ecken_netz();
+$pruefe( 'Ecken: Mitspieler sind es immer beide, und die Zahl der gemeinsamen Spielzeiten stimmt', array_filter( array_keys( $t_en ), fn( $a ) => array_filter( $t_en[ $a ], fn( $n, $b ) => $n !== $t_en[ $b ][ $a ] || count( array_intersect( $t_el[ $a ]['j'], $t_el[ $b ]['j'] ) ) !== $n, ARRAY_FILTER_USE_BOTH ) ), array() );
+$pruefe( 'Ecken: Jeder Weg ist so kurz wie möglich, hängt zusammen und ist hin und zurück derselbe', ( function () use ( $t_el, $t_en ) {
+	$ids = array_keys( $t_el );
+	$weg = array();
+	for ( $i = 0; $i < 60; $i++ ) {
+		$a = $ids[ ( 37 * $i ) % count( $ids ) ];
+		$b = $ids[ ( 101 * $i + 7 ) % count( $ids ) ];
+		$w = dct_ecken_weg( $a, $b );
+		if ( $a === $b || ! $t_en[ $a ] || ! $t_en[ $b ] ) {
+			continue;
+		}
+		$ganz = array_filter( array_keys( $w ), fn( $k ) => $k && ! isset( $t_en[ $w[ $k ] ][ $w[ $k - 1 ] ] ) );
+		if ( $ganz || $w[0] !== $a || end( $w ) !== $b || count( $w ) - 1 !== dct_ecken_weit( $a )[ $b ] || array_reverse( $w ) !== dct_ecken_weg( $b, $a ) || dct_ecken_wege_zahl( $a, $b ) !== dct_ecken_wege_zahl( $b, $a ) ) {
+			$weg[] = "$a $b";
+		}
+	}
+	return $weg;
+} )(), array() );
+$pruefe( 'Ecken: Niemand ist im Schnitt näher an allen als der in der Mitte, keiner hatte mehr Mitspieler, und die längste Kette ist wirklich die längste', ( function () use ( $t_el, $t_en ) {
+	$mitte = array();
+	$fern  = 0;
+	foreach ( array_keys( $t_el ) as $id ) {
+		$w = dct_ecken_weit( $id );
+		if ( count( $w ) > 1 ) {
+			$mitte[ $id ] = array_sum( $w ) / ( count( $w ) - 1 );
+			$fern         = max( $fern, max( $w ) );
+		}
+	}
+	asort( $mitte );
+	$n = array_map( 'count', $t_en );
+	arsort( $n );
+	return array( array_key_first( $mitte ), array_key_first( $n ), count( dct_ecken_laengste() ) - 1 === $fern );
+} )(), array( DCT_ECKEN_MITTE, DCT_ECKEN_MITTE, true ) );
+$pruefe( 'Ecken: Netzer und Reus über vier, Netzer und Vogts kennen sich, Pulheim kennt im Archiv keinen', array( count( dct_ecken_weg( 'guenter-netzer', 'marco-reus' ) ), count( dct_ecken_weg( 'guenter-netzer', 'berti-vogts' ) ), dct_ecken_weg( 'edmund-pulheim', 'uwe-kamps' ), array_keys( array_filter( $t_en, fn( $n ) => ! $n ) ), dct_ecken_zusammen( $t_el['winfried-schaefer'], $t_el['guenter-netzer'] ) ), array( 6, 2, array(), array( 'edmund-pulheim' ), '1968 bis 1970' ) );
+$pruefe( 'Ecken: Zum Ausprobieren stehen nur Paare da, zwischen denen mindestens zwei Ecken liegen', array_filter( DCT_ECKEN_PAARE, fn( $p ) => count( dct_ecken_weg( ...$p ) ) < 4 ), array() );
 $t_sp = dct_sammel_plaetze();
 $t_sb = dct_sammel_bilder();
 $pruefe( 'Sammelalbum: Jeder Gladbacher hat genau einen Platz, auch wenn das Plugin mit den Fotos fehlt', array( count( $t_sp ), array_sum( array_map( 'count', dct_sammel_seiten() ) ), array_column( $t_sp, 'nr' ) === range( 1, count( $t_sp ) ) ), array( count( dct_gladbacher() ), count( dct_gladbacher() ), true ) );
