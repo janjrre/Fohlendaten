@@ -30,6 +30,6 @@ runs:
       shell: bash
       run: |
         cd "$WEBSITE"
-        PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 > "$RUNNER_TEMP/php.log" 2>&1 &
+        PHP_CLI_SERVER_WORKERS=8 nohup php -S 127.0.0.1:8099 "$GITHUB_WORKSPACE/test/server.php" > "$RUNNER_TEMP/php.log" 2>&1 &
         for i in $(seq 30); do curl -fsS "$BASIS/" -o /dev/null 2> /dev/null && exit 0; sleep 1; done
         tail -20 "$RUNNER_TEMP/php.log"; exit 1

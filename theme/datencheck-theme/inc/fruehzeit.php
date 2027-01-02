@@ -28,7 +28,7 @@ function dct_frueh_texte() {
 			'A-Klasse',
 			'Südrhein, Gruppe Nord',
 			'Aus der zweiten Klasse ins Endspiel',
-			'Eine Niederlage in 14 Spielen, 53:10 Tore. Danach gewann Borussia noch dreimal und stand als bester Zweitligist im Endspiel um die Westdeutsche Meisterschaft. Das holte der Kölner BC. Aufgestiegen war Gladbach trotzdem, zum ersten Mal in die oberste Klasse.',
+			'Eine Niederlage in 14 Spielen, 53:10 Tore. Danach gewann Borussia noch dreimal und stand als bester Zweitligist im Endspiel um die Westdeutsche Meisterschaft. Den Titel holte der Kölner BC. Aufgestiegen war Gladbach trotzdem, zum ersten Mal in die oberste Klasse.',
 			array( array( 4, 2, 'Jugend Düren', 'Endspiel Südrhein' ), array( 5, 0, 'VfB Gießen', 'Halbfinale, 31. März 1912' ), array( 1, 0, 'Essener SV 1899', 'Finale der A-Klassen, 12. April 1912' ), array( 2, 4, 'Kölner BC 01', 'Endspiel um die Westdeutsche Meisterschaft, 23. April 1912' ) ),
 		),
 		1912 => array( 'Zehnerliga', '', 'Zum ersten Mal ganz oben', 'Platz 6 im ersten Jahr unter den besten Zehn des Westens. Drei Plätze davor stand der FC aus derselben Stadt. Der Kölner BC, der das Endspiel gegen Gladbach gewonnen hatte, wurde nur Achter.' ),
@@ -44,7 +44,7 @@ function dct_frueh_texte() {
 		1920 => array( 'Kreisliga', 'Westrhein', 'Drei Klubs, gleich viele Punkte', 'Zuerst war der SC Erster, so hieß der alte FC jetzt. Später nahm der Verband ihm einen Sieg wieder ab, und drei Klubs hatten gleich viele Punkte. Sie sollten Platz 1 unter sich ausspielen. Die beiden aus Gladbach sahen darin nur noch Freundschaftsspiele, und Aachen gewann.' ),
 		1921 => array( 'Rheingauliga', '', 'Wieder Borussia', 'Der VfTuR nannte sich wieder Borussia. In der neuen Liga ging es auch nach Köln und Bonn. Ganz vorn stand der Kölner BC, und Rheydt war einen Punkt besser als Gladbach.' ),
 		1922 => array( 'Rheingauliga', 'Gruppe West', 'Halbzeit nach einem Jahr', 'Eine Meisterschaft dauerte jetzt zwei Jahre. Das hier ist der Stand nach der ersten Hälfte, nach zehn Spielen.' ),
-		1923 => array( 'Rheingauliga', 'Gruppe West', 'Fünf Punkte hinter Rheydt', 'Das zweite Jahr derselben Runde, hier steht das Ergebnis von beiden. Der Rheydter SV wurde Erster und danach Rheingaumeister. Der SC hatte genauso viele Punkte wie Borussia.' ),
+		1923 => array( 'Rheingauliga', 'Gruppe West', 'Fünf Punkte hinter Rheydt', 'Die Runde lief zwei Jahre lang, hier steht das Endergebnis. Der Rheydter SV wurde Erster und danach Rheingaumeister. Der SC hatte genauso viele Punkte wie Borussia.' ),
 		1924 => array( 'Rheingauliga', 'Gruppe West', 'Die meisten Tore, nur Platz 5', 'Wieder eine Runde über zwei Jahre, wieder der Stand zur Halbzeit. Keiner schoss so viele Tore wie Borussia. Davor standen trotzdem Rheydt, der SC und die Eintracht, drei Klubs aus der Nachbarschaft.' ),
 		1925 => array( 'Rheingauliga', 'Gruppe West', 'Siebenmal unentschieden', '76 Tore in 20 Spielen, und trotzdem lag der Rheydter SV am Ende sieben Punkte vorn.' ),
 		1926 => array( 'Rheinbezirksliga', 'Gruppe 3', 'Odenkirchen nimmt Gladbach den Platz weg', 'Beide hatten 21 Punkte. Also gab es ein Entscheidungsspiel.', array( array( 2, 3, 'SV Odenkirchen', 'Entscheidungsspiel um Platz 1' ) ) ),
@@ -57,12 +57,12 @@ function dct_frueh_texte() {
 			array( array( 0, 1, 'SpVgg Sülz 07', 'Erstes Endspiel, 17. März 1929' ), array( 4, 1, 'SpVgg Sülz 07', 'Zweites Endspiel, 24. März 1929' ), array( 1, 0, 'SpVgg Sülz 07', 'Drittes Endspiel, 31. März 1929' ), array( 0, 4, 'Schalke 04', 'Endrunde im Westen' ), array( 2, 4, 'Meidericher SV', 'Endrunde im Westen' ), array( 0, 0, 'Fortuna Düsseldorf', 'Endrunde im Westen' ) ),
 		),
 		1929 => array( 'Rheinbezirksliga', '', 'Eine Liga für das ganze Rheinland', 'Zum ersten Mal spielten die besten Klubs von Aachen bis Bonn in einer einzigen Liga. Borussia wurde Vierter, der SC Zweiter.' ),
-		1930 => array( 'Rheinbezirksliga', 'Gruppe 2', 'Nur sechs Siege', 'So schlecht stand Borussia in dieser Liga nie vorher da. Odenkirchen wurde Dritter, Viktoria Rheydt Fünfter.' ),
+		1930 => array( 'Rheinbezirksliga', 'Gruppe 2', 'Nur sechs Siege', 'So schlecht stand Borussia in dieser Liga nie vorher da. Odenkirchen wurde Zweiter, mit einem 6:5 im Entscheidungsspiel gegen Mülheim.' ),
 		1931 => array( 'Rheinbezirksliga', 'Gruppe 1', 'Genau die Mitte', 'Sieben Siege, sieben Niederlagen, 45:45 Tore. Aachen gewann 16 von 18 Spielen.' ),
 		1932 => array( 'Rheinbezirksliga', 'Gruppe 2', 'Achter, und trotzdem dabei', 'Acht Siege, acht Niederlagen. Für die neue Gauliga reichte das. Der SC wurde Letzter.' ),
 		1933 => array( 'Gauliga', 'Niederrhein', 'Ein Jahr als SC Borussia', 'Die Nationalsozialisten zwangen Borussia, sich mit dem SC zusammenzuschließen. In der Gauliga, der neuen höchsten Klasse, wurde Gladbach Fünfter.' ),
 		1934 => array( 'Gauliga', 'Niederrhein', 'Dritter in der höchsten Klasse', 'Die Fusion war wieder gelöst. Nur Benrath und Düsseldorf waren besser. So weit oben stand Gladbach in der höchsten Klasse erst 1968 wieder.' ),
-		1935 => array( 'Gauliga', 'Niederrhein', 'Der Absteiger fährt zu Olympia', 'Platz 9 von 10, das war der Abstieg. [heinz-ditgens|Heinz Ditgens] spielte im Sommer trotzdem beim olympischen Turnier in Berlin. Er war Borussias erster Nationalspieler.' ),
+		1935 => array( 'Gauliga', 'Niederrhein', 'Der Absteiger fährt zu Olympia', 'Platz 9 von 10, das war der Abstieg. Heinz Ditgens spielte im Sommer trotzdem beim olympischen Turnier in Berlin. Er war Borussias erster Nationalspieler.' ),
 	);
 }
 

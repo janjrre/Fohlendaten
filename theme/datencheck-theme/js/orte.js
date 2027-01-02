@@ -5,7 +5,16 @@
 
 	// Auf einer Karte tippt man zuerst auf den Punkt: Liegt einer in der Nähe, zählt der nächste.
 	const nah = ( e ) => [ ...karte.children ].map( ( li ) => { const r = li.querySelector( 'i' ).getBoundingClientRect(); return [ Math.hypot( e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2 ), li.querySelector( 'a' ) ]; } ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).find( ( [ weit ] ) => weit < 26 )?.[ 1 ];
-	blatt.addEventListener( 'click', ( e ) => { if ( ! e.target.closest( 'a' ) ) nah( e )?.click(); } );
+	// Am Handy schiebt der Browser einen Tipp neben den Punkt auf den nächsten Link. Wo der Finger wirklich war, steht nur im pointerdown.
+	let finger = null;
+	const darin = ( a ) => [ ...a.getClientRects() ].some( ( r ) => finger.clientX >= r.left && finger.clientX <= r.right && finger.clientY >= r.top && finger.clientY <= r.bottom );
+	blatt.addEventListener( 'pointerdown', ( e ) => { finger = { clientX: e.clientX, clientY: e.clientY }; }, true );
+	blatt.addEventListener( 'click', ( e ) => {
+		const a = e.target.closest( 'a' ), wohin = ! e.isTrusted || ! e.detail || ( a && ( ! finger || darin( a ) ) ) ? null : nah( finger || e );
+		if ( ! wohin || wohin === a ) return;
+		e.preventDefault();
+		wohin.click();
+	} );
 	blatt.addEventListener( 'pointermove', ( e ) => { if ( e.pointerType === 'mouse' ) blatt.style.cursor = nah( e ) ? 'pointer' : ''; } );
 
 	const zeigt = ( id ) => karte.querySelectorAll( 'li' ).forEach( ( li ) => {

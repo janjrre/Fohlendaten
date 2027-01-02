@@ -1718,6 +1718,34 @@ for ( const s of liste( 'NAMEN' ) ) {
 	await p.close();
 }
 // Gladbachs Orte: Der gelesene Ort leuchtet auf der Karte, die Namen springen zu ihrem Ort, am Handy geht es zurück zur Karte.
+// Daten zum Mitnehmen: Jeder Reiter zeigt sein Blatt, jede Datei kommt an und hat so viele Zeilen wie angegeben, ohne Skript steht alles untereinander.
+for ( const s of liste( 'DATEN' ) ) {
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const stand = () => p.evaluate( () => ( { blatt: [ ...document.querySelectorAll( '.csv__datei' ) ].filter( ( b ) => b.offsetHeight ).map( ( b ) => b.id ).join(), reiter: [ ...document.querySelectorAll( '.csv__reiter [aria-current]' ) ].map( ( a ) => a.hash.slice( 1 ) ).join(), adresse: location.hash.slice( 1 ), quer: document.documentElement.scrollWidth - innerWidth } ) );
+	const anfang = await stand(), reiter = await p.$$eval( '.csv__reiter a', ( l ) => l.map( ( a ) => a.hash.slice( 1 ) ) ), daneben = [];
+	melde( anfang.blatt === 'ligaspiele' && anfang.reiter === 'ligaspiele' && ! anfang.adresse && anfang.quer <= 0, `${ s }: Zu Beginn liegen die Ligaspiele oben (${ JSON.stringify( anfang ) })` );
+	for ( const r of reiter ) {
+		await p.click( `.csv__reiter a[href="#${ r }"]` );
+		const o = await stand(), sicht = await p.evaluate( ( h ) => { const a = document.querySelector( `.csv__reiter a[href="#${ h }"]` ).getBoundingClientRect(); return a.left >= -1 && a.right <= innerWidth + 1; }, r );
+		if ( o.blatt !== r || o.reiter !== r || o.adresse !== r || o.quer > 0 || ! sicht ) daneben.push( `${ r }: ${ JSON.stringify( o ) } ${ sicht }` );
+	}
+	melde( reiter.length === 8 && ! daneben.length, `${ s }: Jeder Reiter zeigt sein Blatt (${ daneben.join( ' ' ) || reiter.length })` );
+	const dateien = await p.evaluate( async () => Promise.all( [ ...document.querySelectorAll( '.csv__alle li a' ) ].map( async ( a ) => { const r = await fetch( a.href ), t = await r.text(); return [ r.status, r.headers.get( 'content-type' ), t.trimEnd().split( '\r\n' ).length - 1, +a.querySelector( 'b' ).firstChild.textContent.replace( /\D/g, '' ), t.split( '\r\n' )[ 0 ].split( ';' ).length ]; } ) ) );
+	melde( dateien.length === 8 && dateien.every( ( d ) => d[ 0 ] === 200 && d[ 1 ].startsWith( 'text/csv' ) && d[ 2 ] === d[ 3 ] && d[ 4 ] > 6 ), `${ s }: Alle Dateien kommen an, mit so vielen Zeilen wie angegeben (${ JSON.stringify( dateien.map( ( d ) => d[ 2 ] ) ) })` );
+	const [ ab ] = await Promise.all( [ p.waitForEvent( 'download', { timeout: 8000 } ).catch( () => null ), p.click( '.csv__datei:not([hidden]) .knopf' ) ] );
+	melde( ab?.suggestedFilename() === `fohlendaten-${ reiter.at( -1 ) }.csv`, `${ s }: Der Knopf lädt die Datei herunter (${ ab?.suggestedFilename() })` );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#tore', { waitUntil: 'load' } );
+	const direkt = await stand();
+	melde( direkt.blatt === 'tore' && direkt.reiter === 'tore', `${ s }: Ein Link führt zu seinem Blatt (${ direkt.blatt })` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( await ohne.locator( '.csv__datei .knopf >> visible=true' ).count() === 8, `${ s }: Ohne Skript stehen alle Blätter untereinander` );
+	await ohne.close();
+}
 // Die ersten 50 Jahre: Turm, Knöpfe und Adresse zeigen immer dieselbe Tabelle, am Handy rollt nur das Band.
 for ( const s of liste( 'FRUEH' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
@@ -1769,6 +1797,20 @@ for ( const s of liste( 'ORTE' ) ) {
 			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( z );
 		}
 		if ( q !== gross ) await q.close();
+	}
+	// Mit dem Finger: Der Browser schiebt einen Tipp neben den Punkt gern auf den nächsten Link.
+	if ( art !== 'firefox' ) {
+		const q = await seite( { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } );
+		await q.goto( BASIS + s, { waitUntil: 'load' } );
+		for ( const z of ziele ) {
+			await q.evaluate( () => { history.replaceState( null, '', location.pathname ); document.querySelector( '#karte' ).scrollIntoView( { behavior: 'instant', block: 'start' } ); } );
+			await q.waitForTimeout( 400 );
+			const o = await q.evaluate( ( h ) => { const r = document.querySelector( `.orte__karte a[href$="${ h }"]` ).parentElement.querySelector( 'i' ).getBoundingClientRect(); return [ r.left + r.width / 2, r.top + r.height / 2 ]; }, z );
+			await q.touchscreen.tap( ...o );
+			await q.waitForFunction( () => location.hash, null, { timeout: 2000 } ).catch( () => {} );
+			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( `${ z } mit dem Finger: ${ await q.evaluate( () => location.hash ) }` );
+		}
+		await q.close();
 	}
 	melde( ! punkte.length, `${ s }: Auch ein Tipp auf den Punkt führt zum Ort, bei engen Nachbarn zum nächsten (${ punkte.join( ', ' ) || 'alle, am Rechner und am Handy' })` );
 	melde( ziele.length === 10 && ! daneben.length, `${ s }: Jeder Name auf der Karte führt zu seinem Ort, und die Karte bleibt stehen (${ daneben.join( ', ' ) || `${ ziele.length } Orte` })` );

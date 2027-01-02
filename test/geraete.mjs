@@ -28,7 +28,7 @@ const pruefe = async () => {
 	for ( const e of document.querySelectorAll( 'h1,h2,h3,p,b,span,a,button,li,td,th,img,figcaption,small,summary,input,label' ) ) {
 		const r = e.getBoundingClientRect();
 		if ( ! r.width || ! r.height || e.closest( darf ) || ! e.checkVisibility() || getComputedStyle( e ).clipPath === 'inset(50%)' ) continue;
-		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle, .pokale__breit, .frueh__band' ) && ! ( W < 320 && e.closest( '.rolle.ist-breit' ) ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
+		if ( ( r.right > W + 1 || r.left < -1 ) && ! ( W < 640 && e.closest( '.album__fotos' ) ) && ! e.closest( '.heft__rolle, .pokale__breit, .frueh__band, .csv__reiter ul, .csv__blatt' ) && ! ( W < 320 && e.closest( '.rolle.ist-breit' ) ) ) o.push( 'ragt heraus: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 		if ( e.scrollWidth > e.clientWidth + 2 && ! [ 'inline', 'contents' ].includes( getComputedStyle( e ).display ) && e.clientWidth ) o.push( 'Text läuft über: ' + e.tagName + ' ' + e.textContent.trim().slice( 0, 40 ) );
 	}
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
@@ -96,7 +96,7 @@ const pruefe = async () => {
 		const bild = kasten === document.body ? null : [ ...kasten.querySelectorAll( 'img,svg' ) ].find( ( b ) => ! b.closest( 'a' ) && b.checkVisibility() && b.getBoundingClientRect().width > 30 );
 		if ( ! bild ) continue;
 		bild.scrollIntoView( { block: 'center', inline: 'center', behavior: 'instant' } );
-		const r = bild.getBoundingClientRect(), da = document.elementFromPoint( r.left + r.width / 2, r.top + r.height / 2 );
+		const r = bild.getBoundingClientRect(), da = document.elementsFromPoint( r.left + r.width / 2, r.top + r.height / 2 ).find( ( x ) => ! x.closest( '.kopf' ) ); // Safari rollt ein SVG im Querformat manchmal bis unter die Kopfleiste.
 		if ( r.left >= 0 && r.right <= innerWidth && da && ! e.contains( da ) && ! da.closest( 'a,button' ) ) o.push( 'Bild im Kasten öffnet den Link nicht: ' + e.textContent.trim().slice( 0, 30 ) );
 	}
 	// Jeder Link muss in seiner Mitte anklickbar sein. Große Zeilenkästen lagen schon einmal unsichtbar darüber.

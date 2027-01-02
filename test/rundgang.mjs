@@ -24,7 +24,7 @@ const klar = t => t.replace( /&(#x?[\da-f]+|\w+);/gi, ( g, z ) => z[ 0 ] === '#'
 const merkmal = ( marke, name ) => { const m = marke.match( new RegExp( `\\s${ name }\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i' ) ); return m ? klar( m[ 1 ] ?? m[ 2 ] ) : null; };
 
 // Adressen, die der kleine Testserver nicht kennt oder die keine Seiten sind.
-const AUSSEN = /^\/(wp-admin|wp-login\.php|wp-json|wp-comments-post\.php|xmlrpc\.php|wp-content|wp-includes|feed|comments)(\/|$)|\/feed\/?$|\.(xml|txt|ics)$/;
+const AUSSEN = /^\/(wp-admin|wp-login\.php|wp-json|wp-comments-post\.php|xmlrpc\.php|wp-content|wp-includes|feed|comments)(\/|$)|\/feed\/?$|\.(xml|txt|ics|csv)$/;
 // Kommen hier zufällige oder vom Tag abhängige Seiten heraus, zählt nur, dass sie antworten.
 const ZUFALL = /^\/(saison|gladbacher)\/zufall\/?$/;
 // Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“, eine Minute, ein Spielstand wie „#45-2-1“ oder ein Spiel im Tippspiel.

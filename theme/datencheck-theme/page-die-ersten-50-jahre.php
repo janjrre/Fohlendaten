@@ -37,7 +37,7 @@ while ( have_posts() ) :
 				<?php endforeach; ?>
 			</nav>
 			<div class="frueh__leiste">
-				<ul class="frueh__farben" aria-hidden="true"><li class="ist-wir">Borussia</li><li class="ist-nah">andere Klubs aus dem heutigen Mönchengladbach</li><li>alle übrigen</li></ul>
+				<ul class="frueh__farben" aria-hidden="true"><li class="ist-wir">Borussia</li><li class="ist-nah">Nachbarn</li><li>alle übrigen</li></ul>
 				<p class="frueh__tasten mit-js"><button type="button" data-weiter="-1">Davor</button><button type="button" data-weiter="1">Danach</button></p>
 			</div>
 			<div class="frueh__jahre">
@@ -49,7 +49,7 @@ while ( have_posts() ) :
 						<p><?php echo dct_namen_satz( $dct_z['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 						<?php echo $dct_z['danach'] ? '<h3>' . ( 1 === count( $dct_z['danach'] ) ? 'Das Spiel danach' : 'Die Spiele danach' ) . '</h3>' . dct_frueh_spiele( $dct_z['danach'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 					</div>
-					<div class="frueh__tabelle rolle"><?php echo dct_frueh_tabelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
+					<div><div class="frueh__tabelle rolle"><?php echo dct_frueh_tabelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div><p class="frueh__beleg"><a href="https://www.rsssf.org/tablesd/duit<?php echo (int) $dct_z['j'] + 1; ?>.html" rel="noopener">Diese Tabelle bei RSSSF</a></p></div>
 				</article>
 				<?php endforeach; ?>
 			</div>
@@ -87,7 +87,9 @@ while ( have_posts() ) :
 		<section class="frueh__krieg" aria-labelledby="f-krieg">
 			<div>
 				<h2 class="ueberschrift" id="f-krieg">1933 bis 1945</h2>
-				<p>Die Nationalsozialisten bauten auch den Sport um. In den Vereinen bestimmte nur noch der Vorsitzende, und jüdische Mitglieder wurden ausgeschlossen. Wen das bei Borussia traf, steht in keiner der Quellen, die wir gefunden haben.</p>
+				<p>Die Nationalsozialisten bauten auch den Sport um. In den Vereinen bestimmte nur noch der Vorsitzende. Ihre jüdischen Mitglieder schlossen die deutschen Vereine 1933 innerhalb weniger Wochen aus, und kaum jemand setzte sich für sie ein. Spätestens ab 1935 führten Nationalsozialisten auch Borussia. Im Vorstand saßen ein SS-Mann und der Polizeipräsident der Stadt.</p>
+				<p>Alfred Rosen hatte nach dem Ersten Weltkrieg für Borussia gespielt. Nach 1933 musste er sich dem jüdischen Sportverein Schild anschließen. Im Dezember 1941 wurde er nach Riga verschleppt, einen Monat später wurde er ermordet. Dass Borussia selbst einen jüdischen Spieler ausgeschlossen hätte, ist laut Verein nicht bekannt.</p>
+				<p><?php echo dct_namen_satz( 'Wilhelm Brocke, früher im Vorstand, half Juden bei der Flucht in die Niederlande. 1942 verhaftete ihn die Gestapo, im April 1943 starb er im Konzentrationslager Sachsenhausen. Seine Tochter heiratete nach dem Krieg Heinz Ditgens, Borussias ersten Nationalspieler.' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 				<p>1933 musste Borussia mit dem SC zusammengehen und hieß ein Jahr lang SC Borussia. 1936 stieg die Mannschaft aus der Gauliga ab. <?php echo esc_html( dct_mal( $dct_ersten, true ) ); ?> wurde sie danach Erster ihrer Gruppe, wieder aufgestiegen ist sie nie. In der Spielzeit 1944/45 wurde gar nicht mehr gespielt.</p>
 				<p>Im Stadion war zwischendurch eine Panzerwerkstatt. Britische Soldaten halfen, den Platz wieder herzurichten. Das erste Spiel nach dem Krieg war 1946, der Gegner kam aus Rheydt.</p>
 				<?php echo dct_wege( array( array( dct_orte_weg( 'kull-1919' ), 'Wie aus der Kiesgrube ein Stadion wurde' ), array( dct_spielzeit_url( 1949 ), 'Wie es 1949 weiterging' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
@@ -110,7 +112,7 @@ while ( have_posts() ) :
 			<p>Die Tabellen stammen aus dem Archiv von <a href="https://www.rsssf.org/tablesd/duit1920.html" rel="noopener">RSSSF</a>, zusammengetragen hat sie Adri van Veen. Wir haben jede mit der Wikipedia verglichen und nachgezählt, ob Siege und Niederlagen, Tore und Gegentore zusammenpassen.</p>
 			<p>Ganz einig sind sich die Quellen nicht. 1910/11 führt die Wikipedia Borussia auf Platz 5. Und das Endspiel gegen Düren im Frühjahr 1920 hat dort Düren gewonnen, obwohl danach Gladbach weiterspielte. 1922/23 und 1924/25 sind Halbzeitstände.</p>
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Quellen: RSSSF (Tabellen 1909 bis 1936), Wikipedia: <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach" rel="noopener">Borussia Mönchengladbach</a>, <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen" rel="noopener">Namen und Zahlen</a>, <a href="https://de.wikipedia.org/wiki/SC_M%C3%BCnchen-Gladbach" rel="noopener">SC München-Gladbach</a>, <a href="https://de.wikipedia.org/wiki/Westdeutsche_Fu%C3%9Fballmeisterschaft_1919/20" rel="noopener">Westdeutsche Fußballmeisterschaft 1919/20</a> und die Artikel der anderen Jahre (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC BY-SA 4.0</a>).</p>
+			<p class="klein">Quellen: RSSSF (Tabellen 1909 bis 1936), <a href="https://www.borussia.de/news/geschichte-die-sich-nicht-wiederholen-darf" rel="noopener">borussia.de</a> (Rosen, Brocke und der Vorstand nach 1933), <a href="https://www.bpb.de/shop/zeitschriften/izpb/fussball-mehr-als-ein-spiel-290/8763/juden-im-deutschen-fussball/" rel="noopener">Bundeszentrale für politische Bildung</a> (Ausschlüsse 1933), Wikipedia: <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach" rel="noopener">Borussia Mönchengladbach</a>, <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen" rel="noopener">Namen und Zahlen</a>, <a href="https://de.wikipedia.org/wiki/SC_M%C3%BCnchen-Gladbach" rel="noopener">SC München-Gladbach</a>, <a href="https://de.wikipedia.org/wiki/Westdeutsche_Fu%C3%9Fballmeisterschaft_1919/20" rel="noopener">Westdeutsche Fußballmeisterschaft 1919/20</a> und die Artikel der anderen Jahre (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC BY-SA 4.0</a>).<?php echo dct_csv_hinweis( 'tabellen' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>
 		</section>
 	</main>
 	<?php

@@ -1800,6 +1800,38 @@ $pruefe( 'Vornamen: Und kein Rufname steht schon in der Liste', array_intersect(
 $pruefe( 'Vornamen: Jede Spielerin, die auf der Seite der Frauen vorkommt, ist dabei', array_diff( array( 'Sarah Abu Sabbah', 'Sarah Schmitz', 'Emily Tichelkamp', 'Mia Giesen', 'Jil Frehse', 'Luca Graf', 'Yvonne Zielinski', 'Kerstin Bogenschütz' ), array_keys( DCT_VORNAMEN_FRAUEN ) ), array() );
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
 
+// „Daten zum Mitnehmen“: Die Dateien müssen dasselbe sagen wie die Seiten, und jede Tabellenkalkulation muss sie lesen können.
+$t_cd = dct_csv_dateien();
+$t_cl = array();
+foreach ( $t_cd as $k => $d ) {
+	$strom = fopen( 'php://memory', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- nur im Arbeitsspeicher
+	fwrite( $strom, substr( dct_csv( $k ), 3 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- nur im Arbeitsspeicher
+	rewind( $strom );
+	$t_cl[ $k ] = array();
+	while ( ( $r = fgetcsv( $strom, 0, ';', '"', '' ) ) !== false ) {
+		$t_cl[ $k ][] = $r;
+	}
+}
+$pruefe( 'Daten: Acht Dateien, jede mit dem Zeichen für UTF-8', array( count( $t_cd ), array_filter( array_keys( $t_cd ), fn( $k ) => ! str_starts_with( dct_csv( $k ), "\xEF\xBB\xBF" ) ) ), array( 8, array() ) );
+$pruefe( 'Daten: Jede Zeile hat so viele Felder wie der Kopf', array_filter( array_map( fn( $l, $d ) => count( array_filter( $l, fn( $r ) => count( $r ) !== count( $d['spalten'] ) ) ), $t_cl, $t_cd ) ), array() );
+$pruefe( 'Daten: Im Kopf stehen die Namen der Spalten, darunter nichts verloren', array_filter( $t_cd, fn( $d, $k ) => array_keys( $d['spalten'] ) !== $t_cl[ $k ][0] || count( $t_cl[ $k ] ) !== count( dct_csv_zeilen( $k ) ) + 1, ARRAY_FILTER_USE_BOTH ), array() );
+$pruefe( 'Daten: Kein Feld wird zur Formel oder zum Datum, das keines ist', array_filter( array_merge( ...array_merge( ...array_values( $t_cl ) ) ), fn( $w ) => preg_match( '#^[=+@-]|^\d{4}/\d\d$|[\r\n\t]|\x{a0}|\x{2060}#u', $w ) ), array() );
+$pruefe( 'Daten: So viele Ligaspiele, Tore und Gladbacher wie auf den Seiten', array( count( $t_cl['ligaspiele'] ) - 1, count( $t_cl['tore'] ) - 1, count( $t_cl['spieler'] ) - 1, count( $t_cl['u23'] ) - 1 ), array( array_sum( array_map( fn( $z ) => count( $z['s'] ), dct_wostand() ) ), count( dct_tor_liste() ), count( dct_gladbacher() ), count( dct_u23_spiele() ) ) );
+$pruefe( 'Daten: Die Ligaspiele der Frauen aus den Berichten des Vereins fehlen, alle anderen sind da', array( array_values( array_intersect( array_map( 'dct_csv_saison', DCT_FRAUEN_BERICHTE ), array_column( $t_cl['frauen'], 0 ) ) ), count( $t_cl['frauen'] ) - 1 ), array( array(), count( array_filter( dct_spiele_liste( dct_frauen_daten()['spiele'] ?? array() ), fn( $s ) => ! in_array( $s['jahr'], DCT_FRAUEN_BERICHTE, true ) ) ) ) );
+$t_ct = array();
+foreach ( dct_csv_zeilen( 'ligaspiele' ) as $r ) {
+	$t_ct[ $r[0] ] = array( ( $t_ct[ $r[0] ][0] ?? 0 ) + $r[6], ( $t_ct[ $r[0] ][1] ?? 0 ) + $r[7], ( $t_ct[ $r[0] ][2] ?? 0 ) + ( 'Sieg' === $r[8] ? 1 : 0 ) );
+}
+$pruefe( 'Daten: Tore, Gegentore und Siege der Ligaspiele ergeben die Zeile der Spielzeit', array_filter( dct_csv_zeilen( 'spielzeiten' ), fn( $z ) => isset( $t_ct[ $z[0] ] ) && array( $z[7], $z[8], $z[4] ) !== $t_ct[ $z[0] ] ), array() );
+$t_cs = array();
+foreach ( dct_csv_zeilen( 'tabellen' ) as $r ) {
+	$t_cs[ $r[0] ] = ( $t_cs[ $r[0] ] ?? 0 ) + $r[7] - $r[8];
+}
+$pruefe( 'Daten: In jeder Tabelle fallen so viele Tore wie Gegentore, nur zweimal geht es schon in der Quelle nicht auf', array_filter( $t_cs ), array( '1949/1950' => 9, '1957/1958' => -1 ) );
+$pruefe( 'Daten: Was die Formel über dem Blatt ergibt', array( dct_csv_ergebnis( 'spielzeiten' ), dct_csv_ergebnis( 'ligaspiele' ), dct_csv_ergebnis( 'tore' ) ), array( 5, count( array_filter( dct_heim_spiele( '' ), fn( $s ) => 'Bayern' === $s['gegner'] && $s['tore'] > $s['gegen'] ) ), count( array_filter( dct_tor_liste(), fn( $t ) => 'Jupp Heynckes' === dct_torjaeger_name( $t['wer'] ) && (int) $t['min'] > 75 ) ) ) );
+$pruefe( 'Daten: Ein Feld mit Semikolon oder Anführungszeichen steht in Anführungszeichen', dct_csv_zeile( array( 'a;b', 'c"d', 1, '' ) ), '"a;b";"c""d";1;' . "\r\n" );
+$pruefe( 'Daten: Die Seiten führen zu ihrer Datei', array_filter( array_keys( $t_cd ), fn( $k ) => ! str_contains( dct_csv_hinweis( $k ), '/daten/#' . $k . '"' ) ), array() );
+
 // „Gladbachs Orte“: Punkte und Namensschilder liegen auf der Karte, und was im Text steht, ist ausgerechnet.
 $t_fz = dct_frueh();
 $pruefe( 'Die ersten 50 Jahre: 23 Tabellen von 1909 bis 1935, jede mit Text', array( count( $t_fz ), array_key_first( $t_fz ), array_key_last( $t_fz ), array_keys( array_diff_key( dct_frueh_texte(), $t_fz ) ), array_filter( $t_fz, fn( $z ) => '' === $z['kopf'] || '' === $z['text'] ) ), array( 23, 1909, 1935, array(), array() ) );

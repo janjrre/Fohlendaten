@@ -96,7 +96,7 @@ function dct_orte() {
 			'wo'     => 'Waldhausener Straße, Altstadt',
 			'text'   => array(
 				'Im April 1971 eröffnet Netzer in einem früheren Friseursalon eine Diskothek, die Lovers’ Lane. Hennes Weisweiler erfährt es zwei Tage vorher. „Das ist das Ende“, sagt der Trainer, so erzählt es Netzer. Er sieht seinen Spielmacher schon jede Nacht hinter der Theke stehen. Im Juni ist Gladbach wieder Meister.',
-				'1980 bekam der Laden einen neuen Namen, 1988 war Schluss. Seit dem Sommer 2021 sieht das Haus von außen wieder aus wie damals: Die Altstadt-Initiative hat die Fassade schwarz gestrichen, und an der Tür hängt ein Nachbau des alten Schilds.',
+				'1980 wurde daraus der Sunrise Club, 1988 war auch damit Schluss. Seit dem Sommer 2021 sieht das Haus von außen wieder aus wie damals: Die Altstadt-Initiative hat die Fassade schwarz gestrichen, und an der Tür hängt ein Nachbau des alten Schilds.',
 			),
 			'foto'   => null,
 			'wege'   => array( array( 'spielzeiten/1970-71', 'Die Meistersaison 1970/71' ) ),

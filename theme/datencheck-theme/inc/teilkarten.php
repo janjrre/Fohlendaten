@@ -1617,6 +1617,37 @@ function dct_tb_anstoss() {
 	);
 }
 
+/** „Daten zum Mitnehmen“: ein Stück vom Blatt mit den letzten Ligaspielen. */
+function dct_tb_daten() {
+	$zeilen = dct_csv_zeilen( 'ligaspiele' );
+	$letzte = array_slice( $zeilen, -9 );
+	$nr     = count( $zeilen ) - count( $letzte ) + 2;
+	return array(
+		'titel'  => 'Daten zum Mitnehmen',
+		'rubrik' => dct_zuschauer_zahl( dct_csv_summe() ) . ' Zeilen Gladbach',
+		'jahr'   => '',
+		'fuss'   => ucfirst( dct_zahlwort( count( dct_csv_dateien() ) ) ) . ' Dateien für Excel, LibreOffice und eigene Programme, kostenlos',
+		'rechts' => function ( $bild ) use ( $letzte, $nr ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			dct_tb_flaeche( $bild, 600, 0, 90, 630, '#e6ebe6' );
+			dct_tb_flaeche( $bild, 600, 0, 600, 54, '#e6ebe6' );
+			foreach ( array( 'F' => array( 690, 310 ), 'G' => array( 1000, 100 ), 'H' => array( 1100, 100 ) ) as $wort => list( $x, $b ) ) {
+				dct_tb_text( $bild, $wort, 'text', 24, $x + $b / 2, 36, '#4c5952', 'mitte' );
+				dct_tb_flaeche( $bild, $x, 0, 2, 630, '#d3dad5' );
+			}
+			foreach ( $letzte as $i => $z ) {
+				$y = 54 + $i * 64;
+				dct_tb_flaeche( $bild, 600, $y, 600, 2, '#d3dad5' );
+				dct_tb_text( $bild, (string) ( $nr + $i ), 'text', 22, 645, $y + 41, '#4c5952', 'mitte' );
+				dct_tb_text( $bild, $z[5], 'text', 30, 710, $y + 43, '#0a1210' );
+				dct_tb_text( $bild, (string) $z[6], 'titel', 38, 1050, $y + 46, '#00803c', 'mitte' );
+				dct_tb_text( $bild, (string) $z[7], 'titel', 38, 1150, $y + 46, '#0a1210', 'mitte' );
+			}
+		},
+		'spur'   => array( $letzte, dct_csv_summe(), 1 ),
+	);
+}
+
 /** „Die ersten 50 Jahre“: jede Tabelle ein Turm, grün der Platz von Gladbach. */
 function dct_tb_fruehzeit() {
 	$alle = dct_frueh();
