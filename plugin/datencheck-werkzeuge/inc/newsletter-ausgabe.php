@@ -2,8 +2,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Die Wochenausgabe unter Beiträge → Newsletter: nimmt die Beiträge der letzten Woche, zeigt die fertige Mail
- * und legt sie bei Brevo als Entwurf ab. Verschickt wird von hier aus nie etwas, das passiert nur bei Brevo von Hand.
+ * Die Ausgabe unter Beiträge → Newsletter: nimmt die neuen Beiträge, zeigt die fertige Mail und verschickt sie auf Knopfdruck
+ * über das eigene Postfach, sofort oder zu einem Termin (newsletter-versand.php). Von selbst geht nie eine Ausgabe raus.
+ * Ist Brevo der Versandweg, legt sie die Mail dort nur als Entwurf ab, und verschickt wird bei Brevo von Hand.
  *
  * Nicht hinein kommen: Entwürfe, geplante und geschützte Beiträge, Gerüchte und Beiträge, in denen noch
  * ein Platzhalter in eckigen Klammern steht.
@@ -17,13 +18,14 @@ function dcw_nl_ausgabe() {
 		'erster'    => 0,
 		'betreff'   => '',
 		'vorschau'  => '',
-		'gruss'     => 'Hallo! Das ist diese Woche neu.',
+		'gruss'     => 'Hallo! Das ist neu auf Fohlendaten.',
 		'zahl'      => '',
 		'zahl_text' => '',
 		'zahl_quelle' => '',
 		'kampagne'  => 0,     // Nummer des Entwurfs bei Brevo.
 		'abgelegt'  => 0,     // Wann er dort zuletzt abgelegt wurde.
-		'letzte'    => '',    // Tag, an dem die Ausgabe davor abgelegt wurde.
+		'letzte'    => '',    // Tag, an dem die Ausgabe davor abgelegt oder verschickt wurde.
+		'schon'     => array(), // Beiträge aus früheren Ausgaben. Sie sind nicht von selbst angehakt.
 	) );
 }
 
@@ -71,7 +73,7 @@ function dcw_nl_hindernis( $post ) {
 	return '';
 }
 
-/** Die Beiträge der Woche, neueste zuerst: array( Post, Hindernis ). */
+/** Die neuen Beiträge, neueste zuerst: array( Post, Hindernis ). */
 function dcw_nl_kandidaten( $a ) {
 	$posts = get_posts( array(
 		'post_type'      => 'post',
@@ -88,7 +90,7 @@ function dcw_nl_kandidaten( $a ) {
 function dcw_nl_auswahl( $a ) {
 	$da = array();
 	foreach ( dcw_nl_kandidaten( $a ) as list( $p, $hindernis ) ) {
-		if ( $hindernis === '' && ( $a['beitraege'] === null || in_array( $p->ID, array_map( 'intval', (array) $a['beitraege'] ), true ) ) ) {
+		if ( $hindernis === '' && ( $a['beitraege'] === null ? ! in_array( $p->ID, (array) $a['schon'], true ) : in_array( $p->ID, array_map( 'intval', (array) $a['beitraege'] ), true ) ) ) {
 			$da[ $p->ID ] = $p;
 		}
 	}
@@ -102,11 +104,11 @@ function dcw_nl_auswahl( $a ) {
 	return $vorn ? array( $vorn => $da[ $vorn ] ) + $da : $da;
 }
 
-/** Das nächste Spiel aus Einstellungen → Spieltag, wenn es noch nicht angepfiffen ist. */
-function dcw_nl_spiel() {
+/** Das nächste Spiel aus Einstellungen → Spieltag, wenn es beim Verschicken ($wann, 0 heißt jetzt) noch nicht angepfiffen ist. */
+function dcw_nl_spiel( $wann = 0 ) {
 	$d       = dcw_spieltag_daten();
 	$anstoss = $d['gegner'] !== '' && $d['anstoss'] !== '' ? date_create_immutable( $d['anstoss'], wp_timezone() ) : false;
-	if ( ! $anstoss || $anstoss->getTimestamp() <= time() ) {
+	if ( ! $anstoss || $anstoss->getTimestamp() <= max( time(), $wann ) ) {
 		return null;
 	}
 	// Den Vorbericht nur verlinken, wenn ihn schon alle lesen können.
@@ -115,32 +117,48 @@ function dcw_nl_spiel() {
 		'paarung' => $d['ort'] === 'heim' ? 'Gladbach – ' . $d['gegner'] : $d['gegner'] . ' – Gladbach',
 		'wann'    => wp_date( 'l, j. F, H:i', $anstoss->getTimestamp() ) . ' Uhr',
 		'was'     => trim( $d['wettbewerb'] . ( $d['runde'] !== '' ? ', ' . $d['runde'] : '' ) ),
-		'link'    => $bericht && dcw_nl_hindernis( $bericht ) === '' ? get_permalink( $bericht ) : '',
+		'link'    => $bericht && dcw_nl_hindernis( $bericht ) === '' ? dcw_nl_mail_link( $bericht ) : '',
 	);
 }
 
-/** Alles, was in der Mail steht. */
-function dcw_nl_ausgabe_inhalt( $a ) {
+/** Link zu einem Beitrag. Der Zusatz ist in jeder Mail gleich: Der Besucherzähler sieht, dass ein Besuch vom Newsletter kommt, aber nicht, von wem. */
+function dcw_nl_mail_link( $beitrag ) {
+	return add_query_arg( 'utm_source', 'newsletter', get_permalink( $beitrag ) );
+}
+
+/** Alles, was in der Mail steht. $wann: Zeitpunkt des Versands, 0 heißt jetzt. */
+function dcw_nl_ausgabe_inhalt( $a, $wann = 0 ) {
 	$beitraege = array();
 	foreach ( dcw_nl_auswahl( $a ) as $p ) {
 		$beitraege[] = array(
 			'label' => dcw_format_label( $p ),
 			'titel' => dcw_seo_text( get_the_title( $p ) ),
 			'text'  => dcw_seo_beschreibung( $p ),
-			'link'  => get_permalink( $p ),
+			'link'  => dcw_nl_mail_link( $p ),
 		);
 	}
 	$zahl = trim( $a['zahl'] ) !== '' && trim( $a['zahl_text'] ) !== '' && trim( $a['zahl_quelle'] ) !== '';
 	return array(
-		'datum'     => wp_date( 'j. F Y' ),
+		'datum'     => wp_date( 'j. F Y', $wann ? $wann : null ),
 		'betreff'   => dcw_nl_zeile( $a['betreff'] !== '' ? $a['betreff'] : ( $beitraege[0]['titel'] ?? '' ) ),
 		'vorschau'  => dcw_nl_zeile( $a['vorschau'] !== '' ? $a['vorschau'] : ( $beitraege[0]['text'] ?? '' ) ),
 		'gruss'     => trim( $a['gruss'] ),
 		'beitraege' => $beitraege,
 		// Eine Zahl ohne Quelle kommt nicht hinein.
 		'zahl'      => $zahl ? array( 'zahl' => trim( $a['zahl'] ), 'text' => trim( $a['zahl_text'] ), 'quelle' => trim( $a['zahl_quelle'] ) ) : null,
-		'spiel'     => dcw_nl_spiel(),
+		'spiel'     => dcw_nl_spiel( $wann ),
 	);
+}
+
+/** Warum diese Ausgabe so nicht rausdarf, sonst ein leerer Text. */
+function dcw_nl_ausgabe_hindernis( $i ) {
+	if ( ! $i['beitraege'] ) {
+		return 'Es ist kein Beitrag ausgewählt.';
+	}
+	if ( preg_match( '/\[[^\[\]]{2,}\]/u', $i['betreff'] . $i['vorschau'] . $i['gruss'] . implode( ' ', (array) $i['zahl'] ) ) ) {
+		return 'In Betreff, Begrüßung oder Zahl der Woche steht noch ein Platzhalter in eckigen Klammern.';
+	}
+	return '';
 }
 
 /**
@@ -156,11 +174,9 @@ function dcw_nl_ausgabe_ablegen() {
 		return array( false, 'Dafür muss Brevo unter Einstellungen → Newsletter eingerichtet sein.' );
 	}
 	$i = dcw_nl_ausgabe_inhalt( $a );
-	if ( ! $i['beitraege'] ) {
-		return array( false, 'Es ist kein Beitrag ausgewählt.' );
-	}
-	if ( preg_match( '/\[[^\[\]]{2,}\]/u', $i['betreff'] . $i['vorschau'] . $i['gruss'] . implode( ' ', (array) $i['zahl'] ) ) ) {
-		return array( false, 'In Betreff, Begrüßung oder Zahl der Woche steht noch ein Platzhalter in eckigen Klammern.' );
+	$h = dcw_nl_ausgabe_hindernis( $i );
+	if ( $h !== '' ) {
+		return array( false, $h );
 	}
 	$daten = array(
 		'name'        => dcw_nm_blog() . ' vom ' . wp_date( 'j. F Y' ),
@@ -226,8 +242,21 @@ add_action( 'admin_post_dcw_nl_ausgabe', function () {
 	$alt = dcw_nl_ausgabe();
 	if ( $was === 'neu' ) {
 		// Die nächste Ausgabe beginnt an dem Tag, an dem diese abgelegt wurde.
-		update_option( 'dcw_nl_ausgabe', array( 'letzte' => $alt['abgelegt'] ? wp_date( 'Y-m-d', $alt['abgelegt'] ) : $alt['letzte'] ), false );
+		update_option( 'dcw_nl_ausgabe', array( 'letzte' => $alt['abgelegt'] ? wp_date( 'Y-m-d', $alt['abgelegt'] ) : $alt['letzte'], 'schon' => $alt['schon'] ), false );
 		$ergebnis = array( true, 'Eine neue Ausgabe ist angefangen.' );
+	} elseif ( in_array( $was, array( 'anhalten', 'weiter', 'abbrechen' ), true ) ) {
+		$ergebnis = dcw_nl_versand_steuern( $was );
+	} elseif ( $was === 'los' ) {
+		$termin   = sanitize_text_field( wp_unslash( $_POST['termin'] ?? '' ) );
+		$ab       = 'termin' === sanitize_key( wp_unslash( $_POST['wann'] ?? '' ) ) ? date_create_immutable_from_format( 'Y-m-d\TH:i', $termin, wp_timezone() ) : null;
+		$stand    = sanitize_key( wp_unslash( $_POST['stand'] ?? '' ) );
+		if ( $ab === false ) {
+			$ergebnis = array( false, 'Bitte einen Termin mit Tag und Uhrzeit eintragen.' );
+		} elseif ( empty( $_POST['sicher'] ) || ! hash_equals( dcw_nl_ausgabe_stand(), $stand ) ) {
+			$ergebnis = array( false, 'Nicht verschickt: Die Ausgabe hat sich geändert, seit du die Seite geöffnet hast. Sieh dir die Vorschau noch einmal an.' );
+		} else {
+			$ergebnis = dcw_nl_losschicken( $ab ? $ab->getTimestamp() : 0 );
+		}
 	} else {
 		$neu = dcw_nl_ausgabe_bereinigen( wp_unslash( (array) ( $_POST['dcw_nl'] ?? array() ) ), $alt ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- in dcw_nl_ausgabe_bereinigen()
 		// Ein anderer Zeitraum bringt andere Beiträge mit, dann gilt die alte Auswahl nicht mehr.
@@ -235,12 +264,51 @@ add_action( 'admin_post_dcw_nl_ausgabe', function () {
 			$neu['beitraege'] = null;
 		}
 		update_option( 'dcw_nl_ausgabe', $neu, false );
-		$ergebnis = $was === 'ablegen' ? dcw_nl_ausgabe_ablegen() : array( true, 'Gespeichert. Die Vorschau ist auf dem neuen Stand.' );
+		$ergebnis = array( true, 'Gespeichert. Die Vorschau ist auf dem neuen Stand.' );
+		if ( $was === 'ablegen' ) {
+			$ergebnis = dcw_nl_ausgabe_ablegen();
+		} elseif ( $was === 'test' ) {
+			$ergebnis = dcw_nl_testmail( sanitize_email( wp_unslash( $_POST['test_an'] ?? '' ) ) );
+		}
 	}
 	set_transient( 'dcw_nl_ausgabe_' . get_current_user_id(), $ergebnis, MINUTE_IN_SECONDS );
 	wp_safe_redirect( admin_url( 'edit.php?page=dcw-nl-ausgabe' ) );
 	exit;
 } );
+
+/** Prüfsumme der fertigen Mail. Verschickt wird nur, was beim Klick auch in der Vorschau stand. */
+function dcw_nl_ausgabe_stand() {
+	return md5( wp_json_encode( dcw_nl_ausgabe_inhalt( dcw_nl_ausgabe() ) ) );
+}
+
+/** Kasten oben auf der Seite: die Ausgabe, die gerade rausgeht oder geplant ist, und was vorher rausging. */
+function dcw_nl_versand_zeigen() {
+	$v = dcw_nl_versand();
+	if ( dcw_nl_versand_aktiv( $v ) ) {
+		if ( $v['status'] !== 'angehalten' && ! wp_next_scheduled( 'dcw_nl_lauf' ) ) {
+			dcw_nl_takt_an( $v['ab'] );
+		}
+		$z    = dcw_nl_versand_zahlen( $v );
+		$text = array(
+			'geplant'    => 'Geplant für ' . wp_date( 'l, j. F, H:i', $v['ab'] ) . ' Uhr an ' . $z['offen'] . ' Leute.',
+			'laeuft'     => 'Geht gerade raus: ' . $z['raus'] . ' verschickt, ' . $z['offen'] . ' noch offen. Alle fünf Minuten gehen bis zu ' . DCW_NL_SCHUB . ' Mails raus.' . ( $v['naechster'] > time() + 6 * MINUTE_IN_SECONDS ? ' Der Mailserver braucht eine Pause, weiter geht es gegen ' . wp_date( 'H:i', $v['naechster'] ) . ' Uhr.' : '' ),
+			'angehalten' => 'Angehalten: ' . $z['raus'] . ' verschickt, ' . $z['offen'] . ' noch offen. ' . $v['grund'],
+		);
+		echo '<div class="notice notice-' . ( $v['status'] === 'angehalten' ? 'warning' : 'info' ) . ' inline"><p><strong>„' . esc_html( $v['betreff'] ) . '“</strong><br>' . esc_html( $text[ $v['status'] ] ) . '</p>'
+			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dcw_nl_ausgabe">';
+		wp_nonce_field( 'dcw_nl_ausgabe' );
+		echo '<p>' . ( $v['status'] === 'angehalten' ? '<button class="button button-primary" name="was" value="weiter">Weiter verschicken</button> ' : '<button class="button" name="was" value="anhalten">Anhalten</button> ' )
+			. '<button class="button" name="was" value="abbrechen">Ganz abbrechen</button></p></form></div>';
+	}
+	$verlauf = array_filter( (array) get_option( 'dcw_nl_verlauf', array() ), 'is_array' );
+	if ( $verlauf ) {
+		echo '<details><summary>Frühere Ausgaben</summary><table class="widefat striped" style="max-width:60rem"><thead><tr><th>Tag</th><th>Betreff</th><th>Verschickt</th><th>Zurückgekommen</th></tr></thead><tbody>';
+		foreach ( $verlauf as $a ) {
+			echo '<tr><td>' . esc_html( wp_date( 'j. F Y', $a['ende'] ) ) . '</td><td>' . esc_html( $a['betreff'] ) . ( $a['status'] === 'abgebrochen' ? ' (abgebrochen)' : '' ) . '</td><td>' . (int) $a['raus'] . '</td><td>' . (int) ( $a['zurueck'] ?? 0 ) . '</td></tr>';
+		}
+		echo '</tbody></table></details>';
+	}
+}
 
 function dcw_nl_ausgabe_seite() {
 	$a        = dcw_nl_ausgabe();
@@ -248,19 +316,22 @@ function dcw_nl_ausgabe_seite() {
 	$i        = dcw_nl_ausgabe_inhalt( $a );
 	$gewaehlt = array_keys( dcw_nl_auswahl( $a ) );
 	$e        = dcw_nl_einstellungen();
-	$geht     = dcw_nl_schluessel() !== '' && $e['liste'] && $e['absender'];
+	$brevo    = dcw_nl_ueber_brevo();
+	$postfach = $brevo ? null : dcw_nl_postfach();
+	$geht     = $brevo ? dcw_nl_schluessel() !== '' && $e['liste'] && $e['absender'] : (bool) $postfach;
 	$feld     = function ( $name, $text, $wert, $vorgabe = '', $hilfe = '' ) {
 		echo '<tr><th><label for="dcw-nl-' . esc_attr( $name ) . '">' . esc_html( $text ) . '</label></th><td><input id="dcw-nl-' . esc_attr( $name ) . '" class="large-text" name="dcw_nl[' . esc_attr( $name ) . ']" value="' . esc_attr( $wert ) . '" placeholder="' . esc_attr( $vorgabe ) . '">' . ( $hilfe !== '' ? '<p class="description">' . esc_html( $hilfe ) . '</p>' : '' ) . '</td></tr>';
 	};
-	echo '<div class="wrap"><h1>Newsletter der Woche</h1>';
+	echo '<div class="wrap"><h1>Newsletter</h1>';
 	if ( is_array( $ergebnis ) ) {
 		delete_transient( 'dcw_nl_ausgabe_' . get_current_user_id() );
 		echo '<div class="notice notice-' . ( $ergebnis[0] ? 'success' : 'error' ) . '"><p>' . esc_html( $ergebnis[1] ) . '</p></div>';
 	}
 	if ( ! $geht ) {
-		echo '<div class="notice notice-info inline"><p>Zum Ansehen reicht das hier schon. Damit die Ausgabe zu Brevo kommt, muss er unter <a href="' . esc_url( admin_url( 'options-general.php?page=dcw-newsletter' ) ) . '">Einstellungen → Newsletter</a> eingerichtet sein.</p></div>';
+		echo '<div class="notice notice-info inline"><p>Zum Ansehen reicht das hier schon. Zum Verschicken muss ' . ( $brevo ? 'Brevo' : 'das Postfach' ) . ' unter <a href="' . esc_url( admin_url( 'options-general.php?page=dcw-newsletter' ) ) . '">Einstellungen → Newsletter</a> eingerichtet sein.</p></div>';
 	}
-	if ( $a['abgelegt'] ) {
+	dcw_nl_versand_zeigen();
+	if ( $brevo && $a['abgelegt'] ) {
 		echo '<p>Entwurf ' . (int) $a['kampagne'] . ' liegt seit ' . esc_html( wp_date( 'j. F, H:i', $a['abgelegt'] ) ) . ' Uhr bei Brevo.</p>';
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dcw_nl_ausgabe">';
@@ -273,7 +344,7 @@ function dcw_nl_ausgabe_seite() {
 		$titel = dcw_seo_text( get_the_title( $p ) );
 		echo '<tr><td><input type="checkbox" name="dcw_nl[beitraege][]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . '"' . ( in_array( $p->ID, $gewaehlt, true ) ? ' checked' : '' ) . disabled( $hindernis !== '', true, false ) . '></td>'
 			. '<td><input type="radio" name="dcw_nl[erster]" value="' . (int) $p->ID . '" aria-label="' . esc_attr( $titel ) . ' nach oben"' . ( ( $gewaehlt[0] ?? 0 ) === $p->ID ? ' checked' : '' ) . disabled( $hindernis !== '', true, false ) . '></td>'
-			. '<td><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $titel ) . '</a>' . ( $hindernis !== '' ? '<br><strong>Kommt nicht hinein: ' . esc_html( $hindernis ) . '</strong>' : '' ) . '</td><td>' . esc_html( get_the_date( 'j. F', $p ) ) . '</td></tr>';
+			. '<td><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $titel ) . '</a>' . ( $hindernis !== '' ? '<br><strong>Kommt nicht hinein: ' . esc_html( $hindernis ) . '</strong>' : ( in_array( $p->ID, (array) $a['schon'], true ) ? '<br>War schon in einer früheren Mail' : '' ) ) . '</td><td>' . esc_html( get_the_date( 'j. F', $p ) ) . '</td></tr>';
 	}
 	echo ( $alle ? '' : '<tr><td colspan="4">Seit diesem Tag ist kein Beitrag erschienen.</td></tr>' ) . '</tbody></table></td></tr>';
 	$feld( 'betreff', 'Betreff', $a['betreff'], $i['betreff'], 'Leer: Titel des obersten Beitrags. Handys zeigen etwa 40 Zeichen.' );
@@ -283,13 +354,32 @@ function dcw_nl_ausgabe_seite() {
 	$feld( 'zahl_text', 'Was sie bedeutet', $a['zahl_text'] );
 	$feld( 'zahl_quelle', 'Quelle der Zahl', $a['zahl_quelle'] );
 	echo '</table><p><button class="button button-primary" name="was" value="speichern">Speichern und Vorschau erneuern</button> '
-		. '<button class="button" name="was" value="ablegen"' . ( $geht ? '' : ' disabled' ) . '>Als Entwurf bei Brevo ablegen</button> '
-		. '<button class="button-link" name="was" value="neu" style="margin-left:1rem">Neue Ausgabe anfangen</button></p><p class="description">Von hier wird nichts verschickt.</p></form>';
+		. ( $brevo ? '<button class="button" name="was" value="ablegen"' . ( $geht ? '' : ' disabled' ) . '>Als Entwurf bei Brevo ablegen</button> ' : '' )
+		. '<button class="button-link" name="was" value="neu" style="margin-left:1rem">Neue Ausgabe anfangen</button></p>';
+	if ( $brevo ) {
+		echo '<p class="description">Von hier wird nichts verschickt.</p>';
+	} else {
+		echo '<p><label for="dcw-nl-test">Testmail an</label> <input id="dcw-nl-test" type="email" name="test_an" class="regular-text" value="' . esc_attr( $postfach['adresse'] ?? '' ) . '"> <button class="button" name="was" value="test"' . disabled( $geht, false, false ) . '>Speichern und Testmail schicken</button></p>';
+	}
+	echo '</form>';
 	// Die Mail steckt in einem eigenen Rahmen ohne Skripte. Alle Zeichen doppelt kodiert, damit sie dort genau so ankommt.
 	$mail = htmlspecialchars( dcw_nl_mail_ausgabe( $i ), ENT_QUOTES, 'UTF-8', true );
 	echo '<h2>So kommt sie an</h2><p>Betreff: <strong>' . esc_html( $i['betreff'] ) . '</strong></p><div style="display:flex;flex-wrap:wrap;gap:1.5rem">';
 	foreach ( array( 'Am Handy' => 375, 'Am Computer' => 680 ) as $wo => $breit ) {
 		echo '<figure style="margin:0"><figcaption>' . esc_html( $wo ) . '</figcaption><iframe sandbox title="' . esc_attr( 'Vorschau ' . lcfirst( $wo ) ) . '" style="width:' . (int) $breit . 'px;max-width:90vw;height:900px;border:1px solid #c3c4c7;background:#fff" srcdoc="' . $mail . '"></iframe></figure>'; // phpcs:ignore WordPress.Security.EscapeOutput -- oben mit htmlspecialchars
 	}
-	echo '</div></div>';
+	echo '</div>';
+	$leute = dcw_nl_empfaenger();
+	if ( ! $brevo && $geht && $i['beitraege'] && ! dcw_nl_versand_aktiv( dcw_nl_versand() ) ) {
+		echo '<h2 id="verschicken">Verschicken</h2>';
+		if ( ! $leute ) {
+			echo '<p>Noch hat niemand den Newsletter bestellt.</p>';
+		} else {
+			echo '<p>Verschickt wird genau das, was oben in der Vorschau steht.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="dcw_nl_ausgabe"><input type="hidden" name="stand" value="' . esc_attr( dcw_nl_ausgabe_stand() ) . '">';
+			wp_nonce_field( 'dcw_nl_ausgabe' );
+			echo '<p><label><input type="radio" name="wann" value="sofort" checked> jetzt</label><br><label><input type="radio" name="wann" value="termin"> zu diesem Termin:</label> <input type="datetime-local" name="termin" aria-label="Termin" min="' . esc_attr( wp_date( 'Y-m-d\TH:i' ) ) . '"></p>'
+				. '<p><label><input type="checkbox" name="sicher" value="1" required> Ja, diese Mail an ' . (int) $leute . ' ' . ( $leute === 1 ? 'Person' : 'Leute' ) . ' verschicken</label></p><p><button class="button button-primary" name="was" value="los">Verschicken</button></p></form>';
+		}
+	}
+	echo '</div>';
 }

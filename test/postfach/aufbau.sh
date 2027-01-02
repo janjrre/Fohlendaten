@@ -24,6 +24,7 @@ sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$ZIEL/web/wp-content/plugins/sqlit
 mkdir -p wp-content/mu-plugins
 ln -sfn "$HIER/plugin/fohlendaten-postfach" wp-content/plugins/fohlendaten-postfach
 [ -d "$HIER/plugin/datencheck-werkzeuge" ] && ln -sfn "$HIER/plugin/datencheck-werkzeuge" wp-content/plugins/datencheck-werkzeuge
+[ -d "$HIER/theme/datencheck-theme" ] && ln -sfn "$HIER/theme/datencheck-theme" wp-content/themes/datencheck-theme # Für die Seiten hinter den Links im Newsletter
 cp "$HIER/test/postfach/wege.php" wp-content/mu-plugins/
 cat > wp-config.php <<PHP
 <?php
