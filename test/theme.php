@@ -1934,6 +1934,31 @@ $pruefe( 'Strichliste: Auch die Vorschläge kennen sie, aber keinen, der selbst 
 $t_stv = dct_striche_satz_verein( 'Bayern' );
 $pruefe( 'Strichliste: Der Satz auf den Seiten der Gegner', array( str_contains( $t_stv, 'Am häufigsten traf Gerd Müller gegen Gladbach, 14-' ), str_contains( $t_stv, '#verein-bayern' ), substr_count( $t_stv, '<path' ), dct_striche_satz_verein( 'Marburg' ), str_contains( dct_striche_satz_verein( 'Union Berlin' ), 'Danilho Doekhi' ) ), array( true, true, 14, '', true ) );
 
+// „Am Wetter lag es nicht“: Kein Messwert darf Unsinn sein, kein Heimspiel ohne Wetter, und was die Seite behauptet, muss aus den Werten folgen.
+$t_wd = dct_wetter_daten();
+$t_wa = dct_wetter_spiele();
+$t_wx = array_filter( $t_wd['tage'], fn( $w ) => $w[2] < -200 || $w[2] > 400 || $w[3] < 0 || $w[3] > 1000 || $w[1] > 45 || ( null !== $w[4] && ( $w[4] < 0 || $w[4] > 60 ) ) || ( null !== $w[5] && ( $w[5] < 7 || $w[5] > 160 ) ) || ( null !== $w[6] && ( $w[6] < 0 || $w[6] > 170 ) ) );
+$pruefe( 'Wetter: Alle Messwerte sind möglich', array( $t_wx, count( $t_wd['tage'] ) >= 2399, count( array_unique( $t_wd['orte'] ) ) === count( $t_wd['orte'] ) ), array( array(), true, true ) );
+$t_wf = array_filter( array_merge( dct_alle_spiele(), dct_pokal() ), fn( $s ) => 1 === (int) $s['heim'] && ( $s['sicher'] ?? true ) && is_int( $s['tore'] ) && ! in_array( dct_tag( $s['datum'] ), array( 20210224 ), true ) && dct_tag( $s['datum'] ) < 20260701 && ! dct_wetter_am( dct_tag( $s['datum'] ) ) );
+// Gegen Manchester City spielte Gladbach 2021 sein Heimspiel in Budapest.
+$pruefe( 'Wetter: Kein Heimspiel ohne Werte', array_map( fn( $s ) => dct_tag( $s['datum'] ) . ' ' . $s['gegner'], array_values( $t_wf ) ), array() );
+$t_wl = fn( $feld, $auf, $n ) => array_map( fn( $s ) => $s[ $feld ] . ' ' . dct_wetter_spiel( $s )[0], dct_wetter_liste( $feld, $auf, $n ) );
+$pruefe( 'Wetter: Die äußersten Werte', array( $t_wl( 'tx', true, 1 ), $t_wl( 'tx', false, 1 ), $t_wl( 'rr', false, 2 ), $t_wl( 'sh', false, 1 ), $t_wl( 'fx', false, 1 ) ), array( array( '-8.7 0:0 bei Hertha' ), array( '35.2 1:1 bei Bremen' ), array( '36 6:3 bei Leverkusen', '35.1 4:0 bei Köln' ), array( '22 0:0 bei Wolfsburg' ), array( '114 1:1 bei Rostock' ) ) );
+$t_wh = array_slice( array_values( array_filter( dct_alle_spiele(), fn( $s ) => dct_tag( $s['datum'] ) > 20100701 && dct_tag( $s['datum'] ) < 20110701 ) ), 0, 17 );
+$pruefe( 'Wetter: Die zwei Siege der Hinrunde 2010/11 waren die zwei nassesten Tage', array_values( array_map( fn( $s ) => dct_tag( $s['datum'] ), array_filter( $t_wh, fn( $s ) => $s['tore'] > $s['gegen'] ) ) ), array_column( dct_wetter_liste( 'rr', false, 2 ), 'tag' ) );
+$t_wg = fn( $tag ) => isset( $t_wa[ $tag ] ) ? dct_wetter_spiel( $t_wa[ $tag ] )[0] . ' ' . (int) round( $t_wa[ $tag ]['rr'] ) : '';
+$pruefe( 'Wetter: Die verlegten Spiele', array( $t_wg( 20200209 ), $t_wg( 20200311 ), $t_wg( 20240207 ), $t_wg( 20240312 ) ), array( '', '2:1 gegen Köln 4', '', '1:2 bei Saarbrücken 24' ) );
+$t_wv = dct_wetter_vergleich();
+$pruefe( 'Wetter: Zu Hause kommt fast immer dasselbe heraus, nur bei Wärme etwas mehr', array( count( $t_wv ), array_filter( array_slice( $t_wv, 1, 5 ), fn( $v ) => abs( $v[3] - $t_wv[0][3] ) > .07 ), $t_wv[6][3] > $t_wv[0][3] + .07, $t_wv[1][2] + $t_wv[2][2] === $t_wv[0][2] ), array( 7, array(), true, true ) );
+$t_wr = dct_wetter_grade();
+$pruefe( 'Wetter: Jedes Spiel steckt in genau einer Säule', array( array_sum( array_map( fn( $e ) => $e[0] + $e[1] + $e[2], $t_wr ) ), count( dct_wetter_js()['grade'] ), array_keys( $t_wr ) === range( dct_wetter_js()['von'], array_key_last( $t_wr ) ) ), array( count( $t_wa ), count( $t_wr ), true ) );
+$pruefe( 'Wetter: Die Sätze', array( dct_wetter_satz( -6, array( 0, 2, 0 ) ), dct_wetter_satz( 0, array( 1, 0, 0 ) ), dct_wetter_satz( 31, array( 2, 1, 1 ) ), dct_wetter_satz( 4, array( 24, 13, 1 ) ), dct_wetter_satz( -7, array( 0, 0, 0 ) ) ), array( 'Bei minus 6 Grad hat Gladbach zweimal gespielt und beide Male unentschieden gespielt.', 'Bei 0 Grad hat Gladbach erst einmal gespielt: ein Sieg.', 'Bei 31 Grad hat Gladbach viermal gespielt: zwei Siege, ein Remis und eine Niederlage.', 'Bei 4 Grad hat Gladbach 38-mal gespielt: 24 Siege, 13 Remis und 1 Niederlage.', 'Bei minus 7 Grad hat Gladbach noch nie gespielt.' ) );
+$t_wm = array( 'tx' => -2.6, 'rr' => 1.2, 'sh' => 1, 'fx' => 64, 'sd' => 8.4, 'ort' => 'Tönisvorst', 'km' => 12, 'von' => array( 'sh' => '', 'fx' => 'Düsseldorf', 'sd' => 'Düsseldorf' ) );
+$pruefe( 'Wetter: Der Satz im Spielbericht', array( dct_wetter_text( $t_wm ), dct_wetter_wort( $t_wm ), dct_wetter_text( array( 'tx' => 12.4, 'rr' => 0.0, 'sh' => null, 'fx' => null, 'sd' => null, 'km' => 1 ) + $t_wm ), dct_wetter_wort( array( 'sh' => 0, 'rr' => 12.0 ) + $t_wm ) ), array( 'Am Spieltag waren es höchstens minus 3 Grad. Es fiel ein Liter Niederschlag auf den Quadratmeter, am Morgen lag ein Zentimeter Schnee, Böen erreichten 64 km/h und die Sonne schien acht Stunden. Gemessen in Tönisvorst, zwölf Kilometer entfernt, der Wind und die Sonne in Düsseldorf.', 'Schnee', 'Am Spieltag waren es höchstens 12 Grad. Es blieb trocken. Gemessen in Tönisvorst.', 'Viel Regen' ) );
+$t_wz = dct_wetter_fakt( dct_zettel_finden( '2009-10/hertha-gladbach' ) );
+$pruefe( 'Wetter: Die Zeile im Spielbericht führt zur Liste', array( $t_wz[0], $t_wz[1], $t_wz[4], str_ends_with( $t_wz[3], '/wetter/#kalt' ), dct_wetter_fakt( array( 'zeit' => time() + YEAR_IN_SECONDS ) ) ), array( '−9°', 'Schnee', 'Das kälteste Spiel seit 1965', true, array() ) );
+$pruefe( 'Wetter: Jeder große Tag ist dabei', array_diff( array_keys( dct_wetter_tage() ), array_keys( $t_wa ) ), array() );
+
 // „Daten zum Mitnehmen“: Die Dateien müssen dasselbe sagen wie die Seiten, und jede Tabellenkalkulation muss sie lesen können.
 $t_cd = dct_csv_dateien();
 $t_cl = array();
@@ -1946,10 +1971,10 @@ foreach ( $t_cd as $k => $d ) {
 		$t_cl[ $k ][] = $r;
 	}
 }
-$pruefe( 'Daten: Acht Dateien, jede mit dem Zeichen für UTF-8', array( count( $t_cd ), array_filter( array_keys( $t_cd ), fn( $k ) => ! str_starts_with( dct_csv( $k ), "\xEF\xBB\xBF" ) ) ), array( 8, array() ) );
+$pruefe( 'Daten: Neun Dateien, jede mit dem Zeichen für UTF-8', array( count( $t_cd ), array_filter( array_keys( $t_cd ), fn( $k ) => ! str_starts_with( dct_csv( $k ), "\xEF\xBB\xBF" ) ) ), array( 9, array() ) );
 $pruefe( 'Daten: Jede Zeile hat so viele Felder wie der Kopf', array_filter( array_map( fn( $l, $d ) => count( array_filter( $l, fn( $r ) => count( $r ) !== count( $d['spalten'] ) ) ), $t_cl, $t_cd ) ), array() );
 $pruefe( 'Daten: Im Kopf stehen die Namen der Spalten, darunter nichts verloren', array_filter( $t_cd, fn( $d, $k ) => array_keys( $d['spalten'] ) !== $t_cl[ $k ][0] || count( $t_cl[ $k ] ) !== count( dct_csv_zeilen( $k ) ) + 1, ARRAY_FILTER_USE_BOTH ), array() );
-$pruefe( 'Daten: Kein Feld wird zur Formel oder zum Datum, das keines ist', array_filter( array_merge( ...array_merge( ...array_values( $t_cl ) ) ), fn( $w ) => preg_match( '#^[=+@-]|^\d{4}/\d\d$|[\r\n\t]|\x{a0}|\x{2060}#u', $w ) ), array() );
+$pruefe( 'Daten: Kein Feld wird zur Formel oder zum Datum, das keines ist', array_filter( array_merge( ...array_merge( ...array_values( $t_cl ) ) ), fn( $w ) => preg_match( '#^[=+@]|^-(?!\d+,\d$)|^\d+\.\d+$|^\d{4}/\d\d$|[\r\n\t]|\x{a0}|\x{2060}#u', $w ) ), array() );
 $pruefe( 'Daten: So viele Ligaspiele, Tore und Gladbacher wie auf den Seiten', array( count( $t_cl['ligaspiele'] ) - 1, count( $t_cl['tore'] ) - 1, count( $t_cl['spieler'] ) - 1, count( $t_cl['u23'] ) - 1 ), array( array_sum( array_map( fn( $z ) => count( $z['s'] ), dct_wostand() ) ), count( dct_tor_liste() ), count( dct_gladbacher() ), count( dct_u23_spiele() ) ) );
 $pruefe( 'Daten: Die Ligaspiele der Frauen aus den Berichten des Vereins fehlen, alle anderen sind da', array( array_values( array_intersect( array_map( 'dct_csv_saison', DCT_FRAUEN_BERICHTE ), array_column( $t_cl['frauen'], 0 ) ) ), count( $t_cl['frauen'] ) - 1 ), array( array(), count( array_filter( dct_spiele_liste( dct_frauen_daten()['spiele'] ?? array() ), fn( $s ) => ! in_array( $s['jahr'], DCT_FRAUEN_BERICHTE, true ) ) ) ) );
 $t_ct = array();
@@ -1972,6 +1997,7 @@ unset( $t_cg['Eigentor'] );
 $pruefe( 'Daten: Jeder Torschütze steht auch in der Datei mit den Spielern, mit derselben Zahl an Ligatoren', array_keys( array_filter( $t_cg, fn( $n, $wer ) => ! isset( $t_cs[ $wer ] ) || ( $n !== $t_cs[ $wer ][6] && $t_cs[ $wer ][3] >= 1965 && '' !== $t_cs[ $wer ][4] ), ARRAY_FILTER_USE_BOTH ) ), array( 'Karl Del’Haye' ) );
 $pruefe( 'Daten: Ein Gegner heißt in jeder Datei gleich', array_diff( array_column( dct_csv_zeilen( 'tore' ), 4 ), array_column( dct_csv_zeilen( 'ligaspiele' ), 5 ), array_column( dct_csv_zeilen( 'pokal-und-europa' ), 5 ) ), array() );
 $pruefe( 'Daten: Ein Feld mit Semikolon oder Anführungszeichen steht in Anführungszeichen', dct_csv_zeile( array( 'a;b', 'c"d', 1, '' ) ), '"a;b";"c""d";1;' . "\r\n" );
+$pruefe( 'Daten: Das Wetter hat eine Zeile für jedes Spiel und Kommazahlen mit Komma', array( count( dct_csv_zeilen( 'wetter' ) ), dct_csv_ergebnis( 'wetter' ), dct_csv_zeile( array( -8.7, 0.0, 12.25, 3 ) ) ), array( count( dct_wetter_spiele() ), count( array_filter( dct_wetter_spiele(), fn( $s ) => $s['tx'] >= 30 && $s['tore'] > $s['gegen'] ) ), "-8,7;0,0;12,3;3\r\n" ) );
 $pruefe( 'Daten: Die Seiten führen zu ihrer Datei', array_filter( array_keys( $t_cd ), fn( $k ) => ! str_contains( dct_csv_hinweis( $k ), '/daten/#' . $k . '"' ) ), array() );
 
 // „Gladbachs Orte“: Punkte und Namensschilder liegen auf der Karte, und was im Text steht, ist ausgerechnet.

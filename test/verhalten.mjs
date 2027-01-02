@@ -1770,6 +1770,51 @@ for ( const s of liste( 'REGELN' ) ) {
 	melde( await ohne.locator( '.regel__neu li >> visible=true' ).count() === 18 && await ohne.locator( '.regel .mit-js >> visible=true' ).count() === 0, `${ s }: Ohne Skript steht 2008/09 da` );
 	await ohne.close();
 }
+// Am Wetter lag es nicht: Jedes Grad sagt dasselbe wie die Tabelle, Regler, Tasten, Tippen ins Bild und der Link führen zum selben Stand.
+for ( const s of liste( 'WETTER' ) ) {
+	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const roh = glatt( await ohne.textContent( '.wetter__stand' ) ), zu = await ohne.locator( '.wetter .mit-js >> visible=true' ).count();
+	await ohne.close();
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	melde( ! zu && roh.length > 100 && glatt( await p.textContent( '.wetter__stand' ) ) === roh, `${ s }: Skript und Server schreiben denselben Stand (${ roh })` );
+	const tafel = await p.$$eval( '.wetter__tafel tbody tr', ( l ) => l.map( ( z ) => [ ...z.children ].map( ( e ) => parseInt( e.textContent.replace( /\u2060/g, '' ).replace( '−', '-' ), 10 ) ) ) );
+	const WORT = { ein: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, beide: 2 };
+	const stand = () => p.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ); return { g: t( 'g' ).textContent, s: t( 's' ).textContent, gut: t( 3 ).hidden ? '' : t( 3 ).textContent, schlimm: t( 4 ).hidden ? '' : t( 4 ).textContent, wege: [ ...document.querySelectorAll( '.wetter__stand a' ) ].every( ( a ) => a.pathname.startsWith( '/saison/' ) ), wert: +document.querySelector( '.wetter input' ).value, sagt: document.querySelector( '.wetter input' ).getAttribute( 'aria-valuetext' ), quer: document.documentElement.scrollWidth - innerWidth }; } );
+	const falsch = [];
+	for ( const [ g, n, sieg, remis, aus ] of tafel ) {
+		await p.evaluate( ( w ) => { const e = document.querySelector( '.wetter input' ); e.value = w; e.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, g );
+		const x = await stand(), satz = glatt( x.s );
+		const zahl = ( wort ) => { const m = satz.match( new RegExp( `(\\S+) ${ wort }` ) ); return m ? WORT[ m[ 1 ] ] ?? +m[ 1 ] : 0; };
+		const allein = /und (beide Male|jedes Mal) (gewonnen|unentschieden|verloren)/.exec( satz );
+		const ist = allein ? [ 'gewonnen', 'unentschieden', 'verloren' ].map( ( w ) => w === allein[ 2 ] ? n : 0 ) : [ zahl( 'Siege?' ), zahl( 'Remis' ), zahl( 'Niederlagen?' ) ];
+		if ( x.wert !== g || ist.join() !== [ sieg, remis, aus ].join() || sieg + remis + aus !== n || ! x.wege || x.quer > 0 || ! x.g.startsWith( `${ g < 0 ? '−' : '' }${ Math.abs( g ) }°` ) || ( sieg > 0 ) !== x.gut.startsWith( 'Am schönsten' ) || ( aus > 0 ) !== !! x.schlimm || ( n > 0 && ! sieg && ! aus ) !== x.gut.startsWith( 'Dieses Spiel' ) ) falsch.push( JSON.stringify( [ g, n, sieg, remis, aus, x ] ) );
+	}
+	melde( tafel.length > 40 && ! falsch.length, `${ s }: Jedes Grad sagt dasselbe wie die Tabelle (${ falsch.slice( 0, 2 ).join( ' ' ) || tafel.length })` );
+	const letztes = tafel[ tafel.length - 1 ][ 0 ];
+	melde( await p.getAttribute( '[data-schritt="1"]', 'aria-disabled' ) === 'true' && ( await stand() ).wert === letztes, `${ s }: Am Ende ist die Taste aus` );
+	await p.click( '[data-schritt="-1"]' );
+	await p.waitForTimeout( 500 );
+	melde( ( await stand() ).wert === letztes - 1 && await p.evaluate( () => location.hash ) === `#grad-${ letztes - 1 }` && ( await p.textContent( '.wetter__status' ) ).includes( `Bei ${ letztes - 1 } Grad` ), `${ s }: Ein Grad kälter, mit Adresse und Ansage` );
+	const feld = await p.locator( '.wetter__saeulen' ).boundingBox();
+	await p.click( '.wetter__saeulen', { position: { x: feld.width * 1.5 / tafel.length, y: 60 } } );
+	await p.waitForTimeout( 500 );
+	melde( ( await stand() ).wert === tafel[ 1 ][ 0 ] && await p.evaluate( () => location.hash ) === `#grad-minus-${ -tafel[ 1 ][ 0 ] }`, `${ s }: Tippen ins Bild wählt das Grad darunter` );
+	const mitten = await p.evaluate( () => { const m = ( e ) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, i = document.querySelector( '.wetter input' ), r = i.getBoundingClientRect(), k = 32; return Math.abs( m( document.querySelector( '.wetter__marke' ) ) - ( r.left + k / 2 + ( r.width - k ) * ( i.value - i.min ) / ( i.max - i.min ) ) ); } );
+	melde( mitten < 1.5, `${ s }: Der Knopf steht genau unter der Säule (${ mitten.toFixed( 2 ) })` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	for ( const [ raute, soll ] of [ [ '#grad-12', 12 ], [ '#grad-minus-3', -3 ], [ '#grad-99', 4 ], [ '#grad-minus-x', 4 ] ] ) {
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + raute, { waitUntil: 'load' } );
+		melde( ( await stand() ).wert === soll, `${ s }${ raute }: Der Link führt zu ${ soll } Grad` );
+	}
+	melde( await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Gespeichert wird nichts` );
+	await p.close();
+}
 // Ihr schon wieder: Skript und Server schreiben jede Zeile gleich, die Suche findet jeden, und was jemand eintippt, verlässt das Feld nicht.
 for ( const s of liste( 'STRICHE' ) ) {
 	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
@@ -1908,9 +1953,9 @@ for ( const s of liste( 'DATEN' ) ) {
 		const o = await stand(), sicht = await p.evaluate( ( h ) => { const a = document.querySelector( `.csv__reiter a[href="#${ h }"]` ).getBoundingClientRect(); return a.left >= -1 && a.right <= innerWidth + 1; }, r );
 		if ( o.blatt !== r || o.reiter !== r || o.adresse !== r || o.quer > 0 || ! sicht ) daneben.push( `${ r }: ${ JSON.stringify( o ) } ${ sicht }` );
 	}
-	melde( reiter.length === 8 && ! daneben.length, `${ s }: Jeder Reiter zeigt sein Blatt (${ daneben.join( ' ' ) || reiter.length })` );
+	melde( reiter.length === 9 && ! daneben.length, `${ s }: Jeder Reiter zeigt sein Blatt (${ daneben.join( ' ' ) || reiter.length })` );
 	const dateien = await p.evaluate( async () => Promise.all( [ ...document.querySelectorAll( '.csv__alle li a' ) ].map( async ( a ) => { const r = await fetch( a.href ), t = await r.text(); return [ r.status, r.headers.get( 'content-type' ), t.trimEnd().split( '\r\n' ).length - 1, +a.querySelector( 'b' ).firstChild.textContent.replace( /\D/g, '' ), t.split( '\r\n' )[ 0 ].split( ';' ).length ]; } ) ) );
-	melde( dateien.length === 8 && dateien.every( ( d ) => d[ 0 ] === 200 && d[ 1 ].startsWith( 'text/csv' ) && d[ 2 ] === d[ 3 ] && d[ 4 ] > 6 ), `${ s }: Alle Dateien kommen an, mit so vielen Zeilen wie angegeben (${ JSON.stringify( dateien.map( ( d ) => d[ 2 ] ) ) })` );
+	melde( dateien.length === 9 && dateien.every( ( d ) => d[ 0 ] === 200 && d[ 1 ].startsWith( 'text/csv' ) && d[ 2 ] === d[ 3 ] && d[ 4 ] > 6 ), `${ s }: Alle Dateien kommen an, mit so vielen Zeilen wie angegeben (${ JSON.stringify( dateien.map( ( d ) => d[ 2 ] ) ) })` );
 	const [ ab ] = await Promise.all( [ p.waitForEvent( 'download', { timeout: 8000 } ).catch( () => null ), p.click( '.csv__datei:not([hidden]) .knopf' ) ] );
 	melde( ab?.suggestedFilename() === `fohlendaten-${ reiter.at( -1 ) }.csv`, `${ s }: Der Knopf lädt die Datei herunter (${ ab?.suggestedFilename() })` );
 	await p.goto( 'about:blank' );
@@ -1921,7 +1966,7 @@ for ( const s of liste( 'DATEN' ) ) {
 	await p.close();
 	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
 	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
-	melde( await ohne.locator( '.csv__datei .knopf >> visible=true' ).count() === 8, `${ s }: Ohne Skript stehen alle Blätter untereinander` );
+	melde( await ohne.locator( '.csv__datei .knopf >> visible=true' ).count() === 9, `${ s }: Ohne Skript stehen alle Blätter untereinander` );
 	await ohne.close();
 }
 // Die ersten 50 Jahre: Turm, Knöpfe und Adresse zeigen immer dieselbe Tabelle, am Handy rollt nur das Band.
@@ -1965,14 +2010,25 @@ for ( const s of liste( 'ORTE' ) ) {
 		if ( lage[ 0 ] < -5 || lage[ 0 ] > 500 || lage[ 1 ] < 0 || lage[ 2 ] > 768 || await hier( gross ) !== z ) daneben.push( `${ z } (${ lage.map( Math.round ).join( '/' ) })` );
 	}
 	const punkte = [];
+	// Die Kopfleiste fährt ein oder aus, und die Karte rückt nach: erst klicken, wenn der Punkt eine Weile stillsteht.
+	const ruhig = async ( q, z ) => {
+		for ( let vor = '', still = 0, runde = 0; ; runde++ ) {
+			const o = await q.evaluate( ( h ) => { const r = document.querySelector( `.orte__karte a[href$="${ h }"]` ).parentElement.querySelector( 'i' ).getBoundingClientRect(); return [ r.left + r.width / 2, r.top + r.height / 2 ]; }, z );
+			still = vor === o.join() ? still + 1 : 0;
+			vor = o.join();
+			if ( still > 3 || runde > 60 ) return o;
+			await q.waitForTimeout( 60 );
+		}
+	};
 	for ( const q of [ gross, await seite( { viewport: { width: 360, height: 640 } } ) ] ) {
 		if ( q !== gross ) await q.goto( BASIS + s, { waitUntil: 'load' } );
 		for ( const z of ziele ) {
 			await q.evaluate( () => { history.replaceState( null, '', location.pathname ); document.querySelector( '#karte' ).scrollIntoView( { behavior: 'instant', block: 'start' } ); } );
-			await q.waitForTimeout( 300 ); // Die Kopfleiste fährt ein oder aus, und die Karte rückt nach.
-			const o = await q.evaluate( ( h ) => { const r = document.querySelector( `.orte__karte a[href$="${ h }"]` ).parentElement.querySelector( 'i' ).getBoundingClientRect(); return [ r.left + r.width / 2, r.top + r.height / 2 ]; }, z );
+			await q.waitForTimeout( 100 );
+			const o = await ruhig( q, z );
 			await q.mouse.click( ...o );
-			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( z );
+			await q.waitForFunction( () => location.hash, null, { timeout: 2000 } ).catch( () => {} );
+			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( `${ z } (${ await q.evaluate( ( [ x, y ] ) => [ location.hash, innerWidth, document.elementFromPoint( x, y )?.closest( 'a' )?.hash, scrollY, x | 0, y | 0 ].join( '/' ), o ) })` );
 		}
 		if ( q !== gross ) await q.close();
 	}
@@ -1982,8 +2038,8 @@ for ( const s of liste( 'ORTE' ) ) {
 		await q.goto( BASIS + s, { waitUntil: 'load' } );
 		for ( const z of ziele ) {
 			await q.evaluate( () => { history.replaceState( null, '', location.pathname ); document.querySelector( '#karte' ).scrollIntoView( { behavior: 'instant', block: 'start' } ); } );
-			await q.waitForTimeout( 400 );
-			const o = await q.evaluate( ( h ) => { const r = document.querySelector( `.orte__karte a[href$="${ h }"]` ).parentElement.querySelector( 'i' ).getBoundingClientRect(); return [ r.left + r.width / 2, r.top + r.height / 2 ]; }, z );
+			await q.waitForTimeout( 100 );
+			const o = await ruhig( q, z );
 			await q.touchscreen.tap( ...o );
 			await q.waitForFunction( () => location.hash, null, { timeout: 2000 } ).catch( () => {} );
 			if ( await q.evaluate( () => location.hash ) !== z ) punkte.push( `${ z } mit dem Finger: ${ await q.evaluate( () => location.hash ) }` );

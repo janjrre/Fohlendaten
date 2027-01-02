@@ -33,6 +33,7 @@
 /andere-regeln/ alt
 /saisonvergleich/ alt
 /ihr-schon-wieder/ alt
+/wetter/ alt
 /daten/ alt
 /kalender/ alt
 /kalender/24-september/ alt

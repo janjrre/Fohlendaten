@@ -1,6 +1,6 @@
 <?php
 /**
- * Seite „Daten zum Mitnehmen“: eine Arbeitsmappe mit acht Blättern, jedes zum Herunterladen, darunter alle Dateien als Liste und was man damit darf.
+ * Seite „Daten zum Mitnehmen“: eine Arbeitsmappe mit neun Blättern, jedes zum Herunterladen, darunter alle Dateien als Liste und was man damit darf.
  * Ohne JavaScript stehen die Blätter untereinander, und die Reiter sind Sprungmarken.
  */
 defined( 'ABSPATH' ) || exit;
@@ -39,7 +39,7 @@ while ( have_posts() ) :
 							<summary>Was in den Spalten steht</summary>
 							<dl><?php foreach ( array_filter( $dct_d['spalten'] ) as $dct_s => $dct_was ) : ?><div><dt><?php echo esc_html( $dct_s ); ?></dt><dd><?php echo esc_html( $dct_was ); ?></dd></div><?php endforeach; ?></dl>
 						</details>
-						<p class="klein"><?php echo esc_html( 'Quellen: ' . $dct_d['quelle'] . '. Lizenz: ' ); ?><a href="<?php echo esc_url( DCT_CSV_LIZENZ[ $dct_d['lizenz'] ][1] ); ?>" rel="license noopener"><?php echo esc_html( DCT_CSV_LIZENZ[ $dct_d['lizenz'] ][0] ); ?></a></p>
+						<p class="klein"><?php echo esc_html( 'Quellen: ' . $dct_d['quelle'] . '. Lizenz: ' ); ?><?php foreach ( dct_csv_lizenzen( $dct_d ) as $dct_i => $dct_l ) : echo esc_html( ( $dct_i ? ', ' : '' ) . $dct_l[0] ); ?><a href="<?php echo esc_url( $dct_l[2] ); ?>" rel="license noopener"><?php echo esc_html( $dct_l[1] ); ?></a><?php endforeach; ?></p>
 					</div>
 				</div>
 			</section>

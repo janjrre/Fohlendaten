@@ -107,9 +107,9 @@ function dct_zwilling_schnitt( $x ) {
 	return number_format( $x, 1, ',', '' );
 }
 
-/** Wie es ausging: „Platz 15 mit 31 Punkten“, „läuft noch“ */
+/** Wie es ausging: „Platz 15 mit 31 Punkten“, „Platz 13 mit 44 Punkten aus 38 Spielen“ (nur 1991/92), „läuft noch“ */
 function dct_zwilling_ende( $z ) {
-	return $z['ende'] ? $z['ende'] . ( str_contains( $z['ende'], ' und ' ) ? ', ' : ' mit ' ) . end( $z['r'] ) . "\u{a0}Punkte" . ( str_contains( $z['ende'], ' und ' ) ? '' : 'n' ) : 'läuft noch';
+	return $z['ende'] ? $z['ende'] . ( str_contains( $z['ende'], ' und ' ) ? ', ' : ' mit ' ) . end( $z['r'] ) . "\u{a0}Punkte" . ( str_contains( $z['ende'], ' und ' ) ? '' : 'n' ) . ( count( $z['r'] ) > 34 ? ' aus ' . count( $z['r'] ) . ' Spielen' : '' ) : 'läuft noch';
 }
 
 /** Der Satz unter der Liste: wie oft danach die Meisterschaft oder der Abstieg kam. */

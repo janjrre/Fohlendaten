@@ -1676,6 +1676,45 @@ function dct_tb_zwilling() {
 	);
 }
 
+/** „Am Wetter lag es nicht“: für jedes Grad eine Säule, darunter das Thermometer. */
+function dct_tb_wetter() {
+	$grade = dct_wetter_grade();
+	$kalt  = dct_wetter_liste( 'tx', true, 1 )[0] ?? null;
+	$heiss = dct_wetter_liste( 'tx', false, 1 )[0] ?? null;
+	return array(
+		'titel'  => 'Am Wetter lag es nicht',
+		'rubrik' => dct_zuschauer_zahl( count( dct_wetter_spiele() ) ) . ' Spiele und das Wetter dazu',
+		'jahr'   => '',
+		'fuss'   => $kalt ? 'Am kältesten: ' . dct_wetter_spiel( $kalt )[0] . ', ' . dct_wetter_grad( $kalt['tx'] ) . '. Am heißesten: ' . dct_wetter_spiel( $heiss )[0] . ', ' . dct_wetter_grad( $heiss['tx'] ) : '',
+		'rechts' => function ( $bild ) use ( $grade ) {
+			$hoch  = max( 1, ...array_map( fn( $e ) => $e[0] + $e[1] + $e[2], array_values( $grade ) ) );
+			$breit = 520 / max( 1, count( $grade ) );
+			$f     = DCT_TB_FEIN;
+			$x     = 650;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			foreach ( $grade as $g => $e ) {
+				$y = 470;
+				foreach ( array( '#46c983', '#c3cdc6', '#6d8075' ) as $i => $hex ) {
+					$h  = 370 * $e[ $i ] / $hoch;
+					$y -= $h;
+					if ( $h ) {
+						dct_tb_flaeche( $bild, $x + 1, $y, $breit - 2, $h, $hex );
+					}
+				}
+				if ( 0 === $g % 10 ) {
+					dct_tb_text( $bild, dct_wetter_kurz( $g ), 'fett', 24, $x + $breit / 2, 575, '#dbe3de', 'mitte' );
+				}
+				$x += $breit;
+			}
+			dct_tb_flaeche( $bild, 650, 500, 520, 24, '#ffffff' );
+			dct_tb_flaeche( $bild, 650, 504, 516, 16, '#0a1210' );
+			dct_tb_flaeche( $bild, 650, 504, 13.5 * $breit, 16, '#ffffff' );
+			imagefilledellipse( $bild, 650 * $f, 512 * $f, 54 * $f, 54 * $f, dct_tb_farbe( $bild, '#ffffff' ) );
+		},
+		'spur'   => 1,
+	);
+}
+
 /** „Ihr schon wieder“: der Bierdeckel mit den Strichen für den, der am häufigsten traf. */
 function dct_tb_striche() {
 	$leute = dct_striche()['leute'];

@@ -1,8 +1,8 @@
 <?php
 /**
- * Seite „Daten zum Mitnehmen“ (/daten/): das Archiv als acht Tabellen im Format CSV, für Excel, LibreOffice oder eigene Programme.
+ * Seite „Daten zum Mitnehmen“ (/daten/): das Archiv als neun Tabellen im Format CSV, für Excel, LibreOffice oder eigene Programme.
  * Die Dateien entstehen bei jedem Abruf aus denselben Funktionen wie die Seiten, /daten/ligaspiele.csv wächst also nach jedem Spiel mit.
- * Drin ist nur, was aus freien Quellen stammt (RSSSF, Wikipedia, Wikidata, OpenLigaDB). Die Ligaspiele der Frauen von 2021/22 und 2022/23
+ * Drin ist nur, was aus freien Quellen stammt (RSSSF, Wikipedia, Wikidata, OpenLigaDB, Deutscher Wetterdienst). Die Ligaspiele der Frauen von 2021/22 und 2022/23
  * kommen aus Spielberichten von borussia.de, die Trainer vom DFB. Beides steht auf der Website, aber in keiner Datei.
  */
 defined( 'ABSPATH' ) || exit;
@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 const DCT_CSV_LIZENZ = array(
 	'odbl' => array( 'ODbL 1.0', 'https://opendatacommons.org/licenses/odbl/1-0/' ),
 	'cc'   => array( 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.de' ),
+	'dwd'  => array( 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/deed.de' ),
 );
 
 /**
@@ -116,6 +117,17 @@ function dct_csv_dateien() {
 			'spalten' => array( 'Saison' => $saison, 'Liga' => '', 'Platz' => '', 'Verein' => 'Borussia heißt immer Gladbach, auch als VfTuR', 'Siege' => 'leer, wo wir nur Tore und Punkte kennen', 'Remis' => '', 'Niederlagen' => '', 'Tore' => '1949/50 und 1957/58 gehen Tore und Gegentore aller Vereine schon in der Quelle nicht auf', 'Gegentore' => '', 'Punkte' => 'bis 1995 zwei für einen Sieg', 'Minuspunkte' => 'nur bis 1995' ),
 			'formel'  => array( '=ZÄHLENWENNS(D:D;"Rheydter SV")', 'Spielzeiten in einer Liga mit dem Rheydter SV', fn( $z ) => 'Rheydter SV' === $z[3], -1 ),
 		),
+		'wetter'           => array(
+			'name'    => 'Das Wetter bei jedem Spiel',
+			'reiter'  => 'Wetter',
+			'text'    => 'Temperatur, Regen, Schnee, Wind und Sonne an jedem Spieltag in Deutschland seit 1965, gemessen an der nächsten Station des Wetterdienstes. Neue Spiele kommen nach und nach dazu.',
+			'von'     => 1965,
+			'bis'     => 0,
+			'quelle'  => 'Deutscher Wetterdienst (umgerechnet und gerundet), ' . $rsssf . ', Wikipedia und OpenLigaDB',
+			'lizenz'  => 'odbl',
+			'spalten' => array( 'Saison' => $saison, 'Wettbewerb' => 'Bundesliga, DFB-Pokal, UEFA-Cup und so weiter', 'Datum' => $datum, 'Ort' => 'Heim, Auswärts oder Neutral', 'Gegner' => 'Kurzname', 'Tore' => 'Tore von Gladbach', 'Gegentore' => 'Tore des Gegners', 'Ausgang' => 'Sieg, Remis oder Niederlage, auch im Pokal ohne das Elfmeterschießen', 'Grad' => 'Höchsttemperatur des Tages in Grad Celsius, mit Komma', 'Regen' => 'Liter je Quadratmeter am ganzen Tag, geschmolzener Schnee zählt mit', 'Schnee' => 'Zentimeter, so hoch lag er am Morgen', 'Böe' => 'stärkste des Tages in km/h', 'Sonne' => 'Stunden mit Sonnenschein', 'Station' => 'hier wurden Temperatur und Regen gemessen, Schnee, Wind und Sonne manchmal an der nächsten, die das misst', 'Entfernung' => 'von der Stadtmitte zur Station, in Kilometern' ),
+			'formel'  => array( '=ZÄHLENWENNS(I:I;">=30";H:H;"Sieg")', 'Siege bei 30 Grad und mehr', fn( $z ) => $z[8] >= 30 && 'Sieg' === $z[7], -1 ),
+		),
 	);
 	return $d;
 }
@@ -208,14 +220,25 @@ function dct_csv_zeilen( $kurz ) {
 				}
 			}
 			break;
+		case 'wetter':
+			$liga = array_column( dct_wostand(), 'l', 'j' );
+			foreach ( dct_wetter_spiele() as $s ) {
+				$aus[] = array( dct_csv_saison( $s['saison'] ), $s['pokal'] ? $s['wett'] : ( 1 === ( $liga[ $s['saison'] ] ?? 1 ) ? 'Bundesliga' : '2. Bundesliga' ), dct_tag_iso( $s['datum'] ), $ort[ $s['platz'] ], $s['gegner'], $s['tore'], $s['gegen'], dct_csv_ausgang( $s['tore'], $s['gegen'] ), (float) $s['tx'], (float) $s['rr'], $s['sh'] ?? '', $s['fx'] ?? '', null === $s['sd'] ? '' : (float) $s['sd'], $s['ort'], $s['km'] );
+			}
+			break;
 	}
 	$da[ $kurz ] = $aus;
 	return $aus;
 }
 
+/** Ein Feld als Text. Kommazahlen mit Komma, aus 12.3 macht Excel in Deutschland sonst den 12. März. */
+function dct_csv_wert( $w ) {
+	return is_float( $w ) ? number_format( $w, 1, ',', '' ) : (string) $w;
+}
+
 /** Eine Zeile nach RFC 4180, mit Semikolon, damit Excel in Deutschland die Spalten erkennt. */
 function dct_csv_zeile( $werte ) {
-	return implode( ';', array_map( fn( $w ) => preg_match( '/[;"\r\n]/', (string) $w ) ? '"' . str_replace( '"', '""', (string) $w ) . '"' : (string) $w, $werte ) ) . "\r\n";
+	return implode( ';', array_map( fn( $w ) => preg_match( '/[;"\r\n]/', $w ) ? '"' . str_replace( '"', '""', $w ) . '"' : $w, array_map( 'dct_csv_wert', $werte ) ) ) . "\r\n";
 }
 
 /** Der Inhalt einer Datei. Die drei Bytes am Anfang sagen Excel, dass die Umlaute in UTF-8 stehen. */
@@ -248,12 +271,24 @@ function dct_csv_summe() {
 	return array_sum( array_map( fn( $k ) => count( dct_csv_zeilen( $k ) ), array_keys( dct_csv_dateien() ) ) );
 }
 
+/** Die Lizenzen einer Datei, jede als [was davor steht, Name, Adresse]. Was aus der Wikipedia oder vom Wetterdienst stammt, bleibt unter deren Lizenz. */
+function dct_csv_lizenzen( $d ) {
+	$aus = array( array( '', ...DCT_CSV_LIZENZ[ $d['lizenz'] ] ) );
+	if ( str_contains( $d['quelle'], 'Wetterdienst' ) ) {
+		$aus[] = array( 'Wetterdaten ', ...DCT_CSV_LIZENZ['dwd'] );
+	}
+	if ( 'odbl' === $d['lizenz'] && str_contains( $d['quelle'], 'Wikipedia' ) ) {
+		$aus[] = array( 'Angaben aus der Wikipedia ', ...DCT_CSV_LIZENZ['cc'] );
+	}
+	return $aus;
+}
+
 /** Die Beschreibung zum Herunterladen: was in den Spalten steht, woher es kommt und was man damit darf. */
 function dct_csv_liesmich() {
 	$t = "DATEN ZUM MITNEHMEN\r\n\r\n" . 'Von ' . home_url( '/daten/' ) . "\r\n\r\n"
-		. "Alle Dateien sind CSV in UTF-8, die Spalten trennt ein Semikolon.\r\nDu darfst sie frei benutzen, auch beruflich. Nenne dabei Fohlendaten und die Quellen, die bei der Datei stehen.\r\nGibst du eine veränderte Fassung weiter, dann unter derselben Lizenz.\r\n";
+		. "Alle Dateien sind CSV in UTF-8, die Spalten trennt ein Semikolon, Kommazahlen haben ein Komma.\r\nDu darfst sie frei benutzen, auch beruflich. Nenne dabei Fohlendaten und die Quellen, die bei der Datei stehen.\r\nGibst du eine veränderte Fassung weiter, dann unter derselben Lizenz.\r\n";
 	foreach ( dct_csv_dateien() as $kurz => $d ) {
-		$t .= "\r\n\r\n" . mb_strtoupper( $d['name'] ) . "\r\n" . dct_csv_url( $kurz ) . "\r\n" . dct_zuschauer_zahl( count( dct_csv_zeilen( $kurz ) ) ) . ' Zeilen. ' . $d['text'] . "\r\nQuellen: " . $d['quelle'] . "\r\nLizenz: " . DCT_CSV_LIZENZ[ $d['lizenz'] ][0] . ', ' . DCT_CSV_LIZENZ[ $d['lizenz'] ][1] . "\r\n\r\nSpalten:\r\n";
+		$t .= "\r\n\r\n" . mb_strtoupper( $d['name'] ) . "\r\n" . dct_csv_url( $kurz ) . "\r\n" . dct_zuschauer_zahl( count( dct_csv_zeilen( $kurz ) ) ) . ' Zeilen. ' . $d['text'] . "\r\nQuellen: " . $d['quelle'] . "\r\nLizenz: " . implode( "\r\n", array_map( fn( $l ) => ( $l[0] ? ucfirst( $l[0] ) . 'unter ' : '' ) . $l[1] . ', ' . $l[2], dct_csv_lizenzen( $d ) ) ) . "\r\n\r\nSpalten:\r\n";
 		foreach ( $d['spalten'] as $name => $was ) {
 			$t .= "- $name" . ( $was ? ": $was" : '' ) . "\r\n";
 		}
@@ -300,9 +335,9 @@ function dct_csv_blatt( $kurz, $vorn = 6, $hinten = 5 ) {
 	$d      = dct_csv_dateien()[ $kurz ];
 	$zeilen = dct_csv_zeilen( $kurz );
 	$kopf   = array_keys( $d['spalten'] );
-	$zahl   = array_map( fn( $i ) => ! array_filter( $zeilen, fn( $z ) => '' !== $z[ $i ] && ! is_int( $z[ $i ] ) ), array_keys( $kopf ) );
+	$zahl   = array_map( fn( $i ) => ! array_filter( $zeilen, fn( $z ) => '' !== $z[ $i ] && ! is_int( $z[ $i ] ) && ! is_float( $z[ $i ] ) ), array_keys( $kopf ) );
 	$art    = fn( $i ) => $zahl[ $i ] ? ' class="ist-zahl"' : '';
-	$zelle  = fn( $w, $i ) => '<td' . $art( $i ) . '>' . esc_html( (string) preg_replace( '#^https?://[^/]+#', '', (string) $w ) ) . '</td>';
+	$zelle  = fn( $w, $i ) => '<td' . $art( $i ) . '>' . esc_html( (string) preg_replace( '#^https?://[^/]+#', '', dct_csv_wert( $w ) ) ) . '</td>';
 	$zeile  = fn( $n ) => '<tr><th scope="row">' . ( $n + 2 ) . '</th>' . implode( '', array_map( $zelle, $zeilen[ $n ], array_keys( $kopf ) ) ) . '</tr>';
 	$viel   = count( $zeilen );
 	$oben   = range( 0, min( $vorn, $viel ) - 1 );
@@ -330,7 +365,7 @@ function dct_csv_hinweis( $kurz ) {
 	return $url ? ' <a href="' . esc_url( $url . '#' . $kurz ) . '">Als Tabelle zum Mitnehmen</a>.' : '';
 }
 
-/** Für Suchmaschinen: die acht Dateien als Datensätze, so findet sie auch die Datensatzsuche von Google. */
+/** Für Suchmaschinen: die neun Dateien als Datensätze, so findet sie auch die Datensatzsuche von Google. */
 add_filter( 'dcw_seo_graph', function ( $graph ) {
 	if ( ! is_page( 'daten' ) || ! dct_csv_url( 'tore' ) ) {
 		return $graph;

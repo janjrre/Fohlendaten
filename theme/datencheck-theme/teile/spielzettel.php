@@ -9,7 +9,8 @@ $dct_tab   = $dct_z['tabelle'];
 $dct_wir   = $dct_z['tore'][ $dct_z['heim'] ? 0 : 1 ];
 $dct_die   = $dct_z['tore'][ $dct_z['heim'] ? 1 : 0 ];
 $dct_name  = dct_gegner_heute( dct_archiv_verein( $dct_z['gegner'] ) ?: $dct_z['gegner'] );
-$dct_fakt  = dct_zettel_fakten( $dct_z );
+$dct_wett  = $dct_z['tore'] ? dct_wetter_fakt( $dct_z ) : array();
+$dct_fakt  = array_merge( dct_zettel_fakten( $dct_z ), $dct_wett ? array( $dct_wett ) : array() );
 $dct_dazu  = dct_duell_beitraege( $dct_name );
 $dct_alt   = dct_zettel_alt( $dct_z );
 $dct_ende  = $dct_alt && ! $dct_z['pokal'] ? dct_spielzeit( $dct_z['jahr'] ) : null;
@@ -98,7 +99,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php if ( $dct_fakt ) : ?>
 		<section class="zettel__fakten" aria-labelledby="z-fakten">
 			<h2 class="ueberschrift" id="z-fakten">Zahlen zum Spiel</h2>
-			<ul><?php foreach ( $dct_fakt as $dct_f ) : ?><li><b><?php echo esc_html( $dct_f[0] ); ?></b><p><strong><?php echo esc_html( $dct_f[1] ); ?></strong> <span><?php echo dct_mit_spielen( $dct_f[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><?php if ( ! empty( $dct_f[3] ) ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_f[3] ); ?>">Gladbachs größte Überraschungen</a><?php endif; ?></p></li><?php endforeach; ?></ul>
+			<ul><?php foreach ( $dct_fakt as $dct_f ) : ?><li><b><?php echo esc_html( $dct_f[0] ); ?></b><p><strong><?php echo esc_html( $dct_f[1] ); ?></strong> <span><?php echo dct_mit_spielen( $dct_f[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span><?php if ( ! empty( $dct_f[3] ) ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_f[3] ); ?>"><?php echo esc_html( empty( $dct_f[4] ) ? 'Gladbachs größte Überraschungen' : $dct_f[4] ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ul>
 			<?php if ( $dct_archiv ) : ?><p><a class="pfeil" href="<?php echo esc_url( $dct_archiv ); ?>"><?php echo esc_html( "Alle Ligaspiele, die $dct_wir:$dct_die endeten" ); ?></a></p><?php endif; ?>
 		</section>
 		<?php endif; ?>
@@ -151,9 +152,9 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
 		<?php if ( $dct_fertig ) : ?>
-		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ) . ( $dct_wett ? ' Wetter: ' . dct_wetter_quelle() . '.' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php else : ?>
-		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo ( $dct_tab ? ' Rechnung: Fohlendaten.' : '' ) . ( empty( $dct_z['leute'] ) ? '' : ' Zuschauer: ' . ( in_array( dct_tag( $dct_z['zeit'] ), dct_zuschauer_daten()['ol'], true ) ? 'OpenLigaDB.' : '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( $dct_z['jahr'] . '–' . substr( (string) ( $dct_z['jahr'] + 1 ), 2 ) . '_Borussia_Mönchengladbach_season' ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>.' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
+		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo ( $dct_tab ? ' Rechnung: Fohlendaten.' : '' ) . ( empty( $dct_z['leute'] ) ? '' : ' Zuschauer: ' . ( in_array( dct_tag( $dct_z['zeit'] ), dct_zuschauer_daten()['ol'], true ) ? 'OpenLigaDB.' : '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( $dct_z['jahr'] . '–' . substr( (string) ( $dct_z['jahr'] + 1 ), 2 ) . '_Borussia_Mönchengladbach_season' ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>.' ) ) . ( $dct_wett ? ' Wetter: ' . dct_wetter_quelle() . '.' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php endif; ?>
 		<?php dct_fotozeile( $dct_dazu ); ?>
 	</div>

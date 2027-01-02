@@ -24,7 +24,7 @@
 		const weit = A().r[ n - 1 ] - B().r[ n - 1 ], x = Math.abs( weit );
 		return weit ? `${ nach( n ) } lag ${ ( weit > 0 ? A() : B() ).t } um ${ x === 1 ? 'einen Punkt' : `${ wort( x ) } Punkte` } vorn` : `${ nach( n ) } stand es gleich`;
 	};
-	const ende = ( z ) => z.e ? z.e + ( z.e.includes( ' und ' ) ? `, ${ z.r.at( -1 ) }\u00a0Punkte` : ` mit ${ z.r.at( -1 ) }\u00a0Punkten` ) : 'läuft noch';
+	const ende = ( z ) => z.e ? z.e + ( z.e.includes( ' und ' ) ? `, ${ z.r.at( -1 ) }\u00a0Punkte` : ` mit ${ z.r.at( -1 ) }\u00a0Punkten` ) + ( z.r.length > 34 ? ` aus ${ z.r.length } Spielen` : '' ) : 'läuft noch';
 	const abstand = ( a, b ) => { const x = Math.min( a.r.length, b.r.length ); let s = 0; for ( let i = 0; i < x; i++ ) s += Math.abs( a.r[ i ] - b.r[ i ] ); return s / x; };
 	const nah = ( a ) => [ ...alle.values() ].reverse().filter( ( z ) => z !== a && z.o && z.l === a.l ).map( ( z ) => [ z, abstand( a, z ) ] ).sort( ( x, y ) => Math.round( ( x[ 1 ] - y[ 1 ] ) * 1e6 ) ).slice( 0, 5 );
 	const fazit = ( a, wie ) => {
