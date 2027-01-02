@@ -1697,9 +1697,12 @@ $pruefe( 'U23: Viermal Erster, am häufigsten gegen Köln, 11:0 gegen Teveren, 8
 $pruefe( 'U23: Die Silhouette hat für jede Saison eine Säule, grün sind die ersten Plätze', array( substr_count( dct_u23_silhouette(), '<rect' ), substr_count( dct_u23_silhouette(), 'ist-auf' ) ), array( count( $t_up ), 4 ) );
 // Die Frauen
 $t_fz = dct_frauen_spielzeiten();
-$t_fb = dct_frauen_daten()['bundesliga'];
+$t_fb = dct_frauen_daten()['spiele'];
 $pruefe( 'Frauen: Keine Saison fehlt, Siege und Unentschieden ergeben die Punkte', array( array_keys( $t_fz ) === range( 2003, 2002 + count( $t_fz ) ), array_filter( $t_fz, fn( $z ) => 3 * $z['s'] + $z['u'] !== $z['p'] ) ), array( true, array() ) );
-$pruefe( 'Frauen: Die Spiele der Bundesligajahre ergeben die Tabelle', array_map( fn( $j ) => dct_frauen_bilanz( $t_fb[ $j ] ), array( 2016, 2018 ) ), array_map( fn( $j ) => array( $t_fz[ $j ]['s'], $t_fz[ $j ]['u'], $t_fz[ $j ]['n'], $t_fz[ $j ]['tore'][0], $t_fz[ $j ]['tore'][1] ), array( 2016, 2018 ) ) );
+$pruefe( 'Frauen: Die Spiele jeder Saison ergeben die Tabelle, nur 2014/15 steht ein Gegentor zu viel da (so steht es auf der Seite)', array_filter( array_map( fn( $j ) => array_map( fn( $a, $b ) => $a - $b, dct_frauen_bilanz( $t_fb[ $j ] ), array( $t_fz[ $j ]['s'], $t_fz[ $j ]['u'], $t_fz[ $j ]['n'], ...$t_fz[ $j ]['tore'] ) ), array_combine( array_keys( $t_fb ), array_keys( $t_fb ) ) ), 'array_filter' ), array( 2014 => array( 0, 0, 0, 0, 1 ) ) );
+$t_fp = dct_frauen_daten()['pokal'];
+$pruefe( 'Frauen: Im Pokal war jede Runde außer der letzten gewonnen, und die letzte ist die aus der Tabelle', array( array_filter( $t_fz, fn( $z, $j ) => $z['pokal'] !== ( isset( $t_fp[ $j ] ) ? end( $t_fp[ $j ] )[0] : '' ), ARRAY_FILTER_USE_BOTH ), array_filter( $t_fp, fn( $l ) => array_filter( $l, fn( $p, $i ) => ( $p[3][0] > $p[3][1] || isset( $p[4] ) ) !== ( $i < count( $l ) - 1 ), ARRAY_FILTER_USE_BOTH ) ) ), array( array(), array() ) );
+$pruefe( 'Frauen: 296 Ligaspiele, zehn Spielzeiten ohne Ergebnisse, und jede Saison hat in der Liste eine Zeile', array( count( dct_spiele_liste( $t_fb ) ), count( array_diff_key( $t_fz, $t_fb ) ), count( array_filter( $t_fz, fn( $z, $j ) => str_contains( dct_frauen_saison( $j, $z ), 'id="saison-' . str_replace( '/', '-', dct_zeit_name( $j ) ) . '"' ), ARRAY_FILTER_USE_BOTH ) ) ), array( 296, 10, count( $t_fz ) ) );
 $t_fj = dct_frauen_daten()['jetzt'];
 $t_ft = $t_fj['tabelle'][ dct_frauen_platz( $t_fj['tabelle'] ) - 1 ];
 $pruefe( 'Frauen: Die Spiele der laufenden Saison ergeben Gladbachs Zeile, die Tabelle ist sortiert', array( dct_frauen_bilanz( $t_fj['spiele'] ), array_column( $t_fj['tabelle'], 7 ) ), array( array_slice( $t_ft, 2, 5 ), ( function ( $p ) { rsort( $p ); return $p; } )( array_column( $t_fj['tabelle'], 7 ) ) ) );
