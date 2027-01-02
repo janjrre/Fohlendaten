@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Datencheck-Werkzeuge
- * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Gastzugänge, Sicherheit und Sicherung.
- * Version:           1.8.0
+ * Description:       Alle eigenen Werkzeuge für den Gladbach-Blog in einem Plugin: Datencheck-Blöcke, Inhaltsverzeichnis, Lesezeit, Lesefortschritt, Spieltagsleiste, SEO, Newsletter, Cookie-Einwilligung, Gastzugänge, Besucherzähler, Sicherheit und Sicherung.
+ * Version:           1.9.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Fohlendaten
@@ -13,12 +13,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCW_VERSION', '1.8.0' );
+define( 'DCW_VERSION', '1.9.0' );
 define( 'DCW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DCW_URL', plugin_dir_url( __FILE__ ) );
 
-// Zuerst der Speicher: Liegt die Seite schon fertig da, ist hier Schluss.
+// Zuerst der Speicher: Liegt die Seite schon fertig da, ist hier Schluss. Der Zähler steht davor, damit er auch diese Aufrufe sieht.
+require_once DCW_DIR . 'inc/zaehler.php';
 require_once DCW_DIR . 'inc/speicher.php';
+dcw_zl_anfang();
 dcw_sp_ausliefern();
 
 require_once DCW_DIR . 'inc/helpers.php';
@@ -40,6 +42,7 @@ require_once DCW_DIR . 'inc/start.php';
 require_once DCW_DIR . 'inc/gaeste.php';
 if ( is_admin() ) {
 	require_once DCW_DIR . 'inc/gaeste-seite.php';
+	require_once DCW_DIR . 'inc/zaehler-seite.php';
 }
 
 /**

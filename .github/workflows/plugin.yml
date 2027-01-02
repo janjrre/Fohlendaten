@@ -45,6 +45,8 @@ jobs:
         run: php test/plugin/gaeste.php "$WEBSITE"
       - if: ${{ !cancelled() }}
         run: php test/plugin/speicher.php "$WEBSITE"
+      - if: ${{ !cancelled() }}
+        run: php test/plugin/zaehler.php "$WEBSITE"
       - if: matrix.php == '8.3'
         uses: actions/setup-node@v6
         with: { node-version: 22 }
@@ -54,6 +56,9 @@ jobs:
           npm install --no-save --prefix test playwright
           (cd test && npx playwright install --with-deps chromium)
           node test/plugin/fenster.mjs
+      - name: Besucherzähler mit einem echten Chrome
+        if: ${{ !cancelled() && matrix.php == '8.3' }}
+        run: node test/plugin/zaehler.mjs "$WEBSITE"
       - name: PHP-Meldungen des Plugins
         if: ${{ !cancelled() }}
         run: if grep "datencheck-werkzeuge" "$WEBSITE/wp-content/debug.log"; then exit 1; fi
