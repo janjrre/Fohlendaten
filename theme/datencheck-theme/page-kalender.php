@@ -60,7 +60,7 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<section class="kal__quelle">
 			<h2 class="ueberschrift">Was im Kalender steht</h2>
-			<p><?php echo esc_html( 'Alle Ligaspiele seit 1965 und alle Spiele in DFB-Pokal, Europapokal und Relegation, bei denen wir den genauen Tag kennen. Dazu die Geburtstage der Gladbacher, der erste Tag jedes Trainers seit 1964 und ein paar Daten aus der Zeit davor. Der Kalender wächst nach jedem Spiel.' ); ?></p>
+			<p><?php echo esc_html( 'Alle Ligaspiele der Profis seit 1965 und alle Spiele in DFB-Pokal, Europapokal und Relegation, bei denen wir den genauen Tag kennen, dazu Ligapokal, Weltpokal und Supercup. Von der U23 sind die Spielzeiten 2008 bis 2013 und 2024/25 dabei, von den Frauen die Ligaspiele ab 2023 und der DFB-Pokal. Dazu die Geburtstage der Gladbacher, der erste Tag jedes Trainers seit 1964 und ein paar Daten aus der Zeit davor. Der Kalender wächst nach jedem Spiel.' ); ?></p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>
 	</main>

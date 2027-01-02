@@ -1409,6 +1409,28 @@ function dct_tb_rennen() {
 	);
 }
 
+/** „Ewige Tabelle“: die zehn Ersten als Balken, Gladbach grün. */
+function dct_tb_ewig() {
+	$alle = dct_ewig() ? array_slice( dct_ewig()[ array_key_last( dct_ewig() ) ], 0, 10, true ) : array();
+	if ( ! isset( $alle['Gladbach'] ) ) {
+		return null;
+	}
+	$punkte = array_column( $alle, 1 );
+	return array(
+		'titel'  => 'Ewige Tabelle',
+		'rubrik' => 'Gladbach ist ' . dct_platz_wort( $alle['Gladbach'][0], 0 ),
+		'jahr'   => '',
+		'fuss'   => 'Alle Bundesligaspiele seit 1963, drei Punkte für jeden Sieg',
+		'rechts' => function ( $bild ) use ( $alle, $punkte ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			foreach ( array_keys( $alle ) as $i => $name ) {
+				dct_tb_flaeche( $bild, 600, 65 + 51 * $i, (int) round( 535 * $punkte[ $i ] / $punkte[0] ), 41, 'Gladbach' === $name ? '#46c983' : '#55655c' );
+			}
+		},
+		'spur'   => array( $alle ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

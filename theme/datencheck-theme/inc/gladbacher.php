@@ -608,7 +608,8 @@ function dct_gladbacher_fakten( $e, $s ) {
 	$zahl  = array_filter( array( $e['bu'] ? $e['bu'][0] . ' in der Bundesliga' : '', $e['zw'] ? $e['zw'][0] . ' in der 2. Liga' : '', $e['vo'] ? $e['vo'][0] . ' vor 1965' : '' ) );
 	$tor   = dct_gladbacher_lage()['tor'][ $e['id'] ] ?? 0;
 	$erst  = $tor ? dct_gladbacher_alter( $e['g'], wp_date( 'Y-m-d', $tor ) ) : null;
-	$kader = $e['j'] ? count( array_filter( dct_gladbacher(), fn( $x ) => $x['id'] !== $e['id'] && array_intersect( $x['j'], $e['j'] ) ) ) : 0;
+	$halbe = dct_ecken_halbe( $e );
+	$kader = $halbe ? count( array_filter( dct_gladbacher(), fn( $x ) => $x['id'] !== $e['id'] && array_intersect( dct_ecken_halbe( $x ), $halbe ) ) ) : 0;
 	return array_values( array_filter( array(
 		$rang ? array( 'Ligaspiele', $e['sp'] . ( $rang < 101 ? ', Platz ' . $rang . ' unter allen Gladbachern' : '' ) . ( count( $zahl ) > 1 ? '. Davon ' . dct_aufzaehlung( $zahl ) : '' ) ) : null,
 		$s && $s['liga'] ? array( 'Bundesligatore', $s['liga'] . ', Platz ' . $s['platz'] . ' unter Gladbachs Torschützen' ) : null,

@@ -57,7 +57,7 @@ while ( have_posts() ) :
 		<section class="ecken__mitte<?php echo $dct_foto ? ' hat-foto' : ''; ?>" aria-labelledby="e-mitte">
 			<div>
 				<h2 class="ueberschrift" id="e-mitte"><?php echo esc_html( $dct_mitte['n'] . ' kennt sie fast alle' ); ?></h2>
-				<p><?php echo esc_html( dct_zahlwort( count( $dct_mitte['j'] ) ) . ' Spielzeiten lang stand er im Kader, und ' . $dct_ringe[0] . ' Gladbacher mit ihm. So viele Mitspieler hatte kein anderer. Von ihm aus ist jeder höchstens ' . dct_zahlwort( max( array_keys( $dct_ringe ) ) ) . ' Ecken weit weg. Im Schnitt ist niemand so nah an allen.' ); ?></p>
+				<p><?php echo esc_html( dct_zahlwort( count( $dct_mitte['j'] ) ) . ' Spielzeiten lang stand er im Kader, und ' . $dct_ringe[0] . ' Gladbacher mit ihm. So viele Mitspieler hatte kein anderer. Von ihm aus ist fast jeder höchstens ' . dct_zahlwort( max( array_keys( $dct_ringe ) ) ) . ' Ecken weit weg. Im Schnitt ist niemand so nah an allen.' ); ?></p>
 				<ul class="ecken__ringe">
 					<?php foreach ( $dct_ringe as $dct_n => $dct_wie ) : ?>
 					<li><?php echo dct_ecken_kaestchen( $dct_wie ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><b><?php echo (int) $dct_wie; ?></b> <span><?php echo esc_html( $dct_n ? 'über ' . ( 1 === $dct_n ? 'eine Ecke' : dct_zahlwort( $dct_n ) . ' Ecken' ) : 'mit ihm im Kader' ); ?></span></li>
@@ -85,7 +85,7 @@ while ( have_posts() ) :
 			</div>
 			<div class="ecken__wie">
 				<h2 class="ueberschrift">So zählen wir</h2>
-				<p>Zwei kennen sich, wenn sie in derselben Saison im Kader standen. Ob sie auch zusammen auf dem Platz waren, sagt das nicht. Und wer im Winter ging, hat den, der im Winter kam, vielleicht nie getroffen.</p>
+				<p>Zwei kennen sich, wenn sie zur selben Zeit im Kader standen. Ob sie auch zusammen auf dem Platz waren, sagt das nicht. Bei vielen wissen wir nur, in welchem Jahr sie kamen oder gingen, und nicht den Monat.</p>
 				<p>Aus der Zeit vor 1963 haben wir längst nicht jeden Spieler. Ein Weg dorthin kann deshalb in Wirklichkeit kürzer sein.</p>
 				<?php if ( array( 'edmund-pulheim' ) === array_keys( $dct_ohne ) ) : ?>
 				<p><?php echo dct_gladbacher_link( $dct_leute[ array_key_first( $dct_ohne ) ] ) . esc_html( ' ist der Einzige, zu dem kein Weg führt. Von denen, die Ende der Zwanziger mit ihm spielten, steht noch keiner in unserem Archiv.' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p>

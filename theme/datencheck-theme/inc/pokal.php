@@ -143,14 +143,14 @@ function dct_pokal_name( $wett ) {
 }
 
 /**
- * Alle Spiele aus Pokal, Europapokal und Relegation als Zeilen wie im Spielarchiv, für die Seite „Geburtstag“: Tag (negativ, wenn nur der Monat feststeht), Ort (1 zu Hause, 0 auswärts, 2 woanders),
+ * Alle Spiele aus Pokal, Europapokal, Relegation und die aus dct_sonderspiele() als Zeilen wie im Spielarchiv, für die Seite „Geburtstag“: Tag (negativ, wenn nur der Monat feststeht), Ort (1 zu Hause, 0 auswärts, 2 woanders),
  * Gegner, Tore, Gegentore, Gladbachs Torschützen, Wettbewerb mit Runde, Weg zum Spielzettel.
  */
 function dct_pokal_zeilen() {
 	$aus = array();
-	foreach ( array_merge( dct_pokal(), dct_relegation() ) as $s ) {
+	foreach ( array_merge( dct_pokal(), dct_extraspiele() ) as $s ) {
 		$tag   = dct_tag( $s['datum'] );
-		$was   = dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] . ( $s['ort'] ? ' in ' . $s['ort'] : '' );
+		$was   = dct_wett_runde( array( 'wett' => dct_pokal_name( $s['wett'] ), 'runde' => $s['runde'] ) ) . ( $s['ort'] ? ' in ' . $s['ort'] : '' );
 		$was  .= $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' );
 		$aus[] = array( $s['sicher'] ? $tag : -$tag, $s['heim'], $s['gegner'], $s['tore'], $s['gegen'], str_starts_with( $s['hinweis'], 'Tor' ) ? $s['hinweis'] : '', $was . ( $s['zaehlt'] ? '' : ', später nicht gewertet' ), str_replace( home_url( '/saison/' ), '', dct_pokal_zettel_url( $s ) ) );
 	}
@@ -248,7 +248,7 @@ function dct_pokal_abschnitt( $jahr ) {
 	}
 	$seite = dct_pokal_seite();
 	return '<section class="pokal" aria-labelledby="z-pokal"><h2 class="ueberschrift" id="z-pokal">' . ( count( $wege ) > 1 ? 'Pokal und Europa' : 'Im Pokal' ) . '</h2>'
-		. implode( '', array_map( 'dct_pokal_treppe', $wege ) )
+		. implode( '', array_map( 'dct_pokal_treppe', $wege ) ) . dct_sonder_saison( $jahr )
 		. '<p class="klein">' . ( $seite ? '<a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Wie weit Gladbach sonst kam</a> ' : '' ) . '<span>' . dct_pokal_quelle() . '</span></p></section>';
 }
 

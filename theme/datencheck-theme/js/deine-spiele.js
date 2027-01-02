@@ -79,7 +79,7 @@
 	/* Zu jedem Spiel gibt es einen Spielzettel. Was von der Regel abweicht, etwa Wiederholungsspiele, steht in d.anders. */
 	const zettel = ( s ) => {
 		const g = ( s.reihe ? s.gegner : s.gegner.replace( 'Union Berlin', 'Union' ) ).toLowerCase().replace( /[äöüß]/g, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[ z ] ) ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
-		const vor = ! s.reihe ? '' : /^DFB-Pokal/.test( s.art ) ? 'pokal-' : s.art === 'Relegation' ? 'relegation-' : 'europa-';
+		const vor = ! s.reihe ? '' : /^DFB-Pokal/.test( s.art ) ? 'pokal-' : /^(Relegation|Weltpokal|Supercup)$/.test( s.art ) ? `${ s.art.toLowerCase() }-` : 'europa-';
 		return d.zettel ? `${ d.zettel }${ d.anders[ s.tag ] || `${ name( s.jahr ).replace( '/', '-' ) }/${ vor }${ s.wo ? `gladbach-${ g }` : `${ g }-gladbach` }` }/` : '';
 	};
 	const spielsatz = ( s ) => `${ wo( s ) } gegen ${ den( s.gegner ).replace( /\. /g, '.\u00a0' ) }, ${ datum( s ) }`;

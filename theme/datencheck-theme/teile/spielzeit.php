@@ -98,6 +98,7 @@ $dct_foto = dct_saisonfoto_html( $dct_z );
 			</tbody></table></div>
 			<?php if ( $dct_z['hinweis'] ) : ?><p class="klein"><?php echo esc_html( $dct_z['hinweis'] ); ?></p><?php endif; ?>
 			<?php if ( isset( dct_rennen()[ $dct_z['jahr'] ] ) && dct_seite_url( 'titelrennen' ) ) : ?><p class="zeit__rennen"><a href="<?php echo esc_url( dct_seite_url( 'titelrennen' ) . '#' . str_replace( '/', '-', dct_zeit_name( $dct_z['jahr'] ) ) ); ?>">So lief das Titelrennen, Spieltag für Spieltag</a></p><?php endif; ?>
+			<?php if ( dct_ewig_platz( $dct_z['jahr'] ) && dct_seite_url( 'ewige-tabelle' ) ) : ?><p>In der ewigen Tabelle der Bundesliga stand Gladbach danach auf <a href="<?php echo esc_url( dct_seite_url( 'ewige-tabelle' ) ); ?>">Platz <?php echo (int) dct_ewig_platz( $dct_z['jahr'] ); ?></a>.</p><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>
 		<?php endif; ?>

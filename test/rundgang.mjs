@@ -89,8 +89,8 @@ async function lies( weg ) {
 	if ( ! /<\/html>\s*$/.test( html ) ) fund( 'Seite bricht ab', weg );
 
 	s.ids = new Set( [ ...html.matchAll( /\sid=(?:"([^"]+)"|'([^']+)')/g ) ].map( m => klar( m[ 1 ] ?? m[ 2 ] ) ) );
-	// Auf „Vom Punkt“ springt „#milder“ oder „#milder-3“ zu einem Schützen. Gültig ist, wen es in der Auswahl gibt.
-	const schuetzen = html.match( /<select data-schuetze[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
+	// Auf „Vom Punkt“ springt „#milder“ oder „#milder-3“ zu einem Schützen. Auf „Ewige Tabelle“ ist es ein Verein. Gültig ist, wen es in der Auswahl gibt.
+	const schuetzen = html.match( /<select (?:data-schuetze|id="e-wer" data-vereine)[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
 	s.wahl = new Set( [ ...schuetzen.matchAll( /<option value="([^"]+)"/g ) ].map( m => klar( m[ 1 ] ) ) );
 	// Auf „Die Geburtsorte“ ist es ein Spieler der Karte oder ein Jahr, auf „Gladbachs Torjäger“ ein Schütze. Beide stehen in den Daten der Seite.
 	for ( const [ , art, daten ] of html.matchAll( /id="([wt])-daten">([\s\S]*?)<\/script>/g ) ) {

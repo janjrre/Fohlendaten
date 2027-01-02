@@ -199,7 +199,7 @@ function dct_rennen_geschichten() {
 		1970 => array(
 			'Punktgleich in den letzten Tag',
 			array(
-				'So eng blieb es in keinem anderen Jahr. 15-mal hatte nach einem Spieltag der schärfste Verfolger oder der Erste genauso viele Punkte. Am 3. April 1971 brach gegen Bremen beim Stand von 1:1 ein Torpfosten, und aus dem Spiel wurde am grünen Tisch ein 0:2.',
+				'So eng blieb es in keinem anderen Jahr. 15-mal standen Gladbach und der schärfste Rivale am Ende eines Spieltags mit gleich vielen Punkten da. Am 3. April 1971 brach gegen Bremen beim Stand von 1:1 ein Torpfosten, und aus dem Spiel wurde am grünen Tisch ein 0:2.',
 				'Vor dem letzten Tag hatten Gladbach und Bayern je 48 Punkte, Bayern lag wegen eines einzigen Tores vorn. Am 5. Juni 1971 gewann Gladbach 4:1 in Frankfurt, und Bayern verlor 0:2 in Duisburg. Damit verteidigte zum ersten Mal ein Bundesligist seinen Titel.',
 			),
 			'boekelberg-eicken-1973',

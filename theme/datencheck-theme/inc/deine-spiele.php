@@ -17,7 +17,7 @@ function dct_dabei( $z ) {
 	if ( in_array( dct_tag( $z['zeit'] ), DCT_OHNE_ZUSCHAUER, true ) ) {
 		return '<p class="imstadion"><span>Wegen Corona durfte niemand ins Stadion.</span></p>';
 	}
-	if ( ! $seite || ! $z['tore'] ) {
+	if ( ! $seite || ! $z['tore'] || 'Ligapokal' === ( $z['wett'] ?? '' ) ) {
 		return '';
 	}
 	return '<p class="imstadion mit-js" data-dabei><label><input type="checkbox" value="' . esc_attr( wp_date( 'Ymd', $z['zeit'] ) ) . '" autocomplete="off"> <span>Ich war im Stadion</span></label> <a href="' . esc_url( get_permalink( $seite ) ) . '" hidden></a><span role="status"></span></p>';
@@ -35,7 +35,7 @@ const DCT_OHNE_ZUSCHAUER = array(
 	20211211, 20220107,
 );
 
-/** So breit ist das Feld in Kästchen: links die Liga, nach einer Lücke Pokal, Europapokal und Relegation. */
+/** So breit ist das Feld in Kästchen: links die Liga, nach einer Lücke Pokal, Europapokal und alles andere. */
 const DCT_DEIN_POKAL = 39.5;
 const DCT_DEIN_BREIT = 60.5;
 
@@ -60,8 +60,9 @@ function dct_dein_alle() {
 		$dazu = $s['elfer'] ? $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? 'nach Verlängerung' : ( $s['zaehlt'] ? '' : 'nicht gewertet' ) );
 		$zu( $s, array( 'art' => $s['wett'] . ', ' . $s['runde'], 'saison' => $s['saison'], 'ort' => $s['ort'], 'dazu' => $dazu ) );
 	}
-	foreach ( dct_relegation() as $s ) {
-		$zu( $s, array( 'art' => 'Relegation' ) );
+	// Der Ligapokal 1972/73 fehlt: Elf Spiele mehr passen in diesem Jahr nicht ins Feld, und von vieren kennt niemand den genauen Tag.
+	foreach ( array_filter( dct_extraspiele(), fn( $s ) => 'Ligapokal' !== $s['wett'] ) as $s ) {
+		$zu( $s, array( 'art' => $s['wett'], 'ort' => $s['ort'] ) );
 	}
 	// Pokalspiele der laufenden Saison, die noch nicht in daten/pokal.json stehen.
 	foreach ( dct_saison()['spiele'] ?? array() as $s ) {
@@ -84,6 +85,9 @@ function dct_dein_anders() {
 	foreach ( array_column( dct_archiv()['zeiten'], 0 ) as $jahr ) {
 		foreach ( dct_zettel_frueher( $jahr, false ) as $kurz => $z ) {
 			$tag = $z['sicher'] ?? true ? dct_tag( $z['zeit'] ) : (int) wp_date( 'Ym', $z['zeit'] ) * 100 + ( $z['heim'] ? 16 : 15 );
+			if ( 'Ligapokal' === ( $z['wett'] ?? '' ) ) {
+				continue;
+			}
 			if ( dct_spielzeit_von( $tag ) !== $jahr || dct_zettel_kurz( array( 'heim' => $z['heim'] || ! empty( $z['neutral'] ), 'nochmal' => '' ) + $z ) !== $kurz ) {
 				$aus[ $tag ] = $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $kurz;
 			}
@@ -109,7 +113,8 @@ function dct_dein_daten() {
 	$spiele = array();
 	foreach ( dct_dein_alle() as $s ) {
 		$stadt = $s['ort'] && isset( $k['orte'][ $s['ort'] ] ) ? $s['ort'] : ( $k['vereine'][ $s['gegner'] ] ?? $s['gegner'] );
-		$weg   = 1 !== $s['wo'] && isset( $k['orte'][ $stadt ] ) ? $stadt : ( 1 === $s['wo'] ? $s['ort'] : '' );
+		$stadt = 'Buenos Aires' === $s['ort'] ? $s['ort'] : $stadt;
+		$weg   = 1 !== $s['wo'] && ( isset( $k['orte'][ $stadt ] ) || 'Buenos Aires' === $stadt ) ? $stadt : ( 1 === $s['wo'] ? $s['ort'] : '' );
 		$z     = array( $s['sicher'] ? $s['tag'] : -$s['tag'], $s['wo'], $nr( 'gegner', $s['gegner'] ), $s['tore'], $s['gegen'], $nr( 'arten', $s['art'] ), $nr( 'orte', $weg ), $nr( 'dazu', $s['dazu'] ), $s['reihe'] );
 		while ( count( $z ) > 5 && ! end( $z ) ) {
 			array_pop( $z );
@@ -123,7 +128,8 @@ function dct_dein_daten() {
 		}
 	}
 	return $listen + array(
-		'km'      => array_map( fn( $o ) => isset( $k['orte'][ $o ] ) ? (int) round( hypot( $k['orte'][ $o ][0], $k['orte'][ $o ][1] ) ) : 0, $listen['orte'] ),
+		// Buenos Aires liegt nicht auf der Landkarte der Auswärtsfahrten.
+		'km'      => array_map( fn( $o ) => 'Buenos Aires' === $o ? 11500 : ( isset( $k['orte'][ $o ] ) ? (int) round( hypot( $k['orte'][ $o ][0], $k['orte'][ $o ][1] ) ) : 0 ), $listen['orte'] ),
 		'spiele'  => $spiele,
 		'trainer' => array_map( fn( $t ) => array( $t[0], $t[2] ), dct_trainer_liste() ),
 		'zettel'  => get_option( 'permalink_structure' ) && dct_zufall_url() ? home_url( '/saison/' ) : '',

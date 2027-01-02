@@ -82,6 +82,7 @@ foreach ( $dct_jahre as $dct_j => $dct_w ) {
 	</section>
 	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_pokal_auffaellig() as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo dct_mit_spielen( $dct_a[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content pokale__text"><?php the_content(); ?></div><?php endif; ?>
+	<?php echo dct_sonder_abschnitt(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<section class="jahrfuerjahr" aria-labelledby="p-liste">
 		<h2 class="ueberschrift" id="p-liste">Jahr für Jahr</h2>
 		<?php foreach ( array_reverse( $dct_zehner, true ) as $dct_z => $dct_l ) : ?>

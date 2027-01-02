@@ -104,7 +104,10 @@ while ( have_posts() ) :
 						<?php endforeach; ?>
 					</tbody></table></div>
 				</div>
-				<?php echo dct_frauen_tafel( $dct_jetzt['spiele'], 'Gladbachs Spiele' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				<div>
+					<?php echo dct_frauen_tafel( $dct_jetzt['spiele'], 'Gladbachs Spiele' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+					<?php if ( isset( $dct_d['pokal'][ $dct_jetzt['jahr'] ] ) ) : ?><p class="frauen__cup"><?php echo implode( '<br>', array_map( fn( $p ) => esc_html( 'DFB-Pokal, ' . $p[0] . ': ' . dct_frauen_nennen( $p[1], $p[2], $p[3] ) ), $dct_d['pokal'][ $dct_jetzt['jahr'] ] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?></p><?php endif; ?>
+				</div>
 			</div>
 		</section>
 		<section class="frauen__alle zweite__liste" aria-labelledby="f-spiele">

@@ -5,17 +5,17 @@
 	const d = JSON.parse( seite.querySelector( 'script' ).textContent ), $ = ( s ) => seite.querySelector( s ), $$ = ( s ) => [ ...seite.querySelectorAll( s ) ], MEHR = 12;
 	const ohne = ( t ) => t.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /ß/g, 'ss' ).replace( /ø/gi, 'o' ).replace( /ł/gi, 'l' ).replace( /đ/gi, 'd' ).toLowerCase();
 	const ganz = ( url, vorn ) => url && ( /^https?:/.test( url ) ? url : vorn + url );
-	const leute = d.leute.map( ( [ id, name, jahre, spiele, bild, url, stuecke, erster ], rang ) => ( { rang, id, name, jahre, spiele, bild: ganz( bild, d.bilder ), url: ganz( url, d.seiten ), stuecke, erster, suche: ohne( name ), j: stuecke.flatMap( ( [ a, b ] ) => Array.from( { length: b - a + 1 }, ( _, i ) => a + i ) ) } ) );
+	const leute = d.leute.map( ( [ id, name, jahre, spiele, bild, url, stuecke, erster, offen ], rang ) => ( { rang, id, name, jahre, spiele, bild: ganz( bild, d.bilder ), url: ganz( url, d.seiten ), stuecke, erster, offen, suche: ohne( name ), h: stuecke.flatMap( ( [ a, b ] ) => Array.from( { length: b - a + 1 }, ( _, i ) => a + i ) ) } ) );
 	const nach = new Map( leute.map( ( p ) => [ p.id, p ] ) );
 	if ( d.start.some( ( id ) => ! nach.has( id ) ) ) return;
 
-	/* Wer mit wem: je Mann die Mitspieler nach Rang, mit der Zahl der gemeinsamen Spielzeiten */
+	/* Wer mit wem: je Mann die Mitspieler nach Rang, mit der Zahl der gemeinsamen Spielzeiten. h sind halbe Spielzeiten, gerade Zahlen die Hinrunde. */
 	const kader = new Map();
-	leute.forEach( ( p ) => p.j.forEach( ( j ) => kader.set( j, [ ...kader.get( j ) || [], p.rang ] ) ) );
+	leute.forEach( ( p ) => p.h.forEach( ( h ) => kader.set( h, [ ...kader.get( h ) || [], p.rang ] ) ) );
 	const netz = leute.map( ( p ) => {
 		const mit = new Map();
-		p.j.forEach( ( j ) => kader.get( j ).forEach( ( r ) => r !== p.rang && mit.set( r, ( mit.get( r ) || 0 ) + 1 ) ) );
-		return [ ...mit ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+		p.h.forEach( ( h ) => kader.get( h ).forEach( ( r ) => r !== p.rang && mit.set( r, ( mit.get( r ) || new Set() ).add( h >> 1 ) ) ) );
+		return [ ...mit ].map( ( [ r, wann ] ) => [ r, wann.size ] ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
 	} );
 	const weite = ( von ) => {
 		const weit = new Map( [ [ von, 0 ] ] );
@@ -49,23 +49,28 @@
 	const rund = ( x, n = 2 ) => String( +x.toFixed( n ) );
 	const gesicht = ( p ) => p.bild ? `<img class="gesicht" src="${ p.bild }" width="160" height="160" alt="" loading="lazy" decoding="async">` : `<span class="gesicht gesicht--ohne" aria-hidden="true">${ p.erster.toUpperCase() }</span>`;
 	const stuecke = ( j ) => j.reduce( ( a, x ) => { const l = a.at( -1 ); if ( l && l[ 1 ] === x - 1 ) l[ 1 ] = x; else a.push( [ x, x ] ); return a; }, [] );
-	const beide = ( p, q ) => stuecke( p.j.filter( ( x ) => q.j.includes( x ) ) );
+	const beide = ( p, q ) => stuecke( p.h.filter( ( x ) => q.h.includes( x ) ) );
 	const reihe = ( t ) => t.length > 1 ? `${ t.slice( 0, -1 ).join( ', ' ) } und ${ t.at( -1 ) }` : t[ 0 ];
-	const zusammen = ( s ) => reihe( s.map( ( [ a, b ] ) => a === b ? `${ a }/${ String( ( a + 1 ) % 100 ).padStart( 2, '0' ) }` : `${ a } bis ${ b + 1 }` ) );
+	const zusammen = ( p, q ) => reihe( beide( p, q ).map( ( [ a, b ] ) => {
+		const von = a + 1 >> 1, bis = b + 1 >> 1;
+		if ( ! ( a % 2 ) && b === a + 1 ) return `${ von }/${ String( bis % 100 ).padStart( 2, '0' ) }`;
+		return p.offen && q.offen && b === p.h.at( -1 ) ? `seit ${ von }` : von === bis ? String( von ) : `${ von } bis ${ bis }`;
+	} ) );
+	const ab = ( h ) => ( h + 1 ) / 2;
 	const achsen = ( da ) => {
-		const j = da.flatMap( ( p ) => p.j ), bis = Math.max( ...j ) + 1, takt = bis - Math.min( ...j ) > 24 ? 10 : 5;
-		return { von: Math.floor( Math.min( ...j ) / takt ) * takt, bis, takt };
+		const h = da.flatMap( ( p ) => p.h ), bis = ab( Math.max( ...h ) + 1 ), erst = ab( Math.min( ...h ) ), takt = bis - erst > 24 ? 10 : 5;
+		return { von: Math.floor( erst / takt ) * takt, bis, takt };
 	};
 	const titel = () => weg.length ? [ 'Keine Ecke', 'Eine Ecke' ][ weg.length - 2 ] ?? `${ gross( wort( weg.length - 2 ) ) } Ecken` : 'Kein Weg';
 
 	/* Dieselbe Treppe wie dct_ecken_kette() */
 	const treppe = ( da ) => {
-		const { von, bis, takt } = achsen( da ), b = bis - von, lage = ( [ x, y ] ) => `left:${ rund( ( x - von ) / b * 100 ) }%;width:${ rund( ( y + 1 - x ) / b * 100 ) }%`, balken = ( s, art = '' ) => s.map( ( x ) => `<i${ art && ` class="${ art }"` } style="${ lage( x ) }"></i>` ).join( '' );
+		const { von, bis, takt } = achsen( da ), b = bis - von, lage = ( [ x, y ] ) => `left:${ rund( ( ab( x ) - von ) / b * 100 ) }%;width:${ rund( ( y + 1 - x ) / 2 / b * 100 ) }%`, balken = ( s, art = '' ) => s.map( ( x ) => `<i${ art && ` class="${ art }"` } style="${ lage( x ) }"></i>` ).join( '' );
 		let achse = '';
 		for ( let j = von; j < bis - .06 * b; j += takt ) achse += `<i style="left:${ rund( ( j - von ) / b * 100 ) }%">${ j }</i>`;
 		return `<div class="ecken__treppe${ b > 7 * takt ? ' ist-lang' : '' }" style="--takt:${ rund( takt / b * 100, 3 ) }%"><p class="ecken__achse" aria-hidden="true"><span>${ achse }</span></p><ol>${ da.map( ( p, i ) => {
-			const q = da[ i + 1 ], s = q ? beide( p, q ) : [], st = q ? s : p.stuecke, links = ( st[ 0 ][ 0 ] - von ) / b * 100, rechts = 100 - ( st.at( -1 )[ 1 ] + 1 - von ) / b * 100, l = links > rechts, x = q ? 100 - ( l ? links : rechts ) : l ? rechts : links;
-			return `<li class="${ l ? 'ist-links' : 'ist-rechts' }${ q ? '' : ' ist-ende' }${ q && x > 42 ? ' ist-eng' : '' }" style="--x:${ rund( x ) }%"><div class="ecken__bahn" aria-hidden="true">${ balken( p.stuecke ) }${ balken( s, 'ist-bruecke' ) }</div><div class="ecken__wer">${ gesicht( p ) }<div><h3><a href="${ p.url }">${ p.name }</a></h3><p>${ p.jahre }</p>${ q ? `<p class="ecken__mit"><span class="screen-reader-text">Mit ${ q.name } </span>zusammen ${ zusammen( s ).replace( / bis /g, '\u00a0bis\u00a0' ) }</p>` : '' }</div></div></li>`;
+			const q = da[ i + 1 ], s = q ? beide( p, q ) : [], st = q ? s : p.stuecke, links = ( ab( st[ 0 ][ 0 ] ) - von ) / b * 100, rechts = 100 - ( ab( st.at( -1 )[ 1 ] + 1 ) - von ) / b * 100, l = links > rechts, x = q ? 100 - ( l ? links : rechts ) : l ? rechts : links;
+			return `<li class="${ l ? 'ist-links' : 'ist-rechts' }${ q ? '' : ' ist-ende' }${ q && x > 42 ? ' ist-eng' : '' }" style="--x:${ rund( x ) }%"><div class="ecken__bahn" aria-hidden="true">${ balken( p.stuecke ) }${ balken( s, 'ist-bruecke' ) }</div><div class="ecken__wer">${ gesicht( p ) }<div><h3><a href="${ p.url }">${ p.name }</a></h3><p>${ p.jahre }</p>${ q ? `<p class="ecken__mit"><span class="screen-reader-text">Mit ${ q.name } </span>zusammen ${ zusammen( p, q ).replace( / bis /g, '\u00a0bis\u00a0' ).replace( 'seit ', 'seit\u00a0' ) }</p>` : '' }</div></div></li>`;
 		} ).join( '' ) }</ol></div>`;
 	};
 
@@ -165,11 +170,11 @@
 				c.font = '500 26px Instrument'; c.fillStyle = f.MATT; c.textBaseline = 'alphabetic';
 				for ( let j = von; j < bis - .06 * ( bis - von ); j += takt ) { c.fillRect( x( j ), 0, 1.5, h - 36 ); c.fillText( j, x( j ), h - 4 ); }
 				da.forEach( ( p, i ) => {
-					const y = ( i + .5 ) * zeile, mitte = x( ( p.j[ 0 ] + p.j.at( -1 ) + 1 ) / 2 );
-					if ( da[ i + 1 ] ) { c.fillStyle = f.WEISS; beide( p, da[ i + 1 ] ).forEach( ( [ s, e ] ) => c.fillRect( x( s ), y, Math.max( 6, x( e + 1 ) - x( s ) ), zeile ) ); }
-					c.fillStyle = f.GRUEN; p.stuecke.forEach( ( [ s, e ] ) => c.fillRect( x( s ), y - dick / 2, Math.max( 6, x( e + 1 ) - x( s ) ), dick ) );
+					const y = ( i + .5 ) * zeile, anfang = ab( p.h[ 0 ] ), schluss = ab( p.h.at( -1 ) + 1 ), mitte = x( ( anfang + schluss ) / 2 );
+					if ( da[ i + 1 ] ) { c.fillStyle = f.WEISS; beide( p, da[ i + 1 ] ).forEach( ( [ s, e ] ) => c.fillRect( x( ab( s ) ), y, Math.max( 6, x( ab( e + 1 ) ) - x( ab( s ) ) ), zeile ) ); }
+					c.fillStyle = f.GRUEN; p.stuecke.forEach( ( [ s, e ] ) => c.fillRect( x( ab( s ) ), y - dick / 2, Math.max( 6, x( ab( e + 1 ) ) - x( ab( s ) ) ), dick ) );
 					c.font = `700 ${ Math.min( 34, zeile * .6 ) }px Instrument`; c.textBaseline = 'middle';
-					const w = c.measureText( p.name ).width, rechts = mitte < br / 2, tx = rechts ? Math.min( x( p.j.at( -1 ) + 1 ) + 14, br - w ) : Math.max( 0, x( p.j[ 0 ] ) - 14 - w );
+					const w = c.measureText( p.name ).width, rechts = mitte < br / 2, tx = rechts ? Math.min( x( schluss ) + 14, br - w ) : Math.max( 0, x( anfang ) - 14 - w );
 					c.fillStyle = f.SCHWARZ; c.fillRect( tx - 6, y - zeile * .36, w + 12, zeile * .72 );
 					c.fillStyle = f.WEISS; c.fillText( p.name, tx, y + 2 );
 					c.textBaseline = 'alphabetic';

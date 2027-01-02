@@ -40,7 +40,7 @@ function dct_tage() {
 		return $aus;
 	}
 	$aus = array_fill_keys( dct_tage_liste(), array( 'spiele' => array(), 's' => 0, 'u' => 0, 'n' => 0, 'tore' => 0, 'gegen' => 0, 'zahl' => 0 ) );
-	foreach ( array_merge( dct_alle_spiele(), dct_pokal() ) as $s ) {
+	foreach ( array_merge( dct_alle_spiele(), dct_pokal(), dct_extraspiele() ) as $s ) {
 		if ( ! $s['sicher'] ) {
 			continue;
 		}
@@ -310,7 +310,7 @@ function dct_tage_satz( $mt ) {
 	$am   = ' an einem ' . dct_tage_name( $mt );
 	$wort = fn( $z ) => dct_zahlwort( $z );
 	if ( ! $n ) {
-		return 'Kein einziges Pflichtspiel seit dem Aufstieg 1965 fiel auf einen ' . dct_tage_name( $mt ) . '.';
+		return dct_tage_zweite( $mt ) ? 'Die Profis haben seit dem Aufstieg 1965 noch nie' . $am . ' gespielt.' : 'Kein einziges Pflichtspiel seit dem Aufstieg 1965 fiel auf einen ' . dct_tage_name( $mt ) . '.';
 	}
 	if ( 1 === $n ) {
 		$s = array_values( array_filter( $t['spiele'], fn( $s ) => 'x' !== $s['art'] ) )[0];
@@ -335,13 +335,14 @@ function dct_tage_titel_satz( $mt ) {
 	return implode( ', ', array_map( fn( $tag, $titel ) => intdiv( $tag, 10000 ) . "\u{a0}" . $titel, array_keys( $da ), $da ) );
 }
 
-/** „Fünf Gladbacher kamen an diesem Tag zur Welt, darunter Nico Elvedi.“ Leer, wenn es keiner war. */
+/** „Fünf Gladbacher sind an einem 30. September geboren, darunter Nico Elvedi.“ Leer, wenn es keiner war. */
 function dct_tage_geboren_satz( $mt ) {
 	$wer = array_column( dct_tage_geboren( $mt ), 'n' );
 	if ( ! $wer ) {
 		return '';
 	}
-	return count( $wer ) < 3 ? implode( ' und ', $wer ) . ( 1 === count( $wer ) ? ' kam' : ' kamen' ) . ' an diesem Tag zur Welt.' : ucfirst( dct_zahlwort( count( $wer ) ) ) . ' Gladbacher kamen an diesem Tag zur Welt, darunter ' . ( dct_tage_gesicht( $mt )[3] ?? '' ?: $wer[0] ) . '.';
+	$am = ' an einem ' . dct_tage_name( $mt ) . ' geboren';
+	return count( $wer ) < 3 ? implode( ' und ', $wer ) . ( 1 === count( $wer ) ? ' ist' : ' sind' ) . $am . '.' : ucfirst( dct_zahlwort( count( $wer ) ) ) . ' Gladbacher sind' . $am . ', darunter ' . ( dct_tage_gesicht( $mt )[3] ?? '' ?: $wer[0] ) . '.';
 }
 
 /** „Jupp Heynckes traf an einem 24. September fünfmal.“ Erst ab drei Toren. */
@@ -383,6 +384,16 @@ function dct_tage_bilanz( $mt ) {
 	return $t['zahl'] ? implode( ', ', array_filter( array( dct_menge( $t['zahl'], 'Spiel', 'Spiele' ), $t['s'] ? dct_menge( $t['s'], 'Sieg', 'Siege' ) : '', $t['u'] ? $t['u'] . ' Unentschieden' : '', $t['n'] ? dct_menge( $t['n'], 'Niederlage', 'Niederlagen' ) : '' ) ) ) : 'kein Spiel';
 }
 
+/** „am 10. und 15. Januar und am 30. September“ */
+function dct_tage_reihe( $tage ) {
+	sort( $tage );
+	$monate = array();
+	foreach ( $tage as $mt ) {
+		$monate[ intdiv( $mt, 100 ) ][] = ( $mt % 100 ) . '.';
+	}
+	return dct_aufzaehlung( array_map( fn( $m, $t ) => 'am ' . dct_aufzaehlung( $t ) . ' ' . DCT_MONATE[ $m ], array_keys( $monate ), $monate ) );
+}
+
 /** Zwölf Monate mit je einem Feld pro Tag. Auf dem Handy stehen die Monate nebeneinander, am Rechner untereinander. Was über einen Tag zu sagen ist, steht im Link und erscheint beim Zeigen unter dem Bild. */
 function dct_tage_gitter( $jetzt = 0 ) {
 	$html  = '<ol class="kal__tage" aria-hidden="true">' . implode( '', array_map( fn( $t ) => "<li>$t</li>", range( 1, 31 ) ) ) . '</ol>';
@@ -392,16 +403,16 @@ function dct_tage_gitter( $jetzt = 0 ) {
 		$url                            = dct_tage_url( $mt );
 		$text                           = '<span>' . esc_html( dct_tage_name( $mt ) ) . ': ' . esc_html( dct_tage_bilanz( $mt ) ) . '</span>';
 		$klasse                         = 'ist-' . dct_tage_art( $mt ) . ( $mt === $heute ? ' ist-heute' : '' );
-		$monat[ intdiv( $mt, 100 ) ][] = '<li>' . ( $url ? '<a class="' . $klasse . '" href="' . esc_url( $url ) . '"' . ( $mt === $jetzt ? ' aria-current="page"' : '' ) . '>' . $text . '</a>' : '<b class="' . $klasse . '">' . $text . '</b>' ) . '</li>';
+		$monat[ intdiv( $mt, 100 ) ][] = '<li' . ( $mt === $jetzt || $mt === $heute ? ' class="ist-hier"' : '' ) . '>' . ( $url ? '<a class="' . $klasse . '" href="' . esc_url( $url ) . '"' . ( $mt === $jetzt ? ' aria-current="page"' : '' ) . '>' . $text . '</a>' : '<b class="' . $klasse . '">' . $text . '</b>' ) . '</li>';
 	}
 	foreach ( $monat as $m => $tage ) {
 		$html .= '<div class="kal__reihe"><h3><span aria-hidden="true">' . esc_html( mb_substr( DCT_MONATE[ $m ], 0, 3 ) ) . '</span><span class="kal__lang">' . esc_html( DCT_MONATE[ $m ] ) . '</span></h3><ol>' . implode( '', $tage ) . '</ol></div>';
 	}
-	return '<div class="kal__gitter">' . $html . '</div>';
+	return '<a class="skip-link screen-reader-text" href="#k-legende">Die 366 Tage überspringen</a><div class="kal__gitter">' . $html . '</div>';
 }
 
 function dct_tage_legende() {
-	return '<ul class="kal__legende"><li><i class="ist-s"></i>öfter gewonnen</li><li><i class="ist-u"></i>gleich oft</li><li><i class="ist-n"></i>öfter verloren</li><li><i class="ist-leer"></i>kein Spiel</li></ul>';
+	return '<ul class="kal__legende" id="k-legende" tabindex="-1"><li><i class="ist-s"></i>öfter gewonnen</li><li><i class="ist-u"></i>gleich oft</li><li><i class="ist-n"></i>öfter verloren</li><li><i class="ist-leer"></i>kein Spiel</li></ul>';
 }
 
 /* ---------- Die Übersicht ---------- */
@@ -435,7 +446,7 @@ function dct_tage_besondere() {
 	if ( $tage ) {
 		usort( $tage, fn( $a, $b ) => array_sum( array_column( dct_tage_geboren( $b ), 'sp' ) ) <=> array_sum( array_column( dct_tage_geboren( $a ), 'sp' ) ) );
 		$wer   = dct_tage_geboren( $tage[0] );
-		$aus[] = array( $tage[0], ucfirst( dct_zahlwort( count( $wer ) ) ) . ' Geburtstage auf einmal', dct_aufzaehlung( array_map( 'dct_gladbacher_nach', $wer ) ) . '.' . ( count( $tage ) > 1 ? ' So viele sind es sonst nur am ' . $rest( $tage, $tage[0] ) . '.' : '' ) );
+		$aus[] = array( $tage[0], ucfirst( dct_zahlwort( count( $wer ) ) ) . ' Geburtstage auf einmal', dct_aufzaehlung( array_map( 'dct_gladbacher_nach', $wer ) ) . '.' . ( count( $tage ) > 1 ? ' So viele sind es sonst nur ' . dct_tage_reihe( array_slice( $tage, 1 ) ) . '.' : '' ) );
 	}
 	$tage = array_values( array_filter( array_keys( $alle ), 'dct_tage_leer' ) );
 	if ( $tage ) {
@@ -464,11 +475,20 @@ function dct_tage_monate() {
 
 /* ---------- Was Suchmaschinen lesen ---------- */
 
-/** „31. Oktober: 17 Gladbach-Spiele, zwei Geburtstage“ */
+/** „31. Oktober: 17 Gladbach-Spiele, zwei Geburtstage“, ohne Spiel „1. Januar: Geburtstag von vier Gladbachern“ */
 function dct_tage_titel( $mt ) {
-	$n = dct_tage()[ $mt ]['zahl'];
-	$g = count( dct_tage_geboren( $mt ) );
-	return dct_tage_name( $mt ) . ': ' . ( $n ? dct_menge( $n, 'Gladbach-Spiel', 'Gladbach-Spiele' ) : ( $g ? '' : 'der Tag ohne Gladbach' ) ) . ( $n && $g ? ', ' : '' ) . ( $g ? dct_menge( $g, 'Geburtstag', 'Geburtstage' ) : '' ) . ( $n || ! $g ? '' : ' in Gladbach' );
+	$n   = dct_tage()[ $mt ]['zahl'];
+	$wer = array_column( dct_tage_geboren( $mt ), 'n' );
+	$g   = count( $wer );
+	if ( $n ) {
+		$was = dct_menge( $n, 'Gladbach-Spiel', 'Gladbach-Spiele' ) . ( $g ? ', ' . dct_menge( $g, 'Geburtstag', 'Geburtstage' ) : '' );
+	} elseif ( $g ) {
+		$was = 'Geburtstag von ' . ( 1 === $g ? $wer[0] : dct_zahlwort( $g ) . ' Gladbachern' );
+	} else {
+		$zweite = array_unique( array_column( dct_tage_zweite( $mt ), 'wer' ) );
+		$was    = $zweite ? 'Gladbachs ' . implode( ' und ', array_map( fn( $w ) => 'u23' === $w ? 'U23' : 'Frauen', $zweite ) ) . ' an diesem Tag' : ( dct_tage_leer( $mt ) ? 'der Tag ohne Gladbach' : 'was an diesem Tag in Gladbach war' );
+	}
+	return dct_tage_name( $mt ) . ': ' . $was;
 }
 
 /** So viele Sätze, wie in 155 Zeichen passen. */

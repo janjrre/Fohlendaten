@@ -78,7 +78,7 @@ $dct_galerie = $dct_fotos ? '<section class="kal__fotos" aria-labelledby="k-foto
 					$dct_url = dct_seite_url( 'u23' === $dct_s['wer'] ? 'die-u23' : 'frauen' );
 					$dct_wem = esc_html( ( 'u23' === $dct_s['wer'] ? 'Die U23 ' : 'Die Frauen ' ) . dct_gegen( $dct_s ) );
 					?>
-				<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tag']; ?></b><span class="kal__stand"><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></span><div><?php echo $dct_url ? '<a href="' . esc_url( $dct_url . '#saison-' . str_replace( '/', '-', dct_zeit_name( $dct_s['jahr'] ) ) ) . '">' . $dct_wem . '</a>' : '<span>' . $dct_wem . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?><small><?php echo esc_html( $dct_s['wett'] . ( $dct_s['zusatz'] ? ', ' . $dct_s['zusatz'] : '' ) ); ?></small></div></li>
+				<li class="ist-<?php echo esc_attr( $dct_s['art'] ); ?>"><b><?php echo (int) $dct_s['tag']; ?></b><span class="kal__stand"><?php echo (int) $dct_s['tore'] . ':' . (int) $dct_s['gegen']; ?></span><div><?php echo $dct_url ? '<a href="' . esc_url( $dct_url . ( 'frauen' === $dct_s['wer'] && ( dct_frauen_daten()['jetzt']['jahr'] ?? 0 ) === $dct_s['jahr'] ? '#f-jetzt' : '#saison-' . str_replace( '/', '-', dct_zeit_name( $dct_s['jahr'] ) ) ) ) . '">' . $dct_wem . '</a>' : '<span>' . $dct_wem . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?><small><?php echo esc_html( $dct_s['wett'] . ( $dct_s['zusatz'] ? ', ' . $dct_s['zusatz'] : '' ) ); ?></small></div></li>
 				<?php endforeach; ?>
 			</ol>
 			<p class="klein">Diese Spiele: OpenLigaDB (ODbL 1.0), Wikipedia (CC BY-SA 4.0)</p>

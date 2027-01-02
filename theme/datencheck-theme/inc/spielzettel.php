@@ -124,7 +124,7 @@ function dct_zettel_minute( $t, $dauer = 90 ) {
  * Die Überschrift, aus der Torfolge abgeleitet. Alles aus Gladbacher Sicht.
  */
 function dct_zettel_titel( $z ) {
-	$hand = dct_zettel_wort( $z )[0];
+	$hand = dct_zettel_wort( $z )[0] ?: ( $z['titel'] ?? '' );
 	// „Van Lent trifft dreimal“, auch wenn sich der Name sonst klein schreibt.
 	return preg_replace( '/(\d\.?) (Minuten?)/', "$1\u{a0}$2", '' !== $hand ? $hand : dct_satzanfang( dct_zettel_satz( $z ) ) );
 }
@@ -384,7 +384,7 @@ function dct_zettel_so_hoch( $z, $jahre ) {
 /** „schalke-gladbach“, im Pokal „pokal-gladbach-darmstadt“, in Europa „europa-gladbach-inter-mailand“. */
 function dct_zettel_kurz( $s ) {
 	$gegner = dct_duell_kurz( $s['gegner'] );
-	$vor    = $s['pokal'] ? array( 'DFB-Pokal' => 'pokal-', 'Relegation' => 'relegation-' )[ $s['wett'] ?? 'DFB-Pokal' ] ?? 'europa-' : '';
+	$vor    = $s['pokal'] ? array( 'DFB-Pokal' => 'pokal-', 'Relegation' => 'relegation-', 'Ligapokal' => 'ligapokal-', 'Weltpokal' => 'weltpokal-', 'Supercup' => 'supercup-' )[ $s['wett'] ?? 'DFB-Pokal' ] ?? 'europa-' : '';
 	return $vor . ( $s['heim'] ? 'gladbach-' . $gegner : $gegner . '-gladbach' ) . ( $s['nochmal'] ?? '' );
 }
 
@@ -619,11 +619,12 @@ function dct_zettel_blaettern( $z, $unten = false ) {
 
 /** Wohin es nach einem Spiel zuerst weitergeht, für dct_wege(). */
 function dct_zettel_wege( $z ) {
+	$tag = array( dct_tage_url( dct_tag( $z['zeit'] ) % 10000 ), 'Alle Spiele an einem ' . dct_tage_name( dct_tag( $z['zeit'] ) % 10000 ) );
 	if ( ! dct_zettel_alt( $z ) ) {
-		return array_filter( array( dct_spieltag_weg( $z ) ) );
+		return array_filter( array( dct_spieltag_weg( $z ), ( $z['fest'] ?? true ) ? $tag : null ) );
 	}
 	$zeit = isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? dct_spielzeit_url( $z['jahr'] ) : '';
-	return array( array( $zeit ? $zeit . '#z-mannschaft' : '', 'Gladbachs Kader ' . dct_zeit_name( $z['jahr'] ) ), array( dct_tage_url( dct_tag( $z['zeit'] ) % 10000 ), 'Alle Spiele an einem ' . dct_tage_name( dct_tag( $z['zeit'] ) % 10000 ) ), array( dct_zufall_url(), 'Irgendein anderes Spiel seit 1965', 'nofollow' ) );
+	return array( array( $zeit ? $zeit . '#z-mannschaft' : '', 'Gladbachs Kader ' . dct_zeit_name( $z['jahr'] ) ), ( $z['sicher'] ?? true ) ? $tag : array( '', '' ), array( dct_zufall_url(), 'Irgendein anderes Spiel seit 1965', 'nofollow' ) );
 }
 
 /* ---------- Adressen ---------- */
@@ -738,7 +739,7 @@ function dct_zettel_stand( $z ) {
 }
 function dct_zettel_runde( $z ) {
 	if ( $z['pokal'] ) {
-		return dct_zettel_wett( $z ) . ', ' . $z['runde'];
+		return dct_wett_runde( array( 'wett' => dct_zettel_wett( $z ), 'runde' => $z['runde'] ) );
 	}
 	$liga = 2 === ( $z['liga'] ?? 1 ) ? '2. Bundesliga' : ( $z['nummer'] ? '' : 'Bundesliga' );
 	return implode( ', ', array_filter( array( $liga, $z['nummer'] ? $z['nummer'] . '. Spieltag' : '' ) ) );

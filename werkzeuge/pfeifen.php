@@ -19,6 +19,9 @@ require $argv[1] . '/wp-load.php';
 $spiele = array();
 foreach ( range( 1965, 2007 ) as $jahr ) {
 	foreach ( dct_zettel_frueher( $jahr, true ) as $kurz => $z ) {
+		if ( dct_ist_sonderspiel( $z ) ) {
+			continue;
+		}
 		if ( empty( $z['pfiff'] ) ) {
 			echo "Ohne Schiedsrichter: $jahr $kurz\n";
 			continue;

@@ -262,16 +262,16 @@ function dct_suche_spiele( $name, $frage ) {
 	$zeit  = $jahr && preg_match( '~(?<!\d)(?:19|20)\d\d\s*[/–-]\s*(?:(?:19|20)?\d\d)(?!\d)~u', $frage );
 	$erg   = preg_match( '~(?<!\d)(\d\d?)\s*:\s*(\d\d?)(?!\d)~', $frage, $e ) ? array( (int) $e[1], (int) $e[2] ) : null;
 	// „Bayern Pokal“ meint beide Wettbewerbe, „Köln Europapokal“ und „Bochum Relegation“ nur den einen.
-	$pokal = preg_match( '~relegation~i', $frage ) ? 'Relegation' : ( preg_match( '~europa|uefa|champions|landesmeister~i', $frage ) ? 'Europa' : ( preg_match( '~dfb~i', $frage ) ? 'DFB-Pokal' : ( preg_match( '~pokal~i', $frage ) ? 'Pokal' : '' ) ) );
+	$pokal = preg_match( '~relegation|ligapokal|weltpokal|supercup~i', $frage, $w ) ? ucfirst( strtolower( $w[0] ) ) : ( preg_match( '~europa|uefa|champions|landesmeister~i', $frage ) ? 'Europa' : ( preg_match( '~dfb~i', $frage ) ? 'DFB-Pokal' : ( preg_match( '~pokal~i', $frage ) ? 'Pokal' : '' ) ) );
 	$passt = fn( $w ) => match ( $pokal ) {
 		'', 'Pokal' => true,
-		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation' ), true ),
+		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation', 'Ligapokal', 'Weltpokal', 'Supercup' ), true ),
 		default     => $w === $pokal,
 	};
 	if ( '' === $name ? ! $jahr || ! $pokal : ! $jahr && ! $erg && ! $pokal ) {
 		return array();
 	}
-	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_relegation() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
+	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_extraspiele() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
 	// Beim Pokal eines Jahres steht das Finale vorn.
 	$finale = fn( $s ) => (int) ( '' === $name && 'Finale' === $s['runde'] );
 	usort( $spiele, fn( $a, $b ) => array( $finale( $b ), $b['datum'] ) <=> array( $finale( $a ), $a['datum'] ) );
@@ -281,7 +281,7 @@ function dct_suche_spiele( $name, $frage ) {
 		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? ( isset( $s['wett'] ) ? dct_pokal_zettel_url( $s ) : dct_zettel_am( $s['datum'] ) ) : '';
 		if ( $url && count( $aus ) < 4 ) {
 			$lang  = empty( $s['elfer'] ) ? ( empty( $s['lang'] ) ? '' : ' n. V.' ) : ' n. E.';
-			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['sicher'] ? wp_date( 'j. F Y', $s['datum'] ) : wp_date( 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
+			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['wann'] ?? '' ?: wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
 		}
 	}
 	return $aus;

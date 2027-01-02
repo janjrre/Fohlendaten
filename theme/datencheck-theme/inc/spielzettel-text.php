@@ -20,9 +20,12 @@ function dct_zettel_im_wettbewerb( $z ) {
 	if ( 'Relegation' === $wett ) {
 		return 'im ' . $z['runde'] . ' der Relegation';
 	}
+	if ( 'Supercup' === $wett ) {
+		return 'im Supercup';
+	}
 	$art   = array( 'Gruppenphase' => 'in der Gruppenphase', 'Play-off' => 'in den Play-offs', 'Qualifikation' => 'in der Qualifikation' );
 	$runde = $art[ $z['runde'] ] ?? ( preg_match( '/^\d+\. Runde$/', $z['runde'] ) ? 'in der ' : 'im ' ) . $z['runde'];
-	return $runde . ' ' . ( array( 'Landesmeister' => 'des Europapokals der Landesmeister', 'Pokalsieger' => 'des Europapokals der Pokalsieger', 'DFB-Pokal' => 'des DFB-Pokals', 'UEFA-Cup' => 'des UEFA-Cups' )[ $wett ] ?? "der $wett" );
+	return $runde . ' ' . ( array( 'Landesmeister' => 'des Europapokals der Landesmeister', 'Pokalsieger' => 'des Europapokals der Pokalsieger', 'DFB-Pokal' => 'des DFB-Pokals', 'UEFA-Cup' => 'des UEFA-Cups', 'Ligapokal' => 'des Ligapokals', 'Weltpokal' => 'des Weltpokals' )[ $wett ] ?? "der $wett" );
 }
 
 /** „am 5. Dezember 2015“, bei unsicherem Tag „im April 1975“. */
@@ -226,7 +229,7 @@ function dct_zettel_beschreibung( $z ) {
 		}
 	}
 	$titel = str_replace( "\u{a0}", ' ', dct_zettel_titel( $z ) ) . '. ';
-	$dazu  = $z['pokal'] ? array( ': das Ergebnis, der Weg durch den Wettbewerb und alle Duelle.', ': der Weg durch den Wettbewerb und alle Duelle.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': die Tabelle danach und alle Duelle mit diesem Gegner.', ': die Tabelle danach und alle Duelle.' );
+	$dazu  = dct_ist_sonderspiel( $z ) ? array() : ( $z['pokal'] ? array( ': das Ergebnis, der Weg durch den Wettbewerb und alle Duelle.', ': der Weg durch den Wettbewerb und alle Duelle.' ) : array( ': das Ergebnis, die Tabelle danach und alle Duelle mit diesem Gegner.', ': die Tabelle danach und alle Duelle mit diesem Gegner.', ': die Tabelle danach und alle Duelle.' ) );
 	$dazu  = array_merge( $dazu, array( ': das Ergebnis und was es bedeutet.', ': das Ergebnis.' ) );
 	$text  = $mit( $titel . $spiel, $dazu );
 	return '' !== $text ? $text : ( $mit( $spiel, $dazu ) ?: "$spiel." );

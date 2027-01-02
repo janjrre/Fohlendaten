@@ -68,7 +68,7 @@ function dct_gegner_den( $name ) {
 	if ( str_ends_with( $name, ' Amateure' ) ) {
 		return 'die Amateure von ' . substr( $name, 0, -9 );
 	}
-	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'Bonner SC' => 'den Bonner SC', 'BV 04 Düsseldorf' => 'den BV 04 Düsseldorf', 'FSV Frankfurt' => 'den FSV Frankfurt', 'Greifswalder SC' => 'den Greifswalder SC', 'OSV Hannover' => 'den OSV Hannover', 'VfR Mannheim' => 'den VfR Mannheim', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
+	return array( 'HSV' => 'den HSV', 'Glasgow Rangers' => 'die Glasgow Rangers', 'Freiburger FC' => 'den Freiburger FC', 'Bonner SC' => 'den Bonner SC', 'BV 04 Düsseldorf' => 'den BV 04 Düsseldorf', 'FSV Frankfurt' => 'den FSV Frankfurt', 'Greifswalder SC' => 'den Greifswalder SC', 'OSV Hannover' => 'den OSV Hannover', 'VfR Mannheim' => 'den VfR Mannheim', 'AC Turin' => 'den AC Turin', 'AC Mailand' => 'den AC Mailand', 'AS Rom' => 'die AS Rom', 'Cork Hibernians' => 'die Cork Hibernians', 'Young Boys Bern' => 'die Young Boys Bern', 'Boca Juniors' => 'die Boca Juniors', 'Stuttgarter Kickers' => 'die Stuttgarter Kickers', 'VfB Leipzig' => 'den VfB Leipzig' )[ $name ] ?? $name;
 }
 
 /** Dasselbe auswärts: „bei Köln“, „beim HSV“, „auf Schalke“, „bei den Stuttgarter Kickers“, „bei der AS Rom“. */
@@ -95,7 +95,7 @@ function dct_archiv_verein_suchen( $name ) {
 		return $name;
 	}
 	// Aus derselben Stadt, aber ein anderer Verein oder die zweite Mannschaft. Solche Gegner gibt es im Pokal.
-	if ( preg_match( '/(?<!\pL)(Amateure|Arminia Hannover|OSV|BV 04|Fichte|VfR Mannheim|Schott|Viktoria|FSV Frankfurt|Türkgücü|Zehlendorf|Alzenau|Bayern Hof|Dynamo|Lok|Lokomotive|Chemie|Turu|Phönix|II|U ?2[13])(?!\pL)/ui', $name ) ) {
+	if ( preg_match( '/(?<!\pL)(Amateure|Arminia Hannover|OSV|BV 04|Fichte|VfR Mannheim|Schott|Viktoria|FSV Frankfurt|Türkgücü|Zehlendorf|Alzenau|Bayern Hof|Dynamo|Lok|Lokomotive|Chemie|Schwarz-Weiß|Turu|Phönix|II|U ?2[13])(?!\pL)/ui', $name ) ) {
 		return '';
 	}
 	if ( str_starts_with( $name, 'Hamburg' ) ) {

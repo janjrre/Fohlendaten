@@ -129,7 +129,11 @@ function dct_u23_hoechste( $spiele, $sieg = true ) {
 
 /** „5:0 gegen Düren“. War es auswärts, steht das dahinter. */
 function dct_u23_nennen( $spiele ) {
-	$wer = array_map( fn( $s ) => $s['gegner'] . ( $s['heim'] ? '' : ' (auswärts)' ), array_values( $spiele ) );
+	$wo = array();
+	foreach ( $spiele as $s ) {
+		$wo[ $s['gegner'] ][] = $s['heim'];
+	}
+	$wer = array_map( fn( $g, $h ) => $g . ( count( $h ) > 1 ? ' (zu Hause und auswärts)' : ( $h[0] ? '' : ' (auswärts)' ) ), array_keys( $wo ), $wo );
 	$aus = array_pop( $wer );
 	$s   = current( $spiele );
 	return $s['tore'] . ':' . $s['gegen'] . ' gegen ' . ( $wer ? implode( ', ', $wer ) . ' und ' : '' ) . $aus;
@@ -277,7 +281,7 @@ function dct_u23_tage() {
 		array( '15. August 1997', '', '', 'Zwei Mannschaften, ein Abend, zweimal raus', 'Ein einziges Mal stand die Zweite in der ersten Runde des DFB-Pokals. Am Bökelberg verlor sie 0:1 gegen den VfB Stuttgart. Um dieselbe Uhrzeit spielten die Profis in Hannover. Nach Verlängerung stand es 1:1, im Elfmeterschießen flogen auch sie raus.', array( $wiki( 'Wikipedia', 'DFB-Pokal_1997/98' ) ), 'boekelberg1999' ),
 		array( '1999/00', '11:0', 'gegen Teveren', 'Elf Tore in einem Spiel', 'Höher hat die Zweite seit 1997 kein Ligaspiel gewonnen. Germania Teveren wurde am Ende Letzter. Auswärts war es viel knapper, dort hieß es nur 3:2.', array( $wiki( 'Wikipedia', 'Fußball-Oberliga_Nordrhein_1999/2000' ) ), '' ),
 		array( '2006 bis 2008', '86', 'Tore in einer Saison', 'Rauf, runter, wieder rauf', 'Am 27. Mai 2006 stieg die Zweite in die Regionalliga auf, damals die dritte Liga. Dort hießen die Gegner St. Pauli, Dresden und Magdeburg, und nach einem Jahr ging es wieder runter. Im Jahr darauf wurde Gladbach sofort wieder Meister, mit 86 Toren. Mehr waren es in keiner Saison seit 1997.', array( $bmg ), '' ),
-		array( 'Sommer 2010', '16.', 'Platz', 'Abgestiegen und doch geblieben', 'Nach der Hinrunde war Gladbach Sechster, am Ende nur noch Sechzehnter und damit eigentlich abgestiegen. Dann bekamen Rot-Weiss Essen, der Bonner SC und Waldhof Mannheim keine Lizenz. Die Zweite blieb drin und wurde im Jahr danach Fünfter.', array( $wiki( 'Wikipedia zur Saison', 'Fußball-Regionalliga_2009/10' ), $bmg ), '' ),
+		array( 'Sommer 2010', '16.', 'Platz', 'Abgestiegen und doch geblieben', 'Gladbach wurde Sechzehnter und war damit eigentlich abgestiegen. Dann bekamen Rot-Weiss Essen, der Bonner SC und Waldhof Mannheim keine Lizenz. Die Zweite blieb drin und wurde im Jahr danach Fünfter.', array( $wiki( 'Wikipedia zur Saison', 'Fußball-Regionalliga_2009/10' ), $bmg ), '' ),
 		array( '17. Mai 2015', '4:0', 'gegen Uerdingen', 'Meister, aber nicht aufgestiegen', 'Mit dem 4:0 gegen Uerdingen war die Meisterschaft sicher. Für die dritte Liga reichte das nicht, denn die Meister mussten noch in zwei Aufstiegsspiele. Bei Werder Bremen II stand es am Ende 0:0. Im Borussia-Park verlor Gladbach 0:2 nach Verlängerung.', array( $wiki( 'Wikipedia zur Saison', 'Fußball-Regionalliga_West_2014/15' ), $bmg ), '' ),
 		array( '2016 und 2022', '', '', 'Erst eine Flasche, dann ein Becher', 'In Ahlen führte Gladbach in der 93. Minute 3:2. Aus Ärger über das Gegentor schoss Ahlens Co-Trainer eine Trinkflasche weg, sie traf den Schiedsrichterassistenten. Sechs Jahre später flog in Aachen ein Becher von den Rängen und verletzte einen Linienrichter, da stand es 1:0 für Gladbach. Beide Spiele wurden abgebrochen, beide wurden mit 2:0 für Gladbach gewertet.', array( $wiki( 'Wikipedia zur Saison 2016/17', 'Fußball-Regionalliga_West_2016/17' ), $wiki( 'zur Saison 2022/23', 'Fußball-Regionalliga_West_2022/23' ) ), 'werse-2019' ),
 		array( '25. April 2025', '', '', 'Ein Heimspiel voller Gäste', 'Gegen den MSV Duisburg zog die Zweite aus dem Grenzlandstadion in den Borussia-Park um. 16.069 der 20.893 Zuschauer hielten zu den Gästen. Duisburg gewann 1:0 und war Meister. Zu den anderen 16 Heimspielen der Saison kamen zusammen 8.075 Menschen.', array( $wiki( 'Wikipedia', 'Fußball-Regionalliga_West_2024/25' ) ), 'park2021-luftbild' ),

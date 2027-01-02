@@ -294,7 +294,7 @@ function dct_lager_zum_spiel( $z ) {
 	// Ein einzelnes Spiel woanders als sonst: Finale, Platzsperre, Umbau. Dann zählt nur dieser Ort.
 	$dahin  = dct_lager_stadien()['neutral'][ $tag ] ?? '';
 	if ( $dahin ) {
-		$orte = array( array( $dahin, empty( $z['neutral'] ) ? 84 : 108, preg_match( '/\bfinale\b/i', (string) $z['runde'] ) ? 'In diesem Stadion wurde das Finale gespielt.' : 'In diesem Stadion wurde gespielt.' ) );
+		$orte = array( array( $dahin, empty( $z['neutral'] ) && ! dct_ist_sonderspiel( $z ) ? 84 : 108, preg_match( '/\bfinale\b/i', (string) $z['runde'] ) ? 'In diesem Stadion wurde das Finale gespielt.' : 'In diesem Stadion wurde gespielt.' ) );
 	}
 	// Aus vielen Orten gibt es kein freies Foto. Dann zeigt die Seite einen Spieler aus dem Kader dieser Saison, zuletzt Gladbachs Stadion.
 	$orte = array_merge( $orte, $z['heim'] ? array() : array_map( fn( $o ) => array( $o[0], 40, dct_lager_zuhause( $o[0] ) ), $dort( 'Gladbach' ) ) );

@@ -71,7 +71,7 @@ function dct_tor_url( $t ) {
 function dct_tore_saison( $p ) {
 	$aus = array();
 	foreach ( dct_zettel( $p['jahr'] ) as $z ) {
-		if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) ) {
+		if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) || dct_ist_sonderspiel( $z ) ) {
 			continue;
 		}
 		$wett = $z['pokal'] ? dct_zettel_wett( $z ) : '';

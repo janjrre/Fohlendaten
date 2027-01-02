@@ -1602,6 +1602,38 @@ for ( const s of liste( 'RENNEN' ) ) {
 	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
 	await p.close();
 }
+// Ewige Tabelle: Das Skript zeichnet dasselbe wie der Server, Verein wählen auf beiden Wegen, Link, Umsortieren, Bild.
+for ( const s of liste( 'EWIG' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = ( q = p ) => q.evaluate( () => ( { titel: document.querySelector( '#e-stand' ).textContent, text: document.querySelector( '.ewig__text' ).textContent, wahl: document.querySelector( '#e-wer' ).value, knopf: [ ...document.querySelectorAll( '.ewig__namen [aria-pressed="true"]' ) ].map( ( b ) => b.dataset.wer ).join(), linie: [ ...document.querySelectorAll( '.ewig__linien path' ) ].slice( -2 ).map( ( w ) => w.dataset.weg + w.classList ).join(), saeulen: document.querySelector( '.ewig__saeulenfeld' ).innerHTML, duell: document.querySelector( '[data-duell]' )?.getAttribute( 'href' ), anker: location.hash } ) );
+	const vorher = await lies();
+	await p.selectOption( '#e-wer', 'hsv' );
+	const hsv = await lies();
+	melde( / dem HSV$/.test( hsv.titel ) && hsv.knopf === 'hsv' && hsv.anker === '#hsv' && /^hsvist-gegner,gladbachist-gladbach$/.test( hsv.linie ) && /\/duelle\/hsv\/|duell=hsv/.test( hsv.duell ?? '/duelle/hsv/' ), `${ s }: Auswahl zeigt den HSV (${ hsv.titel })` );
+	// Die Schreibregeln setzen auf dem Server geschützte Leerzeichen.
+	const glatt = ( t ) => String( t ).replace( /[\s\u00a0\u2060]+/g, ' ' );
+	await p.click( '[data-wer="koeln"]' );
+	const koeln = await lies();
+	melde( koeln.anker === '#koeln' && koeln.wahl === 'koeln' && [ 'titel', 'text', 'saeulen', 'linie', 'duell' ].every( ( x ) => glatt( koeln[ x ] ) === glatt( vorher[ x ] ) ), `${ s }: Tipp auf Köln zeigt dasselbe wie der Server (${ koeln.titel })` );
+	const q = await seite( { viewport: { width: 1280, height: 800 } } );
+	await q.goto( BASIS + s + '#tasmania-berlin', { waitUntil: 'load' } );
+	const tas = await lies( q );
+	melde( /vor Tasmania Berlin$/.test( tas.titel ) && tas.knopf === '' && tas.wahl === 'tasmania-berlin', `${ s }: Der Link zeigt auch einen Verein, der nicht im Bild steht` );
+	await q.goto( 'about:blank' ); await q.goto( BASIS + s + '#toString', { waitUntil: 'load' } );
+	melde( ( await lies( q ) ).titel === vorher.titel, `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await q.close();
+	const spalte = ( n ) => p.evaluate( ( n ) => [ ...document.querySelectorAll( '[data-tafel] tbody tr' ) ].map( ( z ) => +z.cells[ n ].dataset.w ), n ), faellt = ( l ) => l.every( ( x, i ) => ! i || x <= l[ i - 1 ] );
+	melde( faellt( await spalte( 5 ) ), `${ s }: Die Tabelle steht nach Punkten` );
+	await p.click( '[data-tafel] th:last-child button' );
+	melde( faellt( await spalte( 6 ) ) && await p.evaluate( () => document.querySelectorAll( '[data-tafel] [aria-sort]' ).length === 1 && document.querySelector( '[data-tafel] tbody tr' ).cells[ 0 ].textContent === '1' ), `${ s }: Nach Punkten je Spiel sortiert` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( /Köln/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
+	if ( process.env.EWIGBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.EWIGBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.close();
+}
 // Über wie viele Ecken: Das Skript baut dieselbe Treppe wie der Server, Suche, anderer Weg, Link, Kürzel vom Steckbrief, niemand verbunden, Bild.
 for ( const s of liste( 'ECKEN' ) ) {
 	const p = await seite( { viewport: { width: 320, height: 640 } } );
