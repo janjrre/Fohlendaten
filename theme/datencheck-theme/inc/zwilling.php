@@ -109,7 +109,7 @@ function dct_zwilling_schnitt( $x ) {
 
 /** Wie es ausging: „Platz 15 mit 31 Punkten“, „läuft noch“ */
 function dct_zwilling_ende( $z ) {
-	return $z['ende'] ? $z['ende'] . ( str_contains( $z['ende'], ' und ' ) ? ', ' : ' mit ' ) . end( $z['r'] ) . ( str_contains( $z['ende'], ' und ' ) ? ' Punkte' : ' Punkten' ) : 'läuft noch';
+	return $z['ende'] ? $z['ende'] . ( str_contains( $z['ende'], ' und ' ) ? ', ' : ' mit ' ) . end( $z['r'] ) . "\u{a0}Punkte" . ( str_contains( $z['ende'], ' und ' ) ? '' : 'n' ) : 'läuft noch';
 }
 
 /** Der Satz unter der Liste: wie oft danach die Meisterschaft oder der Abstieg kam. */
@@ -125,7 +125,7 @@ function dct_zwilling_fazit( $a, $nah ) {
 			$da    = array_column( array_filter( $wie, $gilt ), 't' );
 			$satz .= $da ? $was . ' in ' . ( count( $da ) === count( $wie ) ? 'allen ' . dct_zahlwort( count( $wie ) ) : ( 1 === count( $da ) ? 'einer' : dct_zahlwort( count( $da ) ) ) . ' davon: ' . dct_aufzaehlung( $da ) ) . '. ' : '';
 		}
-		$satz = $satz ? $satz : 'Keine davon endete mit der Meisterschaft oder dem Abstieg. ';
+		$satz = $satz ? $satz : 'Meister wurde Gladbach in keiner davon, abgestiegen ist es auch nie. ';
 	}
 	$n = count( $a['r'] );
 	if ( ! $a['platz'] && $wie ) {
@@ -190,10 +190,11 @@ function dct_zwilling_dazu( $z ) {
 	$beste = $tore ? array_keys( $tore, max( $tore ), true ) : array();
 	$wer   = count( $beste ) > 3 ? dct_zahlwort( count( $beste ), true ) . ' Spieler' : dct_aufzaehlung( $beste );
 	$zahl  = dct_heim_zuschauer()[ $z['j'] ] ?? 0;
+	$leer  = in_array( $z['j'], array( 2019, 2020, 2021 ), true ) ? ', wegen Corona' : '';
 	return array(
 		implode( ', ', array_unique( $bank ) ),
-		$beste ? $wer . ( count( $beste ) > 1 ? ', je ' : ', ' ) . dct_menge( max( $tore ), 'Tor', 'Tore' ) : '',
-		$zahl ? dct_zuschauer_zahl( $zahl ) : '',
+		$beste ? $wer . ( count( $beste ) > 1 ? ', je ' : ', ' ) . str_replace( ' ', "\u{a0}", dct_menge( max( $tore ), 'Tor', 'Tore' ) ) : '',
+		$zahl ? dct_zuschauer_zahl( $zahl ) . $leer : '',
 	);
 }
 
@@ -230,7 +231,7 @@ function dct_zwilling_spiel( $z, $n ) {
 function dct_zwilling_paare() {
 	return array(
 		array( 2010, 1998, 17, 'Zehn Punkte zur Winterpause', array( 'Zweimal stand Gladbach nach der Hinrunde mit zehn Punkten auf dem letzten Platz. Bis dahin lagen die beiden Saisons nach jedem Spiel im Schnitt einen Punkt auseinander.', '1999 kamen danach noch elf Punkte dazu, und Gladbach stieg zum ersten Mal aus der Bundesliga ab. 2011 waren es 26, und nach zwei Spielen gegen Bochum war die Klasse gehalten.' ), 'park2011-daemmerung', '' ),
-		array( 1970, 1975, 17, 'Zweimal 34 Punkte, zweimal Meister', array( 'Zur Halbzeit hatte Gladbach in beiden Jahren genau gleich viele Punkte. So war es schon vom zweiten bis zum achten Spiel gewesen, und so blieb es bis zum 20.', 'Danach zog die Mannschaft von Hennes Weisweiler davon. Udo Lattek wurde fünf Jahre später mit neun Punkten weniger auch Meister.' ), '', '' ),
+		array( 1970, 1975, 17, 'Zweimal 34 Punkte, zweimal Meister', array( 'Zur Halbzeit hatte Gladbach in beiden Jahren genau gleich viele Punkte. So war es schon vom zweiten bis zum achten Spiel gewesen, und so blieb es bis zum 20.', 'Erst in den letzten neun Spielen zog die Mannschaft von Hennes Weisweiler davon. Udo Lattek wurde fünf Jahre später mit neun Punkten weniger auch Meister.' ), '', '' ),
 		array( 1967, 1984, 34, 'Die engsten Verwandten', array( '34 Spiele lang lagen diese beiden nie mehr als drei Punkte auseinander, im Schnitt genau einen. Genauso nah kamen sich in der Bundesliga nur 2023/24 und 2025/26.', 'Am Ende war Gladbach 1968 Dritter und 1985 Vierter.' ), 'danner-cruyff-1968', '0% 50%' ),
 		array( 1968, 1987, 9, 'Neun Spiele im Gleichschritt', array( 'Nach jedem der ersten neun Spiele hatte Gladbach 1968 und 1987 genau dieselbe Punktzahl. Das gab es sonst nie länger als sieben Spiele.', 'Dann holte die Elf von 1987 zwei Siege, und der Gleichschritt war vorbei. Besser war am Ende trotzdem die von 1968.' ), '', '' ),
 		array( 1969, 1998, 34, 'Weiter auseinander geht es nicht', array( '1970 wurde Gladbach zum ersten Mal Meister, 1999 stieg der Verein zum ersten Mal ab. Dazwischen liegen 53 Punkte.', 'Die Meisterelf hatte schon nach elf Spielen mehr Punkte als die Absteiger nach 34.' ), 'boekelberg1999', '' ),

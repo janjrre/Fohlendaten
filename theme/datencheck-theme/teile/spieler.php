@@ -180,9 +180,9 @@ $dct_pass     = array_filter( array(
 			<h2 class="ueberschrift">Stationen</h2>
 			<table class="stationen">
 				<thead><tr><th scope="col">Saison</th><th scope="col">Verein</th><th scope="col">Spiele</th><?php if ( ! $dct_tw ) : ?><th scope="col">Tore</th><?php if ( $dct_vorl ) : ?><th scope="col"><abbr title="Vorlagen" aria-hidden="true">Vorl.</abbr><span class="screen-reader-text">Vorlagen</span></th><?php endif; endif; ?></tr></thead>
-				<tbody><?php foreach ( $dct_s['jahre'] as $dct_j ) : ?><tr><td><?php echo esc_html( $dct_j[0] ); ?></td><th scope="row"><?php echo esc_html( $dct_j[1] ); ?><small><?php echo esc_html( $dct_j[2] ); ?></small></th><td><?php echo (int) $dct_j[3]; ?></td><?php if ( ! $dct_tw ) : ?><td><?php echo (int) $dct_j[4]; ?></td><?php if ( $dct_vorl ) : ?><td><?php echo (int) ( $dct_j[5] ?? 0 ); ?></td><?php endif; endif; ?></tr><?php endforeach; ?></tbody>
+				<tbody><?php foreach ( $dct_s['jahre'] as $dct_j ) : ?><tr><td><?php echo esc_html( $dct_j[0] ); ?></td><th scope="row"><?php echo esc_html( $dct_j[1] ); ?><small><?php echo esc_html( $dct_j[2] ); ?></small></th><td><?php echo (int) $dct_j[3]; ?></td><?php if ( ! $dct_tw ) : ?><td><?php echo (int) dct_stationen_tore( $dct_s, $dct_j )[0]; ?></td><?php if ( $dct_vorl ) : ?><td><?php echo (int) ( $dct_j[5] ?? 0 ); ?></td><?php endif; endif; ?></tr><?php endforeach; ?></tbody>
 			</table>
-			<p class="klein">Nur Spiele in der Liga, ohne die laufende Saison in der Bundesliga.</p>
+			<p class="klein">Nur Spiele in der Liga, ohne die laufende Saison in der Bundesliga.<?php echo ! $dct_tw && array_filter( $dct_s['jahre'], fn( $j ) => dct_stationen_tore( $dct_s, $j )[1] ) ? ' Die Tore für Gladbach haben wir selbst gezählt.' : ''; ?></p>
 			<?php echo dct_torjaeger_weg( $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</div>
 		<?php endif; ?>

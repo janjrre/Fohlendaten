@@ -51,7 +51,7 @@ while ( have_posts() ) :
 							<span class="zwilling__ende ist-a" aria-hidden="true" style="--w:<?php echo count( $dct_a['r'] ); ?>;bottom:<?php echo esc_attr( $dct_lage[0] ); ?>%"><?php echo (int) end( $dct_a['r'] ); ?></span>
 							<span class="zwilling__ende ist-b" aria-hidden="true" style="--w:<?php echo count( $dct_b['r'] ); ?>;bottom:<?php echo esc_attr( $dct_lage[1] ); ?>%"><?php echo (int) end( $dct_b['r'] ); ?></span>
 						</div>
-						<div class="zwilling__reihen"><?php echo dct_zwilling_streifen( $dct_a, $dct_lang ) . dct_zwilling_streifen( $dct_b, $dct_lang ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></div>
+						<div class="zwilling__reihen"><?php foreach ( array( 'a' => $dct_a, 'b' => $dct_b ) as $dct_k => $dct_z ) : ?><p class="zwilling__name ist-<?php echo esc_attr( $dct_k ); ?>" aria-hidden="true" data-t="<?php echo esc_attr( $dct_k ); ?>"><?php echo esc_html( $dct_z['t'] ); ?></p><?php echo dct_zwilling_streifen( $dct_z, $dct_lang ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?><?php endforeach; ?></div>
 					</div>
 					<input class="mit-js" type="range" min="1" max="<?php echo (int) $dct_n; ?>" value="<?php echo (int) $dct_n; ?>" aria-label="Nach wie vielen Spielen">
 					<p class="zwilling__farben"><span class="ist-s">Sieg</span> <span class="ist-u">Remis</span> <span class="ist-n">Niederlage</span></p>
@@ -123,7 +123,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="zwilling__quelle" aria-labelledby="w-quelle">
 			<h2 class="ueberschrift" id="w-quelle">So haben wir verglichen</h2>
-			<p>Nach jedem Spiel zählen wir, wie viele Punkte die beiden Saisons trennen, und nehmen davon den Durchschnitt. Je kleiner er ist, desto ähnlicher waren sie. Ein Sieg bringt überall drei Punkte, auch vor 1995, als es nur zwei gab. Abzüge vom grünen Tisch bleiben außen vor.</p>
+			<p>Nach jedem Spiel zählen wir, wie viele Punkte die beiden Saisons trennen, und nehmen davon den Durchschnitt. Je kleiner er ist, desto ähnlicher waren sie. Von der laufenden Saison zählen die Spiele bis heute. Ein Sieg bringt überall drei Punkte, auch vor 1995, als es nur zwei gab. Abzüge vom grünen Tisch bleiben außen vor.</p>
 			<p>Die Bundesliga vergleichen wir nur mit der Bundesliga und die drei Jahre in der zweiten Liga nur miteinander. Die Plätze sind die von damals, nach der Punktregel von damals.</p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>

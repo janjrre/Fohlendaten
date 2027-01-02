@@ -24,7 +24,7 @@
 		const weit = A().r[ n - 1 ] - B().r[ n - 1 ], x = Math.abs( weit );
 		return weit ? `${ nach( n ) } lag ${ ( weit > 0 ? A() : B() ).t } um ${ x === 1 ? 'einen Punkt' : `${ wort( x ) } Punkte` } vorn` : `${ nach( n ) } stand es gleich`;
 	};
-	const ende = ( z ) => z.e ? z.e + ( z.e.includes( ' und ' ) ? `, ${ z.r.at( -1 ) } Punkte` : ` mit ${ z.r.at( -1 ) } Punkten` ) : 'läuft noch';
+	const ende = ( z ) => z.e ? z.e + ( z.e.includes( ' und ' ) ? `, ${ z.r.at( -1 ) }\u00a0Punkte` : ` mit ${ z.r.at( -1 ) }\u00a0Punkten` ) : 'läuft noch';
 	const abstand = ( a, b ) => { const x = Math.min( a.r.length, b.r.length ); let s = 0; for ( let i = 0; i < x; i++ ) s += Math.abs( a.r[ i ] - b.r[ i ] ); return s / x; };
 	const nah = ( a ) => [ ...alle.values() ].reverse().filter( ( z ) => z !== a && z.o && z.l === a.l ).map( ( z ) => [ z, abstand( a, z ) ] ).sort( ( x, y ) => Math.round( ( x[ 1 ] - y[ 1 ] ) * 1e6 ) ).slice( 0, 5 );
 	const fazit = ( a, wie ) => {
@@ -34,7 +34,7 @@
 				const da = wie.filter( gilt ).map( ( z ) => z.t );
 				if ( da.length ) satz += `${ was } in ${ da.length === wie.length ? `allen ${ wort( wie.length ) }` : `${ da.length === 1 ? 'einer' : wort( da.length ) } davon: ${ liste( da ) }` }. `;
 			} );
-			satz ||= 'Keine davon endete mit der Meisterschaft oder dem Abstieg. ';
+			satz ||= 'Meister wurde Gladbach in keiner davon, abgestiegen ist es auch nie. ';
 		}
 		const x = a.r.length;
 		if ( ! a.o && wie.length && wie.every( ( z ) => z.r[ x - 1 ] > a.r[ x - 1 ] ) ) satz += `Mehr Punkte als jetzt hatte Gladbach nach ${ x } Spielen aber in jeder von ihnen.`;
@@ -150,7 +150,10 @@
 	} );
 	regler.addEventListener( 'input', () => geh( +regler.value ) );
 	const flaeche = $( '.zwilling__flaeche' ), hierher = ( e ) => { const r = flaeche.getBoundingClientRect(); geh( Math.floor( ( e.clientX - r.left ) / r.width * Math.max( A().r.length, B().r.length ) ) + 1 ); };
-	flaeche.addEventListener( 'pointerdown', ( e ) => { if ( e.button ) return; flaeche.setPointerCapture?.( e.pointerId ); hierher( e ); } );
+	let davor = n;
+	flaeche.addEventListener( 'pointerdown', ( e ) => { if ( e.button ) return; davor = n; flaeche.setPointerCapture?.( e.pointerId ); hierher( e ); } );
+	// Übernimmt der Browser den Finger zum Scrollen, gilt wieder das alte Spiel.
+	flaeche.addEventListener( 'pointercancel', () => geh( davor ) );
 	flaeche.addEventListener( 'pointermove', ( e ) => { if ( flaeche.hasPointerCapture?.( e.pointerId ) ) hierher( e ); } );
 	seite.addEventListener( 'click', ( e ) => {
 		const k = e.target.closest( 'button' );
@@ -171,7 +174,7 @@
 	const teile = async () => {
 		const a = A(), b = B(), lang = Math.max( a.r.length, b.r.length ), hoch = hochZu( a, b );
 		const ging = await window.dctBild?.( {
-			ueber: `${ a.t } gegen ${ b.t }`, zahl: `${ a.r[ n - 1 ] } : ${ b.r[ n - 1 ] }`, satz: titel(), text: `${ titel() }. ${ a.t }: ${ ende( a ) }. ${ b.t }: ${ ende( b ) }.`, url: link(), datei: `gladbach-${ ja }-${ jb }-nach-${ n }`, farbe: '#fff', grafikHoehe: 560,
+			ueber: `${ a.t } gegen ${ b.t }`, zahl: `${ a.r[ n - 1 ] } : ${ b.r[ n - 1 ] }`, satz: titel(), text: `${ titel() }. ${ a.t }: ${ ende( a ) }. ${ b.t }: ${ ende( b ) }.`, url: link(), datei: `gladbach-${ ja }-${ jb }-nach-${ n }`, farbe: '#fff', gruen: [ a.t, String( a.r[ n - 1 ] ) ], grafikHoehe: 560,
 			alt: `Gladbachs Punkte nach jedem Spiel, ${ a.t } in Grün und ${ b.t } in Weiß`,
 			grafik: ( c, br, h, f ) => {
 				const x = ( i ) => i / lang * ( br - 90 ), y = ( p ) => h - 10 - p / hoch * ( h - 50 );

@@ -29,6 +29,13 @@ function dct_vorschlag_zeilen() {
 			$rein( 'g', $s['name'], 'Spieler, im Kader', dct_spieler_url( $id ), 30, $auch[ $id ] ?? '' );
 		}
 	}
+	// Wer fünfmal oder öfter gegen Gladbach traf und nie Gladbacher war.
+	$gegen = dct_seite_url( 'ihr-schon-wieder' );
+	foreach ( $gegen ? array_diff_key( dct_striche()['leute'], dct_striche_gladbacher() ) : array() as $name => $tore ) {
+		if ( count( $tore ) > 4 ) {
+			$rein( 'g', $name, count( $tore ) . ' Tore gegen Gladbach', $gegen . '#' . dct_striche_id( $name ), count( $tore ) );
+		}
+	}
 	$baenke = array();
 	foreach ( dct_trainer_amtszeiten() as $a ) {
 		list( $von, $bis ) = array_map( fn( $t ) => intdiv( (int) $t, 10000 ), array_slice( dct_trainer_liste()[ $a['nr'] ], 2, 2 ) );

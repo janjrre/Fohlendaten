@@ -62,7 +62,10 @@
 		halt();
 		setze( Math.floor( ( e.clientX - r.left ) / r.width * d.saisons.length ), Math.floor( ( e.clientY - r.top ) / r.height * HOCH ), false );
 	};
-	feld.addEventListener( 'pointerdown', ( e ) => { if ( e.button ) return; feld.setPointerCapture?.( e.pointerId ); hierher( e ); } );
+	let davor = [ 0, 0 ];
+	feld.addEventListener( 'pointerdown', ( e ) => { if ( e.button ) return; davor = [ wahl.x, wahl.y ]; feld.setPointerCapture?.( e.pointerId ); hierher( e ); } );
+	// Übernimmt der Browser den Finger zum Scrollen, gilt wieder das alte Spiel.
+	feld.addEventListener( 'pointercancel', () => setze( ...davor, false ) );
 	feld.addEventListener( 'pointermove', ( e ) => { if ( feld.hasPointerCapture?.( e.pointerId ) ) hierher( e ); } );
 	kopf.addEventListener( 'click', ( e ) => {
 		const k = e.target.closest( 'button' );

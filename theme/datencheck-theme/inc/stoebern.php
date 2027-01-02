@@ -33,6 +33,7 @@ function dct_werkzeuge() {
 		'nationalspieler' => array( 'Nationalspieler', 'Alle Gladbacher mit Länderspielen, dazu Deutschland gegen die Weltauswahl', 'nationalspieler nationalelf nationalmannschaft laenderspiel laenderspiele laender land deutschland dfb dfb-elf auswahl weltauswahl rekordnationalspieler daenemark schweiz oesterreich schweden belgien norwegen japan usa', 'dunkel' ),
 		'ausgerechnet'    => array( 'Ausgerechnet', 'Wer gegen Gladbach traf und selbst Gladbacher war oder wurde', 'ausgerechnet ex-gladbacher ex-spieler ehemalige ehemaliger alte bekannte gegentor gegentore tore-gegen-gladbach wiedersehen rueckkehr gegner reus siegtor', 'dunkel' ),
 		'kalender'        => array( 'Kalender', 'Jeder Tag im Jahr mit allen Spielen, Geburtstagen und Fotos von Gladbach', 'kalender jahrestag jahrestage kalenderblatt heute-vor tag-fuer-tag datum monat januar februar maerz april mai juni juli august september oktober november dezember schalttag weihnachten silvester', 'dunkel' ),
+		'ihr-schon-wieder' => array( 'Ihr schon wieder', 'Wer am häufigsten gegen Gladbach traf, mit Strichliste für jeden Verein', 'ihr-schon-wieder ihr schon wieder strichliste bierdeckel gegentor gegentore gegentoren torschuetze torschuetzen gegner gegenspieler angstgegner tore-gegen-gladbach gegen-gladbach meiste-gegentore rekordtorschuetze hattrick dreierpack dreimal brueder vater-und-sohn familie', 'dunkel' ),
 		'saisonvergleich' => array( 'Das hatten wir schon mal', 'Zwei Saisons nebeneinander, Spiel für Spiel, und welche sich am ähnlichsten waren', 'saisonvergleich vergleich vergleichen saison saisons spielzeit spielzeiten zwei-saisons aehnlich aehnlichste zwilling zwillinge parallele parallelen damals punkteausbeute zwischenbilanz winterpause hinrunde rueckrunde schon-mal letzte-saison vorjahr vorsaison nebeneinander besser schlechter als-letzte-saison', 'dunkel' ),
 		'andere-regeln'   => array( 'Wäre, wäre, Fahrradkette', 'Jede Abschlusstabelle nach sechs anderen Regeln neu sortiert', 'regel regeln andere was waere wenn haette fahrradkette matthaeus punkteregel punktregel drei-punkte-regel dreipunkteregel drei-punkte zwei-punkte-regel zweipunkteregel zwei-punkte torquotient torverhaeltnis tordifferenz umgerechnet neu-gerechnet rechnung tabelle tabellen abschlusstabelle gerettet relegation nur-siege nur-tore', 'dunkel' ),
 		'titelrennen'     => array( 'Titelrennen', 'Acht Saisons, in denen es um die Meisterschaft ging, Spieltag für Spieltag zum Ansehen', 'titelrennen titelkampf meister meisterschaft meisterschaften meisterjahre meisterkampf deutscher-meister schale meisterschale tabellenfuehrer tabellenfuehrung tabellenspitze spitzenreiter herbstmeister vizemeister zweiter punktgleich vorsprung rueckstand drei-punkte zwei-punkte drei-punkte-regel 12:0', 'dunkel' ),
@@ -102,7 +103,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'vornamen', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
-			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'saisonvergleich', 'ewige-tabelle', 'andere-regeln', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'anstosszeiten', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter', 'daten' ),
+			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'saisonvergleich', 'ewige-tabelle', 'andere-regeln', 'duelle', 'ihr-schon-wieder', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'anstosszeiten', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter', 'daten' ),
 			'Jahre und Bilder'       => array( 'spielzeiten', 'die-ersten-50-jahre', 'orte', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
@@ -247,6 +248,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_csv_silhouette();
 		case 'andere-regeln':
 			return dct_regel_silhouette();
+		case 'ihr-schon-wieder':
+			return dct_striche_silhouette();
 		case 'saisonvergleich':
 			return dct_zwilling_silhouette();
 		case 'die-ersten-50-jahre':
@@ -523,6 +526,9 @@ function dct_werkzeug_fund( $w ) {
 			return ( $n[1] ?? 0 ) > 1 ? 'Am häufigsten auf Platz ' . array_keys( $n, max( $n ), true )[0] : $w['text'];
 		case 'andere-regeln':
 			return 'Die Drei-Punkte-Regel ersparte Gladbach 2009 die Relegation';
+		case 'ihr-schon-wieder':
+			$leute = dct_striche()['leute'];
+			return $leute ? array_key_first( $leute ) . ' traf ' . count( reset( $leute ) ) . '-mal gegen Gladbach' : $w['text'];
 		case 'saisonvergleich':
 			list( $ja, $jb ) = dct_zwilling_start();
 			return 'Keine Saison ähnelt ' . dct_zeit_name( $ja ) . ' so sehr wie ' . dct_zeit_name( $jb );
@@ -744,7 +750,7 @@ function dct_stoebern_zufall() {
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
 	// Am 6. Januar steht die sechste vorn: die stärksten Bilder kommen zum Start zuerst.
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend', 'orte', 'die-ersten-50-jahre', 'daten', 'andere-regeln', 'saisonvergleich' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend', 'orte', 'die-ersten-50-jahre', 'daten', 'andere-regeln', 'saisonvergleich', 'ihr-schon-wieder' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

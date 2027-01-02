@@ -101,6 +101,9 @@ async function lies( weg ) {
 	}
 	// Auf „Über wie viele Ecken?“ ist es ein Gladbacher, auf „Titelrennen“ eine Saison wie „1976-77“.
 	const ecken = html.match( /data-ecken>\s*<script type="application\/json">([\s\S]*?)<\/script>/ )?.[ 1 ], rennen = html.match( /data-rennen>\s*<script type="application\/json">([\s\S]*?)<\/script>/ )?.[ 1 ];
+	// Auf „Ihr schon wieder“ ist es ein Torschütze oder ein Verein.
+	const gegner = html.match( /<select id="g-verein"[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
+	for ( const m of gegner.matchAll( /<option value="([^"]+)"/g ) ) s.ids.add( `verein-${ m[ 1 ] }` );
 	if ( ecken ) JSON.parse( ecken ).leute.forEach( ( l ) => s.wahl.add( String( l[ 0 ] ) ) );
 	if ( rennen ) Object.keys( JSON.parse( rennen ).jahre ).forEach( ( j ) => s.ids.add( `${ j }-${ String( ( +j + 1 ) % 100 ).padStart( 2, '0' ) }` ) );
 	// Alles ohne Skripte und Stile, denn dort sind „null“ und „undefined“ erlaubt.

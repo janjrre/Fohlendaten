@@ -152,7 +152,7 @@ if ( dct_duelle_seite() && dct_spielzeiten_seite() && dct_trainer_seite() ) {
 	$pruefe( 'Suche nach Gegnern', array_map( $treffer, array( 'Köln', '1. FC Köln', 'bvb', 'Union Berlin', 'hertha', 'Bayern München', 'Fortuna Köln', 'ulm', 'xyz', '%' ) ), array( array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Köln' ), array( 'Gegner Gladbach gegen Dortmund' ), array( 'Gegner Gladbach gegen Union Berlin' ), array( 'Gegner Gladbach gegen Hertha' ), array( 'Gegner Gladbach gegen Bayern' ), array( 'Gegner Gladbach gegen Fortuna Köln' ), array( 'Gegner Gladbach gegen Ulm' ), array(), array() ) );
 	$pruefe( 'Suche nach Spielzeiten', array_map( $treffer, array( '1970/71', '70/71', '1971', '2011', '1955', '12:0', '1970/75' ) ), array( array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71' ), array( 'Spielzeit 1970/71', 'Spielzeit 1971/72' ), array( 'Spielzeit 2010/11', 'Spielzeit 2011/12' ), array( 'Spielzeit 1954/55', 'Spielzeit 1955/56' ), array( 'Ergebnis Jedes 12:0' ), array() ) );
 	$pruefe( 'Suche nach Tabelle, Spielplan und Ergebnissen', array_map( fn( $w ) => ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[0] . ' ' . preg_replace( '/^Gladbach gegen .*|.* gegen Gladbach$/', 'Paarung', ( dct_suche_treffer( $w )[0] ?? array( '', '' ) )[1] ), array( 'Tabelle', 'spielplan', 'nächstes Spiel', 'Ergebnisse', 'wann spielt Gladbach' ) ), array( 'Saison Tabelle', 'Nächstes Spiel Paarung', 'Nächstes Spiel Paarung', 'Saison Ergebnisse', 'Nächstes Spiel Paarung' ) );
-	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer' ), array( 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Trainer Norbert Meier', 'Schiedsrichter Urs Meier', 'Torschütze Meier trifft, 1:1 gegen Uerdingen', 'Torschütze Meier trifft, 1:1 bei Wattenscheid', 'Torschütze Meier trifft 2015 für Frankfurt' ), array( 'Trainer Hennes Weisweiler' ) ) );
+	$pruefe( 'Suche nach Trainern', array_map( $treffer, array( 'favre', 'Hans Meyer', 'meier', 'weisw' ) ), array( array( 'Trainer Lucien Favre' ), array( 'Trainer Hans Meyer' ), array( 'Gladbacher Norbert Meier', 'Gladbacher Bernd Meier', 'Trainer Norbert Meier', 'Schiedsrichter Urs Meier', 'Torschütze Meier trifft, 1:1 gegen Uerdingen', 'Torschütze Meier trifft, 1:1 bei Wattenscheid', 'Torschütze Meier trifft 2015 für Frankfurt', 'Gegenspieler Norbert Meier' ), array( 'Trainer Hennes Weisweiler' ) ) );
 	$pruefe( 'Suche nach alten Spielen', array_map( fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Spielzettel' === $t[0] ), 1 ), array( 'Bayern 2021', 'Köln 2010/11', 'Schalke 4:1' ) ), dct_zufall_url() ? array( array( 'Gladbach gegen Bayern 5:0', 'Gladbach gegen Bayern 1:1', 'Bayern gegen Gladbach 6:0', 'Gladbach gegen Bayern 3:2' ), array( 'Gladbach gegen Köln 5:1', 'Köln gegen Gladbach 0:4' ), array( 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Gladbach gegen Schalke 4:1', 'Schalke gegen Gladbach 4:1' ) ) : array( array(), array(), array() ) );
 }
 
@@ -181,7 +181,7 @@ if ( dct_zufall_url() ) {
 	$tore = fn( $q ) => array_column( array_filter( dct_suche_treffer( $q ), fn( $t ) => 'Torschütze' === $t[0] ), 1 );
 	$pruefe( 'Suche: Ein Eigentor ist kein Treffer, und Tore gegen Gladbach nennen den Verein', array( $tore( 'Kamps' ), array_unique( preg_replace( '/20\d\d/', 'Jahr', $tore( 'Lewandowski' ) ) ), array_filter( $tore( 'Reus' ), fn( $t ) => str_contains( $t, 'für' ) ) ), array( array(), array( 'Lewandowski trifft Jahr für Bayern' ), array() ) );
 	$pruefe( 'Suche: Mit Verein kommen die Tore aus diesen Spielen, egal für wen, und Gerd Müller ist nicht Thomas', array( $tore( 'Stindl Bayern' ), $tore( 'Marco Reus BVB' )[0] ?? '', $tore( 'Thorgan Hazard Dortmund' ), $tore( 'Heynckes Inter' ), $tore( 'Gerd Müller' )[0] ?? '', $tore( 'Thomas Müller' )[0] ?? '' ), array( array( 'Stindl trifft, 3:2 gegen Bayern', 'Stindl trifft, 1:5 gegen Bayern', 'Stindl trifft, 3:0 bei Bayern' ), 'Reus trifft 2022 für Dortmund', array( 'Hazard trifft 2020 für Dortmund' ), array( 'Heynckes trifft, 7:1 gegen Inter Mailand' ), 'Müller trifft 1978 für Bayern', 'Müller trifft 2021 für Bayern' ) );
-	$pruefe( 'Suche: Ein fremder Vorname meint keinen Gladbacher, nur die Tore gegen uns, und nie einen Trainer', array( $tore( 'Patrick Wimmer' ), $tore( 'Alexander Meier' )[0] ?? '', $tore( 'Karl-Heinz Rummenigge' )[0] ?? '', array_filter( array_column( dct_suche_treffer( 'Alexander Meier' ), 1 ), fn( $n ) => str_contains( $n, 'Norbert' ) ) ), array( array( 'Wimmer trifft 2025 für Wolfsburg' ), 'Meier trifft 2015 für Frankfurt', 'Rummenigge trifft 1981 für Bayern', array() ) );
+	$pruefe( 'Suche: Ein fremder Vorname meint keinen Gladbacher, nur die Tore gegen uns, und nie einen Trainer', array( $tore( 'Patrick Wimmer' ), dct_suche_treffer( 'Alexander Meier' )[0][1] ?? '', $tore( 'Karl-Heinz Rummenigge' )[0] ?? '', array_filter( array_column( dct_suche_treffer( 'Alexander Meier' ), 1 ), fn( $n ) => str_contains( $n, 'Norbert' ) ) ), array( array( 'Wimmer trifft 2025 für Wolfsburg' ), 'Alexander Meier', 'Rummenigge trifft 1981 für Bayern', array() ) );
 }
 $a_wort = array( 'schalke-04', 'werder-bremen', 'eintracht', 'merk', 'Tabelle', 'Gerüchte', 'kontakt', 'stoebern', '1970-71', '1970-72', 'guenter-netzer', 'Köln', 'jansen', 'quatsch', 'xmlrpc.php', 'saison/quatsch', 'gladbach' );
 $a_soll = array( dct_duell_url( 'Schalke' ), dct_duell_url( 'Bremen' ), '', dct_pfeife_url( 'markus-merk' ), dct_seite_url( 'saison' ), dct_seite_url( 'transfers' ), dct_seite_url( 'impressum' ), dct_seite_url( 'archiv' ), dct_spielzeit_url( 1970 ), '', dct_gladbacher_url( 'guenter-netzer' ), dct_duell_url( 'Köln' ), '', '', '', '', '' );
@@ -1849,9 +1849,90 @@ $pruefe( 'Zwilling: Neun Spiele im Gleichschritt, sonst höchstens sieben', arra
 $pruefe( 'Zwilling: Die Plätze am Ende stimmen', array( $t_zw[1967]['platz'], $t_zw[1984]['platz'], $t_zw[1970]['platz'], $t_zw[1975]['platz'], $t_zw[1968]['platz'] < $t_zw[1987]['platz'] ), array( 3, 4, 1, 1, true ) );
 list( $t_zwj, $t_zwb, $t_zwn ) = dct_zwilling_start();
 $pruefe( 'Zwilling: Die Seite beginnt mit der jüngsten Saison und der, die ihr am nächsten kommt', array( $t_zwj >= 2025, $t_zwj !== $t_zwb, $t_zwn <= count( $t_zw[ $t_zwj ]['r'] ), count( dct_zwilling_nah( $t_zwj ) ), count( dct_zwilling_nah( 1999 ) ) ), array( true, true, true, 5, 2 ) );
-$pruefe( 'Zwilling: Sätze', array( dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 17 ), dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 34 ), dct_zwilling_titel( $t_zw[1970], $t_zw[1975], 9 ), dct_zwilling_ende( $t_zw[2010] ), str_replace( "\u{a0}", ' ', dct_zwilling_ende( $t_zw[2008] ) ), dct_zwilling_fazit( $t_zw[1976], array( 1969 => 1, 1998 => 1, 2008 => 1 ) ), dct_zwilling_fazit( $t_zw[1976], array( 2008 => 1 ) ) ), array( 'Nach 17 Spielen stand es gleich', 'Nach 34 Spielen lag 2010/11 um 15 Punkte vorn', 'Nach 9 Spielen lag 1970/71 um einen Punkt vorn', "Platz\u{a0}16 und Rettung in der Relegation, 36 Punkte", 'Platz 15 mit 31 Punkten', 'Meister wurde Gladbach in einer davon: 1969/70. Abgestiegen ist Gladbach in einer davon: 1998/99.', 'Keine davon endete mit der Meisterschaft oder dem Abstieg.' ) );
+$pruefe( 'Zwilling: Sätze', array( dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 17 ), dct_zwilling_titel( $t_zw[2010], $t_zw[1998], 34 ), dct_zwilling_titel( $t_zw[1970], $t_zw[1975], 9 ), str_replace( "\u{a0}", ' ', dct_zwilling_ende( $t_zw[2010] ) ), str_replace( "\u{a0}", ' ', dct_zwilling_ende( $t_zw[2008] ) ), dct_zwilling_fazit( $t_zw[1976], array( 1969 => 1, 1998 => 1, 2008 => 1 ) ), dct_zwilling_fazit( $t_zw[1976], array( 2008 => 1 ) ) ), array( 'Nach 17 Spielen stand es gleich', 'Nach 34 Spielen lag 2010/11 um 15 Punkte vorn', 'Nach 9 Spielen lag 1970/71 um einen Punkt vorn', 'Platz 16 und Rettung in der Relegation, 36 Punkte', 'Platz 15 mit 31 Punkten', 'Meister wurde Gladbach in einer davon: 1969/70. Abgestiegen ist Gladbach in einer davon: 1998/99.', 'Meister wurde Gladbach in keiner davon, abgestiegen ist es auch nie.' ) );
+$pruefe( 'Zwilling: 1970/71 zog 1975/76 erst in den letzten neun Spielen davon', array( $t_zw[1970]['r'][20] - $t_zw[1975]['r'][20], $t_zw[1970]['r'][24] - $t_zw[1975]['r'][24], min( array_map( fn( $i ) => $t_zw[1970]['r'][ $i ] - $t_zw[1975]['r'][ $i ], range( 25, 33 ) ) ) ), array( -3, 0, 2 ) );
+$pruefe( 'Zwilling: 628 Zuschauer im Schnitt waren es wegen Corona', array( dct_zwilling_dazu( $t_zw[2020] )[2], str_contains( dct_zwilling_dazu( $t_zw[2018] )[2], 'Corona' ), str_contains( dct_zwilling_dazu( $t_zw[2022] )[2], 'Corona' ) ), array( '628, wegen Corona', false, false ) );
+$pruefe( 'Stationen: Die Tore für Gladbach zählen wir selbst, andere Vereine nicht', array( dct_stationen_tore( array( 'name' => 'Florian Neuhaus' ), array( '2023/24', 'Gladbach', 'Bundesliga', 25, 3 ) ), dct_stationen_tore( array( 'name' => 'Florian Neuhaus' ), array( '2017/18', 'Düsseldorf', '2. Bundesliga', 27, 6 ) ), dct_stationen_tore( array( 'name' => 'Gibt Es Nicht' ), array( '2023/24', 'Gladbach', 'Bundesliga', 28, 2 ) ) ), array( array( 4, true ), array( 6, false ), array( 2, false ) ) );
 $pruefe( 'Zwilling: Die Zahlen nebeneinander', dct_zwilling_zahlen( $t_zw[2008], 34 ), array( 'punkte' => 31, 's' => 8, 'u' => 7, 'n' => 19, 'tore' => 39, 'gegen' => 62, 'heim' => 19, 'weg' => 12 ) );
 $pruefe( 'Zwilling: Auf der Seite der Spielzeit steht die ähnlichste', array( wp_strip_all_tags( dct_zwilling_zur_saison( 1967 ) ), str_contains( dct_zwilling_zur_saison( 1967 ), '#1967-1984' ), dct_zwilling_zur_saison( 1950 ) ), array( 'Am ähnlichsten verlief 1984/85, Spiel für Spiel verglichen.', true, '' ) );
+
+// „Ihr schon wieder“: Jedes Gegentor auf den Spielzetteln steht genau einmal in der Strichliste, mit derselben Minute und Art.
+$t_st  = dct_striche();
+$t_sto = array();
+foreach ( $t_st['leute'] as $t_stn => $t_stt ) {
+	foreach ( $t_stt as $x ) {
+		$s         = $t_st['spiele'][ $x[0] ];
+		$t_sto[]   = $s[0] . ' ' . $s[6] . ' ' . implode( ':', array( $s[3], $s[4] ) ) . ' ' . $s[2] . ' ' . $s[1] . ' ' . $x[1] . ' ' . $x[2];
+		$t_stw[]   = array( $s[0] . ' ' . $x[1] . ' ' . $x[2], $t_stn );
+	}
+}
+$t_stz = array();
+$t_stk = array();
+$t_ste = 0;
+foreach ( dct_profil_zeiten() as $t_stp ) {
+	if ( $t_stp['jahr'] < 1965 ) {
+		continue;
+	}
+	foreach ( dct_zettel( $t_stp['jahr'] ) as $z ) {
+		if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) || dct_ist_sonderspiel( $z ) ) {
+			continue;
+		}
+		foreach ( $z['lauf'] ?? dct_zettel_tisch( $z )['lauf'] ?? array() as $x ) {
+			if ( (bool) $x[2] === (bool) $z['heim'] ) {
+				continue;
+			}
+			if ( 'Eigentor' === $x[4] ) {
+				++$t_ste;
+				continue;
+			}
+			$art       = ( 'Elfmeter' === $x[4] ? 1 : 0 ) + ( $x[1] && $x[0] > 45 ? 2 : 0 ) + ( 120 === $z['dauer'] && $x[0] > 90 ? 4 : 0 );
+			$t_stz[]   = dct_tag( $z['zeit'] ) . ' ' . dct_zettel_kurz( $z ) . ' ' . implode( ':', $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] ) ) . ' ' . ( $z['heim'] ? 1 : 0 ) . ' ' . ( dct_archiv_verein( $z['gegner'] ) ?: $z['gegner'] ) . ' ' . $x[0] . ' ' . $art;
+			$t_stk[ dct_tag( $z['zeit'] ) . ' ' . $x[0] . ' ' . $art ][] = $x[3];
+		}
+	}
+}
+sort( $t_sto );
+sort( $t_stz );
+$pruefe( 'Strichliste: Jedes Gegentor steht genau einmal da', array( count( $t_stz ) > 3390, array_slice( array_diff( $t_sto, $t_stz ), 0, 3 ), array_slice( array_diff( $t_stz, $t_sto ), 0, 3 ), count( $t_sto ) === count( $t_stz ) ), array( true, array(), array(), true ) );
+// Der Nachname stimmt mit dem Spielzettel überein. Ausnahmen sind andere Schreibweisen und die sieben Streitfälle.
+$t_stf  = fn( $n ) => strtolower( (string) preg_replace( '/[^a-z]/i', '', remove_accents( $n ) ) );
+$t_stx  = array();
+foreach ( $t_stw as list( $t_sts, $t_stn ) ) {
+	$da = implode( '|', array_map( $t_stf, $t_stk[ $t_sts ] ?? array() ) );
+	$teile = array_filter( preg_split( '/[\s-]+/', $t_stn ), fn( $x ) => strlen( $x ) > 2 && str_contains( $da, $t_stf( $x ) ) );
+	if ( ! $teile ) {
+		$t_stx[] = $t_stn . ' ' . $t_sts . ' ' . $da;
+	}
+}
+$pruefe( 'Strichliste: Die Namen passen zu den Spielzetteln (' . count( $t_stx ) . ' andere Schreibweisen: ' . implode( ', ', array_slice( $t_stx, 0, 4 ) ) . ')', count( $t_stx ) < 120, true );
+$t_stu = array();
+foreach ( $t_st['spiele'] as $s ) {
+	$jahr = dct_striche_jahr( $s );
+	if ( ! dct_zettel_finden( $jahr . '-' . sprintf( '%02d', ( $jahr + 1 ) % 100 ) . '/' . $s[6] ) ) {
+		$t_stu[] = $jahr . ' ' . $s[6];
+	}
+}
+$pruefe( 'Strichliste: Zu jedem Spiel gibt es den Spielbericht', $t_stu, array() );
+$pruefe( 'Strichliste: Keine zwei Spieler teilen sich eine Adresse', count( array_unique( array_map( 'dct_striche_id', array_keys( $t_st['leute'] ) ) ) ), count( $t_st['leute'] ) );
+$t_sta = function ( $wer ) use ( $t_st ) {
+	$nr = array_unique( array_column( $t_st['leute'][ $wer ], 0 ) );
+	return array( count( $t_st['leute'][ $wer ] ), count( $nr ) ) + array( 2 => count_chars( implode( '', array_map( fn( $n ) => dct_striche_art( $t_st['spiele'][ $n ] ), $nr ) ), 3 ) );
+};
+$pruefe( 'Strichliste: Die Geschichten von Müller und Reus stimmen', array( $t_sta( 'Gerd Müller' ), substr( strip_tags( dct_striche_satz( $t_st['leute']['Gerd Müller'] ) ), 0, 200 ), $t_sta( 'Marco Reus' ), dct_striche_satz( $t_st['leute']['Marco Reus'] ) ), array( array( 14, 12, 'nu' ), 'Er traf in zwölf Spielen. Gladbach spielte fünfmal unentschieden und verlor siebenmal.', array( 11, 9, 'n' ), 'Er traf in neun Spielen. Gladbach hat alle neun verloren.' ) );
+$t_stm = fn( $wer ) => array_map( fn( $x ) => array( $t_st['spiele'][ $x[0] ][0], $t_st['spiele'][ $x[0] ][1], $t_st['spiele'][ $x[0] ][3] . ':' . $t_st['spiele'][ $x[0] ][4], $x[1], $x[2] & 1 ), $t_st['leute'][ $wer ] );
+$pruefe( 'Strichliste: Zwei Torhüter trafen, jeder nur vom Punkt', array( $t_stm( 'Manfred Manglitz' ), $t_stm( 'Hans-Jörg Butt' ) ), array( array( array( 19670603, 'Duisburg', '3:1', 87, 1 ) ), array( array( 19990514, 'HSV', '2:2', 90, 1 ), array( 20010908, 'Leverkusen', '0:1', 3, 1 ) ) ) );
+$t_std = array_map( fn( $d ) => array( $d[0], $t_st['spiele'][ $d[1][0][0] ], count( $d[1] ) ), dct_striche_dreimal() );
+$t_ste = array_count_values( array_map( fn( $d ) => $d[0] . ' ' . dct_spielzeit_von( $d[1][0] ), $t_std ) );
+$pruefe( 'Strichliste: Drei an einem Tag', array( array_keys( $t_ste, 2, true ), array_values( array_map( fn( $d ) => $d[0] . ' ' . intdiv( $d[1][0], 10000 ) . ' ' . $d[1][1] . ' ' . $d[2], array_filter( $t_std, fn( $d ) => $d[2] > 3 ) ) ), count( $t_std ) >= 32 ), array( array( 'Ulf Kirsten 1998', 'Lothar Emmerich 1965' ), array( 'Hugo Dausmann 1966 Bremen 4' ), true ) );
+$pruefe( 'Strichliste: Die Familien stehen alle in der Liste', array( array_values( array_filter( array_merge( ...array_merge( ...array_values( DCT_STRICHE_FAMILIE ) ) ), fn( $n ) => ! isset( $t_st['leute'][ $n ] ) ) ), count( $t_st['leute']['Klaus Allofs'] ) + count( $t_st['leute']['Thomas Allofs'] ), $t_stm( 'Niels Schlotterbeck' )[0][1], intdiv( $t_stm( 'Niels Schlotterbeck' )[0][0], 10000 ), count( $t_st['leute']['Niels Schlotterbeck'] ) ), array( array(), 24, 'Rostock', 1992, 1 ) );
+$pruefe( 'Strichliste: „H. Kane“ vom Spielzettel ist Harry Kane, „Kane“ und „X. Kane“ bleiben stehen', array_map( fn( $n ) => dct_striche_finden( $n, $t_st, 2026 ), array( 'H. Kane', 'X. Kane', 'Kane', 'Harry Kane', 'D. Mokwa' ) ), array( 'Harry Kane', 'X. Kane', 'Kane', 'Harry Kane', 'David Mokwa' ) );
+$pruefe( 'Strichliste: Jeder Verein zählt für sich, Meiderich zu Duisburg', array( array_sum( array_map( 'array_sum', dct_striche_vereine() ) ) === count( $t_sto ), isset( dct_striche_vereine()['Meiderich'] ) || isset( dct_striche_vereine()['Union'] ) || count( dct_striche_verein( 'Union Berlin' ) ) < 10, dct_striche_vereine()['Duisburg']['Manfred Manglitz'] ?? 0, dct_striche_beste( dct_striche_vereine()['Bayern'] ) ), array( true, false, 1, array( 'Gerd Müller', '14' ) ) );
+$t_sts = fn( $q ) => array_map( fn( $t ) => $t[1] . ( str_contains( $t[3], '/ihr-schon-wieder/#' ) ? ' ' . (int) $t[2] : '' ), array_values( array_filter( dct_suche_treffer( $q ), fn( $t ) => in_array( $t[0], array( 'Gegenspieler', 'Torschütze' ), true ) ) ) );
+$pruefe( 'Strichliste: Die Suche kennt jeden Torschützen mit vollem Namen und hält Brüder auseinander', array( $t_sts( 'Klaus Allofs' ), array_slice( $t_sts( 'Allofs' ), 0, 2 ), $t_sts( 'Gerd Müller' )[0], $t_sts( 'sané' )[0], dct_suche_treffer( 'Marco Reus' )[0][0], in_array( 'Marco Reus 11', $t_sts( 'Marco Reus' ), true ), array_slice( $t_sts( 'Niels Schlotterbeck' ), 0, 1 ) ), array( array( 'Klaus Allofs 15' ), array( 'Klaus Allofs 15', 'Thomas Allofs 9' ), 'Gerd Müller 14', 'Souleyman Sané 4', 'Gladbacher', true, array( 'Niels Schlotterbeck 1' ) ) );
+$t_stg = array_filter( dct_vorschlag_zeilen(), fn( $z ) => str_contains( $z[3], '/ihr-schon-wieder/#' ) );
+$pruefe( 'Strichliste: Auch die Vorschläge kennen sie, aber keinen, der selbst Gladbacher war', array( count( $t_stg ) > 90, in_array( 'Klaus Allofs', array_column( $t_stg, 1 ), true ), array_intersect( array_column( $t_stg, 1 ), array_column( dct_gladbacher(), 'n' ) ) ), array( true, true, array() ) );
+$t_stv = dct_striche_satz_verein( 'Bayern' );
+$pruefe( 'Strichliste: Der Satz auf den Seiten der Gegner', array( str_contains( $t_stv, 'Am häufigsten traf Gerd Müller gegen Gladbach, 14-' ), str_contains( $t_stv, '#verein-bayern' ), substr_count( $t_stv, '<path' ), dct_striche_satz_verein( 'Marburg' ), str_contains( dct_striche_satz_verein( 'Union Berlin' ), 'Danilho Doekhi' ) ), array( true, true, 14, '', true ) );
 
 // „Daten zum Mitnehmen“: Die Dateien müssen dasselbe sagen wie die Seiten, und jede Tabellenkalkulation muss sie lesen können.
 $t_cd = dct_csv_dateien();

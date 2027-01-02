@@ -160,6 +160,12 @@ function dct_spieler_schuetze( $s ) {
 	return $t && $t['liga'] > 9 ? $t : null;
 }
 
+/** Die Ligatore in einer Zeile der Stationen: für Gladbach aus unseren eigenen Spielberichten, sonst wie in der Quelle. array( Tore, selbst gezählt? ) */
+function dct_stationen_tore( $s, $j ) {
+	$t = 'Gladbach' === $j[1] && 'Bundesliga' === $j[2] ? dct_torjaeger()[ dct_torjaeger_wer( dct_schuetze( $s['name'] ), PHP_INT_MAX ) ] ?? null : null;
+	return $t ? array( $t['saisons'][ (int) $j[0] ] ?? 0, true ) : array( (int) $j[4], false );
+}
+
 /** Auf der Spielerseite: „17 Bundesligatore für Gladbach, Platz 52 seit 1965“ */
 function dct_torjaeger_weg( $s ) {
 	$url = dct_seite_url( 'torjaeger' );

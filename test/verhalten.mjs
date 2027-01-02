@@ -1770,6 +1770,66 @@ for ( const s of liste( 'REGELN' ) ) {
 	melde( await ohne.locator( '.regel__neu li >> visible=true' ).count() === 18 && await ohne.locator( '.regel .mit-js >> visible=true' ).count() === 0, `${ s }: Ohne Skript steht 2008/09 da` );
 	await ohne.close();
 }
+// Ihr schon wieder: Skript und Server schreiben jede Zeile gleich, die Suche findet jeden, und was jemand eintippt, verlässt das Feld nicht.
+for ( const s of liste( 'STRICHE' ) ) {
+	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = ( x ) => x.evaluate( () => [ ...document.querySelectorAll( '[data-liste] .striche__mann' ) ].map( ( e ) => ( { name: e.dataset.name, id: e.id, kopf: e.querySelector( 'summary' ).textContent, innen: [ ...( e.querySelector( 'summary + div' )?.children ?? [] ) ].filter( ( k ) => ! k.matches( '.mit-js' ) ).map( ( k ) => k.textContent ).join( ' ' ), wege: [ ...e.querySelectorAll( 'a' ) ].map( ( a ) => a.pathname ).join( ' ' ), striche: [ ...e.querySelectorAll( 'summary path' ) ].map( ( w ) => `${ w.getAttribute( 'class' ) } ${ w.getAttribute( 'd' ) }` ).join( ' ' ) } ) ) );
+	const roh = await lies( ohne ), zu = await ohne.locator( '.striche .mit-js >> visible=true' ).count();
+	await ohne.close();
+	melde( roh.length > 30 && ! zu, `${ s }: Ohne Skript stehen die besten ${ roh.length } da` );
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const stand = async ( frage ) => { await p.fill( '#g-name', frage ); await p.waitForTimeout( 450 ); return { da: await lies( p ), text: glatt( await p.textContent( '.striche__status' ) ), hash: await p.evaluate( () => location.hash ) }; };
+	const falsch = [];
+	for ( const r of roh ) {
+		await p.fill( '#g-name', r.name );
+		await p.evaluate( ( n ) => { const e = document.getElementById( n ); e.open = false; e.open = true; }, r.id );
+		await p.waitForFunction( ( n ) => document.getElementById( n )?.querySelector( 'summary + div' ), r.id );
+		const x = ( await lies( p ) ).find( ( e ) => e.name === r.name );
+		if ( ! x || [ 'id', 'kopf', 'innen', 'wege', 'striche' ].some( ( k ) => glatt( x[ k ] ) !== glatt( r[ k ] ) ) ) falsch.push( JSON.stringify( [ r, x ] ) );
+	}
+	melde( ! falsch.length, `${ s }: Skript und Server schreiben jede Zeile gleich (${ falsch.length } ${ ( falsch[ 0 ] ?? '' ).slice( 0, 900 ) })` );
+	// Jeder Verein: Die Zahlen noch einmal aus den Daten der Seite gerechnet.
+	await p.fill( '#g-name', '' );
+	const daten = await p.evaluate( () => JSON.parse( document.querySelector( '[data-striche] script' ).textContent ) );
+	const vereine = await p.$$eval( '#g-verein option', ( l ) => l.slice( 1 ).map( ( e ) => [ e.value, e.textContent ] ) ), daneben = [];
+	// Safari nimmt nur hundert Adressen in zehn Sekunden an, deshalb dort jeder dritte.
+	for ( const [ wert, roher ] of vereine.filter( ( _, i ) => art !== 'webkit' || i % 3 === 0 ) ) {
+		const name = glatt( roher );
+		const soll = daten.leute.map( ( [ , x ] ) => x.filter( ( _, i ) => i % 3 === 0 ).filter( ( n ) => daten.vereine[ daten.spiele[ n ][ 1 ] ][ 3 ] === name ).length ).filter( Boolean ).sort( ( a, b ) => b - a );
+		await p.evaluate( ( w ) => { const e = document.querySelector( '#g-verein' ); e.value = w; e.dispatchEvent( new Event( 'change', { bubbles: true } ) ); }, wert );
+		const ist = await p.evaluate( () => [ [ ...document.querySelectorAll( '[data-liste] .striche__mann summary > b' ) ].map( ( e ) => parseInt( e.textContent, 10 ) ), document.querySelector( '[data-alle]' )?.textContent ?? '', location.hash ] );
+		if ( ! soll.length || ist[ 0 ].join() !== soll.slice( 0, 20 ).join() || ( soll.length > 20 ) !== ist[ 1 ].includes( String( soll.length ) ) || ist[ 2 ] !== `#verein-${ wert }` ) daneben.push( JSON.stringify( [ name, soll, ist ] ) );
+	}
+	melde( vereine.length > 100 && ! daneben.length, `${ s }: Jeder Verein lässt sich wählen (${ daneben.slice( 0, 2 ).join( ' ' ).slice( 0, 400 ) || vereine.length })` );
+	await p.selectOption( '#g-verein', { label: 'Köln' } );
+	const koeln = await stand( '' );
+	const alle = +koeln.text.match( /(\d+) Spieler/ )[ 1 ];
+	await p.click( '[data-alle]' );
+	melde( await p.locator( '[data-liste] .striche__mann' ).count() === alle && await p.evaluate( () => document.activeElement.parentElement === document.querySelectorAll( '[data-liste] .striche__mann' )[ 20 ] ), `${ s }: „Alle zeigen“ zeigt alle ${ alle } Kölner und bleibt an der Stelle` );
+	await p.selectOption( '#g-verein', '' );
+	const [ ue, u, nur, keiner, leer ] = [ await stand( 'müller' ), await stand( 'Muller' ), await stand( 'mueller' ), await stand( 'qqqq' ), await stand( '' ) ];
+	const namen = ( x ) => x.da.map( ( e ) => e.name ).join();
+	melde( ue.da.length > 8 && namen( ue ) === namen( u ) && namen( ue ) === namen( nur ) && ue.da[ 0 ].name === 'Gerd Müller' && /^\d+ Spieler gefunden, zusammen \d+ Tore\.$/.test( ue.text ), `${ s }: „müller“, „Muller“ und „mueller“ finden dieselben (${ ue.text })` );
+	melde( ! keiner.da.length && keiner.text.includes( 'gab es seit 1965 nicht' ) && namen( leer ) === roh.map( ( e ) => e.name ).join() && ! leer.text, `${ s }: Unbekannter Name, danach wieder die ganze Liste (${ keiner.text })` );
+	melde( [ ue, u, nur, keiner ].every( ( x ) => ! x.hash ) && await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Was jemand eintippt, steht weder in der Adresse noch im Speicher` );
+	await p.click( '#klaus-allofs summary' );
+	await p.waitForTimeout( 200 );
+	const offen = await p.evaluate( () => location.hash );
+	await p.click( '#klaus-allofs [data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	melde( offen === '#klaus-allofs' && await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild (${ offen })` );
+	for ( const [ raute, name, text ] of [ [ 'marco-reus', 'Marco Reus', 'alle neun verloren' ], [ 'heung-min-son', 'Heung-min Son', 'Minute' ], [ 'guenter-netzer', '', '' ], [ 'verein-union-berlin', 'Danilho Doekhi', '' ] ] ) {
+		await p.goto( 'about:blank' );
+		await p.goto( `${ BASIS }${ s }#${ raute }`, { waitUntil: 'load' } );
+		await p.waitForTimeout( 900 );
+		const x = await p.evaluate( ( n ) => { const e = [ ...document.querySelectorAll( '[data-liste] .striche__mann' ) ].find( ( m ) => m.dataset.name === n ), r = e?.getBoundingClientRect(); return { offen: e?.open, text: e?.textContent ?? '', oben: r?.top, hoch: innerHeight, y: scrollY, quer: document.documentElement.scrollWidth - innerWidth }; }, name );
+		melde( x.quer <= 0 && ( name ? x.oben > 0 && x.oben < x.hoch && ( ! text || ( x.offen && glatt( x.text ).includes( text ) ) ) : x.y === 0 ), `${ s }#${ raute }: Der Link führt zur richtigen Zeile (${ JSON.stringify( { ...x, text: x.text.length } ) })` );
+	}
+	await p.close();
+}
 // Das hatten wir schon mal: Jedes Paar rechnet auf der Seite dasselbe wie der Server, Regler, Auswahl, Liste und Link führen zum richtigen Stand.
 for ( const s of liste( 'ZWILLING' ) ) {
 	const p = await seite( { viewport: { width: 390, height: 844 } } );
@@ -1820,6 +1880,12 @@ for ( const s of liste( 'ZWILLING' ) ) {
 	const breit = await p.locator( '.zwilling__flaeche' ).evaluate( ( e ) => e.offsetWidth );
 	await p.click( '.zwilling__flaeche', { position: { x: breit * 4.5 / 34, y: 60 } } );
 	melde( ( await stand() ).n === 5, `${ s }: Ein Tipp ins Bild wählt das Spiel (${ ( await stand() ).n })` );
+	// Wer über das Bild hinwegscrollt, verstellt nichts: Der Browser übernimmt den Finger und meldet „pointercancel“.
+	const finger = ( art, x, y ) => p.evaluate( ( [ a, px, py ] ) => { const f = document.querySelector( '.zwilling__flaeche' ), r = f.getBoundingClientRect(); f.setPointerCapture = () => {}; f.dispatchEvent( new PointerEvent( a, { bubbles: true, pointerId: 7, pointerType: 'touch', button: a === 'pointerdown' ? 0 : -1, clientX: r.left + px * r.width, clientY: r.top + py * r.height } ) ); }, [ art, x, y ] );
+	await finger( 'pointerdown', .5, .5 );
+	const dazwischen = ( await stand() ).n;
+	await finger( 'pointercancel', .5, .2 );
+	melde( dazwischen === 18 && ( await stand() ).n === 5, `${ s }: Wer über das Bild scrollt, bleibt beim selben Spiel (${ dazwischen }, ${ ( await stand() ).n })` );
 	// Links dieselbe Saison wie rechts: Die beiden tauschen.
 	await p.selectOption( '#z-a', '1998' );
 	melde( ( await stand() ).wahl.join() === '1998,2010', `${ s }: Zweimal dieselbe Saison geht nicht, dann tauschen sie (${ ( await stand() ).wahl })` );
@@ -2005,6 +2071,12 @@ for ( const s of liste( 'WOSTAND' ) ) {
 	await p.click( '[data-saison="-1"]' );
 	await p.click( '[data-spiel="-1"]' );
 	melde( ( await lies() ).jahr === '1997/98' && ( await lies() ).nach === 'Nach 33 Spielen', `${ s }: Eine Saison und ein Spiel zurück` );
+	// Wer über das Bild hinwegscrollt, verstellt nichts: Der Browser übernimmt den Finger und meldet „pointercancel“.
+	const finger = ( art, x, y ) => p.evaluate( ( [ a, px, py ] ) => { const f = document.querySelector( '.wostand__feld' ), r = f.getBoundingClientRect(); f.setPointerCapture = () => {}; f.dispatchEvent( new PointerEvent( a, { bubbles: true, pointerId: 7, pointerType: 'touch', button: a === 'pointerdown' ? 0 : -1, clientX: r.left + px * r.width, clientY: r.top + py * r.height } ) ); }, [ art, x, y ] );
+	await finger( 'pointerdown', .2, .3 );
+	const dazwischen = ( await lies() ).jahr;
+	await finger( 'pointercancel', .2, .1 );
+	melde( dazwischen !== '1997/98' && ( await lies() ).jahr === '1997/98' && ( await lies() ).nach === 'Nach 33 Spielen', `${ s }: Wer über das Bild scrollt, bleibt beim selben Spiel (${ dazwischen }, ${ ( await lies() ).jahr })` );
 	await p.click( 'button[data-nur="5"]' );
 	const nur = await p.evaluate( () => [ '5', '0' ].map( ( i ) => getComputedStyle( document.querySelector( `.wostand__feld .st-${ i }` ) ).opacity ).concat( document.querySelector( 'button[data-nur="5"]' ).getAttribute( 'aria-pressed' ) ).join() );
 	await p.click( 'button[data-nur="5"]' );

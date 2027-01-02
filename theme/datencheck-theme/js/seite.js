@@ -1,4 +1,17 @@
 /* Menü mit Escape oder einem Klick daneben schließen, Hinweis an Tabellen, die breiter sind als der Bildschirm. */
+/* Safari lässt nur hundert neue Adressen in zehn Sekunden zu und wirft sonst einen Fehler. Wer einen Regler lange zieht, käme darüber: Dann gilt die letzte Adresse ein paar Sekunden später. */
+( () => {
+	const setze = history.replaceState.bind( history );
+	let spaeter = 0;
+	history.replaceState = ( ...was ) => {
+		clearTimeout( spaeter );
+		try {
+			setze( ...was );
+		} catch {
+			spaeter = setTimeout( () => history.replaceState( ...was ), 3000 );
+		}
+	};
+} )();
 ( () => {
 	/* Die Vorschläge zur Suche lädt erst, wer ins Suchfeld geht. */
 	const hier = document.currentScript?.src, hole = ( e ) => {

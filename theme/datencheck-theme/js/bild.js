@@ -11,6 +11,12 @@ window.dctBild = ( () => {
 		while ( b > breite * .55 && legen( b - 20 ).length === n ) b -= 20;
 		return legen( b );
 	};
+	/* „36 : 21“: Was zur grünen Linie gehört, steht in Grün, der Rest in der Farbe davor. */
+	const zweifarbig = ( c, text, vorn, x, y ) => {
+		if ( ! vorn || ! text.startsWith( vorn ) ) { c.fillText( text, x, y ); return; }
+		c.fillText( text.slice( vorn.length ), x + c.measureText( vorn ).width, y );
+		c.fillStyle = GRUEN; c.fillText( vorn, x, y );
+	};
 	const schreibe = ( c, zeilen, y, hoehe ) => { zeilen.forEach( ( z, i ) => c.fillText( z, L, y + i * hoehe ) ); return y + ( zeilen.length - 1 ) * hoehe; };
 
 	const male = async ( k ) => {
@@ -36,7 +42,10 @@ window.dctBild = ( () => {
 
 		// Oben: worum es geht
 		c.font = '600 46px Instrument';
-		let y = schreibe( c, umbruch( c, k.ueber, BREIT ), 128, 60 );
+		const worum = umbruch( c, k.ueber, BREIT );
+		let y = 128;
+		if ( k.gruen && worum.length === 1 ) zweifarbig( c, k.ueber, k.gruen[ 0 ], L, y );
+		else y = schreibe( c, worum, y, 60 );
 
 		// Ohne Zahl steht der Satz oben und die Grafik füllt den Rest.
 		if ( ! k.zahl ) {
@@ -59,7 +68,7 @@ window.dctBild = ( () => {
 		const m = c.measureText( k.zahl ), hoch = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, groesse = Math.min( 1000 * BREIT / m.width, 1000 * platz / hoch, 780 );
 		c.font = `900 ${ groesse }px Sofia`; c.fillStyle = k.farbe || GRUEN;
 		const mass = c.measureText( k.zahl );
-		c.fillText( k.zahl, L + mass.actualBoundingBoxLeft, y + 54 + ( platz - groesse * hoch / 1000 ) / 2 + mass.actualBoundingBoxAscent );
+		zweifarbig( c, k.zahl, k.gruen?.[ 1 ], L + mass.actualBoundingBoxLeft, y + 54 + ( platz - groesse * hoch / 1000 ) / 2 + mass.actualBoundingBoxAscent );
 		return new Promise( ( ja, nein ) => l.toBlob( ( b ) => b ? ja( b ) : nein(), 'image/png' ) );
 	};
 
@@ -83,7 +92,7 @@ window.dctBild = ( () => {
 		document.body.append( fenster );
 	};
 
-	/* ganz: [ Breite, Höhe ] für ein Bild, das nur aus der Grafik besteht. k: ueber, zahl (oder leer), farbe der Zahl (sonst Grün), satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
+	/* ganz: [ Breite, Höhe ] für ein Bild, das nur aus der Grafik besteht. k: ueber, zahl (oder leer), farbe der Zahl (sonst Grün), gruen: [ Anfang von ueber, Anfang der Zahl ] in Grün, satz, grafik( c, b, h, farben ), text, url, datei, alt. Liefert false, wenn der Browser das nicht kann. */
 	return async ( k ) => {
 		if ( ! window.HTMLDialogElement ) return false;
 		let blob;

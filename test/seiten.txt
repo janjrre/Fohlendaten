@@ -32,6 +32,7 @@
 /die-ersten-50-jahre/ alt
 /andere-regeln/ alt
 /saisonvergleich/ alt
+/ihr-schon-wieder/ alt
 /daten/ alt
 /kalender/ alt
 /kalender/24-september/ alt

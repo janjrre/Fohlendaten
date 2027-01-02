@@ -59,7 +59,10 @@ function dct_suche_treffer( $frage ) {
 	$chef   = array_filter( $amt, fn( $t ) => $t[4] );
 	$pfeifen = $chef ? array() : $pfeifen;
 	$tore  = $chef || $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $fremd ? null : $gemeint, $dort );
-	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_kalender( $frage ), dct_suche_besonders( $q ), $knipser || $wer || $amt ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $amt, $knipser || $wer || $amt ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	// „Klaus Allofs“ traf 15-mal gegen Gladbach. Die Tore seines Bruders sind dann nicht gemeint.
+	$gegen = $chef ? array() : dct_suche_striche( $q );
+	$tore  = $gegen && $gegen[0]['allein'] && ! $wer && ! $knipser && ! isset( DCT_SUCHE_MUELLER[ $q ] ) ? array() : $tore;
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_kalender( $frage ), dct_suche_besonders( $q ), $knipser || $wer || $amt ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $amt, $knipser || $wer || $amt ? $genau : array(), $merk, $knipser ? array() : $gegen, $tore, $knipser ? $gegen : array(), $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -611,6 +614,31 @@ function dct_suche_tore( $hat, $gladbacher = false, $gemeint = array(), $dort = 
 		}
 	}
 	return array_slice( array_merge( $wir, $sie ), 0, 3 );
+}
+
+/**
+ * Wer gegen Gladbach traf, mit Link auf seine Striche: mit vollem Namen jeder, nur mit Nachnamen die beiden Besten ab drei Toren.
+ * „allein“ sagt, dass einer mit vollem Namen gemeint ist, der sich den Nachnamen mit anderen Torschützen teilt.
+ */
+function dct_suche_striche( $q ) {
+	$url = dct_seite_url( 'ihr-schon-wieder' );
+	$aus = array();
+	$je  = array();
+	if ( ! $url || strlen( $q ) < 3 ) {
+		return array();
+	}
+	foreach ( dct_striche()['leute'] as $name => $tore ) {
+		$kurz = dct_duell_kurz( $name );
+		$hint = substr( '-' . $kurz, strrpos( '-' . $kurz, '-' ) + 1 );
+		$voll = str_contains( $kurz, '-' ) && str_contains( "-$q-", "-$kurz-" );
+
+		$je[ $hint ] = ( $je[ $hint ] ?? 0 ) + 1;
+		if ( $voll || count( $tore ) > 2 && str_ends_with( "-$kurz", "-$q" ) ) {
+			$aus[] = array( 'Gegenspieler', $name, dct_menge( count( $tore ), 'Tor', 'Tore' ) . ' gegen Gladbach, ' . dct_striche_wo( $tore ), $url . '#' . dct_striche_id( $name ), $voll, 'hint' => $hint );
+		}
+	}
+	$ganz = array_filter( $aus, fn( $t ) => $t[4] );
+	return array_map( fn( $t ) => $t + array( 'allein' => $t[4] && $je[ $t['hint'] ] > 1 ), array_slice( array_values( $ganz ? $ganz : $aus ), 0, 2 ) );
 }
 
 /** Der letzte Wert sagt, ob das Tor gegen Gladbach fiel. */

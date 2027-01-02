@@ -1676,6 +1676,58 @@ function dct_tb_zwilling() {
 	);
 }
 
+/** „Ihr schon wieder“: der Bierdeckel mit den Strichen für den, der am häufigsten traf. */
+function dct_tb_striche() {
+	$leute = dct_striche()['leute'];
+	$wer   = array_slice( array_map( 'count', $leute ), 0, 2, true );
+	$name  = (string) array_key_first( $wer );
+	$arten = array_map( fn( $t ) => dct_striche_art( dct_striche()['spiele'][ $t[0] ] ), $leute[ $name ] );
+	return array(
+		'titel'  => 'Ihr schon wieder',
+		'rubrik' => dct_zuschauer_zahl( count( $leute ) ) . ' Spieler trafen gegen Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Am häufigsten ' . $name . ', ' . $wer[ $name ] . '-mal. Dahinter ' . array_key_last( $wer ) . ', ' . end( $wer ) . '-mal',
+		'rechts' => function ( $bild ) use ( $name, $arten ) {
+			$f     = DCT_TB_FEIN;
+			$seite = 470;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$deckel = imagecreatetruecolor( $seite * $f, $seite * $f );
+			$rund   = function ( $rand, $r, $hex ) use ( $deckel, $seite, $f ) {
+				$weit = $seite - 2 * $rand;
+				dct_tb_flaeche( $deckel, $rand + $r, $rand, $weit - 2 * $r, $weit, $hex );
+				dct_tb_flaeche( $deckel, $rand, $rand + $r, $weit, $weit - 2 * $r, $hex );
+				foreach ( array( $rand + $r, $seite - $rand - $r ) as $x ) {
+					foreach ( array( $rand + $r, $seite - $rand - $r ) as $y ) {
+						imagefilledellipse( $deckel, (int) ( $x * $f ), (int) ( $y * $f ), (int) ( 2 * $r * $f ), (int) ( 2 * $r * $f ), dct_tb_farbe( $deckel, $hex ) );
+					}
+				}
+			};
+			dct_tb_flaeche( $deckel, 0, 0, $seite, $seite, '#0a1210' );
+			$rund( 0, 40, '#ffffff' );
+			$rund( 20, 24, '#00803c' );
+			$rund( 27, 17, '#ffffff' );
+			dct_tb_text( $deckel, $name, 'titel', 58, $seite / 2, 102, '#0a1210', 'mitte' );
+			// Immer fünf Striche in einem Bündel, drei Bündel in einer Reihe, der fünfte Strich geht quer.
+			$reihen = (int) ceil( count( $arten ) / 15 );
+			foreach ( array_slice( $arten, 0, 45 ) as $i => $art ) {
+				$je  = min( 3, (int) ceil( ( count( $arten ) - intdiv( $i, 15 ) * 15 ) / 5 ) );
+				$x   = $seite / 2 - $je * 62 + 6 + intdiv( $i % 15, 5 ) * 124;
+				$y   = 265 - $reihen * 62 + intdiv( $i, 15 ) * 124;
+				$von = 4 === $i % 5 ? array( $x + 2, $y + 76 + $i % 3 * 2 ) : array( $x + 13 + $i % 5 * 24 + $i % 3, $y + 8 );
+				$bis = 4 === $i % 5 ? array( $x + 108, $y + 30 ) : array( $x + 13 + $i % 5 * 24 - $i % 2 * 3, $y + 100 - $i % 3 * 2 );
+				$hex = array( 'n' => '#0a1210', 'u' => '#7b8b83', 's' => '#00803c' )[ $art ];
+				for ( $k = 0; $k <= 120; $k++ ) {
+					imagefilledellipse( $deckel, (int) round( ( $von[0] + ( $bis[0] - $von[0] ) * $k / 120 ) * $f ), (int) round( ( $von[1] + ( $bis[1] - $von[1] ) * $k / 120 ) * $f ), (int) ( 10 * $f ), (int) ( 10 * $f ), dct_tb_farbe( $deckel, $hex ) );
+				}
+			}
+			dct_tb_text( $deckel, count( $arten ) . ' Tore gegen Gladbach', 'text', 27, $seite / 2, 404, '#0a1210', 'mitte' );
+			$schief = imagerotate( $deckel, 5, dct_tb_farbe( $deckel, '#0a1210' ) );
+			imagecopy( $bild, $schief, (int) ( 900 * $f - imagesx( $schief ) / 2 ), (int) ( 315 * $f - imagesy( $schief ) / 2 ), 0, 0, imagesx( $schief ), imagesy( $schief ) );
+		},
+		'spur'   => array( $wer, 1 ),
+	);
+}
+
 /** „Daten zum Mitnehmen“: ein Stück vom Blatt mit den letzten Ligaspielen. */
 function dct_tb_daten() {
 	$zeilen = dct_csv_zeilen( 'ligaspiele' );
