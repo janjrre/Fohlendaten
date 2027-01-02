@@ -20,20 +20,27 @@
 		const n = e[ 0 ] + e[ 1 ] + e[ 2 ], bei = `Bei ${ grad( g ) } hat Gladbach `, arten = [ 0, 1, 2 ].filter( ( i ) => e[ i ] );
 		if ( ! n ) return `${ bei }noch nie gespielt.`;
 		if ( n === 1 ) return `${ bei }erst einmal gespielt: ${ [ 'ein Sieg', 'ein Remis', 'eine Niederlage' ][ arten[ 0 ] ] }.`;
-		if ( arten.length === 1 ) return `${ bei }${ mal( n ) } gespielt und ${ n === 2 ? 'beide Male' : 'jedes Mal' } ${ [ 'gewonnen', 'unentschieden gespielt', 'verloren' ][ arten[ 0 ] ] }.`;
+		if ( arten.length === 1 && e[ 1 ] ) return `${ bei }${ mal( n ) } gespielt, und ${ n === 2 ? 'beide' : 'alle' } Spiele endeten unentschieden.`;
+		if ( arten.length === 1 ) return `${ bei }${ mal( n ) } gespielt und ${ n === 2 ? 'beide Male' : 'jedes Mal' } ${ e[ 0 ] ? 'gewonnen' : 'verloren' }.`;
 		return `${ bei }${ mal( n ) } gespielt: ${ reihe( teile( e ) ) }.`;
+	};
+	/* Genau wie dct_wetter_quote() in inc/wetter.php. */
+	const quote = ( e ) => {
+		const n = e[ 0 ] + e[ 1 ] + e[ 2 ], hier = Math.round( 100 * e[ 0 ] / n );
+		return n < 10 ? '' : `Das sind ${ hier } Prozent Siege, über alle Spiele sind es ${ hier === d.sieg ? 'genauso viele' : d.sieg }.`;
 	};
 	const tag = ( t ) => `${ t % 100 }. ${ MONATE[ Math.floor( t / 100 ) % 100 - 1 ] } ${ Math.floor( t / 10000 ) }`;
 
 	const zeige = () => {
-		const g = d.von + x, e = d.grade[ x ];
+		const g = d.von + x, e = d.grade[ x ], n = e[ 0 ] + e[ 1 ] + e[ 2 ], remis = n && ! e[ 0 ] && ! e[ 2 ];
 		rohr.style.setProperty( '--x', x );
 		regler.value = g;
 		regler.setAttribute( 'aria-valuetext', grad( g ) );
 		$( '[data-zeigt="g"]' ).textContent = kurz( g );
 		$( '[data-zeigt="s"]' ).textContent = satz( g, e );
+		$( '[data-zeigt="p"]' ).textContent = quote( e );
 		[ 3, 4 ].forEach( ( i ) => {
-			const k = $( `[data-zeigt="${ i }"]` ), s = e[ i ], remis = i === 3 && ! e[ 0 ];
+			const k = $( `[data-zeigt="${ i }"]` ), s = e[ i ];
 			k.hidden = ! s;
 			k.classList.toggle( 'ist-u', remis );
 			if ( ! s ) return;
@@ -41,7 +48,7 @@
 			if ( s[ 2 ] ) a.href = s[ 2 ];
 			a.textContent = s[ 0 ];
 			w.textContent = tag( s[ 1 ] );
-			k.querySelector( 'dt' ).textContent = remis ? 'Dieses Spiel war es' : ( i === 3 ? 'Am schönsten' : 'Am schlimmsten' );
+			k.querySelector( 'dt' ).textContent = n === 1 ? 'Dieses Spiel war es' : ( remis ? [ 'Das eine Spiel', 'Das andere Spiel' ] : [ 'Am schönsten', 'Am schlimmsten' ] )[ i - 3 ];
 			k.querySelector( 'dd' ).replaceChildren( a, ' ', w );
 		} );
 		$$( '[data-schritt]' ).forEach( ( k ) => k.setAttribute( 'aria-disabled', +k.dataset.schritt < 0 ? ! x : x === zahl - 1 ) );
@@ -57,7 +64,7 @@
 		status.textContent = '';
 		merker = setTimeout( () => {
 			history.replaceState( { eigen: 1 }, '', adresse() );
-			if ( sagen ) { const s = document.createElement( 'span' ); s.className = 'screen-reader-text'; s.textContent = satz( d.von + x, d.grade[ x ] ); status.replaceChildren( s ); }
+			if ( sagen ) { const s = document.createElement( 'span' ); s.className = 'screen-reader-text'; s.textContent = `${ satz( d.von + x, d.grade[ x ] ) } ${ quote( d.grade[ x ] ) }`.trim(); status.replaceChildren( s ); }
 		}, 400 );
 	};
 	const ausAdresse = () => {
@@ -71,7 +78,7 @@
 	const alsBild = async () => {
 		const g = d.von + x, e = d.grade[ x ], n = e[ 0 ] + e[ 1 ] + e[ 2 ], hoch = Math.max( ...d.grade.map( ( s ) => s[ 0 ] + s[ 1 ] + s[ 2 ] ) );
 		const ging = await window.dctBild?.( {
-			ueber: n ? `${ n } Gladbach-Spiel${ n === 1 ? '' : 'e' } bei` : 'Noch kein Gladbach-Spiel bei', zahl: kurz( g ), satz: n ? reihe( teile( e ) ).replace( /^./, ( b ) => b.toUpperCase() ) : 'Seit 1965 war das nie dabei', text: satz( g, e ), url: link(), datei: `gladbach-bei-${ adresse().slice( 6 ) }-grad`, grafikHoehe: 560,
+			ueber: n ? `${ n } Gladbach-Spiel${ n === 1 ? '' : 'e' } bei` : 'Gladbach bei', zahl: kurz( g ), satz: n ? reihe( teile( e ) ).replace( /^./, ( b ) => b.toUpperCase() ) : 'Seit 1965 noch kein Spiel', text: satz( g, e ), url: link(), datei: `gladbach-bei-${ adresse().slice( 6 ) }-grad`, grafikHoehe: 560,
 			alt: `Säulen zeigen, bei welcher Temperatur Gladbach seit 1965 gespielt hat. Markiert sind ${ grad( g ) }.`,
 			grafik: ( c, b, h, f ) => {
 				const w = b / zahl, unten = h - 120, mitte = ( x + .5 ) * w, y = unten + 34;
@@ -81,6 +88,9 @@
 					[ '#46c983', '#c3cdc6', '#6d8075' ].forEach( ( farbe, j ) => { const t = s[ j ] / hoch * ( unten - 20 ); oben -= t; c.fillStyle = farbe; c.fillRect( i * w + w * .12, oben, w * .76, t ); } );
 				} );
 				c.globalAlpha = 1;
+				c.font = '600 30px Instrument, sans-serif';
+				c.textAlign = 'left';
+				[ 'Siege', 'Remis', 'Niederlagen' ].forEach( ( wort, i ) => { c.fillStyle = [ '#46c983', '#c3cdc6', '#6d8075' ][ i ]; c.fillRect( 0, 6 + i * 44, 26, 26 ); c.fillStyle = f.WEISS; c.fillText( wort, 40, 30 + i * 44 ); } );
 				c.fillStyle = c.strokeStyle = f.WEISS;
 				c.fillRect( 0, y - 11, mitte, 22 );
 				c.lineWidth = 4;
@@ -109,8 +119,12 @@
 		else if ( 'link' in k.dataset ) ( navigator.clipboard?.writeText( link() ) ?? Promise.reject() ).then( () => { status.textContent = 'Der Link ist kopiert.'; }, () => { status.textContent = link(); } );
 		else if ( 'bild' in k.dataset ) alsBild();
 	} );
-	addEventListener( 'hashchange', ausAdresse );
+	/* Wer mit einer Temperatur in der Adresse kommt, landet gleich beim Thermometer. */
+	const hin = () => rohr.scrollIntoView( { block: 'start' } );
+	addEventListener( 'hashchange', () => { if ( ausAdresse() ) hin(); } );
 
-	if ( ! ausAdresse() ) zeige();
+	const da = ausAdresse();
+	if ( ! da ) zeige();
 	main.classList.add( 'ist-bereit' );
+	if ( da && performance.getEntriesByType?.( 'navigation' )[ 0 ]?.type !== 'reload' && ! scrollY ) hin();
 } )();

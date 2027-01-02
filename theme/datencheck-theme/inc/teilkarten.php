@@ -1676,6 +1676,49 @@ function dct_tb_zwilling() {
 	);
 }
 
+/** „Auf dem Papier“: das Karopapier mit allen Paarungen, eingekreist ist Platz 18 gegen Platz 1. */
+function dct_tb_papier() {
+	$felder = dct_papier_felder();
+	$probe  = array_column( dct_papier_proben(), 2, 0 )[ '#' . DCT_PAPIER_PLAETZE . '-1' ] ?? '';
+	return array(
+		'titel'  => 'Auf dem Papier',
+		'rubrik' => dct_zuschauer_zahl( count( dct_papier_spiele() ) ) . ' Spiele nach dem Platz in der Tabelle',
+		'jahr'   => '',
+		'fuss'   => $probe ? 'Als Letzter gegen den Ersten: ' . lcfirst( $probe ) : '',
+		'rechts' => function ( $bild ) use ( $felder ) {
+			$k     = 30;
+			$links = 600;
+			$oben  = 15;
+			$f     = DCT_TB_FEIN;
+			$meist = max( 1, ...array_map( fn( $z ) => max( array_map( 'count', $z ) ), $felder ) );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			for ( $i = -1; $i <= 20; $i++ ) {
+				dct_tb_flaeche( $bild, 600, $oben + $i * $k, 600, 1, '#dde6e0' );
+				dct_tb_flaeche( $bild, $links + $i * $k, 0, 1, 630, '#dde6e0' );
+			}
+			foreach ( $felder as $y => $zeile ) {
+				foreach ( $zeile as $x => $liste ) {
+					$g   = $k * ( 0.4 + 0.5 * sqrt( count( $liste ) / $meist ) );
+					$von = $links + ( $x + 0.5 ) * $k - $g / 2;
+					foreach ( dct_papier_bilanz( $liste ) as $i => $z ) {
+						$b = $g * $z / count( $liste );
+						if ( $z ) {
+							dct_tb_flaeche( $bild, $von, $oben + ( $y + 0.5 ) * $k - $g / 2, $b, $g, array( '#00803c', '#b7c1ba', '#0a1210' )[ $i ] );
+						}
+						$von += $b;
+					}
+				}
+			}
+			foreach ( array( array( 18, '#ffffff' ), array( 8, '#0a1210' ) ) as list( $dick, $hex ) ) {
+				for ( $r = 0; $r < $dick * $f; $r++ ) {
+					imagearc( $bild, (int) ( ( $links + 1.5 * $k ) * $f ), (int) ( ( $oben + 18.5 * $k ) * $f ), (int) ( 58 * $f + $r - $dick * $f / 2 ), (int) ( 52 * $f + $r - $dick * $f / 2 ), 0, 360, dct_tb_farbe( $bild, $hex ) );
+				}
+			}
+		},
+		'spur'   => 2,
+	);
+}
+
 /** „Am Wetter lag es nicht“: für jedes Grad eine Säule, darunter das Thermometer. */
 function dct_tb_wetter() {
 	$grade = dct_wetter_grade();

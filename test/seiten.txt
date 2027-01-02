@@ -34,6 +34,7 @@
 /saisonvergleich/ alt
 /ihr-schon-wieder/ alt
 /wetter/ alt
+/auf-dem-papier/ alt
 /daten/ alt
 /kalender/ alt
 /kalender/24-september/ alt

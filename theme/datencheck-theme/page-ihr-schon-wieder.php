@@ -97,19 +97,15 @@ while ( have_posts() ) :
 				<p>Klaus Allofs führt die Liste an, und sein Bruder Thomas steht nicht weit dahinter. Zusammen kommen sie auf 24 Tore. Bei anderen dauerte es eine Generation: Erst traf der Vater, dann der Sohn. Die Schlotterbecks waren sogar zu dritt. Onkel Niels traf 1992 für Rostock, da waren Nico und Keven noch gar nicht geboren.</p>
 			</div>
 			<div class="striche__paare">
-				<?php foreach ( DCT_STRICHE_FAMILIE as $dct_art => $dct_paare ) : ?>
+				<?php foreach ( array_keys( DCT_STRICHE_FAMILIE ) as $dct_art ) : ?>
 				<div>
 					<h3><?php echo esc_html( $dct_art ); ?></h3>
 					<ul>
 						<?php
-						foreach ( $dct_paare as list( $dct_x, $dct_y ) ) :
-							$dct_n = array( count( $dct_alle[ $dct_x ] ?? array() ), count( $dct_alle[ $dct_y ] ?? array() ) );
-							if ( ! min( $dct_n ) ) {
-								continue;
-							}
+						foreach ( dct_striche_familie( $dct_art ) as list( $dct_x, $dct_y, $dct_nx, $dct_ny ) ) :
 							$dct_nach = substr( strrchr( $dct_x, ' ' ), 1 );
 							?>
-						<li><b><?php echo (int) array_sum( $dct_n ); ?></b> <span><strong><?php echo esc_html( substr( $dct_x, 0, -strlen( $dct_nach ) - 1 ) . ' und ' . $dct_y ); ?></strong> <small><?php echo esc_html( 2 === array_sum( $dct_n ) ? 'je ein Tor' : $dct_n[0] . ' und ' . $dct_n[1] . ' Tore' ); ?></small></span><span class="striche__beide"><?php echo dct_striche_zu( $dct_alle[ $dct_x ] ) . dct_striche_zu( $dct_alle[ $dct_y ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></span></li>
+						<li><b><?php echo (int) ( $dct_nx + $dct_ny ); ?></b> <span><strong><?php echo esc_html( substr( $dct_x, 0, -strlen( $dct_nach ) - 1 ) . ' und ' . $dct_y ); ?></strong> <small><?php echo esc_html( dct_striche_beide( $dct_nx, $dct_ny ) ); ?></small></span><span class="striche__beide"><?php echo dct_striche_zu( $dct_alle[ $dct_x ] ) . dct_striche_zu( $dct_alle[ $dct_y ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></span></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
@@ -117,7 +113,7 @@ while ( have_posts() ) :
 			</div>
 		</section>
 		<section class="striche__vereine" aria-labelledby="g-vereine">
-			<h2 class="ueberschrift" id="g-vereine">Bei jedem Verein ein anderer</h2>
+			<h2 class="ueberschrift" id="g-vereine">Für jeden Verein einer</h2>
 			<p class="unterzeile">Wer für welchen Gegner am häufigsten gegen Gladbach traf</p>
 			<?php
 			$dct_heute = array_filter( dct_striche_vereine(), fn( $v ) => in_array( $v, $dct_liga, true ), ARRAY_FILTER_USE_KEY );
@@ -125,7 +121,7 @@ while ( have_posts() ) :
 			$dct_reihe = function ( $v, $l ) {
 				list( $wer, $n ) = dct_striche_beste( $l );
 				$url             = dct_duell_url( $v );
-				return '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $v ) . '</a>' : '<span>' . esc_html( $v ) . '</span>' ) . ' <strong>' . esc_html( $wer ) . '</strong> <b>' . esc_html( $n ) . '<span class="screen-reader-text"> Tore</span></b></li>';
+				return '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $v ) . '</a>' : '<span>' . esc_html( $v ) . '</span>' ) . ' <strong>' . esc_html( $wer ) . '</strong> <b>' . esc_html( $n ) . '<span class="screen-reader-text"> ' . ( 1 === reset( $l ) ? 'Tor' : 'Tore' ) . '</span></b></li>';
 			};
 			?>
 			<ul><?php foreach ( $dct_heute as $dct_v => $dct_l ) { echo $dct_reihe( $dct_v, $dct_l ); } // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></ul>
@@ -133,7 +129,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="striche__quelle" aria-labelledby="g-quelle">
 			<h2 class="ueberschrift" id="g-quelle">So haben wir gezählt</h2>
-			<p>Alle Pflichtspiele seit dem ersten Bundesligaspiel am 14. August 1965: Bundesliga, 2. Liga, DFB-Pokal, Europapokal und Relegation. Eigentore zählen nicht, Tore im Elfmeterschießen auch nicht. Spiele aus dem Ligapokal und dem Supercup sind nicht dabei.</p>
+			<p>Alle Pflichtspiele seit dem ersten Bundesligaspiel am 14. August 1965: Bundesliga, 2. Liga, DFB-Pokal, Europapokal und Relegation. Eigentore zählen nicht, Tore im Elfmeterschießen auch nicht. Spiele aus Ligapokal, Supercup und Weltpokal sind nicht dabei, auch nicht die beiden, die nachträglich annulliert wurden.</p>
 			<p>Die Torschützen stehen bei RSSSF und OpenLigaDB nur mit dem Nachnamen. Die Vornamen haben wir aus den Saisonartikeln über Gladbach in der italienischen Wikipedia, Spiel für Spiel nach Minute und Nachname zugeordnet. In sieben Fällen nennen die Quellen verschiedene Schützen. Dann gilt der Name aus unserem Spielbericht.</p>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?> Vornamen: <a href="https://it.wikipedia.org/wiki/Borussia_Verein_f%C3%BCr_Leibes%C3%BCbungen_1900_M%C3%B6nchengladbach_2025-2026" rel="noopener">italienische Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a></p>
 		</section>

@@ -16,7 +16,8 @@
 	const ohne = ( t ) => t.normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().replace( /[øłıđðæßþ]/g, ( z ) => SONDER[ z ] ).replace( /[^a-z0-9]+/g, ' ' ).trim();
 	const mitE = ( t ) => ohne( t.normalize( 'NFC' ).replace( /[äöü]/gi, ( z ) => ( { ä: 'ae', ö: 'oe', ü: 'ue' } )[ z.toLowerCase() ] ) );
 	const id = ( t ) => mitE( t ).replaceAll( ' ', '-' );
-	const leute = d.leute.map( ( [ name, roh ] ) => ( { name, a: ` ${ ohne( name ) }`, b: ` ${ mitE( name ) }`, tore: Array.from( { length: roh.length / 3 }, ( _, i ) => roh.slice( 3 * i, 3 * i + 3 ) ) } ) );
+	const AUCH = { Chicharito: 'Javier Hernández' }; // Hier hilft auch der Nachname nicht.
+	const leute = d.leute.map( ( [ name, roh ] ) => ( { name, nach: ohne( name ).split( ' ' ).at( -1 ), nachE: mitE( name ).split( ' ' ).at( -1 ), a: ` ${ ohne( `${ name } ${ AUCH[ name ] ?? '' }` ) }`, b: ` ${ mitE( `${ name } ${ AUCH[ name ] ?? '' }` ) }`, tore: Array.from( { length: roh.length / 3 }, ( _, i ) => roh.slice( 3 * i, 3 * i + 3 ) ) } ) );
 	const heute = ( t ) => d.vereine[ d.spiele[ t[ 0 ] ][ 1 ] ][ 3 ];
 	const offen = new WeakMap();
 
@@ -67,11 +68,11 @@
 	};
 	const knopf = ( text, name ) => { const k = el( 'button', text ); k.type = 'button'; k.dataset[ name ] = ''; return k; };
 	const zeile = ( name, tore ) => {
-		const aussen = el( 'details', '', 'striche__mann' ), kopf = el( 'summary' ), b = el( 'b', tore.length ), wer = el( 'span', '', 'striche__wer' );
+		const aussen = el( 'details', '', 'striche__mann' ), kopf = el( 'summary' ), b = el( 'b', tore.length ), wer = el( 'span', '', 'striche__wer' ), alle = leute.find( ( l ) => l.name === name ).tore.length;
 		aussen.id = id( name );
 		aussen.dataset.name = name;
 		b.append( el( 'span', ` ${ tore.length === 1 ? 'Tor' : 'Tore' }:`, 'screen-reader-text' ) );
-		wer.append( el( 'strong', name ), ' ', el( 'small', wo( tore ) ) );
+		wer.append( el( 'strong', name ), ' ', el( 'small', `${ wo( tore ) }${ alle > tore.length ? `, insgesamt ${ alle } Tore` : '' }` ) );
 		kopf.append( b, ' ', wer, striche( tore ) );
 		aussen.append( kopf );
 		offen.set( aussen, { name, tore } );
@@ -97,18 +98,24 @@
 			status.textContent = '';
 			return;
 		}
-		const da = [];
-		leute.forEach( ( l ) => {
-			if ( nur ? l.name !== nur : a.length > 1 && ! l.a.includes( ` ${ a }` ) && ! l.b.includes( ` ${ b }` ) && ! ( a.length > 3 && ( l.a.includes( a ) || l.b.includes( b ) ) ) ) return;
-			const tore = v ? l.tore.filter( ( t ) => heute( t ) === v ) : l.tore;
-			if ( tore.length ) da.push( [ l.name, tore ] );
+		const suche = ( passt ) => leute.flatMap( ( l ) => {
+			const tore = ! passt( l ) ? [] : v ? l.tore.filter( ( t ) => heute( t ) === v ) : l.tore;
+			return tore.length ? [ [ l.name, tore ] ] : [];
 		} );
+		// Jedes Wort muss am Anfang eines Namens stehen, die Reihenfolge ist egal. Ab vier Buchstaben reicht auch ein Stück aus der Mitte.
+		const worte = ( t, q ) => q.split( ' ' ).every( ( w ) => t.includes( ` ${ w }` ) ) || ( a.length > 3 && t.includes( q ) );
+		let da = suche( ( l ) => nur ? l.name === nur : a.length < 2 || worte( l.a, a ) || worte( l.b, b ) ), verwandt = false;
+		// „Reinhard Libuda“ steht als Stan in der Liste: Passt der ganze Name nicht, hilft der Nachname.
+		if ( ! da.length && ! nur && a.includes( ' ' ) ) {
+			for ( const i of [ -1, 0 ] ) if ( ! da.length ) da = suche( ( l ) => l.nach.length > 2 && ( a.split( ' ' ).at( i ) === l.nach || b.split( ' ' ).at( i ) === l.nachE ) );
+			verwandt = da.length > 0;
+		}
 		if ( v ) da.sort( ( x, y ) => y[ 1 ].length - x[ 1 ].length );
 		const zeilen = ( alles ? da : da.slice( 0, ZUERST ) ).map( ( x ) => zeile( ...x ) );
 		liste.replaceChildren( ...zeilen );
 		if ( da.length > zeilen.length ) { const k = knopf( `Alle ${ zahl( da.length ) } zeigen`, 'alle' ); liste.append( k ); }
 		const summe = da.reduce( ( s, x ) => s + x[ 1 ].length, 0 ), fund = v ? d.vereine.find( ( x ) => x[ 0 ] === v )[ 1 ].slice( 6 ) : '';
-		const text = nur ? '' : ! da.length ? ( v ? `So einen Torschützen gab es für ${ fund } nicht.` : 'Einen Torschützen mit diesem Namen gab es seit 1965 nicht.' ) : a.length > 1 ? `${ zahl( da.length ) } Spieler gefunden, zusammen ${ zahl( summe ) } ${ summe === 1 ? 'Tor' : 'Tore' }.` : `Für ${ fund } ${ da.length === 1 ? 'traf nur ein Spieler, ' : `trafen ${ zahl( da.length ) } Spieler, zusammen ` }${ mal( summe ) }.`;
+		const text = nur ? '' : ! da.length ? ( v ? `So einen Torschützen gab es für ${ fund } nicht.` : 'Dazu finden wir keinen Torschützen. Versuch es nur mit dem Nachnamen.' ) : verwandt ? `So finden wir niemanden, aber ${ da.length === 1 ? 'einen' : wort( da.length ) } Spieler mit demselben Nachnamen.` : a.length > 1 ? `${ zahl( da.length ) } Spieler gefunden, zusammen ${ zahl( summe ) } ${ summe === 1 ? 'Tor' : 'Tore' }.` : `Für ${ fund } ${ da.length === 1 ? `traf nur ein Spieler, und der ${ summe === 1 ? 'nur ' : '' }` : `trafen ${ zahl( da.length ) } Spieler, zusammen ` }${ mal( summe ) }.`;
 		// Erst ansagen, wenn das Tippen ruht.
 		merker = setTimeout( () => { status.textContent = text; }, frage ? 350 : 0 );
 	};

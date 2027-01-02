@@ -20,7 +20,7 @@ jahre = defaultdict(list)
 for z in csv.DictReader(open(sys.argv[1], encoding='utf-8')):
     reihe = [int(z[f'p{i}']) for i in range(1, 35)]
     assert all(b - a in (0, 1, 3) for a, b in zip([0] + reihe, reihe)), z['verein']
-    reihe[-1] -= abs(int(z['punktabzug'] or 0))
+    reihe = [p - abs(int(z['punktabzug'] or 0)) for p in reihe]  # Kaiserslautern begann 2003/04 mit drei Minuspunkten.
     z['verein'] = z['verein'].replace('Hamburg', 'HSV')
     if z['verein'] not in nummer:
         nummer[z['verein']] = 90000 + sum(k >= 90000 for k in namen) + 1

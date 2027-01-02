@@ -1782,15 +1782,16 @@ for ( const s of liste( 'WETTER' ) ) {
 	melde( ! zu && roh.length > 100 && glatt( await p.textContent( '.wetter__stand' ) ) === roh, `${ s }: Skript und Server schreiben denselben Stand (${ roh })` );
 	const tafel = await p.$$eval( '.wetter__tafel tbody tr', ( l ) => l.map( ( z ) => [ ...z.children ].map( ( e ) => parseInt( e.textContent.replace( /\u2060/g, '' ).replace( '−', '-' ), 10 ) ) ) );
 	const WORT = { ein: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, beide: 2 };
-	const stand = () => p.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ); return { g: t( 'g' ).textContent, s: t( 's' ).textContent, gut: t( 3 ).hidden ? '' : t( 3 ).textContent, schlimm: t( 4 ).hidden ? '' : t( 4 ).textContent, wege: [ ...document.querySelectorAll( '.wetter__stand a' ) ].every( ( a ) => a.pathname.startsWith( '/saison/' ) ), wert: +document.querySelector( '.wetter input' ).value, sagt: document.querySelector( '.wetter input' ).getAttribute( 'aria-valuetext' ), quer: document.documentElement.scrollWidth - innerWidth }; } );
+	const stand = () => p.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ); return { g: t( 'g' ).textContent, s: t( 's' ).textContent, p: t( 'p' ).textContent, gut: t( 3 ).hidden ? '' : t( 3 ).textContent, schlimm: t( 4 ).hidden ? '' : t( 4 ).textContent, wege: [ ...document.querySelectorAll( '.wetter__stand a' ) ].every( ( a ) => a.pathname.startsWith( '/saison/' ) ), wert: +document.querySelector( '.wetter input' ).value, sagt: document.querySelector( '.wetter input' ).getAttribute( 'aria-valuetext' ), quer: document.documentElement.scrollWidth - innerWidth }; } );
 	const falsch = [];
 	for ( const [ g, n, sieg, remis, aus ] of tafel ) {
 		await p.evaluate( ( w ) => { const e = document.querySelector( '.wetter input' ); e.value = w; e.dispatchEvent( new Event( 'input', { bubbles: true } ) ); }, g );
 		const x = await stand(), satz = glatt( x.s );
 		const zahl = ( wort ) => { const m = satz.match( new RegExp( `(\\S+) ${ wort }` ) ); return m ? WORT[ m[ 1 ] ] ?? +m[ 1 ] : 0; };
-		const allein = /und (beide Male|jedes Mal) (gewonnen|unentschieden|verloren)/.exec( satz );
+		const allein = /und (beide Male|jedes Mal|beide Spiele endeten|alle Spiele endeten) (gewonnen|unentschieden|verloren)/.exec( satz );
+		const paar = n === 1 ? `${ x.gut }${ x.schlimm }`.startsWith( 'Dieses Spiel war es' ) : ( n && remis === n ? x.gut.startsWith( 'Das eine Spiel' ) && x.schlimm.startsWith( 'Das andere Spiel' ) : ( sieg > 0 ) === x.gut.startsWith( 'Am schönsten' ) && ( aus > 0 ) === x.schlimm.startsWith( 'Am schlimmsten' ) );
 		const ist = allein ? [ 'gewonnen', 'unentschieden', 'verloren' ].map( ( w ) => w === allein[ 2 ] ? n : 0 ) : [ zahl( 'Siege?' ), zahl( 'Remis' ), zahl( 'Niederlagen?' ) ];
-		if ( x.wert !== g || ist.join() !== [ sieg, remis, aus ].join() || sieg + remis + aus !== n || ! x.wege || x.quer > 0 || ! x.g.startsWith( `${ g < 0 ? '−' : '' }${ Math.abs( g ) }°` ) || ( sieg > 0 ) !== x.gut.startsWith( 'Am schönsten' ) || ( aus > 0 ) !== !! x.schlimm || ( n > 0 && ! sieg && ! aus ) !== x.gut.startsWith( 'Dieses Spiel' ) ) falsch.push( JSON.stringify( [ g, n, sieg, remis, aus, x ] ) );
+		if ( x.wert !== g || ist.join() !== [ sieg, remis, aus ].join() || sieg + remis + aus !== n || ! x.wege || x.quer > 0 || ! x.g.startsWith( `${ g < 0 ? '−' : '' }${ Math.abs( g ) }°` ) || ! paar || ( n >= 10 ) !== glatt( x.p ).startsWith( `Das sind ${ Math.round( 100 * sieg / n ) } Prozent Siege, über alle Spiele sind es ` ) ) falsch.push( JSON.stringify( [ g, n, sieg, remis, aus, x ] ) );
 	}
 	melde( tafel.length > 40 && ! falsch.length, `${ s }: Jedes Grad sagt dasselbe wie die Tabelle (${ falsch.slice( 0, 2 ).join( ' ' ) || tafel.length })` );
 	const letztes = tafel[ tafel.length - 1 ][ 0 ];
@@ -1811,6 +1812,64 @@ for ( const s of liste( 'WETTER' ) ) {
 		await p.goto( 'about:blank' );
 		await p.goto( BASIS + s + raute, { waitUntil: 'load' } );
 		melde( ( await stand() ).wert === soll, `${ s }${ raute }: Der Link führt zu ${ soll } Grad` );
+	}
+	const oben = await p.evaluate( () => document.querySelector( '.wetter__rohr' ).getBoundingClientRect().top );
+	await p.goto( 'about:blank' );
+	await p.goto( BASIS + s + '#grad-30', { waitUntil: 'load' } );
+	const da = await p.evaluate( () => [ scrollY, document.querySelector( '.wetter__saeulen' ).getBoundingClientRect().top, innerHeight ] );
+	melde( oben > 300 && da[ 0 ] > 300 && da[ 1 ] > 0 && da[ 1 ] < da[ 2 ] - 200, `${ s }#grad-30: Der Link landet beim Thermometer (${ da.map( Math.round ) })` );
+	melde( await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Gespeichert wird nichts` );
+	await p.close();
+}
+// Auf dem Papier: In jedem der 324 Felder passen Satz und Liste zusammen. Auswahl, Tippen ins Bild, Beispiele und Link führen zum selben Feld.
+for ( const s of liste( 'PAPIER' ) ) {
+	const glatt = ( t ) => t.replace( /\u2060/g, '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const stand = ( x ) => x.evaluate( () => ( { satz: document.querySelector( '[data-zeigt="s"]' ).textContent, zeilen: [ ...document.querySelectorAll( '[data-zeigt="l"] li' ) ].map( ( l ) => `${ l.className } ${ l.textContent } ${ l.querySelector( 'a' )?.pathname }` ).join( ' | ' ) } ) );
+	const ohne = await seite( { viewport: { width: 390, height: 844 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s, { waitUntil: 'load' } );
+	const roh = await stand( ohne ), zu = await ohne.locator( '.papier .mit-js >> visible=true' ).count(), alle = +glatt( await ohne.textContent( '.papier .titelkopf__satz' ) ).match( /([\d.]+) Bundesligaspiele/ )[ 1 ].replace( '.', '' );
+	await ohne.close();
+	const p = await seite( { viewport: { width: 390, height: 844 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const mit = await stand( p );
+	melde( ! zu && glatt( mit.satz ) === glatt( roh.satz ) && glatt( mit.zeilen ) === glatt( roh.zeilen ), `${ s }: Skript und Server schreiben dasselbe (${ glatt( roh.satz ) })` );
+	const lauf = await p.evaluate( () => {
+		const WORT = { ein: 1, eine: 1, einmal: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12 }, zahl = ( t, muster ) => { const m = t.match( muster ); return m ? WORT[ m[ 1 ] ] ?? parseInt( m[ 1 ], 10 ) : 0; };
+		const wir = document.querySelector( '[data-platz="wir"]' ), die = document.querySelector( '[data-platz="die"]' ), falsch = [], wege = [];
+		let n = 0;
+		for ( let w = 1; w < 19; w++ ) for ( let g = 1; g < 19; g++ ) {
+			wir.value = w; wir.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			die.value = g; die.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			const mehr = document.querySelector( '[data-mehr]' ); if ( ! mehr.hidden ) mehr.click();
+			const satz = document.querySelector( '[data-zeigt="s"]' ).textContent, l = [ ...document.querySelectorAll( '[data-zeigt="l"] li' ) ], f = document.querySelector( '.papier__feld' ).style;
+			const ist = [ 's', 'u', 'n' ].map( ( k ) => l.filter( ( z ) => z.className === `ist-${ k }` ).length ), soll = [ zahl( satz, /(\S+) Siege?/ ), zahl( satz, /(\S+) Remis/ ), zahl( satz, /(\S+) Niederlagen?/ ) ], mal = satz.includes( 'einmal' ) ? 1 : zahl( satz, /spielte Gladbach (\S+?)-?mal/ );
+			n += l.length;
+			wege.push( ...l.map( ( z ) => z.querySelector( 'a' )?.pathname ) );
+			if ( ist.join() !== soll.join() || mal !== l.length || +f.getPropertyValue( '--x' ) !== g || +f.getPropertyValue( '--y' ) !== w || l.some( ( z ) => { const [ a, b ] = z.textContent.split( ' ' )[ 0 ].split( ':' ).map( Number ); return z.className !== `ist-${ a > b ? 's' : a < b ? 'n' : 'u' }`; } ) ) falsch.push( `${ w }-${ g } ${ satz } ${ l.length }` );
+		}
+		return { n, falsch: falsch.slice( 0, 3 ), wege };
+	} );
+	melde( lauf.n === alle && ! lauf.falsch.length, `${ s }: Alle 324 Felder stimmen, zusammen ${ lauf.n } von ${ alle } Spielen ${ lauf.falsch.join( ' | ' ) }` );
+	const probe = lauf.wege.filter( Boolean ).filter( ( w, i, l ) => i % Math.ceil( l.length / 12 ) === 0 ), tot = [];
+	for ( const w of probe ) { const r = await p.request.get( BASIS + w, { maxRedirects: 0 } ); if ( r.status() !== 200 ) tot.push( `${ w } ${ r.status() }` ); }
+	melde( probe.length > 5 && ! tot.length, `${ s }: Die Spielberichte gibt es (${ tot.join( ' ' ) || probe.length })` );
+	const k = ( await p.locator( '.papier__feld' ).boundingBox() ).width / 19, wo = () => p.evaluate( () => [ location.hash, document.querySelector( '[data-platz="wir"]' ).value, document.querySelector( '[data-platz="die"]' ).value ].join( ' ' ) );
+	await p.click( '.papier__feld', { position: { x: 1.5 * k, y: 18.5 * k } } );
+	await p.waitForTimeout( 600 );
+	melde( await wo() === '#18-1 18 1' && /Achtzehnter .*gegen den Ersten/.test( glatt( await p.textContent( '.papier__status' ) ) ), `${ s }: Tippen ins Bild wählt das Feld und sagt es an (${ await wo() })` );
+	await p.click( '.papier__proben a' );
+	await p.waitForTimeout( 300 );
+	const ziel = await p.getAttribute( '.papier__proben a', 'href' );
+	melde( await wo() === `${ ziel } ${ ziel.slice( 1 ).replace( '-', ' ' ) }` && ( await p.textContent( '.papier__status' ) ).length > 20, `${ s }: Das Beispiel führt zu ${ await wo() }` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img', { timeout: 8000 } );
+	melde( await p.evaluate( () => document.querySelector( 'dialog[open] img' ).naturalHeight === 1350 ), `${ s }: Als Bild` );
+	const anfang = mit.satz;
+	for ( const [ raute, soll ] of [ [ '#7-3', /^Als Siebter .*den Dritten/ ], [ '#9-9', /Neunter .*den Neunten/ ], [ '#19-1', null ], [ '#0-4', null ], [ '#quatsch', null ] ] ) {
+		await p.goto( 'about:blank' );
+		await p.goto( BASIS + s + raute, { waitUntil: 'load' } );
+		const satz = ( await stand( p ) ).satz;
+		melde( soll ? soll.test( satz ) : satz === anfang, `${ s }${ raute }: ${ satz }` );
 	}
 	melde( await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Gespeichert wird nichts` );
 	await p.close();
@@ -1858,7 +1917,15 @@ for ( const s of liste( 'STRICHE' ) ) {
 	const [ ue, u, nur, keiner, leer ] = [ await stand( 'müller' ), await stand( 'Muller' ), await stand( 'mueller' ), await stand( 'qqqq' ), await stand( '' ) ];
 	const namen = ( x ) => x.da.map( ( e ) => e.name ).join();
 	melde( ue.da.length > 8 && namen( ue ) === namen( u ) && namen( ue ) === namen( nur ) && ue.da[ 0 ].name === 'Gerd Müller' && /^\d+ Spieler gefunden, zusammen \d+ Tore\.$/.test( ue.text ), `${ s }: „müller“, „Muller“ und „mueller“ finden dieselben (${ ue.text })` );
-	melde( ! keiner.da.length && keiner.text.includes( 'gab es seit 1965 nicht' ) && namen( leer ) === roh.map( ( e ) => e.name ).join() && ! leer.text, `${ s }: Unbekannter Name, danach wieder die ganze Liste (${ keiner.text })` );
+	melde( ! keiner.da.length && keiner.text.includes( 'finden wir keinen Torschützen' ) && namen( leer ) === roh.map( ( e ) => e.name ).join() && ! leer.text, `${ s }: Unbekannter Name, danach wieder die ganze Liste (${ keiner.text })` );
+	const [ stan, um, mitte ] = [ await stand( 'Reinhard Libuda' ), await stand( 'kirsten ulf' ), await stand( 'Max Kirsten' ) ];
+	melde( stan.da[ 0 ]?.name === 'Stan Libuda' && stan.text === 'So finden wir niemanden, aber einen Spieler mit demselben Nachnamen.' && namen( um ) === 'Ulf Kirsten' && namen( mitte ) === 'Ulf Kirsten', `${ s }: Ein anderer Vorname führt über den Nachnamen zum Spieler, die Reihenfolge ist egal (${ stan.text } ${ namen( um ) } ${ namen( mitte ) })` );
+	await p.fill( '#g-name', '' );
+	await p.selectOption( '#g-verein', { label: 'Düsseldorf' } );
+	const allofs = ( await stand( 'allofs klaus' ) ).da[ 0 ];
+	melde( allofs.kopf.startsWith( '6 Tore' ) && glatt( allofs.kopf ).includes( 'insgesamt 15 Tore' ), `${ s }: Bei einem Verein steht dabei, wie viele es insgesamt sind (${ glatt( allofs?.kopf ?? '' ) })` );
+	await p.selectOption( '#g-verein', '' );
+	await stand( '' );
 	melde( [ ue, u, nur, keiner ].every( ( x ) => ! x.hash ) && await p.evaluate( () => ! localStorage.length && ! sessionStorage.length ), `${ s }: Was jemand eintippt, steht weder in der Adresse noch im Speicher` );
 	await p.click( '#klaus-allofs summary' );
 	await p.waitForTimeout( 200 );

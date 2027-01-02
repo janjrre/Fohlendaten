@@ -28,7 +28,7 @@ const AUSSEN = /^\/(wp-admin|wp-login\.php|wp-json|wp-comments-post\.php|xmlrpc\
 // Kommen hier zufällige oder vom Tag abhängige Seiten heraus, zählt nur, dass sie antworten.
 const ZUFALL = /^\/(saison|gladbacher)\/zufall\/?$/;
 // Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“, eine Minute, ein Spielstand wie „#45-2-1“ oder ein Spiel im Tippspiel.
-const ZUSTAND = /=|^(top|grad-(minus-)?\d+|spiel-\d+|\d+(-\d-\d(-[ha])?|_.*)?)$/;
+const ZUSTAND = /=|^(top|grad-(minus-)?\d+|spiel-\d+|\d+-\d+|\d+(-\d-\d(-[ha])?|_.*)?)$/;
 
 const seiten = new Map(), dateien = new Map(), anker = [], funde = new Map(), titel = new Map(), warten = [], hinweise = new Map(), aussen = new Map(), stoerungen = [];
 const ohneSchluessel = text => VORSCHAU ? text.replaceAll( VORSCHAU, '…' ) : text;

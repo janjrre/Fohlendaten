@@ -7,14 +7,22 @@ Aufruf: php werkzeuge/wetter.php <WordPress-Ordner> > spiele.json
           https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/
   Im Ordner liegen danach die geladenen Stationen. Für neue Spiele vorher die Dateien *_akt.zip, hist.html und akt.html löschen.
 
-Je Tag: [Ort der Station, Kilometer, Höchsttemperatur * 10, Regen in mm * 10, Schnee in cm, stärkste Böe in km/h, Sonnenstunden * 10, [Ort für Schnee, Böe, Sonne oder -1]]
+          und stündliche Niederschläge, https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/
+
+Je Tag: [Ort der Station, Kilometer, Höchsttemperatur * 10, Regen in mm * 10, Schnee in cm, stärkste Böe in km/h, Sonnenstunden * 10, [Ort für Schnee, Böe, Sonne oder -1] oder null,
+         [Ort für die Stundenwerte oder -1, Regen von 0 bis 24 Uhr * 10, Regen in den Stunden des Spiels * 10, von, bis (Uhrzeit)]]
+Der Tageswert für den Regen läuft bis zum nächsten Morgen (05:51 bis 05:50 UTC). Wann es geregnet hat, sagen erst die Stundenwerte ab 1995, die Anstoßzeit ist seit 2009 bekannt.
 Nur Spiele in Deutschland. Temperatur und Regen kommen von derselben Station, höchstens 45 Kilometer vom Spielort entfernt.
 Wind, Schnee und Sonne misst nicht jede, dann gilt die nächste mit ähnlicher Höhe, die es tut.
 """
-import io, json, math, os, pathlib, re, sys, time, urllib.request, zipfile
+import datetime, io, json, math, os, pathlib, re, sys, time, urllib.request, zipfile
+from zoneinfo import ZoneInfo
 
 THEME = pathlib.Path(__file__).parent.parent / 'theme/datencheck-theme/daten'
 DWD = 'https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/'
+STUNDE = 'https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/'
+BERLIN, UTC = ZoneInfo('Europe/Berlin'), datetime.timezone.utc
+OHNE_WIND = {'Berlin-Alexanderplatz'}  # misst dort regelmäßig anderthalbmal so viel wie alle Nachbarn
 MITTE, ERDE = (51.1854, 6.4417), 6371.0088
 NEUTRAL = {'rheinstadion': 'Düsseldorf', 'duesseldorf': 'Düsseldorf', 'olympia-berlin': 'Berlin', 'gruenwalder': 'München', 'nuernberg': 'Nürnberg', 'muengersdorf-alt': 'Köln',
            'grotenburg': 'Krefeld', 'parkstadion': 'Gelsenkirchen', 'volkspark-alt': 'Hamburg', 'rosenau': 'Augsburg', 'wald-alt': 'Frankfurt', 'wildpark': 'Karlsruhe',
@@ -81,9 +89,48 @@ def werte(nr):
     return gelesen[nr]
 
 
+rfrueher = {}
+for nr, teil in re.findall(r'RR_(\d{5})_(\d{8}_\d{8})_hist\.zip', lade(STUNDE + 'historical/', 'r_hist.html').decode('latin1')):
+    rfrueher.setdefault(nr, set()).add(teil)
+rzuletzt = set(re.findall(r'RR_(\d{5})_akt\.zip', lade(STUNDE + 'recent/', 'r_akt.html').decode('latin1')))
+(ordner / 'r').mkdir(exist_ok=True)
+spiele = json.load(open(sys.argv[1]))
+# Nur die Stunden der Spieltage und des Abends davor behalten, sonst wird es zu viel.
+gesucht = {(datetime.datetime.strptime(str(s[0]), '%Y%m%d') - datetime.timedelta(days=i)).strftime('%Y%m%d') for s in spiele for i in (0, 1)}
+regen = {}
+
+
+def stunden(nr):
+    """Regen je Stunde, Schlüssel JJJJMMTTHH in UTC. Die Stunde 15 reicht von 13:51 bis 14:50 Uhr, das sind im Winter ungefähr 15 bis 16 Uhr in Deutschland."""
+    if nr not in regen:
+        regen[nr] = {}
+        for adresse, datei in [(f'{STUNDE}historical/stundenwerte_RR_{nr}_{t}_hist.zip', f'r/{nr}_{t}.zip') for t in sorted(rfrueher.get(nr, ()))] + ([(f'{STUNDE}recent/stundenwerte_RR_{nr}_akt.zip', f'r/{nr}_a.zip')] if nr in rzuletzt else []):
+            daten = lade(adresse, datei)
+            if daten:
+                with zipfile.ZipFile(io.BytesIO(daten)) as z:
+                    zeilen = z.read(next(n for n in z.namelist() if n.startswith('produkt'))).decode('latin1').splitlines()
+                spalte = [k.strip() for k in zeilen[0].split(';')].index('R1')
+                for r in zeilen[1:]:
+                    r = r.split(';')
+                    if (t := r[1].strip())[:8] in gesucht and float(r[spalte]) >= 0:
+                        regen[nr][t] = float(r[spalte])
+    return regen[nr]
+
+
+def menge(nr, von, bis):
+    """Regen zwischen zwei Zeitpunkten, in ganzen Stunden gemessen: Liter, erste und letzte Uhrzeit. None, wenn eine Stunde fehlt."""
+    s = datetime.datetime.fromtimestamp((von + 540) // 3600 * 3600 + 3600, UTC)
+    liste = []
+    while s.timestamp() - 3600 - 540 < bis:
+        liste.append(s)
+        s += datetime.timedelta(hours=1)
+    w = [stunden(nr).get(x.strftime('%Y%m%d%H')) for x in liste]
+    return None if None in w else (sum(w), (liste[0] - datetime.timedelta(hours=1)).astimezone(BERLIN).hour, liste[-1].astimezone(BERLIN).hour)
+
+
 orte = json.loads((THEME / 'landkarte.json').read_text())['orte'] | {'Mönchengladbach': [0, 0, 1]}
 namen, tage, fehlt = [], {}, []
-for tag, stadt, stadion in json.load(open(sys.argv[1])):
+for tag, stadt, stadion, anstoss in spiele:
     stadt = NEUTRAL.get(stadion, STADT.get(stadt, stadt))
     if stadt not in orte or not orte[stadt][2]:
         continue  # im Ausland
@@ -95,11 +142,13 @@ for tag, stadt, stadion in json.load(open(sys.argv[1])):
         continue
     km, s, w = hier
     w, woher = dict(w), {}
+    if s[6] in OHNE_WIND:
+        w['FX'] = None
     for _, andere in nah[:40]:
         if None not in (w['SHK_TAG'], w['FX'], w['SDK']):
             break
         if abs(andere[3] - s[3]) <= 150 and (dort := werte(andere[0]).get(tag)):
-            for k in [k for k, x in w.items() if x is None and dort[k] is not None]:
+            for k in [k for k, x in w.items() if x is None and dort[k] is not None and not (k == 'FX' and andere[6] in OHNE_WIND)]:
                 w[k], woher[k] = dort[k], andere[6]
     for name in (s[6], *woher.values()):
         if name not in namen:
@@ -108,6 +157,21 @@ for tag, stadt, stadion in json.load(open(sys.argv[1])):
     tage[tag] = [namen.index(s[6]), round(km), zahl(w['TXK'], 10), zahl(w['RSK'], 10), zahl(w['SHK_TAG']), zahl(w['FX'], 3.6), zahl(w['SDK'], 10)]
     if woher:
         tage[tag].append([namen.index(woher[k]) if k in woher else -1 for k in ('SHK_TAG', 'FX', 'SDK')])
+    if tag >= 19950901:
+        null = datetime.datetime.strptime(str(tag), '%Y%m%d').replace(tzinfo=BERLIN)
+        # Zuerst die Station selbst, dann die Nachbarn in ähnlicher Höhe, höchstens 20 Kilometer vom Spielort.
+        for andere in [s] + [x for k, x in nah if k <= 20 and x is not s and abs(x[3] - s[3]) <= 150]:
+            ganz = menge(andere[0], null.timestamp(), (null + datetime.timedelta(days=1)).timestamp() - 1000)
+            if ganz:
+                if andere is not s and andere[6] not in namen:
+                    namen.append(andere[6])
+                if not woher:
+                    tage[tag].append(None)
+                tage[tag].append([-1 if andere is s else namen.index(andere[6]), zahl(ganz[0], 10)])
+                if anstoss:
+                    spiel = menge(andere[0], anstoss, anstoss + 110 * 60)
+                    tage[tag][8] += [zahl(spiel[0], 10), spiel[1], spiel[2] or 24]
+                break
 aus = {'stand': max(tage), 'orte': namen, 'tage': dict(sorted(tage.items()))}
 (THEME / 'wetter.json').write_text(json.dumps(aus, ensure_ascii=False, separators=(',', ':')))
 print(len(tage), 'Spiele,', len(namen), 'Stationen, ohne Werte:', fehlt)

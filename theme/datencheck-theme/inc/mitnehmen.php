@@ -32,12 +32,12 @@ function dct_csv_dateien() {
 		'ligaspiele'       => array(
 			'name'    => 'Ligaspiele seit 1965',
 			'reiter'  => 'Ligaspiele',
-			'text'    => 'Jedes Spiel in der Bundesliga und in der 2. Liga, mit dem Tabellenplatz danach. Diese Datei wächst nach jedem Spieltag.',
+			'text'    => 'Jedes Spiel in der Bundesliga und in der 2. Liga, mit dem Tabellenplatz davor und danach. Diese Datei wächst nach jedem Spieltag.',
 			'von'     => 1965,
 			'bis'     => 0,
 			'quelle'  => $rsssf . ', ab 2008/09 OpenLigaDB',
 			'lizenz'  => 'odbl',
-			'spalten' => array( 'Saison' => $saison, 'Liga' => 'Bundesliga oder 2. Bundesliga', 'Nr' => 'das wievielte Ligaspiel der Saison', 'Datum' => $datum, 'Ort' => $ort, 'Gegner' => 'Kurzname', 'Tore' => 'Tore von Gladbach', 'Gegentore' => 'Tore des Gegners', 'Ausgang' => 'Sieg, Remis oder Niederlage', 'Platz danach' => 'Tabellenplatz nach diesem Spieltag', 'Anmerkung' => 'nur beim Spiel mit dem Pfostenbruch' ),
+			'spalten' => array( 'Saison' => $saison, 'Liga' => 'Bundesliga oder 2. Bundesliga', 'Nr' => 'das wievielte Ligaspiel der Saison', 'Datum' => $datum, 'Ort' => $ort, 'Gegner' => 'Kurzname', 'Tore' => 'Tore von Gladbach', 'Gegentore' => 'Tore des Gegners', 'Ausgang' => 'Sieg, Remis oder Niederlage', 'Platz danach' => 'Tabellenplatz nach diesem Spieltag', 'Anmerkung' => 'nur beim Spiel mit dem Pfostenbruch', 'Platz davor' => 'Tabellenplatz vor diesem Spieltag, beim ersten Spiel leer', 'Platz Gegner davor' => 'Tabellenplatz des Gegners vor diesem Spieltag' ),
 			'formel'  => array( '=ZÄHLENWENNS(E:E;"Heim";F:F;"Bayern";I:I;"Sieg")', 'Heimsiege gegen die Bayern', fn( $z ) => 'Heim' === $z[4] && 'Bayern' === $z[5] && 'Sieg' === $z[8], -1 ),
 		),
 		'pokal-und-europa' => array(
@@ -125,7 +125,7 @@ function dct_csv_dateien() {
 			'bis'     => 0,
 			'quelle'  => 'Deutscher Wetterdienst (umgerechnet und gerundet), ' . $rsssf . ', Wikipedia und OpenLigaDB',
 			'lizenz'  => 'odbl',
-			'spalten' => array( 'Saison' => $saison, 'Wettbewerb' => 'Bundesliga, DFB-Pokal, UEFA-Cup und so weiter', 'Datum' => $datum, 'Ort' => 'Heim, Auswärts oder Neutral', 'Gegner' => 'Kurzname', 'Tore' => 'Tore von Gladbach', 'Gegentore' => 'Tore des Gegners', 'Ausgang' => 'Sieg, Remis oder Niederlage, auch im Pokal ohne das Elfmeterschießen', 'Grad' => 'Höchsttemperatur des Tages in Grad Celsius, mit Komma', 'Regen' => 'Liter je Quadratmeter am ganzen Tag, geschmolzener Schnee zählt mit', 'Schnee' => 'Zentimeter, so hoch lag er am Morgen', 'Böe' => 'stärkste des Tages in km/h', 'Sonne' => 'Stunden mit Sonnenschein', 'Station' => 'hier wurden Temperatur und Regen gemessen, Schnee, Wind und Sonne manchmal an der nächsten, die das misst', 'Entfernung' => 'von der Stadtmitte zur Station, in Kilometern' ),
+			'spalten' => array( 'Saison' => $saison, 'Wettbewerb' => 'Bundesliga, DFB-Pokal, UEFA-Cup und so weiter', 'Datum' => $datum, 'Ort' => 'Heim, Auswärts oder Neutral', 'Gegner' => 'Kurzname', 'Tore' => 'Tore von Gladbach', 'Gegentore' => 'Tore des Gegners', 'Ausgang' => 'Sieg, Remis oder Niederlage, auch im Pokal ohne das Elfmeterschießen', 'Grad' => 'Höchsttemperatur des Tages in Grad Celsius, mit Komma', 'Regen' => 'Liter je Quadratmeter vom Morgen bis zum nächsten Morgen, geschmolzener Schnee zählt mit', 'Schnee' => 'Zentimeter, so hoch lag er am Morgen', 'Böe' => 'stärkste des Tages in km/h', 'Sonne' => 'Stunden mit Sonnenschein', 'Station' => 'hier wurden Temperatur und Regen gemessen, Schnee, Wind und Sonne manchmal an der nächsten, die das misst', 'Entfernung' => 'von der Stadtmitte zur Station, in Kilometern', 'Regen bis Mitternacht' => 'nur der Regen am Spieltag selbst, seit 1995, wo es Stundenwerte gibt', 'Regen im Spiel' => 'Liter je Quadratmeter in den Stunden des Spiels, seit 2009', 'Ab Uhr' => 'Beginn der ersten dieser Stunden', 'Bis Uhr' => 'Ende der letzten' ),
 			'formel'  => array( '=ZÄHLENWENNS(I:I;">=30";H:H;"Sieg")', 'Siege bei 30 Grad und mehr', fn( $z ) => $z[8] >= 30 && 'Sieg' === $z[7], -1 ),
 		),
 	);
@@ -151,10 +151,12 @@ function dct_csv_zeilen( $kurz ) {
 	$ort = array( 'Auswärts', 'Heim', 'Neutral' );
 	switch ( $kurz ) {
 		case 'ligaspiele':
+			$papier = dct_papier_alle();
 			foreach ( dct_wostand() as $z ) {
 				foreach ( $z['s'] as $i => $s ) {
 					$tag   = dct_tag_iso( $s['datum'] );
-					$aus[] = array( dct_csv_saison( $z['j'] ), 1 === $z['l'] ? 'Bundesliga' : '2. Bundesliga', $i + 1, $tag, $ort[ (int) $s['heim'] ], $s['gegner'], $s['tore'], $s['gegen'], dct_csv_ausgang( $s['tore'], $s['gegen'] ), $z['p'][ $i ], '1971-04-03' === $tag ? 'nach dem Pfostenbruch so gewertet, auf dem Platz 1:1' : '' );
+					$davor = $papier[ dct_tag( $s['datum'] ) ] ?? array();
+					$aus[] = array( dct_csv_saison( $z['j'] ), 1 === $z['l'] ? 'Bundesliga' : '2. Bundesliga', $i + 1, $tag, $ort[ (int) $s['heim'] ], $s['gegner'], $s['tore'], $s['gegen'], dct_csv_ausgang( $s['tore'], $s['gegen'] ), $z['p'][ $i ], '1971-04-03' === $tag ? 'nach dem Pfostenbruch so gewertet, auf dem Platz 1:1' : '', $davor['wir'] ?? '', $davor['die'] ?? '' );
 				}
 			}
 			break;
@@ -223,7 +225,7 @@ function dct_csv_zeilen( $kurz ) {
 		case 'wetter':
 			$liga = array_column( dct_wostand(), 'l', 'j' );
 			foreach ( dct_wetter_spiele() as $s ) {
-				$aus[] = array( dct_csv_saison( $s['saison'] ), $s['pokal'] ? $s['wett'] : ( 1 === ( $liga[ $s['saison'] ] ?? 1 ) ? 'Bundesliga' : '2. Bundesliga' ), dct_tag_iso( $s['datum'] ), $ort[ $s['platz'] ], $s['gegner'], $s['tore'], $s['gegen'], dct_csv_ausgang( $s['tore'], $s['gegen'] ), (float) $s['tx'], (float) $s['rr'], $s['sh'] ?? '', $s['fx'] ?? '', null === $s['sd'] ? '' : (float) $s['sd'], $s['ort'], $s['km'] );
+				$aus[] = array( dct_csv_saison( $s['saison'] ), $s['pokal'] ? $s['wett'] : ( 1 === ( $liga[ $s['saison'] ] ?? 1 ) ? 'Bundesliga' : '2. Bundesliga' ), dct_tag_iso( $s['datum'] ), $ort[ $s['platz'] ], $s['gegner'], $s['tore'], $s['gegen'], dct_csv_ausgang( $s['tore'], $s['gegen'] ), (float) $s['tx'], (float) $s['rr'], $s['sh'] ?? '', $s['fx'] ?? '', null === $s['sd'] ? '' : (float) $s['sd'], $s['ort'], $s['km'], $s['rg'] ?? '', $s['rs'] ?? '', null === $s['rs'] ? '' : $s['ab'], null === $s['rs'] ? '' : $s['bis'] );
 			}
 			break;
 	}

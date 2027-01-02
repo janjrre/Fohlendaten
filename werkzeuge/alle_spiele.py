@@ -39,6 +39,13 @@ DFB = {
     (1998, 'H', 'SC Freiburg'): '1998-11-22', (1999, 'A', '1. FC Nurnberg'): '2000-05-26', (2004, 'A', 'Arminia Bielefeld'): '2004-08-08',
     (2007, 'A', 'VfL Osnabruck'): '2008-02-24',  # so in der zweiten Liste und im Saisonartikel der italienischen Wikipedia
 }
+# Punktabzüge mit dem Tag, von dem an sie in der Tabelle standen. Dresden und Kaiserslautern begannen die Saison damit
+# (dynamo-dresden.de „Minus vier, na und“, uefa.com vom 27. März 2003), Koblenz bekam am 24. April 2008 acht Punkte
+# abgezogen, am 8. Mai 2008 wurden es sechs (kicker.de).
+ABZUG = {
+    1993: {'Dynamo Dresden': [('1993-07-01', 4)]}, 2003: {'1. FC Kaiserslautern': [('2003-07-01', 3)]},
+    2007: {'TuS Koblenz': [('2008-04-24', 8), ('2008-05-08', 6)]},
+}
 # Hier steht bei RSSSF nur der erste Tag jeder Runde. Den Tag des Spiels nennt die zweite Liste.
 NUR_RUNDE = {1999}
 SP = re.compile(r'^\s{0,3}(\S.*?)(?:\s+|(?<=[a-z])(?=1\d))(\d{1,2})\s*[-:]\s*(\d{1,2})\s+(\S.*)$')
@@ -108,6 +115,8 @@ def tabelle(spiele, jahr, bis=None):
         if bis and d > bis: continue
         for t, g, q in ((h, x, y), (a, y, x)):
             z = e[t]; z[0] += (3 if jahr >= 1995 else 2) * (g > q) + (g == q); z[1] += g; z[2] += q; z[3] += 1
+    for t, liste in ABZUG.get(jahr, {}).items():
+        e[t][0] -= next((p for ab, p in reversed(liste) if not bis or str(bis) >= ab), 0)
     art = (lambda z: (z[0], z[1] / z[2] if z[2] else 99, z[1])) if jahr < 1969 else (lambda z: (z[0], z[1] - z[2], z[1]))
     ich = art(e[WIR])
     return 1 + sum(art(z) > ich for t, z in e.items() if t != WIR), e[WIR]
@@ -137,7 +146,7 @@ def schuetzen(kl, daheim, heim, gast):
 def date_min(liste): return datetime.date.fromisoformat(min(x['d'] for x in liste))
 
 def main():
-    z2 = zweit(); staende = {}; alles = []; saisons = []; bericht = collections.Counter(); unsicher = []; schief = []
+    z2 = zweit(); staende = {}; partien = {}; alles = []; saisons = []; bericht = collections.Counter(); unsicher = []; schief = []
     for jahr in range(1965, 2008):
         zwei = z2[jahr]; lang = sorted({h for h, _ in zwei})
         soll, sp = rsssf(jahr)
@@ -182,11 +191,11 @@ def main():
             a, b = tabelle(gut, jahr, t)[0], tabelle(zwei, jahr, t)[0]; bericht['tage'] += 1; bericht['tage gleich'] += a == b
             w = [a] if a == b else sorted((a, b))
             if not folge or folge[-1][1] != w: folge.append([t.isoformat(), w])
-        staende[jahr] = folge
+        staende[jahr] = folge; partien[jahr] = sorted([d.isoformat(), h, a, x, y] for (h, a), (d, x, y) in gut.items())
         # Der gerechnete Platz zählt: RSSSF führt Gladbach 1968/69 als Vierten, nach dem Torquotienten war es Platz 3.
         saisons.append(dict(j=jahr, l=2 if jahr in LIGA2 else 1, p=platz, s=s, u=u, n=n, t=e[1], k=e[2], z=soll[7]))
         if (s, u, n) != tuple(soll[2:5]): schief.append((jahr, 'Bilanz', (s, u, n), soll))
     print(dict(bericht)); print('Auffällig', len(schief)); [print(' ', x) for x in schief]; print('Datum offen', len(unsicher)); [print(' ', x) for x in unsicher]
-    json.dump(dict(spiele=alles, saisons=saisons, staende=staende), open(ZIEL / 'alle_1965_2007.json', 'w'), ensure_ascii=False)
+    json.dump(dict(spiele=alles, saisons=saisons, staende=staende, partien=partien), open(ZIEL / 'alle_1965_2007.json', 'w'), ensure_ascii=False)
 
 if __name__ == '__main__': main()

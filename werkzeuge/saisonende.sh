@@ -15,6 +15,7 @@ holen "https://api.openligadb.de/getbltable/bl1/$jahr" "$q/oldb/tabelle-$jahr.js
 schritt() { echo "== $1"; shift; "$@" > "$aus/protokoll.txt" 2>&1 || { tail -20 "$aus/protokoll.txt"; exit 1; }; tail -n "${ZEILEN:-1}" "$aus/protokoll.txt" | cut -c1-200; }
 schritt 'Ligaspiele bis 2008'            python3 "$w/alle_spiele.py" "$q" "$aus"
 ZEILEN=0 schritt 'Ligaspiele seit 2008'  python3 "$w/spiele_ausgabe.py" "$q" "$aus/alle_1965_2007.json" "$daten" "$aus/gladbach-ligaspiele.csv"
+schritt 'Plätze der Gegner'              python3 "$w/papier.py" "$q" "$aus/alle_1965_2007.json" "$daten"
 ZEILEN=0 schritt 'Abschlusstabellen'     python3 "$w/tabellen.py" "$q" "$daten"
 schritt 'Spielzettel und Torschützen'    php "$w/spielzettel.php" "$q/liga"
 schritt 'Torschützen im Archiv'          python3 "$w/archiv_schuetzen.py" "$daten"

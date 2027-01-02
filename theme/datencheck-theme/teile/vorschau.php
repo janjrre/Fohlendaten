@@ -74,7 +74,7 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 				<tbody><?php foreach ( $dct_vgl as $dct_v ) : ?><tr><th scope="row"><?php echo esc_html( $dct_v[0] ); ?></th><?php foreach ( array( 0, 1 ) as $dct_i ) : ?><td<?php echo $dct_v[3] === $dct_i ? ' class="ist-besser' . ( 'Gladbach' === $dct_teams[ $dct_i ] ? ' ist-wir' : '' ) . '"' : ''; ?>><?php echo esc_html( $dct_v[ $dct_i + 1 ] ); ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody>
 			</table></div>
 			<p class="klein">Fett ist der bessere Wert.</p>
-			<?php echo $dct_vor && ! $dct_z['pokal'] && ! $dct_z['offen'] ? dct_anstoss_hinweis( $dct_z['zeit'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+			<?php echo $dct_vor && ! $dct_z['pokal'] && ! $dct_z['offen'] ? dct_papier_hinweis( $dct_z ) . dct_anstoss_hinweis( $dct_z['zeit'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 		</section>
 		<?php endif; ?>
 	</div>

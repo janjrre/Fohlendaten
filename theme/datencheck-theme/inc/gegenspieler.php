@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 const DCT_STRICHE_AB   = 7;
 const DCT_STRICHE_VORN = 9;
 
-/** Wer mit wem verwandt ist. Die Zahlen rechnet die Seite aus. */
+/** Wer mit wem verwandt ist. Die Zahlen und die Reihenfolge rechnet die Seite aus. */
 const DCT_STRICHE_FAMILIE = array(
 	'Brüder'           => array(
 		array( 'Klaus Allofs', 'Thomas Allofs' ),
@@ -25,6 +25,10 @@ const DCT_STRICHE_FAMILIE = array(
 		array( 'Nico Schlotterbeck', 'Keven Schlotterbeck' ),
 		array( 'Bastian Schweinsteiger', 'Tobias Schweinsteiger' ),
 		array( 'Bernd Förster', 'Karlheinz Förster' ),
+		array( 'Andreas Zeyer', 'Michael Zeyer' ),
+		array( 'Klaus Täuber', 'Jürgen Täuber' ),
+		array( 'Ditmar Jakobs', 'Michael Jakobs' ),
+		array( 'Michael Wollitz', 'Claus-Dieter Wollitz' ),
 	),
 	'Väter und Söhne' => array(
 		array( 'Souleyman Sané', 'Leroy Sané' ),
@@ -35,6 +39,7 @@ const DCT_STRICHE_FAMILIE = array(
 		array( 'Włodzimierz Smolarek', 'Euzebiusz Smolarek' ),
 		array( 'Bruno Hübner', 'Benjamin Hübner' ),
 		array( 'Harald Kohr', 'Dominik Kohr' ),
+		array( 'Milan Nemec', 'Adam Nemec' ),
 	),
 );
 
@@ -242,6 +247,23 @@ function dct_striche_dreimal() {
 	}
 	usort( $aus, fn( $a, $b ) => $b[1][0][0] <=> $a[1][0][0] );
 	return $aus;
+}
+
+/** Die Verwandten einer Art, die mit den meisten Toren zuerst: array( Name, Name, Tore, Tore ). */
+function dct_striche_familie( $art ) {
+	$n   = fn( $wer ) => count( dct_striche()['leute'][ $wer ] ?? array() );
+	$aus = array_filter( array_map( fn( $p ) => array( $p[0], $p[1], $n( $p[0] ), $n( $p[1] ) ), DCT_STRICHE_FAMILIE[ $art ] ), fn( $p ) => $p[2] && $p[3] );
+	usort( $aus, fn( $a, $b ) => $b[2] + $b[3] <=> $a[2] + $a[3] );
+	return $aus;
+}
+
+/** „9 und 5 Tore“, „7 Tore und 1 Tor“, „je ein Tor“ */
+function dct_striche_beide( $a, $b ) {
+	if ( $a === $b ) {
+		return 1 === $a ? 'je ein Tor' : 'je ' . dct_zahlwort( $a ) . ' Tore';
+	}
+	$tore = fn( $n ) => $n . ( 1 === $n ? ' Tor' : ' Tore' );
+	return 1 === min( $a, $b ) ? $tore( $a ) . ' und ' . $tore( $b ) : $a . ' und ' . $tore( $b );
 }
 
 /** Die besten Schützen eines Vereins gegen Gladbach: Name => Tore, die meisten zuerst. */

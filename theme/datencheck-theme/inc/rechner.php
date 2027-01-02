@@ -29,7 +29,7 @@ function dct_endspurt( $jahr, $verein, $spiele ) {
 			if ( $v[0] === $verein ) {
 				$folge = '';
 				foreach ( $v[1] as $i => $p ) {
-					$folge .= array( 0 => 'N', 1 => 'U', 3 => 'S' )[ $p - ( $i ? $v[1][ $i - 1 ] : 0 ) ];
+					$folge .= array( 0 => 'N', 1 => 'U', 3 => 'S' )[ $p - ( $i ? $v[1][ $i - 1 ] : ( $p < 0 ? -3 : 0 ) ) ];
 				}
 				return $spiele ? substr( $folge, -$spiele ) : '';
 			}
