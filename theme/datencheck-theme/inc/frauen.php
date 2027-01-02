@@ -1,7 +1,7 @@
 <?php
 /**
- * Seite „Die Frauen“ (/frauen/): Gladbachs Frauenmannschaft seit 2003, Saison für Saison als Treppe durch vier Ligen, die beiden Jahre in der Bundesliga Spiel für Spiel und der Stand zur Winterpause.
- * Zahlen in daten/frauen.json. Nach der Saison dort eine Zeile an „spielzeiten“ hängen und „jetzt“ erneuern.
+ * Seite „Die Frauen“ (/frauen/): Gladbachs Frauenmannschaft seit 2003, Saison für Saison als Treppe durch vier Ligen, die beiden Jahre in der Bundesliga, der Stand zur Winterpause und alle Spiele zum Aufklappen.
+ * Zahlen in daten/frauen.json, was die Spalten heißen, steht dort unter „hinweis“. Nach der Saison eine Zeile an „spielzeiten“ hängen, die Spiele unter „spiele“ und „pokal“ eintragen und „jetzt“ erneuern.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -12,6 +12,9 @@ const DCT_FRAUEN_LIGEN = array(
 	3 => array( 'Regionalliga West', "Regional\u{ad}liga" ),
 	4 => array( 'Niederrheinliga', "Nieder\u{ad}rhein\u{ad}liga" ),
 );
+
+/** Spielzeiten, deren Ergebnisse aus den Spielberichten auf borussia.de stammen. */
+const DCT_FRAUEN_BERICHTE = array( 2021, 2022 );
 
 /** Die Datei mit allen Zahlen. */
 function dct_frauen_daten() {
@@ -119,7 +122,7 @@ function dct_frauen_tage() {
 	$dfb = fn( $pfad, $name = 'DFB' ) => array( $name, 'https://www.dfb.de/news/' . $pfad );
 	return array(
 		array( '2020/21', '11', 'Tore', 'Torschützenkönigin und abgestiegen', 'Sarah Abu Sabbah schießt elf Tore, so viele wie sonst niemand in der Staffel Nord. Die ganze Mannschaft kommt auf 22. Gladbach wird trotzdem nur Sechster und muss gegen Hoffenheims zweite Mannschaft um die Liga spielen. 0:1, 1:2, abgestiegen.', array( array( 'Wikipedia', 'https://de.wikipedia.org/wiki/2._Frauen-Bundesliga_2020/21' ) ), 'frauen-abu-sabbah' ),
-		array( '11. Juni 2023', '9.000', 'Zuschauer', 'Eigentlich eine Flanke', 'So viele hatten Gladbachs Frauen noch nie. Im Borussia-Park schlägt Emily Tichelkamp gegen Elversberg nach vier Minuten einen Freistoß von der Seitenlinie vors Tor, als Flanke gedacht, und der Ball ist drin. 2:1. Eine Woche später gewinnt Gladbach in Göttelborn 3:1 und ist zurück in der zweiten Liga. Drei der fünf Tore schießt Sarah Schmitz. Sie ist Polizistin und hatte wegen der Schichten schon einmal aufgehört.', array( $dfb( 'detail/aufstiegsspiele-hsv-auf-kurs-gladbach-knapp-vorne-252353/', 'DFB zum Spiel' ), $dfb( 'detail/gladbach-aufstiegsheldin-schmitz-mit-fussball-fast-abgeschlossen-252675/', 'DFB über Sarah Schmitz' ) ), 'frauen-schmitz' ),
+		array( '11. Juni 2023', '9.000', 'Zuschauer', 'Eigentlich eine Flanke', 'Vor 9.000 Zuschauern hatten Gladbachs Frauen noch nie gespielt. Im Borussia-Park schlägt Emily Tichelkamp gegen Elversberg nach vier Minuten einen Freistoß von der Seitenlinie vors Tor, als Flanke gedacht, und der Ball ist drin. 2:1. Eine Woche später gewinnt Gladbach in Göttelborn 3:1 und ist zurück in der zweiten Liga. Drei der fünf Tore schießt Sarah Schmitz. Sie ist Polizistin und hatte wegen der Schichten schon einmal aufgehört.', array( $dfb( 'detail/aufstiegsspiele-hsv-auf-kurs-gladbach-knapp-vorne-252353/', 'DFB zum Spiel' ), $dfb( 'detail/gladbach-aufstiegsheldin-schmitz-mit-fussball-fast-abgeschlossen-252675/', 'DFB über Sarah Schmitz' ) ), 'frauen-schmitz' ),
 		array( '25. Mai 2024', '80.+1', 'Minute', 'Mit dem schwächeren Fuß zum Titel', 'Die B-Juniorinnen stehen im Endspiel um die deutsche Meisterschaft. Gegen Hoffenheim steht es 0:0, die Nachspielzeit läuft, und alle rechnen mit der Verlängerung. Da schießt Mia Giesen, 15 Jahre alt, aus 20 Metern. Sie habe es „einfach mal mit meinem schwächeren linken Fuß probiert“, sagt sie danach.', array( $dfb( 'detail/last-minute-sieg-gladbach-feiert-erste-meisterschaft-261731/', 'DFB zum Endspiel' ), $dfb( 'detail/siegtorschuetzin-giesen-darauf-haben-wir-die-gesamte-saison-hingearbeitet-261748', 'DFB im Gespräch mit Mia Giesen' ) ), 'frauen-giesen' ),
 		array( '8. September 2024', '18', 'Elfmeter', 'Elfmeter bis zum Umfallen', 'Im Pokal kommt Bundesligist Köln ins Grenzlandstadion. Nach der Verlängerung steht es 1:1, nach 18 Elfmetern 8:7. Den letzten hält Jil Frehse, 20 Jahre alt. Am nächsten Morgen hat sie ihren ersten richtigen Arbeitstag bei der Polizei. Gladbach schlägt auch noch Essen und kommt bis ins Viertelfinale.', array( $dfb( 'detail/gladbachs-elfmeterheldin-frehse-am-ende-ist-es-ein-nervenspiel-264246', 'DFB über Jil Frehse' ), $dfb( 'bremen-wolfsburg-und-moenchengladbach-erreichen-viertelfinale', 'DFB zum Achtelfinale' ) ), 'frauen-frehse' ),
 		array( '27. September 2026', '74.', 'Minute', 'Eine halbe Stunde vorn gegen Bayern', 'Wieder Pokal, diesmal im Borussia-Park, 6.608 Zuschauer. Mia Giesen, inzwischen in der ersten Mannschaft, köpft an die Latte, und mit der letzten Aktion vor der Pause trifft Luca Graf. Bis zur 74. Minute führt der Zweitligist gegen den FC Bayern. Dann kommen zwei Ecken, beide macht Vanessa Gilles rein, 1:2.', array( array( 'FC Bayern', 'https://fcbayern.com/frauen/de/news/spielberichte/2026/09/spielbericht-borussia-moenchengladbach-fc-bayern-frauen' ) ), 'frauen-bayern-2026' ),
@@ -141,6 +144,77 @@ function dct_frauen_gesichter() {
 		),
 		dct_lager()
 	);
+}
+
+/** Was man zu einer Saison wissen muss. Belege: die Saisonartikel der Wikipedia, für 2013/14 die Spielberichte bei soccerdonna.de, für 2021/22 die auf borussia.de. */
+function dct_frauen_hinweise() {
+	return array(
+		2012 => 'Gegen Essen II stand es am Ende 2:2. Gewertet wurde das Spiel später als 2:0 für Gladbach.',
+		2013 => 'Zwei Ergebnisse stehen bei der Wikipedia anders, das 4:0 in Bocholt und das 3:2 bei Bochum II. Nur mit unseren geht die Tabelle auf.',
+		2014 => 'Ungeschlagen Meister. In der Tabelle stehen 99:8 Tore, die Spiele ergeben aber 99:9. Wo das eine Gegentor zu viel steht, wissen wir noch nicht.',
+		2019 => 'Wegen Corona war nach 16 Spielen Schluss. Zehn Spiele fanden nicht mehr statt.',
+		2020 => 'Cloppenburg war pleite und zog seine Mannschaft im Oktober zurück. Deshalb sind es nur 16 Spiele.',
+		2021 => 'Das 100. Tor der Saison fiel am letzten Spieltag, beim 6:0 in Moers. Zum Aufstieg reichte es trotzdem nicht.',
+		2022 => 'Berghofen zog seine Mannschaft mitten in der Saison zurück. Deshalb sind es nur 24 Spiele.',
+	);
+}
+
+/** Woher die Ergebnisse stammen, meist aus den Saisonartikeln der Wikipedia: Name => Adresse. */
+function dct_frauen_quellen( $jahr, $name ) {
+	$wiki = fn( $artikel, $wo = 'de' ) => "https://$wo.wikipedia.org/wiki/" . str_replace( '%2F', '/', rawurlencode( str_replace( ' ', '_', $artikel ) ) );
+	$zeit = dct_zeit_name( $jahr );
+	$aus  = array();
+	if ( in_array( $jahr, DCT_FRAUEN_BERICHTE, true ) ) { // Diese Artikel nennen nur die Tabelle.
+		$aus['Spielberichte auf borussia.de'] = 'https://www.borussia.de/news';
+		$aus[ "Tabelle bei Wikipedia, $zeit" ] = $wiki( "Fußball-Regionalliga $zeit (Frauen)" );
+	} elseif ( in_array( $jahr, array( 2019, 2020 ), true ) ) { // Die deutschen Artikel nennen für diese Jahre nur die Tabelle.
+		$aus[ "Wikipedia, $zeit (englisch)" ] = $wiki( $jahr . '–' . ( $jahr - 1999 ) . ' 2. Frauen-Bundesliga', 'en' );
+	} elseif ( isset( dct_frauen_daten()['spiele'][ $jahr ] ) ) {
+		$aus[ "Wikipedia, $zeit" ] = $wiki( str_starts_with( $name, '2.' ) ? "2. Frauen-Bundesliga $zeit" : 'Fußball-' . strtok( $name, ' ' ) . " $zeit (Frauen)" );
+	}
+	if ( 2013 === $jahr ) {
+		$aus['Soccerdonna'] = 'https://www.soccerdonna.de/de/vfl-bochum-ii-borussia-moenchengladbach/index/spielbericht_30904.html';
+	}
+	if ( isset( dct_frauen_daten()['pokal'][ $jahr ] ) ) {
+		$aus['zum Pokal'] = $wiki( "DFB-Pokal $zeit (Frauen)" );
+	}
+	if ( isset( dct_frauen_daten()['niederrhein'][ $jahr ] ) && ! in_array( $jahr, DCT_FRAUEN_BERICHTE, true ) ) {
+		$aus['zum Niederrheinpokal'] = $wiki( 'Fußball-Niederrheinpokal (Frauen)' );
+	}
+	$erste = (string) array_key_first( $aus );
+	return str_starts_with( $erste, 'zum ' ) ? array( "Wikipedia $erste" => $aus[ $erste ] ) + array_slice( $aus, 1 ) : $aus;
+}
+
+/** „9:0 gegen Neckarhausen (auswärts)“, bei Bedarf mit Zusatz. Kennen wir nur das Elfmeterschießen, steht es vorn. */
+function dct_frauen_nennen( $gegner, $heim, $e, $zusatz = '' ) {
+	if ( ! $e ) {
+		return $zusatz . ' gegen ' . $gegner;
+	}
+	return $e[0] . ':' . $e[1] . ' gegen ' . $gegner . ( $heim ? '' : ' (auswärts)' ) . ( $zusatz ? ', ' . $zusatz : '' );
+}
+
+/** Eine Saison zum Aufklappen: die Ligaspiele, dazu der Pokal und die Spiele um Aufstieg oder Klassenerhalt. */
+function dct_frauen_saison( $jahr, $z ) {
+	$d    = dct_frauen_daten();
+	$mehr = array();
+	foreach ( $d['pokal'][ $jahr ] ?? array() as $p ) {
+		$mehr[ 'DFB-Pokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] ?? '' );
+	}
+	foreach ( $d['niederrhein'][ $jahr ] ?? array() as $p ) {
+		$mehr[ 'Niederrheinpokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] );
+	}
+	if ( isset( $d['danach'][ $jahr ] ) ) {
+		list( $wort, $gegner, $heim, $weg ) = $d['danach'][ $jahr ];
+		$mehr[ $wort ]                      = implode( ':', $heim ) . ' und auswärts ' . implode( ':', $weg ) . ' gegen ' . $gegner;
+	}
+	$z['liga'] = $z['name'];
+	$z['dann'] = array( 1 => 'auf', -1 => 'ab' )[ $z['dann'] ] ?? '';
+	return dct_saison_klappe( $jahr, $z, $d['spiele'][ $jahr ] ?? array(), dct_frauen_hinweise()[ $jahr ] ?? '', dct_frauen_quellen( $jahr, $z['name'] ), $mehr, 'Die einzelnen Ligaspiele dieser Saison haben wir noch nicht gefunden, nur die Tabelle.' );
+}
+
+/** Link, der eine fast fertige Mail mit alten Ergebnissen öffnet. */
+function dct_frauen_mail() {
+	return 'mailto:' . dct_sammel_adresse() . '?subject=' . rawurlencode( 'Alte Ergebnisse der Frauen' ) . '&body=' . rawurlencode( "Hallo,\r\n\r\nich habe Ergebnisse, die euch noch fehlen.\r\n\r\nSaison:\r\nSpiele und Ergebnisse:\r\nWoher ich sie habe:\r\n\r\nViele Grüße\r\n" );
 }
 
 /** Steht in den Daten, wann es nach der Winterpause weitergeht, zählt die Tabelle als Stand zur Winterpause: 1 vor diesem Tag, 2 danach, sonst 0. */

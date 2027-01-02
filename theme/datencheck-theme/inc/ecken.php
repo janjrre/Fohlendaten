@@ -1,7 +1,8 @@
 <?php
 /**
- * Seite „Über wie viele Ecken?“: Zwei Gladbacher kennen sich, wenn sie in derselben Saison im Kader standen.
+ * Seite „Über wie viele Ecken?“: Zwei Gladbacher kennen sich, wenn sie zur selben Zeit im Kader standen.
  * Von dort geht es über Mitspieler weiter. Wer dazwischensteht, ist eine Ecke.
+ * Gerechnet wird in halben Spielzeiten: 2 × Startjahr ist die Hinrunde, eins mehr die Rückrunde. Wer im Winter ging, kennt so den nicht, der im selben Winter kam.
  * js/ecken.js rechnet genauso, nur im Browser. Wer hier etwas ändert, ändert es dort mit.
  */
 defined( 'ABSPATH' ) || exit;
@@ -25,6 +26,30 @@ function dct_ecken_leute() {
 	return $aus;
 }
 
+/** Die halben Spielzeiten, in denen einer da war. Kam er laut seinen Jahren erst nach Silvester, fehlt die Hinrunde, ging er vorher, die Rückrunde. */
+function dct_ecken_halbe( $e ) {
+	static $gemerkt = array();
+	if ( ! isset( $gemerkt[ $e['id'] ] ) ) {
+		$aus = array();
+		foreach ( $e['j'] as $j ) {
+			$da = array( 2 * $j, 2 * $j + 1 );
+			$m  = array();
+			foreach ( $e['z'] as $z ) {
+				$halb = array_values( array_filter( $da, fn( $h ) => $h % 2 ? ( $z[1] ?? 9999 ?: 9999 ) > $j && $z[0] <= $j + 1 : $z[0] <= $j && ( $z[1] ?? 9999 ?: 9999 ) >= $j ) );
+				$m    = count( $halb ) >= count( $m ) ? $halb : $m;
+			}
+			$aus = array_merge( $aus, $m ? $m : $da );
+		}
+		$gemerkt[ $e['id'] ] = $aus;
+	}
+	return $gemerkt[ $e['id'] ];
+}
+
+/** Ist er heute noch da? */
+function dct_ecken_offen( $e ) {
+	return $e['z'] && empty( end( $e['z'] )[1] );
+}
+
 /** Wer mit wem: array( id => array( id => gemeinsame Spielzeiten ) ), in der Reihenfolge von dct_ecken_leute(). */
 function dct_ecken_netz() {
 	static $netz = null;
@@ -34,18 +59,19 @@ function dct_ecken_netz() {
 		$kader = array();
 		$netz  = array();
 		foreach ( $leute as $id => $e ) {
-			foreach ( $e['j'] as $j ) {
-				$kader[ $j ][] = $id;
+			foreach ( dct_ecken_halbe( $e ) as $h ) {
+				$kader[ $h ][] = $id;
 			}
 		}
 		foreach ( $leute as $id => $e ) {
 			$mit = array();
-			foreach ( $e['j'] as $j ) {
-				foreach ( $kader[ $j ] as $wer ) {
-					$mit[ $wer ] = ( $mit[ $wer ] ?? 0 ) + 1;
+			foreach ( dct_ecken_halbe( $e ) as $h ) {
+				foreach ( $kader[ $h ] as $wer ) {
+					$mit[ $wer ][ intdiv( $h, 2 ) ] = 1;
 				}
 			}
 			unset( $mit[ $id ] );
+			$mit = array_map( 'count', $mit );
 			uksort( $mit, fn( $a, $b ) => $rang[ $a ] <=> $rang[ $b ] );
 			$netz[ $id ] = $mit;
 		}
@@ -127,7 +153,7 @@ function dct_ecken_wege_zahl( $von, $nach ) {
 	return $zahl[ $nach ] ?? 0;
 }
 
-/** Aus einzelnen Spielzeiten zusammenhängende Stücke: array( erste, letzte ). */
+/** Aus einzelnen Halbjahren zusammenhängende Stücke: array( erstes, letztes ). */
 function dct_ecken_stuecke( $jahre ) {
 	$aus = array();
 	foreach ( $jahre as $j ) {
@@ -141,9 +167,16 @@ function dct_ecken_stuecke( $jahre ) {
 	return $aus;
 }
 
-/** „1971 bis 1973“, bei einer einzigen Spielzeit „1976/77“. */
+/** „1971 bis 1973“, bei einer einzigen Spielzeit „1976/77“, bei einem halben Jahr „2005“ und bei zweien, die heute noch da sind, „seit 2024“. */
 function dct_ecken_zusammen( $a, $b ) {
-	return dct_aufzaehlung( array_map( fn( $s ) => $s[0] === $s[1] ? dct_torjaeger_zeit( $s[0] ) : $s[0] . ' bis ' . ( $s[1] + 1 ), dct_ecken_stuecke( array_values( array_intersect( $a['j'], $b['j'] ) ) ) ) );
+	$aus = array();
+	foreach ( dct_ecken_stuecke( array_values( array_intersect( dct_ecken_halbe( $a ), dct_ecken_halbe( $b ) ) ) ) as $s ) {
+		$von   = intdiv( $s[0] + 1, 2 );
+		$bis   = intdiv( $s[1] + 1, 2 );
+		$heute = dct_ecken_offen( $a ) && dct_ecken_offen( $b ) && end( $a['j'] ) === intdiv( $s[1], 2 );
+		$aus[] = $s[0] % 2 || $s[1] !== $s[0] + 1 ? ( $heute ? 'seit ' . $von : ( $von === $bis ? (string) $von : $von . ' bis ' . $bis ) ) : dct_torjaeger_zeit( $von );
+	}
+	return dct_aufzaehlung( $aus );
 }
 
 /** Die Überschrift über dem Weg: „Vier Ecken“. */
@@ -155,12 +188,13 @@ function dct_ecken_titel( $weg ) {
 /** Der Weg als Treppe auf der Zeitachse: je Mann ein Balken für seine Jahre, eine Brücke zum Nächsten für die gemeinsamen. */
 function dct_ecken_kette( $weg ) {
 	$leute = array_map( fn( $id ) => dct_ecken_leute()[ $id ], $weg );
-	$jahre = array_merge( array(), ...array_column( $leute, 'j' ) );
-	$weite = max( $jahre ) + 1 - min( $jahre );
-	$takt  = $weite > 24 ? 10 : 5;
-	$von   = intdiv( min( $jahre ), $takt ) * $takt;
-	$bis   = max( $jahre ) + 1;
-	$lage  = fn( $s ) => 'left:' . round( ( $s[0] - $von ) / ( $bis - $von ) * 100, 2 ) . '%;width:' . round( ( $s[1] + 1 - $s[0] ) / ( $bis - $von ) * 100, 2 ) . '%';
+	// Auf der Achse ist jede Zahl ein Neujahr: Die Hinrunde liegt davor, die Rückrunde dahinter.
+	$ab    = fn( $h ) => ( $h + 1 ) / 2;
+	$halbe = array_merge( array(), ...array_map( 'dct_ecken_halbe', $leute ) );
+	$bis   = $ab( max( $halbe ) + 1 );
+	$takt  = $bis - $ab( min( $halbe ) ) > 24 ? 10 : 5;
+	$von   = intdiv( min( $halbe ) + 1, 2 * $takt ) * $takt;
+	$lage  = fn( $s ) => 'left:' . round( ( $ab( $s[0] ) - $von ) / ( $bis - $von ) * 100, 2 ) . '%;width:' . round( ( $s[1] + 1 - $s[0] ) / 2 / ( $bis - $von ) * 100, 2 ) . '%';
 	$achse = '';
 	for ( $j = $von; $j < $bis - .06 * ( $bis - $von ); $j += $takt ) {
 		$achse .= '<i style="left:' . round( ( $j - $von ) / ( $bis - $von ) * 100, 2 ) . '%">' . $j . '</i>';
@@ -168,12 +202,12 @@ function dct_ecken_kette( $weg ) {
 	$html = '';
 	foreach ( $leute as $i => $e ) {
 		$naechster = $leute[ $i + 1 ] ?? null;
-		$hier      = dct_ecken_stuecke( $e['j'] );
-		$bruecke   = $naechster ? dct_ecken_stuecke( array_values( array_intersect( $e['j'], $naechster['j'] ) ) ) : array();
+		$hier      = dct_ecken_stuecke( dct_ecken_halbe( $e ) );
+		$bruecke   = $naechster ? dct_ecken_stuecke( array_values( array_intersect( dct_ecken_halbe( $e ), dct_ecken_halbe( $naechster ) ) ) ) : array();
 		// Der Name steht neben der Brücke, auf der Seite mit mehr Platz. Beim Letzten fängt er mit dem Balken an oder hört mit ihm auf.
 		$stuecke = $bruecke ? $bruecke : $hier;
-		$links   = ( $stuecke[0][0] - $von ) / ( $bis - $von ) * 100;
-		$rechts  = 100 - ( end( $stuecke )[1] + 1 - $von ) / ( $bis - $von ) * 100;
+		$links   = ( $ab( $stuecke[0][0] ) - $von ) / ( $bis - $von ) * 100;
+		$rechts  = 100 - ( $ab( end( $stuecke )[1] + 1 ) - $von ) / ( $bis - $von ) * 100;
 		$seite   = $links > $rechts;
 		$x       = $bruecke ? 100 - ( $seite ? $links : $rechts ) : ( $seite ? $rechts : $links );
 		$html   .= '<li class="' . ( $seite ? 'ist-links' : 'ist-rechts' ) . ( $bruecke ? '' : ' ist-ende' ) . ( $x > 42 && $bruecke ? ' ist-eng' : '' ) . '" style="--x:' . round( $x, 2 ) . '%"><div class="ecken__bahn" aria-hidden="true">';
@@ -184,19 +218,19 @@ function dct_ecken_kette( $weg ) {
 			$html .= '<i class="ist-bruecke" style="' . $lage( $s ) . '"></i>';
 		}
 		$html .= '</div><div class="ecken__wer">' . dct_lager_gesicht_immer( $e ) . '<div><h3>' . dct_gladbacher_link( $e ) . '</h3><p>' . esc_html( dct_gladbacher_zeit( $e ) ) . '</p>'
-			. ( $naechster ? '<p class="ecken__mit"><span class="screen-reader-text">Mit ' . esc_html( $naechster['n'] ) . ' </span>' . esc_html( 'zusammen ' . str_replace( ' bis ', "\u{a0}bis\u{a0}", dct_ecken_zusammen( $e, $naechster ) ) ) . '</p>' : '' ) . '</div></div></li>';
+			. ( $naechster ? '<p class="ecken__mit"><span class="screen-reader-text">Mit ' . esc_html( $naechster['n'] ) . ' </span>' . esc_html( 'zusammen ' . str_replace( array( ' bis ', 'seit ' ), array( "\u{a0}bis\u{a0}", "seit\u{a0}" ), dct_ecken_zusammen( $e, $naechster ) ) ) . '</p>' : '' ) . '</div></div></li>';
 	}
 	return '<div class="ecken__treppe' . ( $bis - $von > 7 * $takt ? ' ist-lang' : '' ) . '" style="--takt:' . round( $takt / ( $bis - $von ) * 100, 3 ) . '%"><p class="ecken__achse" aria-hidden="true"><span>' . $achse . '</span></p><ol>' . $html . '</ol></div>';
 }
 
-/** Alle für js/ecken.js: Kürzel, Name, Jahre, Spiele, Bild, Adresse und die Spielzeiten im Kader als Stücke. */
+/** Alle für js/ecken.js: Kürzel, Name, Jahre, Spiele, Bild, Adresse, die halben Spielzeiten im Kader als Stücke und ob er noch da ist. */
 function dct_ecken_auswahl() {
 	$url = trailingslashit( dct_seite_url( 'gladbacher' ) );
 	$weg = dct_lager() ? preg_replace( '~[^/]+$~', '', dct_lager_url( current( dct_lager() ), '160' ) ) : '';
 	$aus = array();
 	foreach ( dct_ecken_leute() as $id => $e ) {
 		$bild  = preg_match( '~src="([^"]+)"~', dct_lager_gesicht( $id ), $m ) ? html_entity_decode( $m[1] ) : '';
-		$aus[] = array( $id, $e['n'], dct_gladbacher_zeit( $e ), (int) $e['sp'], str_replace( $weg, '', $bild ), $url ? str_replace( $url, '', dct_gladbacher_url( $id ) ) : '', dct_ecken_stuecke( $e['j'] ), mb_substr( dct_gladbacher_nach( $e ), 0, 1 ) );
+		$aus[] = array( $id, $e['n'], dct_gladbacher_zeit( $e ), (int) $e['sp'], str_replace( $weg, '', $bild ), $url ? str_replace( $url, '', dct_gladbacher_url( $id ) ) : '', dct_ecken_stuecke( dct_ecken_halbe( $e ) ), mb_substr( dct_gladbacher_nach( $e ), 0, 1 ), (int) dct_ecken_offen( $e ) );
 	}
 	return array( 'leute' => $aus, 'bilder' => $weg, 'seiten' => $url, 'start' => DCT_ECKEN_START );
 }

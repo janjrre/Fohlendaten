@@ -51,7 +51,7 @@ while ( have_posts() ) :
 				<div><h3>Mehr Punkte als sonst</h3><?php echo dct_pfeife_rand( $dct_viele ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 				<div><h3>Weniger Punkte als sonst</h3><?php echo dct_pfeife_rand( $dct_viele, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></div>
 			</div></div>
-			<p class="pfeife__klein">Ein Sieg zählt überall drei Punkte, auch in den Jahren mit der alten Regel. Spiele, die im Elfmeterschießen entschieden wurden, zählen als Unentschieden.</p>
+			<p class="pfeife__klein">Ein Sieg zählt überall drei Punkte, auch in den Jahren mit der alten Regel. Spiele, die im Elfmeterschießen entschieden wurden, zählen als Unentschieden. Ligapokal, Weltpokal und Supercup sind nicht dabei.</p>
 		</section>
 		<section class="pfeife__bekannt" aria-labelledby="p-bekannt">
 			<h2 class="ueberschrift" id="p-bekannt">Von der Büchse bis zum Phantomtor</h2>

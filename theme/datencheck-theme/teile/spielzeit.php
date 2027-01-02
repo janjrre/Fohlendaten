@@ -97,6 +97,8 @@ $dct_foto = dct_saisonfoto_html( $dct_z );
 				<?php foreach ( $dct_z['tabelle'] as $dct_i => $dct_t ) : ?><tr<?php echo 'Gladbach' === $dct_t[0] ? ' class="ist-wir"' : ''; ?>><td><?php echo (int) $dct_i + 1; ?></td><th scope="row"><?php echo esc_html( $dct_t[0] ); ?></th><td><?php echo (int) $dct_t[1]; ?></td><td><?php echo (int) $dct_t[2]; ?></td><td><?php echo (int) $dct_t[3]; ?></td><td><?php echo (int) $dct_t[4] . ':' . (int) $dct_t[5]; ?></td><td><b><?php echo (int) $dct_t[6]; ?></b></td></tr><?php endforeach; ?>
 			</tbody></table></div>
 			<?php if ( $dct_z['hinweis'] ) : ?><p class="klein"><?php echo esc_html( $dct_z['hinweis'] ); ?></p><?php endif; ?>
+			<?php if ( isset( dct_rennen()[ $dct_z['jahr'] ] ) && dct_seite_url( 'titelrennen' ) ) : ?><p class="zeit__rennen"><a href="<?php echo esc_url( dct_seite_url( 'titelrennen' ) . '#' . str_replace( '/', '-', dct_zeit_name( $dct_z['jahr'] ) ) ); ?>">So lief das Titelrennen, Spieltag für Spieltag</a></p><?php endif; ?>
+			<?php if ( dct_ewig_platz( $dct_z['jahr'] ) && dct_seite_url( 'ewige-tabelle' ) ) : ?><p>In der ewigen Tabelle der Bundesliga stand Gladbach danach auf <a href="<?php echo esc_url( dct_seite_url( 'ewige-tabelle' ) ); ?>">Platz <?php echo (int) dct_ewig_platz( $dct_z['jahr'] ); ?></a>.</p><?php endif; ?>
 			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		</section>
 		<?php endif; ?>

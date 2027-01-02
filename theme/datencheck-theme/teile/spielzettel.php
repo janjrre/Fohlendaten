@@ -16,7 +16,7 @@ $dct_ende  = $dct_alt && ! $dct_z['pokal'] ? dct_spielzeit( $dct_z['jahr'] ) : n
 $dct_fertig = ! empty( $dct_z['fertig'] );
 $dct_story  = $dct_alt ? dct_zettel_geschichte( $dct_z ) : null;
 $dct_abend  = $dct_alt ? dct_abende_zu( $dct_z ) : '';
-$dct_rahmen = $dct_fertig ? dct_zettel_rahmen( $dct_z ) : '';
+$dct_rahmen = $dct_fertig || ! empty( $dct_z['leute'] ) ? dct_zettel_rahmen( $dct_z ) : '';
 $dct_elfer  = ! empty( $dct_z['elfer'] ) ? dct_elfer( $dct_z['zeit'] ) : null;
 $dct_lage   = $dct_fertig ? dct_zettel_lage( $dct_z ) : null;
 // Steht oben schon in eigenen Worten, wie es war, erzählt es unten niemand noch einmal.
@@ -77,6 +77,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 			<h2 class="ueberschrift" id="z-verlauf">Wer wann vorn lag</h2>
 			<?php echo dct_minuten_legende( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $dct_z ), $dct_z['dauer'] ) ) ) . dct_zettel_uhr( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in den Funktionen escaped ?>
 			<?php $dct_mehr = trim( dct_zettel_offene_folge( $dct_z ) . ' ' . dct_zettel_beiwerk( $dct_z ) ); if ( $dct_mehr ) : ?><p class="zettel__mehr"><?php echo esc_html( $dct_mehr ); ?></p><?php endif; ?>
+			<?php $dct_pause = dct_ausgang_pause( $dct_z ); if ( $dct_pause ) : ?><p class="zettel__mehr"><?php echo $dct_pause; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 			<?php if ( $dct_alt && dct_monatstor_spiel( $dct_z['zeit'] ) ) : ?><p class="zettel__mehr"><?php echo dct_monatstor_spiel( $dct_z['zeit'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p><?php endif; ?>
 		</section>
 		<?php elseif ( null === $dct_z['lauf'] && $dct_fertig ) : $dct_tisch = dct_zettel_tisch( $dct_z ); ?>
@@ -152,7 +153,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 		<?php if ( $dct_fertig ) : ?>
 		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php else : ?>
-		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_tab ? ' Rechnung: Fohlendaten.' : ''; ?></p>
+		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo ( $dct_tab ? ' Rechnung: Fohlendaten.' : '' ) . ( empty( $dct_z['leute'] ) ? '' : ' Zuschauer: ' . ( in_array( dct_tag( $dct_z['zeit'] ), dct_zuschauer_daten()['ol'], true ) ? 'OpenLigaDB.' : '<a href="https://en.wikipedia.org/wiki/' . rawurlencode( $dct_z['jahr'] . '–' . substr( (string) ( $dct_z['jahr'] + 1 ), 2 ) . '_Borussia_Mönchengladbach_season' ) . '" rel="noopener">Wikipedia</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>.' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php endif; ?>
 		<?php dct_fotozeile( $dct_dazu ); ?>
 	</div>

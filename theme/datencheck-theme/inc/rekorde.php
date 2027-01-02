@@ -17,7 +17,7 @@ function dct_rekord_spiele() {
 	$aus = array( array(), 0 );
 	foreach ( dct_profil_zeiten() as $p ) {
 		foreach ( dct_zettel( $p['jahr'] ) as $z ) {
-			if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) ) {
+			if ( 'nicht gewertet' === ( $z['hinweis'] ?? '' ) || dct_ist_sonderspiel( $z ) ) {
 				continue;
 			}
 			$lauf = $z['lauf'] ?? dct_zettel_tisch( $z )['lauf'] ?? null;

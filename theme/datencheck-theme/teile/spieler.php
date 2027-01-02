@@ -172,7 +172,7 @@ $dct_pass     = array_filter( array(
 	<section class="profi__pass" aria-labelledby="p-pass">
 		<div>
 			<h2 class="ueberschrift" id="p-pass">Steckbrief</h2>
-			<dl><?php foreach ( $dct_pass as $dct_k => $dct_w ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo esc_html( $dct_w ) . ( 'Geboren' === $dct_k ? dct_wiege_verweis( dct_spieler_gladbacher( $dct_s['id'] ) ) : ( 'Länderspiele' === $dct_k ? dct_nation_verweis( dct_spieler_gladbacher( $dct_s['id'] ) ) : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
+			<dl><?php foreach ( $dct_pass as $dct_k => $dct_w ) : ?><div><dt><?php echo esc_html( $dct_k ); ?></dt><dd><?php echo ( 'Geboren' === $dct_k ? dct_tage_am( esc_html( $dct_w ), (string) $dct_s['geboren'] ) : esc_html( $dct_w ) ) . ( 'Geboren' === $dct_k ? dct_wiege_verweis( dct_spieler_gladbacher( $dct_s['id'] ) ) : ( 'Länderspiele' === $dct_k ? dct_nation_verweis( dct_spieler_gladbacher( $dct_s['id'] ) ) : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></dd></div><?php endforeach; ?></dl>
 			<?php if ( ! $dct_foto && ! isset( dct_sammel_bilder()[ $dct_gid ] ) && dct_sammel_bitte() ) : ?><p class="profi__suche"><?php echo esc_html( 'Ein freies Foto von ' . $dct_nenn . ' haben wir noch nicht gefunden.' ); ?> <a href="<?php echo esc_url( dct_sammel_bitte() ); ?>">Hast du eins gemacht?</a></p><?php endif; ?>
 		</div>
 		<?php if ( $dct_s['jahre'] ) : ?>

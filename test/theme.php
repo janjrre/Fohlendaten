@@ -408,7 +408,7 @@ $t_leute = array_merge( ...array_values( dct_gladbacher_geburtsliste() ) );
 $pruefe( 'Geburtstag: Gesichterbogen und Liste passen zusammen', $t_bogen ? array( count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 ) ), count( array_filter( $t_leute, fn( $e ) => $e[4] >= 0 && ( array_flip( $t_bogen['wer'] )[ $e[4] ] ?? '' ) !== basename( $e[1] ) && ! str_starts_with( $e[1], '/spieler/' ) ) ), count( array_filter( dct_gladbacher(), fn( $e ) => 10 === strlen( $e['g'] ) && dct_lager_gesicht( $e['id'] ) && ! isset( $t_bogen['wer'][ $e['id'] ] ) ) ) ) : array( count( array_filter( $t_leute, fn( $e ) => -1 !== $e[4] ) ) ), $t_bogen ? array( count( array_filter( array_keys( $t_bogen['wer'] ), fn( $w ) => ! str_starts_with( $w, 't:' ) ) ), 0, 0 ) : array( 0 ) );
 // Pokal und Europapokal stehen auf derselben Seite mit Runde, Besonderheit und Adresse.
 $t_pok = array_column( dct_pokal_zeilen(), null, 0 );
-$pruefe( 'Geburtstag: Jedes Pokalspiel mit Runde, Ort und Adresse', array( count( dct_pokal_zeilen() ), count( array_filter( dct_pokal_zeilen(), fn( $z ) => '' === $z[7] && abs( $z[0] ) < dct_saison_beginn() * 10000 + 700 ) ), $t_pok[19711020] ?? null, $t_pok[19840531][6] ?? '', $t_pok[19950624] ?? null, $t_pok[20110525][6] ?? '', $t_pok[19750422][0] ?? 0 ), array( count( dct_pokal() ) + 2, dct_zufall_url() ? 0 : count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < dct_saison_beginn() ) ) + 2, array( 19711020, 1, 'Inter Mailand', 7, 1, '', 'Europapokal der Landesmeister, Achtelfinale, später nicht gewertet', dct_zufall_url() ? '1971-72/europa-gladbach-inter-mailand/' : '' ), 'DFB-Pokal, Finale in Frankfurt, 6:7 im Elfmeterschießen', array( 19950624, 2, 'Wolfsburg', 3, 0, 'Tore: Dahlin, Effenberg, Herrlich', 'DFB-Pokal, Finale in Berlin', dct_zufall_url() ? '1994-95/pokal-gladbach-wolfsburg/' : '' ), 'Relegation, Rückspiel', 19750422 ) );
+$pruefe( 'Geburtstag: Jedes Pokalspiel mit Runde, Ort und Adresse', array( count( dct_pokal_zeilen() ), count( array_filter( dct_pokal_zeilen(), fn( $z ) => '' === $z[7] && abs( $z[0] ) < dct_saison_beginn() * 10000 + 700 ) ), $t_pok[19711020] ?? null, $t_pok[19840531][6] ?? '', $t_pok[19950624] ?? null, $t_pok[20110525][6] ?? '', $t_pok[19750422][0] ?? 0 ), array( count( dct_pokal() ) + 16, dct_zufall_url() ? 0 : count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < dct_saison_beginn() ) ) + 16, array( 19711020, 1, 'Inter Mailand', 7, 1, '', 'Europapokal der Landesmeister, Achtelfinale, später nicht gewertet', dct_zufall_url() ? '1971-72/europa-gladbach-inter-mailand/' : '' ), 'DFB-Pokal, Finale in Frankfurt, 6:7 im Elfmeterschießen', array( 19950624, 2, 'Wolfsburg', 3, 0, 'Tore: Dahlin, Effenberg, Herrlich', 'DFB-Pokal, Finale in Berlin', dct_zufall_url() ? '1994-95/pokal-gladbach-wolfsburg/' : '' ), 'Relegation, Rückspiel', 19750422 ) );
 $pruefe( 'Große Abende: jeder Spieltag mit Überschrift und Adresse', dct_abende_seite() && dct_abende_kapitel( dct_abende_seite()->post_content )[1] ? count( array_filter( dct_abende_tage(), fn( $a ) => '' !== $a[0] && str_contains( $a[1], '#' ) ) ) > 0 : array() === dct_abende_tage(), true );
 // Jedes kleine Porträt, das irgendwo neben einem Namen steht, braucht einen Nachweis mit Namen, Lizenz und Quelle.
 $l_koepfe = array_map( fn( $k ) => $k[2]['url'], dct_lager_portraets() );
@@ -836,11 +836,11 @@ $alte  = array_merge( ...array_map( 'array_values', array_values( $je ) ) );
 $wege  = array_merge( ...array_map( fn( $j, $l ) => array_map( fn( $k ) => "$j/$k", array_keys( $l ) ), array_keys( $je ), $je ) );
 $nenne = fn( $z ) => $z['jahr'] . ' ' . dct_zettel_paarung( $z ) . ' ' . dct_zettel_stand( $z );
 $fertig = count( array_filter( dct_alle_spiele(), fn( $s ) => empty( $s['laeuft'] ) ) );
-$pruefe( 'Spielzettel seit 1965: einer je Pflichtspiel, jede Adresse nur einmal', array( count( $alte ), count( array_unique( $wege ) ) ), array_fill( 0, 2, $fertig + count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] >= 1965 && $s['saison'] < 2026 ) ) + count( dct_relegation() ) ) );
-$pruefe( 'Spielzettel seit 1965: Adressen nur aus Kleinbuchstaben, Ziffern und Strichen', array_filter( $wege, fn( $w ) => ! preg_match( '~^\d{4}/(pokal-|europa-|relegation-)?(gladbach-[a-z0-9-]+|[a-z0-9-]+-gladbach)(-wiederholung)?$~', $w ) ), array() );
+$pruefe( 'Spielzettel seit 1965: einer je Pflichtspiel, jede Adresse nur einmal', array( count( $alte ), count( array_unique( $wege ) ) ), array_fill( 0, 2, $fertig + count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] >= 1965 && $s['saison'] < 2026 ) ) + count( dct_extraspiele() ) ) );
+$pruefe( 'Spielzettel seit 1965: Adressen nur aus Kleinbuchstaben, Ziffern und Strichen', array_filter( $wege, fn( $w ) => ! preg_match( '~^\d{4}/(pokal-|europa-|relegation-|ligapokal-|weltpokal-|supercup-)?(gladbach-[a-z0-9-]+|[a-z0-9-]+-gladbach)(-wiederholung)?$~', $w ) ), array() );
 $pruefe( 'Spielzettel seit 1965: Torfolge endet beim Ergebnis und läuft vorwärts', array_map( $nenne, array_filter( $alte, fn( $z ) => $z['lauf'] && ( end( $z['lauf'] )[5] !== implode( ':', $z['tore'] ) || array_filter( array_keys( $z['lauf'] ), fn( $i ) => $i && array( ! $z['lauf'][ $i - 1 ][1], $z['lauf'][ $i - 1 ][0] ) > array( ! $z['lauf'][ $i ][1], $z['lauf'][ $i ][0] ) ) ) ) ), array() );
 $pruefe( 'Spielzettel seit 1965: Minuten ergeben immer das ganze Spiel', array_map( $nenne, array_filter( $alte, fn( $z ) => null !== $z['lauf'] && array_sum( dct_abschnitte_summe( dct_abschnitte( dct_zettel_tore( $z ), $z['dauer'] ) ) ) !== $z['dauer'] ) ), array() );
-$pruefe( 'Spielzettel seit 1965: So viele haben eine Torfolge', array( count( array_filter( $alte, fn( $z ) => ! $z['pokal'] && null !== $z['lauf'] ) ), count( array_filter( $alte, fn( $z ) => $z['pokal'] && null !== $z['lauf'] ) ) ), array( 2077, 374 ) );
+$pruefe( 'Spielzettel seit 1965: So viele haben eine Torfolge', array( count( array_filter( $alte, fn( $z ) => ! $z['pokal'] && null !== $z['lauf'] ) ), count( array_filter( $alte, fn( $z ) => $z['pokal'] && null !== $z['lauf'] ) ) ), array( 2077, 382 ) );
 $eng = array();
 foreach ( array_filter( $alte, fn( $z ) => $z['lauf'] && count( $z['lauf'] ) > 6 ) as $z ) {
 	preg_match_all( '/--l:([\d.]+)".*?<\/div>/s', dct_zettel_uhr( $z ), $m, PREG_SET_ORDER );
@@ -910,9 +910,16 @@ $seite = array_map( function ( $z ) {
 $pruefe( 'Am grünen Tisch: Der Pfostenbruch endet mit dem Abbruch beim 1:1, die Kastanie steht nur bei Karlsruhe', array(
 	array_map( fn( $w ) => str_contains( $seite[19710403], $w ), array( '10 Minuten in Führung', '78 Minuten unentschieden', '1:0 Köppel 7. Minute 1:1 Hasebrink 17. Minute', 'Abbruch 1:1', 'Kastanie', 'Abpfiff' ) ),
 	array_map( fn( $w ) => str_contains( $seite[19930911], $w ), array( 'Warum das 5:3 nicht zählte', 'Pflipsen (115.) zum 4:3 und Peter Wynhoff (119.) zum 5:3', 'Schiedsrichter Manfred Harder', 'Torpfosten' ) ),
-	array_filter( $alte, fn( $z ) => null === $z['lauf'] && ! dct_zettel_tisch( $z ) ),
+	array_filter( $alte, fn( $z ) => null === $z['lauf'] && ! dct_zettel_tisch( $z ) && ! dct_ist_sonderspiel( $z ) ),
 	array_column( $tisch, 'lauf' ),
 ), array( array( true, true, true, true, false, false ), array( true, true, true, false ), array(), array( null, null ) ) );
+// Ligapokal, Weltpokal und Supercup
+$t_so = array_filter( $alte, 'dct_ist_sonderspiel' );
+$pruefe( 'Sonderspiele: elf im Ligapokal, zwei im Weltpokal, eins im Supercup, alle mit Überschrift und Satz', array( array_count_values( array_column( $t_so, 'wett' ) ), array_filter( $t_so, fn( $z ) => '' === dct_zettel_titel( $z ) || '' === $z['satz'] ) ), array( array( 'Ligapokal' => 11, 'Weltpokal' => 2, 'Supercup' => 1 ), array() ) );
+$pruefe( 'Sonderspiele: Nur zu den fünf Gruppenspielen mit Toren fehlen die Torschützen, das 0:0 braucht keine', array_values( array_map( fn( $z ) => $z['gegner'] . ' ' . $z['tore'][0] . ':' . $z['tore'][1], array_filter( $t_so, fn( $z ) => null === $z['lauf'] && ! dct_zettel_tisch( $z ) ) ) ), array( 'Rot-Weiss Essen 0:1', 'Schwarz-Weiß Essen 0:6', 'Duisburg 3:3', 'Schwarz-Weiß Essen 3:1', 'Rot-Weiss Essen 1:1' ) );
+$pruefe( 'Sonderspiele: Steht nur der Monat da, nennt keine Zeile einen Tag', array_filter( $t_so, fn( $z ) => ! $z['sicher'] && ( preg_match( '/\d\. \pL/u', dct_zettel_tag( $z ) . dct_zettel_bericht( $z ) ) || in_array( 'Alle Spiele an einem', array_map( fn( $w ) => mb_substr( $w[1], 0, 20 ), dct_zettel_wege( $z ) ), true ) ) ), array() );
+$pruefe( 'Sonderspiele: Die Suche findet sie ohne Jahr, das Endspiel zuerst, und die ewige Tabelle steht vor der heutigen', array_map( fn( $q ) => dct_suche_treffer( $q )[0][1] ?? '', array( 'Boca', 'Weltpokal', 'Supercup', 'Ligapokal', 'ewige Tabelle' ) ), array( 'Gladbach gegen Boca Juniors 0:3', 'Gladbach gegen Boca Juniors 0:3', 'Dortmund gegen Gladbach 1:0', 'HSV gegen Gladbach 4:0', dct_seite_url( 'ewige-tabelle' ) ? 'Ewige Tabelle' : ( dct_suche_treffer( 'ewige Tabelle' )[0][1] ?? '' ) ) );
+$pruefe( 'Sonderspiele: Sie stehen nicht in Torschützenlisten und Rekorden, und Schwarz-Weiß Essen ist nicht Rot-Weiss Essen', array( count( array_filter( dct_tor_liste(), fn( $t ) => in_array( dct_tag( $t['zeit'] ), array( 19730116, 19780321, 19780801 ), true ) ) ), dct_archiv_verein( 'Schwarz-Weiß Essen' ), dct_archiv_verein( 'Rot-Weiss Essen' ) ), array( 0, '', 'Essen' ) );
 $such = fn( $tag ) => str_replace( "\u{a0}", ' ', dct_zettel_beschreibung( array_values( array_filter( $alte, fn( $z ) => wp_date( 'Ymd', $z['zeit'] ) === (string) $tag ) )[0] ) );
 $pruefe( 'Beschreibungen: Zwischenstände, sonst Minuten, sonst nur Namen, Heimteam zuerst', array_map( $such, array( 20151205, 20020309, 19701107 ) ), array(
 	'Borussia Mönchengladbach gegen Bayern 3:1 am 5. Dezember 2015. Tore: 1:0 Wendt (54.), 2:0 Stindl (66.), 3:0 Johnson (68.), 3:1 Ribéry (81.). Mit Tabelle.',
@@ -1140,7 +1147,7 @@ $dein = array_column( dct_dein_alle(), null, 'tag' );
 $pruefe( 'Deine Spiele: Jedes Spiel hat einen eigenen Tag', count( $dein ), count( dct_dein_alle() ) );
 $pruefe( 'Deine Spiele: Zu jedem Geisterspiel gehört ein Spiel in der Liste', array( count( DCT_OHNE_ZUSCHAUER ), array_diff( DCT_OHNE_ZUSCHAUER, array_column( $dein, 'tag' ) ) ), array( 50, array() ) );
 $pruefe( 'Deine Spiele: Alle Ligaspiele sind dabei', count( array_filter( $dein, fn( $s ) => ! $s['reihe'] ) ), count( dct_trainer_spiele() ) );
-$pruefe( 'Deine Spiele: Pokal, Europapokal und Relegation fehlen nicht', count( array_filter( $dein, fn( $s ) => $s['reihe'] && $s['saison'] < 2026 ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < 2026 ) ) + 2 );
+$pruefe( 'Deine Spiele: Pokal, Europapokal, Relegation, Weltpokal und Supercup fehlen nicht', count( array_filter( $dein, fn( $s ) => $s['reihe'] && $s['saison'] < 2026 ) ), count( array_filter( dct_pokal(), fn( $s ) => $s['saison'] < 2026 ) ) + 5 );
 $ohne = array();
 for ( $j = DCT_ZETTEL_AB; $j <= 2026; $j++ ) {
 	foreach ( array_filter( dct_zettel( $j ), fn( $z ) => $z['tore'] ) as $k => $z ) {
@@ -1644,7 +1651,9 @@ $pruefe( 'Ausgerechnet: Ein Tor aus der laufenden Saison zählt nur mit Nachname
 // Über wie viele Ecken
 $t_el = dct_ecken_leute();
 $t_en = dct_ecken_netz();
-$pruefe( 'Ecken: Mitspieler sind es immer beide, und die Zahl der gemeinsamen Spielzeiten stimmt', array_filter( array_keys( $t_en ), fn( $a ) => array_filter( $t_en[ $a ], fn( $n, $b ) => $n !== $t_en[ $b ][ $a ] || count( array_intersect( $t_el[ $a ]['j'], $t_el[ $b ]['j'] ) ) !== $n, ARRAY_FILTER_USE_BOTH ) ), array() );
+$pruefe( 'Ecken: Mitspieler sind es immer beide, und die Zahl der gemeinsamen Spielzeiten stimmt', array_filter( array_keys( $t_en ), fn( $a ) => array_filter( $t_en[ $a ], fn( $n, $b ) => $n !== $t_en[ $b ][ $a ] || count( array_unique( array_map( fn( $h ) => intdiv( $h, 2 ), array_intersect( dct_ecken_halbe( $t_el[ $a ] ), dct_ecken_halbe( $t_el[ $b ] ) ) ) ) ) !== $n, ARRAY_FILTER_USE_BOTH ) ), array() );
+$t_eh = fn( $id ) => dct_ecken_stuecke( dct_ecken_halbe( $t_el[ $id ] ) );
+$pruefe( 'Ecken: Wer im Winter kam oder ging, war in der anderen Hälfte nicht da. Gaede und Daems kennen sich deshalb nicht, und Zusammen beginnt nie vor dem Späteren', array( $t_eh( 'enrico-gaede' ), $t_eh( 'filip-daems' ), $t_eh( 'hans-guenter-bruns' ), isset( $t_en['enrico-gaede']['filip-daems'] ), dct_ecken_zusammen( $t_el['peer-kluge'], $t_el['filip-daems'] ), dct_ecken_zusammen( $t_el['patrick-herrmann'], $t_el['filip-daems'] ) ), array( array( array( 4004, 4008 ) ), array( array( 4009, 4029 ) ), array( array( 3956, 3957 ), array( 3959, 3979 ) ), false, '2005 bis 2007', '2010 bis 2015' ) );
 $pruefe( 'Ecken: Jeder Weg ist so kurz wie möglich, hängt zusammen und ist hin und zurück derselbe', ( function () use ( $t_el, $t_en ) {
 	$ids = array_keys( $t_el );
 	$weg = array();
@@ -1688,6 +1697,214 @@ $pruefe( 'Sammelalbum: Wer mit Gesicht im Lager ist, klebt auch im Album', array
 $pruefe( 'Sammelalbum: Die Mail bringt die Erlaubnis mit, jede Seite nennt alle Fotografen', array( str_contains( rawurldecode( dct_sammel_mail() ), 'Ich habe das Foto selbst gemacht' ), substr_count( dct_sammel_nachweise( $t_sp ), '<li>' ) ), array( true, count( $t_sb ) ) );
 $pruefe( 'Geburtsorte: Jede Geschichte gehört zu einem Punkt, der Steckbrief führt hin', array( array_diff_key( dct_wiege_erzaehlt(), $t_wl ), str_contains( dct_wiege_verweis( 'allan-simonsen' ), '/geburtsorte/#allan-simonsen">543' ), str_contains( dct_wiege_verweis( 'guenter-netzer' ), 'aus der Stadt' ), dct_wiege_verweis( 'gibtesnicht' ) ), array( array(), true, true, '' ) );
 $pruefe( 'Geburtsorte: Stadtteile zählen bei ihrer Stadt mit', array_map( fn( $o ) => count( dct_wiege_orte()[ $o ] ?? array() ) > count( array_filter( $t_wl, fn( $e ) => $o === $e['o'] ) ), array( 'Berlin', 'Essen', 'München', 'Duisburg', 'London' ) ), array( true, true, true, true, true ) );
+// Ewige Tabelle
+$t_es = dct_ewig_saisons();
+$t_eb = array_filter( $t_es, fn( $j ) => $j < 2026, ARRAY_FILTER_USE_KEY );
+$t_e  = dct_ewig();
+$t_ez = fn( $v, $j = 2025 ) => $t_e[ $j ][ $v ];
+$t_ev = fn( $v ) => array_keys( array_filter( dct_ewig_abstand( $v ), fn( $x ) => $x > 0 ) );
+$pruefe( 'Ewige Tabelle: keine Saison fehlt, 16 Vereine bis 1965, 20 im Jahr 1991/92, 1971/72 ohne Bielefeld', array( array_keys( $t_eb ), array_diff( array_map( 'count', $t_eb ), array( 18 ) ) ), array( range( 1963, 2025 ), array( 1963 => 16, 1964 => 16, 1971 => 17, 1991 => 20 ) ) );
+$pruefe( 'Ewige Tabelle: Jeder Verein hat in einer Saison gleich viele Spiele', array_filter( $t_eb, fn( $v ) => 1 !== count( array_unique( array_column( $v, 0 ) ) ) ), array() );
+$pruefe( 'Ewige Tabelle: Tore und Gegentore gehen auf, bis auf Bielefeld 1971/72', array_sum( array_column( $t_e[2025], 3 ) ) - array_sum( array_column( $t_e[2025], 4 ) ), 34 );
+$pruefe( 'Ewige Tabelle im Sommer 2026: Plätze, Punkte und Spiele wie in der Liste der englischen Wikipedia', array_map( fn( $v ) => array_slice( $t_ez( $v ), 0, 3 ), array( 'Bayern', 'Dortmund', 'Bremen', 'Stuttgart', 'Gladbach', 'HSV', 'Frankfurt', 'Leverkusen', 'Schalke', 'Köln' ) ), array( array( 1, 4238, 2078 ), array( 2, 3272, 2002 ), array( 3, 3047, 2070 ), array( 4, 2950, 2002 ), array( 5, 2879, 1976 ), array( 6, 2771, 1900 ), array( 7, 2639, 1934 ), array( 8, 2569, 1602 ), array( 9, 2563, 1832 ), array( 10, 2516, 1798 ) ) );
+$pruefe( 'Ewige Tabelle: Gladbachs Tore und Jahre wie im Archiv', array( $t_ez( 'Gladbach' )[3], $t_ez( 'Gladbach' )[4], $t_ez( 'Gladbach' )[5] ), array( array_sum( array_map( fn( $j ) => array_sum( array_column( dct_spielzeit( $j )['spiele'], 'tore' ) ), array_diff( range( 1965, 2025 ), array( 1999, 2000, 2007 ) ) ) ), array_sum( array_map( fn( $j ) => array_sum( array_column( dct_spielzeit( $j )['spiele'], 'gegen' ) ), array_diff( range( 1965, 2025 ), array( 1999, 2000, 2007 ) ) ) ), 58 ) );
+$pruefe( 'Ewige Tabelle: Die Punkte eines Jahres ergeben mit Sieg drei und Remis eins die Zahl im Archiv', array_filter( array_diff( range( 1965, 2025 ), array( 1999, 2000, 2007 ) ), fn( $j ) => $t_es[ $j ]['Gladbach'][3] !== array_sum( array_map( fn( $s ) => $s['tore'] > $s['gegen'] ? 3 : (int) ( $s['tore'] === $s['gegen'] ), dct_spielzeit( $j )['spiele'] ) ) ), array() );
+$pruefe( 'Ewige Tabelle (fest im Text): 1966 Platz 18 von 21, 1978 Dritter und 15 hinter Bayern, näher nie, Bayern Zwölfter', array( $t_ez( 'Gladbach', 1965 )[0], count( $t_e[1965] ), dct_ewig_platz( 1977 ), max( array_slice( dct_ewig_abstand( 'Bayern' ), 1, null, true ) ), dct_ewig_abstand( 'Bayern' )[1977], array_search( 'Bayern', array_column( dct_spielzeit( 1977 )['tabelle'], 0 ), true ) + 1 ), array( 18, 21, 3, -15, -15, 12 ) );
+$pruefe( 'Ewige Tabelle (fest im Text): zehn Jahre vor dem HSV, dann 40 Jahre dahinter, seit 2023 Platz 5, so gut wie seit 2000 nicht', array( array_filter( $t_ev( 'HSV' ), fn( $j ) => $j < 2026 ), dct_ewig_platz( 1982 ), dct_ewig_platz( 2022 ), min( array_map( 'dct_ewig_platz', range( 2000, 2021 ) ) ), dct_ewig_platz( 1999 ) ), array( array( ...range( 1972, 1981 ), ...range( 2022, 2025 ) ), 4, 5, 6, 5 ) );
+$pruefe( 'Ewige Tabelle (fest im Text): 1999 Vierter, 2001 Siebter, erst kam Bremen vorbei, dann Stuttgart und Kaiserslautern', array( dct_ewig_platz( 1998 ), dct_ewig_platz( 2000 ), max( $t_ev( 'Bremen' ) ), max( $t_ev( 'Stuttgart' ) ), max( array_filter( $t_ev( 'Kaiserslautern' ), fn( $j ) => $j < 2005 ) ) ), array( 4, 7, 1998, 1999, 1999 ) );
+$pruefe( 'Ewige Tabelle (fest im Text): Köln führt 1964 bis 1980, 1967 sind es 144 Punkte, 2006 steht Gladbach davor, Abstiege 1998, 2002, 2004 und 2006', array( array_keys( array_filter( $t_e, fn( $t ) => 'Köln' === array_key_first( $t ) ) ), array_keys( $t_es[1963] )[0], min( dct_ewig_abstand( 'Köln' ) ), dct_ewig_abstand( 'Köln' )[1966], min( $t_ev( 'Köln' ) ), array_values( array_filter( range( 1997, 2006 ), fn( $j ) => isset( $t_es[ $j - 1 ]['Köln'] ) && ! isset( $t_es[ $j ]['Köln'] ) ) ) ), array( range( 1965, 1979 ), 'Köln', -144, -144, 2005, array( 1998, 2002, 2004, 2006 ) ) );
+$pruefe( 'Ewige Tabelle: Überschriften mit richtigem Fall', array( dct_ewig_titel( 'HSV', 97 ), dct_ewig_titel( 'Bayern', -1382 ), dct_ewig_titel( 'Mainz', 0 ), dct_ewig_titel( 'Köln', 1 ), dct_ewig_titel( 'Stuttgarter Kickers', 2 ) ), array( '97 Punkte vor dem HSV', '1.382 Punkte hinter Bayern', 'Punktgleich mit Mainz', '1 Punkt vor Köln', '2 Punkte vor den Stuttgarter Kickers' ) );
+$pruefe( 'Ewige Tabelle: Was im Skript steht, ergibt wieder den Abstand', array_filter( dct_ewig_daten()['vereine'], fn( $v ) => array_sum( array_map( 'intval', explode( ' ', $v[1] ) ) ) !== array_slice( dct_ewig_abstand( $v[0] ), -1 )[0] || count( explode( ' ', $v[1] ) ) !== count( $t_e ) ), array() );
+$pruefe( 'Ewige Tabelle: zu jedem Verein ein Text ohne Lücken', array_filter( array_column( dct_ewig_daten()['vereine'], 3 ), fn( $t ) => strlen( $t ) < 40 || preg_match( '/  | 0 |\.\.|Warning/', $t ) ), array() );
+$pruefe( 'Ewige Tabelle: Bilder im Lager und Seiten zu den Jahren', array_filter( dct_ewig_geschichten(), fn( $g, $j ) => ! $t_ez( 'Gladbach', $j ) || ( dct_lager() && ! isset( dct_lager()[ $g[2] ] ) ), ARRAY_FILTER_USE_BOTH ), array() );
+$pruefe( 'Ewige Tabelle: Linien für alle, die je unter den ersten 18 waren, Gladbach zuletzt', array( substr_count( dct_ewig_bild(), 'data-weg' ), (bool) preg_match( '/data-weg="koeln" class="ist-gegner"\/><path d="[^"]+" data-weg="gladbach" class="ist-gladbach"\/><\/svg>$/', dct_ewig_bild() ) ), array( count( array_filter( array_keys( end( $t_e ) ), fn( $v ) => min( array_map( fn( $t ) => $t[ $v ][0] ?? 99, $t_e ) ) <= 18 ) ), true ) );
+
+// Wie ging das aus?
+$t_wa_au  = dct_ausgang_spiele();
+$t_wa_alt = array_filter( $t_wa_au, fn( $x ) => $x['tag'] < 20270101 );
+$pruefe( 'Wie ging das aus: Alle Ligaspiele bis zum Sommer 2026 bis auf den Pfostenbruch, und die Tore ergeben immer das Ergebnis', array( count( array_filter( $t_wa_au, fn( $x ) => $x['tag'] < 20260701 ) ), array_filter( $t_wa_au, fn( $x ) => dct_ausgang_stand( $x, 90 ) !== $x['tore'] ) ), array( 2077, array() ) );
+$t_wa_be = dct_ausgang_bei( ...DCT_AUSGANG_START );
+$t_wa_bz = dct_ausgang_zaehlung( $t_wa_be );
+$pruefe( 'Wie ging das aus: In jeder Minute zählt das Bild alle Spiele, beim gewählten Stand steht jedes gleich, am Ende gilt das Ergebnis', array( array_unique( array_map( 'array_sum', $t_wa_bz ) ), $t_wa_bz[ DCT_AUSGANG_START[0] ], array( array_sum( array_slice( $t_wa_bz[90], 0, 3 ) ), $t_wa_bz[90][3], array_sum( array_slice( $t_wa_bz[90], 4 ) ) ) ), array( array( count( $t_wa_be ) ), array( 0, 0, count( $t_wa_be ), 0, 0, 0, 0 ), dct_ausgang_bilanz( $t_wa_be ) ) );
+$pruefe( 'Wie ging das aus: Die gemerkte Tafel sagt dasselbe wie die Rechnung', array_map( fn( $x ) => dct_ausgang_kurz( ...$x ), array( array( 45, 1, 0 ), array( 60, 0, 2 ), array( 85, 2, 2 ), array( 5, 7, 7 ) ) ), array_map( fn( $x ) => dct_ausgang_bilanz( dct_ausgang_bei( ...$x ) ), array( array( 45, 1, 0 ), array( 60, 0, 2 ), array( 85, 2, 2 ), array( 5, 7, 7 ) ) ) );
+$pruefe( 'Wie ging das aus: Die Verläufe je Abstand zählen richtig', array_map( fn( $ab ) => dct_ausgang_verlauf( $ab )[75], array( 2, 1, 0, -1, -2 ) ), array_map( fn( $ab ) => dct_ausgang_abstand( 75, $ab ), array( 2, 1, 0, -1, -2 ) ) );
+$t_wa_as = fn( $sieg ) => array_values( array_filter( dct_ausgang_spaet( $sieg, 60 ), fn( $x ) => $x['tag'] < 20270101 ) );
+$pruefe( 'Wie ging das aus: Bis 2026 am spätesten gedreht in Oberhausen 1970, am spätesten verspielt in Frankfurt 2023', array( array( $t_wa_as( true )[0]['tag'], $t_wa_as( true )[0]['bis'], $t_wa_as( true )[1]['bis'] ), array( $t_wa_as( false )[0]['tag'], $t_wa_as( false )[0]['bis'] ), dct_ausgang_schuetzen( $t_wa_as( true )[0] ) ), array( array( 19700503, 83, 78 ), array( 20231220, 89 ), 'Danach trafen Netzer (84.) und le Fevre (90.).' ) );
+$pruefe( 'Wie ging das aus: 13 Siege nach zwei Toren Rückstand, 13 Niederlagen nach zwei Toren Vorsprung bis zum Sommer 2026', array_map( fn( $sieg ) => count( array_filter( dct_ausgang_zwei( $sieg ), fn( $x ) => $x['tag'] < 20260701 ) ), array( true, false ) ), array( 13, 13 ) );
+$t_wa_am = fn( $teil ) => array_values( array_filter( $t_wa_alt, fn( $x ) => $x['tag'] === $teil ) )[0]['z'];
+$pruefe( 'Wie ging das aus: Der Satz zur Pause auf dem Spielzettel', array( (bool) preg_match( '/^Mit 2:1 ging Gladbach in \d+ Ligaspielen in die Pause\. \d+ davon endeten unentschieden, dieses hier mitgezählt\.$/', wp_strip_all_tags( dct_ausgang_pause( $t_wa_am( 19770521 ) ) ) ), str_contains( dct_ausgang_pause( $t_wa_am( 19770521 ) ), '#45-2-1"' ), dct_ausgang_pause( array( 'pokal' => true ) + $t_wa_am( 19770521 ) ) ), array( true, true, '' ) );
+$pruefe( 'Wie ging das aus: Kein Satz auf den Spielzetteln mit Lücken', array_filter( $t_wa_au, fn( $x ) => ! preg_match( '/^Mit \d+:\d+ ging Gladbach .+ in die Pause.*\.$/', $t_wa_x = wp_strip_all_tags( dct_ausgang_pause( $x['z'] ) ) ) || str_contains( $t_wa_x, '  ' ) ), array() );
+$pruefe( 'Wie ging das aus: Überschriften mit ein, zwei, zwölf und 13 Spielen', array_map( 'dct_ausgang_mal', array( 1, 2, 12, 13, 1301 ) ), array( 'Einmal', 'Zweimal', 'Zwölfmal', '13-mal', '1.301-mal' ) );
+$t_wa_lv = fn( $seit, $stand, $heim = true, $dazu = array() ) => preg_replace( array( '/\x{2060}/u', '/[\s\x{a0}]+/u' ), array( '', ' ' ), wp_strip_all_tags( dct_ausgang_live( $dazu + array( 'zeit' => time() - $seit * 60, 'heim' => $heim, 'pokal' => false ), array( 'stand' => $stand, 'tore' => array_fill( 0, array_sum( $stand ), array( 'minute' => '12.', 'wir' => true ) ), 'fertig' => false, 'geholt' => time() ) ) ) );
+$pruefe( 'Wie ging das aus: Während des Spiels aus Gladbacher Sicht, zur Pause eigens, nichts im Pokal, am Anfang und bei seltenen Ständen', array( (bool) preg_match( '/Liga nach gut 60 Minuten 0:1\. /', $t_wa_lv( 80, array( 1, 0 ), false ) ), (bool) preg_match( '/Liga zur Pause 1:0\. \d+ davon hat es gewonnen, \d+ endeten unentschieden\.$/', $t_wa_lv( 55, array( 1, 0 ) ) ), $t_wa_lv( 80, array( 1, 0 ), true, array( 'pokal' => true ) ), $t_wa_lv( 5, array( 0, 0 ) ), $t_wa_lv( 80, array( 5, 5 ) ) ), array( true, true, '', '', '' ) );
+$pruefe( 'Wie ging das aus: Wer den Namen der Seite sucht, findet sie zuerst', array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ), dct_seite_url( 'wie-ging-das-aus' ) ? array( 'Wie ging das aus?', true ) : array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ) );
+$pruefe( 'Wie ging das aus: Fotos im Lager', array_filter( array_column( dct_ausgang_fotos(), 0 ), fn( $f ) => dct_lager() && ! isset( dct_lager()[ $f ] ) ), array() );
+
+// Wo stand Gladbach?
+// „Heißt einer wie du?“: jeder Gladbacher steht genau einmal da, und die Sätze folgen aus den Daten.
+$t_vn   = dct_vornamen();
+$t_vn_h = dct_vornamen_haeufig();
+$pruefe( 'Vornamen: Jeder Gladbacher steht genau einmal da', array( array_sum( $t_vn_h ), count( array_unique( array_column( array_merge( ...array_values( $t_vn ) ), 'id' ) ) ) ), array( count( dct_gladbacher() ), count( dct_gladbacher() ) ) );
+$t_vn_j = array_map( fn( $l ) => $l[0]['z'][0][0], array_values( $t_vn ) );
+$t_vn_s = $t_vn_j;
+sort( $t_vn_s );
+$pruefe( 'Vornamen: Sie stehen in der Reihenfolge der Jahre', $t_vn_j, $t_vn_s );
+$pruefe( 'Vornamen: Thomas steht vorn', array( key( $t_vn_h ), current( $t_vn_h ) >= 12 ), array( 'Thomas', true ) );
+$pruefe( 'Vornamen: Doppelnamen bleiben ganz, ein einzelner Name auch', array( dct_vorname( 'Hans-Jörg Criens' ), dct_vorname( 'Raffael' ) ), array( 'Hans-Jörg', 'Raffael' ) );
+$t_vn_w = dct_vornamen_wand();
+$pruefe( 'Vornamen: Im Bild steht jeder Name einmal', substr_count( $t_vn_w, 'data-name=' ), count( $t_vn ) );
+$pruefe( 'Vornamen: Zwischen den Namen stehen die Jahrzehnte', preg_match_all( '/ist-jahr">(\d{4})</', $t_vn_w, $t_vn_m ) ? array( $t_vn_m[1][0], array_unique( $t_vn_m[1] ) === $t_vn_m[1] ) : array(), array( '1950', true ) );
+list( $t_vn_t, $t_vn_p ) = dct_vornamen_elf_text();
+$pruefe( 'Vornamen: Die Überschrift zur Mannschaft', $t_vn_t, 'Zwölfmal Thomas, kein Torwart' );
+$pruefe( 'Vornamen: Alle mit diesem Namen stehen auf dem Feld', array_sum( array_map( 'count', dct_vornamen_elf()[1] ) ), current( $t_vn_h ) );
+$pruefe( 'Vornamen: Der erste Satz zählt sie nach Posten', $t_vn_p[0], 'Neun Abwehrspieler, ein Mittelfeldspieler und zwei Stürmer: Für eine ganze Mannschaft reicht es, nur ins Tor müsste einer von ihnen.' );
+$pruefe( 'Vornamen: Der letzte Thomas', end( $t_vn_p ), 'Der letzte war Thomas Kleine, er ging 2010.' );
+$t_vn_z = dct_vornamen_zeiten();
+$pruefe( 'Vornamen: Auf einer Bahn überschneidet sich niemand', array_filter( array_merge( ...array_column( $t_vn_z, 2 ) ), function ( $b ) {
+	foreach ( array_slice( $b, 1 ) as $i => $x ) {
+		if ( $b[ $i ][1] > $x[0] ) {
+			return true;
+		}
+	}
+	return false;
+} ), array() );
+$pruefe( 'Vornamen: Jeder Strich ist ein Spieler', array_map( fn( $x ) => array_sum( array_map( 'count', $x[2] ) ), $t_vn_z ), array_map( fn( $x ) => array_sum( array_map( fn( $e ) => count( $e['z'] ), $x[1] ) ), $t_vn_z ) );
+$pruefe( 'Vornamen: Die Zeichnung hat keine Striche ohne Breite', preg_match( '/width="(?:-|0")/', implode( '', array_map( fn( $x ) => dct_vornamen_bahnen( $x[2], DCT_VORNAMEN_AB, 2027 ), $t_vn_z ) ) ), 0 );
+$t_vn_f = dct_vornamen_sippen();
+$pruefe( 'Vornamen: Johannes gewinnt mit seinen Verwandten', array( $t_vn_f[0][0], $t_vn_f[0][1] > current( $t_vn_h ), isset( $t_vn_f[0][2]['Hans-Jürgen'], $t_vn_f[0][2]['Jan'] ) ), array( 'Johannes', true, true ) );
+$t_vn_d = array();
+foreach ( DCT_VORNAMEN_SIPPEN as $t_vn_n => $t_vn_x ) {
+	foreach ( array_filter( explode( ' ', $t_vn_x[0] . ' ' . $t_vn_x[1] ) ) as $t_vn_y ) {
+		$t_vn_d[ $t_vn_y ][] = $t_vn_n;
+	}
+}
+$pruefe( 'Vornamen: Kein Name gehört zu zwei Familien, und keiner steht doppelt', array_filter( $t_vn_d, fn( $x ) => count( $x ) > 1 ), array() );
+$pruefe( 'Vornamen: Jede Familie hat einen Gladbacher', count( $t_vn_f ), count( DCT_VORNAMEN_SIPPEN ) );
+$t_vn_k = dct_vornamen_js();
+$pruefe( 'Vornamen: Das Skript kennt alle und findet für jeden eine Seite', array( count( $t_vn_k['leute'] ), array_filter( $t_vn_k['leute'], fn( $x ) => '' === $x[0] || '' === $x[1] || '' === $x[2] || ! str_starts_with( $x[6], '/' ) && ! str_starts_with( $x[6], '?' ) ) ), array( count( dct_gladbacher() ), array() ) );
+$pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
+
+// „Samstag, halb vier“: jedes Ligaspiel seit 2009 steht in genau einem Feld, und die Sätze folgen aus den Zahlen.
+$t_an   = dct_anstoss_spiele();
+$t_an_p = dct_anstoss_plan();
+$pruefe( 'Anstoß: Jedes Spiel steht in genau einem Feld', array_sum( array_map( 'count', $t_an_p ) ), count( $t_an ) );
+$pruefe( 'Anstoß: Alle fertigen Spielzeiten sind vollständig', array_filter( array_count_values( array_column( array_filter( $t_an, fn( $s ) => $s['jahr'] < ( dct_saison()['jahr'] ?? 0 ) ), 'jahr' ) ), fn( $n ) => 34 !== $n ), array() );
+$pruefe( 'Anstoß: Ein Feld heißt nach Tag und Stunde', array_map( fn( $x ) => dct_anstoss_platz( ( new DateTimeImmutable( $x, wp_timezone() ) )->getTimestamp() ), array( '2027-01-09 18:30', '2027-01-12 20:30', '2027-01-16 15:30', '2019-10-06 13:30', '2017-12-03 18:00', '2025-05-09 20:30', '2026-12-20 19:30' ) ), array( 'samstag-halb-sieben', 'woche-halb-neun', 'samstag-halb-vier', 'sonntag-halb-zwei', 'sonntag-halb-sechs', 'freitag-halb-neun', 'sonntag-halb-acht' ) );
+$pruefe( 'Anstoß: Keine Uhrzeit liegt weiter als eine halbe Stunde neben ihrer Zeile', array_filter( $t_an, function ( $s ) {
+	list( $h, $m ) = explode( ':', DCT_ANSTOSS_ZEITEN[ explode( '-', $s['platz'], 2 )[1] ][1] );
+	return abs( (int) wp_date( 'G', $s['zeit'] ) * 60 + (int) wp_date( 'i', $s['zeit'] ) - 60 * (int) $h - (int) $m ) > 30;
+} ), array() );
+$t_an_h = array_values( array_filter( $t_an, fn( $s ) => '2015-03-22' === wp_date( 'Y-m-d', $s['zeit'] ) ) );
+$pruefe( 'Anstoß: Gladbachs Tore stehen vorn, auch auswärts', array( $t_an_h[0]['tore'] ?? 0, $t_an_h[0]['gegen'] ?? 0, $t_an_h[0]['gegner'] ?? '' ), array( 2, 0, 'Bayern' ) );
+$t_an_g = array();
+foreach ( range( 2009, ( dct_saison()['jahr'] ?? 2026 ) - 1 ) as $t_an_s ) {
+	foreach ( array_slice( dct_spielzeit( $t_an_s )['tabelle'], 0, 4 ) as $t_an_x ) {
+		$t_an_g[ $t_an_x[0] ] = ( $t_an_g[ $t_an_x[0] ] ?? 0 ) + 1;
+	}
+}
+arsort( $t_an_g );
+$t_an_v = array_slice( array_keys( $t_an_g ), 0, 4 );
+sort( $t_an_v );
+$pruefe( 'Anstoß: Diese vier standen am häufigsten unter den ersten vier', array( $t_an_v, array_values( $t_an_g )[3] > array_values( $t_an_g )[4] ), array( DCT_ANSTOSS_GROSSE, true ) );
+$t_an_t = dct_anstoss_topspiel();
+$pruefe( 'Anstoß: Die drei Gruppen überschneiden sich nicht', count( $t_an_t[0] ) + count( $t_an_t[1] ), count( $t_an_p['samstag-halb-sieben'] ) );
+$pruefe( 'Anstoß: Die Überschrift zum Samstagabend', dct_anstoss_topspiel_text()[0], 'Um halb sieben liegt es am Gegner' );
+$pruefe( 'Anstoß: Jedes Ligaspiel seit 1965 hat einen Wochentag', array( array_sum( array_map( 'array_sum', dct_anstoss_saisons() ) ), array_sum( array_map( fn( $w ) => count( $w[1] ), dct_anstoss_wochentage() ) ), dct_anstoss_saisons()[1965], dct_anstoss_saisons()[2007][0] ), array( count( dct_alle_spiele() ), count( dct_alle_spiele() ), array( 32, 0, 0, 2 ), 0 ) );
+$t_an_w = array();
+foreach ( dct_anstoss_wochentage() as list( $t_an_n, $t_an_l, $t_an_x ) ) {
+	preg_match_all( '/(\d{1,2})\. (\p{Lu}\p{Ll}+) (\d{4})/u', $t_an_x, $t_an_m, PREG_SET_ORDER );
+	foreach ( $t_an_m as $t_an_d ) {
+		$t_an_w[] = array( $t_an_n, DCT_ANSTOSS_WOCHE[ (int) ( new DateTimeImmutable( sprintf( '%d-%02d-%02d', $t_an_d[3], array_search( $t_an_d[2], array( 1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ), true ), $t_an_d[1] ) ) )->format( 'N' ) ] );
+	}
+}
+$pruefe( 'Anstoß: Jedes genannte Spiel fiel wirklich auf diesen Wochentag', array( count( $t_an_w ), array_filter( $t_an_w, fn( $x ) => $x[0] !== $x[1] ) ), array( 11, array() ) );
+$pruefe( 'Anstoß: Und jedes davon führt auf seine Seite', array_map( fn( $w ) => substr_count( dct_mit_spielen( $w[2] ), '<a ' ), dct_anstoss_wochentage() ), array( 1, 1, 1, 2, 3, 2, 1 ) );
+$pruefe( 'Anstoß: Ohne Montag in der Bundesliga außer dem einen', count( array_filter( dct_anstoss_wochentage()[0][1], fn( $s ) => ! in_array( dct_spielzeit_von( dct_tag( $s['datum'] ) ), array( 1999, 2000, 2007 ), true ) ) ), 1 );
+$t_an_r = dct_anstoss_reisen();
+$pruefe( 'Anstoß: Die weiteste Fahrt zuerst', array( array_key_first( $t_an_r ), $t_an_r['München']['km'] ?? 0, array_column( $t_an_r, 'km' ) ), array( 'München', 501, ( function ( $k ) { rsort( $k ); return $k; } )( array_column( $t_an_r, 'km' ) ) ) );
+$t_an_j = dct_anstoss_js();
+$pruefe( 'Anstoß: Das Skript kennt jedes Feld mit allen Spielen und ihren Seiten', array( array_map( fn( $f ) => count( $f['spiele'] ), $t_an_j['felder'] ), array_filter( array_merge( ...array_column( array_values( $t_an_j['felder'] ), 'spiele' ) ), fn( $s ) => str_contains( $s[4], '://' ) ) ), array( array_map( 'count', $t_an_p ), array() ) );
+$pruefe( 'Anstoß: Der Hinweis vor einem Spiel führt auf sein Feld, unter zehn Spielen steht keiner', array( preg_match( '~/anstosszeiten/#samstag-halb-sieben">Samstags um halb sieben gewann Gladbach (\\d+) von (\\d+) Ligaspielen<~', preg_replace( '/[\\s\\x{a0}]+/u', ' ', dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-09 18:30', wp_timezone() ) )->getTimestamp() ) ) ), str_contains( dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-12 20:30', wp_timezone() ) )->getTimestamp() ), 'Unter der Woche um halb neun' ), dct_anstoss_hinweis( ( new DateTimeImmutable( '2027-01-10 13:30', wp_timezone() ) )->getTimestamp() ) ), array( 1, true, '' ) );
+$pruefe( 'Anstoß: Die Uhr zeigt halb vier', substr_count( dct_anstoss_uhr( 'halb-vier' ), 'rotate(105deg)' ) + substr_count( dct_anstoss_uhr( 'halb-vier' ), 'rotate(180deg)' ), 2 );
+
+$t_ws   = dct_wostand();
+$t_ws_j = array_column( $t_ws, null, 'j' );
+$t_ws_e = fn( $j, $von, $n ) => implode( '', array_map( fn( $x ) => $x['tore'] > $x['gegen'] ? 'S' : ( $x['tore'] === $x['gegen'] ? 'U' : 'N' ), array_slice( $t_ws_j[ $j ]['s'], $von, $n ) ) );
+$pruefe( 'Wo stand Gladbach: Jede Saison seit 1965, keine fehlt, zu jedem Spiel ein Platz', array( array_keys( $t_ws_j ), array_filter( $t_ws, fn( $z ) => count( $z['p'] ) !== count( $z['s'] ) || min( $z['p'] ) < 1 || max( $z['p'] ) > $z['v'] ) ), array( range( 1965, 1964 + count( $t_ws ) ), array() ) );
+$pruefe( 'Wo stand Gladbach: Nach dem letzten Spiel stimmt der Platz mit der Abschlusstabelle', array_keys( array_filter( $t_ws_j, fn( $z ) => $z['platz'] && end( $z['p'] ) !== $z['platz'] ) ), array() );
+$pruefe( 'Wo stand Gladbach: Farben gehen ohne Lücke von Platz 1 bis 20', array_map( 'dct_wostand_stufe', range( 1, 20 ) ), array( 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5 ) );
+$pruefe( 'Wo stand Gladbach: Farben zusammen ergeben alle Bundesligaspiele', array_sum( dct_wostand_zahlen() ), count( array_merge( ...array_column( dct_wostand_liga(), 's' ) ) ) );
+$pruefe( 'Wo stand Gladbach: 139 Spiele lang Erster, so viele wie im Titelrennen', dct_wostand_plaetze()[1] ?? 0, 139 );
+$t_ws_js = dct_wostand_js();
+$pruefe( 'Wo stand Gladbach: Das Skript baut dieselben Adressen und Tage wie der Server', array_filter( array_map( function ( $z, $x ) use ( $t_ws_js ) {
+	$falsch = array();
+	foreach ( $z['s'] as $i => $s ) {
+		list( $k, $t, $g, $tage ) = array_slice( $x['s'], 4 * $i, 4 );
+		$v   = $t_ws_js['vereine'][ $k >> 1 ];
+		$url = home_url( $t_ws_js['adresse'] . str_replace( '/', '-', $x['t'] ) . '/' . ( $k % 2 ? 'gladbach-' . $v[2] : $v[2] . '-gladbach' ) . '/' );
+		if ( dct_zettel_am( $s['datum'] ) !== ( $x['u'] ? $url : '' ) || gmdate( 'Ymd', $x['los'] + $tage * DAY_IN_SECONDS ) !== (string) dct_tag( $s['datum'] ) || array( $t, $g, $v[ $k % 2 ? 0 : 1 ] ) !== array( $s['tore'], $s['gegen'], dct_gegen( $s ) ) ) {
+			$falsch[] = $z['j'] . '-' . ( $i + 1 );
+		}
+	}
+	return $falsch;
+}, $t_ws, $t_ws_js['saisons'] ) ), array() );
+$t_ws_w = dct_wostand_wege();
+$pruefe( 'Wo stand Gladbach: Die weitesten Wege nach oben und unten', array_map( fn( $l ) => array_map( fn( $w ) => $w['z']['j'] . ' ' . $w['z']['p'][ $w['n'] - 1 ] . '-' . $w['z']['platz'], $l ), $t_ws_w ), array( array( '2015 18-4', '1986 16-3', '1977 11-2', '1974 10-1' ), array( '2006 4-18', '1965 2-13', '1998 8-18', '1989 7-15' ) ) );
+$pruefe( 'Wo stand Gladbach: Zu jedem dieser Jahre steht ein Satz', array_filter( array_merge( ...$t_ws_w ), fn( $w ) => '' === dct_wostand_warum( $w['z']['j'] ) ), array() );
+$pruefe( 'Wo stand Gladbach: Die Sätze stimmen mit den Ergebnissen', array( substr_count( $t_ws_e( 1974, 10, 24 ), 'N' ), $t_ws_e( 1986, 24, 10 ), $t_ws_j[1989]['p'][15], substr_count( $t_ws_e( 2006, 7, 27 ), 'S' ), $t_ws_e( 2015, 0, 11 ), $t_ws_j[1998]['p'][0] ), array( 1, 'SSSSSSSSSS', 18, 2, 'NNNNNSSSSSS', 1 ) );
+$t_ws_k = dct_wostand_laengste();
+$t_ws_u = dct_wostand_laengste( true );
+$pruefe( 'Wo stand Gladbach: Am längsten Erster 1975/76, am längsten Letzter 1998/99', array( $t_ws_k['z']['j'], $t_ws_k['von'], $t_ws_k['bis'], $t_ws_u['z']['j'], $t_ws_u['von'], $t_ws_u['bis'] ), array( 1975, 12, 34, 1998, 9, 34 ) );
+$pruefe( 'Wo stand Gladbach: Der Abstand zum Ende wird kleiner', array( count( dct_wostand_abstand() ), dct_wostand_abstand()[0] > dct_wostand_abstand()[9], dct_wostand_abstand()[9] > dct_wostand_abstand()[32] ), array( 33, true, true ) );
+$t_ws_d = fn( $platz, $tief, $j ) => dct_wostand_damals_text( array( 'n' => 14, 'platz' => $platz, 'tief' => $tief, 'wie' => array_values( array_intersect_key( $t_ws_j, array_flip( $j ) ) ), 'ab' => array_values( array_filter( array_intersect_key( $t_ws_j, array_flip( $j ) ), fn( $z ) => $z['ab'] ) ) ) )[1];
+$pruefe( 'Wo stand Gladbach: Vergleich mit früheren Jahren in ganzen Sätzen', array( $t_ws_d( 18, true, array( 1991, 1992, 1998, 2010 ) ), $t_ws_d( 17, true, array( 1991 ) ), $t_ws_d( 18, true, array( 1998, 2006 ) ), $t_ws_d( 9, false, array( 1992, 2017 ) ) ), array(
+	'Nach 14 Spielen steht Gladbach auf Platz 18. In der Bundesliga lag der Verein zu dieser Zeit erst viermal auf 16 oder tiefer. Abgestiegen ist Gladbach danach nur einmal, 1998/99.',
+	'Nach 14 Spielen steht Gladbach auf Platz 17. In der Bundesliga lag der Verein zu dieser Zeit erst einmal auf 16 oder tiefer. Abgestiegen ist Gladbach danach nicht.',
+	'Nach 14 Spielen steht Gladbach auf Platz 18. In der Bundesliga lag der Verein zu dieser Zeit erst zweimal auf 16 oder tiefer. Beide Male stieg Gladbach ab.',
+	'Nach 14 Spielen steht Gladbach auf Platz 9. Auf diesem oder einem Platz daneben lag der Verein zu dieser Zeit zweimal. Am Ende wurde es beide Male Platz 9.',
+) );
+
+// Volle Hütte
+$t_vh_s = dct_zuschauer_saisons();
+$pruefe( 'Volle Hütte: Jede fertige Saison seit 1965 hat einen Schnitt, keine fehlt', array_column( $t_vh_s, 'j' ), range( 1965, 1964 + count( $t_vh_s ) ) );
+$pruefe( 'Volle Hütte: Schnitt der Saisons mit allen Spielen passt zu den einzelnen Zahlen', array_filter( $t_vh_s, function ( $x ) {
+	$l = array_column( array_filter( dct_zuschauer_spiele(), fn( $s ) => $s['saison'] === $x['j'] && in_array( $s['wo'], array( 'berg', 'park' ), true ) ), 'leute' );
+	return isset( $x['v'] ) && ( abs( array_sum( $l ) / count( $l ) - $x['n'] ) > ( $x['j'] < 2009 ? .5 : 130 ) || max( $l ) !== $x['v'][0] || min( $l ) !== $x['l'][0] );
+} ), array() );
+$pruefe( 'Volle Hütte: Von 1965/66 bis 2008/09 kennen wir jedes Spiel', array_filter( $t_vh_s, fn( $x ) => $x['j'] < 2009 && ! isset( $x['v'] ) ), array() );
+$pruefe( 'Volle Hütte: Plätze in beiden Stadien, keiner doppelt, keiner auf dem Rasen', array_map( fn( $park ) => array( count( dct_zuschauer_plaetze( $park ) ), count( array_unique( array_map( fn( $p ) => implode( ' ', $p ), dct_zuschauer_plaetze( $park ) ) ) ), count( array_filter( dct_zuschauer_plaetze( $park ), fn( $p ) => abs( $p[0] ) < 84 && abs( $p[1] ) < 56 ) ) ), array( false, true ) ), array( array( 345, 345, 0 ), array( 540, 540, 0 ) ) );
+$pruefe( 'Volle Hütte: 827 in Berlin 1966, 6.000 und 35.500 am Bökelberg, 82.500 in Dortmund', array_map( fn( $r ) => array( $r[1]['leute'], $r[1]['tag'] ), dct_zuschauer_rekorde() ), array( array( 35500, 19960816 ), array( 6000, 19870425 ), array( 82500, 20040515 ), array( 827, 19660115 ) ) );
+$pruefe( 'Volle Hütte: Zu Bayern kommen die meisten, dann Köln', array_column( array_slice( dct_zuschauer_gegner(), 0, 2 ), 0 ), array( 'Bayern', 'Köln' ) );
+$pruefe( 'Volle Hütte: Sechs hohe Siege vor höchstens 10.000', array_column( dct_zuschauer_zeugen(), 'tag' ), array( 19870425, 19720415, 19840211, 19730223, 19730127, 19730210 ) );
+$pruefe( 'Volle Hütte: Punkte fürs Stadion, auch für wenige', array_map( 'dct_zuschauer_punkte', array( 0, 30, 628, 15265, 53103 ) ), array( 0, 1, 6, 153, 531 ) );
+$pruefe( 'Volle Hütte: Nicht mehr Punkte als Plätze', array_filter( $t_vh_s, fn( $x ) => dct_zuschauer_punkte( $x['n'] ) > DCT_HUETTE_PUNKTE[ (int) ( $x['j'] >= 2004 ) ] ), array() );
+$pruefe( 'Volle Hütte: Sätze zu den Saisons', array( dct_zuschauer_satz( 1972 ), dct_zuschauer_satz( 1974 ), dct_zuschauer_satz( 2007 ), dct_zuschauer_satz( 2021 ), dct_zuschauer_satz( 2024 ) ), array( 'Gladbach wurde Fünfter und holte den DFB-Pokal.', 'Gladbach wurde Meister und holte den UEFA-Cup.', 'Gladbach wurde Erster der zweiten Liga.', 'Gladbach wurde Zehnter. Wegen Corona durfte oft nur ein Teil der Plätze besetzt werden.', 'Gladbach wurde Zehnter. Ausverkauft war es bei fünf von 17 Heimspielen.' ) );
+$t_vh_z = fn( $tag ) => array_column( array_map( fn( $z ) => array( dct_tag( $z['zeit'] ), preg_replace( '/[\s\x{a0}]+/u', ' ', dct_zettel_rahmen( $z ) ) ), array_filter( dct_zettel( dct_spielzeit_von( $tag ) ), fn( $z ) => ! $z['pokal'] ) ), 1, 0 )[ $tag ] ?? null;
+$pruefe( 'Volle Hütte: Die Zahl steht auch auf den Spielseiten ab 2009', array( $t_vh_z( 20120224 ), $t_vh_z( 20170923 ) ), array( '54.049 Zuschauer', '81.360 Zuschauer' ) );
+
+// Titelrennen
+$t_rj = array_keys( dct_rennen() );
+$t_rv = array_combine( $t_rj, array_map( fn( $j ) => dct_rennen_verlauf( $j ), $t_rj ) );
+$t_rn = fn( $j, $n ) => array( $t_rv[ $j ][ $n - 1 ]['platz'], $t_rv[ $j ][ $n - 1 ]['vor'], $t_rv[ $j ][ $n - 1 ]['wer']['name'] );
+$t_re = fn( $j, $n ) => array( gmdate( 'Y-m-d', dct_rennen_spiel( $j, $n )['zeit'] ), dct_rennen_spiel( $j, $n )['tore'], dct_rennen_spiel( $j, $n )['gegen'], dct_rennen_spiel( $j, $n )['gegner'] );
+$pruefe( 'Titelrennen: 306 Spiele je Saison, am Ende steht die Abschlusstabelle', array_filter( $t_rj, fn( $j ) => strlen( implode( '', dct_rennen()[ $j ]['spiele'] ) ) !== 4 * 306 || array_map( fn( $t ) => array( $t['name'], $t['tore'], $t['gegen'], $t['p'] ), dct_rennen_tabelle( $j, 34 ) ) !== array_map( fn( $t ) => array( $t[0], $t[4], $t[5], $t[6] ), dct_spielzeit( $j )['tabelle'] ) ), array() );
+$pruefe( 'Titelrennen: Nach jedem Spiel derselbe Platz wie auf der Seite der Saison', array_filter( $t_rj, fn( $j ) => array_column( $t_rv[ $j ], 'platz' ) !== dct_spielzeit( $j )['plaetze'] ), array() );
+$pruefe( 'Titelrennen: Gladbachs Spiele sind die aus dem Archiv', array_filter( $t_rj, fn( $j ) => array_map( fn( $n ) => $t_re( $j, $n ), range( 1, 34 ) ) !== array_map( fn( $s ) => array( gmdate( 'Y-m-d', $s['datum'] ), $s['tore'], $s['gegen'], $s['gegner'] ), dct_spielzeit( $j )['spiele'] ) ), array() );
+$pruefe( 'Titelrennen: Zu jeder Saison gibt es eine Geschichte', array_keys( dct_rennen_geschichten() ), $t_rj );
+$pruefe( 'Titelrennen 1969/70 (fest im Text): Platz 17, sechs Erste in 13 Spielen, ab dem 14. immer oben, sieben Punkte, dreimal 0:1, sicher nach dem 33.', array( $t_rn( 1969, 1 ), count( array_unique( array_map( fn( $n ) => dct_rennen_tabelle( 1969, $n )[0]['name'], range( 1, 13 ) ) ) ), array_sum( array_slice( array_column( $t_rv[1969], 'platz' ), 13 ) ), $t_rn( 1969, 29 ), $t_re( 1969, 30 ), $t_re( 1969, 31 ), $t_re( 1969, 32 ), $t_rn( 1969, 32 )[1] > 4, $t_rn( 1969, 33 )[1] > 2 ), array( array( 17, -2, 'Bayern' ), 6, 21, array( 1, 7, 'Bayern' ), array( '1970-04-15', 0, 1, 'Bayern' ), array( '1970-04-18', 0, 1, 'Hannover' ), array( '1970-04-21', 0, 1, 'Essen' ), false, true ) );
+$t_rg = array_map( fn( $v ) => count( array_keys( array_column( $v, 'vor' ), 0, true ) ), $t_rv );
+$pruefe( 'Titelrennen 1970/71: 15-mal punktgleich, mehr als in jedem anderen Jahr, vor dem letzten Spiel je 48 Punkte und ein Tor Unterschied', array( $t_rg[1970], max( array_diff_key( $t_rg, array( 1970 => 1 ) ) ) < 15, $t_rv[1970][32]['ich']['p'], $t_rv[1970][32]['wer']['p'], $t_rv[1970][32]['platz'], dct_rennen_dazu( $t_rv[1970][32] ) ), array( 15, true, 48, 48, 2, 'Tordifferenz +39 zu +40.' ) );
+$pruefe( 'Titelrennen 1973/74: nach dem Oktober nie mehr Erster, vor dem 33. Spiel ein Punkt zurück, danach zu viele', array( array_key_last( array_keys( array_column( $t_rv[1973], 'platz' ), 1, true ) ), $t_re( 1973, 13 )[0], in_array( 1, array_slice( array_column( $t_rv[1973], 'platz' ), 13 ), true ), $t_rn( 1973, 32 ), $t_rn( 1973, 33 ), $t_rv[1973][33]['ich']['tore'] ), array( 10, '1973-10-27', false, array( 2, -1, 'Bayern' ), array( 2, -3, 'Bayern' ), 93 ) );
+$pruefe( 'Titelrennen 1974/75: Zehnter nach zehn Spielen, danach nur eine Niederlage, sicher nach dem 33.', array( $t_rn( 1974, 10 )[0], array_values( array_filter( array_map( fn( $n ) => $t_re( 1974, $n ), range( 11, 34 ) ), fn( $s ) => $s[1] < $s[2] ) ), $t_rn( 1974, 32 )[1] > 4, $t_rn( 1974, 33 )[1] > 2 ), array( 10, array( array( '1975-04-19', 1, 2, 'Hertha' ) ), false, true ) );
+$pruefe( 'Titelrennen 1975/76: ab dem 31. Oktober immer oben, im Februar sieben vor dem HSV und ein Spiel mehr, Ende März einer, sicher nach dem 33.', array( $t_re( 1975, 12 )[0], array_sum( array_slice( array_column( $t_rv[1975], 'platz' ), 11 ) ), $t_rn( 1975, 11 )[0], $t_rn( 1975, 21 ), dct_rennen_dazu( $t_rv[1975][20] ), $t_rn( 1975, 26 ), $t_re( 1975, 26 )[0], $t_rn( 1975, 32 )[1] > 4, $t_rn( 1975, 33 )[1] > 2 ), array( '1975-10-31', 23, 2, array( 1, 7, 'HSV' ), 'Der HSV hat ein Spiel weniger.', array( 1, 1, 'HSV' ), '1976-03-27', false, true ) );
+$t_rs = dct_rennen_tabelle( 1976, 34 );
+$pruefe( 'Titelrennen 1976/77: fünf Punkte Ende Januar, einer aus vier Spielen, zwei zurück, und bei einem 2:3 wäre Schalke Meister', array( $t_rn( 1976, 20 ), $t_rv[1976][23]['ich']['p'] - $t_rv[1976][19]['ich']['p'], $t_rn( 1976, 24 ), $t_re( 1976, 24 )[0], $t_rn( 1976, 33 )[1], $t_rs[0]['p'] - 1 === $t_rs[1]['p'] && $t_rs[0]['tore'] - $t_rs[0]['gegen'] - 1 < $t_rs[1]['tore'] - $t_rs[1]['gegen'] ), array( array( 1, 5, 'Braunschweig' ), 1, array( 2, -2, 'Braunschweig' ), '1977-03-12', 2, true ) );
+$pruefe( 'Titelrennen 1977/78: nie Erster, sechs zurück am 14. Januar, danach keine Niederlage, vor dem letzten Spiel zehn Tore, am Ende drei', array( min( array_column( $t_rv[1977], 'platz' ) ), $t_rn( 1977, 21 ), $t_re( 1977, 21 )[0], array_filter( range( 22, 34 ), fn( $n ) => $t_re( 1977, $n )[1] < $t_re( 1977, $n )[2] ), dct_rennen_dazu( $t_rv[1977][32] ), dct_rennen_dazu( $t_rv[1977][33] ) ), array( 2, array( 5, -6, 'Köln' ), '1978-01-14', array(), 'Tordifferenz +30 zu +40.', 'Tordifferenz +42 zu +45.' ) );
+$pruefe( 'Titelrennen 1983/84: nie Erster, am Ende drei mit 48 Punkten', array( min( array_column( $t_rv[1983], 'platz' ) ), array_map( fn( $t ) => array( $t['name'], $t['p'] ), array_slice( dct_rennen_tabelle( 1983, 34 ), 0, 3 ) ), dct_rennen_tabelle( 1983, 34 )[3]['p'] < 48 ), array( 2, array( array( 'Stuttgart', 48 ), array( 'HSV', 48 ), array( 'Gladbach', 48 ) ), true ) );
+$pruefe( 'Titelrennen: Mit drei Punkten bleiben alle fünf Titel hier, 1974 entscheidet ein Tor, 1984 ist der HSV Meister und Gladbach Zweiter', array( array_map( fn( $j ) => dct_rennen_tabelle( $j, 34, 3 )[0]['name'], $t_rj ), dct_rennen_abstand( dct_rennen_lage( dct_rennen_tabelle( 1973, 34, 3 ) ) ), dct_rennen_dazu( dct_rennen_lage( dct_rennen_tabelle( 1973, 34, 3 ) ) ), dct_rennen_lage( dct_rennen_tabelle( 1983, 34, 3 ) )['platz'] ), array( array( 'Gladbach', 'Gladbach', 'Bayern', 'Gladbach', 'Gladbach', 'Gladbach', 'Köln', 'HSV' ), 'punktgleich mit Bayern', 'Tordifferenz +41 zu +42.', 2 ) );
+$t_ro = array_map( fn( $p ) => count( array_keys( $p, 1, true ) ), array_filter( dct_rennen_oben(), fn( $j ) => $j < 2026, ARRAY_FILTER_USE_KEY ) );
+$pruefe( 'Titelrennen: Bis 2026 139-mal ganz oben, zuletzt nach dem 7. Dezember 2019', array( array_sum( $t_ro ), max( $t_ro ), array_key_last( $t_ro ), gmdate( 'Y-m-d', dct_spielzeit( 2019 )['spiele'][ max( array_keys( dct_spielzeit( 2019 )['plaetze'], 1, true ) ) ]['datum'] ) ), array( 139, 27, 2019, '2019-12-07' ) );
+$pruefe( 'Titelrennen: Sätze und Säulen', array( wp_strip_all_tags( dct_rennen_titel( $t_rv[1976][33], true ) ), dct_rennen_abstand( $t_rv[1974][3] ), dct_rennen_abstand( $t_rv[1977][33] ), substr_count( dct_rennen_silhouette(), '<rect' ), substr_count( dct_rennen_kurve( 1976 ), '<i ' ), dct_rennen_rahmen() ), array( 'Meister, ein Punkt vor Schalke', 'zwei Punkte hinter dem HSV', 'punktgleich mit Köln', 34, 34, array( 7, 6 ) ) );
 // Die U23
 $t_uz = dct_u23_spielzeiten();
 $t_up = dct_u23_plaetze();
@@ -1697,13 +1914,91 @@ $pruefe( 'U23: Viermal Erster, am häufigsten gegen Köln, 11:0 gegen Teveren, 8
 $pruefe( 'U23: Die Silhouette hat für jede Saison eine Säule, grün sind die ersten Plätze', array( substr_count( dct_u23_silhouette(), '<rect' ), substr_count( dct_u23_silhouette(), 'ist-auf' ) ), array( count( $t_up ), 4 ) );
 // Die Frauen
 $t_fz = dct_frauen_spielzeiten();
-$t_fb = dct_frauen_daten()['bundesliga'];
+$t_fb = dct_frauen_daten()['spiele'];
 $pruefe( 'Frauen: Keine Saison fehlt, Siege und Unentschieden ergeben die Punkte', array( array_keys( $t_fz ) === range( 2003, 2002 + count( $t_fz ) ), array_filter( $t_fz, fn( $z ) => 3 * $z['s'] + $z['u'] !== $z['p'] ) ), array( true, array() ) );
-$pruefe( 'Frauen: Die Spiele der Bundesligajahre ergeben die Tabelle', array_map( fn( $j ) => dct_frauen_bilanz( $t_fb[ $j ] ), array( 2016, 2018 ) ), array_map( fn( $j ) => array( $t_fz[ $j ]['s'], $t_fz[ $j ]['u'], $t_fz[ $j ]['n'], $t_fz[ $j ]['tore'][0], $t_fz[ $j ]['tore'][1] ), array( 2016, 2018 ) ) );
+$pruefe( 'Frauen: Die Spiele jeder Saison ergeben die Tabelle, nur 2014/15 steht ein Gegentor zu viel da (so steht es auf der Seite)', array_filter( array_map( fn( $j ) => array_map( fn( $a, $b ) => $a - $b, dct_frauen_bilanz( $t_fb[ $j ] ), array( $t_fz[ $j ]['s'], $t_fz[ $j ]['u'], $t_fz[ $j ]['n'], ...$t_fz[ $j ]['tore'] ) ), array_combine( array_keys( $t_fb ), array_keys( $t_fb ) ) ), 'array_filter' ), array( 2014 => array( 0, 0, 0, 0, 1 ) ) );
+$t_fp = dct_frauen_daten()['pokal'];
+$pruefe( 'Frauen: Im Pokal war jede Runde außer der letzten gewonnen, und die letzte ist die aus der Tabelle', array( array_filter( $t_fz, fn( $z, $j ) => $z['pokal'] !== ( isset( $t_fp[ $j ] ) ? end( $t_fp[ $j ] )[0] : '' ), ARRAY_FILTER_USE_BOTH ), array_filter( $t_fp, fn( $l ) => array_filter( $l, fn( $p, $i ) => ( $p[3][0] > $p[3][1] || isset( $p[4] ) ) !== ( $i < count( $l ) - 1 ), ARRAY_FILTER_USE_BOTH ) ) ), array( array(), array() ) );
+$pruefe( 'Frauen: 348 Ligaspiele, acht Spielzeiten ohne Ergebnisse, und jede Saison hat in der Liste eine Zeile', array( count( dct_spiele_liste( $t_fb ) ), count( array_diff_key( $t_fz, $t_fb ) ), count( array_filter( $t_fz, fn( $z, $j ) => str_contains( dct_frauen_saison( $j, $z ), 'id="saison-' . str_replace( '/', '-', dct_zeit_name( $j ) ) . '"' ), ARRAY_FILTER_USE_BOTH ) ) ), array( 348, 8, count( $t_fz ) ) );
 $t_fj = dct_frauen_daten()['jetzt'];
 $t_ft = $t_fj['tabelle'][ dct_frauen_platz( $t_fj['tabelle'] ) - 1 ];
 $pruefe( 'Frauen: Die Spiele der laufenden Saison ergeben Gladbachs Zeile, die Tabelle ist sortiert', array( dct_frauen_bilanz( $t_fj['spiele'] ), array_column( $t_fj['tabelle'], 7 ) ), array( array_slice( $t_ft, 2, 5 ), ( function ( $p ) { rsort( $p ); return $p; } )( array_column( $t_fj['tabelle'], 7 ) ) ) );
 $pruefe( 'Frauen: Sechsmal rauf, viermal runter', array( count( array_filter( $t_fz, fn( $z ) => 1 === $z['dann'] ) ), count( array_filter( $t_fz, fn( $z ) => -1 === $z['dann'] ) ) ), array( 6, 4 ) );
+// Die Jugend
+$t_jd = dct_jugend_daten();
+$t_jr = array();
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( $t_jd[ $t_w ] as $t_j => $t_l ) {
+		foreach ( $t_l as $t_r ) {
+			$t_jr[] = array( "$t_w $t_j {$t_r[0]}", array_slice( $t_r, 2, 5 ), $t_r[7] );
+		}
+	}
+}
+$pruefe( 'Jugend: Wo die Spiele einer Runde da sind, ergeben sie genau die Tabelle', array_column( array_filter( $t_jr, fn( $r ) => $r[2] && dct_u23_bilanz( dct_spiele_liste( array( 2000 => $r[2] ) ) ) !== $r[1] ), 0 ), array() );
+$pruefe( 'Jugend: Seit 2003 und 2007 fehlt keine Saison, ohne einzelne Spiele sind zehn der U17 und zwölf der U19', array( array_map( fn( $w, $ab ) => array_keys( $t_jd[ $w ] ) === range( $ab, $ab - 1 + count( $t_jd[ $w ] ) ), array( 'u17', 'u19' ), array( 2007, 2003 ) ), dct_jugend_luecken( 'u17' ), dct_jugend_luecken( 'u19' ) ), array( array( true, true ), 10, 12 ) );
+$pruefe( 'Jugend (fest im Text): U19 siebenmal Dritter, am besten 2023/24 Zweiter, U17 Erster 2008/09 und 2020/21, danach Neunter und mit der U19 Vierter', array( count( array_keys( dct_jugend_plaetze( 'u19' ), 3, true ) ), array_keys( dct_jugend_plaetze( 'u19' ), min( dct_jugend_plaetze( 'u19' ) ), true ), min( dct_jugend_plaetze( 'u19' ) ), array_keys( dct_jugend_plaetze( 'u17' ), 1, true ), dct_jugend_plaetze( 'u17' )[2010], dct_jugend_plaetze( 'u19' )[2012] ), array( 7, array( 2023 ), 2, array( 2008, 2020 ), 9, 4 ) );
+$pruefe( 'Jugend (fest im Text): 2008/09 eine Niederlage in 26 Spielen mit 68 Toren, zwölf Punkte vor Köln, Herbst 2024 ohne Niederlage und 46:9', array( array_slice( $t_jd['u17'][2008][0], 2, 5 ), 3 * 21 + 4 - ( 3 * 16 + 7 ), array_slice( $t_jd['u19'][2024][0], 2, 5 ) ), array( array( 21, 4, 1, 68, 14 ), 12, array( 12, 2, 0, 46, 9 ) ) );
+$pruefe( 'Jugend (fest im Text): zwölf Punkte in der Youth League, die Profis zehn, zu jedem Spiel gibt es eins der Profis', array( dct_jugend_punkte( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'u19' ) ), dct_jugend_punkte( array_filter( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'profis' ) ) ), count( array_filter( array_column( array_merge( ...array_values( dct_jugend_europa() ) ), 'profis' ) ) ) ), array( 12, 10, 12 ) );
+$t_jg = array_column( array_filter( dct_gladbacher(), fn( $e ) => in_array( $e['n'], array( 'Jupp Heynckes', 'Herbert Laumen', 'Tony Jantschke' ), true ) ), 'bu', 'n' );
+$pruefe( 'Jugend (fest im Text): Heynckes und Laumen schossen 292 Bundesligatore, Jantschke machte 247 Spiele', array( $t_jg['Jupp Heynckes'][1] + $t_jg['Herbert Laumen'][1], $t_jg['Tony Jantschke'][0] ), array( 292, 247 ) );
+$t_jw = fn( $r, $i ) => null === $r[2][0][1] || array_sum( array_column( $r[2], 1 ) ) === array_sum( array_column( $r[2], 2 ) ) ? ( preg_match( '/^(\d+):(\d+) im Elf/', $r[3], $t_m ) ? $t_m[1] > $t_m[2] : null ) : array_sum( array_column( $r[2], 1 ) ) > array_sum( array_column( $r[2], 2 ) );
+$t_jk = array();
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( dct_jugend_jahre( $t_w ) as $t_j ) {
+		foreach ( array_intersect_key( dct_jugend_pokale( $t_w, $t_j ), array( 'Deutsche Meisterschaft' => 1, 'DFB-Pokal' => 1 ) ) as $t_n => $t_l ) {
+			$t_weiter = array_map( $t_jw, $t_l, array_keys( $t_l ) );
+			if ( in_array( false, array_slice( $t_weiter, 0, -1 ), true ) || in_array( null, $t_weiter, true ) || ( 2020 !== $t_j && end( $t_weiter ) && 'Deutscher Meister' !== dct_jugend_weit( array( $t_n => $t_l ) ) ) ) {
+				$t_jk[] = "$t_w $t_j $t_n";
+			}
+		}
+	}
+}
+$pruefe( 'Jugend: In Pokal und Endrunde war jede Runde außer der letzten gewonnen (2020/21 war der Pokal danach abgebrochen), Meister wurde die U17 zweimal', array( $t_jk, array_keys( array_filter( $t_jd['meister']['u17'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array_filter( $t_jd['meister']['u19'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array( array(), array( 1980, 2024 ), array() ) );
+// Der Niederrheinpokal: 2019/20 brach Corona ihn ab, 2026/27 läuft er noch.
+$t_nr = array( 'frauen' => dct_frauen_daten()['niederrhein'] ) + $t_jd['niederrhein'];
+$t_nw = fn( $p ) => preg_match( '/^(\d+):(\d+) (?:im|nach) Elf/', $p[4], $t_m ) ? $t_m[1] > $t_m[2] : $p[3][0] > $p[3][1];
+$t_ng = array();
+foreach ( $t_nr as $t_w => $t_jahre ) {
+	foreach ( $t_jahre as $t_j => $t_l ) {
+		$t_weiter = array_map( $t_nw, $t_l );
+		$t_tage   = array_column( $t_l, 5 );
+		$t_folge  = $t_tage;
+		sort( $t_folge );
+		if ( in_array( false, array_slice( $t_weiter, 0, -1 ), true ) || $t_folge !== $t_tage || ( end( $t_weiter ) && 'Endspiel' !== end( $t_l )[0] && ! in_array( $t_j, array( 2019, 2026 ), true ) ) ) {
+			$t_ng['falsch'][] = "$t_w $t_j";
+		}
+		if ( end( $t_weiter ) && 'Endspiel' === end( $t_l )[0] ) {
+			$t_ng[ $t_w ][] = $t_j;
+		}
+	}
+}
+$pruefe( 'Niederrheinpokal: Jede Runde außer der letzten ist gewonnen, die Tage laufen vorwärts, und die Titel stimmen (bei den Frauen steht 2003 nur im Text)', $t_ng, array( 'frauen' => array( 2008, 2009, 2010, 2014 ), 'u17' => array( 2018, 2022, 2023, 2025 ), 'u19' => array( 2022 ) ) );
+$pruefe( 'Niederrheinpokal: 14 Spiele der Frauen, 30 der U17 und 20 der U19, und wo nur das Elfmeterschießen bekannt ist, steht es vorn', array( array_map( fn( $l ) => array_sum( array_map( 'count', $l ) ), $t_nr ), dct_frauen_nennen( ...array_slice( $t_nr['frauen'][2007][0], 1, 4 ) ) ), array( array( 'frauen' => 14, 'u17' => 30, 'u19' => 20 ), '3:4 nach Elfmeterschießen gegen Bocholt' ) );
+$t_js = '';
+foreach ( array( 'u17', 'u19' ) as $t_w ) {
+	foreach ( dct_jugend_jahre( $t_w ) as $t_j ) {
+		$t_js .= dct_jugend_saison( $t_w, $t_j );
+	}
+}
+preg_match_all( '/href="#([^"]+)"/', dct_jugend_latte(), $t_ja );
+$pruefe( 'Jugend: Jede Marke an der Latte führt zu einer Saison in der Liste, kein Anker kommt zweimal vor', array( array_filter( $t_ja[1], fn( $a ) => 1 !== substr_count( $t_js, 'id="' . $a . '"' ) ), count( $t_ja[1] ) ), array( array(), 2 + count( dct_jugend_plaetze( 'u17' ) ) + count( dct_jugend_plaetze( 'u19' ) ) ) );
+$pruefe( 'Jugend: Die kleine Latte hat für jede Saison eine Marke, grün sind Latte und erste Plätze', array( substr_count( dct_jugend_silhouette(), '<rect' ), substr_count( dct_jugend_silhouette(), 'ist-auf' ) ), array( 1 + count( dct_jugend_plaetze( 'u17' ) ) + count( dct_jugend_plaetze( 'u19' ) ), 3 ) );
+// Tage der Spiele von U23, Frauen und Jugend
+$t_st  = dct_spiele_mit_tag();
+$t_roh = json_decode( file_get_contents( get_theme_file_path( 'daten/spieltage.json' ) ), true );
+$pruefe( 'Tage der anderen Mannschaften: Zu jedem gibt es ein Spiel, 410 der U23, 195 der Frauen, 232 der U19 und 193 der U17', array( array_merge( array( 'u23' => 0, 'frauen' => 0, 'u19' => 0, 'u17' => 0 ), array_count_values( array_column( $t_st, 'wer' ) ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 0, true ), fn( $s ) => 'x' === $s['art'] && isset( $t_roh['u23'][ $s['jahr'] ] ) ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 410, 'frauen' => 195, 'u19' => 232, 'u17' => 193 ), 410, 162 ) );
+$pruefe( 'Tage der anderen Mannschaften: Kein Spiel außerhalb seiner Saison (die Endspiele der Jugend waren bis Ende Juli), keine Mannschaft zweimal am selben Tag, jede Liga vollständig', array( array_filter( $t_st, fn( $s ) => $s['tag'] < $s['jahr'] . '-07-20' || $s['tag'] > ( $s['jahr'] + 1 ) . ( in_array( $s['wer'], array( 'u19', 'u17' ), true ) ? '-07-31' : '-07-01' ) ), count( array_unique( array_map( fn( $s ) => $s['wer'] . $s['tag'], $t_st ) ) ), array_filter( array_keys( $t_roh['u23'] ), fn( $j ) => count( $t_roh['u23'][ $j ] ) !== count( dct_u23_spiele( $j, true ) ) ), array_filter( array_keys( $t_roh['frauen'] ), fn( $j ) => count( $t_roh['frauen'][ $j ] ) !== count( dct_spiele_liste( array( $j => $t_fb[ $j ] ) ) ) ) ), array( array(), count( $t_st ), array(), array() ) );
+$pruefe( 'Tage der anderen Mannschaften: Was am grünen Tisch entschieden wurde, sagt es dazu', array_values( array_map( fn( $s ) => array( $s['tag'], $s['gegner'], $s['zusatz'] ), array_filter( $t_st, fn( $s ) => 'w' === $s['art'] ) ) ), array( array( '2022-10-09', 'Aachen', 'am grünen Tisch entschieden' ) ) );
+// Kalender
+$t_kt = dct_tage();
+$pruefe( 'Kalender: 366 Tage mit eigener Adresse, jedes gewertete Spiel mit sicherem Datum genau einmal', array( count( $t_kt ), count( array_unique( array_map( 'dct_tage_kurz', dct_tage_liste() ) ) ), dct_tage_kurz( 301 ), array_sum( array_column( $t_kt, 'zahl' ) ), array_sum( array_column( $t_kt, 's' ) ) + array_sum( array_column( $t_kt, 'u' ) ) + array_sum( array_column( $t_kt, 'n' ) ) ), array( 366, 366, '1-maerz', $t_kn = count( array_filter( array_merge( dct_alle_spiele(), dct_pokal(), dct_extraspiele() ), fn( $s ) => $s['sicher'] && ( $s['zaehlt'] ?? true ) ) ), $t_kn ) );
+$pruefe( 'Kalender: Nach Silvester kommt Neujahr, auf den 28. Februar folgt der 29.', array( dct_tage_nachbarn( 1231 ), dct_tage_nachbarn( 101 ), dct_tage_nachbarn( 228 )[1] ), array( array( 1230, 101 ), array( 1231, 102 ), 229 ) );
+$pruefe( 'Kalender: Jeder Tag hat einen Satz, der Titel passt in 60 Zeichen, die Beschreibung in 155', array_filter( dct_tage_liste(), fn( $mt ) => ! str_ends_with( dct_tage_satz( $mt ), '.' ) || ! str_contains( dct_tage_satz( $mt ), dct_tage_name( $mt ) ) || mb_strlen( dct_tage_titel( $mt ) ) > 60 || mb_strlen( dct_tage_beschreibung( $mt ) ) > 155 || mb_strlen( dct_tage_beschreibung( $mt ) ) < 90 ), array() );
+$pruefe( 'Kalender: Der 24. September ist der beste Tag, der 16. April der schlechteste', array( dct_tage_satz( 924 ), $t_kt[416]['s'], $t_kt[416]['zahl'] > 8 ), array( 'Alle elf Spiele an einem 24. September hat Gladbach gewonnen.', 0, true ) );
+$pruefe( 'Kalender: Alle zehn Titel stehen an ihrem Tag, auf zwei davon am 21. Mai', array( array_filter( array_keys( DCT_TAGE_TITEL ), fn( $tag ) => ! in_array( intdiv( $tag, 10000 ), array_merge( array_column( $t_kt[ $tag % 10000 ]['spiele'], 'jahr' ), array_column( dct_tage_ereignisse( $tag % 10000 ), 0 ) ), true ) ), count( DCT_TAGE_TITEL ), str_replace( "\u{a0}", ' ', dct_tage_titel_satz( 521 ) ) ), array( array(), count( dct_titel_liste() ), '1975 UEFA-Cup gewonnen, 1977 Deutscher Meister' ) );
+$pruefe( 'Kalender: Die Spiele der anderen Mannschaften sind alle untergebracht', array_sum( array_map( fn( $mt ) => count( dct_tage_zweite( $mt ) ), dct_tage_liste() ) ), count( dct_spiele_mit_tag() ) );
+$pruefe( 'Kalender: Der Geburtstag im Steckbrief führt auf sein Blatt, ein bloßes Jahr nicht', array( str_contains( dct_tage_am( esc_html( dct_gladbacher_tag( '1944-09-14' ) . ' in Mönchengladbach' ), '1944-09-14' ), '/kalender/14-september/">14.' ), dct_tage_am( '1944', '1944' ) ), array( '' !== dct_seite_url( 'kalender' ), '1944' ) );
+$pruefe( 'Kalender: Die Suche kennt Tage mit und ohne Namen, den 30. Februar nicht', array_map( fn( $q ) => dct_suche_kalender( $q )[0][1] ?? '', array( '31. Oktober', '31.10.', 'Heiligabend', '1. März', '30.2.', '3:1', '12. Spieltag', '1. FC Köln' ) ), dct_seite_url( 'kalender' ) ? array( '31. Oktober', '31. Oktober', '24. Dezember', '1. März', '', '', '', '' ) : array_fill( 0, 8, '' ) );
 // Tore des Monats
 $t_mt = dct_monatstore();
 $pruefe( 'Tore des Monats: 36 von Gladbach, jedes mit Spielstand, 33 mit Minute und Link, drei Testspiele', array( count( $t_mt ), count( array_filter( $t_mt, fn( $t ) => $t['zum'] ) ), count( array_filter( $t_mt, fn( $t ) => $t['min'] && $t['url'] ) ), count( array_filter( $t_mt, fn( $t ) => 'Testspiel' === $t['wett'] ) ) ), array( 36, 36, 33, 3 ) );
@@ -1762,7 +2057,7 @@ $t_pf = array();
 foreach ( range( 1965, 2007 ) as $t_j ) {
 	foreach ( dct_zettel_frueher( $t_j, true ) as $t_k => $t_z ) {
 		$t_k = $t_j . '/' . $t_k;
-		if ( ( $t_z['pfiff'] ?? '' ) && array( $t_z['pfiff'], implode( ':', $t_z['tore'] ) ) !== ( $t_pk[ $t_k ] ?? null ) && array( $t_z['pfiff'], implode( ':', array_reverse( $t_z['tore'] ) ) ) !== ( $t_pk[ $t_k ] ?? null ) ) {
+		if ( ( $t_z['pfiff'] ?? '' ) && ! dct_ist_sonderspiel( $t_z ) && array( $t_z['pfiff'], implode( ':', $t_z['tore'] ) ) !== ( $t_pk[ $t_k ] ?? null ) && array( $t_z['pfiff'], implode( ':', array_reverse( $t_z['tore'] ) ) ) !== ( $t_pk[ $t_k ] ?? null ) ) {
 			$t_pf[] = $t_k;
 		}
 	}
@@ -1846,7 +2141,7 @@ $pruefe( 'Zu Hause: 17 Plätze je Reihe, 1991/92 sind es 19', array_diff( array_
 $t_l = dct_heim_serie();
 $pruefe( 'Zu Hause: 29 Spiele ohne Niederlage, dann kam Düsseldorf', count( $t_l[0] ) > 29 || array( count( $t_l[0] ), wp_date( 'Ymd', $t_l[0][0]['datum'] ), $t_l[1]['gegner'], $t_l[1]['gegen'] ) === array( 29, '19830312', 'Düsseldorf', 2 ), true );
 $t_z = dct_heim_zuschauer();
-$pruefe( 'Zu Hause: Zuschauer für 44 Saisons, keine über dem, was hineinpasst', array( count( $t_z ), array_filter( $t_z, fn( $n, $j ) => $n > ( $j < 2004 ? 34500 : 54067 ) || $n < 10000, ARRAY_FILTER_USE_BOTH ) ), array( 44, array() ) );
+$pruefe( 'Zu Hause: Zuschauer für alle Saisons seit 1965, keine über dem, was hineinpasst, nur 2020/21 unter 10.000', array( count( $t_z ) > 60, array_filter( $t_z, fn( $n, $j ) => $n > ( $j < 2004 ? 34500 : 54067 ) || $n < 10000, ARRAY_FILTER_USE_BOTH ) ), array( true, array( 2020 => 628 ) ) );
 $pruefe( 'Zu Hause: Teilen-Bild da, jede Karte zeigt auf ein anderes Spiel', array( (bool) dct_tb_zu_hause(), count( array_unique( array_map( fn( $k ) => $k[1]['tag'], dct_heim_karten() ) ) ) ), array( true, 6 ) );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );

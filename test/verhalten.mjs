@@ -1550,6 +1550,303 @@ for ( const s of liste( 'JELF' ) ) {
 	if ( process.env.JELFBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.JELFBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
 	await p.close();
 }
+// Titelrennen: Das Skript rechnet wie der Server, das Rennen läuft und hält an, Regler, drei Punkte, Link, Knopf bei der Geschichte, Bild.
+for ( const s of liste( 'RENNEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.addInitScript( () => { const a = window.setTimeout; window.setTimeout = ( f, t, ...r ) => a( f, t >= 600 ? t / 12 : t, ...r ); } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const glatt = ( t ) => t.replace( /&nbsp;|[\s\u00a0]+/g, ' ' );
+	const lies = async () => { const d = await p.evaluate( () => ( { wann: document.querySelector( '.rennen__wann' ).textContent, stand: document.querySelector( '#r-stand' ).textContent, spiel: document.querySelector( '.rennen__spiel' ).innerHTML, bahn: document.querySelector( '.rennen__tafel' ).innerHTML, zeit: document.querySelector( '.rennen__wo' ).innerHTML, regler: document.querySelector( '.rennen__lauf input' ).value, sagt: document.querySelector( '.rennen__lauf input' ).getAttribute( 'aria-valuetext' ), los: document.querySelector( '[data-los]' ).textContent, anker: location.hash, da: document.querySelectorAll( '.rennen__bild .ist-da' ).length, kommt: document.querySelectorAll( '.rennen__bild .ist-kommt' ).length, status: document.querySelector( '.rennen__status' ).textContent } ) ); return Object.fromEntries( Object.entries( d ).map( ( [ k, v ] ) => [ k, typeof v === 'string' ? glatt( v ) : v ] ) ); };
+	const roh = glatt( await ( await fetch( BASIS + s ) ).text() ), teil = ( r ) => roh.match( r )?.[ 1 ].trim();
+	const erst = await lies();
+	melde( erst.bahn === teil( /class="rennen__tafel">(.*?)<\/div>/ ) && erst.zeit === teil( /class="rennen__wo">(.*?)<\/div>/ ) && erst.spiel === teil( /class="rennen__spiel">(.*?)<\/p>/ ) && ! erst.anker, `${ s }: Das Skript zeichnet dasselbe wie der Server (${ erst.stand })` );
+	const gleich = await p.evaluate( async () => {
+		const kurve = ( w ) => [ ...w.querySelectorAll( '.rennen__kurve i' ) ].map( ( i ) => i.className.split( ' ' )[ 0 ] + i.style.getPropertyValue( '--v' ) ).join(), falsch = [];
+		const zeilen = [ ...document.querySelectorAll( '.rennen__drei tbody tr' ) ], namen = ( e, w ) => [ ...e.querySelectorAll( w ) ], drei = document.querySelector( '[data-drei]' );
+		for ( const [ x, k ] of [ ...document.querySelectorAll( '[data-jahr]' ) ].entries() ) {
+			k.click();
+			if ( kurve( document.querySelector( '.rennen__bild' ) ) !== kurve( document.querySelectorAll( '.rennen__jahr' )[ x ] ) ) falsch.push( `${ k.textContent } Säulen` );
+			for ( const z of [ 0, 1 ] ) {
+				drei.checked = !! z; drei.dispatchEvent( new Event( 'change' ) );
+				const soll = namen( zeilen[ x ].querySelectorAll( 'td' )[ z ], 'span' ).map( ( e ) => e.firstChild.textContent.trim() + e.querySelector( 'b' ).textContent ), ist = namen( document, '.rennen__bahn li' ).slice( 0, soll.length ).map( ( e ) => e.querySelector( 'b' ).textContent + e.querySelector( '.rennen__punkte' ).firstChild.textContent );
+				if ( soll.join() !== ist.join() ) falsch.push( `${ k.textContent } ${ z + 2 } Punkte: ${ ist } statt ${ soll }` );
+			}
+			drei.checked = false; drei.dispatchEvent( new Event( 'change' ) );
+		}
+		return falsch;
+	} );
+	melde( ! gleich.length, `${ s }: Alle Jahre mit zwei und drei Punkten wie auf dem Server ${ gleich.join( '; ' ) }` );
+	await p.locator( '.rennen__lauf input' ).focus();
+	await p.keyboard.press( 'Home' ); await p.keyboard.press( 'ArrowRight' );
+	const zwei = await lies();
+	melde( zwei.regler === '2' && /nach 2 Spielen/.test( zwei.wann ) && /^2\. Spiel, .+: .+, .+/.test( zwei.sagt ) && /^#\d{4}-\d\d&spiel=2$/.test( zwei.anker ) && zwei.da === 1 && zwei.kommt === 32 && zwei.los === 'Weiter laufen lassen', `${ s }: Der Regler geht mit den Pfeiltasten (${ zwei.sagt })` );
+	await p.click( '[data-los]' );
+	await p.waitForFunction( () => +document.querySelector( '.rennen__lauf input' ).value > 5 );
+	await p.click( '[data-los]' );
+	const halt = await lies(); await p.waitForTimeout( 250 );
+	melde( halt.regler === ( await lies() ).regler && halt.los === 'Weiter laufen lassen' && halt.anker.endsWith( `&spiel=${ halt.regler }` ), `${ s }: Das Rennen läuft los und hält an (${ halt.regler }. Spiel)` );
+	const q = await seite( { viewport: { width: 1280, height: 800 } } );
+	await q.goto( BASIS + s + halt.anker + '&punkte=3', { waitUntil: 'load' } );
+	melde( await q.inputValue( '.rennen__lauf input' ) === halt.regler && await q.isChecked( '[data-drei]' ), `${ s }: Der Link zeigt denselben Stand` );
+	await q.goto( 'about:blank' ); await q.goto( BASIS + s + '#1234-35&spiel=99', { waitUntil: 'load' } );
+	melde( glatt( await q.textContent( '#r-stand' ) ) === erst.stand, `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await q.close();
+	await p.click( '[data-lauf="1977"]' );
+	await p.waitForFunction( () => document.querySelector( '.rennen__status' ).textContent !== '' );
+	const ende = await lies();
+	melde( /^1977\/78 nach 34/.test( ende.wann ) && ende.status === `Die Saison 1977/78 ist zu Ende: ${ ende.stand }.` && ende.los === 'Rennen starten' && ende.anker === '#1977-78' && await p.evaluate( () => document.activeElement === document.querySelector( '[data-los]' ) ), `${ s }: Der Knopf bei der Geschichte lässt das Rennen bis zum Ende laufen (${ ende.status })` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( /1977\/78/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
+	if ( process.env.RENNENBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.RENNENBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.close();
+}
+// Ewige Tabelle: Das Skript zeichnet dasselbe wie der Server, Verein wählen auf beiden Wegen, Link, Umsortieren, Bild.
+for ( const s of liste( 'EWIG' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const lies = ( q = p ) => q.evaluate( () => ( { titel: document.querySelector( '#e-stand' ).textContent, text: document.querySelector( '.ewig__text' ).textContent, wahl: document.querySelector( '#e-wer' ).value, knopf: [ ...document.querySelectorAll( '.ewig__namen [aria-pressed="true"]' ) ].map( ( b ) => b.dataset.wer ).join(), linie: [ ...document.querySelectorAll( '.ewig__linien path' ) ].slice( -2 ).map( ( w ) => w.dataset.weg + w.classList ).join(), saeulen: document.querySelector( '.ewig__saeulenfeld' ).innerHTML, duell: document.querySelector( '[data-duell]' )?.getAttribute( 'href' ), anker: location.hash } ) );
+	const vorher = await lies();
+	await p.selectOption( '#e-wer', 'hsv' );
+	const hsv = await lies();
+	melde( / dem HSV$/.test( hsv.titel ) && hsv.knopf === 'hsv' && hsv.anker === '#hsv' && /^hsvist-gegner,gladbachist-gladbach$/.test( hsv.linie ) && /\/duelle\/hsv\/|duell=hsv/.test( hsv.duell ?? '/duelle/hsv/' ), `${ s }: Auswahl zeigt den HSV (${ hsv.titel })` );
+	// Die Schreibregeln setzen auf dem Server geschützte Leerzeichen.
+	const glatt = ( t ) => String( t ).replace( /[\s\u00a0\u2060]+/g, ' ' );
+	await p.click( '[data-wer="koeln"]' );
+	const koeln = await lies();
+	melde( koeln.anker === '#koeln' && koeln.wahl === 'koeln' && [ 'titel', 'text', 'saeulen', 'linie', 'duell' ].every( ( x ) => glatt( koeln[ x ] ) === glatt( vorher[ x ] ) ), `${ s }: Tipp auf Köln zeigt dasselbe wie der Server (${ koeln.titel })` );
+	const q = await seite( { viewport: { width: 1280, height: 800 } } );
+	await q.goto( BASIS + s + '#tasmania-berlin', { waitUntil: 'load' } );
+	const tas = await lies( q );
+	melde( /vor Tasmania Berlin$/.test( tas.titel ) && tas.knopf === '' && tas.wahl === 'tasmania-berlin', `${ s }: Der Link zeigt auch einen Verein, der nicht im Bild steht` );
+	await q.goto( 'about:blank' ); await q.goto( BASIS + s + '#toString', { waitUntil: 'load' } );
+	melde( ( await lies( q ) ).titel === vorher.titel, `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await q.close();
+	const spalte = ( n ) => p.evaluate( ( n ) => [ ...document.querySelectorAll( '[data-tafel] tbody tr' ) ].map( ( z ) => +z.cells[ n ].dataset.w ), n ), faellt = ( l ) => l.every( ( x, i ) => ! i || x <= l[ i - 1 ] );
+	melde( faellt( await spalte( 5 ) ), `${ s }: Die Tabelle steht nach Punkten` );
+	await p.click( '[data-tafel] th:last-child button' );
+	melde( faellt( await spalte( 6 ) ) && await p.evaluate( () => document.querySelectorAll( '[data-tafel] [aria-sort]' ).length === 1 && document.querySelector( '[data-tafel] tbody tr' ).cells[ 0 ].textContent === '1' ), `${ s }: Nach Punkten je Spiel sortiert` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( /Köln/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
+	if ( process.env.EWIGBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.EWIGBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.close();
+}
+// Volle Hütte: Das Skript zeigt dasselbe wie der Server, Regler, Tasten, vollstes und leerstes Spiel, Umzug, Abspielen, Link, Bild.
+for ( const s of liste( 'HUETTE' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ).textContent, f = [ ...document.querySelectorAll( '.huette__stadion figure' ) ].findIndex( ( x ) => ! x.hidden ); return { jahr: t( 't' ), zahl: t( 'n' ), was: t( 'was' ), satz: t( 's' ), stadion: f, punkte: document.querySelectorAll( '.huette__stadion .huette__voll' )[ f ].getAttribute( 'd' ), saeule: [ ...document.querySelectorAll( '.huette__saeulen path' ) ].findIndex( ( x ) => x.classList.contains( 'ist-da' ) ), regler: +document.querySelector( '.huette__feld input' ).value, anker: location.hash }; } );
+	const hell = ( x ) => x.punkte.split( 'M' ).length - 1;
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const server = await lies( ohne ).catch( () => null );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await lies();
+	if ( server ) melde( Object.keys( da ).every( ( k ) => glatt( da[ k ] ) === glatt( server[ k ] ) ), `${ s }: Das Skript zeigt dasselbe wie der Server (${ Object.keys( da ).filter( ( k ) => glatt( da[ k ] ) !== glatt( server[ k ] ) ).join() || 'alles gleich' })` );
+	await p.locator( '.huette__feld input' ).focus();
+	await p.keyboard.press( 'ArrowRight' );
+	await p.waitForTimeout( 900 );
+	const eins = await lies();
+	melde( eins.jahr === '1973/74' && eins.anker === '#1973' && eins.saeule === 8 && hell( eins ) === 220, `${ s }: Der Regler geht mit den Pfeiltasten, das Stadion füllt sich (${ eins.jahr }, ${ hell( eins ) } Punkte)` );
+	await p.click( '[data-schritt="-1"]' );
+	await p.click( '[data-was="l"]' );
+	await p.waitForTimeout( 500 );
+	const leer = await lies();
+	melde( leer.jahr === '1972/73' && leer.zahl === '8.000' && glatt( leer.was ) === 'Zuschauer beim 3:4 gegen Stuttgart am 9. Juni 1973' && hell( leer ) === 80, `${ s }: Leerstes Spiel (${ leer.was })` );
+	await p.click( '[data-was="v"]' );
+	melde( ( await lies() ).zahl === '34.500', `${ s }: Vollstes Spiel` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#2020` );
+	const corona = await lies();
+	melde( corona.stadion === 1 && corona.zahl === '628' && hell( corona ) === 6 && await p.locator( '[data-was="v"]' ).isDisabled(), `${ s }: Link auf 2020/21 zeigt den Borussia-Park mit sechs Punkten` );
+	await p.click( '[data-spielen]' );
+	await p.waitForTimeout( 1000 );
+	await p.click( '[data-spielen]' );
+	const lauf = await lies();
+	await p.waitForTimeout( 900 );
+	melde( lauf.regler > 55 && ( await lies() ).regler === lauf.regler && await p.locator( '[data-spielen]' ).textContent() === 'Alle Saisons abspielen', `${ s }: Abspielen und Anhalten (${ lauf.jahr })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
+// Heißt einer wie du: Namen eintippen, ähnliche Namen, Familien, Nachnamen, Frauen, Leertreffer, Link, Bild. Nichts davon darf den Browser verlassen.
+for ( const s of liste( 'NAMEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = () => p.evaluate( () => { const e = document.querySelector( '.heisst__ergebnis' ); return e.hidden ? null : { titel: e.querySelector( 'h2' ).textContent, teile: [ ...e.querySelectorAll( 'h3' ) ].map( ( x ) => x.textContent ).join(), leute: [ ...e.querySelectorAll( '.heisst__leute li > div > :first-child' ) ].map( ( x ) => x.textContent ).join(), formen: [ ...e.querySelectorAll( '.heisst__formen b' ) ].map( ( x ) => x.textContent ).join(), text: e.textContent, wege: [ ...e.querySelectorAll( '.heisst__leute a' ) ].map( ( a ) => a.pathname + a.search ).join(), wand: document.querySelectorAll( '.heisst__wand .ist-treffer' ).length }; } );
+	const tipp = async ( n ) => { await p.fill( '#h-name', n ); const r = await lies(); return r && { ...r, titel: glatt( r.titel ), text: glatt( r.text ) }; };
+	const raus = [];
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	p.on( 'request', ( r ) => raus.push( r.url() ) );
+	melde( await lies() === null, `${ s }: Ohne Namen steht kein Ergebnis da` );
+	const thomas = await tipp( 'thomas' );
+	melde( /^Du heißt wie (\S+) Gladbacher\.$/.test( thomas.titel ) && thomas.leute.split( ',' ).length >= 12 && thomas.wege.includes( 'thomas-eichin' ) && thomas.wand >= 1 && thomas.wand < 4, `${ s }: Ein häufiger Name (${ thomas.titel })` );
+	const paare = [];
+	for ( const [ a, b ] of [ [ 'Joerg', 'Jörg Stiel' ], [ 'Torsten', 'Thorsten Albustin' ], [ 'Ralph', 'Ralf Bödeker' ], [ 'Günther', 'Günter Netzer' ], [ 'Stephan', 'Stefan Effenberg' ], [ 'Marko', 'Marco Reus' ] ] ) if ( ! ( await tipp( a ) ).leute.includes( b ) ) paare.push( `${ a } findet ${ b } nicht` );
+	melde( ! paare.length, `${ s }: Gleich klingende Namen finden sich (${ paare.join() || 'alle sechs' })` );
+	const petra = await tipp( 'Petra' ), ben = await tipp( 'Ben' );
+	melde( petra.titel === 'So hieß noch kein Gladbacher.' && petra.teile.startsWith( 'Aber ' ) && petra.formen.includes( 'Peter' ) && petra.text.includes( 'Petra ist die weibliche Form von Peter.' ) && ben.text.includes( 'Ben kommt von Benjamin.' ), `${ s }: Verwandte Namen (${ petra.teile })` );
+	const nach = await tipp( 'ter Stegen' ), ganz = await tipp( 'Peter Nielsen' ), christina = await tipp( 'Christina' ), anna = await tipp( 'Anna' );
+	melde( nach.titel === 'Mit Nachnamen heißt du wie ein Gladbacher.' && nach.leute === 'Marc-André ter Stegen' && ganz.titel === 'So heißt schon einer.' && ganz.leute.startsWith( 'Peter Nielsen,' ), `${ s }: Nachname und ganzer Name (${ nach.leute }, ${ ganz.titel })` );
+	melde( christina.titel === 'Du heißt wie Christina Bellinghoven.' && christina.leute.startsWith( 'Christina Bellinghoven' ) && anna.titel === 'Du heißt fast wie Ana Leite.', `${ s }: Auch die Frauen zählen (${ christina.titel } ${ anna.titel })` );
+	const leer = [ await tipp( 'Xaver' ), await tipp( 'Ali' ), await tipp( '' ) ];
+	melde( leer[ 0 ].text.includes( 'Mit X fing überhaupt noch keiner an.' ) && leer[ 1 ].text.includes( 'Am nächsten kommt dir Uli' ) && leer[ 2 ] === null && await p.evaluate( () => document.querySelectorAll( '.heisst__wand .ist-treffer, .heisst__wand .ist-sippe' ).length ) === 0, `${ s }: Kein Treffer, und leer wird alles wieder wie vorher` );
+	await p.fill( '#h-name', '<b>Jan</b>' );
+	melde( await p.locator( '.heisst__ergebnis b' ).evaluateAll( ( l ) => l.every( ( x ) => x.closest( '.heisst__formen' ) || x.closest( 'li' ) ) ), `${ s }: Eingetippte Zeichen bleiben Text` );
+	await p.click( '.heisst__proben [data-probe] >> nth=0' );
+	melde( await p.inputValue( '#h-name' ) === 'Jan' && ( await lies() ).titel.includes( 'Gladbacher' ), `${ s }: Ein Beispiel antippen` );
+	await p.locator( '.heisst__wand [data-name="Berti"], .heisst__wand [data-name="Rainer"]' ).first().click();
+	melde( [ 'Berti', 'Rainer' ].includes( await p.inputValue( '#h-name' ) ), `${ s }: Ein Name im großen Bild antippen` );
+	melde( await p.evaluate( () => location.hash ) === '' && raus.every( ( u ) => /gesichter\.webp|zeichen\.svg$/.test( u ) ), `${ s }: Kein Name verlässt den Browser (${ [ ...new Set( raus ) ].map( ( u ) => u.split( '/' ).pop() ).join() || 'keine Anfrage' })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#J%C3%B6rg` );
+	melde( await p.inputValue( '#h-name' ) === 'Jörg' && /Du heißt wie/.test( ( await lies() )?.titel ), `${ s }: Ein geteilter Link trägt den Namen ein` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
+// Samstag, halb vier: Das Skript zeigt dasselbe wie der Server, jedes Feld antippen, alle Spiele zeigen, Uhr, Link, Bild.
+for ( const s of liste( 'STUNDEN' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = document.querySelector( '.stundenplan__tafel' ), x = ( n ) => t.querySelector( `[data-zeigt="${ n }"]` ).textContent; return { titel: x( 'titel' ), uhr: x( 'uhr' ), satz: x( 'satz' ), b: [ ...t.querySelectorAll( '.stundenplan__bilanz b' ) ].map( ( e ) => +e.textContent ), liste: [ ...t.querySelectorAll( '.stundenplan__liste li' ) ].map( ( e ) => `${ e.className } ${ e.textContent } ${ e.querySelector( 'a' )?.pathname }` ), hier: document.querySelector( '[data-feld][aria-pressed="true"]' ).dataset.feld, zeiger: t.querySelector( '.stundenplan__stunde' ).style.transform, bald: t.querySelector( '[data-bald]' )?.hidden === false }; } );
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const vorher = await lies( ohne );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	const start = await lies();
+	melde( glatt( JSON.stringify( vorher ) ) === glatt( JSON.stringify( start ) ) && start.liste.length > 0 && start.liste.length <= 5, `${ s }: Ohne Skript steht dasselbe da (${ start.titel })` );
+	const felder = await p.locator( '[data-feld]' ).evaluateAll( ( l ) => l.map( ( k ) => [ k.dataset.feld, k.getAttribute( 'aria-label' ), k.disabled ] ) ), falsch = [];
+	for ( const [ f, label, aus ] of felder ) {
+		await p.click( `[data-feld="${ f }"]` );
+		const x = await lies(), n = +/: (\d+) Spiele?/.exec( glatt( label ) )?.[ 1 ];
+		if ( aus || x.hier !== f || ! glatt( label ).startsWith( glatt( x.titel ) ) || x.b.reduce( ( a, c ) => a + c, 0 ) !== n || x.liste.length !== Math.min( 5, n ) || ! x.satz || await p.evaluate( () => location.hash ) !== `#${ f }` ) falsch.push( f );
+	}
+	melde( felder.length >= 9 && ! falsch.length, `${ s }: Jedes Feld zeigt seine Spiele (${ falsch.join() || `${ felder.length } Felder` })` );
+	await p.click( '[data-feld="samstag-halb-vier"]' );
+	await p.waitForTimeout( 900 );
+	const vier = await lies(), oben = await p.evaluate( () => document.querySelector( '#s-feld' ).getBoundingClientRect().top );
+	melde( vier.zeiger === 'rotate(105deg)' && oben >= 0 && oben < 500, `${ s }: Die Uhr steht auf halb vier, und die Tafel ist zu sehen (${ Math.round( oben ) } Pixel)` );
+	await p.click( '[data-mehr]' );
+	const mehr = ( await lies() ).liste.length, sechste = await p.evaluate( () => document.activeElement.closest( 'li' ) === document.querySelectorAll( '.stundenplan__liste li' )[ 5 ] );
+	for ( let i = 0; i < 20 && /zeigen/.test( await p.textContent( '[data-mehr]' ) ) && ! /Weniger/.test( await p.textContent( '[data-mehr]' ) ); i++ ) await p.click( '[data-mehr]' );
+	const alle = await lies();
+	melde( mehr === 30 && sechste && alle.liste.length === vier.b.reduce( ( a, c ) => a + c, 0 ) && [ 'ist-s', 'ist-u', 'ist-n' ].every( ( k, i ) => alle.liste.filter( ( z ) => z.startsWith( k ) ).length === vier.b[ i ] ), `${ s }: Alle Spiele zeigen, und die Farben passen zur Bilanz (${ alle.liste.length })` );
+	await p.click( '[data-mehr]' );
+	melde( ( await lies() ).liste.length === 5, `${ s }: Wieder nur die letzten fünf` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#freitag-halb-neun` );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	const frei = await lies();
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#toString` );
+	await p.waitForSelector( '.stundenplan.ist-bereit' );
+	melde( frei.titel === 'Freitag, halb neun' && ! frei.bald === ( start.hier !== 'freitag-halb-neun' ) && ( await lies() ).titel === start.titel, `${ s }: Ein geteilter Link öffnet sein Feld, ein unbekannter ändert nichts` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
+// Wo stand Gladbach: Das Skript zeigt dasselbe wie der Server, Kästchen antippen, Knöpfe, Farben, Link, Abspielen, Bild.
+for ( const s of liste( 'WOSTAND' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ), f = document.querySelector( '.wostand__feld' ).style; return { jahr: t( 't' ).textContent, nach: t( 'nach' ).textContent, platz: t( 'p' ).textContent, farbe: t( 'p' ).className, satz: t( 's' ).textContent, url: t( 's' ).querySelector( 'a' )?.getAttribute( 'href' ).replace( /^https?:\/\/[^/]+/, '' ), x: f.getPropertyValue( '--x' ), y: f.getPropertyValue( '--y' ) }; } );
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const server = await lies( ohne ).catch( () => null );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await lies();
+	if ( server ) melde( Object.keys( da ).every( ( k ) => glatt( da[ k ] ) === glatt( server[ k ] ) ), `${ s }: Das Skript zeigt dasselbe wie der Server (${ Object.keys( da ).filter( ( k ) => glatt( da[ k ] ) !== glatt( server[ k ] ) ).join() || 'alles gleich' })` );
+	const feld = p.locator( '.wostand__feld' ), tippe = async ( x, y ) => { await feld.scrollIntoViewIfNeeded(); const r = await feld.boundingBox(), n = await feld.evaluate( ( e ) => +e.style.getPropertyValue( '--n' ) ); await p.mouse.click( r.x + ( x + .5 ) * r.width / n, r.y + ( y + .5 ) * r.height / 38 ); };
+	await tippe( 54, 13 );
+	await p.waitForTimeout( 600 );
+	const bayern = await lies();
+	melde( bayern.jahr === '2019/20' && bayern.platz === '1' && glatt( bayern.satz ).startsWith( '2:1 gegen Bayern am 7. Dezember 2019. Am Ende: Platz 4' ) && bayern.url.endsWith( '/2019-20/gladbach-bayern/' ) && await p.evaluate( () => location.hash ) === '#2019-14', `${ s }: Ein Kästchen antippen (${ bayern.jahr }, ${ glatt( bayern.satz ) })` );
+	await tippe( 33, 37 );
+	melde( ( await lies() ).jahr === '1998/99' && ( await lies() ).nach === 'Nach 34 Spielen', `${ s }: Unter einer Säule gilt ihr letztes Spiel` );
+	await p.click( '[data-saison="-1"]' );
+	await p.click( '[data-spiel="-1"]' );
+	melde( ( await lies() ).jahr === '1997/98' && ( await lies() ).nach === 'Nach 33 Spielen', `${ s }: Eine Saison und ein Spiel zurück` );
+	await p.click( 'button[data-nur="5"]' );
+	const nur = await p.evaluate( () => [ '5', '0' ].map( ( i ) => getComputedStyle( document.querySelector( `.wostand__feld .st-${ i }` ) ).opacity ).concat( document.querySelector( 'button[data-nur="5"]' ).getAttribute( 'aria-pressed' ) ).join() );
+	await p.click( 'button[data-nur="5"]' );
+	melde( nur === '1,0.13,true' && await p.evaluate( () => getComputedStyle( document.querySelector( '.wostand__feld .st-0' ) ).opacity ) === '1', `${ s }: Eine Farbe allein und wieder alle (${ nur })` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#1965-1` );
+	const erstes = await lies();
+	melde( erstes.jahr === '1965/66' && erstes.nach === 'Nach dem ersten Spiel' && glatt( erstes.satz ).startsWith( '1:1 bei Neunkirchen am 14. August 1965.' ), `${ s }: Link auf das erste Spiel (${ glatt( erstes.satz ) })` );
+	await p.click( '[data-laufen]' );
+	await p.waitForTimeout( 1000 );
+	await p.click( '[data-laufen]' );
+	const lauf = await lies();
+	await p.waitForTimeout( 700 );
+	melde( +lauf.y > 1 && ( await lies() ).y === lauf.y && await p.locator( '[data-laufen]' ).textContent() === 'Saison abspielen', `${ s }: Abspielen und Anhalten (${ lauf.nach })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
+// Wie ging das aus: Das Skript zeigt dasselbe wie der Server, Knöpfe, Regler, Beispiele, Ort, Filter, Link, seltener Stand, Bild.
+for ( const s of liste( 'AUSGANG' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = ( x ) => document.querySelector( x ).textContent; return { stand: t( '.ausgang__stand' ), titel: t( '#a-titel' ), satz: t( '.ausgang__satz' ), zahlen: t( '.ausgang__zahlen' ), liste: document.querySelector( '[data-liste]' ).textContent, wege: [ ...document.querySelectorAll( '[data-liste] a' ) ].map( ( a ) => a.pathname + a.search ).join(), enden: document.querySelector( '[data-enden]' ).textContent, ueber: t( '[data-listentitel]' ), bild: [ ...document.querySelectorAll( '.ausgang__strom path' ) ].map( ( w ) => w.getAttribute( 'class' ) + w.getAttribute( 'd' ) ).join( '|' ), anker: location.hash, regler: document.querySelector( '.ausgang__feld input' ).value }; } );
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const server = await lies( ohne ).catch( () => null );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await lies();
+	if ( server ) melde( Object.keys( da ).every( ( k ) => glatt( da[ k ] ) === glatt( server[ k ] ) ), `${ s }: Das Skript zeigt dasselbe wie der Server (${ Object.keys( da ).filter( ( k ) => glatt( da[ k ] ) !== glatt( server[ k ] ) ).join() || 'alles gleich' })` );
+	await p.click( '[data-feld="die"][data-schritt="1"]' );
+	await p.click( '[data-feld="m"][data-schritt="-1"]' );
+	await p.waitForTimeout( 500 );
+	const eins = await lies();
+	melde( eins.stand === 'Nach 59 Minuten 1:1' && eins.anker === '#59-1-1' && eins.regler === '59' && /^\d+-mal stand es so$/.test( glatt( eins.titel ) ), `${ s }: Knöpfe stellen Minute und Tore (${ eins.stand }, ${ eins.titel })` );
+	await p.locator( '.ausgang__feld input' ).focus();
+	await p.keyboard.press( 'ArrowRight' );
+	melde( ( await lies() ).stand === 'Nach 60 Minuten 1:1', `${ s }: Der Regler geht mit den Pfeiltasten` );
+	await p.click( '[data-stand="45-0-2"]' );
+	const pause = await lies();
+	melde( pause.stand === 'Zur Pause 0:2' && / davon hat Gladbach noch gewonnen, zuletzt am /.test( pause.satz ), `${ s }: Beispiel (${ pause.satz })` );
+	await p.click( '[data-ort="a"]' );
+	const weg = await lies(), zahl = ( x ) => x.zahlen.match( /\d+/g ).reduce( ( a, b ) => a + +b, 0 );
+	await p.click( '[data-ort="h"]' );
+	melde( weg.stand === 'Zur Pause 0:2, auswärts' && zahl( weg ) + zahl( await lies() ) === zahl( pause ), `${ s }: Zu Hause und auswärts ergeben zusammen alle` );
+	await p.click( '[data-ort=""]' );
+	await p.click( '[data-wie="2"]' );
+	const nur = await p.evaluate( () => [ ...document.querySelectorAll( '[data-liste] b' ) ].every( ( b ) => b.className === 'ist-n' ) );
+	melde( nur && / davon verloren$/.test( ( await lies() ).ueber ), `${ s }: Der Filter zeigt nur Niederlagen` );
+	if ( await p.locator( '[data-mehr]' ).isVisible() ) {
+		await p.click( '[data-mehr]' );
+		melde( await p.evaluate( () => document.querySelectorAll( '[data-liste] li' ).length === parseInt( document.querySelector( '[data-listentitel]' ).textContent, 10 ) && !! document.activeElement.closest( '[data-liste]' ) ), `${ s }: „Alle zeigen“ zeigt alle, der Fokus geht mit` );
+	}
+	await p.goto( 'about:blank' ); await p.goto( BASIS + s + '#3-9-9', { waitUntil: 'load' } );
+	const nie = await lies();
+	melde( nie.titel === 'So stand es noch nie' && nie.ueber === 'Kein Spiel' && nie.bild === '', `${ s }: Ein Stand, den es nie gab` );
+	await p.goto( 'about:blank' ); await p.goto( BASIS + s + '#99-1-x', { waitUntil: 'load' } );
+	melde( ( await lies() ).stand === da.stand, `${ s }: Ein kaputter Link zeigt den Anfang` );
+	await p.click( '[data-bild]' );
+	await p.waitForSelector( 'dialog[open] img[src^="blob:"]' );
+	melde( /weitergingen/.test( await p.getAttribute( 'dialog img', 'alt' ) ), `${ s }: Bild zum Teilen` );
+	if ( process.env.AUSGANGBILD ) await p.locator( 'dialog img' ).evaluate( async ( i ) => { const r = new FileReader(), x = await ( await fetch( i.src ) ).blob(); return new Promise( ( ja ) => { r.onload = () => ja( r.result ); r.readAsDataURL( x ); } ); } ).then( async ( u ) => ( await import( 'node:fs' ) ).writeFileSync( process.env.AUSGANGBILD, Buffer.from( u.split( ',' )[ 1 ], 'base64' ) ) );
+	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
+	await p.keyboard.press( 'Escape' );
+	await p.evaluate( () => document.querySelector( '[data-stand="45-0-2"]' ).scrollIntoView( { block: 'center' } ) );
+	await p.click( '[data-stand="45-0-2"]' );
+	melde( await p.waitForFunction( () => { const r = document.querySelector( '#a-titel' ).getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; }, null, { timeout: 4000 } ).then( () => true, () => false ), `${ s }: Wer auf dem Handy ein Beispiel antippt, sieht die Antwort` );
+	await p.close();
+}
 // Über wie viele Ecken: Das Skript baut dieselbe Treppe wie der Server, Suche, anderer Weg, Link, Kürzel vom Steckbrief, niemand verbunden, Bild.
 for ( const s of liste( 'ECKEN' ) ) {
 	const p = await seite( { viewport: { width: 320, height: 640 } } );

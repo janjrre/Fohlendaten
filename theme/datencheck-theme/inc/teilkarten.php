@@ -1384,3 +1384,281 @@ function dct_tb_u23() {
 		'spur'   => array( count( $alle ), $n ),
 	);
 }
+
+/** „Die Jugend“: die Messlatte, links die U17, rechts die U19, grün die Jahre als Erster der Staffel. */
+function dct_tb_jugend() {
+	$da = array( -1 => dct_jugend_plaetze( 'u17' ), 1 => dct_jugend_plaetze( 'u19' ) );
+	$n  = dct_jugend_anzahl();
+	if ( ! $n || ! $da[-1] || ! $da[1] ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Die Jugend',
+		'rubrik' => $n . ' Spiele von U17 und U19',
+		'jahr'   => '',
+		'fuss'   => 'Eine Marke je Saison. Links U17, rechts U19. Oben ist Platz 1',
+		'rechts' => function ( $bild ) use ( $da ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$tief = max( array_map( 'max', $da ) );
+			$h    = 520 / $tief;
+			dct_tb_flaeche( $bild, 872, 40, 56, 550, '#ffffff' );
+			for ( $i = 0; $i <= $tief; $i++ ) {
+				dct_tb_flaeche( $bild, 872, 55 + $i * $h, 18, 3, '#0a1210' );
+				dct_tb_flaeche( $bild, 910, 55 + $i * $h, 18, 3, '#0a1210' );
+			}
+			foreach ( $da as $seite => $plaetze ) {
+				$schon = array();
+				foreach ( $plaetze as $platz ) {
+					$i = $schon[ $platz ] = ( $schon[ $platz ] ?? -1 ) + 1;
+					dct_tb_flaeche( $bild, $seite > 0 ? 942 + 34 * $i : 830 - 34 * $i, 55 + ( $platz - 1 ) * $h + 11, 28, $h - 20, 1 === $platz ? '#46c983' : '#5f6e66' );
+				}
+			}
+		},
+		'spur'   => array( $da, $n ),
+	);
+}
+
+/** „Titelrennen“: Vorsprung und Rückstand nach jedem Spiel der Saison 1976/77. */
+function dct_tb_rennen() {
+	if ( ! isset( dct_rennen()[ DCT_RENNEN_START ] ) ) {
+		return null;
+	}
+	$vor = array_column( dct_rennen_verlauf( DCT_RENNEN_START ), 'vor' );
+	return array(
+		'titel'  => 'Titelrennen',
+		'rubrik' => 'Acht Saisons zum Ansehen',
+		'jahr'   => '',
+		'fuss'   => 'Vorsprung und Rückstand nach jedem Spiel, hier ' . dct_zeit_name( DCT_RENNEN_START ),
+		'rechts' => function ( $bild ) use ( $vor ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$b = 530 / count( $vor );
+			$e = 500 / ( max( $vor ) - min( $vor ) );
+			$m = 65 + max( $vor ) * $e;
+			foreach ( $vor as $i => $v ) {
+				dct_tb_flaeche( $bild, (int) round( 635 + $b * $i ), (int) round( $v > 0 ? $m - $v * $e : ( $v ? $m : $m - 6 ) ), (int) round( $b - 3 ), (int) round( $v ? abs( $v ) * $e : 12 ), $v > 0 ? '#46c983' : ( $v ? '#55655c' : '#c3cdc6' ) );
+			}
+		},
+		'spur'   => array( $vor ),
+	);
+}
+
+/** „Ewige Tabelle“: die zehn Ersten als Balken, Gladbach grün. */
+function dct_tb_ewig() {
+	$alle = dct_ewig() ? array_slice( dct_ewig()[ array_key_last( dct_ewig() ) ], 0, 10, true ) : array();
+	if ( ! isset( $alle['Gladbach'] ) ) {
+		return null;
+	}
+	$punkte = array_column( $alle, 1 );
+	return array(
+		'titel'  => 'Ewige Tabelle',
+		'rubrik' => 'Gladbach ist ' . dct_platz_wort( $alle['Gladbach'][0], 0 ),
+		'jahr'   => '',
+		'fuss'   => 'Alle Bundesligaspiele seit 1963, drei Punkte für jeden Sieg',
+		'rechts' => function ( $bild ) use ( $alle, $punkte ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			foreach ( array_keys( $alle ) as $i => $name ) {
+				dct_tb_flaeche( $bild, 600, 65 + 51 * $i, (int) round( 535 * $punkte[ $i ] / $punkte[0] ), 41, 'Gladbach' === $name ? '#46c983' : '#55655c' );
+			}
+		},
+		'spur'   => array( $alle ),
+	);
+}
+
+/** „Wie ging das aus?“: die Spiele mit dem Stand, mit dem die Seite öffnet, Spalte für Spalte von der ersten bis zur 90. Minute. */
+function dct_tb_ausgang() {
+	$alle = dct_ausgang_bei( ...DCT_AUSGANG_START );
+	if ( ! $alle ) {
+		return null;
+	}
+	$zahl = dct_ausgang_zaehlung( $alle );
+	$b    = dct_ausgang_bilanz( $alle );
+	return array(
+		'titel'  => 'Wie ging das aus?',
+		'rubrik' => dct_satzanfang( dct_ausgang_wann( DCT_AUSGANG_START[0] ) ) . ' ' . DCT_AUSGANG_START[1] . ':' . DCT_AUSGANG_START[2],
+		'jahr'   => '',
+		'fuss'   => count( $alle ) . '-mal stand es so, ' . $b[0] . '-mal gewann Gladbach',
+		'rechts' => function ( $bild ) use ( $zahl, $alle ) {
+			$farben = array( '#46c983', '#25a262', '#00803c', '#c3cdc6', '#7c8b83', '#55655c', '#39463f' );
+			for ( $x = 0; $x < 600; $x++ ) {
+				$m = 90 * $x / 599;
+				$y = 0;
+				foreach ( $zahl[ (int) $m ] as $i => $n ) {
+					$n += ( $zahl[ min( 90, (int) $m + 1 ) ][ $i ] - $n ) * ( $m - (int) $m );
+					$h  = 630 * $n / count( $alle );
+					if ( round( $y + $h ) > round( $y ) ) {
+						dct_tb_flaeche( $bild, 600 + $x, (int) round( $y ), 1, (int) ( round( $y + $h ) - round( $y ) ), $farben[ $i ] );
+					}
+					$y += $h;
+				}
+			}
+			dct_tb_flaeche( $bild, 597 + (int) round( 600 * DCT_AUSGANG_START[0] / 90 ), 0, 6, 630, '#ffffff' );
+		},
+		'spur'   => array( count( $alle ), $b, 'glatt' ),
+	);
+}
+
+/** „Volle Hütte“: das Stadion von oben in der Saison, mit der die Seite öffnet, ein Punkt für 100 Zuschauer. */
+function dct_tb_zuschauer() {
+	$schnitt = dct_heim_zuschauer()[ DCT_HUETTE_START ] ?? 0;
+	if ( ! $schnitt ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Volle Hütte',
+		'rubrik' => 'Zuschauer seit 1965',
+		'jahr'   => '',
+		'fuss'   => dct_zeit_name( DCT_HUETTE_START ) . ' im Schnitt ' . dct_zuschauer_zahl( $schnitt ) . ', ein Punkt sind 100',
+		'rechts' => function ( $bild ) use ( $schnitt ) {
+			$f = DCT_TB_FEIN;
+			$m = 2.1;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			// Der Rasen liegt hochkant, so füllt das Stadion die Hälfte.
+			dct_tb_flaeche( $bild, (int) ( 900 - 50 * $m ), (int) ( 315 - 78 * $m ), (int) ( 100 * $m ), (int) ( 156 * $m ), '#0b5a31' );
+			foreach ( dct_zuschauer_plaetze( false ) as $i => $p ) {
+				imagefilledellipse( $bild, (int) round( ( 900 + $p[1] * $m ) * $f ), (int) round( ( 315 + $p[0] * $m ) * $f ), (int) round( 8.2 * $m * $f ), (int) round( 8.2 * $m * $f ), dct_tb_farbe( $bild, $i < dct_zuschauer_punkte( $schnitt ) ? '#ffffff' : '#2a3a32' ) );
+			}
+		},
+		'spur'   => array( $schnitt, 1 ),
+	);
+}
+
+/** „Heißt einer wie du?“: die häufigsten Vornamen, groß nach Zahl. */
+function dct_tb_vornamen() {
+	$n = array_slice( dct_vornamen_haeufig(), 0, 7, true );
+	if ( count( $n ) < 7 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Heißt einer wie du?',
+		'rubrik' => 'Alle Vornamen der Gladbacher',
+		'jahr'   => '',
+		'fuss'   => count( dct_vornamen() ) . ' Namen von ' . count( dct_gladbacher() ) . ' Gladbachern',
+		'rechts' => function ( $bild ) use ( $n ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#00803c' );
+			$y = 24;
+			foreach ( $n as $name => $x ) {
+				$px = 36 + 92 * ( $x - min( $n ) ) / max( 1, max( $n ) - min( $n ) );
+				$y += $px * .82 + 14;
+				dct_tb_text( $bild, $name, 'titel', $px, 644, $y, '#ffffff' );
+				dct_tb_text( $bild, (string) $x, 'titel', $px, 1156, $y, '#0a1210', 'rechts' );
+			}
+		},
+		'spur'   => array( $n, count( dct_gladbacher() ), 1 ),
+	);
+}
+
+/** „Wo stand Gladbach?“: jede Saison eine Säule, jedes Spiel ein Kästchen in der Farbe des Platzes. */
+function dct_tb_wostand() {
+	$alle = dct_wostand();
+	if ( ! $alle ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Wo stand Gladbach?',
+		'rubrik' => 'Jeder Tabellenplatz seit 1965',
+		'jahr'   => '',
+		'fuss'   => ( dct_wostand_plaetze()[1] ?? 0 ) . '-mal ganz oben',
+		'rechts' => function ( $bild ) use ( $alle ) {
+			$ton = array( '#00803c', '#5cb283', '#b9dec7', '#e1e7e2', '#8d9a92', '#0a1210' );
+			$b   = 600 / count( $alle );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			foreach ( $alle as $x => $z ) {
+				$links = (int) round( 600 + $x * $b );
+				$breit = (int) round( 600 + ( $x + 1 ) * $b ) - $links - 1;
+				foreach ( $z['p'] as $y => $p ) {
+					$oben = (int) round( $y * 630 / 34 );
+					dct_tb_flaeche( $bild, $links + ( 1 === $z['l'] ? 0 : 3 ), $oben, $breit - ( 1 === $z['l'] ? 0 : 5 ), (int) round( ( $y + 1 ) * 630 / 34 ) - $oben, $ton[ dct_wostand_stufe( $p ) ] );
+				}
+			}
+		},
+		'spur'   => array( count( $alle ), count( end( $alle )['p'] ), 2 ),
+	);
+}
+
+/** „Samstag, halb vier“: der Stundenplan, jedes Kästchen ein Spiel. */
+function dct_tb_anstoss() {
+	$plan = dct_anstoss_plan();
+	if ( count( $plan ) < 6 ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Samstag, halb vier',
+		'rubrik' => 'Alle Anstoßzeiten seit ' . DCT_ZETTEL_AB,
+		'jahr'   => '',
+		'fuss'   => count( dct_anstoss_spiele() ) . ' Ligaspiele im Stundenplan',
+		'rechts' => function ( $bild ) use ( $plan ) {
+			$ton = array( '#00803c', '#b7c1ba', '#0a1210' );
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#ffffff' );
+			$y = 78;
+			$x = 630;
+			foreach ( DCT_ANSTOSS_TAGE as $tag ) {
+				dct_tb_text( $bild, $tag[1], 'titel', 30, $x, 62, '#0a1210' );
+				$x += $tag[2] * 9.6 + 9;
+			}
+			foreach ( array_keys( DCT_ANSTOSS_ZEITEN ) as $zeit ) {
+				$x    = 630;
+				$hoch = 4;
+				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
+					$hoch = max( $hoch, (int) ceil( count( $plan[ "$t-$zeit" ] ?? array() ) / $tag[2] ) );
+				}
+				dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
+				foreach ( DCT_ANSTOSS_TAGE as $t => $tag ) {
+					foreach ( $plan[ "$t-$zeit" ] ?? array() as $i => $s ) {
+						dct_tb_flaeche( $bild, $x + $i % $tag[2] * 9.6, $y + 12 + intdiv( $i, $tag[2] ) * 9.6, 8, 8, $ton[ 1 - ( $s['tore'] <=> $s['gegen'] ) ] );
+					}
+					$x += $tag[2] * 9.6 + 9;
+				}
+				$y += $hoch * 9.6 + 21;
+			}
+			dct_tb_flaeche( $bild, 630, $y, 546, 3, '#0a1210' );
+		},
+		'spur'   => array( count( dct_anstoss_spiele() ), 1 ),
+	);
+}
+
+/** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
+function dct_tb_kalender() {
+	$arten = array_map( 'dct_tage_art', dct_tage_liste() );
+	return array(
+		'titel'  => 'Kalender',
+		'rubrik' => '366 Tage Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Grün: an diesem Tag öfter gewonnen als verloren',
+		'rechts' => function ( $bild ) use ( $arten ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$farbe = array( 's' => '#46c983', 'u' => '#c3cdc6', 'n' => '#55655c', 'leer' => '#1c2723' );
+			foreach ( dct_tage_liste() as $i => $mt ) {
+				dct_tb_flaeche( $bild, 636 + ( intdiv( $mt, 100 ) - 1 ) * 44, 36 + ( $mt % 100 - 1 ) * 18, 40, 14, $farbe[ $arten[ $i ] ] );
+			}
+		},
+		'spur'   => array( implode( '', array_map( fn( $a ) => $a[0], $arten ) ) ),
+	);
+}
+
+/** Ein Tag im Kalender: das Blatt zum Abreißen. */
+function dct_tb_tag( $kurz ) {
+	$nr = array_search( $kurz, array_map( 'dct_tage_kurz', dct_tage_liste() ), true );
+	if ( false === $nr ) {
+		return null;
+	}
+	$mt    = dct_tage_liste()[ $nr ];
+	$t     = dct_tage()[ $mt ];
+	$monat = DCT_MONATE[ intdiv( $mt, 100 ) ];
+	$leute = count( dct_tage_geboren( $mt ) );
+	return array(
+		'titel'  => dct_tage_name( $mt ),
+		'rubrik' => 'Gladbach-Kalender',
+		'jahr'   => '',
+		'fuss'   => ( $t['zahl'] ? dct_tage_bilanz( $mt ) : 'Kein Spiel' ) . ( $leute ? ', ' . dct_menge( $leute, 'Geburtstag', 'Geburtstage' ) : '' ),
+		'rechts' => function ( $bild ) use ( $mt, $monat ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			dct_tb_flaeche( $bild, 715, 82, 370, 480, '#8d9a92' );
+			dct_tb_flaeche( $bild, 705, 72, 390, 480, '#c3cdc6' );
+			dct_tb_flaeche( $bild, 695, 62, 410, 480, '#ffffff' );
+			dct_tb_flaeche( $bild, 695, 62, 410, 104, '#00803c' );
+			dct_tb_text( $bild, $monat, 'titel', 58, 900, 134, '#ffffff', 'mitte' );
+			dct_tb_text( $bild, (string) ( $mt % 100 ), 'titel', 330, 900, 482, '#0a1210', 'mitte' );
+		},
+		'spur'   => array( $mt, $t['zahl'], $t['s'], $t['n'], $leute ),
+	);
+}

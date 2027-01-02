@@ -21,9 +21,20 @@
 /nationalspieler/ alt
 /ausgerechnet/ alt
 /ueber-ecken/ alt
+/titelrennen/ alt
+/ewige-tabelle/ alt
+/wie-ging-das-aus/ alt
+/zuschauer/ alt
+/wo-stand-gladbach/ alt
+/vornamen/ alt
+/anstosszeiten/ alt
+/kalender/ alt
+/kalender/24-september/ alt
+/kalender/24-dezember/
 /sammelalbum/ alt
 /frauen/ alt
 /die-u23/ alt
+/jugend/ alt
 /jahrhundertelf/ alt
 /praesidenten-und-manager/ alt
 /schiedsrichter/ alt

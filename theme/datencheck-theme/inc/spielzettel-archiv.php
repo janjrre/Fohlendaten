@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Endspiele auf neutralem Platz, bei denen Gladbach als zweites Team angesetzt war. */
-const DCT_ZETTEL_ALS_GAST = array( 19770525, 19840531, 19920523 );
+const DCT_ZETTEL_ALS_GAST = array( 19770525, 19840531, 19920523, 19950805 );
 
 /**
  * Große Spiele vor 2026, die bei Suchmaschinen erscheinen dürfen. Alle anderen alten Spielzettel sind für Leser da: Tausende ähnliche Seiten
@@ -19,21 +19,12 @@ const DCT_ZETTEL_ALS_GAST = array( 19770525, 19840531, 19920523 );
  */
 const DCT_ZETTEL_GROSS = array(
 	19650814, 19670107, 19671104,
-	19700430, 19701021, 19701104, 19710605, 19711020, 19711103, 19730411, 19730510, 19730523, 19730623, 19750521, 19750614, 19760303, 19760317, 19760612, 19770406, 19770420, 19770521, 19770525, 19780329, 19780412, 19780429, 19790424, 19790509, 19790523,
+	19700430, 19701021, 19701104, 19710605, 19711020, 19711103, 19730411, 19730510, 19730523, 19730606, 19730623, 19750521, 19750614, 19760303, 19760317, 19760612, 19770406, 19770420, 19770521, 19770525, 19780321, 19780329, 19780412, 19780429, 19780801, 19790424, 19790509, 19790523,
 	19800319, 19800422, 19800507, 19800521, 19840501, 19840531, 19841011, 19841107, 19851127, 19851211, 19870422,
-	19920407, 19920523, 19950624, 19951014, 19960910, 19960925, 19981030, 19981107,
+	19920407, 19920523, 19950624, 19950805, 19951014, 19960910, 19960925, 19981030, 19981107,
 	20110423, 20110514, 20110519, 20110525, 20110807, 20120120, 20120321, 20130214, 20130221, 20150322, 20150523, 20151125, 20151205, 20151208, 20160824, 20161101, 20170216, 20170223, 20170309, 20170316, 20170425, 20191207, 20191212,
 	20200311, 20200627, 20201021, 20201027, 20201103, 20201209, 20210108, 20210224, 20211027, 20230218, 20240312,
 );
-
-/** Die Relegation 2011 zählt weder zur Liga noch zum Pokal. Aufgebaut wie dct_pokal(). */
-function dct_relegation() {
-	$aus = array();
-	foreach ( array( array( 19, 'Hinspiel', 1, 1, 0 ), array( 25, 'Rückspiel', 0, 1, 1 ) ) as $r ) {
-		$aus[] = array( 'saison' => 2010, 'wett' => 'Relegation', 'runde' => $r[1], 'datum' => gmmktime( 12, 0, 0, 5, $r[0], 2011 ), 'sicher' => true, 'heim' => $r[2], 'gegner' => 'Bochum', 'tore' => $r[3], 'gegen' => $r[4], 'lang' => false, 'elfer' => null, 'ort' => '', 'hinweis' => '', 'gruppe' => 0, 'zaehlt' => true );
-	}
-	return $aus;
-}
 
 /** Torfolge aus daten/zettel.json oder daten/spiele: je Tor Minute, Schalter (1 erste Hälfte, 2 Heimtor, 4 Eigentor, 8 Elfmeter) und Name. */
 function dct_zettel_lauf_lesen( $tore ) {
@@ -118,20 +109,20 @@ function dct_zettel_aus_pokal( $s ) {
 		'neutral' => 2 === $s['heim'],
 		'hinweis' => $s['zaehlt'] ? '' : 'nicht gewertet',
 		'fertig'  => true,
-	);
+	) + array_intersect_key( $s, array( 'titel' => 1, 'satz' => 1, 'von' => 1, 'wann' => 1 ) );
 }
 
 /**
- * Pokal, Europapokal und Relegation einer Spielzeit ohne Torfolge.
+ * Pokal, Europapokal, Relegation und die Spiele aus dct_sonderspiele() einer Spielzeit ohne Torfolge.
  */
 function dct_zettel_pokal_frueher( $jahr ) {
-	return array_map( 'dct_zettel_aus_pokal', array_values( array_filter( array_merge( dct_pokal(), dct_relegation() ), fn( $s ) => $s['saison'] === $jahr ) ) );
+	return array_map( 'dct_zettel_aus_pokal', array_values( array_filter( array_merge( dct_pokal(), dct_extraspiele() ), fn( $s ) => $s['saison'] === $jahr ) ) );
 }
 
 /** Steht der Tag nicht fest, unterscheidet der Ort Hin- und Rückspiel. */
 function dct_zettel_schluessel( $z ) {
 	$tag = (string) dct_tag( $z['zeit'] );
-	return $z['sicher'] ?? true ? $tag : substr( $tag, 0, 6 ) . ( $z['heim'] ? 'h' : 'a' );
+	return ( $z['sicher'] ?? true ) || ! empty( $z['wann'] ) ? $tag : substr( $tag, 0, 6 ) . ( $z['heim'] ? 'h' : 'a' );
 }
 
 /**
@@ -161,7 +152,8 @@ function dct_zettel_frueher( $jahr, $ganz = true ) {
 		$fertig[ $jahr ] = array_map( function ( $z ) use ( $dazu ) {
 			$d = $dazu[ dct_zettel_schluessel( $z ) ] ?? array();
 			if ( ! $d || empty( $z['fertig'] ) ) {
-				return $z;
+				// Ab 2009/10 stehen die Zuschauer der Ligaspiele nicht im Bogen.
+				return $z + ( $z['pokal'] ? array() : array( 'leute' => dct_zuschauer_daten()['spiele'][ dct_tag( $z['zeit'] ) ] ?? 0 ) );
 			}
 			$z['lauf']   = dct_zettel_lauf_lesen( $d['t'] ?? null );
 			$z['nummer'] = $d['n'] ?? 0;
@@ -172,7 +164,7 @@ function dct_zettel_frueher( $jahr, $ganz = true ) {
 	return $fertig[ $jahr ];
 }
 
-/** Der Spielzettel zu einem Spiel aus dct_pokal() oder dct_relegation(), leer, solange es keinen gibt. */
+/** Der Spielzettel zu einem Spiel aus dct_pokal() oder dct_extraspiele(), leer, solange es keinen gibt. */
 function dct_pokal_zettel_url( $s ) {
 	foreach ( dct_zettel_frueher( $s['saison'], false ) as $z ) {
 		if ( $z['pokal'] && $z['zeit'] === $s['datum'] && ( $s['sicher'] || $z['heim'] === (bool) $s['heim'] ) ) {
@@ -191,7 +183,7 @@ function dct_zettel_wett( $z ) {
 
 /** „Samstag, 16. Oktober 1971“, bei unsicherem Tag „April 1975“. */
 function dct_zettel_tag( $z, $form = 'l, j. F Y' ) {
-	return wp_date( $z['sicher'] ?? true ? $form : 'F Y', $z['zeit'] );
+	return empty( $z['wann'] ) ? wp_date( $z['sicher'] ?? true ? $form : 'F Y', $z['zeit'] ) : $z['wann'];
 }
 
 /** Der Name eines Torschützen. In den alten Daten steht er schon so da, wie er heißen soll. */
@@ -236,7 +228,7 @@ function dct_zettel_offene_folge( $z ) {
  * Wo ein Pokalspiel im Weg der Spielzeit steht: weg, schritt, nr (von 0 an) und letztes. Null, wenn es der Weg nicht kennt.
  */
 function dct_zettel_lage( $z ) {
-	foreach ( $z['pokal'] && 'Relegation' !== dct_zettel_wett( $z ) && isset( $z['jahr'] ) && ! empty( $z['fertig'] ) ? dct_pokal_wege( $z['jahr'] ) : array() as $weg ) {
+	foreach ( $z['pokal'] && 'Relegation' !== dct_zettel_wett( $z ) && ! dct_ist_sonderspiel( $z ) && isset( $z['jahr'] ) && ! empty( $z['fertig'] ) ? dct_pokal_wege( $z['jahr'] ) : array() as $weg ) {
 		foreach ( $weg['schritte'] as $s ) {
 			foreach ( $s['spiele'] as $i => $x ) {
 				if ( $x['datum'] === $z['zeit'] && ( $x['sicher'] || (bool) $x['heim'] === $z['heim'] ) ) {
@@ -255,6 +247,9 @@ function dct_zettel_pokalsatz( $z ) {
 	list( $wir, $die ) = $z['heim'] ? $z['tore'] : array_reverse( $z['tore'] );
 	if ( 'Relegation' === dct_zettel_wett( $z ) ) {
 		return 'Hinspiel' === $z['runde'] ? 'Im Rückspiel sechs Tage später reichte ein 1:1, Gladbach blieb in der Bundesliga.' : 'Mit dem 1:0 aus dem Hinspiel reichte das. Gladbach blieb in der Bundesliga.';
+	}
+	if ( dct_ist_sonderspiel( $z ) ) {
+		return $z['satz'];
 	}
 	$l = dct_zettel_lage( $z );
 	if ( ! $l ) {
@@ -302,7 +297,7 @@ function dct_zettel_pokalsatz( $z ) {
  */
 function dct_zettel_pokalfakten( $z ) {
 	$wett = dct_zettel_wett( $z );
-	if ( empty( $z['fertig'] ) || 'Relegation' === $wett ) {
+	if ( empty( $z['fertig'] ) || 'Relegation' === $wett || dct_ist_sonderspiel( $z ) ) {
 		return array();
 	}
 	$dfb    = 'DFB-Pokal' === $wett;
@@ -384,6 +379,13 @@ function dct_zettel_tisch( $z ) {
 			'lauf'    => array( array( 7, true, true, 'Köppel', '', '1:0' ), array( 17, true, false, 'Hasebrink', '', '1:1' ) ),
 			'abbruch' => 88,
 		),
+		// In welcher Minute das 3:0 fiel, steht in keiner Quelle, nur „kurz nach der Pause“.
+		'19730403' => array(
+			'titel'  => 'Wer wann traf',
+			'text'   => array( 'In der 36. Minute hielt Frankfurts Torwart Peter Kunter einen Elfmeter von Jupp Heynckes, der Nachschuss saß. Dietmar Danner traf in der 40. zum 2:0, Herbert Wimmer kurz nach der Pause zum 3:0. Bernd Hölzenbein verkürzte in der 60. Minute.' ),
+			'kurz'   => 'Heynckes, Danner und Wimmer trafen für Gladbach, Hölzenbein für Frankfurt.',
+			'quelle' => '',
+		),
 		'19930911' => array(
 			'titel'  => 'Warum das 5:3 nicht zählte',
 			'text'   => array(
@@ -399,6 +401,9 @@ function dct_zettel_tisch( $z ) {
 
 /** Woher die Angaben zu einem alten Spiel stammen. RSSSF erlaubt die Übernahme, wenn die Verfasser genannt sind. */
 function dct_zettel_quelle( $z ) {
+	if ( dct_ist_sonderspiel( $z ) ) {
+		return dct_sonder_quelle( $z['von'] );
+	}
 	$rsssf = '<a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>';
 	$autor = ' (Matthias Arnhold, Marcel Haisma, Antonio Zea)';
 	$cc    = ', Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" rel="license noopener">CC&nbsp;BY-SA&nbsp;4.0</a>';
@@ -451,7 +456,7 @@ function dct_zettel_geschichte( $z ) {
 function dct_zettel_fotos( $z ) {
 	$tag   = dct_tag( $z['zeit'] );
 	$lager = $z['sicher'] ?? true ? array_keys( array_filter( dct_lager(), fn( $f ) => $f['wir'] && wp_date( 'Y-m-d', $z['zeit'] ) === $f['tag'] ) ) : array();
-	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
+	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ?? dct_spielzeit_von( $tag ) ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
 	$form  = fn( $k ) => array( dct_foto_mass( $k, 0 ) < 1, 'spiel' !== dct_lager()[ $k ]['art'], ! array_filter( dct_lager()[ $k ]['wer'], fn( $w ) => in_array( dct_gladbacher()[ $w ]['wer'] ?? '-', $tore, true ) ), $k );
 	usort( $lager, fn( $a, $b ) => $form( $a ) <=> $form( $b ) );
 	$lager = array_slice( $lager, 0, 12 );
@@ -463,6 +468,9 @@ function dct_zettel_fotos( $z ) {
 	$wer  = array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), array_filter( $z['lauf'] ?? array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] ) );
 	$rang = fn( $f ) => array( dct_foto_mass( $f['id'], 0 ) < 1, ! array_filter( $wer, fn( $w ) => str_contains( $f['text'], $w ) ) );
 	$da   = array_values( array_filter( dct_album(), fn( $f ) => $f['tag'] === $tag && is_int( $f['id'] ) ) );
+	if ( ! $da ) {
+		return $lager;
+	}
 	usort( $da, fn( $a, $b ) => $rang( $a ) <=> $rang( $b ) );
 	// Dasselbe Foto kann in der Mediathek und im Lager liegen.
 	$schon = implode( ' ', array_map( 'dct_nachweis', array_column( $da, 'id' ) ) );

@@ -27,8 +27,8 @@ const merkmal = ( marke, name ) => { const m = marke.match( new RegExp( `\\s${ n
 const AUSSEN = /^\/(wp-admin|wp-login\.php|wp-json|wp-comments-post\.php|xmlrpc\.php|wp-content|wp-includes|feed|comments)(\/|$)|\/feed\/?$|\.(xml|txt|ics)$/;
 // Kommen hier zufällige oder vom Tag abhängige Seiten heraus, zählt nur, dass sie antworten.
 const ZUFALL = /^\/(saison|gladbacher)\/zufall\/?$/;
-// Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“, eine Minute oder ein Spiel im Tippspiel.
-const ZUSTAND = /=|^(top|spiel-\d+|\d+(_.*)?)$/;
+// Sprungziele, die erst ein Skript auswertet: ein Zustand wie „#ergebnis=3-0“, eine Minute, ein Spielstand wie „#45-2-1“ oder ein Spiel im Tippspiel.
+const ZUSTAND = /=|^(top|spiel-\d+|\d+(-\d-\d(-[ha])?|_.*)?)$/;
 
 const seiten = new Map(), dateien = new Map(), anker = [], funde = new Map(), titel = new Map(), warten = [], hinweise = new Map(), aussen = new Map(), stoerungen = [];
 const ohneSchluessel = text => VORSCHAU ? text.replaceAll( VORSCHAU, '…' ) : text;
@@ -89,8 +89,8 @@ async function lies( weg ) {
 	if ( ! /<\/html>\s*$/.test( html ) ) fund( 'Seite bricht ab', weg );
 
 	s.ids = new Set( [ ...html.matchAll( /\sid=(?:"([^"]+)"|'([^']+)')/g ) ].map( m => klar( m[ 1 ] ?? m[ 2 ] ) ) );
-	// Auf „Vom Punkt“ springt „#milder“ oder „#milder-3“ zu einem Schützen. Gültig ist, wen es in der Auswahl gibt.
-	const schuetzen = html.match( /<select data-schuetze[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
+	// Auf „Vom Punkt“ springt „#milder“ oder „#milder-3“ zu einem Schützen. Auf „Ewige Tabelle“ ist es ein Verein. Gültig ist, wen es in der Auswahl gibt.
+	const schuetzen = html.match( /<select (?:data-schuetze|id="e-wer" data-vereine)[\s\S]*?<\/select>/ )?.[ 0 ] ?? '';
 	s.wahl = new Set( [ ...schuetzen.matchAll( /<option value="([^"]+)"/g ) ].map( m => klar( m[ 1 ] ) ) );
 	// Auf „Die Geburtsorte“ ist es ein Spieler der Karte oder ein Jahr, auf „Gladbachs Torjäger“ ein Schütze. Beide stehen in den Daten der Seite.
 	for ( const [ , art, daten ] of html.matchAll( /id="([wt])-daten">([\s\S]*?)<\/script>/g ) ) {

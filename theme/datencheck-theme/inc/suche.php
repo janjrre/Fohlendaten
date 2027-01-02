@@ -59,7 +59,7 @@ function dct_suche_treffer( $frage ) {
 	$chef   = array_filter( $amt, fn( $t ) => $t[4] );
 	$pfeifen = $chef ? array() : $pfeifen;
 	$tore  = $chef || $nach !== $q && $trainer && ! $knipser ? array() : dct_suche_tore( fn( $wort ) => $nur( $wort ) && ! in_array( $wort, $orte, true ), $knipser || $kader, $fremd ? null : $gemeint, $dort );
-	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_besonders( $q ), $knipser || $wer || $amt ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $amt, $knipser || $wer || $amt ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
+	$aus  = array_merge( dct_suche_saison( $q ), dct_suche_tag( $frage ), dct_suche_kalender( $frage ), dct_suche_besonders( $q ), $knipser || $wer || $amt ? array() : $genau, $kader, dct_suche_geruechte( $eng, $q, $gemeint ), $wer ? $wer : dct_suche_spiele( '', $frage ), dct_suche_monat( $frage ), dct_suche_spielzeiten( $frage ), $vorn ? $knipser : $trainer, $vorn ? $trainer : $knipser, $amt, $knipser || $wer || $amt ? $genau : array(), $merk, $tore, $sonst, array_diff_key( $pfeifen, $merk ), dct_suche_ergebnis( $frage ), dct_suche_begriffe( $hat ), array_diff_key( $seiten, $genau ) );
 	return array_slice( array_filter( $aus, fn( $t ) => $t[3] ), 0, 8 );
 }
 
@@ -153,7 +153,7 @@ function dct_suche_saison( $q ) {
 		$t     = dct_spieltage( dct_liga( true ) )[ $nr ];
 		$aus[] = array( 'Spieltag', $nr . '. Spieltag', array_filter( $t['spiele'], fn( $s ) => isset( $s['tore'] ) ) ? 'Alle Ergebnisse und die Tabelle danach' : 'Alle Spiele und ihre Chancen', dct_spieltag_url( $nr ) );
 	}
-	if ( $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
+	if ( ! str_contains( $q, 'ewig' ) && $hat( 'tabelle', 'tabellenplatz', 'tabellenstand', 'platzierung' ) ) {
 		$platz = dct_tabelle_da( $d ) ? dct_platz( $d ) - 1 : false;
 		$aus[] = array( 'Saison', 'Tabelle', false === $platz ? 'Bundesliga, dazu nur Heim, nur auswärts und die Pausentabelle' : 'Gladbach ist ' . ( $platz + 1 ) . '. mit ' . dct_menge( $d['tabelle'][ $platz ]['punkte'], 'Punkt', 'Punkten' ), $url . '#s-tabelle' );
 	}
@@ -262,16 +262,18 @@ function dct_suche_spiele( $name, $frage ) {
 	$zeit  = $jahr && preg_match( '~(?<!\d)(?:19|20)\d\d\s*[/–-]\s*(?:(?:19|20)?\d\d)(?!\d)~u', $frage );
 	$erg   = preg_match( '~(?<!\d)(\d\d?)\s*:\s*(\d\d?)(?!\d)~', $frage, $e ) ? array( (int) $e[1], (int) $e[2] ) : null;
 	// „Bayern Pokal“ meint beide Wettbewerbe, „Köln Europapokal“ und „Bochum Relegation“ nur den einen.
-	$pokal = preg_match( '~relegation~i', $frage ) ? 'Relegation' : ( preg_match( '~europa|uefa|champions|landesmeister~i', $frage ) ? 'Europa' : ( preg_match( '~dfb~i', $frage ) ? 'DFB-Pokal' : ( preg_match( '~pokal~i', $frage ) ? 'Pokal' : '' ) ) );
+	$pokal = preg_match( '~relegation|ligapokal|weltpokal|supercup~i', $frage, $w ) ? ucfirst( strtolower( $w[0] ) ) : ( preg_match( '~europa|uefa|champions|landesmeister~i', $frage ) ? 'Europa' : ( preg_match( '~dfb~i', $frage ) ? 'DFB-Pokal' : ( preg_match( '~pokal~i', $frage ) ? 'Pokal' : '' ) ) );
 	$passt = fn( $w ) => match ( $pokal ) {
 		'', 'Pokal' => true,
-		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation' ), true ),
+		'Europa'    => ! in_array( $w, array( 'DFB-Pokal', 'Relegation', 'Ligapokal', 'Weltpokal', 'Supercup' ), true ),
 		default     => $w === $pokal,
 	};
-	if ( '' === $name ? ! $jahr || ! $pokal : ! $jahr && ! $erg && ! $pokal ) {
+	// Vom Ligapokal, Weltpokal, Supercup und aus der Relegation gibt es nur eine Handvoll Spiele, da braucht es kein Jahr.
+	$selten = in_array( $pokal, array( 'Ligapokal', 'Weltpokal', 'Supercup', 'Relegation' ), true );
+	if ( '' === $name ? ! $selten && ( ! $jahr || ! $pokal ) : ! $jahr && ! $erg && ! $pokal ) {
 		return array();
 	}
-	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_relegation() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
+	$spiele = array_merge( $pokal ? array() : dct_duell_vereine()[ $name ] ?? array(), array_filter( array_merge( dct_pokal(), dct_extraspiele() ), fn( $s ) => ( '' === $name || $s['gegner'] === $name ) && $passt( $s['wett'] ) ) );
 	// Beim Pokal eines Jahres steht das Finale vorn.
 	$finale = fn( $s ) => (int) ( '' === $name && 'Finale' === $s['runde'] );
 	usort( $spiele, fn( $a, $b ) => array( $finale( $b ), $b['datum'] ) <=> array( $finale( $a ), $a['datum'] ) );
@@ -281,7 +283,8 @@ function dct_suche_spiele( $name, $frage ) {
 		$url = ( ! $jahr || $im === $jahr ) && ( ! $erg || in_array( array( $s['tore'], $s['gegen'] ), array( $erg, array_reverse( $erg ) ), true ) ) ? ( isset( $s['wett'] ) ? dct_pokal_zettel_url( $s ) : dct_zettel_am( $s['datum'] ) ) : '';
 		if ( $url && count( $aus ) < 4 ) {
 			$lang  = empty( $s['elfer'] ) ? ( empty( $s['lang'] ) ? '' : ' n. V.' ) : ' n. E.';
-			$aus[] = array( 'Spielzettel', ( $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['sicher'] ? wp_date( 'j. F Y', $s['datum'] ) : wp_date( 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
+			$heim  = $s['heim'] && ! in_array( dct_tag( $s['datum'] ), DCT_ZETTEL_ALS_GAST, true );
+			$aus[] = array( 'Spielzettel', ( $heim ? 'Gladbach gegen ' . $s['gegner'] . ' ' . $s['tore'] . ':' . $s['gegen'] : $s['gegner'] . ' gegen Gladbach ' . $s['gegen'] . ':' . $s['tore'] ) . $lang, ( $s['wann'] ?? '' ?: wp_date( $s['sicher'] ? 'j. F Y' : 'F Y', $s['datum'] ) ) . ( isset( $s['wett'] ) ? ', ' . dct_pokal_name( $s['wett'] ) : '' ) . ( dct_archiv_wer( $s ) ? ', Tore: ' . dct_archiv_wer( $s ) : '' ), $url );
 		}
 	}
 	return $aus;
@@ -306,6 +309,11 @@ function dct_suche_europa( $q, $hat, $frage ) {
 				$aus[] = array( $gut, $name, array( 'g' === $vor ? 'Europapokal' : 'DFB-Pokal', 'Gladbach gegen ' . dct_gegner_den( $name ), dct_menge( $b[0], 'Sieg', 'Siege' ) . ' in ' . dct_menge( count( $spiele ), 'Spiel', 'Spielen' ), get_permalink( $seite ) . '#' . $vor . '-' . dct_duell_kurz( $name ), 'verein' => $name ) );
 			}
 		}
+	}
+	// Boca Juniors gab es nur im Weltpokal: gleich die Spiele zeigen.
+	$boca = array_filter( array_diff( array_unique( array_column( dct_extraspiele(), 'gegner' ) ), array_map( 'strval', array_keys( dct_duell_vereine() + dct_pokal_europa() + dct_pokal_dfb() ) ) ), fn( $n ) => $hat( strtok( dct_duell_kurz( $n ), '-' ) ) );
+	if ( ! $aus && $boca ) {
+		return dct_suche_spiele( reset( $boca ), $frage . ' Pokal' );
 	}
 	// „Real Madrid“ meint nicht auch Saragossa: Wer die meisten Wörter trifft, gewinnt.
 	$best = $aus ? max( array_column( $aus, 0 ) ) : 0;
@@ -700,9 +708,9 @@ function dct_suche_werkzeuge( $q ) {
 	foreach ( $alle as $w ) {
 		$worte = explode( ' ', $w['worte'] );
 		$passt = array_filter( $worte, fn( $wort ) => str_contains( "-$q-", strlen( $wort ) > 4 && ! in_array( $wort, $ganz, true ) ? "-$wort" : "-$wort-" ) );
-		if ( $w['url'] && $passt ) {
-			$heisst = dct_duell_kurz( $w['name'] ) === $q;
-			$aus[]  = array( 'Seite', $w['name'], $w['text'], $w['url'], $heisst || in_array( $q, $worte, true ), array( $heisst ? 99 : max( array_map( 'strlen', $passt ) ), -array_key_first( $passt ) ) );
+		$heisst = dct_duell_kurz( $w['name'] ) === $q;
+		if ( $w['url'] && ( $passt || $heisst ) ) {
+			$aus[]  = array( 'Seite', $w['name'], $w['text'], $w['url'], $heisst || in_array( $q, $worte, true ), array( $heisst ? 99 : max( array_map( 'strlen', $passt ) ), -(int) array_key_first( $passt ) ) );
 		}
 	}
 	usort( $aus, fn( $a, $b ) => array( $b[4], $b[5] ) <=> array( $a[4], $a[5] ) );

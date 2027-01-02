@@ -122,22 +122,23 @@ while ( have_posts() ) :
 				<?php endforeach; ?>
 			</ul>
 		</section>
-		<?php if ( count( $dct_leute ) > 40 && count( $dct_titel ) > 4 ) : ?>
+		<?php if ( count( $dct_leute ) > 40 && count( $dct_titel ) > 4 ) : $dct_berg = array_filter( $dct_leute, fn( $j ) => $j < 2004, ARRAY_FILTER_USE_KEY ); ?>
 		<section class="daheim__leute" aria-labelledby="h-leute">
 			<div class="daheim__text">
 				<h2 class="ueberschrift" id="h-leute">Fünfmal Meister, und trotzdem war Platz</h2>
-				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, rund 35.000 passten hinein. Am leersten war es ' . dct_zeit_name( (int) array_search( min( $dct_leute ), $dct_leute, true ) ) . ' mit ' . $dct_zahl( min( $dct_leute ) ) . '. Mehr als 30.000 im Schnitt kamen erst in den Neunzigern.' ); ?></p>
+				<p><?php echo esc_html( 'In den Meisterjahren kamen im Schnitt ' . $dct_zahl( round( array_sum( $dct_titel ) / count( $dct_titel ), -2 ) ) . ' Zuschauer an den Bökelberg, rund 35.000 passten hinein. Am leersten war es dort ' . dct_zeit_name( (int) array_search( min( $dct_berg ), $dct_berg, true ) ) . ' mit ' . $dct_zahl( min( $dct_berg ) ) . '. Mehr als 30.000 im Schnitt kamen erst in den Neunzigern.' ); ?></p>
+				<?php if ( dct_seite_url( 'zuschauer' ) ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_seite_url( 'zuschauer' ) ); ?>">Jede Saison als Blick ins Stadion</a></p><?php endif; ?>
 			</div>
 			<figure>
 				<p class="unterzeile">Zuschauer je Heimspiel in der Liga, im Schnitt der Saison</p>
-				<ol class="daheim__saeulen" style="--n:<?php echo count( $dct_leute ); ?>;--voll:<?php echo esc_attr( round( 34500 / 50000 * 100, 1 ) ); ?>%;--berg:<?php echo esc_attr( round( count( array_filter( array_keys( $dct_leute ), fn( $j ) => $j < 2004 ) ) / count( $dct_leute ) * 100, 2 ) ); ?>%">
+				<ol class="daheim__saeulen" style="--n:<?php echo count( $dct_leute ); ?>;--voll:<?php echo esc_attr( round( 34500 / DCT_HUETTE_HOCH * 100, 1 ) ); ?>%;--berg:<?php echo esc_attr( round( count( array_filter( array_keys( $dct_leute ), fn( $j ) => $j < 2004 ) ) / count( $dct_leute ) * 100, 2 ) ); ?>%">
 					<?php foreach ( $dct_leute as $dct_j => $dct_n ) : ?>
-					<li<?php echo isset( $dct_titel[ $dct_j ] ) ? ' class="ist-meister"' : ( $dct_j >= 2004 ? ' class="ist-park"' : '' ); ?> style="--h:<?php echo esc_attr( round( $dct_n / 50000 * 100, 1 ) ); ?>%"><i></i><span class="screen-reader-text"><?php echo esc_html( dct_zeit_name( $dct_j ) . ': ' . $dct_zahl( $dct_n ) ); ?></span></li>
+					<li<?php echo isset( $dct_titel[ $dct_j ] ) ? ' class="ist-meister"' : ( $dct_j >= 2004 ? ' class="ist-park"' : '' ); ?> style="--h:<?php echo esc_attr( round( $dct_n / DCT_HUETTE_HOCH * 100, 1 ) ); ?>%"><i></i><span class="screen-reader-text"><?php echo esc_html( dct_zeit_name( $dct_j ) . ': ' . $dct_zahl( $dct_n ) ); ?></span></li>
 					<?php endforeach; ?>
 				</ol>
 				<p class="daheim__jahre" aria-hidden="true" style="--n:<?php echo count( $dct_leute ); ?>"><?php foreach ( array_keys( $dct_leute ) as $dct_i => $dct_j ) : ?><?php if ( 0 === $dct_j % 10 ) : ?><span style="grid-column:<?php echo (int) $dct_i + 1; ?>/span <?php echo (int) min( 10, count( $dct_leute ) - $dct_i ); ?>"><?php echo (int) $dct_j; ?></span><?php endif; ?><?php endforeach; ?></p>
 				<ul class="daheim__leutelegende"><li class="ist-meister">Meisterjahre</li><li>Bökelberg</li><li class="ist-park">Borussia-Park</li></ul>
-				<figcaption class="klein">Bis 2008/09, danach fehlt uns eine vollständige Quelle. Die alten Zahlen sind oft gerundet. Ohne die drei Spiele, die 1978 woanders stattfanden.</figcaption>
+				<figcaption class="klein">Von 2019/20 bis 2021/22 blieben wegen Corona viele Plätze leer. Die alten Zahlen sind oft gerundet. Ohne die drei Spiele, die 1978 woanders stattfanden.</figcaption>
 			</figure>
 		</section>
 		<?php endif; ?>
@@ -145,7 +146,7 @@ while ( have_posts() ) :
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
 			<h2>So zählen wir</h2>
 			<p>Dabei sind alle Heimspiele in der Bundesliga und der zweiten Liga seit dem Aufstieg 1965, ohne Pokal, Europapokal und Relegation. Ein Sieg zählt überall drei Punkte, auch vor 1995. 1991/92 hat zwei Plätze mehr, weil damals 20 Vereine in der Bundesliga spielten. Der Vergleich der beiden Stadien lässt die drei Spiele aus dem Frühjahr 1978 weg.</p>
-			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> Zuschauer: <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>. Spielorte und Fassungsvermögen: <a href="https://de.wikipedia.org/wiki/Liste_der_Fu%C3%9Fball-Bundesliga-Spielst%C3%A4tten" rel="noopener">Wikipedia</a>.</p>
+			<p class="klein"><?php echo dct_archiv_quelle(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> Zuschauer: bis 2008/09 <a href="https://www.rsssf.org/" rel="noopener">RSSSF</a>, danach die Saisonartikel der <a href="https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga" rel="noopener">Wikipedia</a>. Spielorte und Fassungsvermögen: <a href="https://de.wikipedia.org/wiki/Liste_der_Fu%C3%9Fball-Bundesliga-Spielst%C3%A4tten" rel="noopener">Wikipedia</a>.</p>
 		</section>
 		<script type="application/json" id="h-daten"><?php echo wp_json_encode( dct_heim_daten(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?></script>
 	</main>

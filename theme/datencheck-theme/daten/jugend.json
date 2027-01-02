@@ -1,0 +1,152 @@
+{
+ "stand": "2027-01-02",
+ "quelle": "Wikipedia (CC BY-SA 4.0), Spielberichte und Spielplan von borussia.de, verglichen mit dfb.de und kicker.de",
+ "hinweis": "u19 und u17: Jahr => Runden mit Name, Platz (0 = unbekannt), S, U, N, Tore, Gegentore, Spiele. Spiele: Gegner, zu Hause, auswärts, je Gladbachs Tore, Gegentore, leer, Tag. Ohne Tag fehlen die letzten beiden, null = die einzelnen Spiele fehlen uns. pokal: Jahr => Runde, Gegner, 1 = zu Hause, 0 = auswärts, 2 = neutraler Ort, Ergebnis (null = nur das Elfmeterschießen ist bekannt), Zusatz, Tag. meister: Mannschaft => Jahr => Runde, Gegner, Spiele (1 = zu Hause, Tore, Gegentore, Tag), Zusatz. europa: Jahr => Tag, Gegner, 1 = zu Hause, Ergebnis. niederrhein: Mannschaft => Jahr => Runden im Niederrheinpokal, aufgebaut wie pokal. Sie stammen seit 2019 aus den Spielberichten auf borussia.de, davor fehlen sie uns. dazu: was man zu einer Saison wissen muss.",
+ "u19": {
+  "2003": [["Bundesliga West", 7, 12, 3, 11, 62, 60, null]],
+  "2004": [["Bundesliga West", 6, 10, 6, 10, 48, 43, null]],
+  "2005": [["Bundesliga West", 3, 16, 7, 3, 57, 22, null]],
+  "2006": [["Bundesliga West", 7, 9, 9, 8, 46, 38, null]],
+  "2007": [["Bundesliga West", 8, 9, 8, 9, 41, 31, null]],
+  "2008": [["Bundesliga West", 3, 18, 5, 3, 80, 33, null]],
+  "2009": [["Bundesliga West", 3, 16, 4, 6, 45, 22, null]],
+  "2010": [["Bundesliga West", 3, 15, 4, 7, 54, 29, null]],
+  "2011": [["Bundesliga West", 3, 15, 4, 7, 66, 34, null]],
+  "2012": [["Bundesliga West", 4, 16, 5, 5, 59, 37, [["Aachen", [4, 0], [5, 0]], ["Bielefeld", [1, 7], [1, 0]], ["Bochum", [1, 0], [3, 3]], ["Dortmund", [4, 1], [4, 0]], ["Duisburg", [1, 1], [2, 1]], ["Düsseldorf", [3, 0], [3, 1]], ["Fortuna Köln", [2, 1], [1, 0]], ["Köln", [2, 2], [3, 4]], ["Leverkusen", [4, 1], [1, 5]], ["Münster", [0, 0], [4, 2]], ["Oberhausen", [0, 1], [3, 2]], ["Rot-Weiss Essen", [0, 1], [3, 1]], ["Schalke", [2, 1], [2, 2]]]]],
+  "2013": [["Bundesliga West", 6, 11, 7, 8, 52, 34, [["Bielefeld", [2, 0], [0, 1]], ["Bochum", [1, 5], [3, 2]], ["Bonn", [0, 1], [2, 2]], ["Dortmund", [1, 1], [1, 2]], ["Duisburg", [4, 4], [3, 3]], ["Düsseldorf", [4, 0], [0, 0]], ["Köln", [0, 1], [3, 1]], ["Leverkusen", [0, 1], [0, 2]], ["Oberhausen", [3, 1], [6, 0]], ["Rot-Weiss Essen", [2, 0], [2, 0]], ["Schalke", [0, 0], [1, 2]], ["Theesen", [4, 1], [5, 0]], ["Wuppertal", [3, 2], [2, 2]]]]],
+  "2014": [["Bundesliga West", 3, 15, 9, 2, 51, 31, [["Bielefeld", [2, 1], [2, 0]], ["Bochum", [3, 3], [1, 1]], ["Bonn", [4, 0], [3, 1]], ["Dortmund", [1, 0], [2, 2]], ["Duisburg", [1, 1], [3, 1]], ["Düsseldorf", [1, 1], [1, 0]], ["1. FC Mönchengladbach", [1, 0], [1, 1]], ["Köln", [4, 1], [2, 1]], ["Leverkusen", [0, 3], [4, 3]], ["Münster", [3, 2], [2, 2]], ["Schalke", [0, 1], [3, 3]], ["Viktoria Köln", [2, 1], [1, 0]], ["Wuppertal", [4, 2], [0, 0]]]]],
+  "2015": [["Bundesliga West", 6, 12, 3, 11, 54, 45, [["Bochum", [3, 0], [3, 2]], ["Dortmund", [2, 3], [1, 2]], ["Duisburg", [2, 0], [1, 4]], ["Düsseldorf", [1, 3], [2, 4]], ["1. FC Mönchengladbach", [1, 2], [4, 2]], ["Fortuna Köln", [4, 1], [1, 1]], ["Köln", [3, 2], [0, 1]], ["Leverkusen", [4, 0], [2, 2]], ["Münster", [1, 2], [1, 5]], ["Rot-Weiss Essen", [1, 2], [2, 0]], ["Schalke", [0, 2], [1, 1]], ["Sprockhövel", [2, 0], [4, 0]], ["Wuppertal", [5, 3], [3, 1]]]]],
+  "2016": [["Bundesliga West", 5, 13, 6, 7, 50, 37, null]],
+  "2017": [["Bundesliga West", 11, 9, 3, 14, 32, 44, null]],
+  "2018": [["Bundesliga West", 5, 10, 11, 5, 40, 32, null]],
+  "2019": [["Bundesliga West", 3, 14, 2, 4, 39, 18, [["Aachen", [1, 4, "", "2019-09-14"], [3, 0, "", "2020-02-22"]], ["Bielefeld", [2, 0, "", "2019-11-02"], null], ["Bochum", [3, 1, "", "2020-02-29"], [4, 0, "", "2019-09-21"]], ["Dortmund", [2, 1, "", "2019-08-21"], [0, 3, "", "2020-02-08"]], ["Duisburg", null, [2, 1, "", "2019-10-27"]], ["Düsseldorf", [1, 0, "", "2020-02-15"], [1, 1, "", "2019-08-25"]], ["Köln", null, [1, 1, "", "2019-10-19"]], ["Leverkusen", [3, 0, "", "2019-11-23"], null], ["Münster", [1, 0, "", "2020-02-01"], [4, 0, "", "2019-08-17"]], ["Oberhausen", null, [0, 1, "", "2019-12-01"]], ["Schalke", [2, 1, "", "2019-08-11"], [1, 2, "", "2019-12-07"]], ["Viktoria Köln", null, [3, 1, "", "2019-11-09"]], ["Wuppertal", [1, 0, "", "2019-09-28"], [4, 1, "", "2020-03-07"]]]]],
+  "2020": [["Bundesliga West", 10, 1, 0, 1, 1, 1, [["Leverkusen", [1, 0, "", "2020-09-20"], null], ["Viktoria Köln", null, [0, 1, "", "2020-10-17"]]]]],
+  "2021": [["Bundesliga West", 12, 4, 6, 6, 23, 23, [["Aachen", null, [6, 0, "", "2022-02-13"]], ["Bielefeld", null, [1, 1, "", "2021-10-30"]], ["Bochum", [0, 1, "", "2022-04-30"], null], ["Dortmund", [0, 6, "", "2022-04-03"], null], ["Duisburg", [2, 0, "", "2021-10-23"], null], ["Düsseldorf", [1, 2, "", "2022-02-06"], null], ["Fortuna Köln", null, [1, 1, "", "2021-10-16"]], ["Köln", null, [1, 1, "", "2021-12-04"]], ["Leverkusen", [0, 1, "", "2022-02-20"], null], ["Münster", null, [2, 4, "", "2021-09-11"]], ["Oberhausen", null, [1, 1, "", "2021-09-26"]], ["Paderborn", [3, 2, "", "2021-10-02"], null], ["Rot-Weiss Essen", [0, 1, "", "2021-09-19"], null], ["Schalke", [1, 1, "", "2021-11-28"], null], ["Viktoria Köln", null, [3, 0, "", "2022-04-09"]], ["Wuppertal", null, [1, 1, "", "2022-03-05"]]]]],
+  "2022": [["Bundesliga West", 6, 7, 2, 6, 33, 30, [["Bochum", [2, 1, "", "2023-02-19"], null], ["Bonn", [1, 2, "", "2022-08-20"], null], ["Dortmund", null, [1, 6, "", "2023-03-04"]], ["Duisburg", null, [1, 3, "", "2022-10-02"]], ["Düsseldorf", null, [4, 0, "", "2022-12-04"]], ["Hilden", [3, 2, "", "2022-11-06"], null], ["Köln", [1, 3, "", "2022-10-08"], null], ["Leverkusen", null, [1, 4, "", "2022-10-29"]], ["Münster", [5, 0, "", "2022-09-03"], null], ["Oberhausen", null, [4, 1, "", "2023-02-26"]], ["Paderborn", [3, 2, "", "2022-11-19"], null], ["Rot-Weiss Essen", null, [1, 1, "", "2022-08-13"]], ["Schalke", [3, 4, "", "2023-03-11"], null], ["Verl", null, [1, 1, "", "2022-11-12"]], ["Viktoria Köln", null, [2, 0, "", "2022-08-26"]]]], ["Sonderrunde, Vorrunde", 1, 2, 1, 0, 14, 8, [["Bonn", null, [6, 2, "", "2023-03-26"]], ["Hilden", null, [4, 2, "", "2023-04-01"]], ["Leverkusen", [4, 4, "", "2023-04-16"], null]]], ["Sonderrunde, Liga A", 2, 2, 0, 1, 7, 2, [["Augsburg", null, [6, 0, "", "2023-05-07"]], ["Mainz", [1, 0, "", "2023-05-14"], null], ["Wolfsburg", null, [0, 2, "", "2023-05-21"]]]]],
+  "2023": [["Bundesliga West", 2, 17, 2, 7, 71, 29, [["Aachen", [6, 0, "", "2024-04-20"], [4, 1, "", "2023-11-04"]], ["Bielefeld", [2, 0, "", "2024-02-03"], [4, 0, "", "2023-08-19"]], ["Bochum", [4, 2, "", "2023-09-17"], [3, 2, "", "2024-02-25"]], ["Dortmund", [0, 1, "", "2024-03-03"], [0, 3, "", "2023-09-24"]], ["Duisburg", [3, 0, "", "2024-05-01"], [4, 1, "", "2023-10-07"]], ["Düsseldorf", [1, 2, "", "2023-08-23"], [1, 1, "", "2024-03-16"]], ["Köln", [2, 0, "", "2024-02-17"], [1, 2, "", "2023-08-27"]], ["Leverkusen", [2, 1, "", "2024-05-05"], [2, 1, "", "2023-11-25"]], ["Paderborn", [0, 2, "", "2023-09-30"], [1, 3, "", "2024-03-10"]], ["Schalke", [1, 1, "", "2023-11-11"], [3, 2, "", "2024-04-28"]], ["Verl", [5, 1, "", "2023-10-29"], [6, 0, "", "2024-04-13"]], ["Viktoria Köln", [2, 0, "", "2023-08-13"], [2, 3, "", "2023-12-10"]], ["Wuppertal", [6, 0, "", "2023-12-03"], [6, 0, "", "2024-05-11"]]]]],
+  "2024": [["Vorrunde, Gruppe F", 1, 12, 2, 0, 46, 9, [["Aachen", [4, 0, "", "2024-10-27"], [4, 0, "", "2024-08-14"]], ["Hennef", [4, 2, "", "2024-09-29"], [7, 0, "", "2024-08-03"]], ["Kaiserslautern", [3, 2, "", "2024-11-23"], [2, 0, "", "2024-08-25"]], ["Köln", [3, 1, "", "2024-11-27"], [1, 0, "", "2024-08-11"]], ["Leverkusen", [0, 0, "", "2024-09-13"], [1, 1, "", "2024-12-01"]], ["Viktoria Köln", [3, 1, "", "2024-12-07"], [3, 2, "", "2024-09-21"]], ["Wehen Wiesbaden", [9, 0, "", "2024-08-18"], [2, 0, "", "2024-11-02"]]]], ["Liga A, Gruppe B", 2, 4, 3, 3, 17, 12, [["1860 München", [1, 1, "", "2025-02-09"], [2, 1, "", "2025-03-16"]], ["Düsseldorf", [1, 1, "", "2025-03-30"], [1, 1, "", "2025-02-16"]], ["Hertha", [6, 1, "", "2025-04-12"], [3, 0, "", "2025-03-01"]], ["Stuttgart", [0, 3, "", "2025-03-09"], [2, 1, "", "2025-02-01"]], ["Wolfsburg", [0, 1, "", "2025-02-23"], [1, 2, "", "2025-04-05"]]]]],
+  "2025": [["Vorrunde, Gruppe I", 2, 9, 2, 3, 39, 27, [["Bielefeld", [2, 0, "", "2025-09-24"], [5, 1, "", "2025-08-24"]], ["Meppen", [6, 3, "", "2025-11-30"], [2, 2, "", "2025-09-13"]], ["Münster", [1, 1, "", "2025-08-20"], [3, 2, "", "2025-10-25"]], ["Oberhausen", [2, 1, "", "2025-08-31"], [1, 3, "", "2025-11-22"]], ["Osnabrück", [5, 2, "", "2025-09-21"], [4, 2, "", "2025-12-06"]], ["Paderborn", [2, 1, "", "2025-08-10"], [3, 2, "", "2025-10-18"]], ["Schalke", [1, 2, "", "2025-09-28"], [2, 5, "", "2025-08-03"]]]], ["Liga A, Gruppe C", 5, 4, 3, 3, 22, 18, [["Bayern", [2, 2, "", "2026-04-18"], [3, 3, "", "2026-02-28"]], ["Berliner AK", [4, 0, "", "2026-02-08"], [2, 1, "", "2026-03-15"]], ["Hannover", [1, 1, "", "2026-03-07"], [1, 4, "", "2026-04-25"]], ["Kaiserslautern", [2, 3, "", "2026-02-15"], [1, 2, "", "2026-03-22"]], ["Leipzig", [3, 0, "", "2026-02-22"], [3, 2, "", "2026-04-11"]]]]],
+  "2026": [["Vorrunde, Gruppe G", 4, 5, 2, 5, 28, 22, [["Aachen", [5, 1, "", "2026-11-07"], [4, 2, "", "2026-08-23"]], ["Bochum", [2, 1, "", "2026-09-06"], [0, 1, "", "2026-11-21"]], ["Elversberg", [2, 2, "", "2026-11-29"], [1, 2, "", "2026-09-13"]], ["Leverkusen", [0, 3, "", "2026-08-19"], [1, 2, "", "2026-10-30"]], ["Saarbrücken", [4, 0, "", "2026-08-09"], [3, 1, "", "2026-10-17"]], ["Viktoria Köln", [1, 2, "", "2026-10-25"], [5, 5, "", "2026-08-15"]]]]]
+ },
+ "u17": {
+  "2007": [["Bundesliga West", 2, 14, 8, 4, 58, 32, null]],
+  "2008": [["Bundesliga West", 1, 21, 4, 1, 68, 14, null]],
+  "2009": [["Bundesliga West", 3, 16, 2, 8, 52, 16, null]],
+  "2010": [["Bundesliga West", 9, 10, 4, 12, 45, 51, null]],
+  "2011": [["Bundesliga West", 4, 13, 8, 5, 58, 28, null]],
+  "2012": [["Bundesliga West", 2, 21, 3, 2, 74, 24, [["Aachen", [4, 0], [1, 1]], ["Bochum", [0, 1], [2, 0]], ["Bonn", [4, 0], [5, 3]], ["Dortmund", [4, 0], [4, 0]], ["Duisburg", [3, 1], [4, 1]], ["Düsseldorf", [3, 1], [2, 0]], ["Köln", [4, 3], [3, 1]], ["Leverkusen", [3, 2], [2, 1]], ["Münster", [3, 1], [2, 2]], ["Oberhausen", [4, 1], [2, 1]], ["Rot-Weiss Essen", [3, 0], [1, 1]], ["Schalke", [2, 0], [1, 3]], ["Siegen", [4, 0], [4, 0]]]]],
+  "2013": [["Bundesliga West", 5, 14, 5, 7, 68, 32, [["Aachen", [7, 0], [5, 0]], ["BV 04 Düsseldorf", [3, 0], [7, 0]], ["Bielefeld", [4, 3], [1, 1]], ["Bochum", [2, 1], [1, 1]], ["Bonn", [4, 1], [2, 2]], ["Dortmund", [1, 2], [0, 1]], ["Duisburg", [3, 0], [1, 3]], ["Euskirchen", [6, 3], [0, 1]], ["Köln", [2, 2], [6, 0]], ["Leverkusen", [3, 0], [1, 3]], ["Münster", [3, 1], [2, 1]], ["Rot-Weiss Essen", [2, 1], [1, 1]], ["Schalke", [1, 2], [0, 2]]]]],
+  "2014": [["Bundesliga West", 4, 12, 5, 9, 47, 38, null]],
+  "2015": [["Bundesliga West", 6, 9, 7, 10, 35, 29, null]],
+  "2016": [["Bundesliga West", 6, 12, 4, 10, 53, 32, null]],
+  "2017": [["Bundesliga West", 4, 16, 3, 7, 58, 35, null]],
+  "2018": [["Bundesliga West", 4, 14, 7, 5, 66, 27, null]],
+  "2019": [["Bundesliga West", 3, 12, 5, 3, 43, 16, [["Aachen", [3, 1, "", "2019-08-10"], [3, 0, "", "2019-11-23"]], ["Bielefeld", [1, 1, "", "2020-03-08"], [4, 0, "", "2019-09-29"]], ["Bochum", null, [1, 1, "", "2019-10-03"]], ["Dortmund", [1, 3, "", "2019-09-21"], [0, 2, "", "2020-02-29"]], ["Düsseldorf", [4, 3, "", "2019-11-30"], [2, 0, "", "2019-08-17"]], ["Hennef", [4, 0, "", "2019-11-02"], null], ["Köln", [0, 0, "", "2019-10-19"], null], ["Leverkusen", null, [3, 0, "", "2019-11-09"]], ["Lippstadt", null, [3, 0, "", "2019-09-15"]], ["Münster", [3, 0, "", "2019-12-14"], [1, 2, "", "2019-08-24"]], ["Schalke", [2, 2, "", "2019-08-31"], [1, 1, "", "2020-02-15"]], ["Unterrath", null, [2, 0, "", "2019-10-26"]], ["Wuppertal", [1, 0, "", "2019-08-21"], [4, 0, "", "2019-12-07"]]]]],
+  "2020": [["Bundesliga West", 1, 3, 1, 0, 14, 4, [["Aachen", [6, 0, "", "2020-10-03"], null], ["Dortmund", [3, 3, "", "2020-09-19"], null], ["Lippstadt", null, [2, 1, "", "2020-10-17"]], ["Rot-Weiss Essen", null, [3, 0, "", "2020-09-27"]]]]],
+  "2021": [["Bundesliga West", 3, 12, 2, 2, 42, 10, [["Aachen", null, [4, 1, "", "2021-11-20"]], ["Bielefeld", [3, 1, "", "2022-04-23"], null], ["Bochum", null, [2, 1, "", "2021-09-26"]], ["Dortmund", [1, 1, "", "2022-04-02"], null], ["Düsseldorf", null, [0, 0, "", "2022-04-09"]], ["Fortuna Köln", [4, 0, "", "2021-10-30"], null], ["Hennef", null, [4, 2, "", "2021-11-14"]], ["Köln", null, [0, 1, "", "2022-03-09"]], ["Leverkusen", null, [4, 0, "", "2021-09-12"]], ["Lippstadt", [3, 0, "", "2021-09-18"], null], ["Münster", [2, 1, "", "2021-10-03"], null], ["Paderborn", null, [2, 1, "", "2021-12-04"]], ["Rot-Weiss Essen", [4, 0, "", "2021-12-11"], null], ["Schalke", [0, 1, "", "2021-11-27"], null], ["Unterrath", null, [2, 0, "", "2022-03-06"]], ["Wuppertal", [7, 0, "", "2022-02-27"], null]]]],
+  "2022": [["Bundesliga West", 4, 9, 5, 1, 30, 16, [["Bielefeld", [2, 1, "", "2023-03-05"], null], ["Bochum", [2, 0, "", "2022-10-07"], null], ["Deutz", null, [6, 1, "", "2022-12-10"]], ["Dortmund", [1, 0, "", "2022-11-05"], null], ["Duisburg", null, [3, 1, "", "2022-10-29"]], ["Düsseldorf", [2, 1, "", "2022-11-19"], null], ["Fortuna Köln", null, [3, 0, "", "2023-02-25"]], ["Hennef", null, [1, 1, "", "2022-09-10"]], ["Köln", null, [2, 6, "", "2022-12-03"]], ["Leverkusen", [2, 1, "", "2022-09-18"], null], ["Münster", [0, 0, "", "2022-08-20"], null], ["Paderborn", null, [2, 2, "", "2022-08-28"]], ["Rot-Weiss Essen", [0, 0, "", "2022-09-04"], null], ["Schalke", null, [1, 1, "", "2023-03-11"]], ["Siegen", null, [3, 1, "", "2022-11-12"]]]], ["Sonderrunde, Vorrunde", 4, 1, 1, 2, 6, 7, [["Bochum", [2, 2, "", "2023-04-22"], null], ["Dortmund", null, [0, 1, "", "2023-04-16"]], ["Fortuna Köln", [4, 1, "", "2023-04-13"], null], ["Hennef", null, [0, 3, "", "2023-04-29"]]]], ["Sonderrunde, Liga B", 0, 2, 1, 1, 14, 9, [["Dresden", null, [2, 4, "", "2023-05-21"]], ["Freiburg", [3, 3, "", "2023-05-07"], null], ["Magdeburg", [3, 0, "", "2023-05-14"], null], ["Saarbrücken", null, [6, 2, "", "2023-05-10"]]]]],
+  "2023": [["Bundesliga West", 5, 14, 4, 8, 55, 38, [["Bielefeld", [4, 2, "", "2023-12-20"], [5, 2, "", "2024-04-27"]], ["Bochum", [0, 1, "", "2023-08-12"], [1, 1, "", "2023-11-25"]], ["Dortmund", [0, 6, "", "2024-04-21"], [3, 1, "", "2023-10-28"]], ["Duisburg", [2, 0, "", "2023-12-03"], [2, 1, "", "2023-08-16"]], ["Düsseldorf", [2, 0, "", "2023-10-22"], [4, 2, "", "2024-04-14"]], ["Köln", [2, 0, "", "2023-11-11"], [0, 3, "", "2023-08-05"]], ["Leverkusen", [0, 1, "", "2024-02-18"], [0, 2, "", "2023-09-02"]], ["Oberhausen", [2, 1, "", "2023-12-09"], [3, 1, "", "2023-08-19"]], ["Paderborn", [0, 1, "", "2023-08-26"], [1, 2, "", "2023-12-16"]], ["Rot-Weiss Essen", [3, 2, "", "2024-03-02"], [3, 3, "", "2023-09-23"]], ["Schalke", [0, 2, "", "2023-09-30"], [0, 0, "", "2024-03-10"]], ["Viktoria Köln", [4, 1, "", "2024-04-06"], [2, 2, "", "2023-10-04"]], ["Waltrop", [7, 0, "", "2023-09-16"], [5, 1, "", "2024-02-24"]]]]],
+  "2024": [["Vorrunde, Gruppe H", 3, 6, 5, 3, 28, 20, [["Bochum", [4, 2, "", "2024-08-17"], [1, 6, "", "2024-10-23"]], ["Duisburg", [1, 0, "", "2024-10-30"], [1, 1, "", "2024-08-24"]], ["Düsseldorf", [2, 2, "", "2024-09-22"], [1, 1, "", "2024-11-09"]], ["Oberhausen", [1, 0, "", "2024-11-03"], [2, 0, "", "2024-09-14"]], ["Rot-Weiss Essen", [5, 0, "", "2024-10-27"], [5, 1, "", "2024-09-17"]], ["Schalke", [1, 2, "", "2024-09-29"], [2, 2, "", "2024-08-11"]], ["Wuppertal", [1, 1, "", "2024-08-31"], [1, 2, "", "2024-10-20"]]]], ["Liga A, Gruppe A", 1, 6, 2, 2, 19, 15, [["Bochum", [2, 2, "", "2025-04-09"], [4, 3, "", "2025-03-05"]], ["Dortmund", [2, 1, "", "2025-03-09"], [2, 1, "", "2025-04-12"]], ["Magdeburg", [0, 1, "", "2025-02-23"], [2, 1, "", "2025-03-30"]], ["Union Berlin", [1, 1, "", "2025-04-26"], [3, 1, "", "2025-04-17"]], ["Wolfsburg", [3, 1, "", "2025-04-06"], [0, 3, "", "2025-03-02"]]]]],
+  "2025": [["Vorrunde, Gruppe G", 3, 9, 1, 4, 38, 17, [["Duisburg", [1, 0, "", "2025-10-19"], [4, 2, "", "2025-08-30"]], ["Düsseldorf", [3, 0, "", "2025-09-20"], [2, 3, "", "2025-11-08"]], ["FSV Frankfurt", [5, 0, "", "2025-11-02"], [4, 1, "", "2025-09-14"]], ["Köln", [2, 4, "", "2025-11-15"], [1, 1, "", "2025-09-27"]], ["Leverkusen", [1, 2, "", "2025-10-29"], [5, 2, "", "2025-11-29"]], ["Offenbach", [6, 0, "", "2025-11-22"], [1, 0, "", "2025-10-04"]], ["Wuppertal", [0, 1, "", "2025-09-07"], [3, 1, "", "2025-10-25"]]]], ["Liga A, Gruppe B", 3, 3, 5, 2, 26, 19, [["Augsburg", [1, 1, "", "2026-02-14"], [1, 2, "", "2026-03-21"]], ["Leverkusen", [7, 0, "", "2026-03-08"], [3, 3, "", "2026-04-18"]], ["Mainz", [3, 2, "", "2026-04-11"], [3, 2, "", "2026-02-28"]], ["Stuttgart", [1, 2, "", "2026-03-28"], [2, 2, "", "2026-02-22"]], ["Stuttgarter Kickers", [2, 2, "", "2026-03-14"], [3, 3, "", "2026-02-07"]]]]],
+  "2026": [["Vorrunde, Gruppe F", 2, 11, 0, 3, 53, 17, [["Düsseldorf", [3, 2, "", "2026-11-20"], [1, 2, "", "2026-09-06"]], ["Elversberg", [8, 1, "", "2026-08-08"], [5, 2, "", "2026-10-11"]], ["Leverkusen", [2, 0, "", "2026-10-30"], [3, 0, "", "2026-08-29"]], ["Mainz", [2, 3, "", "2026-08-23"], [1, 2, "", "2026-10-24"]], ["Oberhausen", [7, 1, "", "2026-10-18"], [4, 0, "", "2026-08-15"]], ["Viktoria Köln", [5, 1, "", "2026-09-13"], [2, 1, "", "2026-12-02"]], ["Wehen Wiesbaden", [3, 2, "", "2026-12-06"], [7, 0, "", "2026-09-19"]]]]]
+ },
+ "pokal": {
+  "1986": [["Achtelfinale", "Blau-Weiß 90 Berlin", 1, [7, 0], "", "1987-06-14"], ["Viertelfinale", "Schalke", 1, [3, 1], "", "1987-06-21"], ["Halbfinale", "Aachen", 1, [1, 0], "", "1987-06-28"], ["Endspiel", "Nürnberg", 1, [1, 2], "", "1987-07-04"]],
+  "1987": [["Achtelfinale", "Bochum", 0, [6, 2], "", "1988-06-19"], ["Viertelfinale", "Kiel", 0, [5, 1], "", "1988-06-26"], ["Halbfinale", "HSV", 1, [3, 0], "", "1988-07-03"], ["Endspiel", "Nürnberg", 0, [0, 1], "", "1988-07-08"]],
+  "1988": [["Achtelfinale", "VfB Kiel", 1, [4, 2], "", ""], ["Viertelfinale", "Köln", 1, [4, 1], "", "1989-06-25"], ["Halbfinale", "Bochum", 0, [1, 3], "", "1989-07-02"]],
+  "1990": [["Achtelfinale", "Köln", 0, [0, 7], "", ""]],
+  "1991": [["Achtelfinale", "Rostock", 0, [3, 0], "", "1992-05-31"], ["Viertelfinale", "Braunschweig", 1, [2, 3], "", "1992-06-14"]],
+  "1992": [["Vorrunde", "Leverkusen", 1, [3, 2], "", "1993-06-06"], ["Achtelfinale", "Hertha", 0, [2, 2], "1:3 im Elfmeterschießen", "1993-06-13"]],
+  "1997": [["Vorrunde", "Kiel", 0, [4, 0], "", "1998-06-13"], ["Achtelfinale", "Magdeburg", 0, [3, 1], "", "1998-06-21"], ["Viertelfinale", "Uerdingen", 0, [0, 2], "", "1998-06-24"]],
+  "1999": [["1. Runde", "Cottbus", 1, [4, 1], "", "2000-06-14"], ["Achtelfinale", "Oldenburg", 0, [4, 0], "", "2000-06-18"], ["Viertelfinale", "Köln", 1, null, "3:4 im Elfmeterschießen", "2000-06-22"]],
+  "2001": [["Achtelfinale", "Jena", 0, [2, 1], "", "2001-10-03"], ["Viertelfinale", "Stuttgart", 0, [0, 2], "", "2001-12-01"]],
+  "2003": [["1. Runde", "Schalke", 1, [2, 0], "", "2003-10-04"], ["Achtelfinale", "Hertha", 1, [2, 4], "", "2003-11-02"]],
+  "2004": [["1. Runde", "HSV", 1, null, "1:3 im Elfmeterschießen", "2004-08-22"]],
+  "2007": [["Achtelfinale", "Chemnitz", 0, [4, 0], "", "2007-10-28"], ["Viertelfinale", "Jena", 1, [4, 1], "", "2007-11-24"], ["Halbfinale", "Hertha", 0, null, "4:3 im Elfmeterschießen", "2008-03-16"], ["Endspiel", "Leverkusen", 2, [0, 3], "", "2008-04-18"]],
+  "2010": [["Achtelfinale", "Stuttgart", 1, [3, 0], "", "2010-11-13"], ["Viertelfinale", "Freiburg", 0, [1, 2], "", "2011-02-20"]],
+  "2012": [["Achtelfinale", "Frankfurt", 0, [3, 2], "", "2012-11-18"], ["Viertelfinale", "Wolfsburg", 1, [4, 3], "", "2013-03-10"], ["Halbfinale", "Kaiserslautern", 1, [2, 2], "1:4 im Elfmeterschießen", "2013-05-01"]],
+  "2013": [["Achtelfinale", "Schalke", 0, [0, 4], "", "2013-09-28"]],
+  "2017": [["1. Runde", "Saarbrücken", 0, [2, 1], "", "2017-09-02"], ["Achtelfinale", "Dresden", 0, [2, 1], "nach Verlängerung", "2017-09-30"], ["Viertelfinale", "Sandhausen", 1, [2, 0], "", "2018-02-15"], ["Halbfinale", "Freiburg", 0, [0, 2], "", "2018-03-17"]],
+  "2019": [["1. Runde", "Offenbach", 0, [3, 1], "", "2019-08-31"], ["2. Runde", "Bremen", 1, [1, 1], "6:7 im Elfmeterschießen", "2019-10-05"]],
+  "2020": [["1. Runde", "Viktoria Berlin", 0, [1, 0], "nach Verlängerung", "2020-10-03"]],
+  "2021": [["1. Runde", "Köln", 0, [1, 0], "", "2021-09-22"], ["Achtelfinale", "Leipzig", 1, [1, 2], "", "2021-11-07"]],
+  "2023": [["1. Runde", "Mainz", 1, [1, 3], "", "2023-09-03"]],
+  "2024": [["1. Runde", "Rostock", 0, [3, 3], "4:3 im Elfmeterschießen", "2024-08-31"], ["Achtelfinale", "Hoffenheim", 1, [1, 0], "", "2024-10-05"], ["Viertelfinale", "Bremen", 1, [2, 2], "3:5 im Elfmeterschießen", "2024-11-10"]],
+  "2025": [["1. Runde", "1860 München", 1, [6, 2], "nach Verlängerung", "2025-08-16"], ["2. Runde", "Paderborn", 1, [4, 1], "", "2025-10-04"], ["Achtelfinale", "Bielefeld", 1, [6, 0], "", "2025-11-09"], ["Viertelfinale", "Stuttgart", 1, [3, 4], "", "2025-12-14"]],
+  "2026": [["1. Runde", "Freiburger FC", 0, [3, 0], "", "2026-08-02"], ["2. Runde", "Chemnitz", 0, [2, 0], "", "2026-08-30"], ["Achtelfinale", "Heidenheim", 0, [0, 3], "", "2026-09-20"]]
+ },
+ "meister": {
+  "u17": {
+   "1980": [["Achtelfinale", "Köln", [[1, 1, 3, ""], [0, 2, 0, ""]], "7:6 im Elfmeterschießen"], ["Viertelfinale", "OT Bremen", [[0, 2, 1, ""], [1, 3, 1, ""]], ""], ["Halbfinale", "Bochum", [[0, 3, 3, ""], [1, 2, 1, ""]], ""], ["Endspiel", "Frankfurt", [[1, 1, 0, "1981-07-26"]], ""]],
+   "1981": [["Achtelfinale", "Concordia Hamburg", [[1, 3, 4, ""], [0, 1, 2, ""]], ""]],
+   "1991": [["Vorrunde", "Stade", [[0, 7, 3, ""], [1, 6, 3, ""]], ""], ["Achtelfinale", "Rostock", [[1, 1, 1, ""], [0, 2, 1, ""]], ""], ["Viertelfinale", "Leverkusen", [[1, 1, 1, ""], [0, 2, 2, ""]], "6:7 im Elfmeterschießen"]],
+   "1997": [["Achtelfinale", "Rostock", [[0, 4, 4, "1998-06-28"]], "3:4 im Elfmeterschießen"]],
+   "1998": [["Achtelfinale", "Braunschweig", [[0, 4, 2, "1999-06-27"]], ""], ["Viertelfinale", "Bremen", [[0, 0, 4, "1999-07-03"]], ""]],
+   "2005": [["Viertelfinale", "Kaiserslautern", [[0, 1, 1, "2006-05-24"]], "4:6 im Elfmeterschießen"]],
+   "2006": [["Viertelfinale", "Dortmund", [[0, 1, 4, "2007-06-10"], [1, 1, 0, "2007-06-13"]], ""]],
+   "2008": [["Halbfinale", "Stuttgart", [[0, 1, 2, ""], [1, 1, 1, ""]], ""]],
+   "2024": [["Achtelfinale", "Hertha", [[1, 5, 3, "2025-05-04"]], "nach Verlängerung"], ["Viertelfinale", "Hoffenheim", [[1, 4, 3, "2025-05-11"]], ""], ["Halbfinale", "Bayern", [[1, 3, 1, "2025-06-08"]], ""], ["Endspiel", "Leipzig", [[1, 3, 1, "2025-06-15"]], ""]],
+   "2025": [["Achtelfinale", "Dortmund", [[0, 2, 4, "2026-04-26"]], ""]]
+  },
+  "u19": {
+   "1974": [["Achtelfinale", "Stuttgart", [[0, 2, 0, ""], [1, 1, 4, ""]], ""]],
+   "1980": [["Achtelfinale", "Karlsruhe", [[0, 1, 1, ""], [1, 2, 2, ""]], "4:3 im Elfmeterschießen"], ["Viertelfinale", "Stuttgart", [[1, 0, 5, ""], [0, 0, 0, ""]], ""]],
+   "1982": [["Achtelfinale", "Stuttgart", [[1, 0, 5, ""], [0, 2, 5, ""]], ""]],
+   "1995": [["Viertelfinale", "Dortmund", [[1, 1, 2, ""], [0, 1, 1, ""]], ""]],
+   "1996": [["Viertelfinale", "Stuttgart", [[1, 3, 2, ""], [0, 0, 6, ""]], ""]],
+   "2023": [["Halbfinale", "Hoffenheim", [[1, 2, 6, "2024-05-15"], [0, 0, 4, "2024-05-19"]], ""]],
+   "2024": [["Achtelfinale", "Bremen", [[1, 2, 2, "2025-04-27"]], "4:5 im Elfmeterschießen"]]
+  }
+ },
+ "europa": {
+  "2015": [["2015-09-15", "Sevilla", 0, [2, 4]], ["2015-09-30", "Manchester City", 1, [1, 2]], ["2015-10-21", "Juventus", 0, [1, 2]], ["2015-11-03", "Juventus", 1, [3, 2]], ["2015-11-25", "Sevilla", 1, [2, 2]], ["2015-12-08", "Manchester City", 0, [1, 1]]],
+  "2016": [["2016-09-13", "Manchester City", 0, [1, 4]], ["2016-09-28", "Barcelona", 1, [1, 3]], ["2016-10-19", "Celtic", 0, [1, 1]], ["2016-11-01", "Celtic", 1, [4, 1]], ["2016-11-23", "Manchester City", 1, [1, 2]], ["2016-12-06", "Barcelona", 0, [2, 1]]]
+ },
+ "niederrhein": {
+  "u17": {
+   "2018": [["1. Runde", "Straelen", 0, [6, 0], "", "2019-02-13"], ["Achtelfinale", "Düsseldorf", 1, [4, 0], "", "2019-03-16"], ["Viertelfinale", "Rot-Weiss Essen", 0, [3, 0], "", "2019-04-17"], ["Halbfinale", "Unterrath", 0, [4, 1], "", "2019-05-21"], ["Endspiel", "Schwarz-Weiß Essen", 2, [6, 1], "", "2019-05-30"]],
+   "2019": [["1. Runde", "Hamborn", 0, [8, 1], "", "2020-01-26"]],
+   "2021": [["1. Runde", "Schwarz-Weiß Essen", 0, [4, 0], "", "2022-02-02"], ["Achtelfinale", "Schonnebeck", 0, [5, 1], "", "2022-03-19"], ["Viertelfinale", "Oberhausen", 0, [3, 4], "nach Verlängerung", "2022-05-11"]],
+   "2022": [["1. Runde", "Kleve", 0, [2, 0], "", "2023-01-22"], ["Achtelfinale", "Solingen-Wald", 0, [5, 1], "", "2023-02-19"], ["Viertelfinale", "Schonnebeck", 0, [4, 0], "", "2023-03-15"], ["Halbfinale", "Duisburg", 0, [2, 0], "", "2023-04-01"], ["Endspiel", "Uerdingen", 2, [5, 0], "", "2023-05-17"]],
+   "2023": [["1. Runde", "Straelen", 0, [3, 0], "", "2024-02-07"], ["Achtelfinale", "Düsseldorf", 1, [2, 1], "", "2024-04-10"], ["Viertelfinale", "Ratingen", 0, [3, 1], "", "2024-04-30"], ["Halbfinale", "Duisburg", 0, [2, 0], "nach Verlängerung", "2024-05-09"], ["Endspiel", "Rot-Weiss Essen", 2, [2, 1], "", "2024-06-01"]],
+   "2024": [["1. Runde", "Reusrath", 0, [9, 0], "", "2025-01-25"], ["Achtelfinale", "Schonnebeck", 0, [4, 0], "", "2025-03-01"], ["Viertelfinale", "Düsseldorf", 1, [2, 1], "", "2025-05-15"], ["Halbfinale", "Rot-Weiss Essen", 1, [5, 2], "", "2025-05-21"], ["Endspiel", "Duisburg", 2, [0, 1], "", "2025-05-31"]],
+   "2025": [["1. Runde", "1. FC Mönchengladbach", 0, [6, 0], "", "2026-02-04"], ["Achtelfinale", "Frintrop", 0, [5, 1], "", "2026-02-25"], ["Viertelfinale", "BV 04 Düsseldorf", 0, [5, 1], "", "2026-03-25"], ["Halbfinale", "Hilden", 0, [4, 1], "", "2026-04-29"], ["Endspiel", "Bocholt", 2, [5, 0], "", "2026-05-30"]],
+   "2026": [["Achtelfinale", "Hilden", 0, [7, 0], "", "2026-08-26"]]
+  },
+  "u19": {
+   "2018": [["1. Runde", "Broekhuysen", 0, [8, 0], "", "2019-02-20"], ["Achtelfinale", "1. FC Mönchengladbach", 0, [2, 3], "", "2019-03-20"]],
+   "2019": [["1. Runde", "Reuschenberg", 0, [8, 0], "", "2020-01-26"], ["Achtelfinale", "Osterfeld", 0, [13, 0], "", "2020-02-12"]],
+   "2021": [["1. Runde", "Hilden", 0, [0, 1], "", "2022-02-27"]],
+   "2022": [["1. Runde", "PSV Neuss", 0, [22, 0], "", "2023-02-05"], ["Achtelfinale", "Klosterhardt", 0, [7, 0], "", "2023-03-15"], ["Viertelfinale", "Oberhausen", 1, [1, 0], "", "2023-03-29"], ["Halbfinale", "Rot-Weiss Essen", 0, [2, 0], "", "2023-04-22"], ["Endspiel", "Düsseldorf", 2, [2, 2], "6:5 im Elfmeterschießen", "2023-05-01"]],
+   "2023": [["1. Runde", "Ratingen", 0, [1, 0], "", "2024-02-07"], ["Achtelfinale", "FSV Duisburg", 0, [3, 1], "", "2024-03-13"], ["Viertelfinale", "Homberg", 0, [5, 0], "", "2024-04-07"], ["Halbfinale", "Rot-Weiss Essen", 0, [1, 5], "", "2024-05-23"]],
+   "2024": [["1. Runde", "Steele", 0, [4, 0], "", "2025-01-26"], ["Achtelfinale", "Meerbusch", 0, [5, 4], "nach Verlängerung", "2025-03-19"], ["Viertelfinale", "Rot-Weiss Essen", 0, [4, 0], "", "2025-05-07"], ["Halbfinale", "Duisburg", 1, [0, 1], "", "2025-05-14"]],
+   "2025": [["1. Runde", "Wevelinghoven", 0, [10, 0], "", "2026-01-23"], ["Achtelfinale", "St. Tönis", 0, [0, 1], "", "2026-02-25"]]
+  }
+ },
+ "dazu": {
+  "u19": {
+   "2003": "Die erste Saison der A-Junioren-Bundesliga.",
+   "2015": "Bei der Wikipedia stehen 54:44 Tore. Die 26 Spiele ergeben 54:45, so steht es auch beim Kicker.",
+   "2019": "Wegen Corona war nach 20 Spielen Schluss. Auch das Viertelfinale im Niederrheinpokal gegen Oberhausen fiel aus.",
+   "2020": "Nach zwei Spielen kam Corona, danach wurde die Saison abgebrochen. Auch der Pokal endete nach der ersten Runde.",
+   "2021": "In dieser Saison spielte jeder nur einmal gegen jeden.",
+   "2022": "Im Herbst spielte jeder nur einmal gegen jeden. Im Frühjahr folgte eine Sonderrunde gegen Mannschaften aus ganz Deutschland.",
+   "2023": "Die letzte Saison der A-Junioren-Bundesliga.",
+   "2024": "Die erste Saison der DFB-Nachwuchsliga: bis Dezember die Vorrunde, danach zehn Spiele gegen Mannschaften aus ganz Deutschland.",
+   "2025": "Am letzten Spieltag hätte in Hannover ein Unentschieden für die Endrunde gereicht.",
+   "2026": "Die Vorrunde ist vorbei, für die Meisterrunde hat es nicht gereicht. Ab dem 14. Februar geht es in der Hauptrunde gegen Saarbrücken, Elversberg, Sandhausen, Oberhausen, Wehen Wiesbaden und Meerbusch."
+  },
+  "u17": {
+   "2007": "Die erste Saison der B-Junioren-Bundesliga.",
+   "2008": "Westdeutscher Meister, und das schon drei Spieltage vor Schluss. Am Ende waren es zwölf Punkte vor Köln.",
+   "2019": "Wegen Corona war nach 20 Spielen Schluss. Schalke hatte einen Punkt mehr, aber auch ein Spiel mehr. Es zählten die Punkte pro Spiel, und so wurde Gladbach Dritter. Auch das nächste Spiel im Niederrheinpokal fiel aus, es wäre gegen Düsseldorf gegangen.",
+   "2020": "Nach vier Spielen kam Corona, danach wurde die Saison abgebrochen. Gladbach stand da ganz oben. Bei der Wikipedia stehen fünf Spiele und 20:6 Tore. Wir finden nur vier, das fünfte gegen Leverkusen wurde einen Tag vorher abgesagt.",
+   "2021": "In dieser Saison spielte jeder nur einmal gegen jeden.",
+   "2022": "Im Herbst spielte jeder nur einmal gegen jeden. Im Frühjahr folgte eine Sonderrunde gegen Mannschaften aus ganz Deutschland.",
+   "2023": "Die letzte Saison der B-Junioren-Bundesliga.",
+   "2024": "In der Vorrunde nur Dritter, in der Liga A Erster und im Juni Deutscher Meister.",
+   "2025": "Der Titelverteidiger kam bis ins Achtelfinale.",
+   "2026": "Die Vorrunde ist vorbei. Ab dem 7. Februar geht es in der Meisterrunde gegen Magdeburg, Bayern, Wolfsburg, Rot-Weiss Essen und Hoffenheim."
+  }
+ }
+}

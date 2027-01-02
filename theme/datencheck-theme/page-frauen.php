@@ -1,6 +1,6 @@
 <?php
 /**
- * Seite „Die Frauen“: Gladbachs Frauenmannschaft als Treppe durch vier Ligen, große Tage, die beiden Jahre in der Bundesliga und der Stand zur Winterpause.
+ * Seite „Die Frauen“: Gladbachs Frauenmannschaft als Treppe durch vier Ligen, große Tage, die beiden Jahre in der Bundesliga, der Stand zur Winterpause und jede Saison zum Aufklappen.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
@@ -13,8 +13,8 @@ while ( have_posts() ) :
 		if ( count( $dct_z ) > 20 ) :
 			$dct_d       = dct_frauen_daten();
 			$dct_wechsel = count( array_filter( array_column( $dct_z, 'dann' ) ) );
-			$dct_erste   = dct_frauen_bilanz( $dct_d['bundesliga']['2016'] );
-			$dct_zweite  = dct_frauen_bilanz( $dct_d['bundesliga']['2018'] );
+			$dct_erste   = dct_frauen_bilanz( $dct_d['spiele']['2016'] );
+			$dct_zweite  = dct_frauen_bilanz( $dct_d['spiele']['2018'] );
 			$dct_jetzt   = $dct_d['jetzt'];
 			$dct_platz   = dct_frauen_platz( $dct_jetzt['tabelle'] );
 			$dct_wir     = $dct_jetzt['tabelle'][ $dct_platz - 1 ];
@@ -24,6 +24,10 @@ while ( have_posts() ) :
 			$dct_pause   = dct_frauen_pause();
 			$dct_bild    = isset( dct_lager()['frauen-grenzlandstadion-2013'] ) ? 'frauen-grenzlandstadion-2013' : 'borussia-park-frauen-2011';
 			$dct_wer     = dct_frauen_gesichter();
+			$dct_liga    = count( dct_spiele_liste( $dct_d['spiele'] ) );
+			$dct_klub    = count( dct_spiele_liste( array_intersect_key( $dct_d['spiele'], array_flip( DCT_FRAUEN_BERICHTE ) ) ) );
+			$dct_cup     = array_sum( array_map( 'count', $dct_d['pokal'] ) );
+			$dct_offen   = count( $dct_z ) - count( $dct_d['spiele'] );
 			?>
 		<div class="frauen__kopf">
 			<header>
@@ -59,9 +63,9 @@ while ( have_posts() ) :
 		</section>
 		<section class="frauen__oben" aria-labelledby="f-oben">
 			<h2 class="ueberschrift" id="f-oben">Zwei Jahre Bundesliga</h2>
-			<p class="unterzeile">Alle 44 Spiele, Gladbachs Tore stehen vorn</p>
+			<p class="unterzeile">Alle 44 Spiele, Gladbachs Tore stehen vorn. <a href="#f-spiele">Die anderen Jahre findest du weiter unten.</a></p>
 			<div class="frauen__tafeln">
-				<?php echo dct_frauen_tafel( $dct_d['bundesliga']['2016'], '2016/17' ) . dct_frauen_tafel( $dct_d['bundesliga']['2018'], '2018/19' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				<?php echo dct_frauen_tafel( $dct_d['spiele']['2016'], '2016/17' ) . dct_frauen_tafel( $dct_d['spiele']['2018'], '2018/19' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 				<div class="frauen__dazu">
 					<p><?php echo esc_html( 'Im ersten Jahr gewann Gladbach zweimal und verlor ' . $dct_erste[2] . '-mal. Im zweiten gelangen ' . dct_zahlwort( $dct_zweite[3] ) . ' Tore, vier davon an einem Nachmittag: beim 4:4 gegen Leverkusen. Es blieb der einzige Punkt.' ); ?></p>
 					<p>Dabei war Gladbach gerade erst Meister der zweiten Liga Nord geworden, mit 75:25 Toren. So weit liegen die beiden Ligen auseinander.</p>
@@ -101,18 +105,28 @@ while ( have_posts() ) :
 						<?php endforeach; ?>
 					</tbody></table></div>
 				</div>
-				<?php echo dct_frauen_tafel( $dct_jetzt['spiele'], 'Gladbachs Spiele' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+				<div>
+					<?php echo dct_frauen_tafel( $dct_jetzt['spiele'], 'Gladbachs Spiele' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
+					<?php if ( isset( $dct_d['pokal'][ $dct_jetzt['jahr'] ] ) ) : ?><p class="frauen__cup"><?php echo implode( '<br>', array_map( fn( $p ) => esc_html( 'DFB-Pokal, ' . $p[0] . ': ' . dct_frauen_nennen( $p[1], $p[2], $p[3] ) ), $dct_d['pokal'][ $dct_jetzt['jahr'] ] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped ?></p><?php endif; ?>
+				</div>
 			</div>
+		</section>
+		<section class="frauen__alle zweite__liste" aria-labelledby="f-spiele">
+			<h2 class="ueberschrift" id="f-spiele">Jede Saison und fast jedes Spiel</h2>
+			<p class="unterzeile"><?php echo esc_html( $dct_liga . ' Ligaspiele und ' . $dct_cup . ' Spiele im DFB-Pokal, Gladbachs Tore stehen vorn. Dazu kommt der Niederrheinpokal, den die Frauen fünfmal gewannen: 2003, 2009, 2010, 2011 und 2015. Tipp auf eine Saison, dann klappt sie auf.' ); ?></p>
+			<ul class="zweite__legende" aria-hidden="true"><li><i class="ist-s"></i>gewonnen</li><li><i class="ist-u"></i>unentschieden</li><li><i class="ist-n"></i>verloren</li></ul>
+			<div class="zweite__saisons">
+				<?php
+				foreach ( array_reverse( $dct_z, true ) as $dct_j => $dct_s ) {
+					echo dct_frauen_saison( $dct_j, $dct_s ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
+				}
+				?>
+			</div>
+			<p class="frauen__fehlt"><?php echo esc_html( 'Von ' . dct_zahlwort( $dct_offen ) . ' Spielzeiten kennen wir nur die Tabelle, aus der Zeit vor 2003 nicht einmal die. Vom Niederrheinpokal bis 2015 haben wir nur die Endspiele.' ); ?> Du hast noch alte Spielberichte, Tabellen oder ein Stadionheft? <a href="<?php echo esc_attr( dct_frauen_mail() ); ?>">Schreib uns, was darin steht.</a></p>
 		</section>
 		<section class="frauen__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<details>
-				<summary><?php echo esc_html( 'Alle ' . count( $dct_z ) . ' Spielzeiten als Tabelle' ); ?></summary>
-				<div class="rolle"><table class="tabelle"><thead><tr><th scope="col">Saison</th><th scope="col">Liga</th><th scope="col">Platz</th><th scope="col">Siege</th><th scope="col">Remis</th><th scope="col">Niederlagen</th><th scope="col">Tore</th><th scope="col">Punkte</th><th scope="col">DFB-Pokal</th></tr></thead><tbody>
-					<?php foreach ( array_reverse( $dct_z, true ) as $dct_j => $dct_s ) : ?><tr><th scope="row"><?php echo esc_html( dct_zeit_name( $dct_j ) ); ?></th><td><?php echo esc_html( $dct_s['name'] ); ?></td><td><?php echo (int) $dct_s['platz']; ?></td><td><?php echo (int) $dct_s['s']; ?></td><td><?php echo (int) $dct_s['u']; ?></td><td><?php echo (int) $dct_s['n']; ?></td><td><?php echo esc_html( implode( ':', $dct_s['tore'] ) ); ?></td><td><?php echo (int) $dct_s['p']; ?></td><td><?php echo esc_html( $dct_s['pokal'] ? $dct_s['pokal'] : 'nicht dabei' ); ?></td></tr><?php endforeach; ?>
-				</tbody></table></div>
-			</details>
-			<p class="klein">Zahlen: <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a>, zwei Spielzeiten haben wir mit den Ergebnissen bei <a href="https://www.openligadb.de/">OpenLigaDB</a> nachgerechnet. Für die Jahre vor 2003 haben wir keine vollständigen Tabellen gefunden. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
+			<p class="klein">Zahlen und Ergebnisse stammen aus der <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Nur die <?php echo (int) $dct_klub; ?> Ligaspiele von 2021/22 und 2022/23 und den Niederrheinpokal dieser beiden Jahre haben wir aus den Spielberichten auf <a href="https://www.borussia.de/news">borussia.de</a>. Von den übrigen <?php echo (int) $dct_liga - $dct_klub; ?> stehen 166 in der deutschen und der englischen Ausgabe gleich, 55 haben wir mit <a href="https://www.openligadb.de/">OpenLigaDB</a> verglichen. Bis auf 2014/15 ergeben die Spiele jeder Saison genau die Abschlusstabelle. Ein Stern heißt, dass am grünen Tisch entschieden wurde. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
 		</section>
 		<?php else : ?>
 		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Die Zahlen der Frauen sind gerade nicht da. Schau später noch einmal vorbei.</p></header></div>
