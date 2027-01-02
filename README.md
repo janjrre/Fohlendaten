@@ -211,3 +211,4 @@ Fertige ZIP-Dateien für WordPress. Der Quelltext liegt im Zweig `neues-design`.
 - `datencheck-werkzeuge-1.10.1.zip`: Nach der Anmeldung zurück auf die Seite mit dem Formular, Stand 6368f46
 - `datencheck-theme-4.142.0.zip`: Stand 332249a
 - `datencheck-werkzeuge-1.11.0.zip`: Bei vielen Anmeldungen wartet die Bestätigungsmail, statt zu fehlen, Stand 56b0c9d
+- `fohlendaten-fotos-1.8.18.zip` und `fohlendaten-stadien-1.8.18.zip`: Zweig fotos 72e7690
