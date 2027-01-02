@@ -197,3 +197,4 @@ Fertige ZIP-Dateien für WordPress. Der Quelltext liegt im Zweig `neues-design`.
 - `datencheck-theme-4.130.0.zip`: Stand 48eea9f
 - `datencheck-theme-4.131.0.zip`: Stand 3edf7ba
 - `datencheck-theme-4.132.0.zip`: Stand cf9fcee
+- `datencheck-werkzeuge-1.9.0.zip`: Besucherzähler ohne Cookies, Stand bf1ce75
