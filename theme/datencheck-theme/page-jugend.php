@@ -64,7 +64,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="jugend__europa" aria-labelledby="j-europa">
 			<h2 class="ueberschrift" id="j-europa">Gegen Barcelona gewann nur die U19</h2>
-			<p class="unterzeile">Zweimal spielten die Profis in der Champions League, und jedes Mal war die U19 in der Youth League dabei, gegen dieselben Vereine.</p>
+			<p class="unterzeile">Zweimal spielte die U19 in der Youth League mit, immer gegen dieselben Vereine wie die Profis in der Champions League.</p>
 			<div>
 				<?php foreach ( $dct_europa as $dct_j => $dct_s ) : ?>
 				<table class="zweite__tafel"><caption><?php echo esc_html( dct_zeit_name( $dct_j ) ); ?></caption><thead><tr><th scope="col"><span class="screen-reader-text">Gegner</span></th><th scope="col">U19</th><th scope="col">Profis</th></tr></thead><tbody>
@@ -76,7 +76,7 @@ while ( have_posts() ) :
 				<div class="jugend__dazu">
 					<p>Am 6. Dezember 2016 verloren die Profis in Barcelona 0:4. Die U19 spielte am selben Tag bei Barças Jugend und gewann 2:1.</p>
 					<p><?php echo esc_html( 'Zusammengerechnet holte die U19 aus den zwölf Spielen ' . dct_zahlwort( dct_jugend_punkte( array_column( $dct_alle, 'u19' ) ) ) . ' Punkte, die Profis ' . dct_zahlwort( dct_jugend_punkte( array_column( $dct_alle, 'profis' ) ) ) . '. Für die K.-o.-Runde der Youth League reichte es beide Male nicht.' ); ?></p>
-					<p>2020/21 hätte sie ein drittes Mal mitgespielt. Wegen Corona fiel der Wettbewerb aus.</p>
+					<p>Auch 2020/21 waren die Profis in der Champions League. Die Youth League fiel in dieser Saison wegen Corona aus.</p>
 					<p class="klein">Quellen: <a href="https://de.wikipedia.org/wiki/UEFA_Youth_League_2015/16">Wikipedia zu 2015/16</a>, <a href="https://de.wikipedia.org/wiki/UEFA_Youth_League_2016/17">zu 2016/17</a>, <a href="https://de.wikipedia.org/wiki/UEFA_Youth_League_2020/21">zu 2020/21</a>. Die Profis spielten in Manchester 2016 einen Tag später.</p>
 				</div>
 			</div>

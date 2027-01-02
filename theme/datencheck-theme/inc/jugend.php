@@ -283,7 +283,7 @@ function dct_jugend_punkte( $ergebnisse ) {
 function dct_jugend_titel() {
 	$wiki = fn( $artikel ) => 'https://de.wikipedia.org/wiki/' . str_replace( '%2F', '/', rawurlencode( $artikel ) );
 	return array(
-		array( 1980, 'jahnstadion-luft-1979', '1981 in Rheydt', 'Im Achtelfinale wäre es fast vorbei gewesen. Köln gewann in Gladbach 3:1, Gladbach in Köln 2:0, erst im Elfmeterschießen ging es weiter. Das Endspiel am 26. Juli sahen 10.000 Menschen im Grenzlandstadion.', array( 'Wikipedia' => $wiki( 'Deutsche_Fußballmeisterschaft_der_B-Junioren_1980/81' ) ) ),
+		array( 1980, 'jahnstadion-luft-1979', '1981 in Rheydt', 'Im Achtelfinale wäre es fast vorbei gewesen. Köln gewann in Gladbach 3:1, Gladbach in Köln 2:0, erst im Elfmeterschießen ging es weiter. Das Endspiel am 26. Juli sahen 10.000 Menschen im Grenzlandstadion.', array( 'Wikipedia' => $wiki( 'Deutsche_Fußballmeisterschaft_der_B-Junioren_1980/81' ), 'borussia.de' => 'https://www.borussia.de/news/2023-05-08-borussias-b-jugend-meister-von-1981-besuchen-heimspiel-gegen-bochum' ) ),
 		array( 2024, 'park2019-luftbild', '2025 im Borussia-Park', 'In der Vorrunde wurde Gladbach nur Dritter. Im Viertelfinale gegen Hoffenheim stand es 1:3 und am Ende 4:3. Zum Endspiel am 15. Juni kamen 10.834 Menschen. Mehr hatte laut DFB noch kein Endspiel der B-Junioren.', array( 'Wikipedia' => $wiki( 'U17-DFB-Nachwuchsliga_2024/25' ), 'borussia.de zum Viertelfinale' => 'https://www.borussia.de/news/u17-steht-im-halbfinale', 'zum Endspiel' => 'https://www.borussia.de/news/borussias-u17-ist-deutscher-meister' ) ),
 	);
 }
