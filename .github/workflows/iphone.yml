@@ -9,7 +9,7 @@ on:
     paths: ['theme/**', 'plugin/**', 'test/**', '.github/workflows/iphone.yml', '.github/actions/**']
   schedule:
     # GitHub lässt Termine aus. Gab es in dieser Nacht schon einen Lauf, hört der nächste gleich wieder auf.
-    - cron: '37 1,3,5 * * *'
+    - cron: '37 0-6 * * *'
   workflow_dispatch:
     inputs:
       umfang:
