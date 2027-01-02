@@ -14,6 +14,8 @@ function dct_suche_treffer( $frage ) {
 		return array();
 	}
 	$q = dct_suche_getrennt( $q );
+	// „Transfers Winter“ und „Gerüchte 2027“ meinen die Seite, nicht Thomas Winter.
+	$q = preg_match( '~^(?:(?:transfers?|geruechte?|winter|sommer|20\d\d|aktuell|gladbach)(?:-|$))+$~', $q ) && preg_match( '~transfer|geruecht~', $q, $was ) ? $was[0] . ( 'transfer' === $was[0] ? 's' : 'e' ) : $q;
 	// „live“ meint die Seite, nicht Liverpool, und „Schal“ nicht Schalke: Heißt eine Seite genau so, zählen nur noch ganze Wörter.
 	$seiten = dct_suche_werkzeuge( $q );
 	$genau  = array_filter( $seiten, fn( $t ) => $t[4] );
@@ -364,11 +366,11 @@ function dct_suche_monat( $frage ) {
 }
 
 /**
- * Zwei Spiele, die am grünen Tisch entschieden wurden: Wer nach der Kastanie oder dem Pfosten sucht, meint sie.
+ * Drei Spiele, die am grünen Tisch entschieden wurden: Wer nach der Büchse, der Kastanie oder dem Pfosten sucht, meint sie.
  */
 function dct_suche_besonders( $q ) {
 	$aus = array();
-	foreach ( array( '3. April 1971' => array( 'pfosten', 'pfostenbruch', 'torpfosten', 'spielabbruch' ), '11. September 1993' => array( 'kahn', 'kastanie', 'kastanienwurf', 'annulliert', 'wiederholungsspiel' ) ) as $tag => $worte ) {
+	foreach ( array( '3. April 1971' => array( 'pfosten', 'pfostenbruch', 'torpfosten', 'spielabbruch' ), '20. Oktober 1971' => array( 'buechsenwurf', 'buechse' ), '11. September 1993' => array( 'kahn', 'kastanie', 'kastanienwurf', 'annulliert', 'wiederholungsspiel' ) ) as $tag => $worte ) {
 		$aus = array_merge( $aus, array_intersect( explode( '-', $q ), $worte ) ? dct_suche_tag( $tag ) : array() );
 	}
 	return $aus;
@@ -741,6 +743,8 @@ function dct_suche_tag( $frage ) {
  */
 function dct_suche_umlaute( $frage ) {
 	$frage = preg_replace_callback( '~(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.\s?((?:19|20)?\d\d)(?![\d.])~', fn( $t ) => checkdate( (int) $t[2], (int) $t[1], dct_suche_jahr( $t[3] ) ) ? (int) $t[1] . '. ' . $GLOBALS['wp_locale']->get_month( (int) $t[2] ) . ' ' . dct_suche_jahr( $t[3] ) : $t[0], $frage );
+	// Alle Welt sagt Büchse, mancher Dose.
+	$frage = preg_replace( '~(?<!\pL)(?:cola-?)?dosen?-?wurf(?!\pL)~iu', 'Büchsenwurf', $frage );
 	$frage = preg_replace_callback( '~(\d{1,2}\.\s?\p{L}{3,9})\s(\d\d)(?!\d|:|\s?Uhr)~u', fn( $t ) => dct_suche_monatszahl( $t[1] ) ? $t[1] . ' ' . dct_suche_jahr( $t[2] ) : $t[0], $frage );
 	if ( ! preg_match( '/\p{L}{4}/u', $frage ) ) {
 		return $frage;
@@ -803,6 +807,29 @@ function dct_suche_reihenfolge( $sql, $q ) {
 	return '( ' . implode( ' + ', $teile ) . " ) DESC, $wpdb->posts.post_date DESC";
 }
 add_filter( 'posts_search_orderby', 'dct_suche_reihenfolge', 10, 2 );
+
+/**
+ * „Enke“ steckt in „denken“ und „Elf“ in „zwölf“: Ganz kurze Wörter und kurze Nachnamen müssen in den Beiträgen am Anfang eines Wortes stehen.
+ */
+function dct_suche_wortanfang( $sql, $q ) {
+	global $wpdb;
+	if ( ! $sql || ! $q->is_main_query() || ! $q->is_search() || is_admin() ) {
+		return $sql;
+	}
+	$namen = null;
+	foreach ( array_filter( (array) $q->get( 'search_terms' ), fn( $w ) => preg_match( '/^\p{L}{2,6}$/u', $w ) ) as $w ) {
+		if ( mb_strlen( $w ) > 3 ) {
+			$namen = $namen ?? array_flip( array_map( fn( $n ) => mb_strtolower( (string) preg_replace( '/^.*\s/u', '', $n ) ), array_keys( dct_namen() ) ) );
+			if ( ! isset( $namen[ mb_strtolower( $w ) ] ) ) {
+				continue;
+			}
+		}
+		$muster = '(^|[^[:alpha:]])' . $w;
+		$sql   .= $wpdb->prepare( ' AND ( post_title REGEXP %s OR post_excerpt REGEXP %s OR post_content REGEXP %s )', $muster, $muster, $muster );
+	}
+	return $sql;
+}
+add_filter( 'posts_search', 'dct_suche_wortanfang', 10, 2 );
 
 /**
  * „Nezter“ oder „Dortmud“: das ähnlichste Wort, das es hier gibt, eingesetzt in die Frage. Leer, wenn nichts nah genug ist.

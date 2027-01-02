@@ -85,6 +85,16 @@ function dct_lager_fern( $jahr, $von, $bis ) {
 	return $jahr ? max( 0, $von - $jahr, $jahr - $bis ) : 60;
 }
 
+/** Wie dct_lager_fern, im ersten und letzten Jahr eines Gladbachers aber genauer: Wer im Sommer 2026 ging, war im Oktober nicht mehr da. */
+function dct_lager_abstand( $f, $von, $bis, $e ) {
+	$fern = dct_lager_fern( $f['jahr'], $von, $bis );
+	if ( $fern || strlen( (string) $f['tag'] ) < 7 || ! $e['j'] ) {
+		return $fern;
+	}
+	$saison = $f['jahr'] - ( (int) substr( $f['tag'], 5, 2 ) < 7 ? 1 : 0 );
+	return (int) ( $f['jahr'] === $bis && $saison > max( $e['j'] ) || $f['jahr'] === $von && $saison < min( $e['j'] ) );
+}
+
 /** Fotos, auf denen ein Gladbacher zu sehen ist: erst die aus seinen Jahren hier, dann die übrigen, die näheren zuerst. */
 function dct_lager_von( $id ) {
 	static $nach = null;
@@ -355,12 +365,16 @@ function dct_lager_zur_zeit( $e ) {
 	$bis  = end( $e['z'] )[1] ?? max( $von, $e['j'] ? max( $e['j'] ) + 1 : $von );
 	$wahl = array();
 	foreach ( dct_lager() as $k => $f ) {
-		$fern = dct_lager_fern( $f['jahr'], $von, $bis );
+		$fern = dct_lager_abstand( $f, $von, $bis, $e );
+		// Auf dem Mannschaftsfoto einer Saison, in der er schon weg war, sucht man ihn vergeblich.
+		if ( $fern && str_starts_with( $k, 'mannschaft-' ) ) {
+			continue;
+		}
 		// Erst alles aus seiner Zeit, danach das Nächste davor oder danach.
 		if ( $f['wir'] && ! $f['gast'] && $fern < 6 && ( 'spiel' === $f['art'] || count( $f['wer'] ) > 2 ) ) {
 			$wahl[ $k ] = array( $fern ? 80 - 6 * $fern : 100, '' );
 		} elseif ( in_array( $f['wo'], array( 'boekelberg', 'borussia-park' ), true ) && ( 'boekelberg' === $f['wo'] ? $von < 2005 : $bis > 2003 ) ) {
-			$wahl[ $k ] = array( $fern ? 70 - min( 40, $fern ) : 96, dct_lager_zuhause( $f['wo'] ) );
+			$wahl[ $k ] = array( $fern ? 70 - min( 40, $fern < 6 ? 3 * $fern : 12 + $fern ) : 96, dct_lager_zuhause( $f['wo'] ) );
 		}
 	}
 	return dct_lager_wahl( dct_lager_scharf( $wahl ), $e['id'] );
@@ -383,7 +397,7 @@ function dct_satzanfang( $text ) {
 function dct_lager_zur_zeit_wort( $e, $k ) {
 	$von = $e['z'][0][0] ?? 0;
 	$bis = $e['z'] ? end( $e['z'] )[1] ?? ( $e['j'] ? max( $e['j'] ) + 1 : $von ) : 0;
-	return dct_lager_fern( dct_lager()[ $k ]['jahr'], $von, $bis ) ? 'Archivbild, nicht aus seiner Zeit in Gladbach.' : 'Archivbild aus seinen Jahren.';
+	return dct_lager_abstand( dct_lager()[ $k ], $von, $bis, $e ) ? 'Archivbild, nicht aus seiner Zeit in Gladbach.' : 'Archivbild aus seinen Jahren.';
 }
 
 /** Das Archivbild mit seiner Zeile darunter. Vorn steht, was es nicht ist, damit es niemand für ein Foto von diesem Tag hält. */

@@ -69,18 +69,28 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<h2 id="m-bahn">Vor Gladbach, in&nbsp;Gladbach und danach</h2>
 		<ol style="--teile:<?php echo count( $dct_marken ); ?>">
 			<?php foreach ( $dct_bahn as $dct_b ) : $dct_ende = $dct_b['bis'] ?? ( $dct_b['wir'] ? $dct_bis : min( $dct_bis, $dct_b['von'] + 1 ) ); $dct_w = max( 1.5, $dct_x( $dct_ende ) - $dct_x( $dct_b['von'] ) ); ?>
-			<li<?php echo $dct_b['wir'] ? ' class="ist-wir"' : ''; ?>><p><b><?php echo esc_html( $dct_b['verein'] ); ?></b> <span><?php echo esc_html( ( null === $dct_b['bis'] ? 'ab ' . $dct_b['von'] : ( $dct_b['bis'] === $dct_b['von'] ? $dct_b['von'] : $dct_b['von'] . ' bis ' . $dct_b['bis'] ) ) . ( $dct_b['leihe'] ? ', Leihe' : '' ) ); ?></span></p><i style="--x:<?php echo esc_attr( min( 100 - $dct_w, $dct_x( $dct_b['von'] ) ) ); ?>%;--w:<?php echo esc_attr( $dct_w ); ?>%" aria-hidden="true"></i><small><?php echo esc_html( null === $dct_b['sp'] ? '' : dct_menge( $dct_b['sp'], 'Spiel', 'Spiele' ) . ( $dct_b['t'] ? ', ' . dct_menge( $dct_b['t'], 'Tor', 'Tore' ) : '' ) ); ?></small></li>
+			<li<?php echo $dct_b['wir'] ? ' class="ist-wir"' : ''; ?>><p><b><?php echo esc_html( preg_replace( '/ (?=[IVX\d]+$)/', "\u{a0}", $dct_b['verein'] ) ); ?></b> <span><?php echo esc_html( ( null === $dct_b['bis'] ? 'ab ' . $dct_b['von'] : ( $dct_b['bis'] === $dct_b['von'] ? $dct_b['von'] : $dct_b['von'] . ' bis ' . $dct_b['bis'] ) ) . ( $dct_b['leihe'] ? ', Leihe' : '' ) ); ?></span></p><i style="--x:<?php echo esc_attr( min( 100 - $dct_w, $dct_x( $dct_b['von'] ) ) ); ?>%;--w:<?php echo esc_attr( $dct_w ); ?>%" aria-hidden="true"></i><small><?php echo esc_html( null === $dct_b['sp'] ? '' : dct_menge( $dct_b['sp'], 'Spiel', 'Spiele' ) . ( $dct_b['t'] ? ', ' . dct_menge( $dct_b['t'], 'Tor', 'Tore' ) : '' ) ); ?></small></li>
 			<?php endforeach; ?>
 		</ol>
 		<p class="mann__achse" aria-hidden="true"><?php foreach ( $dct_marken as $dct_j ) : ?><span style="--x:<?php echo esc_attr( $dct_x( $dct_j ) ); ?>%"><?php echo (int) $dct_j; ?></span><?php endforeach; ?></p>
 	</section>
 	<?php endif; ?>
-	<?php if ( count( $dct_eigen ) > 1 || ( $dct_eigen && ( $dct_eigen[0]['p'] > 79 || ! dct_gladbacher_gross( $dct_e['id'] ) ) ) ) : ?>
-	<section class="mann__eigen" aria-labelledby="m-eigen">
+	<?php
+	// Ein Geburtstag oder ein geteilter Vorname gehört nicht in Riesenschrift vor die Geschichte. Hat einer nur solche Kleinigkeiten, stehen sie ruhig darunter.
+	$dct_leise = $dct_eigen && $dct_eigen[0]['p'] < 54 && ! empty( $dct_text['text'] );
+	$dct_dinge = function ( $leise ) use ( $dct_eigen, $dct_nach ) {
+		?>
+	<section class="mann__eigen<?php echo $leise ? ' ist-leise' : ''; ?>" aria-labelledby="m-eigen">
 		<h2 id="m-eigen"><?php echo esc_html( 1 === count( $dct_eigen ) ? 'Eine Sache über ' . $dct_nach : dct_zahlwort( count( $dct_eigen ), true ) . ' Dinge über ' . $dct_nach ); ?></h2>
-		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>
+		<ol><?php foreach ( $dct_eigen as $dct_i => $dct_x3 ) : ?><?php $dct_gross = dct_gladbacher_wort( $dct_x3['wort'] ); ?><li><?php echo $dct_i || $leise ? '<b>' . esc_html( $dct_x3['wort'] ) . '</b>' : '<b style="--z:' . (int) $dct_gross[0] . '">' . $dct_gross[1] . '</b>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?> <p><?php echo $dct_x3['text']; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></p></li><?php endforeach; ?></ol>
 	</section>
-	<?php endif; ?>
+		<?php
+	};
+	$dct_zeig = count( $dct_eigen ) > 1 || ( $dct_eigen && ( $dct_eigen[0]['p'] > 79 || ! dct_gladbacher_gross( $dct_e['id'] ) ) );
+	if ( $dct_zeig && ! $dct_leise ) {
+		$dct_dinge( false );
+	}
+	?>
 	<?php
 	// Ist die Geschichte kürzer als der Steckbrief daneben, rücken die Jahre links gleich darunter.
 	$dct_kurz = ! $dct_lager && ! empty( $dct_text['text'] ) && mb_strlen( implode( '', (array) $dct_text['text'] ) ) < 130 * ( count( $dct_pass ) + count( $dct_e['f'] ) + count( $dct_fakten ) );
@@ -111,6 +121,7 @@ $dct_marken = array_filter( range( $dct_von, $dct_bis ), fn( $j ) => 0 === $j % 
 		<?php endif; ?>
 		<?php echo $dct_rand ? dct_gladbacher_zweites( $dct_e['id'], $dct_foto, 'mann__dazu--rand' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	</div>
+	<?php if ( $dct_zeig && $dct_leise ) { $dct_dinge( true ); } ?>
 	<?php if ( $dct_viele ) : ?>
 		<?php get_template_part( 'teile/tore', null, array( 'schuetze' => $dct_s ) ); ?>
 	<?php elseif ( 1 === $dct_tore ) : $dct_t = $dct_d['tore'][0]; $dct_u = dct_tor_url( $dct_t ); ?>

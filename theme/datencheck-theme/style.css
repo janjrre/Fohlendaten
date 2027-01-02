@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.131.0
+Version: 4.132.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -135,6 +135,8 @@ main { --oben: var(--leiste); } :is(.kopf.ist-da, .kopf:has(:focus-visible, .men
 .kopf__archiv { display: none; align-items: center; min-height: 2.75rem; margin-left: auto; padding-inline: .375rem; color: #fff; font-weight: 700; text-decoration: none; } .kopf__archiv[aria-current] { text-decoration: underline; text-decoration-color: var(--gruen-hell); text-decoration-thickness: .15rem; text-underline-offset: .35em; }
 @media (min-width: 21.5em) and (max-width: 59.99rem) { .kopf__archiv { display: inline-flex; } } .kopf__innen:has(.menue[open]) .kopf__archiv { display: none; } @supports not selector(:has(a)) { .kopf__archiv { display: none !important; } } @media (max-width: 26.99rem) { .kopf__innen:has(.kopf__archiv) { column-gap: .5rem; } .kopf .marke__zusatz { font-stretch: 75%; } } @media (hover: hover) { .kopf__archiv:hover { text-decoration: underline; } }
 @media (max-width: 39.99rem) { .hat-live .marke__zusatz { display: none; } }
+/* Auf ganz schmalen Handys bleibt die Kopfleiste auch während eines Spiels einzeilig. */
+@media (max-width: 21.49em) { .hat-live { column-gap: .5rem; } } @media (max-width: 19.49em) { .hat-live .kopf__live { display: none; } }
 .kopf__breit { display: none; }
 .marke__zusatz { display: block; margin-top: .125rem; font: 500 var(--t1)/1.2 var(--text); color: var(--d-text); }
 .kopf .marke { flex-direction: column; align-items: flex-start; justify-content: center; }
@@ -5586,6 +5588,12 @@ main > .seitentext.seitentext { max-width: none; margin: 0; padding: 2.5rem var(
 @media (max-width: 18em) { .vorschlaege.vorschlaege .vorschlag { grid-template-columns: minmax(0, 1fr); padding-left: .6rem; } .vorschlaege .vorschlag__bild { display: none; } }
 @media (forced-colors: active) { .vorschlag__bild { border-right: 1px solid CanvasText; } .ist-p .vorschlag__bild::before, .ist-b span.vorschlag__bild::before { border-color: CanvasText; } }
 @media print { .vorschlaege { display: none; } }
+
+/* Kleinigkeiten über einen Spieler: leise unter der Geschichte statt groß davor */
+.mann__eigen.ist-leise { padding-block: 0 2.75rem; } .mann__eigen.ist-leise li :is(b, p) { max-width: 22em; } .mann__eigen.ist-leise li b, .mann__eigen.ist-leise li:first-child b { font-size: var(--g3); line-height: 1.05; } .mann__eigen.ist-leise li p, .mann__eigen.ist-leise li:first-child p { margin-top: .4rem; font-size: inherit; line-height: 1.5; }
+@media (min-width: 40rem) {
+	.mann__eigen.ist-leise ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); column-gap: 2.5rem; } .mann__eigen.ist-leise li, .mann__eigen.ist-leise li:first-child, .mann__eigen.ist-leise li:first-child:last-child { display: block; grid-area: auto; border-bottom: 0; } .mann__eigen.ist-leise li:first-child:last-child p { margin: .4rem 0 0; }
+}
 
 /* Browser ohne :has (Firefox bis 120, auch die Langzeitfassung 115 für alte Windows-Rechner): Kopf der Beiträge untereinander statt nebeneinander, sonst fehlen nur Abstände. */
 @supports not selector(:has(a)) {
