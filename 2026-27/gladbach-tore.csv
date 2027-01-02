@@ -10,8 +10,8 @@ spieltag,gegner,minute,fuer,stand_tore,stand_gegentore,torschuetze,elfmeter,eige
 2,Elversberg,80,Elversberg,3,3,F. Keidel,0,0
 2,Elversberg,92,Elversberg,3,4,M. Krattenmacher,0,0
 3,Freiburg,23,Freiburg,0,1,Y. Engelhardt,0,0
-3,Freiburg,29,Freiburg,0,2,I. Matanovic,0,0
-3,Freiburg,77,Freiburg,0,3,I. Matanovic,0,0
+3,Freiburg,29,Freiburg,0,2,I. Matanović,0,0
+3,Freiburg,77,Freiburg,0,3,I. Matanović,0,0
 3,Freiburg,79,Freiburg,0,4,Y. Engelhardt,0,0
 3,Freiburg,86,Freiburg,0,5,M. Eggestein,0,0
 4,Mainz,11,Gladbach,1,0,F. Neuhaus,0,0
@@ -27,11 +27,11 @@ spieltag,gegner,minute,fuer,stand_tore,stand_gegentore,torschuetze,elfmeter,eige
 6,Hoffenheim,11,Hoffenheim,0,1,B. Conté,0,0
 6,Hoffenheim,49,Gladbach,1,1,W. Mohya,0,0
 6,Hoffenheim,54,Hoffenheim,1,2,A. Prass,0,0
-7,Stuttgart,5,Stuttgart,0,1,E. Demirovic,0,0
+7,Stuttgart,5,Stuttgart,0,1,E. Demirović,0,0
 7,Stuttgart,38,Gladbach,1,1,J. Scally,0,0
 7,Stuttgart,51,Gladbach,2,1,S. Machino,0,0
 7,Stuttgart,66,Gladbach,3,1,W. Mohya,0,0
-7,Stuttgart,83,Stuttgart,3,2,E. Demirovic,0,0
+7,Stuttgart,83,Stuttgart,3,2,E. Demirović,0,0
 9,HSV,11,HSV,0,1,M. Muheim,0,0
 9,HSV,44,Gladbach,1,1,J. Scally,0,0
 9,HSV,60,HSV,1,2,Shafiq Nandja,0,0
