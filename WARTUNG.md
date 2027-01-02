@@ -89,7 +89,7 @@ Liegt fertig im Plugin und ist aus, bis in den Einstellungen ein Schlüssel von 
 
 Das Menü „Besucher“ in WordPress zeigt, was gelesen wird und woher die Besuche kommen. Wie gezählt wird, steht oben in `plugin/datencheck-werkzeuge/inc/zaehler.php`.
 
-- **Erst die Datenschutzerklärung:** Einschalten lässt er sich nur, wenn dort der Abschnitt „Zählung der Seitenaufrufe“ steht. Wer mehr speichern will als Summen je Tag, ändert zuerst diesen Text.
+- **Erst die Datenschutzerklärung:** Einschalten lässt er sich nur, wenn dort der Abschnitt „Zählung der Seitenaufrufe“ steht. Das gilt auch für `wp option update dcw_zaehler '{"an":1}' --format=json`. Wer mehr speichern will als Summen je Tag, ändert zuerst diesen Text.
 - **Seiten auf Vorrat:** Das Theme lässt Chrome Seiten schon holen, bevor jemand tippt (`inc/uebergang.php`). Der Zähler erkennt das und wartet, bis die Seite zu sehen ist. Ändert sich dort etwas, `test/plugin/zaehler.mjs` laufen lassen.
 - **Neue Bereiche:** Ob eine Seite unter „Spiele“ oder „Spieler und Trainer“ steht, entscheidet ihre Adresse in `dcw_zl_seiten()`.
 - **Neue Dienste:** Namen wie „Google“ oder „Instagram“ stehen in `dcw_zl_dienst()`. Was dort fehlt, erscheint mit dem Namen der Website.

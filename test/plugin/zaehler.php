@@ -46,7 +46,14 @@ $d_text = get_post( $d )->post_content;
 $d_wie  = get_post_status( $d );
 wp_update_post( array( 'ID' => $d, 'post_content' => 'Noch ohne Zähler.', 'post_status' => 'publish' ) );
 gleich( 'Ohne Abschnitt in der Datenschutzerklärung bleibt er aus', array( dcw_zl_schalten( true ), dcw_zl_an() ), array( 'datenschutz', false ) );
+update_option( 'dcw_zaehler', array( 'an' => 1 ) ); // So wie WP-CLI, ohne die Seite „Besucher“.
+gleich( 'Auch an der Seite „Besucher“ vorbei bleibt er aus', dcw_zl_an(), false );
 wp_update_post( array( 'ID' => $d, 'post_content' => '<h2>Zählung der Seitenaufrufe</h2><p>Text.</p>' ) );
+delete_option( 'dcw_zaehler' );
+$wpdb->query( "DROP TABLE IF EXISTS $t" );
+update_option( 'dcw_zaehler', array( 'an' => 1 ) );
+gleich( 'Mit Abschnitt geht er so an, mit Tabelle und Schlüssel', array( dcw_zl_an(), $wpdb->get_var( "SELECT COUNT(*) FROM $t" ), dcw_zl_einstellungen()['seit'], strlen( dcw_zl_einstellungen()['schluessel'] ) ), array( true, '0', wp_date( 'Y-m-d' ), 40 ) );
+delete_option( 'dcw_zaehler' );
 gleich( 'Mit Abschnitt geht er an', array( dcw_zl_schalten( true ), dcw_zl_an(), dcw_zl_einstellungen()['seit'], strlen( dcw_zl_einstellungen()['schluessel'] ) ), array( 'an', true, wp_date( 'Y-m-d' ), 40 ) );
 $leer();
 
@@ -260,6 +267,7 @@ $zeige = function ( $frage = array() ) {
 update_option( 'dcw_zaehler', array( 'seit' => $vor( 60 ) ) + dcw_zl_einstellungen() );
 $x = $zeige();
 gleich( 'Übersicht: Zahlen', array( str_contains( $x, '<b>20</b>' ), str_contains( $x, '9 in den 7 Tagen davor' ), str_contains( $x, '<b>8</b>' ), str_contains( $x, 'Direkt oder unbekannt' ), str_contains( $x, '30 Abrufe' ) ), array( true, true, true, true, true ) );
+gleich( 'Gezählt wird seit dem ersten Aufruf, nicht seit dem Einschalten', str_contains( $zeige( array( 'zeit' => '365' ) ), str_replace( "\u{a0}", ' ', 'Gezählt wird seit dem ' . wp_date( 'j. F Y', strtotime( $vor( 40 ) . ' 12:00' ) ) ) ), true );
 gleich( 'Übersicht: fremde Titel bleiben Text', array( str_contains( $x, '<b>Netzer</b>' ), str_contains( $x, '&lt;b&gt;Netzer' ) ), array( false, true ) );
 $x = $zeige( array( 'zeit' => '30', 'bereich' => 'spiele' ) );
 gleich( 'Übersicht: nur Spiele', array( str_contains( $x, 'Gladbach – Bremen' ), str_contains( $x, 'Zähler Anton' ) ), array( true, false ) );
@@ -275,11 +283,16 @@ $leer();
 holen( '/datenschutz/', $mensch() );
 holen( '/?fd_vorschau=nurfuertests', $mensch() );
 gleich( 'Solange die Hinweisseite an ist, zählt nichts', $stand(), array() );
+gleich( 'Die Übersicht sagt, warum', str_contains( $zeige(), 'zählt er noch nicht' ), true );
 delete_option( 'dcw_start' );
+holen( '/', $mensch() );
+gleich( 'Geht die Hinweisseite aus, zählt er von allein', $stand(), array( 'h ' => 1, 's /' => 1 ) );
+$leer();
 gleich( 'Ausschalten', array( dcw_zl_schalten( false ), dcw_zl_an() ), array( 'aus', false ) );
 holen( '/', $mensch() );
 gleich( 'Danach zählt nichts mehr', $stand(), array() );
 // Fehlt die Tabelle, sieht der Besucher trotzdem seine Seite.
+wp_update_post( array( 'ID' => $d, 'post_content' => 'Zählung der Seitenaufrufe' ) );
 update_option( 'dcw_zaehler', array( 'an' => 1 ) + dcw_zl_einstellungen() );
 $wpdb->query( "DROP TABLE $t" );
 $x = holen( '/', $mensch() );

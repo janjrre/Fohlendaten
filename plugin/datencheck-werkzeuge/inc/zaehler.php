@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * Was hier steht, steht auch in der Datenschutzerklärung unter „Zählung der Seitenaufrufe“. Wer mehr speichern will,
  * ändert zuerst sie. Die Übersicht steht in inc/zaehler-seite.php, dort wird er auch ein- und ausgeschaltet.
  */
+define( 'DCW_ZL_ABSCHNITT', 'Zählung der Seitenaufrufe' ); // So heißt der Abschnitt in der Datenschutzerklärung. Ohne ihn lässt sich der Zähler nicht einschalten.
 define( 'DCW_ZL_FREMDE', 200 ); // So viele verschiedene fremde Websites merkt er sich am Tag. Sonst könnte jemand mit erfundenen Adressen die Tabelle füllen.
 define( 'DCW_ZL_PROGRAMME', '/(?<!cu)bot(?![a-z])|crawl|spider|slurp|scan|monitor|headless|lighthouse|pagespeed|preview|externalhit|fetcher|inspectiontool|googleother|google-|https?:|compatible;|python|curl|wget|java\/|okhttp|axios|go-http|phantom|selenium|puppeteer|playwright/i' );
 
@@ -52,6 +53,26 @@ function dcw_zl_tabelle_anlegen() {
 		PRIMARY KEY  (tag,art,wert)
 	) " . $wpdb->get_charset_collate() . ';' );
 }
+
+/** Steht der Zähler in der veröffentlichten Datenschutzerklärung? */
+function dcw_zl_erklaert() {
+	$seite = get_page_by_path( 'datenschutz' );
+	return $seite && 'publish' === $seite->post_status && str_contains( $seite->post_content, DCW_ZL_ABSCHNITT );
+}
+
+/** Egal, wer ihn einschaltet, die Seite „Besucher“ oder WP-CLI: Ohne den Abschnitt bleibt er aus, sonst kommen Tabelle und Schlüssel dazu. */
+add_filter( 'pre_update_option_dcw_zaehler', function ( $d ) {
+	$d = array_merge( dcw_zl_einstellungen(), is_array( $d ) ? $d : array() );
+	if ( $d['an'] && ! dcw_zl_einstellungen()['an'] ) {
+		if ( ! dcw_zl_erklaert() ) {
+			return array( 'an' => 0 ) + $d;
+		}
+		dcw_zl_tabelle_anlegen();
+		$d['seit']       = $d['seit'] ?: wp_date( 'Y-m-d' );
+		$d['schluessel'] = $d['schluessel'] ?: wp_generate_password( 40, false, false );
+	}
+	return $d;
+} );
 
 /* ---------------------------------------------------------------------------
  * Ablauf

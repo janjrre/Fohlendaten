@@ -6,7 +6,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const basis = process.env.BASIS || 'http://127.0.0.1:8099', ordner = process.argv[2];
 let fehler = 0;
 const gleich = (name, ist, soll) => { const gut = JSON.stringify(ist) === JSON.stringify(soll); if (!gut) fehler++; console.log(gut ? 'OK   ' : 'FEHL ', name, gut ? '' : `\n      ist:  ${JSON.stringify(ist)}\n      soll: ${JSON.stringify(soll)}`); };
-const php = (code) => execFileSync('php', ['-d', 'display_errors=0', '-r', `$_SERVER['HTTP_HOST'] = '127.0.0.1:8099'; require '${ordner}/wp-load.php'; require_once DCW_DIR . 'inc/zaehler-seite.php'; global $wpdb; $t = dcw_zl_tabelle(); ${code}`], { encoding: 'utf8' });
+const php = (code) => execFileSync('php', ['-d', 'display_errors=0', '-r', `$_SERVER['HTTP_HOST'] = '127.0.0.1:8099'; require '${ordner}/wp-load.php'; require_once DCW_DIR . 'inc/zaehler-seite.php'; remove_all_filters( 'pre_update_option_dcw_zaehler' ); global $wpdb; $t = dcw_zl_tabelle(); ${code}`], { encoding: 'utf8' });
 const alt = php(`echo wp_json_encode( array( get_option( 'dcw_zaehler' ), get_option( 'dcw_speicher' ), get_option( 'dcw_start' ) ) );`);
 php(`dcw_zl_tabelle_anlegen(); delete_option( 'dcw_start' ); update_option( 'dcw_zaehler', array( 'an' => 1, 'seit' => '2027-01-01', 'schluessel' => 'nurfuertests' ) ); set_transient( 'doing_cron', sprintf( '%.22F', microtime( true ) + 240 ) );`);
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));

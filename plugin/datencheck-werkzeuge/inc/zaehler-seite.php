@@ -5,8 +5,6 @@ defined( 'ABSPATH' ) || exit;
  * Menü „Besucher“: was gelesen wird und woher die Besuche kommen. Gezählt wird in inc/zaehler.php.
  */
 
-define( 'DCW_ZL_ABSCHNITT', 'Zählung der Seitenaufrufe' ); // So heißt der Abschnitt in der Datenschutzerklärung. Ohne ihn lässt sich der Zähler nicht einschalten.
-
 add_action( 'admin_menu', function () {
 	$haken = add_menu_page( 'Besucher', 'Besucher', 'manage_options', 'dcw-zaehler', 'dcw_zl_seite', 'dashicons-chart-bar', 3 );
 	add_action( 'admin_print_styles-' . $haken, function () {
@@ -22,26 +20,13 @@ function dcw_zl_url( $mehr = array() ) {
  * Ein- und ausschalten
  * ------------------------------------------------------------------------- */
 
-/** Steht der Zähler in der veröffentlichten Datenschutzerklärung? */
-function dcw_zl_erklaert() {
-	$seite = get_page_by_path( 'datenschutz' );
-	return $seite && 'publish' === $seite->post_status && str_contains( $seite->post_content, DCW_ZL_ABSCHNITT );
-}
-
 /** Rückgabe: „an“, „aus“ oder „datenschutz“, wenn er deshalb nicht angehen darf. */
 function dcw_zl_schalten( $an ) {
-	$d = dcw_zl_einstellungen();
-	if ( $an ) {
-		if ( ! dcw_zl_erklaert() ) {
-			return 'datenschutz';
-		}
-		dcw_zl_tabelle_anlegen();
-		$d['seit']       = $d['seit'] ?: wp_date( 'Y-m-d' );
-		$d['schluessel'] = $d['schluessel'] ?: wp_generate_password( 40, false, false );
+	update_option( 'dcw_zaehler', array( 'an' => $an ? 1 : 0 ) + dcw_zl_einstellungen(), true );
+	if ( ! $an ) {
+		return 'aus';
 	}
-	$d['an'] = $an ? 1 : 0;
-	update_option( 'dcw_zaehler', $d, true );
-	return $an ? 'an' : 'aus';
+	return dcw_zl_einstellungen()['an'] ? 'an' : 'datenschutz';
 }
 
 add_action( 'admin_post_dcw_zl_schalten', function () {
@@ -84,6 +69,12 @@ function dcw_zl_summen( $art, $von, $bis ) {
 	global $wpdb;
 	$t = dcw_zl_tabelle();
 	return array_map( fn( $z ) => array( 'zahl' => (int) $z['zahl'] ) + $z, (array) $wpdb->get_results( $wpdb->prepare( "SELECT wert, MAX(titel) AS titel, SUM(zahl) AS zahl FROM $t WHERE art = %s AND tag BETWEEN %s AND %s GROUP BY wert ORDER BY SUM(zahl) DESC, wert ASC", $art, $von->format( 'Y-m-d' ), $bis->format( 'Y-m-d' ) ), ARRAY_A ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Der erste Tag mit einem Aufruf, sonst heute. */
+function dcw_zl_erster_tag() {
+	global $wpdb;
+	return (string) $wpdb->get_var( 'SELECT MIN(tag) FROM ' . dcw_zl_tabelle() . " WHERE art = 's'" ) ?: wp_date( 'Y-m-d' ); // phpcs:ignore WordPress.DB
 }
 
 /** Aufrufe je Tag, bei zwölf Monaten je Monat. Tage ohne Aufruf stehen mit 0 da. */
@@ -159,6 +150,7 @@ function dcw_zl_seite() {
 		echo '<div class="notice notice-info"><p>Solange die <a href="' . esc_url( admin_url( 'options-general.php?page=dcw-start' ) ) . '">Hinweisseite</a> an ist, zählt er noch nicht.</p></div>';
 	}
 	if ( $d['seit'] ) {
+		$d['seit'] = max( $d['seit'], dcw_zl_erster_tag() ); // Eingeschaltet wird er vielleicht vor dem Start, gezählt erst danach.
 		dcw_zl_uebersicht( dcw_zl_zeitraum( $wahl ), isset( dcw_zl_bereiche()[ $bereich ] ) ? $bereich : 'alle', $ganz, $d );
 	} else {
 		echo '<p>Hier siehst du, welche Seiten gelesen werden und woher die Besuche kommen. Der Zähler ist noch aus.</p>';
