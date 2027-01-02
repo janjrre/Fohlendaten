@@ -108,7 +108,7 @@ jobs:
         run: BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" / /zweikaempfe/ /chancen/ /vorbericht/ /kull-1973/ /kull-1971-herbst/ /fans-trommel/ /category/kull/ /category/fans/ /category/datencheck/ '/?s=pokal' /impressum/ /gibt-es-nicht/
       - name: Kleiner Stil für die Blätter im Archiv
         if: ${{ !cancelled() && matrix.was == 'ruhe' }}
-        run: TEIL=blatt BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" /gladbacher/jupp-heynckes/ /spielzeiten/1970-71/ /spielzeiten/1960-61/ /trainer/hennes-weisweiler/ /duelle/bayern/ /saison/1970-71/gladbach-bremen/ /saison/1971-72/europa-gladbach-inter-mailand/ /schiedsrichter/markus-merk/
+        run: TEIL=blatt BREITEN='390x844 1366x768' node test/stil_blog.mjs "$WEBSITE/wp-content/themes/datencheck-theme" /gladbacher/jupp-heynckes/ /spielzeiten/1970-71/ /spielzeiten/1960-61/ /trainer/hennes-weisweiler/ /kalender/24-september/ /duelle/bayern/ /saison/1970-71/gladbach-bremen/ /saison/1971-72/europa-gladbach-inter-mailand/ /schiedsrichter/markus-merk/
       - name: PHP-Meldungen
         if: ${{ !cancelled() }}
         run: test/meldungen.sh

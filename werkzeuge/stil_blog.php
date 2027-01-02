@@ -71,10 +71,10 @@ $folge = function ( $offen ) use ( $worte ) {
 $vorlagen = preg_grep( '/^datei:(?!page|teile\/)/', array_keys( $worte ) );
 // page.php zeigt Impressum und Datenschutz. Zwei Skripte bindet functions.php über einen zusammengesetzten Namen ein, die Vorschläge zur Suche holt js/seite.js.
 $blog = array_merge( $vorlagen, array( 'datei:page.php', 'dct-beitrag', 'dct-geschichte', 'dct-suche' ) );
-// Die Blätter: je eine Seite für einen Gladbacher, ein Spiel, eine Saison, einen Trainer, einen Gegner oder einen Schiedsrichter (dct_ist_blatt).
+// Die Blätter: je eine Seite für einen Gladbacher, ein Spiel, eine Saison, einen Trainer, einen Gegner, einen Schiedsrichter oder einen Tag (dct_ist_blatt).
 $blatt = array_merge(
 	preg_grep( '/^datei:(?:inc\/|(?:header|footer|functions|searchform)\.php)/', $vorlagen ),
-	array_map( fn( $t ) => "datei:teile/$t.php", array( 'bank', 'duell', 'gladbacher', 'pfeife', 'spieler', 'spielzeit', 'spielzeit-frueher', 'spielzettel', 'tore', 'vorschau' ) ),
+	array_map( fn( $t ) => "datei:teile/$t.php", array( 'bank', 'duell', 'gladbacher', 'pfeife', 'spieler', 'spielzeit', 'spielzeit-frueher', 'spielzettel', 'tag', 'tore', 'vorschau' ) ),
 	array( 'dct-bank', 'dct-duelle', 'dct-saison', 'dct-spieler', 'dct-spielzeit', 'dct-suche' )
 );
 echo json_encode( array( 'blog' => $folge( $blog ), 'blatt' => $folge( $blatt ) ) );

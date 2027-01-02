@@ -22,6 +22,9 @@
 /ausgerechnet/ alt
 /ueber-ecken/ alt
 /titelrennen/ alt
+/kalender/ alt
+/kalender/24-september/ alt
+/kalender/24-dezember/
 /sammelalbum/ alt
 /frauen/ alt
 /die-u23/ alt

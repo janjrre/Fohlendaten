@@ -1408,3 +1408,50 @@ function dct_tb_rennen() {
 		'spur'   => array( $vor ),
 	);
 }
+
+/** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
+function dct_tb_kalender() {
+	$arten = array_map( 'dct_tage_art', dct_tage_liste() );
+	return array(
+		'titel'  => 'Kalender',
+		'rubrik' => '366 Tage Gladbach',
+		'jahr'   => '',
+		'fuss'   => 'Grün: an diesem Tag öfter gewonnen als verloren',
+		'rechts' => function ( $bild ) use ( $arten ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			$farbe = array( 's' => '#46c983', 'u' => '#c3cdc6', 'n' => '#55655c', 'leer' => '#1c2723' );
+			foreach ( dct_tage_liste() as $i => $mt ) {
+				dct_tb_flaeche( $bild, 636 + ( intdiv( $mt, 100 ) - 1 ) * 44, 36 + ( $mt % 100 - 1 ) * 18, 40, 14, $farbe[ $arten[ $i ] ] );
+			}
+		},
+		'spur'   => array( implode( '', array_map( fn( $a ) => $a[0], $arten ) ) ),
+	);
+}
+
+/** Ein Tag im Kalender: das Blatt zum Abreißen. */
+function dct_tb_tag( $kurz ) {
+	$nr = array_search( $kurz, array_map( 'dct_tage_kurz', dct_tage_liste() ), true );
+	if ( false === $nr ) {
+		return null;
+	}
+	$mt    = dct_tage_liste()[ $nr ];
+	$t     = dct_tage()[ $mt ];
+	$monat = DCT_MONATE[ intdiv( $mt, 100 ) ];
+	$leute = count( dct_tage_geboren( $mt ) );
+	return array(
+		'titel'  => dct_tage_name( $mt ),
+		'rubrik' => 'Gladbach-Kalender',
+		'jahr'   => '',
+		'fuss'   => ( $t['zahl'] ? dct_tage_bilanz( $mt ) : 'Kein Spiel' ) . ( $leute ? ', ' . dct_menge( $leute, 'Geburtstag', 'Geburtstage' ) : '' ),
+		'rechts' => function ( $bild ) use ( $mt, $monat ) {
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			dct_tb_flaeche( $bild, 715, 82, 370, 480, '#8d9a92' );
+			dct_tb_flaeche( $bild, 705, 72, 390, 480, '#c3cdc6' );
+			dct_tb_flaeche( $bild, 695, 62, 410, 480, '#ffffff' );
+			dct_tb_flaeche( $bild, 695, 62, 410, 104, '#00803c' );
+			dct_tb_text( $bild, $monat, 'titel', 58, 900, 134, '#ffffff', 'mitte' );
+			dct_tb_text( $bild, (string) ( $mt % 100 ), 'titel', 330, 900, 482, '#0a1210', 'mitte' );
+		},
+		'spur'   => array( $mt, $t['zahl'], $t['s'], $t['n'], $leute ),
+	);
+}

@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.134.0' );
+define( 'DCT_VERSION', '4.135.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -79,6 +79,7 @@ require get_template_directory() . '/inc/nationalspieler.php';
 require get_template_directory() . '/inc/ausgerechnet.php';
 require get_template_directory() . '/inc/ecken.php';
 require get_template_directory() . '/inc/titelrennen.php';
+require get_template_directory() . '/inc/tage.php';
 require get_template_directory() . '/inc/sammelalbum.php';
 require get_template_directory() . '/inc/frauen.php';
 require get_template_directory() . '/inc/u23.php';
@@ -153,9 +154,9 @@ function dct_stil_adresse( $teil = '' ) {
 	return get_stylesheet_uri();
 }
 
-/** Ein einzelner Gladbacher, ein Spiel, eine Saison, ein Trainer, ein Gegner oder ein Schiedsrichter? Dann reicht stil-blatt.css. */
+/** Ein einzelner Gladbacher, ein Spiel, eine Saison, ein Trainer, ein Gegner, ein Schiedsrichter oder ein Tag im Kalender? Dann reicht stil-blatt.css. */
 function dct_ist_blatt() {
-	$wahl = array( 'gladbacher' => 'dct_gladbacher_gewaehlt', 'saison' => 'dct_zettel_gewaehlt', 'spielzeiten' => 'dct_spielzeit_gewaehlt', 'spieler' => 'dct_spieler_gewaehlt', 'trainer' => 'dct_bank_gewaehlt', 'duelle' => 'dct_duell_gewaehlt', 'schiedsrichter' => 'dct_pfeife_gewaehlt' )[ is_page() ? get_queried_object()->post_name : '' ] ?? '';
+	$wahl = array( 'gladbacher' => 'dct_gladbacher_gewaehlt', 'saison' => 'dct_zettel_gewaehlt', 'spielzeiten' => 'dct_spielzeit_gewaehlt', 'spieler' => 'dct_spieler_gewaehlt', 'trainer' => 'dct_bank_gewaehlt', 'duelle' => 'dct_duell_gewaehlt', 'schiedsrichter' => 'dct_pfeife_gewaehlt', 'kalender' => 'dct_tage_gewaehlt' )[ is_page() ? get_queried_object()->post_name : '' ] ?? '';
 	return $wahl && $wahl();
 }
 

@@ -623,7 +623,7 @@ function dct_zettel_wege( $z ) {
 		return array_filter( array( dct_spieltag_weg( $z ) ) );
 	}
 	$zeit = isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? dct_spielzeit_url( $z['jahr'] ) : '';
-	return array( array( $zeit ? $zeit . '#z-mannschaft' : '', 'Gladbachs Kader ' . dct_zeit_name( $z['jahr'] ) ), array( dct_zufall_url(), 'Irgendein anderes Spiel seit 1965', 'nofollow' ) );
+	return array( array( $zeit ? $zeit . '#z-mannschaft' : '', 'Gladbachs Kader ' . dct_zeit_name( $z['jahr'] ) ), array( dct_tage_url( dct_tag( $z['zeit'] ) % 10000 ), 'Alle Spiele an einem ' . dct_tage_name( dct_tag( $z['zeit'] ) % 10000 ) ), array( dct_zufall_url(), 'Irgendein anderes Spiel seit 1965', 'nofollow' ) );
 }
 
 /* ---------- Adressen ---------- */

@@ -558,6 +558,7 @@ function dct_wege_dazu() {
 		'kamen-und-gingen' => 'Woher sie kamen, wohin sie gingen',
 		'wm-und-em'      => 'Gladbacher bei WM und EM',
 		'titelrennen'    => 'Acht Titelrennen zum Ansehen',
+		'kalender'       => 'Jeder Tag im Gladbach-Kalender',
 		'rekorde'        => 'Gladbachs Rekorde seit 1965',
 		'schiedsrichter' => 'Alle Schiedsrichter von 1965 bis 2008',
 		'elfmeter'       => 'Alle Elfmeter seit 1965',
@@ -587,7 +588,7 @@ function dct_wege_dazu() {
 		'deine-elf'       => array( 'jahrhundertelf', 'spieler', 'vergleich', 'transfers', 'saison' ),
 		'deine-spiele'    => array( 'zu-hause', 'auswaerts', 'saisonschal', 'geburtstag' ),
 		'duelle'          => array( 'auswaerts', 'ausgerechnet', 'spielzeiten', 'trainer' ),
-		'geburtstag'      => array( 'saisonschal', 'deine-spiele', 'spielzeiten' ),
+		'geburtstag'      => array( 'kalender', 'saisonschal', 'deine-spiele', 'spielzeiten' ),
 		'elfmeter'        => array( 'torjaeger', 'pokal', 'rekorde', 'minute-fuer-minute' ),
 		'geburtsorte'     => array( 'gladbacher', 'nationalspieler', 'kamen-und-gingen', 'auswaerts' ),
 		'nationalspieler' => array( 'wm-und-em', 'geburtsorte', 'jahrhundertelf', 'gladbacher' ),
@@ -618,6 +619,7 @@ function dct_wege_dazu() {
 		'spielzeiten'     => array( 'titelrennen', 'geschichte', 'rekorde', 'trainer', 'duelle' ),
 		'stadionheft'     => array( 'deine-spiele', 'spieler', 'auswaerts', 'tippspiel' ),
 		'tippspiel'       => array( 'stadionheft', 'deine-spiele', 'ueberraschungen', 'raetsel' ),
+		'kalender'        => array( 'geburtstag', 'jedes-spiel', 'deine-spiele', 'grosse-abende' ),
 		'titelrennen'     => array( 'spielzeiten', 'abpfiff', 'grosse-abende', 'rekorde' ),
 		'torjaeger'       => array( 'elfmeter', 'tore-des-monats', 'juengste-torschuetzen', 'gladbacher', 'rekorde', 'minute-fuer-minute', 'spieler', 'grosse-abende', 'geschichte' ),
 		'tore-des-monats' => array( 'torjaeger', 'jahrhundertelf', 'rekorde', 'grosse-abende', 'minute-fuer-minute' ),
@@ -633,7 +635,7 @@ function dct_wege_dazu() {
 	$slug  = is_page() ? get_post_field( 'post_name', get_queried_object_id() ) : '';
 	$z     = 'saison' === $slug ? dct_zettel_gewaehlt() : null;
 	$slug  = $z ? ( $z['tore'] ? 'spiel' : 'vorschau' ) : $slug;
-	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'schiedsrichter' === $slug && dct_pfeife_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
+	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'schiedsrichter' === $slug && dct_pfeife_gewaehlt() ) || ( 'kalender' === $slug && dct_tage_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
 	// Auf der Seite eines Spiels geht es zuerst zum Kader von damals, zu einem anderen Spiel oder zum Rest des Spieltags.

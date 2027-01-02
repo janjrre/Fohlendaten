@@ -219,7 +219,9 @@ function dct_kalenderblatt( $stufe = 'h3' ) {
 		}
 		$html .= '</ul></details>';
 	}
-	return $html . dct_gladbacher_geboren( $f['tag'] ) . ( $link ? '<p class="blatt__link"><a class="pfeil" href="' . esc_url( $link ) . '">Und an deinem Geburtstag?</a></p>' : '' ) . '</div></section>';
+	$alles = dct_tage_url( (int) gmdate( 'nd', $f['tag'] ) );
+	$wege  = ( $alles ? '<a class="pfeil" href="' . esc_url( $alles ) . '">' . esc_html( 'Alles vom ' . $datum ) . '</a>' : '' ) . ( $link ? '<a class="pfeil" href="' . esc_url( $link ) . '">Und an deinem Geburtstag?</a>' : '' );
+	return $html . dct_gladbacher_geboren( $f['tag'] ) . ( $wege ? '<p class="blatt__link">' . $wege . '</p>' : '' ) . '</div></section>';
 }
 
 function dct_geburtstag_link() {
