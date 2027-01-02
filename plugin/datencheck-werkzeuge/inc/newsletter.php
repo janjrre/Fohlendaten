@@ -238,6 +238,8 @@ function dcw_nl_formular() {
 	$d      = dcw_nl_einstellungen();
 	$status = isset( $_GET['newsletter'] ) ? sanitize_key( wp_unslash( $_GET['newsletter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	$ds     = $d['datenschutz'] ?: get_privacy_policy_url();
+	// Die Seite im Browser, nicht get_permalink() allein: Auf der Startseite wäre das der neueste Beitrag.
+	$hier   = ( is_singular() ? get_permalink( get_queried_object_id() ) : '' ) ?: home_url( '/' );
 	$zeit   = time();
 	$sig    = wp_hash( 'dcw-nl|' . $zeit );
 
@@ -260,7 +262,7 @@ function dcw_nl_formular() {
 			<input type="hidden" name="action" value="dcw_newsletter">
 			<input type="hidden" name="dcw_t" value="<?php echo esc_attr( $zeit ); ?>">
 			<input type="hidden" name="dcw_s" value="<?php echo esc_attr( $sig ); ?>">
-			<input type="hidden" name="dcw_zurueck" value="<?php echo esc_url( get_permalink() ?: home_url( '/' ) ); ?>">
+			<input type="hidden" name="dcw_zurueck" value="<?php echo esc_url( $hier ); ?>">
 			<div class="dcw-hp" aria-hidden="true"><label>Website <input type="text" name="dcw_website" tabindex="-1" autocomplete="off"></label></div>
 			<label class="screen-reader-text" for="dcw-nl-mail">E-Mail-Adresse</label>
 			<div class="dcw-newsletter__zeile">

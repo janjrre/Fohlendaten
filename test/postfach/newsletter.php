@@ -109,6 +109,16 @@ gleich( 'Einwilligung nennt Brevo nicht, das Formular auch nicht', array( str_co
 
 gleich( 'Text und Link neben dem Häkchen stehen zusammen in einem Kasten, sonst zerfallen sie in Spalten', preg_match( '#required>\s*<span>[^<]+<a [^>]+>[^<]+</a>\.</span>\s*</label>#', dcw_nl_formular() ), 1 );
 
+// Das Formular steht auf der Startseite unter den Kacheln, unter langen Beiträgen und über [newsletter] auch auf Seiten. Zurück geht es immer dorthin, wo es stand.
+$thema = get_term_by( 'slug', 'datencheck', 'category' );
+$thema = $thema ? $thema->term_id : wp_insert_term( 'Datencheck', 'category', array( 'slug' => 'datencheck' ) )['term_id'];
+$lang  = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Ein langer Beitrag', 'post_content' => '<p>Text.</p>', 'post_category' => array( $thema ) ) );
+$eigen = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Anmelden', 'post_content' => '[newsletter]' ) );
+array_push( $neu, $lang, $eigen );
+wp_cache_flush();
+$ziele = array( home_url( '/' ), get_permalink( $lang ), get_permalink( $eigen ) );
+gleich( 'Nach dem Absenden geht es auf die Seite zurück, auf der das Formular stand', array_map( fn( $u ) => preg_match_all( '/name="dcw_zurueck" value="([^"]*)"/', holen( $weg( $u ) )['text'], $m ) === 1 ? html_entity_decode( $m[1][0] ) : count( $m[1] ) . ' Formulare', $ziele ), $ziele );
+
 /* ---------- Anmelden und bestätigen ---------- */
 gleich( 'Anmeldung über das Formular', $formular( 'Erika@Example.com' ), 'ok' );
 $mails = $kasten();
