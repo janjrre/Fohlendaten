@@ -78,7 +78,7 @@ function dct_spiele_mit_tag() {
 		foreach ( $spiele as $s ) {
 			$wann = $tag[ $s['jahr'] ][ $s['gegner'] ][ (int) $s['heim'] ] ?? '';
 			if ( $wann ) {
-				$aus[] = array( 'tag' => $wann, 'wer' => $wer, 'wett' => $zeiten[ $s['jahr'] ][ $feld ], 'zusatz' => '' ) + $s;
+				$aus[] = array( 'tag' => $wann, 'wer' => $wer, 'wett' => $zeiten[ $s['jahr'] ][ $feld ], 'zusatz' => 'w' === $s['art'] ? 'am grünen Tisch entschieden' : '' ) + $s;
 			}
 		}
 	}

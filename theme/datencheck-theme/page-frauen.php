@@ -25,6 +25,7 @@ while ( have_posts() ) :
 			$dct_bild    = isset( dct_lager()['frauen-grenzlandstadion-2013'] ) ? 'frauen-grenzlandstadion-2013' : 'borussia-park-frauen-2011';
 			$dct_wer     = dct_frauen_gesichter();
 			$dct_liga    = count( dct_spiele_liste( $dct_d['spiele'] ) );
+			$dct_klub    = count( dct_spiele_liste( array_intersect_key( $dct_d['spiele'], array_flip( DCT_FRAUEN_BERICHTE ) ) ) );
 			$dct_cup     = array_sum( array_map( 'count', $dct_d['pokal'] ) );
 			$dct_offen   = count( $dct_z ) - count( $dct_d['spiele'] );
 			?>
@@ -125,7 +126,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="frauen__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Zahlen und Ergebnisse stammen aus der <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Von den <?php echo (int) $dct_liga; ?> Ligaspielen stehen 166 in der deutschen und der englischen Ausgabe gleich, 55 haben wir mit <a href="https://www.openligadb.de/">OpenLigaDB</a> verglichen. Bis auf 2014/15 ergeben die Spiele jeder Saison genau die Abschlusstabelle. Ein Stern heißt, dass am grünen Tisch entschieden wurde. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
+			<p class="klein">Zahlen und Ergebnisse stammen aus der <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Nur die <?php echo (int) $dct_klub; ?> Ligaspiele von 2021/22 und 2022/23 haben wir aus den Spielberichten auf <a href="https://www.borussia.de/news">borussia.de</a>. Von den übrigen <?php echo (int) $dct_liga - $dct_klub; ?> stehen 166 in der deutschen und der englischen Ausgabe gleich, 55 haben wir mit <a href="https://www.openligadb.de/">OpenLigaDB</a> verglichen. Bis auf 2014/15 ergeben die Spiele jeder Saison genau die Abschlusstabelle. Ein Stern heißt, dass am grünen Tisch entschieden wurde. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
 		</section>
 		<?php else : ?>
 		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Die Zahlen der Frauen sind gerade nicht da. Schau später noch einmal vorbei.</p></header></div>
