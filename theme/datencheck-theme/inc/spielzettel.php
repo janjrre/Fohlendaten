@@ -617,6 +617,15 @@ function dct_zettel_blaettern( $z, $unten = false ) {
 	return '<nav class="blaettern" aria-label="' . ( $unten ? 'Spiele, unten' : 'Spiele' ) . '">' . $html . '</nav>';
 }
 
+/** Wohin es nach einem Spiel zuerst weitergeht, für dct_wege(). */
+function dct_zettel_wege( $z ) {
+	if ( ! dct_zettel_alt( $z ) ) {
+		return array_filter( array( dct_spieltag_weg( $z ) ) );
+	}
+	$zeit = isset( dct_mannschaft_schnitte()[ $z['jahr'] ] ) ? dct_spielzeit_url( $z['jahr'] ) : '';
+	return array( array( $zeit ? $zeit . '#z-mannschaft' : '', 'Gladbachs Kader ' . dct_zeit_name( $z['jahr'] ) ), array( dct_zufall_url(), 'Irgendein anderes Spiel seit 1965', 'nofollow' ) );
+}
+
 /* ---------- Adressen ---------- */
 
 add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'spielzettel' ) ) );

@@ -289,5 +289,5 @@ function dct_heft_kachel() {
 		$y    = intdiv( $i, 4 ) * 45;
 		$svg .= '<rect class="' . ( 7 === $i ? 'ist-s' : 'ist-weiss' ) . '" x="' . $x . '" y="' . $y . '" width="38" height="43"/>';
 	}
-	return $svg;
+	return '<svg class="silhouette" viewBox="0 0 158 88" aria-hidden="true" focusable="false">' . $svg . '</svg>';
 }

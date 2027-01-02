@@ -207,7 +207,7 @@ function dct_gladbacher_besonderes( $e, $s, $anzahl = 4 ) {
 	if ( 'Mönchengladbach' === $e['o'] ) {
 		$rein( 57, 'ort', 'Von hier', 'Einer von ' . dct_zahlwort( count( $ort ) ) . ' Gladbachern, die in Mönchengladbach zur Welt kamen.' );
 	} elseif ( count( $ort ) > 1 && count( $ort ) < 10 ) {
-		$rein( 53 - count( $ort ) + ( $land ? 8 : 0 ), 'ort', $e['o'], 'Auch ' . dct_gladbacher_namen( $ort, $id ) . ( 2 === count( $ort ) ? ' wurde' : ' wurden' ) . ' hier geboren.' );
+		$rein( 53 - count( $ort ) + ( $land ? 8 : 0 ), 'ort', 'Aus ' . $e['o'], 'Auch ' . dct_gladbacher_namen( $ort, $id ) . ( 2 === count( $ort ) ? ' wurde' : ' wurden' ) . ' hier geboren.' );
 	}
 	$tag = 10 === strlen( $e['g'] ) && ! in_array( $id, $l['tag'][''] ?? array(), true ) ? array_diff( $l['tag'][ substr( $e['g'], 5 ) ] ?? array(), array( $id ) ) : array();
 	if ( $tag ) {

@@ -39,7 +39,7 @@ function dct_kategorie( $kurz ) {
 function dct_fotos_vorladen( $beitraege ) {
 	$ids = array();
 	foreach ( array_filter( (array) $beitraege, fn( $p ) => $p instanceof WP_Post ) as $p ) {
-		foreach ( array( 'foto', 'foto_2', 'vergleich', 'kapitel' ) as $feld ) {
+		foreach ( array( 'foto', 'foto_2', 'foto_3', 'vergleich', 'kapitel' ) as $feld ) {
 			$ids = array_merge( $ids, preg_split( '/\s*[|\r\n]\s*/', trim( (string) get_post_meta( $p->ID, 'fd_' . $feld, true ) ) ) ?: array() );
 		}
 	}

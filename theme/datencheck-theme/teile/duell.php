@@ -65,20 +65,22 @@ $dct_blatt = function ( $ort ) use ( $dct_alle, $dct_stelle ) {
 	<?php if ( $dct_n > 2 ) : ?>
 	<section class="zeit__auf" aria-label="Auffällig"><ul><?php foreach ( dct_duell_auffaellig( $dct_spiele ) as $dct_a ) : ?><li><b><?php echo esc_html( $dct_a[0] ); ?></b><p><strong><?php echo esc_html( $dct_a[1] ); ?></strong><span><?php echo dct_mit_spielen( $dct_a[2] ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?></span></p></li><?php endforeach; ?></ul></section>
 	<?php endif; ?>
+	<section class="gegen__alle archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
+		<details<?php echo $dct_n < 9 ? ' open' : ''; ?>>
+			<summary><?php echo esc_html( dct_alle( $dct_n, 'Ligaspiel', 'Ligaspiele' ) . ( 1 === $dct_n ? '' : ' als Liste' ) ); ?></summary>
+			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_t ) : $dct_p = $dct_storys[ dct_tag( $dct_t['datum'] ) ] ?? null; $dct_u = dct_zettel_am( $dct_t['datum'] ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>" id="d-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php if ( $dct_u ) : ?><a class="gegen__weg" href="<?php echo esc_url( $dct_u ); ?>"><?php endif; ?><?php echo $dct_t['heim'] ? 'zu Hause' : 'auswärts'; ?><small><?php echo esc_html( $dct_text( $dct_t ) ); ?></small><?php echo $dct_u ? '</a>' : ''; ?><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php endif; ?></p></li><?php endforeach; ?></ol>
+		</details>
+	</section>
+	<?php $dct_pokal = dct_pokal_duelle( $dct_name ); echo $dct_pokal; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 	<?php if ( $dct_dazu ) : ?>
 	<section class="gegen__dazu" aria-labelledby="d-dazu">
 		<h2 class="ueberschrift" id="d-dazu">Dazu im Blog</h2>
 		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
-		<?php dct_fotozeile( $dct_dazu ); ?>
 	</section>
 	<?php endif; ?>
-	<?php $dct_pokal = dct_pokal_duelle( $dct_name ); echo $dct_pokal; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-	<section class="gegen__alle archiv__liste zeit__spiele" aria-label="Alle Spiele als Liste">
-		<details<?php echo $dct_n < 9 ? ' open' : ''; ?>>
-			<summary><?php echo esc_html( dct_alle( $dct_n, 'Ligaspiel', 'Ligaspiele' ) . ( 1 === $dct_n ? '' : ' als Liste' ) ); ?></summary>
-			<ol reversed><?php foreach ( array_reverse( $dct_spiele, true ) as $dct_i => $dct_t ) : $dct_p = $dct_storys[ dct_tag( $dct_t['datum'] ) ] ?? null; $dct_u = dct_zettel_am( $dct_t['datum'] ); ?><li class="ist-<?php echo esc_attr( dct_duell_art( $dct_t ) ); ?>" id="d-<?php echo (int) $dct_i; ?>"><b><?php echo (int) $dct_t['tore'] . ':' . (int) $dct_t['gegen']; ?></b><p><?php echo $dct_t['heim'] ? 'zu Hause' : 'auswärts'; ?><small><?php echo esc_html( $dct_text( $dct_t ) ); ?></small><?php if ( $dct_p ) : ?><a class="pfeil" href="<?php echo esc_url( get_permalink( $dct_p ) ); ?>"><?php echo esc_html( dct_kurztitel( $dct_p ) ); ?></a><?php elseif ( $dct_u ) : ?><a class="pfeil" href="<?php echo esc_url( $dct_u ); ?>">Zum Spielzettel</a><?php endif; ?></p></li><?php endforeach; ?></ol>
-		</details>
+	<div class="gegen__fuss">
 		<p class="klein"><?php echo $dct_pokal ? 'Alles aus Gladbacher Sicht.' : 'Aus Gladbacher Sicht. Im Pokal und in Europa trafen sich beide seit 1965 nie.'; ?><?php echo array_filter( $dct_spiele, fn( $s ) => $s['tore'] > 0 && ! dct_archiv_wer( $s ) ) ? ' Stehen keine Torschützen dabei, fehlen sie in der Quelle.' : ''; ?><?php echo 'Duisburg' === $dct_name ? ' Der MSV hieß bis Anfang 1967 Meidericher SV.' : ''; ?> <?php echo dct_archiv_quelle() . ( $dct_pokal ? ' ' . dct_pokal_quelle() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
-	</section>
+		<?php dct_fotozeile( $dct_dazu ); ?>
+	</div>
 	<?php echo $dct_blatt( 'unten' ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

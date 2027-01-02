@@ -145,18 +145,16 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<section class="neu" aria-labelledby="z-dazu">
 		<h2 class="ueberschrift" id="z-dazu">Dazu im Blog</h2>
 		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
-		<?php dct_fotozeile( $dct_dazu ); ?>
 	</section>
 	<?php endif; ?>
 	<div class="zettel__fuss">
 		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
-		<?php if ( $dct_alt && isset( dct_mannschaft_schnitte()[ $dct_z['jahr'] ] ) && dct_spielzeit_url( $dct_z['jahr'] ) ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_spielzeit_url( $dct_z['jahr'] ) . '#z-mannschaft' ); ?>"><?php echo esc_html( 'Gladbachs Kader ' . dct_zeit_name( $dct_z['jahr'] ) ); ?></a></p><?php endif; ?>
-		<?php if ( $dct_alt ) : ?><p><a class="pfeil" href="<?php echo esc_url( dct_zufall_url() ); ?>" rel="nofollow">Irgendein anderes Spiel seit 1965</a></p><?php else : ?><?php echo dct_spieltag_weg( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><?php endif; ?>
 		<?php if ( $dct_fertig ) : ?>
 		<p class="klein"><?php echo ( $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : '' ) . dct_zettel_quelle( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?></p>
 		<?php else : ?>
 		<p class="klein"><?php echo $dct_z['lauf'] ? 'Die Nachspielzeit zählt bei den Minuten nicht mit. ' : ''; ?><?php echo null === $dct_z['lauf'] ? 'Die Torfolge fehlt in der Quelle' . ( $dct_z['zeit'] > time() - 2 * DAY_IN_SECONDS ? ' noch. ' : '. ' ) : ''; ?>Tore und Tabelle: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_tab ? ' Rechnung: Fohlendaten.' : ''; ?></p>
 		<?php endif; ?>
+		<?php dct_fotozeile( $dct_dazu ); ?>
 	</div>
 	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

@@ -421,7 +421,7 @@ $pruefe( 'Kleine Porträts: jedes mit Fotograf, Lizenz und Quelle', array( array
 $l_kurz  = array_key_first( dct_lager() );
 $l_feld  = '';
 $l_setze = function ( $wert, $id, $feld ) use ( &$l_feld ) {
-	return 'fd_foto' === $feld ? array( $l_feld ) : $wert;
+	return 'fd_foto' === $feld || ( 'fd_foto_3' === $feld && $l_feld ) ? array( $l_feld ) : $wert;
 };
 add_filter( 'get_post_metadata', $l_setze, 10, 3 );
 $l_post  = get_posts( array( 'numberposts' => 1 ) )[0];
@@ -432,6 +432,12 @@ foreach ( $l_kurz ? array( "$l_kurz | 40% 30%", "$l_kurz | 4% 40% | unten | 70% 
 $l_feld = $l_kurz;
 $l_karte = $l_kurz ? dct_tb_beitrag( $l_post ) : null;
 $pruefe( 'Fotolager: Kürzel gelten im Feld „Foto“', array( $l_ist, $l_karte ? str_contains( $l_karte['fuss'], rtrim( dct_lager()[ $l_kurz ]['t'], '.' ) ) : true ), array( $l_kurz ? array( array( $l_kurz, '40% 30%', false, '' ), array( $l_kurz, '4% 40%', true, '70% 40%' ), null ) : array(), true ) );
+// Das dritte Foto in einem Datencheck steht vor dem genannten Absatz, ohne einen solchen gar nicht.
+$l_drei = array();
+foreach ( $l_kurz ? array( "$l_kurz | 60% 12% | Zwei kommt", "$l_kurz | 60% 12% | Fehlt", $l_kurz ) : array() as $l_feld ) {
+	$l_drei[] = preg_replace( '#<figure class="bild .*?<img[^>]*--ausschnitt:60% 12%[^>]*>.*?</figure>#s', '[Foto]', dct_zweites_foto( $l_post, '<h2>A</h2><p>Eins</p><h2>B</h2><p>Zwei kommt</p><h2>C</h2><p>Drei</p>', 'foto_3' ) );
+}
+$pruefe( 'Datencheck: Das dritte Foto steht nur vor dem genannten Absatz', array_map( fn( $x ) => substr_count( $x, '[Foto]<p>Zwei' ) . substr_count( $x, '<figure' ), $l_drei ), $l_kurz ? array( '10', '00', '00' ) : array() );
 remove_filter( 'get_post_metadata', $l_setze, 10 );
 // Große Seiten: Zwischenüberschriften sind Überschriften, das Zitat steht nur einmal groß, Nummern im Hinweis lassen sich antippen.
 $g_text = array();
@@ -446,6 +452,10 @@ $pruefe( 'Geschichten: Zwischenüberschriften und Zitate stehen richtig', $g_tex
 $g_lang = str_repeat( 'Wort ', 60 );
 $g_kurz = fn( ...$text ) => dct_gladbacher_zitat( array( 'text' => $text, 'zitat' => array( 0, 'So war das.', '' ) ) )[0];
 $pruefe( 'Ohne Zwischenüberschriften steht das Zitat vor seinem Absatz, zu nah eine Lücke höher, sonst am Anfang', array( $g_kurz( $g_lang, $g_lang, $g_lang . 'So war das.', $g_lang ), $g_kurz( $g_lang, $g_lang, 'So war das.', $g_lang ), $g_kurz( $g_lang . 'So war das.', $g_lang, $g_lang ) ), array( 2, 1, 0 ) );
+$pruefe( 'Zitat: Steht niemand dabei, hat es der Spieler selbst gesagt', str_contains( dct_gladbacher_zitat( array( 'text' => array( $g_lang, $g_lang . 'So war das.' ), 'zitat' => array( 0, 'So war das.', '' ) ), -1, 'Anton Test' )[1], 'Anton Test' ), true );
+// Kein Foto steht auf der Startseite zweimal, auch nicht einmal ganz und einmal als Ausschnitt.
+$g_kull = implode( ' ', array_map( fn( $p ) => dct_foto( $p ) ? dct_nachweis( dct_foto( $p )[0] ) : '', dct_kull_geschichten() ) );
+$pruefe( 'Startseite: Die großen Gesichter zeigen kein Foto aus den Kull-Geschichten', array_filter( dct_gladbacher_heute( 2 ), fn( $k ) => str_contains( $g_kull, str_replace( '_(cropped).jpg', '', basename( dct_lager()[ $k ]['q'] ) ) ) ), array() );
 $heute = dct_gladbacher_heute();
 $pruefe( 'Alle Gladbacher: oben höchstens vier große Seiten, jede mit einem Foto von ihm allein', count( $heute ) <= 4 && array() === array_filter( $heute, fn( $k, $id ) => array( (string) $id ) !== array_map( 'strval', dct_lager()[ $k ]['wer'] ) || ! dct_gladbacher_gross( $id ), ARRAY_FILTER_USE_BOTH ), true );
 $pruefe( 'Hinweiskasten: Nummern und Adressen lassen sich antippen, Jahre und Uhrzeiten nicht', str_replace( "\u{a0}", ' ', dct_gladbacher_hinweis( 'Unter 0800 1110111 oder 116123, im Chat auf telefonseelsorge.de. Seit 2010 von 9 bis 12 Uhr unter 0241 8036777.' ) ), "<aside class=\"mann__hinweis\" aria-label=\"Hinweis\"><p>Unter <a href=\"tel:08001110111\">0800 1110111</a> oder <a href=\"tel:116123\">116123</a>, im Chat auf <a href=\"https://telefonseelsorge.de/\" rel=\"noopener\">telefonseelsorge.de</a>. Seit 2010 von 9 bis 12 Uhr unter <a href=\"tel:02418036777\">0241 8036777</a>.</p></aside>" );

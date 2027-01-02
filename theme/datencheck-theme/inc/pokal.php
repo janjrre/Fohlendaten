@@ -275,10 +275,10 @@ function dct_pokal_duelle( $name ) {
 	usort( $spiele, fn( $a, $b ) => $b['datum'] <=> $a['datum'] );
 	foreach ( $spiele as $s ) {
 		$zeile = dct_pokal_geschichten()[ dct_tag( $s['datum'] ) ] ?? null;
-		$url   = $zeile ? '' : dct_pokal_zettel_url( $s );
-		$html .= '<li class="ist-' . ( $s['elfer'] ? ( $s['elfer'][0] > $s['elfer'][1] ? 's' : 'n' ) : dct_duell_art( $s ) ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . esc_html( dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] )
+		$url   = dct_pokal_zettel_url( $s );
+		$html .= '<li class="ist-' . ( $s['elfer'] ? ( $s['elfer'][0] > $s['elfer'][1] ? 's' : 'n' ) : dct_duell_art( $s ) ) . '"><b>' . (int) $s['tore'] . ':' . (int) $s['gegen'] . '</b><p>' . ( $url ? '<a class="gegen__weg" href="' . esc_url( $url ) . '">' : '' ) . esc_html( dct_pokal_name( $s['wett'] ) . ', ' . $s['runde'] )
 			. '<small>' . esc_html( dct_pokal_wo( $s ) . ', ' . preg_replace( '/ (?=\d{4}$)/', "\u{a0}", dct_pokal_tag( $s ) ) . ( $s['elfer'] ? ', ' . $s['elfer'][0] . ':' . $s['elfer'][1] . ' im Elfmeterschießen' : ( $s['lang'] ? ', nach Verlängerung' : '' ) ) . ( $s['hinweis'] ? '. ' . ucfirst( $s['hinweis'] ) : '' ) ) . '</small>'
-			. ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : ( $url ? '<a class="pfeil" href="' . esc_url( $url ) . '">Zum Spielzettel</a>' : '' ) ) . '</p></li>';
+			. ( $url ? '</a>' : '' ) . ( $zeile ? '<a class="pfeil" href="' . esc_url( get_permalink( $zeile ) ) . '">' . esc_html( dct_kurztitel( $zeile ) ) . '</a>' : '' ) . '</p></li>';
 	}
 	$summe = array_sum( $runden );
 	// Im DFB-Pokal gab es nach einem Remis früher ein zweites Spiel. Dann stehen in der Liste mehr Spiele als Duelle.

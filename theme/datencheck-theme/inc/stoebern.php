@@ -85,9 +85,9 @@ function dct_regale() {
 		'archiv' => array(
 			'jedes-spiel',
 			'geschichte',
-			'Spieler, Trainer, Gegner' => array( 'gladbacher', 'sammelalbum', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager', 'schiedsrichter', 'duelle' ),
-			'Spiele'                   => array( 'rekorde', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'deine-spiele', 'geburtstag' ),
-			'Jahre und Pokale'         => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'fotos' ),
+			'Spieler und Trainer' => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
+			'Spiele und Gegner'   => array( 'rekorde', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter', 'deine-spiele' ),
+			'Jahre und Bilder'    => array( 'spielzeiten', 'saisonschal', 'pokal', 'grosse-abende', 'frauen', 'geburtstag', 'sammelalbum', 'fotos' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
 		'raten'  => array( 'raetsel', 'tippspiel', 'quiz', 'begriffe' ),
@@ -106,7 +106,8 @@ function dct_im_regal( ...$regale ) {
 }
 
 /**
- * Auftakt des Archivs: der Name, die Suche, eine Wand mit Gesichtern und was alles da ist. Zwei Gladbacher sind heute groß, morgen andere.
+ * Auftakt des Archivs und was alles da ist. Auf der Startseite mit einer Wand aus Gesichtern, zwei Gladbacher sind heute groß, morgen andere.
+ * Auf der eigenen Seite steht dort die Suche, sonst sähen beide am Handy gleich aus.
  *
  * @param string $ebene h2 auf der Startseite, h1 auf der eigenen Seite.
  */
@@ -119,7 +120,7 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 		'spielzeiten' => array( count( dct_spielzeit_jahre() ), 'Spielzeiten' ),
 		'trainer'     => array( count( array_unique( array_merge( array_column( dct_trainer_liste(), 0 ), ...array_column( dct_vorzeit_baenke(), 'wer' ) ) ) ), 'Trainer' ),
 		'duelle'      => array( count( dct_duell_vereine() ), 'Gegner' ),
-		'fotos'       => array( count( dct_album() ), 'Fotos' ),
+		'sammelalbum' => array( dct_sammel_da( dct_sammel_plaetze() ), 'Klebebilder' ),
 	);
 	$zahlen = '';
 	foreach ( $da as $slug => $z ) {
@@ -128,27 +129,30 @@ function dct_archiv_auftakt( $ebene = 'h2' ) {
 	if ( ! $seite || '' === $zahlen ) {
 		return '';
 	}
-	$gross    = dct_gladbacher_heute( 2 );
+	$eigen    = 'h1' === $ebene;
+	$gross    = $eigen ? array() : dct_gladbacher_heute( 2 );
 	$gross    = 2 === count( $gross ) ? $gross : array();
 	$gesichter = $gross ? dct_archiv_gesichter( 56, array_keys( $gross ) ) : array();
 	$wand     = '';
 	foreach ( count( $gesichter ) > 55 ? $gross : array() as $id => $k ) {
-		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw', dct_gladbacher_blick( $k ), 'h1' === $ebene ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
+		$wand .= '<li><a href="' . esc_url( dct_gladbacher_url( $id ) ) . '">' . dct_foto_html( $k, '(min-width:960px) 25vw, 50vw', dct_gladbacher_blick( $k ) ) . '<span><b>' . esc_html( dct_gladbacher()[ $id ]['n'] ) . '</b> <small>' . esc_html( dct_gladbacher_texte()[ $id ]['satz'] ?? '' ) . '</small></span></a></li>';
 	}
 	// Die kleinen Gesichter sind zum Antippen da. Wer mit der Tastatur kommt, nimmt die Zahl darunter und findet dort alle Namen.
 	$wand = $wand ? '<div class="halle__wand"><ul role="list">' . $wand . '</ul>' . implode( '', array_map( fn( $id, $bild ) => '<a href="' . esc_url( dct_gladbacher_url( $id ) ) . '" title="' . esc_attr( dct_gladbacher()[ $id ]['n'] ) . '" tabindex="-1" aria-hidden="true">' . $bild . '</a>', array_keys( $gesichter ), $gesichter ) ) . '</div>' : '';
 	ob_start();
-	get_search_form( array( 'aria_label' => 'Im Archiv suchen', 'frage' => 'Spieler, Gegner oder Saison suchen' ) );
-	$beispiel = fn( $wort ) => '<a href="' . esc_url( add_query_arg( 's', rawurlencode( $wort ), home_url( '/' ) ) ) . '" rel="nofollow">' . esc_html( $wort ) . '</a>';
-	$suche    = ob_get_clean() . '<p class="halle__beispiele">Etwa ' . $beispiel( 'Netzer' ) . ', ' . $beispiel( '1976/77' ) . ' oder ' . $beispiel( 'Inter Mailand' ) . '</p>';
-	$fuss = '';
-	if ( $wand ) {
-		ob_start();
-		dct_fotozeile_zu( $gross );
-		$album = dct_seite_url( 'sammelalbum' );
-		$fuss  = '<div class="halle__fuss">' . ( $album ? '<p><a class="pfeil" href="' . esc_url( $album ) . '">Alle Gesichter im Sammelalbum</a>' . ( 'h1' === $ebene ? '' : ' <a class="pfeil" href="' . esc_url( get_permalink( $seite ) ) . '">Das ganze Archiv</a>' ) . '</p>' : '' ) . ob_get_clean() . '</div>';
+	if ( $eigen ) {
+		$beispiel = fn( $wort ) => '<a href="' . esc_url( add_query_arg( 's', rawurlencode( $wort ), home_url( '/' ) ) ) . '" rel="nofollow">' . esc_html( $wort ) . '</a>';
+		get_search_form( array( 'aria_label' => 'Im Archiv suchen', 'frage' => 'Spieler, Gegner oder Saison suchen' ) );
+		echo '<p class="halle__beispiele">Etwa ' . $beispiel( 'Netzer' ) . ', ' . $beispiel( '1976/77' ) . ' oder ' . $beispiel( 'Inter Mailand' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped
 	}
-	$name = 'h1' === $ebene ? esc_html( get_the_title( $seite ) ) : '<a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a>';
+	$suche = ob_get_clean();
+	ob_start();
+	if ( $wand ) {
+		dct_fotozeile_zu( $gross );
+	}
+	$fuss = ob_get_clean();
+	$fuss = $eigen ? '' : '<div class="halle__fuss"><p><a class="knopf" href="' . esc_url( get_permalink( $seite ) ) . '">Ins Archiv</a></p>' . $fuss . '</div>';
+	$name = $eigen ? esc_html( get_the_title( $seite ) ) : '<a href="' . esc_url( get_permalink( $seite ) ) . '">' . esc_html( get_the_title( $seite ) ) . '</a>';
 	return '<section class="halle" aria-labelledby="halle-titel"><div class="halle__oben"><' . $ebene . ' id="halle-titel">' . $name . '</' . $ebene . '><div><p>Wer hier spielte, wie es ausging und wo Gladbach am Ende stand: Hier kannst du alles nachschlagen. Und es kommt laufend etwas dazu.</p>' . $suche . '</div></div>'
 		. $wand . '<ul class="halle__zahlen">' . $zahlen . '</ul>' . $fuss . '</section>';
 }
@@ -347,6 +351,9 @@ function dct_werkzeug_bild( $slug ) {
 		case 'begriffe':
 			$svg = '<text x="80" y="82" class="gross">xG</text>';
 			break;
+		case 'zufall':
+			$svg = '<text x="80" y="82" class="gross">?:?</text>';
+			break;
 	}
 	// Linien sitzen zwei Einheiten vom Rand. Ohne den Rand schließen sie bündig mit dem Text ab.
 	return '<svg viewBox="' . ( str_contains( $svg, 'class="hilfe" d="M2 ' ) ? '2 0 156 90' : '0 0 160 90' ) . '" aria-hidden="true" focusable="false">' . $svg . '</svg>';
@@ -521,7 +528,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 		return '';
 	}
 	$text = fn( $w ) => '<h3><a href="' . esc_url( $w['url'] ) . '">' . esc_html( $w['name'] ) . '</a></h3><p>' . esc_html( dct_werkzeug_fund( $w ) ) . '</p>';
-	$zeile = fn( $w ) => '<li>' . $text( $w ) . '</li>';
+	$zeile = fn( $w ) => '<li class="regal__zeile"><div>' . $text( $w ) . '</div><div class="regal__bild stoeber stoeber--' . ( 'hell' === $art ? 'dunkel' : esc_attr( $art ) ) . '">' . dct_werkzeug_bild( $w['slug'] ) . '</div></li>';
 	// Groß mit Bild, das Fotoalbum mit dem Foto des Tages.
 	$kachel = function ( $oben ) use ( $text, $art ) {
 		$foto = 'fotos' === $oben['slug'] ? dct_album_heute() : 0;
@@ -551,7 +558,7 @@ function dct_stoebern_regal( $titel, $art, $welche, $dazu_li = '', $gross = 1 ) 
 function dct_stoebern_zufall() {
 	$url = dct_zufall_url();
 	$n   = $url ? array_sum( array_map( fn( $z ) => count( dct_zettel_frueher( $z[0], false ) ), dct_archiv()['zeiten'] ) ) : 0;
-	return $n ? '<li><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen zwischen 1965 und ' . ( max( array_column( dct_archiv()['zeiten'], 0 ) ) + 1 ) . ' aus, mit allen Toren und wer wann vorn lag.' ) . '</p></li>' : '';
+	return $n ? '<li class="regal__zeile"><div><h3><a href="' . esc_url( $url ) . '" rel="nofollow">Irgendein Spiel</a></h3><p>' . esc_html( 'Der Zufall sucht eins von ' . number_format( $n, 0, ',', '.' ) . ' Spielen zwischen 1965 und ' . ( max( array_column( dct_archiv()['zeiten'], 0 ) ) + 1 ) . ' aus, mit allen Toren und wer wann vorn lag.' ) . '</p></div><div class="regal__bild stoeber stoeber--gruen">' . dct_werkzeug_bild( 'zufall' ) . '</div></li>' : '';
 }
 
 /**

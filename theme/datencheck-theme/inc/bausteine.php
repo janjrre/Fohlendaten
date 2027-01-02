@@ -371,7 +371,7 @@ function dct_vergleich( $post ) {
  */
 function dct_fotos( $post ) {
 	$v = dct_vergleich( $post );
-	return array_unique( array_filter( array_merge( array( dct_foto( $post )[0] ?? 0, dct_foto( $post, 'foto_2' )[0] ?? 0 ), $v ? $v['bilder'] : array(), array_column( array_merge( ...array_values( dct_chronik_feld( $post, true ) ) ), 0 ) ) ) );
+	return array_unique( array_filter( array_merge( array( dct_foto( $post )[0] ?? 0, dct_foto( $post, 'foto_2' )[0] ?? 0, dct_foto( $post, 'foto_3' )[0] ?? 0 ), $v ? $v['bilder'] : array(), array_column( array_merge( ...array_values( dct_chronik_feld( $post, true ) ) ), 0 ) ) ) );
 }
 
 /**
@@ -630,7 +630,9 @@ function dct_wege_dazu() {
 	if ( ! isset( $dazu[ $slug ] ) || ( 'duelle' === $slug && dct_duell_gewaehlt() ) || ( 'spieler' === $slug && dct_spieler_gewaehlt() ) || ( 'gladbacher' === $slug && dct_gladbacher_gewaehlt() ) || ( 'trainer' === $slug && dct_bank_gewaehlt() ) || ( 'schiedsrichter' === $slug && dct_pfeife_gewaehlt() ) || ( 'spielzeiten' === $slug && dct_spielzeit_gewaehlt() ) ) {
 		return '';
 	}
-	$html = dct_wege( array_slice( array_filter( array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ), fn( $w ) => $w[0] ), 0, 3 ) );
+	// Auf der Seite eines Spiels geht es zuerst zum Kader von damals, zu einem anderen Spiel oder zum Rest des Spieltags.
+	$wege = array_merge( $z ? dct_zettel_wege( $z ) : array(), array_map( fn( $s ) => array( dct_seite_url( $s ), $texte[ $s ] ), $dazu[ $slug ] ) );
+	$html = dct_wege( array_slice( array_filter( $wege, fn( $w ) => $w[0] ), 0, 3 ) );
 	return $html ? '<nav class="dazu' . ( in_array( $slug, array( 'zu-hause', 'auswaerts', 'deine-elf', 'fotos', 'geschichte', 'gladbacher', 'jedes-spiel', 'quiz', 'raetsel', 'spielzeiten' ), true ) ? ' dazu--dunkel' : '' ) . '" aria-label="Mehr zum Stöbern">' . $html . '</nav>' : '';
 }
 

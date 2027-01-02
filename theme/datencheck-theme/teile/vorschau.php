@@ -93,12 +93,12 @@ $dct_tafel = $dct_c ? $dct_tafel : '';
 	<section class="neu" aria-labelledby="z-dazu">
 		<h2 class="ueberschrift" id="z-dazu">Dazu im Blog</h2>
 		<?php foreach ( $dct_dazu as $dct_p ) { dct_zeile( $dct_p, 'h3' ); } ?>
-		<?php dct_fotozeile( $dct_dazu ); ?>
 	</section>
 	<?php endif; ?>
 	<div class="zettel__fuss">
-		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ) . dct_spieltag_weg( $dct_z ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text, der Rest ist in der Funktion escaped ?>
+		<?php echo str_replace( 'Beitrag teilen', 'Spielzettel teilen', dct_teilen() ); // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>
 		<p class="klein"><?php echo $dct_c ? 'Die Chancen kommen aus den Ergebnissen dieser und der vorigen Saison. Verletzte und Neuzugänge kennt die Rechnung nicht. ' . esc_html( dct_vorschau_probe( $dct_c['genau'] ) . ' ' ) : ''; ?>Nach dem Abpfiff stehen hier die Tore und wer wann vorn lag. <?php echo dct_fernsehen( $dct_z ) && ! $dct_z['pokal'] ? dct_fernsehen_quelle() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- fester Text ?>Ergebnisse: <a href="https://www.openligadb.de/" rel="noopener">OpenLigaDB</a>, Lizenz <a href="https://www.openligadb.de/lizenz" rel="license noopener">ODbL&nbsp;1.0</a>.<?php echo $dct_c ? ' Rechnung: Fohlendaten.' : ''; ?></p>
+		<?php dct_fotozeile( $dct_dazu ); ?>
 	</div>
 	<?php echo dct_zettel_blaettern( $dct_z, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
 </main>

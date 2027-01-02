@@ -12,7 +12,7 @@
 		const i = +regler.value, [ dfb, europa ] = jahre[ i ].querySelectorAll( 'div' ), name = jahre[ i ].querySelector( 'h3' ).textContent, link = jahre[ i ].querySelector( 'h3 a' ), weiter = $( '[data-link]' );
 		feld.style.setProperty( '--i', i );
 		saeulen.forEach( ( s, n ) => s.classList.toggle( 'ist-da', n === i ) );
-		$( '[data-jahr]' ).textContent = $( '.jahre__da' ).textContent = name;
+		$( '[data-jahr]' ).textContent = name;
 		$( '[data-dfb]' ).innerHTML = dfb.querySelector( 'p' ).innerHTML;
 		$( '[data-wett]' ).textContent = europa ? europa.querySelector( 'small' ).textContent : 'Europa';
 		$( '[data-europa]' ).innerHTML = europa ? europa.querySelector( 'p' ).innerHTML : 'Nicht dabei';

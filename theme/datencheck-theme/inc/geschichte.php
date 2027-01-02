@@ -153,19 +153,20 @@ const DCT_ABSCHNITTE = '~(?=<div\b[^>]*\bis-style-kasten\b)(<div\b[^>]*>(?:[^<]+
 
 /**
  * Datenchecks: Das zweite Foto steht vor dem Absatz, dessen Anfang im Feld genannt ist, sonst in der Mitte des Beitrags vor einer Zwischenüberschrift.
+ * Ein drittes gibt es nur mit einem solchen Absatz.
  */
-function dct_zweites_foto( $post, $inhalt ) {
-	$foto = dct_foto( $post, 'foto_2' );
+function dct_zweites_foto( $post, $inhalt, $feld = 'foto_2' ) {
+	$foto = dct_foto( $post, $feld );
 	if ( ! $foto || (int) get_query_var( 'page' ) > 1 ) {
 		return $inhalt;
 	}
-	$bild = '<figure class="bild bild--foto' . dct_foto_format( $foto[0], true ) . '">' . dct_foto_html( $foto[0], 'text' ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
-	$ort  = dct_feld_teile( $post, 'foto_2', 3 )[2];
+	list( , $blick, $ort ) = dct_feld_teile( $post, $feld, 3 );
+	$bild = '<figure class="bild bild--foto' . dct_foto_format( $foto[0], true ) . '">' . dct_foto_html( $foto[0], 'text', $blick ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
 	if ( $ort !== '' && preg_match( '~<p[^>]*>\s*' . preg_quote( $ort, '~' ) . '~u', $inhalt, $f, PREG_OFFSET_CAPTURE ) ) {
 		return substr_replace( $inhalt, $bild, $f[0][1], 0 );
 	}
 	$teile = preg_split( DCT_ABSCHNITTE, $inhalt );
-	if ( ! $teile || count( $teile ) < 4 ) {
+	if ( 'foto_2' !== $feld || ! $teile || count( $teile ) < 4 ) {
 		return $inhalt;
 	}
 	array_splice( $teile, intdiv( count( $teile ), 2 ), 0, array( $bild ) );

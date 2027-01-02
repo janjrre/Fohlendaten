@@ -231,11 +231,11 @@ function dct_spieltag_beschreibung( $d ) {
 
 /* ---------- Blättern ---------- */
 
-/** Vom Spielzettel zum ganzen Spieltag, nur in der laufenden Liga. */
+/** Vom Spielzettel zum ganzen Spieltag als Weg für dct_wege(), nur in der laufenden Liga, sonst null. */
 function dct_spieltag_weg( $z ) {
 	$nr  = $z['pokal'] || dct_zettel_alt( $z ) ? 0 : (int) ( $z['nummer'] ?? 0 );
 	$url = $nr && dct_liga( true ) ? dct_spieltag_url( $nr ) : '';
-	return $url ? '<p><a class="pfeil" href="' . esc_url( $url ) . '">Der ganze ' . $nr . '. Spieltag</a></p>' : '';
+	return $url ? array( $url, 'Der ganze ' . $nr . '. Spieltag' ) : null;
 }
 
 function dct_spieltag_blaettern( $nr, $unten = false ) {

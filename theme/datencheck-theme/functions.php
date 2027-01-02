@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.128.0' );
+define( 'DCT_VERSION', '4.129.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -380,7 +380,7 @@ add_filter( 'the_content', function ( $inhalt ) {
 	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || dct_ist_kull( get_post() ) ) {
 		return $inhalt;
 	}
-	return dct_grafik_vorn( get_post(), dct_zweites_foto( get_post(), $inhalt ) );
+	return dct_grafik_vorn( get_post(), dct_zweites_foto( get_post(), dct_zweites_foto( get_post(), $inhalt ), 'foto_3' ) );
 }, 31 );
 
 // Kleinere Fassungen der Fotos etwas stärker komprimieren, am Handy fällt das nicht auf.

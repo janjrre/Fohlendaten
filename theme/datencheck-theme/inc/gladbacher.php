@@ -75,13 +75,15 @@ function dct_gladbacher_gross( $id ) {
  *
  * Er bleibt immer in seinem eigenen Abschnitt, sonst bezieht man ihn auf die falsche Geschichte. Am liebsten steht er dort zwischen zwei Absätzen,
  * gut 300 Zeichen von seiner Stelle weg, sonst am Anfang oder Ende des Abschnitts, je nachdem, was weiter weg ist. Vorgelesen wird er nur an
- * seiner Stelle im Text. $foto ist die Zeile, vor der ein Foto steht.
+ * seiner Stelle im Text. $foto ist die Zeile, vor der ein Foto steht, $name sein Name: Wer spricht, steht immer darunter.
  *
  * Kurze Texte haben keine Zwischenüberschriften und erzählen trotzdem mehrere Geschichten. Dort steht er direkt vor seinem Absatz,
  * liegen dann keine 150 Zeichen dazwischen, eine Lücke höher, notfalls ganz am Anfang.
  */
-function dct_gladbacher_zitat( $t, $foto = -1 ) {
+function dct_gladbacher_zitat( $t, $foto = -1, $name = '' ) {
 	list( , $zitat, $von ) = array_values( (array) ( $t['zitat'] ?? array() ) ) + array( 0, '', '' );
+
+	$von = $von ? $von : $name;
 
 	$text  = array_values( (array) ( $t['text'] ?? array() ) );
 	$kopf  = array_keys( array_filter( $text, fn( $a ) => str_starts_with( $a, '### ' ) ) );
@@ -107,8 +109,11 @@ function dct_gladbacher_zitat( $t, $foto = -1 ) {
 	}
 	$wahl   = $mitten ? $mitten : ( $ohne && max( $ohne ) >= 200 ? $ohne : $weit );
 	$ort    = $nah ? (int) array_key_last( $nah ) : (int) array_search( max( $wahl ), $wahl, true );
-	// Zwischen Überschrift und Text reißt der Satz beides auseinander. Darüber trennt er die Abschnitte.
-	if ( $ab && $ort === $ab && $ab - 1 !== $foto && ! str_starts_with( $text[ $ab - 1 ], '### „' ) ) {
+	// Zwischen Überschrift und Text reißt der Satz beides auseinander. Besser weiter unten, anderthalb Zeilen Abstand reichen. Sonst steht er darüber und trennt die Abschnitte.
+	$unten = $ab && $ort === $ab ? array_filter( $ohne, fn( $w, $i ) => $i > $ab && $w >= 80, ARRAY_FILTER_USE_BOTH ) : array();
+	if ( $unten ) {
+		$ort = (int) array_search( max( $unten ), $unten, true );
+	} elseif ( $ab && $ort === $ab && $ab - 1 !== $foto && ! str_starts_with( $text[ $ab - 1 ], '### „' ) ) {
 		--$ort;
 	}
 	return array( $ort, '<p class="mann__zitat" aria-hidden="true">„' . esc_html( $zitat ) . '“' . ( $von ? ' <small>' . esc_html( $von ) . '</small>' : '' ) . '</p>' );
@@ -128,7 +133,7 @@ function dct_gladbacher_geschichte( $id, $oben = 0 ) {
 	$teile = array_keys( array_filter( (array) $t['text'], fn( $a ) => str_starts_with( $a, '### ' ) ) );
 	$mitte = $oben && count( $teile ) > 1 ? $teile[ intdiv( count( $teile ), 2 ) ] : -1;
 	$foto  = $mitte > 0 ? dct_gladbacher_zweites( $id, $oben ) : '';
-	list( $davor, $zitat ) = dct_gladbacher_zitat( $t, $foto ? $mitte : -1 );
+	list( $davor, $zitat ) = dct_gladbacher_zitat( $t, $foto ? $mitte : -1, dct_gladbacher()[ $id ]['n'] ?? '' );
 	// Spiele aus seiner Zeit führen zum Spielzettel. Was er danach erlebte, hat mit Gladbachs Spiel am selben Tag nichts zu tun.
 	// Wer hier sonst noch eine Seite hat, ist beim ersten Mal verlinkt.
 	$e     = dct_gladbacher()[ $id ] ?? array( 'n' => '', 'j' => array() );
@@ -217,8 +222,11 @@ function dct_gladbacher_blick( $foto ) {
 function dct_gladbacher_heute( $anzahl = 4 ) {
 	$z    = (int) wp_date( 'z' ) + ( $anzahl > 2 ? 2 : 0 );
 	$wahl = array();
+	// Auf der Startseite stehen auch die Kull-Geschichten. Was dort schon zu sehen ist, kommt hier nicht noch einmal.
+	$schon = $anzahl > 2 ? '' : implode( ' ', array_map( fn( $p ) => dct_foto( $p ) ? dct_nachweis( dct_foto( $p )[0] ) : '', dct_kull_geschichten() ) );
+	$neu   = fn( $q ) => '' === $schon || ! str_contains( $schon, (string) preg_replace( '/(_\(cropped\))?\.\w+$/', '', basename( $q ) ) );
 	foreach ( DCT_GLADBACHER_VORN as $liste ) {
-		$liste = array_filter( array_map( fn( $f ) => strtok( $f, ' ' ), $liste ), fn( $k, $id ) => isset( dct_lager()[ $k ] ) && dct_gladbacher_gross( $id ) && dct_gladbacher_url( $id ), ARRAY_FILTER_USE_BOTH );
+		$liste = array_filter( array_map( fn( $f ) => strtok( $f, ' ' ), $liste ), fn( $k, $id ) => isset( dct_lager()[ $k ] ) && $neu( dct_lager()[ $k ]['q'] ) && dct_gladbacher_gross( $id ) && dct_gladbacher_url( $id ), ARRAY_FILTER_USE_BOTH );
 		$n     = count( $liste );
 		for ( $i = 0; $i < $anzahl / 2 && $n >= $anzahl; $i++ ) {
 			$wahl[ $i ][] = array_slice( $liste, ( $z + $i ) % $n, 1, true );
