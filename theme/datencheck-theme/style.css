@@ -1035,6 +1035,8 @@ main.fehlt > .kommentare { max-width: none; margin: 0; padding: 2.25rem var(--se
 .fehlt__neu { margin-top: 3rem; }
 .fehlt__neu .ueberschrift { margin-bottom: 1rem; }
 .menue .suche input { border-color: #fff; color: var(--schwarz); }
+/* Auf schmalen Handys bekommt das Wort den Platz, nicht der Rand drumherum. */
+@media (max-width: 24.99em) { .suche input { padding-inline: .75rem .5rem; } .suche button { padding-inline: 1rem; } .suche ::-webkit-search-cancel-button { margin-left: .25rem; } }
 .kommentare { padding: 1.5rem var(--rand) 3rem; }
 .kommentare__titel, .comment-reply-title { font: 900 var(--g4)/1 var(--titel); margin-bottom: .75rem; }
 .kommentare__titel { margin: 3.25rem 0 0; padding-bottom: 1rem; border-bottom: 3px solid var(--schwarz); }
