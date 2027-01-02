@@ -80,6 +80,7 @@ require get_template_directory() . '/inc/ausgerechnet.php';
 require get_template_directory() . '/inc/ecken.php';
 require get_template_directory() . '/inc/sammelalbum.php';
 require get_template_directory() . '/inc/frauen.php';
+require get_template_directory() . '/inc/u23.php';
 require get_template_directory() . '/inc/jahrhundert.php';
 require get_template_directory() . '/inc/amt.php';
 require get_template_directory() . '/inc/vorzeit.php';
