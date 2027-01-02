@@ -3,7 +3,7 @@ Theme Name:   Datencheck
 Theme URI:    https://fohlendaten.de/
 Description:  Eigenes Theme für fohlendaten.de: Aufmacher mit echtem Foto, nächstes Spiel und Tabelle, Datenchecks mit Grafiken aus echten Werten, Geschichten mit Zeitstrahl und mitlaufendem Spielstand. Schriften und Bilder liegen im Theme, der Browser lädt nichts von fremden Servern.
 Author:       Fohlendaten
-Version: 4.130.0
+Version: 4.131.0
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -275,7 +275,7 @@ main { --oben: var(--leiste); } :is(.kopf.ist-da, .kopf:has(:focus-visible, .men
 .kull--seite h1.ueberschrift { font-size: var(--g7); }
 .kull__text { margin-top: 1rem; max-width: 32em; font-size: var(--t4); line-height: 1.5; color: var(--d-text); }
 .kull .bildtext { margin-top: 1.5rem; color: var(--d-leise); }
-.strahl { margin: 1.2rem calc(var(--rand) * -1) 0; padding: .5rem var(--rand) .125rem; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--rand) calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--rand) calc(100% - 2.5rem), transparent); }
+.strahl { margin: 1.2rem calc(var(--rand) * -1) 0; padding: .5rem var(--rand) .25rem; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--rand) calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--rand) calc(100% - 2.5rem), transparent); }
 .strahl::-webkit-scrollbar { display: none; }
 .strahl ol { display: grid; grid-template-columns: repeat(var(--n), minmax(4rem, 1fr)); list-style: none; }
 .strahl li { display: grid; background: linear-gradient(#fff 0 .125rem, transparent 0 .25rem, var(--gruen) 0 .5rem, transparent 0 .625rem, #fff 0 .75rem) 0 100% / 100% .75rem no-repeat; }
@@ -419,6 +419,9 @@ mark.offen { padding: 0 .25rem; }
 .bild--hoch { margin-inline: 0 !important; }
 .bild figcaption, .vergleich figcaption { padding-inline: var(--rand); }
 .bild--hoch figcaption { padding-inline: 0; }
+/* Sehr schmale Ganzkörperfotos: Bildunterschrift daneben statt ein Foto über mehr als einen Bildschirm. */
+.bild--schlank { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: .75rem; align-items: end; }
+@media (max-width: 18em) { .bild--schlank { grid-template-columns: minmax(0, 1fr); } }
 
 /* Grafiken */
 /* Baukasten: Jede Grafik und jede Tabelle steht in Textbreite unter einem schwarzen Strich, mit Titel, Unterzeile, Bild und Quelle.
@@ -2933,6 +2936,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 	.bild figcaption, .vergleich figcaption { padding-inline: 0; }
 	.karte, .is-style-kasten, .abschnitt--gestrichen { margin-inline: 0 !important; padding-inline: 1.5rem; }
 	.bild--hoch { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1rem; align-items: end; }
+	.bild--schlank { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
 	.bild--hoch img { width: 100%; }
 	.bild--quadrat img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: var(--ausschnitt, 50% 50%); }
 	.entry-content .bild--hoch figcaption { padding: 0; }
@@ -3576,7 +3580,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 /* Bis das Skript die Tipps gelesen hat, bleibt weg, was es gleich ändert oder verschiebt. Kommt es nicht, erscheint alles nach zwei Sekunden. */
 @media (scripting: enabled) { .tipp:not(.ist-bereit) :is(.tipp__stand, .tipp__fuss, .tipp__team input, .tipp__zettel > :not(h2, .tipp__tafel)) { visibility: hidden; animation: tipp-da 0s 2s forwards; } } @keyframes tipp-da { to { visibility: visible; } }
 /* Auch hier liegen die Zeilen neben den großen Zahlen vorn, sonst deckt deren Fläche sie zu. */
-@media (forced-colors: active) { .tipp__stand :is(h2, dt) { position: relative; z-index: 1; } .tipp__team, .tipp__mein, .tipp__tabelle td b { border: 1px solid; } .tipp__leiste :is(span, i), .tipp__legende span::before { forced-color-adjust: none; } }
+@media (forced-colors: active) { .tipp__stand :is(h2, dt), .pfeife__kopf .rubrik { position: relative; z-index: 1; } .tipp__team, .tipp__mein, .tipp__tabelle td b { border: 1px solid; } .tipp__leiste :is(span, i), .tipp__legende span::before { forced-color-adjust: none; } }
 @media print { .tipp :is(.tipp__knoepfe, .tipp__mehr, .tipp__verwalten, [data-um]) { display: none; } .tipp__kopf { background: none; color: #000; } }
 
 /* ---------- Spieler ---------- */
@@ -3718,7 +3722,7 @@ div.pokale__text { display: block; margin: 2rem var(--seite) 0; padding: 0; } .p
 .zweikampf__namen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .zweikampf__namen p { min-width: 0; line-height: 1.1; } .zweikampf__namen p + p { text-align: right; }
 .zweikampf__namen p b { display: block; font: 900 var(--g1)/1 var(--titel); font-variant-numeric: tabular-nums; color: var(--gruen); } .zweikampf__namen p + p b { color: var(--grau); }
-.zweikampf__namen a { display: block; margin-top: .3rem; font: 900 var(--g5)/.95 var(--titel); text-decoration-thickness: 2px; overflow-wrap: anywhere; }
+.zweikampf__namen a { display: block; margin-top: .3rem; font: 900 min(var(--g5), 9.8vw)/.95 var(--titel); text-decoration-thickness: 2px; overflow-wrap: anywhere; }
 .zweikampf__namen small { display: block; margin-top: .35rem; font-size: var(--t2); line-height: 1.3; color: var(--grau); }
 .zweikampf__urteil { grid-column: 1 / -1; margin-top: .5rem; font: 900 var(--g3)/1.05 var(--titel); } .zweikampf__namen .zweikampf__urteil p { line-height: 1.05; text-align: left; text-wrap: balance; }
 .zweikampf__strich { display: flex; gap: 2px; margin-top: .75rem; } .zweikampf__strich b { min-width: 1.75rem; padding: .3rem .5rem .25rem; background: var(--gruen); color: #fff; font: 900 var(--g2)/1 var(--titel); } .zweikampf__strich .ist-gleich { background: var(--remis); color: var(--schwarz); text-align: center; } .zweikampf__strich .ist-rechts { background: var(--grau); text-align: right; }

@@ -869,9 +869,10 @@ function dct_spieler_weit( $zeilen ) {
 
 /** Der Vergleich als Bild für die Kachel, Feld 160 mal 90. */
 function dct_spieler_waage() {
-	$paar = dct_spieler_paare()[0] ?? null;
-	$svg  = '';
-	foreach ( $paar ? array_slice( dct_spieler_weit( dct_spieler_zeilen( $paar[0], $paar[1] ) ), 0, 7 ) : array() as $i => $z ) {
+	$paar   = dct_spieler_paare()[0] ?? null;
+	$svg    = '';
+	$zeilen = $paar ? array_filter( dct_spieler_weit( dct_spieler_zeilen( $paar[0], $paar[1] ) ), fn( $z ) => min( $z[1], $z[2] ) >= 0 ) : array(); // Ein Minuswert hat keinen Balken.
+	foreach ( array_slice( array_values( $zeilen ), 0, 7 ) as $i => $z ) {
 		$hoch = max( .0001, $z[1], $z[2] );
 		$svg .= '<rect class="ist-s" x="' . round( 79 - 79 * $z[1] / $hoch, 1 ) . '" y="' . $i * 13 . '" width="' . round( 79 * $z[1] / $hoch, 1 ) . '" height="11"/><rect class="ist-weiss" x="81" y="' . $i * 13 . '" width="' . round( 79 * $z[2] / $hoch, 1 ) . '" height="11"/>';
 	}

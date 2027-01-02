@@ -14,7 +14,7 @@
 			stand.classList.remove( 'ist-dran' );
 			sperre( false );
 			wert.textContent = hundert( ab );
-			text.textContent = fest.size ? `von 100 Fällen mit ${ fest.size === 1 ? 'einem Tipp' : `${ fest.size } Tipps` }, vorher ${ hundert( d.jetzt[ 0 ] ) }` : 'von 100 Fällen enden im direkten Abstieg';
+			text.textContent = fest.size ? `von 100 Fällen mit ${ fest.size === 1 ? 'einem Tipp' : `${ fest.size }\u00a0Tipps` }, vorher ${ hundert( d.jetzt[ 0 ] ) }` : 'von 100 Fällen enden im direkten Abstieg';
 		};
 		const zeilen = [ ...teil.querySelectorAll( '[data-spiel]' ) ], name = ( li ) => li.querySelector( '[role="group"]' ).getAttribute( 'aria-label' ).split( ' gegen ' )[ 0 ].toLowerCase().replace( /[^a-zäöüß0-9]/g, '' );
 		const merke = () => history.replaceState( history.state, '', location.pathname + location.search + ( fest.size ? `#${ d.tag }_${ zeilen.filter( ( li ) => fest.has( +li.dataset.spiel ) ).map( ( li ) => `${ name( li ) }-${ '1x2'[ fest.get( +li.dataset.spiel ) ] }` ).join( '_' ) }` : '' ) );

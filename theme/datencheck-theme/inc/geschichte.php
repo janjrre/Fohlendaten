@@ -142,14 +142,34 @@ function dct_foto_format( $id, $im_text = false ) {
 	$m = dct_foto_groesse( $id );
 	$b = (int) ( $m['width'] ?? 0 );
 	$h = (int) ( $m['height'] ?? 0 );
+	// Im Text zählt auch ein quadratisches Bild als Hochformat, quer beschnitten fehlt Gesichtern sonst das Kinn.
+	if ( $h > $b || ( $im_text && $h && $b / $h < 1.1 ) ) {
+		// Sehr schmale Ganzkörperfotos bekommen die Bildunterschrift schon auf dem Handy daneben, sonst füllen sie mehr als einen Bildschirm.
+		return ' bild--hoch' . ( $im_text && $h > 1.7 * $b ? ' bild--schlank' : '' );
+	}
 	// Fast quadratische Bilder füllen im Text sonst den ganzen Bildschirm.
-	return $h > $b ? ' bild--hoch' : ( $im_text && $h && $b / $h < 1.3 ? ' bild--quadrat' : '' );
+	return $im_text && $h && $b / $h < 1.3 ? ' bild--quadrat' : '';
 }
 
 /**
  * Trennt einen Beitrag vor jeder Zwischenüberschrift. Eine Überschrift in einem Kasten zählt nicht, sonst landen Grafik und Foto im Kasten.
  */
 const DCT_ABSCHNITTE = '~(?=<div\b[^>]*\bis-style-kasten\b)(<div\b[^>]*>(?:[^<]++|<(?!/?div\b)|(?1))*+</div>)(*SKIP)(*FAIL)|(?=<h2[\s>])~';
+
+/**
+ * Wo der Absatz beginnt, der mit diesen Wörtern anfängt. Links, Auszeichnungen und geschützte Leerzeichen darin zählen nicht mit.
+ */
+function dct_absatz_anfang( $inhalt, $ort ) {
+	$glatt = fn( $t ) => trim( preg_replace( '~[\s\x{a0}]+~u', ' ', str_replace( "\u{2060}", '', html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) ) ) );
+	$ort   = $glatt( $ort );
+	preg_match_all( '~<p\b[^>]*>(.*?)</p>~su', $inhalt, $absaetze, PREG_OFFSET_CAPTURE );
+	foreach ( $absaetze[1] as $i => $absatz ) {
+		if ( str_starts_with( $glatt( $absatz[0] ), $ort ) ) {
+			return (int) $absaetze[0][ $i ][1];
+		}
+	}
+	return null;
+}
 
 /**
  * Datenchecks: Das zweite Foto steht vor dem Absatz, dessen Anfang im Feld genannt ist, sonst in der Mitte des Beitrags vor einer Zwischenüberschrift.
@@ -162,8 +182,9 @@ function dct_zweites_foto( $post, $inhalt, $feld = 'foto_2' ) {
 	}
 	list( , $blick, $ort ) = dct_feld_teile( $post, $feld, 3 );
 	$bild = '<figure class="bild bild--foto' . dct_foto_format( $foto[0], true ) . '">' . dct_foto_html( $foto[0], 'text', $blick ) . '<figcaption>' . dct_unterschrift( $foto[0], $foto[1] ?: null, $post ) . '</figcaption></figure>';
-	if ( $ort !== '' && preg_match( '~<p[^>]*>\s*' . preg_quote( $ort, '~' ) . '~u', $inhalt, $f, PREG_OFFSET_CAPTURE ) ) {
-		return substr_replace( $inhalt, $bild, $f[0][1], 0 );
+	$stelle = $ort !== '' ? dct_absatz_anfang( $inhalt, $ort ) : null;
+	if ( null !== $stelle ) {
+		return substr_replace( $inhalt, $bild, $stelle, 0 );
 	}
 	$teile = preg_split( DCT_ABSCHNITTE, $inhalt );
 	if ( 'foto_2' !== $feld || ! $teile || count( $teile ) < 4 ) {

@@ -148,6 +148,16 @@ const pruefe = async () => {
 	zu.forEach( ( e ) => { e.open = false; } );
 	// Die Zahl am längsten Balken darf nicht über den Rand ragen.
 	for ( const w of document.querySelectorAll( '.dcw-diagramm__wert' ) ) if ( w.checkVisibility() && w.getBoundingClientRect().right - parseFloat( getComputedStyle( w ).paddingRight ) > w.closest( '.dcw-diagramm' ).getBoundingClientRect().right + 1 ) o.push( 'Zahl am Balken abgeschnitten: ' + w.textContent.trim() );
+	// Eine Leiste zum seitlichen Wischen darf sich nicht auch ein paar Pixel auf und ab bewegen, sonst bleibt der Finger beim Scrollen daran hängen.
+	for ( const e of document.querySelectorAll( 'body *' ) ) {
+		const ueber = e.scrollHeight - e.clientHeight;
+		if ( ueber > 1 && ueber < 13 && e.clientHeight && /auto|scroll/.test( getComputedStyle( e ).overflowY ) && e.checkVisibility() ) o.push( 'Leiste wackelt ' + ueber + ' Pixel auf und ab: ' + e.tagName + '.' + e.className );
+	}
+	// Jedes beschnittene Foto hält sich an den Ausschnitt, der für es eingetragen ist, sonst fehlen Köpfe.
+	for ( const e of document.querySelectorAll( 'img[style*="--ausschnitt"]' ) ) {
+		const c = getComputedStyle( e ), soll = e.style.getPropertyValue( '--ausschnitt' ).trim();
+		if ( e.offsetWidth && c.objectFit === 'cover' && c.objectPosition.replace( /\b0px\b/g, '0%' ) !== soll.replace( /(^| )0(px)?(?= |$)/g, '$10%' ) ) o.push( 'Bildausschnitt ' + soll + ' wird nicht beachtet: ' + ( e.closest( '[class]:not(img)' )?.className || '' ) );
+	}
 	if ( document.querySelectorAll( 'h1' ).length !== 1 ) o.push( 'Zahl der H1: ' + document.querySelectorAll( 'h1' ).length );
 	return [ ...new Set( o ) ];
 };
@@ -197,6 +207,25 @@ await Promise.all( Array.from( { length: +process.env.ARBEITER || ( art === 'web
 			} );
 			wo = 'Prüfen';
 			( await p.evaluate( pruefe ) ).filter( x => ! DULDEN?.test( x ) ).forEach( x => f.add( x ) );
+			// Kommt die Kopfleiste beim Zurückscrollen wieder, darf sie nichts verdecken, was oben mitläuft.
+			wo = 'Kopfleiste';
+			if ( art === 'chromium' ) ( await p.evaluate( async () => {
+				const warte = ( m ) => new Promise( ( r ) => setTimeout( r, m ) ), kopf = document.querySelector( '.kopf' ), aus = [];
+				const kleber = kopf ? [ ...document.querySelectorAll( 'main *' ) ].filter( ( e ) => { const c = getComputedStyle( e ); return c.position === 'sticky' && c.top !== 'auto' && e.offsetWidth && e.parentElement.offsetHeight - e.offsetHeight > 250; } ) : [];
+				for ( const e of kleber.slice( 0, 2 ) ) {
+					const r = e.parentElement.getBoundingClientRect();
+					scrollTo( 0, r.top + scrollY + Math.min( r.height - e.offsetHeight - 50, Math.max( 300, r.height / 2 ) ) + 250 );
+					await warte( 60 );
+					for ( let i = 0; i < 5; i++ ) { scrollBy( 0, -50 ); await warte( 25 ); }
+					await warte( 300 );
+					const k = kopf.getBoundingClientRect(), x = e.getBoundingClientRect();
+					// Gemeint ist nur, was gerade oben klebt. Am Ende seines Bereichs fährt es ohnehin hinaus, und was höher ist als der Platz darunter, hängt mit Absicht höher.
+					const klebt = Math.abs( x.top - parseFloat( getComputedStyle( e ).top ) ) < 2 && e.offsetHeight < innerHeight - k.height;
+					if ( klebt && kopf.classList.contains( 'ist-da' ) && x.top + ( parseFloat( getComputedStyle( e ).paddingTop ) || 0 ) < k.bottom - 1 && x.bottom > k.top + 5 ) aus.push( 'Kopfleiste verdeckt: ' + ( e.className || e.tagName ) + ', ' + Math.round( k.bottom - x.top ) + ' Pixel' );
+				}
+				scrollTo( 0, 0 );
+				return aus;
+			} ) ).forEach( ( x ) => f.add( x ) );
 			wo = 'Menü';
 			const menue = p.locator( '.menue summary' );
 			if ( await menue.isVisible() ) {

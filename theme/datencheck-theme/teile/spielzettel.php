@@ -119,7 +119,7 @@ $dct_archiv = $dct_archiv && 'publish' === get_post_status( $dct_archiv ) && ! $
 	<?php endif; ?>
 	<?php if ( count( $dct_fotos ) > 1 ) : ?>
 	<section class="zettel__bilder" aria-labelledby="z-bilder">
-		<h2 class="ueberschrift" id="z-bilder">Noch mehr Fotos von diesem Spiel</h2>
+		<h2 class="ueberschrift" id="z-bilder"><?php echo 2 === count( $dct_fotos ) ? 'Noch ein Foto' : 'Noch mehr Fotos'; ?> von diesem Spiel</h2>
 		<?php
 		// Die Reihen wie im Fotoalbum: links und rechts bündig, keins bleibt allein übrig.
 		$dct_rest   = array_slice( $dct_fotos, 1 );
