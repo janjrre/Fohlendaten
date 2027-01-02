@@ -1479,20 +1479,21 @@ function dct_tb_ausgang() {
 		'fuss'   => count( $alle ) . '-mal stand es so, ' . $b[0] . '-mal gewann Gladbach',
 		'rechts' => function ( $bild ) use ( $zahl, $alle ) {
 			$farben = array( '#46c983', '#25a262', '#00803c', '#c3cdc6', '#7c8b83', '#55655c', '#39463f' );
-			foreach ( $zahl as $m => $z ) {
-				$x = 600 + 600 * $m / 91;
+			for ( $x = 0; $x < 600; $x++ ) {
+				$m = 90 * $x / 599;
 				$y = 0;
-				foreach ( $z as $i => $n ) {
-					$h = 630 * $n / count( $alle );
-					if ( $n ) {
-						dct_tb_flaeche( $bild, (int) round( $x ), (int) round( $y ), (int) ( round( $x + 600 / 91 ) - round( $x ) ), (int) ( round( $y + $h ) - round( $y ) ), $farben[ $i ] );
+				foreach ( $zahl[ (int) $m ] as $i => $n ) {
+					$n += ( $zahl[ min( 90, (int) $m + 1 ) ][ $i ] - $n ) * ( $m - (int) $m );
+					$h  = 630 * $n / count( $alle );
+					if ( round( $y + $h ) > round( $y ) ) {
+						dct_tb_flaeche( $bild, 600 + $x, (int) round( $y ), 1, (int) ( round( $y + $h ) - round( $y ) ), $farben[ $i ] );
 					}
 					$y += $h;
 				}
 			}
-			dct_tb_flaeche( $bild, (int) round( 600 + 600 * DCT_AUSGANG_START[0] / 91 ), 0, 6, 630, '#ffffff' );
+			dct_tb_flaeche( $bild, 597 + (int) round( 600 * DCT_AUSGANG_START[0] / 90 ), 0, 6, 630, '#ffffff' );
 		},
-		'spur'   => array( count( $alle ), $b ),
+		'spur'   => array( count( $alle ), $b, 'glatt' ),
 	);
 }
 

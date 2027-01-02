@@ -103,7 +103,7 @@ while ( have_posts() ) :
 					<div class="ausgang__anteil" aria-hidden="true" style="--von:<?php echo (int) $dct_von; ?>"><svg viewBox="0 0 90 100" preserveAspectRatio="none"><?php echo dct_ausgang_baender( array_diff_key( $dct_lauf, array( 90 => 0 ) ), array( 'ist-s', 'ist-u', 'ist-n' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></svg></div>
 					<p class="ausgang__achse" aria-hidden="true"><span>Anpfiff</span><span>Pause</span><span>90.</span></p>
 					<dl>
-						<?php foreach ( array( 45 => 'Zur Pause', 75 => 'Nach 75 Minuten', 85 => 'Nach 85 Minuten' ) as $dct_x => $dct_t ) : $dct_k = $dct_lauf[ $dct_x ]; ?>
+						<?php foreach ( array( 45 => 'Zur Pause', 75 => '75. Minute', 85 => '85. Minute' ) as $dct_x => $dct_t ) : $dct_k = $dct_lauf[ $dct_x ]; ?>
 						<div><dt><?php echo esc_html( $dct_t ); ?></dt><dd><?php echo esc_html( str_replace( array( 'weniger als 1 Prozent', ' Prozent' ), array( "<\u{a0}1\u{a0}%", "\u{a0}%" ), dct_ausgang_prozent( $dct_k[0], array_sum( $dct_k ) ) ) ); ?><span class="screen-reader-text"> gewonnen</span></dd></div>
 						<?php endforeach; ?>
 					</dl>

@@ -1650,7 +1650,7 @@ for ( const s of liste( 'AUSGANG' ) ) {
 	await p.click( '[data-feld="m"][data-schritt="-1"]' );
 	await p.waitForTimeout( 500 );
 	const eins = await lies();
-	melde( eins.stand === 'Nach 59 Minuten 1:1' && eins.anker === '#59-1-1' && eins.regler === '59' && /^\d+-mal stand es so$/.test( eins.titel ), `${ s }: Knöpfe stellen Minute und Tore (${ eins.stand }, ${ eins.titel })` );
+	melde( eins.stand === 'Nach 59 Minuten 1:1' && eins.anker === '#59-1-1' && eins.regler === '59' && /^\d+-mal stand es so$/.test( glatt( eins.titel ) ), `${ s }: Knöpfe stellen Minute und Tore (${ eins.stand }, ${ eins.titel })` );
 	await p.locator( '.ausgang__feld input' ).focus();
 	await p.keyboard.press( 'ArrowRight' );
 	melde( ( await lies() ).stand === 'Nach 60 Minuten 1:1', `${ s }: Der Regler geht mit den Pfeiltasten` );

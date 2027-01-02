@@ -708,9 +708,9 @@ function dct_suche_werkzeuge( $q ) {
 	foreach ( $alle as $w ) {
 		$worte = explode( ' ', $w['worte'] );
 		$passt = array_filter( $worte, fn( $wort ) => str_contains( "-$q-", strlen( $wort ) > 4 && ! in_array( $wort, $ganz, true ) ? "-$wort" : "-$wort-" ) );
-		if ( $w['url'] && $passt ) {
-			$heisst = dct_duell_kurz( $w['name'] ) === $q;
-			$aus[]  = array( 'Seite', $w['name'], $w['text'], $w['url'], $heisst || in_array( $q, $worte, true ), array( $heisst ? 99 : max( array_map( 'strlen', $passt ) ), -array_key_first( $passt ) ) );
+		$heisst = dct_duell_kurz( $w['name'] ) === $q;
+		if ( $w['url'] && ( $passt || $heisst ) ) {
+			$aus[]  = array( 'Seite', $w['name'], $w['text'], $w['url'], $heisst || in_array( $q, $worte, true ), array( $heisst ? 99 : max( array_map( 'strlen', $passt ) ), -(int) array_key_first( $passt ) ) );
 		}
 	}
 	usort( $aus, fn( $a, $b ) => array( $b[4], $b[5] ) <=> array( $a[4], $a[5] ) );
