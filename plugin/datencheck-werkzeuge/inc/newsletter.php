@@ -2,28 +2,36 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Newsletter-Anmeldung mit Double-Opt-in über Brevo.
+ * Newsletter-Anmeldung mit Double-Opt-in.
  *
- * Das Formular gehört uns, verschickt wird über Brevo: Brevo sendet die
- * Bestätigungsmail und nimmt die Adresse erst nach dem Klick auf die Liste.
- * Einstellungen → Newsletter: API-Schlüssel, Listen-ID, ID der DOI-Vorlage.
+ * Verschickt wird über das eigene Postfach (newsletter-postfach.php, newsletter-versand.php). Brevo ist die Reserve für den Fall,
+ * dass es zu viele Empfänger werden oder Mails im Spam landen. Umgestellt wird unter Einstellungen → Newsletter.
+ * Mit Brevo sendet Brevo die Bestätigungsmail und nimmt die Adresse erst nach dem Klick auf die Liste.
+ * Dafür gehören in die Einstellungen: API-Schlüssel, Listen-ID, ID der DOI-Vorlage.
  *
  * Nachweis: Jede Anmeldung wird mit Zeit, Formular-Adresse, Wortlaut und Version des
  * Einwilligungstexts und gekürzter IP in einer eigenen Tabelle festgehalten (Art. 7 DSGVO).
  * Den API-Schlüssel kann man statt im Formular auch in der wp-config.php hinterlegen:
  * define( 'DCW_BREVO_KEY', '…' );
  *
- * Wie die Mails aussehen, steht in newsletter-mail.php. Die Wochenausgabe baut newsletter-ausgabe.php.
+ * Wie die Mails aussehen, steht in newsletter-mail.php. Die Ausgabe baut newsletter-ausgabe.php.
  */
 require_once __DIR__ . '/newsletter-mail.php';
 require_once __DIR__ . '/newsletter-einrichten.php';
 require_once __DIR__ . '/newsletter-ausgabe.php';
+require_once __DIR__ . '/newsletter-postfach.php';
+require_once __DIR__ . '/newsletter-versand.php';
 
-// Bei jeder Änderung am Einwilligungstext die Version erhöhen.
-define( 'DCW_NL_TEXT_VERSION', '1' );
+// Bei jeder Änderung am Einwilligungstext die Version erhöhen. Der Wortlaut steht zusätzlich in jedem Eintrag.
+define( 'DCW_NL_TEXT_VERSION', '2' );
+define( 'DCW_NL_DB', '3' );
+
+function dcw_nl_ueber_brevo() {
+	return 'brevo' === dcw_nl_einstellungen()['weg'];
+}
 
 function dcw_nl_einwilligungstext() {
-	return sprintf( 'Ich möchte den wöchentlichen Newsletter von %s per E-Mail erhalten. Der Versand läuft über den Dienst Brevo. Abmelden kann ich mich jederzeit über den Link in jeder Mail.', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+	return sprintf( 'Ich möchte den Newsletter von %s per E-Mail erhalten: vor den Spielen eine kurze Mail mit den neuen Beiträgen. %sAbmelden kann ich mich jederzeit über den Link in jeder Mail.', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), dcw_nl_ueber_brevo() ? 'Der Versand läuft über den Dienst Brevo. ' : '' );
 }
 
 function dcw_nl_tabelle() {
@@ -47,14 +55,20 @@ function dcw_nl_tabelle_anlegen() {
 		abgemeldet datetime DEFAULT NULL,
 		geprueft datetime DEFAULT NULL,
 		brevo_weg tinyint(1) NOT NULL DEFAULT 0,
+		weg varchar(10) NOT NULL DEFAULT 'brevo',
+		schluessel varchar(32) NOT NULL DEFAULT '',
+		ausgabe int(10) unsigned NOT NULL DEFAULT 0,
+		fehler tinyint(3) unsigned NOT NULL DEFAULT 0,
+		fehler_ausgabe int(10) unsigned NOT NULL DEFAULT 0,
+		grund varchar(20) NOT NULL DEFAULT '',
 		PRIMARY KEY  (id),
 		KEY email (email)
 	) " . $wpdb->get_charset_collate() . ';' );
-	update_option( 'dcw_nl_db', '2', false );
+	update_option( 'dcw_nl_db', DCW_NL_DB, false );
 }
 /** Tabelle anlegen oder auf den neuen Stand bringen. */
 function dcw_nl_tabelle_pruefen() {
-	if ( get_option( 'dcw_nl_db' ) !== '2' ) {
+	if ( get_option( 'dcw_nl_db' ) !== DCW_NL_DB ) {
 		dcw_nl_tabelle_anlegen();
 	}
 }
@@ -88,6 +102,8 @@ foreach ( array( 'add_option_dcw_newsletter', 'update_option_dcw_newsletter' ) a
 function dcw_nl_einstellungen() {
 	$d = get_option( 'dcw_newsletter', array() );
 	return wp_parse_args( is_array( $d ) ? $d : array(), array(
+		'weg'         => 'postfach',
+		'an'          => '0',
 		'api_key'     => '',
 		'liste'       => '',
 		'vorlage'     => '',
@@ -116,6 +132,8 @@ function dcw_nl_bereinigen( $w ) {
 	$w   = is_array( $w ) ? $w : array();
 	$key = trim( sanitize_text_field( $w['api_key'] ?? '' ) );
 	return array(
+		'weg'         => 'brevo' === ( $w['weg'] ?? '' ) ? 'brevo' : 'postfach',
+		'an'          => empty( $w['an'] ) ? '0' : '1',
 		// Leeres Feld = bisherigen Schlüssel behalten, damit er nie im Formular steht.
 		'api_key'     => $key !== '' ? $key : $alt['api_key'],
 		'liste'       => (string) absint( $w['liste'] ?? 0 ),
@@ -133,11 +151,25 @@ function dcw_nl_seite() {
 	$d = dcw_nl_einstellungen();
 	?>
 	<div class="wrap">
-		<h1>Newsletter (Brevo)</h1>
+		<h1>Newsletter</h1>
 		<?php dcw_nl_einrichten_zeigen(); ?>
 		<h2>Einstellungen</h2>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'dcw_newsletter' ); ?>
+			<table class="form-table" role="presentation">
+				<tr><th>Verschicken über</th>
+					<td><fieldset><legend class="screen-reader-text">Verschicken über</legend>
+					<label><input type="radio" name="dcw_newsletter[weg]" value="postfach" <?php checked( $d['weg'], 'postfach' ); ?>> das eigene Postfach</label><br>
+					<label><input type="radio" name="dcw_newsletter[weg]" value="brevo" <?php checked( $d['weg'], 'brevo' ); ?>> Brevo (Reserve, falls Mails im Spam landen oder es sehr viele Empfänger werden)</label>
+					<p class="description">Beim Wechsel muss der Abschnitt „Newsletter“ auf der Datenschutzseite mit umgestellt werden. Bis dahin verschwindet das Formular.</p></fieldset></td></tr>
+				<tr><th>Anmeldung</th>
+					<td><label><input type="checkbox" name="dcw_newsletter[an]" value="1" <?php checked( $d['an'], '1' ); ?>> Anmeldeformular auf der Website zeigen</label></td></tr>
+				<tr><th>Unter Beiträgen</th>
+					<td><label><input type="checkbox" name="dcw_newsletter[anhaengen]" value="1" <?php checked( $d['anhaengen'], '1' ); ?>> Formular auch unter jedem Datencheck und Dossier zeigen</label></td></tr>
+				<tr><th><label for="dcw-ds">Link zur Datenschutzerklärung</label></th>
+					<td><input id="dcw-ds" type="url" class="regular-text" name="dcw_newsletter[datenschutz]" value="<?php echo esc_attr( $d['datenschutz'] ?: get_privacy_policy_url() ); ?>"></td></tr>
+			</table>
+			<details<?php echo dcw_nl_ueber_brevo() ? ' open' : ''; ?>><summary>Angaben für Brevo</summary>
 			<table class="form-table" role="presentation">
 				<tr><th><label for="dcw-key">Brevo API-Schlüssel</label></th>
 					<td><input id="dcw-key" type="password" class="regular-text" name="dcw_newsletter[api_key]" value="" autocomplete="off" placeholder="<?php echo esc_attr( defined( 'DCW_BREVO_KEY' ) ? 'steht in der wp-config.php' : ( $d['api_key'] ? 'gespeichert, zum Ändern neu eingeben' : '' ) ); ?>"></td></tr>
@@ -147,33 +179,36 @@ function dcw_nl_seite() {
 					<td><input id="dcw-vorlage" type="number" name="dcw_newsletter[vorlage]" value="<?php echo esc_attr( $d['vorlage'] ); ?>"></td></tr>
 				<tr><th><label for="dcw-danke">Seite nach der Bestätigung</label></th>
 					<td><input id="dcw-danke" type="url" class="regular-text" name="dcw_newsletter[danke_url]" value="<?php echo esc_attr( $d['danke_url'] ); ?>" placeholder="<?php echo esc_attr( dcw_nl_danke_url() ); ?>"></td></tr>
-				<tr><th><label for="dcw-ds">Link zur Datenschutzerklärung</label></th>
-					<td><input id="dcw-ds" type="url" class="regular-text" name="dcw_newsletter[datenschutz]" value="<?php echo esc_attr( $d['datenschutz'] ?: get_privacy_policy_url() ); ?>"></td></tr>
 				<tr><th>Messung bei Brevo</th>
 					<td><label><input type="checkbox" name="dcw_newsletter[pixel]" value="1" <?php checked( $d['pixel'], '1' ); ?>> Ich habe bei Brevo unter Einstellungen → Kontakte die Einwilligung zum Pixel-Tracking je Kontakt eingeschaltet und Kontakte mit unbekannter Einwilligung ausgenommen</label>
 					<p class="description">Das Formular erscheint erst, wenn das bestätigt ist und Schlüssel, Liste und Vorlage eingetragen sind. Sonst stimmt die Datenschutzerklärung nicht.</p></td></tr>
-				<tr><th>Automatisch einblenden</th>
-					<td><label><input type="checkbox" name="dcw_newsletter[anhaengen]" value="1" <?php checked( $d['anhaengen'], '1' ); ?>> Formular unter jedem Datencheck und Dossier zeigen</label></td></tr>
 			</table>
+			</details>
 			<?php submit_button( 'Speichern' ); ?>
 		</form>
 		<?php $letzter = get_option( 'dcw_nl_letzter_fehler' ); ?>
 		<?php if ( is_array( $letzter ) ) : ?>
-			<h2>Letzter Fehler von Brevo</h2>
-			<p><?php echo esc_html( wp_date( 'j.n.Y H:i', $letzter['zeit'] ) . ' Uhr: HTTP ' . $letzter['code'] . ' ' . $letzter['text'] ); ?></p>
+			<h2>Letzter Fehler</h2>
+			<p><?php echo esc_html( wp_date( 'j.n.Y H:i', $letzter['zeit'] ) . ' Uhr, ' . ( $letzter['wer'] ?? 'Brevo' ) . ': ' . $letzter['text'] ); ?></p>
 		<?php endif; ?>
 		<h2>Nachweis der Einwilligungen</h2>
 		<p>Aktueller Einwilligungstext (Version <?php echo esc_html( DCW_NL_TEXT_VERSION ); ?>): „<?php echo esc_html( dcw_nl_einwilligungstext() ); ?>“</p>
 		<?php
 		global $wpdb;
-		$eintraege = get_option( 'dcw_nl_db' ) === '2' ? $wpdb->get_results( 'SELECT zeit, email, quelle, text_version, ip, antwort, bestaetigt, abgemeldet FROM ' . dcw_nl_tabelle() . ' ORDER BY id DESC LIMIT 50', ARRAY_A ) : array(); // phpcs:ignore WordPress.DB
+		$eintraege = get_option( 'dcw_nl_db' ) === DCW_NL_DB ? $wpdb->get_results( 'SELECT zeit, email, quelle, text_version, ip, weg, antwort, bestaetigt, abgemeldet, grund FROM ' . dcw_nl_tabelle() . ' ORDER BY id DESC LIMIT 50', ARRAY_A ) : array(); // phpcs:ignore WordPress.DB
+		$gruende   = array( 'hand' => ' (von Hand)', 'unzustellbar' => ' (Adresse unzustellbar)' );
 		?>
 		<?php if ( ! $eintraege ) : ?>
 			<p>Noch keine Anmeldungen.</p>
 		<?php else : ?>
-			<table class="widefat striped"><thead><tr><th>Zeit</th><th>E-Mail</th><th>Formular</th><th>Textversion</th><th>IP (gekürzt)</th><th>Brevo</th><th>Bestätigt</th><th>Abgemeldet</th></tr></thead><tbody>
+			<p><strong><?php echo (int) dcw_nl_empfaenger(); ?></strong> Leute bekommen den Newsletter über das Postfach.</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="dcw_nl_hand"><?php wp_nonce_field( 'dcw_nl_hand' ); ?>
+				<p><label for="dcw-nl-hand">Hat jemand per Mail um die Abmeldung gebeten?</label> <input id="dcw-nl-hand" type="email" name="email" required placeholder="Adresse"> <button class="button">Abmelden</button></p>
+			</form>
+			<table class="widefat striped"><thead><tr><th>Zeit</th><th>E-Mail</th><th>Formular</th><th>Textversion</th><th>IP (gekürzt)</th><th>Weg</th><th>Antwort</th><th>Bestätigt</th><th>Abgemeldet</th></tr></thead><tbody>
 			<?php foreach ( $eintraege as $z ) : ?>
-				<tr><td><?php echo esc_html( $z['zeit'] ); ?></td><td><?php echo esc_html( $z['email'] ); ?></td><td><?php echo esc_html( $z['quelle'] ); ?></td><td><?php echo esc_html( $z['text_version'] ); ?></td><td><?php echo esc_html( $z['ip'] ); ?></td><td><?php echo esc_html( $z['antwort'] ); ?></td><td><?php echo esc_html( (string) $z['bestaetigt'] ); ?></td><td><?php echo esc_html( (string) $z['abgemeldet'] ); ?></td></tr>
+				<tr><td><?php echo esc_html( $z['zeit'] ); ?></td><td><?php echo esc_html( $z['email'] ); ?></td><td><?php echo esc_html( $z['quelle'] ); ?></td><td><?php echo esc_html( $z['text_version'] ); ?></td><td><?php echo esc_html( $z['ip'] ); ?></td><td><?php echo esc_html( 'brevo' === $z['weg'] ? 'Brevo' : 'Postfach' ); ?></td><td><?php echo esc_html( $z['antwort'] ); ?></td><td><?php echo esc_html( (string) $z['bestaetigt'] ); ?></td><td><?php echo esc_html( $z['abgemeldet'] . ( $z['abgemeldet'] ? $gruende[ $z['grund'] ] ?? '' : '' ) ); ?></td></tr>
 			<?php endforeach; ?>
 			</tbody></table>
 			<p class="description">Die letzten 50 Einträge. Alte Einträge löscht die Seite selbst: nie bestätigte nach 30 Tagen, abgemeldete drei Jahre nach Ende des Jahres der Abmeldung.</p>
@@ -185,17 +220,20 @@ function dcw_nl_seite() {
 /** Ist alles eingerichtet, damit eine Anmeldung funktioniert, und steht auf der Datenschutzseite, was dabei passiert? */
 function dcw_nl_bereit() {
 	$d = dcw_nl_einstellungen();
-	return dcw_nl_schluessel() !== '' && $d['liste'] && $d['vorlage'] && $d['pixel'] === '1' && dcw_nl_datenschutz_steht();
+	if ( $d['an'] !== '1' ) {
+		return false;
+	}
+	return ( dcw_nl_ueber_brevo() ? dcw_nl_schluessel() !== '' && $d['liste'] && $d['vorlage'] && $d['pixel'] === '1' : null !== dcw_nl_postfach() ) && dcw_nl_datenschutz_steht();
 }
 
-/** Wohin der Link in der Bestätigungsmail führt: auf die Startseite, dort steht dann „Du bist dabei“. */
+/** Nur mit Brevo: Wohin der Link in der Bestätigungsmail führt. Auf der Startseite steht dann „Du bist dabei“. */
 function dcw_nl_danke_url() {
 	return add_query_arg( 'newsletter', 'dabei', home_url( '/' ) );
 }
 
 function dcw_nl_formular() {
 	if ( ! dcw_nl_bereit() ) {
-		return current_user_can( 'manage_options' ) ? '<p><em>Hier erscheint die Newsletter-Anmeldung, sobald Brevo unter Einstellungen → Newsletter eingerichtet ist. Diesen Hinweis siehst nur du.</em></p>' : '';
+		return current_user_can( 'manage_options' ) ? '<p><em>Hier erscheint die Newsletter-Anmeldung, sobald unter Einstellungen → Newsletter alles erledigt ist. Diesen Hinweis siehst nur du.</em></p>' : '';
 	}
 	$d      = dcw_nl_einstellungen();
 	$status = isset( $_GET['newsletter'] ) ? sanitize_key( wp_unslash( $_GET['newsletter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -206,7 +244,7 @@ function dcw_nl_formular() {
 	$meldungen = array(
 		'ok'     => 'Fast geschafft: Bitte bestätige die Anmeldung über den Link in der Mail, die gerade unterwegs ist.',
 		'fehler' => 'Das hat nicht geklappt. Bitte prüfe die Adresse und versuche es noch einmal.',
-		'dabei'  => 'Du bist dabei. Der Newsletter kommt immer mittwochs.',
+		'dabei'  => 'Du bist dabei. Die nächste Mail kommt vor dem nächsten Spiel.',
 		'voll'   => 'Zu viele Versuche in kurzer Zeit. Bitte versuche es später noch einmal.',
 	);
 
@@ -214,7 +252,7 @@ function dcw_nl_formular() {
 	?>
 	<section class="dcw-newsletter" id="newsletter">
 		<h2 class="dcw-newsletter__titel">Keinen Datencheck verpassen</h2>
-		<p class="dcw-newsletter__text">Einmal pro Woche, mittwochs, mit dem neuen Datencheck. Kein Spam, jederzeit abbestellbar.</p>
+		<p class="dcw-newsletter__text">Vor den Spielen eine kurze Mail mit den neuen Beiträgen. Abbestellen geht jederzeit mit einem Klick.</p>
 		<?php if ( isset( $meldungen[ $status ] ) ) : ?>
 			<p class="dcw-newsletter__meldung dcw-newsletter__meldung--<?php echo esc_attr( $status ); ?>" role="status" tabindex="-1" data-dcw-fokus><?php echo esc_html( $meldungen[ $status ] ); ?></p>
 		<?php endif; ?>
@@ -230,7 +268,7 @@ function dcw_nl_formular() {
 			</div>
 			<label class="dcw-newsletter__einwilligung">
 				<input type="checkbox" name="dcw_einwilligung" value="1" required>
-				<?php echo esc_html( dcw_nl_einwilligungstext() ); ?><?php echo $ds ? ' Mehr dazu in der <a href="' . esc_url( $ds ) . '">Datenschutzerklärung</a>.' : ''; ?>
+				<span><?php echo esc_html( dcw_nl_einwilligungstext() ); ?><?php echo $ds ? ' Mehr dazu in der <a href="' . esc_url( $ds ) . '">Datenschutzerklärung</a>.' : ''; ?></span>
 			</label>
 			<button type="submit" class="dcw-newsletter__knopf">Anmelden</button>
 		</form>
@@ -295,6 +333,9 @@ function dcw_nl_verarbeiten() {
 	if ( ! dcw_nl_bereit() ) {
 		$weiter( 'fehler' );
 	}
+	if ( ! dcw_nl_ueber_brevo() ) {
+		$weiter( dcw_nl_anmelden( $email, $zurueck ) ? 'ok' : 'fehler' );
+	}
 
 	$antwort = wp_remote_post( 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation', array(
 		'timeout' => 10,
@@ -333,8 +374,26 @@ function dcw_nl_verarbeiten() {
 		$text = is_wp_error( $antwort ) ? $antwort->get_error_message() : wp_remote_retrieve_body( $antwort );
 		$fehl = json_decode( (string) $text, true );
 		$text = is_array( $fehl ) ? trim( ( $fehl['code'] ?? '' ) . ' ' . ( $fehl['message'] ?? '' ) ) : mb_substr( (string) $text, 0, 300 );
-		update_option( 'dcw_nl_letzter_fehler', array( 'zeit' => time(), 'code' => $code, 'text' => sanitize_text_field( $text ) ), false );
-		error_log( 'Datencheck-Werkzeuge: Brevo-Anmeldung fehlgeschlagen, HTTP ' . $code . ' ' . $text ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		dcw_nl_fehler_merken( 'Brevo', $code, $text );
 	}
 	$weiter( $ok ? 'ok' : 'fehler' );
 }
+
+/** Der letzte Fehler steht unter Einstellungen → Newsletter. Adressen kommen nicht hinein, sie stünden sonst auch im Protokoll des Servers. */
+function dcw_nl_fehler_merken( $wer, $code, $text ) {
+	$text = trim( ( $code > 0 && ! str_starts_with( $text, (string) $code ) ? $code . ' ' : '' ) . sanitize_text_field( preg_replace( '/[^\s<>"]+@[^\s<>"]+/', '(Adresse)', $text ) ) );
+	update_option( 'dcw_nl_letzter_fehler', array( 'zeit' => time(), 'wer' => $wer, 'code' => $code, 'text' => $text ), false );
+	error_log( 'Datencheck-Werkzeuge: Newsletter, ' . $wer . ': ' . $text ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+}
+
+/** Abmeldung, um die jemand per Mail gebeten hat. */
+add_action( 'admin_post_dcw_nl_hand', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Dafür fehlen dir die Rechte.', '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'dcw_nl_hand' );
+	$email = strtolower( sanitize_email( wp_unslash( $_POST['email'] ?? '' ) ) );
+	$da    = is_email( $email ) && dcw_nl_dabei( $email );
+	$gut   = $da && dcw_nl_abmelden( $email, 'hand' );
+	dcw_nl_melden( array( $gut, array( $gut ? $email . ' ist abgemeldet.' : 'Diese Adresse bekommt den Newsletter nicht über das Postfach.' ) ) );
+} );

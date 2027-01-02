@@ -5,8 +5,8 @@ defined( 'ABSPATH' ) || exit;
  * Löschfristen aus der Datenschutzerklärung, einmal täglich:
  * - Kommentare: IP-Adresse und Browserkennung nach 60 Tagen. In den Kommentar-Mails steht keine IP.
  * - Von Hand gestartete Sicherungen nach 30 Tagen.
- * - Newsletter: nie bestätigte Anmeldungen nach 30 Tagen, abgemeldete Adressen bei Brevo
- *   30 Tage nach der Abmeldung, der Nachweis drei Jahre nach Ende des Jahres der Abmeldung.
+ * - Newsletter: nie bestätigte Anmeldungen nach 30 Tagen, der Nachweis drei Jahre nach Ende des Jahres
+ *   der Abmeldung. Nur mit Brevo als Versandweg: abgemeldete Adressen dort 30 Tage nach der Abmeldung.
  *
  * Wer eine Frist ändert, muss auch die Datenschutzerklärung ändern.
  */
@@ -107,9 +107,10 @@ function dcw_af_newsletter() {
 	// 1. Was sich ohne Brevo entscheiden lässt: abgelaufene Nachweise und Anmeldungen, die Brevo nie angenommen hat.
 	$jahr = (int) current_time( 'Y' ) - DCW_AF_NACHWEIS_JAHRE;
 	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE abgemeldet IS NOT NULL AND abgemeldet < %s", $jahr . '-01-01 00:00:00' ) );
-	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE bestaetigt IS NULL AND abgemeldet IS NULL AND zeit < %s AND antwort BETWEEN 400 AND 499", $vor( DCW_AF_OFFEN_TAGE ) ) );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE bestaetigt IS NULL AND abgemeldet IS NULL AND zeit < %s AND ( weg = 'postfach' OR antwort BETWEEN 400 AND 499 )", $vor( DCW_AF_OFFEN_TAGE ) ) );
 
-	if ( ! $wpdb->get_var( "SELECT COUNT(*) FROM $t" ) ) {
+	// Ab hier geht es nur um Adressen bei Brevo.
+	if ( ! $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE weg = 'brevo'" ) ) {
 		return;
 	}
 	// 2. Passen Schlüssel und Liste überhaupt? Sonst sähe jede Adresse wie abgemeldet aus.
@@ -130,12 +131,12 @@ function dcw_af_newsletter() {
 	}
 
 	// 3. Adressen abgleichen, am längsten nicht geprüfte zuerst.
-	$adressen = $wpdb->get_col( $wpdb->prepare( "SELECT email FROM $t WHERE brevo_weg = 0 GROUP BY email ORDER BY MIN( COALESCE( geprueft, '1970-01-01' ) ) ASC LIMIT %d", DCW_AF_HOECHSTENS ) );
+	$adressen = $wpdb->get_col( $wpdb->prepare( "SELECT email FROM $t WHERE weg = 'brevo' AND brevo_weg = 0 GROUP BY email ORDER BY MIN( COALESCE( geprueft, '1970-01-01' ) ) ASC LIMIT %d", DCW_AF_HOECHSTENS ) );
 	$jetzt    = current_time( 'mysql' );
 	$fehler   = 0;
 	foreach ( $adressen as $email ) {
 		$stand = dcw_af_stand( $email, $liste );
-		$wpdb->query( $wpdb->prepare( "UPDATE $t SET geprueft = %s WHERE email = %s", $jetzt, $email ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE $t SET geprueft = %s WHERE weg = 'brevo' AND email = %s", $jetzt, $email ) );
 		if ( $stand === 'fehler' ) {
 			if ( ++$fehler >= 3 ) {
 				dcw_af_warnen();
@@ -144,33 +145,33 @@ function dcw_af_newsletter() {
 			continue;
 		}
 		if ( $stand === 'aktiv' ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE $t SET bestaetigt = COALESCE( bestaetigt, %s ), abgemeldet = NULL, brevo_weg = 0 WHERE email = %s", $jetzt, $email ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET bestaetigt = COALESCE( bestaetigt, %s ), abgemeldet = NULL, brevo_weg = 0 WHERE weg = 'brevo' AND email = %s", $jetzt, $email ) );
 			continue;
 		}
 		if ( $stand === 'abgemeldet' ) {
 			// Wer abgemeldet ist, war vorher bestätigt. Nur nicht, wenn die Abmeldung schon bekannt war
 			// und inzwischen eine neue, noch offene Anmeldung dazugekommen ist.
-			$bekannt = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE email = %s AND abgemeldet IS NOT NULL", $email ) );
+			$bekannt = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE weg = 'brevo' AND email = %s AND abgemeldet IS NOT NULL", $email ) );
 			if ( ! $bekannt ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE $t SET bestaetigt = COALESCE( bestaetigt, %s ) WHERE email = %s", $jetzt, $email ) );
+				$wpdb->query( $wpdb->prepare( "UPDATE $t SET bestaetigt = COALESCE( bestaetigt, %s ) WHERE weg = 'brevo' AND email = %s", $jetzt, $email ) );
 			}
 		}
 		// Bestätigt, aber nicht mehr dabei: gilt ab jetzt als abgemeldet.
 		if ( in_array( $stand, array( 'abgemeldet', 'gesperrt', 'ohne_liste', 'weg' ), true ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE $t SET abgemeldet = %s WHERE email = %s AND bestaetigt IS NOT NULL AND abgemeldet IS NULL", $jetzt, $email ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET abgemeldet = %s WHERE weg = 'brevo' AND email = %s AND bestaetigt IS NOT NULL AND abgemeldet IS NULL", $jetzt, $email ) );
 		}
-		$offen    = "SELECT COUNT(*) FROM $t WHERE email = %s AND bestaetigt IS NULL";
-		$verfallen = $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE email = %s AND bestaetigt IS NULL AND zeit < %s", $email, $vor( DCW_AF_OFFEN_TAGE ) ) );
+		$offen    = "SELECT COUNT(*) FROM $t WHERE weg = 'brevo' AND email = %s AND bestaetigt IS NULL";
+		$verfallen = $wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE weg = 'brevo' AND email = %s AND bestaetigt IS NULL AND zeit < %s", $email, $vor( DCW_AF_OFFEN_TAGE ) ) );
 		if ( $wpdb->get_var( $wpdb->prepare( $offen, $email ) ) || $stand === 'andere' || $stand === 'ungueltig' ) {
 			continue; // Eine neue, noch offene Anmeldung geht vor.
 		}
 		// Bei Brevo löschen: abgemeldet und Frist vorbei, oder nie bestätigt und auf keiner Liste.
-		$zeilen  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE email = %s", $email ) );
-		$faellig = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE email = %s AND abgemeldet < %s", $email, $vor( DCW_AF_BREVO_TAGE ) ) );
+		$zeilen  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE weg = 'brevo' AND email = %s", $email ) );
+		$faellig = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE weg = 'brevo' AND email = %s AND abgemeldet < %s", $email, $vor( DCW_AF_BREVO_TAGE ) ) );
 		if ( $faellig || ( $verfallen && ! $zeilen && in_array( $stand, array( 'ohne_liste', 'gesperrt' ), true ) ) ) {
 			$weg = $stand === 'weg' || in_array( dcw_af_brevo( 'DELETE', dcw_af_pfad( $email ) )[0], array( 204, 404 ), true );
 			if ( $weg ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE $t SET brevo_weg = 1 WHERE email = %s", $email ) );
+				$wpdb->query( $wpdb->prepare( "UPDATE $t SET brevo_weg = 1 WHERE weg = 'brevo' AND email = %s", $email ) );
 			}
 		}
 	}

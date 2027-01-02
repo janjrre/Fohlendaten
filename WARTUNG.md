@@ -99,7 +99,13 @@ Im selben Zweig liegen die Auszählungen seit 1965 zum Herunterladen. Was dort h
 
 ## Newsletter
 
-Liegt fertig im Plugin und ist aus, bis in den Einstellungen ein Schlüssel von Brevo steht und die Datenschutzseite Brevo nennt. Vorher erscheint nirgends ein Formular. „Beiträge“, „Newsletter“ stellt die Ausgabe der Woche zusammen und legt sie bei Brevo als Entwurf ab. Verschickt wird nur dort und nur von Hand.
+Verschickt wird über das eigene Postfach, mit den Zugangsdaten aus dem Plugin „Fohlendaten Postfach“. Ein Anmeldeformular erscheint erst, wenn unter „Einstellungen“, „Newsletter“ alle Häkchen grün sind: Postfach verbunden, Abschnitt „Newsletter“ auf der Datenschutzseite, Formular eingeschaltet.
+
+- **Eine Ausgabe verschicken:** „Beiträge“, „Newsletter“ stellt sie zusammen. Erst eine Testmail an sich selbst, dann unten „Verschicken“, sofort oder zu einem Termin. Von selbst geht nie etwas raus.
+- **Tempo:** 25 Mails alle fünf Minuten. IONOS nimmt [höchstens 500 in der Stunde](https://www.ionos.de/hilfe/e-mail/allgemeine-themen/welche-beschraenkungen-gibt-es-beim-versand-von-massenmails/) an, bei einem neuen Postfach weniger. Ist die Grenze erreicht, wartet der Versand eine Stunde.
+- **Angehalten?** Der Grund steht auf derselben Seite und in einer Warnmail. Danach „Weiter verschicken“, niemand bekommt die Mail doppelt.
+- **Abmelden und tote Adressen:** Jede Mail hat einen Abmeldelink und den Knopf, den Mailprogramme oben anzeigen. Einmal am Tag sieht die Website im Postfach nach, was zurückkam. Adressen, die es nicht gibt, fallen sofort weg, volle Postfächer nach drei Ausgaben hintereinander. Schreibt jemand eine Mail und will abgemeldet werden, geht das unter „Einstellungen“, „Newsletter“ von Hand.
+- **Brevo als Reserve:** Landen die Mails oft im Spam oder werden es sehr viele Empfänger, lässt sich der Versandweg unter „Einstellungen“, „Newsletter“ umstellen. Dort steht, was dafür fehlt. Die Adressen zieht ein Knopf um. Der Abschnitt auf der Datenschutzseite muss dann Brevo nennen, bis dahin ist das Formular weg.
 
 ## Besucherzähler
 

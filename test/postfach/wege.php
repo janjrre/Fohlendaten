@@ -6,3 +6,5 @@ add_filter( 'fdp_wege', function ( $wege, $art ) {
 	}
 	return get_option( 'fdp_test_schmal' ) ? array( array( 12143, 'starttls' ) ) : array( array( 11999, 'ssl' ), array( 11993, 'ssl' ) );
 }, 10, 2 );
+// Das Postfach der Testwebsite gehört zu example.org, die Website selbst läuft auf 127.0.0.1.
+add_filter( 'dcw_nl_domain', fn() => 'example.org' );

@@ -71,6 +71,11 @@ foreach ( array( '0' => 'frisch gebaut', '1' => 'aus dem Speicher' ) as $an => $
 	holen( $wa, $mensch( array( 'Sec-Fetch-Site: cross-site', 'Referer: https://www.google.com/' ) ) );
 	gleich( "$wie: Herkunft ohne alles, was hinter dem Fragezeichen steht", $stand(), array( 'h Google' => 1, 'h Instagram' => 1, "s $wa" => 2 ) );
 
+	$leer();
+	$x = holen( '/?nl=ab-0-test', $mensch() );
+	$y = holen( '/?nl=ab-0-test', $mensch( array_merge( $intern, array( 'Sec-Purpose: prefetch' ) ) ) );
+	gleich( "$wie: die Seite hinter dem Abmeldelink zählt nicht als Startseite", array( $x['code'], str_contains( $x['text'], 'nur ein Test' ), str_contains( $y['text'], 'body:"' ), $stand() ), array( 200, true, false, array() ) );
+
 	// Auf Vorrat geholt, danach angesehen.
 	$leer();
 	$x = holen( $wb, $mensch( array_merge( $intern, array( 'Sec-Purpose: prefetch' ) ) ) );
