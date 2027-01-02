@@ -419,7 +419,7 @@ function dct_ausgang_pause( $z ) {
  * Während des Spiels: wie Spiele mit diesem Stand bisher endeten. Die Minute ist nur ungefähr bekannt und wird auf fünf abgerundet.
  */
 function dct_ausgang_live( $s, $l ) {
-	if ( ! empty( $s['pokal'] ) || ! empty( $l['fertig'] ) || empty( $l['stand'] ) || dct_live_vorbei( $s['zeit'] ) || dct_live_still( $l ) ) {
+	if ( ! empty( $s['pokal'] ) || empty( $s['zeit'] ) || ! empty( $l['fertig'] ) || empty( $l['stand'] ) || dct_live_vorbei( $s['zeit'] ) || dct_live_still( $l ) ) {
 		return '';
 	}
 	$pause  = dct_live_pause( $s['zeit'], $l );

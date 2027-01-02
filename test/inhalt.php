@@ -146,6 +146,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'titelrennen', 'post_title' => 'Titelrennen' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'ewige-tabelle', 'post_title' => 'Ewige Tabelle' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'wie-ging-das-aus', 'post_title' => 'Wie ging das aus?' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'zuschauer', 'post_title' => 'Volle Hütte' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'kalender', 'post_title' => 'Kalender' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sammelalbum', 'post_title' => 'Das Sammelalbum' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'frauen', 'post_title' => 'Die Frauen' ) );

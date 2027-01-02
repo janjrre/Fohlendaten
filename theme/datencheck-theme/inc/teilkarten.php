@@ -1497,6 +1497,31 @@ function dct_tb_ausgang() {
 	);
 }
 
+/** „Volle Hütte“: das Stadion von oben in der Saison, mit der die Seite öffnet, ein Punkt für 100 Zuschauer. */
+function dct_tb_zuschauer() {
+	$schnitt = dct_heim_zuschauer()[ DCT_HUETTE_START ] ?? 0;
+	if ( ! $schnitt ) {
+		return null;
+	}
+	return array(
+		'titel'  => 'Volle Hütte',
+		'rubrik' => 'Zuschauer seit 1965',
+		'jahr'   => '',
+		'fuss'   => dct_zeit_name( DCT_HUETTE_START ) . ' im Schnitt ' . dct_zuschauer_zahl( $schnitt ) . ', ein Punkt sind 100',
+		'rechts' => function ( $bild ) use ( $schnitt ) {
+			$f = DCT_TB_FEIN;
+			$m = 2.1;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			// Der Rasen liegt hochkant, so füllt das Stadion die Hälfte.
+			dct_tb_flaeche( $bild, (int) ( 900 - 50 * $m ), (int) ( 315 - 78 * $m ), (int) ( 100 * $m ), (int) ( 156 * $m ), '#0b5a31' );
+			foreach ( dct_zuschauer_plaetze( false ) as $i => $p ) {
+				imagefilledellipse( $bild, (int) round( ( 900 + $p[1] * $m ) * $f ), (int) round( ( 315 + $p[0] * $m ) * $f ), (int) round( 8.2 * $m * $f ), (int) round( 8.2 * $m * $f ), dct_tb_farbe( $bild, $i < dct_zuschauer_punkte( $schnitt ) ? '#ffffff' : '#2a3a32' ) );
+			}
+		},
+		'spur'   => array( $schnitt, 1 ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

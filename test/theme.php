@@ -1740,6 +1740,24 @@ $pruefe( 'Wie ging das aus: Während des Spiels aus Gladbacher Sicht, zur Pause 
 $pruefe( 'Wie ging das aus: Wer den Namen der Seite sucht, findet sie zuerst', array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ), dct_seite_url( 'wie-ging-das-aus' ) ? array( 'Wie ging das aus?', true ) : array( dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][1] ?? '', dct_suche_werkzeuge( 'wie-ging-das-aus' )[0][4] ?? false ) );
 $pruefe( 'Wie ging das aus: Fotos im Lager', array_filter( array_column( dct_ausgang_fotos(), 0 ), fn( $f ) => dct_lager() && ! isset( dct_lager()[ $f ] ) ), array() );
 
+// Volle Hütte
+$t_vh_s = dct_zuschauer_saisons();
+$pruefe( 'Volle Hütte: Jede fertige Saison seit 1965 hat einen Schnitt, keine fehlt', array_column( $t_vh_s, 'j' ), range( 1965, 1964 + count( $t_vh_s ) ) );
+$pruefe( 'Volle Hütte: Schnitt der Saisons mit allen Spielen passt zu den einzelnen Zahlen', array_filter( $t_vh_s, function ( $x ) {
+	$l = array_column( array_filter( dct_zuschauer_spiele(), fn( $s ) => $s['saison'] === $x['j'] && in_array( $s['wo'], array( 'berg', 'park' ), true ) ), 'leute' );
+	return isset( $x['v'] ) && ( abs( array_sum( $l ) / count( $l ) - $x['n'] ) > ( $x['j'] < 2009 ? .5 : 130 ) || max( $l ) !== $x['v'][0] || min( $l ) !== $x['l'][0] );
+} ), array() );
+$pruefe( 'Volle Hütte: Von 1965/66 bis 2008/09 kennen wir jedes Spiel', array_filter( $t_vh_s, fn( $x ) => $x['j'] < 2009 && ! isset( $x['v'] ) ), array() );
+$pruefe( 'Volle Hütte: Plätze in beiden Stadien, keiner doppelt, keiner auf dem Rasen', array_map( fn( $park ) => array( count( dct_zuschauer_plaetze( $park ) ), count( array_unique( array_map( fn( $p ) => implode( ' ', $p ), dct_zuschauer_plaetze( $park ) ) ) ), count( array_filter( dct_zuschauer_plaetze( $park ), fn( $p ) => abs( $p[0] ) < 84 && abs( $p[1] ) < 56 ) ) ), array( false, true ) ), array( array( 345, 345, 0 ), array( 540, 540, 0 ) ) );
+$pruefe( 'Volle Hütte: 827 in Berlin 1966, 6.000 und 35.500 am Bökelberg, 82.500 in Dortmund', array_map( fn( $r ) => array( $r[1]['leute'], $r[1]['tag'] ), dct_zuschauer_rekorde() ), array( array( 35500, 19960816 ), array( 6000, 19870425 ), array( 82500, 20040515 ), array( 827, 19660115 ) ) );
+$pruefe( 'Volle Hütte: Zu Bayern kommen die meisten, dann Köln', array_column( array_slice( dct_zuschauer_gegner(), 0, 2 ), 0 ), array( 'Bayern', 'Köln' ) );
+$pruefe( 'Volle Hütte: Sechs hohe Siege vor höchstens 10.000', array_column( dct_zuschauer_zeugen(), 'tag' ), array( 19870425, 19720415, 19840211, 19730223, 19730127, 19730210 ) );
+$pruefe( 'Volle Hütte: Punkte fürs Stadion, auch für wenige', array_map( 'dct_zuschauer_punkte', array( 0, 30, 628, 15265, 53103 ) ), array( 0, 1, 6, 153, 531 ) );
+$pruefe( 'Volle Hütte: Nicht mehr Punkte als Plätze', array_filter( $t_vh_s, fn( $x ) => dct_zuschauer_punkte( $x['n'] ) > DCT_HUETTE_PUNKTE[ (int) ( $x['j'] >= 2004 ) ] ), array() );
+$pruefe( 'Volle Hütte: Sätze zu den Saisons', array( dct_zuschauer_satz( 1972 ), dct_zuschauer_satz( 1974 ), dct_zuschauer_satz( 2007 ), dct_zuschauer_satz( 2021 ), dct_zuschauer_satz( 2024 ) ), array( 'Gladbach wurde Fünfter und holte den DFB-Pokal.', 'Gladbach wurde Meister und holte den UEFA-Cup.', 'Gladbach wurde Erster der zweiten Liga.', 'Gladbach wurde Zehnter. Wegen Corona durfte oft nur ein Teil der Plätze besetzt werden.', 'Gladbach wurde Zehnter. Ausverkauft war es bei fünf von 17 Heimspielen.' ) );
+$t_vh_z = fn( $tag ) => array_column( array_map( fn( $z ) => array( dct_tag( $z['zeit'] ), preg_replace( '/[\s\x{a0}]+/u', ' ', dct_zettel_rahmen( $z ) ) ), array_filter( dct_zettel( dct_spielzeit_von( $tag ) ), fn( $z ) => ! $z['pokal'] ) ), 1, 0 )[ $tag ] ?? null;
+$pruefe( 'Volle Hütte: Die Zahl steht auch auf den Spielseiten ab 2009', array( $t_vh_z( 20120224 ), $t_vh_z( 20170923 ) ), array( '54.049 Zuschauer', '81.360 Zuschauer' ) );
+
 // Titelrennen
 $t_rj = array_keys( dct_rennen() );
 $t_rv = array_combine( $t_rj, array_map( fn( $j ) => dct_rennen_verlauf( $j ), $t_rj ) );
@@ -1999,7 +2017,7 @@ $pruefe( 'Zu Hause: 17 Plätze je Reihe, 1991/92 sind es 19', array_diff( array_
 $t_l = dct_heim_serie();
 $pruefe( 'Zu Hause: 29 Spiele ohne Niederlage, dann kam Düsseldorf', count( $t_l[0] ) > 29 || array( count( $t_l[0] ), wp_date( 'Ymd', $t_l[0][0]['datum'] ), $t_l[1]['gegner'], $t_l[1]['gegen'] ) === array( 29, '19830312', 'Düsseldorf', 2 ), true );
 $t_z = dct_heim_zuschauer();
-$pruefe( 'Zu Hause: Zuschauer für 44 Saisons, keine über dem, was hineinpasst', array( count( $t_z ), array_filter( $t_z, fn( $n, $j ) => $n > ( $j < 2004 ? 34500 : 54067 ) || $n < 10000, ARRAY_FILTER_USE_BOTH ) ), array( 44, array() ) );
+$pruefe( 'Zu Hause: Zuschauer für alle Saisons seit 1965, keine über dem, was hineinpasst, nur 2020/21 unter 10.000', array( count( $t_z ) > 60, array_filter( $t_z, fn( $n, $j ) => $n > ( $j < 2004 ? 34500 : 54067 ) || $n < 10000, ARRAY_FILTER_USE_BOTH ) ), array( true, array( 2020 => 628 ) ) );
 $pruefe( 'Zu Hause: Teilen-Bild da, jede Karte zeigt auf ein anderes Spiel', array( (bool) dct_tb_zu_hause(), count( array_unique( array_map( fn( $k ) => $k[1]['tag'], dct_heim_karten() ) ) ) ), array( true, 6 ) );
 $t_bank = dct_bank_alle();
 $t_je   = array_map( 'dct_bank', $t_bank );

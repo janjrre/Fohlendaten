@@ -1634,6 +1634,46 @@ for ( const s of liste( 'EWIG' ) ) {
 	melde( await p.evaluate( () => localStorage.length + sessionStorage.length + document.cookie.length ) === 0, `${ s }: Im Browser bleibt nichts liegen` );
 	await p.close();
 }
+// Volle Hütte: Das Skript zeigt dasselbe wie der Server, Regler, Tasten, vollstes und leerstes Spiel, Umzug, Abspielen, Link, Bild.
+for ( const s of liste( 'HUETTE' ) ) {
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	const glatt = ( t ) => String( t ).replaceAll( '\u2060', '' ).replace( /[\s\u00a0]+/g, ' ' ).trim();
+	const lies = ( q = p ) => q.evaluate( () => { const t = ( x ) => document.querySelector( `[data-zeigt="${ x }"]` ).textContent, f = [ ...document.querySelectorAll( '.huette__stadion figure' ) ].findIndex( ( x ) => ! x.hidden ); return { jahr: t( 't' ), zahl: t( 'n' ), was: t( 'was' ), satz: t( 's' ), stadion: f, punkte: document.querySelectorAll( '.huette__stadion .huette__voll' )[ f ].getAttribute( 'd' ), saeule: [ ...document.querySelectorAll( '.huette__saeulen path' ) ].findIndex( ( x ) => x.classList.contains( 'ist-da' ) ), regler: +document.querySelector( '.huette__feld input' ).value, anker: location.hash }; } );
+	const hell = ( x ) => x.punkte.split( 'M' ).length - 1;
+	const ohne = await seite( { viewport: { width: 360, height: 640 }, javaScriptEnabled: false } );
+	await ohne.goto( BASIS + s );
+	const server = await lies( ohne ).catch( () => null );
+	await ohne.close();
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const da = await lies();
+	if ( server ) melde( Object.keys( da ).every( ( k ) => glatt( da[ k ] ) === glatt( server[ k ] ) ), `${ s }: Das Skript zeigt dasselbe wie der Server (${ Object.keys( da ).filter( ( k ) => glatt( da[ k ] ) !== glatt( server[ k ] ) ).join() || 'alles gleich' })` );
+	await p.locator( '.huette__feld input' ).focus();
+	await p.keyboard.press( 'ArrowRight' );
+	await p.waitForTimeout( 900 );
+	const eins = await lies();
+	melde( eins.jahr === '1973/74' && eins.anker === '#1973' && eins.saeule === 8 && hell( eins ) === 220, `${ s }: Der Regler geht mit den Pfeiltasten, das Stadion füllt sich (${ eins.jahr }, ${ hell( eins ) } Punkte)` );
+	await p.click( '[data-schritt="-1"]' );
+	await p.click( '[data-was="l"]' );
+	await p.waitForTimeout( 500 );
+	const leer = await lies();
+	melde( leer.jahr === '1972/73' && leer.zahl === '8.000' && glatt( leer.was ) === 'Zuschauer beim 3:4 gegen Stuttgart am 9. Juni 1973' && hell( leer ) === 80, `${ s }: Leerstes Spiel (${ leer.was })` );
+	await p.click( '[data-was="v"]' );
+	melde( ( await lies() ).zahl === '34.500', `${ s }: Vollstes Spiel` );
+	await p.goto( 'about:blank' );
+	await p.goto( `${ BASIS }${ s }#2020` );
+	const corona = await lies();
+	melde( corona.stadion === 1 && corona.zahl === '628' && hell( corona ) === 6 && await p.locator( '[data-was="v"]' ).isDisabled(), `${ s }: Link auf 2020/21 zeigt den Borussia-Park mit sechs Punkten` );
+	await p.click( '[data-spielen]' );
+	await p.waitForTimeout( 1000 );
+	await p.click( '[data-spielen]' );
+	const lauf = await lies();
+	await p.waitForTimeout( 900 );
+	melde( lauf.regler > 55 && ( await lies() ).regler === lauf.regler && await p.locator( '[data-spielen]' ).textContent() === 'Alle Saisons abspielen', `${ s }: Abspielen und Anhalten (${ lauf.jahr })` );
+	await p.click( '[data-bild]' );
+	melde( await p.locator( 'dialog[open] img' ).first().waitFor( { timeout: 8000 } ).then( () => true, () => false ), `${ s }: Bild zum Teilen` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Wie ging das aus: Das Skript zeigt dasselbe wie der Server, Knöpfe, Regler, Beispiele, Ort, Filter, Link, seltener Stand, Bild.
 for ( const s of liste( 'AUSGANG' ) ) {
 	const p = await seite( { viewport: { width: 360, height: 640 } } );

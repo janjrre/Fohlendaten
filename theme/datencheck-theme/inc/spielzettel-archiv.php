@@ -152,7 +152,8 @@ function dct_zettel_frueher( $jahr, $ganz = true ) {
 		$fertig[ $jahr ] = array_map( function ( $z ) use ( $dazu ) {
 			$d = $dazu[ dct_zettel_schluessel( $z ) ] ?? array();
 			if ( ! $d || empty( $z['fertig'] ) ) {
-				return $z;
+				// Ab 2009/10 stehen die Zuschauer der Ligaspiele nicht im Bogen.
+				return $z + ( $z['pokal'] ? array() : array( 'leute' => dct_zuschauer_daten()['spiele'][ dct_tag( $z['zeit'] ) ] ?? 0 ) );
 			}
 			$z['lauf']   = dct_zettel_lauf_lesen( $d['t'] ?? null );
 			$z['nummer'] = $d['n'] ?? 0;
@@ -455,7 +456,7 @@ function dct_zettel_geschichte( $z ) {
 function dct_zettel_fotos( $z ) {
 	$tag   = dct_tag( $z['zeit'] );
 	$lager = $z['sicher'] ?? true ? array_keys( array_filter( dct_lager(), fn( $f ) => $f['wir'] && wp_date( 'Y-m-d', $z['zeit'] ) === $f['tag'] ) ) : array();
-	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
+	$tore  = array_map( fn( $t ) => dct_torjaeger_wer( dct_zettel_schuetze( $z, $t ), $z['jahr'] ?? dct_spielzeit_von( $tag ) ), array_filter( $lager ? $z['lauf'] ?? array() : array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] && 'Eigentor' !== $t[4] ) );
 	$form  = fn( $k ) => array( dct_foto_mass( $k, 0 ) < 1, 'spiel' !== dct_lager()[ $k ]['art'], ! array_filter( dct_lager()[ $k ]['wer'], fn( $w ) => in_array( dct_gladbacher()[ $w ]['wer'] ?? '-', $tore, true ) ), $k );
 	usort( $lager, fn( $a, $b ) => $form( $a ) <=> $form( $b ) );
 	$lager = array_slice( $lager, 0, 12 );
@@ -467,6 +468,9 @@ function dct_zettel_fotos( $z ) {
 	$wer  = array_map( fn( $t ) => dct_zettel_schuetze( $z, $t ), array_filter( $z['lauf'] ?? array(), fn( $t ) => $t[2] === $z['heim'] && '' !== $t[3] ) );
 	$rang = fn( $f ) => array( dct_foto_mass( $f['id'], 0 ) < 1, ! array_filter( $wer, fn( $w ) => str_contains( $f['text'], $w ) ) );
 	$da   = array_values( array_filter( dct_album(), fn( $f ) => $f['tag'] === $tag && is_int( $f['id'] ) ) );
+	if ( ! $da ) {
+		return $lager;
+	}
 	usort( $da, fn( $a, $b ) => $rang( $a ) <=> $rang( $b ) );
 	// Dasselbe Foto kann in der Mediathek und im Lager liegen.
 	$schon = implode( ' ', array_map( 'dct_nachweis', array_column( $da, 'id' ) ) );
