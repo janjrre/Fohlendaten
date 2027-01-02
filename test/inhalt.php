@@ -128,6 +128,10 @@ foreach ( $beitraege as $i => $b ) {
 foreach ( array( 'ueber' => 'Über den Blog', 'saison' => 'Saison', 'rettungsrechner' => 'Reicht das noch?', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'bildnachweise' => 'Bildnachweise' ) as $slug => $titel ) {
 	wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $titel, 'post_content' => in_array( $slug, array( 'saison', 'rettungsrechner' ), true ) ? '' : wp_slash( $text( array( 'Ein Abschnitt', 'Noch ein Abschnitt' ) ) ) ) );
 }
+// Das Anmeldeformular des Newsletters steht auf der Startseite und unter langen Beiträgen. Es erscheint nur, wenn alles eingerichtet ist.
+// Der Zugang ist erfunden, und die Testwebsite kommt ohnehin nicht ins Netz (WP_HTTP_BLOCK_EXTERNAL).
+update_option( 'wp_page_for_privacy_policy', wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'datenschutz-probe', 'post_title' => 'Datenschutz zur Probe', 'post_content' => 'Der Newsletter kommt zur Probe über Brevo.' ) ) );
+update_option( 'dcw_newsletter', array( 'weg' => 'brevo', 'an' => '1', 'api_key' => 'probe', 'liste' => '1', 'vorlage' => '1', 'pixel' => '1' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'spielarchiv', 'post_title' => 'Das Spielarchiv' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'jedes-spiel', 'post_title' => 'Jedes Spiel seit 1965' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'auswaerts', 'post_title' => 'Auswärts seit 1965' ) );
@@ -150,6 +154,7 @@ wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'wo-stand-gladbach', 'post_title' => 'Wo stand Gladbach?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'vornamen', 'post_title' => 'Heißt einer wie du?' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'anstosszeiten', 'post_title' => 'Samstag, halb vier' ) );
+wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'orte', 'post_title' => 'Gladbachs Orte' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'kalender', 'post_title' => 'Kalender' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'sammelalbum', 'post_title' => 'Das Sammelalbum' ) );
 wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'frauen', 'post_title' => 'Die Frauen' ) );

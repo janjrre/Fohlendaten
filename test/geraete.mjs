@@ -33,8 +33,9 @@ const pruefe = async () => {
 	}
 	// Überschriften dürfen sich nicht mit dem nächsten Element überlappen.
 	for ( const e of document.querySelectorAll( 'a,button,summary,input' ) ) {
-		const r = e.getBoundingClientRect();
-		if ( r.width && ! e.matches( '[aria-hidden="true"][tabindex="-1"]' ) && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,tbody th,.im-satz,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
+		// Ein Kästchen lässt sich auch über seinen Text antippen, und ein Link mitten in diesem Text zählt wie einer im Absatz.
+		const r = ( e.matches( '[type=checkbox],[type=radio]' ) && e.closest( 'label' ) || e ).getBoundingClientRect();
+		if ( r.width && ! e.matches( '[aria-hidden="true"][tabindex="-1"]' ) && e.checkVisibility() && getComputedStyle( e ).pointerEvents !== 'none' && ( r.height < 43 || r.width < 24 ) && ! e.closest( 'p,li,figcaption,h1,h2,h3,td,tbody th,label,.im-satz,.screen-reader-text,.dcw-einwilligung,.dcw-hp,#wpadminbar,.vergleich,.spiel__fuss' ) && ! ( e.closest( '.tafel__feld' ) && ( innerWidth < 370 || r.width > 23.5 ) ) ) o.push( 'Tippfläche ' + Math.round( r.width ) + 'x' + Math.round( r.height ) + ': ' + ( e.textContent.trim() || e.ariaLabel || e.name || '' ).slice( 0, 40 ) );
 	}
 	for ( const b of document.images ) {
 		const r = b.getBoundingClientRect();
@@ -43,7 +44,7 @@ const pruefe = async () => {
 		if ( ! b.hasAttribute( 'alt' ) ) o.push( 'Bild ohne Alternativtext: ' + b.currentSrc );
 		const zoom = Math.max( r.width / b.naturalWidth, getComputedStyle( b ).objectFit === 'cover' ? r.height / b.naturalHeight : 0 );
 		// Bei srcset meldet naturalWidth die Breite geteilt durch die Dichte, deshalb zählt die geladene Datei.
-		if ( b.naturalWidth && zoom > 1.35 && ! b.srcset ) o.push( 'Bild ' + zoom.toFixed( 2 ) + '-fach vergrößert: ' + b.currentSrc.split( '/' ).pop() );
+		if ( b.naturalWidth && zoom > 1.35 && ! b.srcset && ! /\.svg(\?|$)/.test( b.currentSrc ) ) o.push( 'Bild ' + zoom.toFixed( 2 ) + '-fach vergrößert: ' + b.currentSrc.split( '/' ).pop() );
 	}
 	// Kein Wort darf ohne Trennstrich mitten durch brechen. Das passiert, wenn eine Spalte zu schmal wird.
 	const lauf = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT ), bereich = document.createRange();
@@ -86,6 +87,18 @@ const pruefe = async () => {
 			o.push( 'Text liegt auf Text: ' + a.t.data.trim().slice( 0, 30 ) + ' / ' + b.t.data.trim().slice( 0, 30 ) );
 		}
 	} );
+	// Öffnet ein Link seinen ganzen Kasten, dann auch beim Tippen auf das Bild darin. Im Archiv lagen die Bilder schon einmal über der Linkfläche.
+	for ( const e of document.querySelectorAll( 'main a[href]' ) ) {
+		const f = getComputedStyle( e, '::after' );
+		if ( f.content === 'none' || f.position !== 'absolute' || f.top !== '0px' || f.left !== '0px' || f.bottom !== '0px' || f.right !== '0px' || ! e.checkVisibility() ) continue;
+		let kasten = e;
+		while ( kasten !== document.body && getComputedStyle( kasten ).position === 'static' ) kasten = kasten.parentElement;
+		const bild = kasten === document.body ? null : [ ...kasten.querySelectorAll( 'img,svg' ) ].find( ( b ) => ! b.closest( 'a' ) && b.checkVisibility() && b.getBoundingClientRect().width > 30 );
+		if ( ! bild ) continue;
+		bild.scrollIntoView( { block: 'center', inline: 'center', behavior: 'instant' } );
+		const r = bild.getBoundingClientRect(), da = document.elementFromPoint( r.left + r.width / 2, r.top + r.height / 2 );
+		if ( r.left >= 0 && r.right <= innerWidth && da && ! e.contains( da ) && ! da.closest( 'a,button' ) ) o.push( 'Bild im Kasten öffnet den Link nicht: ' + e.textContent.trim().slice( 0, 30 ) );
+	}
 	// Jeder Link muss in seiner Mitte anklickbar sein. Große Zeilenkästen lagen schon einmal unsichtbar darüber.
 	const ruhig = document.documentElement.style;
 	ruhig.scrollBehavior = 'auto';

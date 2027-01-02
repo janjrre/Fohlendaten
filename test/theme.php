@@ -1525,9 +1525,11 @@ $pruefe( 'Archiv: Jede Seite aus dct_werkzeuge() steht in genau einem Regal', ar
 $t_rz = array_filter( array_map( fn( $w ) => html_entity_decode( dct_werkzeug_fund( $w ) ), array_filter( array_column( dct_werkzeuge(), null, 'slug' ), fn( $w ) => ! in_array( $w['slug'], array( 'jedes-spiel', 'geschichte', 'prognose', 'spieler', 'fotos', 'raetsel' ), true ) ) ), fn( $x ) => mb_strlen( $x ) > 60 || str_ends_with( $x, '.' ) || ! trim( $x ) );
 $pruefe( 'Archiv: Jede Zeile ist kurz und endet ohne Punkt', array_diff_key( $t_rz, array( 'transfers' => 1 ) ), array() );
 $t_rs = dct_archiv_register() . dct_stoebern_regal( 'dunkel', dct_regale()['archiv'] ) . dct_stoebern_regal( 'hell', dct_regale()['saison'], 'Diese Saison', 2 ) . dct_stoebern_regal( 'gruen', dct_regale()['raten'], 'Raten und nachlesen', 1 );
-preg_match_all( '~href="#([^"]+)"~', $t_rs, $t_ra );
+preg_match_all( '~href="#(?!faecher")([^"]+)"~', $t_rs, $t_ra );
 preg_match_all( '~<section class="fach" id="([^"]+)"~', $t_rs, $t_rb );
 $pruefe( 'Archiv: Der Sprung oben führt zu jedem Fach, in derselben Reihenfolge', $t_ra[1], $t_rb[1] );
+$pruefe( 'Archiv: Unter jedem Fach geht es zurück zu den Fächern', array( substr_count( $t_rs, 'href="#faecher"' ), substr_count( $t_rs, 'id="faecher"' ) ), array( count( $t_rb[1] ), 1 ) );
+$pruefe( 'Archiv: „Spielplan und Tabelle“ nennt denselben Platz wie die Tabelle', dct_tabelle_da( dct_saison() ) ? str_contains( preg_replace( '/[\s\x{a0}]+/u', ' ', dct_stoebern_saison() ), 'Platz ' . dct_platz( dct_saison() ) . ' nach ' ) && 1 === substr_count( dct_stoebern_saison(), 'ist-gladbach' ) : '' === dct_stoebern_saison(), true );
 $pruefe( 'Archiv: Jede Seite steht dort genau einmal', array_keys( array_filter( array_column( dct_werkzeuge(), 'url', 'slug' ), fn( $u ) => 1 !== substr_count( $t_rs, '<h3><a href="' . esc_url( $u ) . '"' ) ) ), array() );
 $pruefe( 'Archiv: Zu jedem Foto neben den Spielen gibt es die Spielseite', dct_lager() ? array_filter( DCT_FACH_SPIELE, fn( $id ) => ! isset( dct_lager()[ $id ] ) || ! ( dct_zettel_am( (int) strtotime( dct_lager()[ $id ]['tag'] . ' 12:00' ), true ) ?: dct_zettel_am( (int) strtotime( dct_lager()[ $id ]['tag'] . ' 12:00' ), false ) ) ) : array(), array() );
 $t_sd = array_map( fn( $t ) => array_merge( array( 'jedes-spiel', 'geburtstag', 'deine-spiele' ), dct_stoebern_drei( $t ) ), range( 0, 365 ) );
@@ -1797,6 +1799,21 @@ $pruefe( 'Vornamen: Hinter jedem Rufnamen steht ein Gladbacher', array_filter( D
 $pruefe( 'Vornamen: Und kein Rufname steht schon in der Liste', array_intersect( array_keys( DCT_VORNAMEN_RUFNAMEN ), array_merge( array_keys( $t_vn ), array_keys( $t_vn_d ) ) ), array() );
 $pruefe( 'Vornamen: Jede Spielerin, die auf der Seite der Frauen vorkommt, ist dabei', array_diff( array( 'Sarah Abu Sabbah', 'Sarah Schmitz', 'Emily Tichelkamp', 'Mia Giesen', 'Jil Frehse', 'Luca Graf', 'Yvonne Zielinski', 'Kerstin Bogenschütz' ), array_keys( DCT_VORNAMEN_FRAUEN ) ), array() );
 $pruefe( 'Vornamen: Trainer, die hier spielten, stehen nicht doppelt da', array_intersect( array_column( $t_vn_k['dazu'], 0 ), array_column( dct_gladbacher(), 'n' ) ), array() );
+
+// „Gladbachs Orte“: Punkte und Namensschilder liegen auf der Karte, und was im Text steht, ist ausgerechnet.
+$t_or   = dct_orte();
+$t_or_p = array_map( fn( $o ) => dct_orte_punkt( $o['lage'] ), $t_or );
+$pruefe( 'Orte: Alle zehn liegen auf der Karte, auch ihre Namen', array( count( $t_or ), array_filter( array_merge( $t_or_p, array_map( fn( $o ) => array_slice( $o['schild'], 0, 2 ), array_values( $t_or ) ) ), fn( $p ) => $p[0] < 10 || $p[0] > 990 || $p[1] < 20 || $p[1] > DCT_ORTE_HOCH - 20 ) ), array( 10, array() ) );
+$pruefe( 'Orte: Der Stadtplan ist so hoch wie angegeben', preg_match( '/viewBox="0 0 1000 ' . DCT_ORTE_HOCH . '"/', (string) file_get_contents( get_template_directory() . '/bilder/orte.svg' ) ), 1 );
+$pruefe( 'Orte: Die Karte und das Werkzeug zeigen denselben Ausschnitt', is_readable( __DIR__ . '/../werkzeuge/orte.py' ) ? preg_match( '/^O, W, S, N = ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)/m', file_get_contents( __DIR__ . '/../werkzeuge/orte.py' ), $t_or_m ) * ( array( (float) $t_or_m[2], (float) $t_or_m[1], (float) $t_or_m[3], (float) $t_or_m[4] ) === DCT_ORTE_RAHMEN ? 1 : 0 ) : 1, 1 );
+$t_or_h = implode( '', array_map( function ( $id, $o ) { $war = array(); return dct_ort_html( $id, $o, $war ); }, array_keys( $t_or ), $t_or ) );
+$pruefe( 'Orte: In den Texten bleibt kein Platzhalter stehen', preg_match_all( '/\{\w+\}/', $t_or_h ), 0 );
+$pruefe( 'Orte: Die vier Mieter stehen mit Link da', substr_count( $t_or_h, '/gladbacher/rainer-bonhof/' ) + substr_count( $t_or_h, '/gladbacher/armin-veh/' ) + substr_count( $t_or_h, '/gladbacher/stefan-effenberg/' ) + min( 1, substr_count( $t_or_h, '/gladbacher/ludwig-mueller/' ) ), 4 );
+$pruefe( 'Orte: Vier Spiele im Text führen auf ihre Seite', preg_match_all( '~/saison/(1969-70|1970-71|1977-78|2003-04|2004-05)/~', $t_or_h ), 4 );
+$pruefe( 'Orte: Jedes Ligaspiel zu Hause seit 1965 fand am Bökelberg, im Park oder einmal in Rheydt oder anderswo statt', count( dct_heim_spiele( 'berg' ) ) + count( dct_heim_spiele( 'park' ) ) <= count( dct_heim_spiele( '' ) ), true );
+if ( dct_lager() ) {
+	$pruefe( 'Orte: Jedes Foto gibt es im Lager', array_diff( array_map( fn( $o ) => $o['foto'][0], array_filter( $t_or, fn( $o ) => $o['foto'] ) ), array_keys( dct_lager() ) ), array() );
+}
 
 // „Samstag, halb vier“: jedes Ligaspiel seit 2009 steht in genau einem Feld, und die Sätze folgen aus den Zahlen.
 $t_an   = dct_anstoss_spiele();

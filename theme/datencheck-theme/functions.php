@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DCT_VERSION', '4.142.0' );
+define( 'DCT_VERSION', '4.143.0' );
 
 require get_template_directory() . '/inc/offen.php';
 require get_template_directory() . '/inc/vorladen.php';
@@ -85,6 +85,7 @@ require get_template_directory() . '/inc/zuschauer.php';
 require get_template_directory() . '/inc/wo-stand.php';
 require get_template_directory() . '/inc/vornamen.php';
 require get_template_directory() . '/inc/anstoss.php';
+require get_template_directory() . '/inc/orte.php';
 require get_template_directory() . '/inc/ewig.php';
 require get_template_directory() . '/inc/tage.php';
 require get_template_directory() . '/inc/sammelalbum.php';
@@ -173,7 +174,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dct-stil', dct_stil_adresse( ! is_page() || is_front_page() || 'page.php' === basename( get_page_template() ) ? 'blog' : ( dct_ist_blatt() ? 'blatt' : '' ) ), array(), DCT_VERSION );
 	wp_enqueue_script( 'dct-seite', "$basis/js/seite.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	$skript = is_singular( 'post' ) ? ( dct_ist_kull( get_queried_object_id() ) ? 'geschichte' : 'beitrag' ) : '';
-	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'elfmeter' => 'vompunkt', 'geburtsorte' => 'geburtsorte', 'sammelalbum' => 'sammelalbum', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'jahrhundertelf' => 'jahrhundertelf', 'ueber-ecken' => 'ecken', 'titelrennen' => 'titelrennen', 'ewige-tabelle' => 'ewig', 'wie-ging-das-aus' => 'ausgang', 'zuschauer' => 'zuschauer', 'wo-stand-gladbach' => 'wo-stand', 'vornamen' => 'vornamen', 'anstosszeiten' => 'anstoss', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger', 'juengste-torschuetzen' => 'fohlen', 'gladbacher' => 'gladbacher', 'ueberraschungen' => 'chancen', 'saisonschal' => 'schal', 'zu-hause' => 'zu-hause' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
+	$skript = array( 'rettungsrechner' => 'rechner', 'saison' => 'saison', 'geburtstag' => 'geburtstag', 'elfmeter' => 'vompunkt', 'geburtsorte' => 'geburtsorte', 'sammelalbum' => 'sammelalbum', 'spielarchiv' => 'spielarchiv', 'spielzeiten' => 'spielzeit', 'trainer' => 'trainer', 'raetsel' => 'raetsel', 'duelle' => 'duelle', 'deine-elf' => 'elf', 'jahrhundertelf' => 'jahrhundertelf', 'ueber-ecken' => 'ecken', 'titelrennen' => 'titelrennen', 'ewige-tabelle' => 'ewig', 'wie-ging-das-aus' => 'ausgang', 'zuschauer' => 'zuschauer', 'wo-stand-gladbach' => 'wo-stand', 'vornamen' => 'vornamen', 'anstosszeiten' => 'anstoss', 'orte' => 'orte', 'pokal' => 'pokal', 'abpfiff' => 'abpfiff', 'prognose' => 'prognose', 'spieltag' => 'spieltag', 'jedes-spiel' => 'jedes-spiel', 'auswaerts' => 'auswaerts', 'minute-fuer-minute' => 'minuten', 'deine-spiele' => 'deine-spiele', 'tippspiel' => 'tippspiel', 'spieler' => 'spieler', 'vergleich' => 'vergleich', 'fotos' => 'album', 'stadionheft' => 'heft', 'torjaeger' => 'torjaeger', 'juengste-torschuetzen' => 'fohlen', 'gladbacher' => 'gladbacher', 'ueberraschungen' => 'chancen', 'saisonschal' => 'schal', 'zu-hause' => 'zu-hause' )[ is_page() ? get_queried_object()->post_name : '' ] ?? $skript;
 	$skript = 'gladbacher' === $skript && dct_gladbacher_gewaehlt() ? 'torseite' : ( 'trainer' === $skript && dct_bank_gewaehlt() ? 'bank' : $skript );
 	wp_register_script( 'dct-bild', "$basis/js/bild.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );
 	wp_register_script( 'dct-dabei', "$basis/js/dabei.js", array(), DCT_VERSION, array( 'strategy' => 'defer' ) );

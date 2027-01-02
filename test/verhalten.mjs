@@ -1717,6 +1717,32 @@ for ( const s of liste( 'NAMEN' ) ) {
 	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
 	await p.close();
 }
+// Gladbachs Orte: Der gelesene Ort leuchtet auf der Karte, die Namen springen zu ihrem Ort, am Handy geht es zurück zur Karte.
+for ( const s of liste( 'ORTE' ) ) {
+	const gross = await seite( { viewport: { width: 1366, height: 768 } } );
+	await gross.goto( BASIS + s, { waitUntil: 'load' } );
+	const ziele = await gross.$$eval( '.orte__karte ol a', ( l ) => l.map( ( a ) => a.hash ) ), daneben = [];
+	const hier = ( q ) => q.evaluate( () => [ ...document.querySelectorAll( '.orte__karte .ist-hier a[aria-current="location"]' ) ].map( ( a ) => a.hash ).join() );
+	for ( const z of ziele ) {
+		await gross.click( `.orte__karte a[href$="${ z }"]` );
+		await gross.waitForFunction( ( h ) => document.querySelector( '.orte__karte .ist-hier a' )?.hash === h, z, { timeout: 4000 } ).catch( () => daneben.push( z ) );
+		const lage = await gross.evaluate( ( h ) => { const o = document.querySelector( h ).getBoundingClientRect(), k = document.querySelector( '.orte__blatt' ).getBoundingClientRect(); return [ o.top, k.top, k.bottom ]; }, z );
+		if ( lage[ 0 ] < -5 || lage[ 0 ] > 500 || lage[ 1 ] < 0 || lage[ 2 ] > 768 || await hier( gross ) !== z ) daneben.push( `${ z } (${ lage.map( Math.round ).join( '/' ) })` );
+	}
+	melde( ziele.length === 10 && ! daneben.length, `${ s }: Jeder Name auf der Karte führt zu seinem Ort, und die Karte bleibt stehen (${ daneben.join( ', ' ) || `${ ziele.length } Orte` })` );
+	await gross.close();
+	const p = await seite( { viewport: { width: 360, height: 640 } } );
+	await p.goto( BASIS + s, { waitUntil: 'load' } );
+	const fern = [];
+	for ( const z of [ ziele[ 2 ], ziele[ 8 ] ] ) {
+		await p.click( `${ z } .orte__zurueck` );
+		await p.waitForFunction( () => Math.abs( document.querySelector( '#karte' ).getBoundingClientRect().top ) < 120, null, { timeout: 4000 } ).catch( () => fern.push( `${ z } springt nicht` ) );
+		if ( await hier( p ) !== z ) fern.push( `${ z } leuchtet nicht, sondern ${ await hier( p ) }` );
+	}
+	melde( ! fern.length, `${ s }: Am Handy führt „Auf der Karte“ zurück, und der Ort leuchtet (${ fern.join( ', ' ) || 'zwei Orte' })` );
+	melde( await p.evaluate( () => Object.keys( localStorage ).length + Object.keys( sessionStorage ).length ) === 0, `${ s }: Im Browser bleibt nichts gespeichert` );
+	await p.close();
+}
 // Samstag, halb vier: Das Skript zeigt dasselbe wie der Server, jedes Feld antippen, alle Spiele zeigen, Uhr, Link, Bild.
 for ( const s of liste( 'STUNDEN' ) ) {
 	const p = await seite( { viewport: { width: 360, height: 640 } } );

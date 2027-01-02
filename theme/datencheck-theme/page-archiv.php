@@ -12,7 +12,7 @@ the_post();
 	echo dct_archiv_auftakt( 'h1' );
 	echo dct_archiv_register();
 	echo dct_stoebern_regal( 'dunkel', dct_regale()['archiv'] );
-	echo dct_stoebern_regal( 'hell', dct_regale()['saison'], 'Diese Saison', 2 );
+	echo dct_stoebern_regal( 'hell', dct_regale()['saison'], 'Diese Saison', 2, '', dct_stoebern_saison() );
 	echo dct_stoebern_regal( 'gruen', dct_regale()['raten'], 'Raten und nachlesen', 1, dct_stoebern_zufall() );
 	// phpcs:enable
 	?>

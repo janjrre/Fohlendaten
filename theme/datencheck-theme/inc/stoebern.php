@@ -19,7 +19,7 @@ function dct_werkzeuge() {
 		'spieltag'        => array( 'Spieltag live', 'Alle Stände, die Tabelle dazu und was sie für Gladbach heißen. Dazu jeder Spieltag der Saison.', 'spieltag live liveticker blitztabelle ergebnisse konferenz stand', 'gruen' ),
 		'spieler'         => array( 'Gladbachs Kader', 'Jeder Profi, jeder Einsatz, jedes Tor', 'spieler kader profi profis mannschaft team torwart torhueter verteidiger mittelfeld stuermer rueckennummer trikotnummer vertrag vertraege staerken schwaechen', 'dunkel' ),
 		'vergleich'       => array( 'Spielervergleich', 'Zwei Gladbacher nebeneinander, Wert für Wert', 'vergleich vergleichen spielervergleich besser', 'dunkel' ),
-		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe abloese winterpause transferfenster', 'gruen' ),
+		'transfers'       => array( 'Transfers und Gerüchte', 'Wer kommt, wer geht und wie wahrscheinlich das ist. Mit allen Quellen.', 'transfer transfers wechsel geruecht geruechte zugang abgang neuzugang leihe ausleihe ausgeliehen verliehen leihspieler abloese winterpause transferfenster', 'gruen' ),
 		'jedes-spiel'     => array( 'Jedes Spiel', 'Alle Ligaspiele seit 1965 in einem Bild', 'alle spiele bild grafik ueberblick geschichte serie heim auswaerts', 'dunkel' ),
 		'minute-fuer-minute' => array( 'Minute für Minute', 'Wann Gladbachs Tore fielen, von der 1. bis zur 90.', 'minute minuten tor tore spaet frueh schnell nachspielzeit schlussphase wann viertelstunde', 'dunkel' ),
 		'gladbacher'      => array( 'Alle Gladbacher', 'Jeder, der hier spielte, mit eigener Seite', 'gladbacher spieler ehemalige alle-spieler legende legenden rekordspieler nationalspieler mannschaft namen steckbrief frueher', 'dunkel' ),
@@ -37,12 +37,13 @@ function dct_werkzeuge() {
 		'wie-ging-das-aus' => array( 'Wie ging das aus?', 'Minute und Spielstand einstellen und sehen, wie Gladbachs Spiele von da an endeten', 'pausenstand halbzeitstand zur-pause fuehrung rueckstand vorsprung halbzeit gedreht drehen wende aufholjagd verspielt noch-gewonnen noch-verloren wahrscheinlichkeit reicht-das wie-endeten verlauf spielverlauf', 'dunkel' ),
 		'wo-stand-gladbach' => array( 'Wo stand Gladbach?', 'Jeder Tabellenplatz nach jedem Ligaspiel seit 1965 in einem Bild', 'tabellenplatz tabellenplaetze tabelle platz platzierung verlauf tabellenverlauf tabellenfuehrer tabellenfuehrung spitzenreiter erster letzter schlusslicht abstiegsplatz abstiegsplaetze fieberkurve stand damals aufholjagd absturz', 'dunkel' ),
 		'vornamen'        => array( 'Heißt einer wie du?', 'Tipp deinen Namen und sieh, welche Gladbacher so hießen', 'vorname vornamen name namen nachname nachnamen heisst heissen heisse wie heisst du haeufigster haeufigste namensvetter thomas', 'gruen' ),
+		'orte'            => array( 'Gladbachs Orte', 'Zehn Orte in der Stadt auf einer Karte, von der Gründungskneipe bis zum Borussia-Park', 'ort orte stadt stadtplan stadtfuehrung stadtrundgang rundgang radtour karte eicken rheydt altstadt alter markt rathaus kirche gruendung gruendungskneipe gruendungslokal kneipe jaegerhof lovers lane disco diskothek tante titti elternhaus netzers friedhof kolumbarium grenzlandstadion jahnstadion meistereiche sehenswuerdigkeiten', 'dunkel' ),
 		'anstosszeiten'   => array( 'Samstag, halb vier', 'Ein Stundenplan mit allen Anstoßzeiten seit 2009 und was dabei herauskam', 'anstoss anstosszeit anstosszeiten anpfiff anpfiffzeit anpfiffzeiten uhrzeit uhrzeiten wochentag wochentage samstag samstags sonntag sonntags freitag freitags freitagabend samstagabend sonntagabend montag montags montagsspiel montagsspiele dienstag mittwoch donnerstag englische-woche halb-vier halb-sieben halb-neun topspiel abendspiel abendspiele flutlicht flutlichtspiel stundenplan 15-30 18-30 20-30 17-30', 'dunkel' ),
 		'zuschauer'       => array( 'Volle Hütte', 'Wie viele Zuschauer seit 1965 kamen, jede Saison als Blick ins Stadion', 'zuschauer zuschauerzahl zuschauerzahlen zuschauerschnitt besucher besucherzahl kulisse ausverkauft auslastung voll leer stadion fans raenge geisterspiel geisterspiele corona minuskulisse zuschauerrekord zuschauerminusrekord tasmania 827', 'dunkel' ),
 		'ewige-tabelle'   => array( 'Ewige Tabelle', 'Alle Bundesligaspiele seit 1963 in einer Tabelle, mit Gladbachs Weg und dem Vergleich mit jedem anderen Verein', 'ewige tabelle bundesliga ewig aller-zeiten alltime all-time gesamttabelle bundesligatabelle rangliste platz punkte vergleich drei-punkte-regel vorsprung rueckstand abstand koeln bayern hsv dino tasmania', 'dunkel' ),
 		'ueber-ecken'     => array( 'Über wie viele Ecken?', 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen', 'ueber-wie-viele-ecken wie-viele-ecken ueber-ecken mitspieler teamkollege teamkollegen mannschaftskamerad mannschaftskameraden zusammengespielt verbindung verbindungen kennen kennt bekannte kette kevin-bacon', 'dunkel' ),
 		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach bis 2008 am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
-		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
+		'rekorde'         => array( 'Gladbachs Rekorde', 'Höchste Siege, größte Aufholjagden, längste Serien', 'rekord rekorde vereinsrekord vereinsrekorde hoechster hoechste groesste groesster laengste meiste wenigste bestmarke superlative aufholjagd 12:0 rekordspieler rekordsieg rekordniederlage', 'dunkel' ),
 		'jahrhundertelf'  => array( 'Die Jahrhundertelf', 'Die Elf der Fans von 2000, und wer sonst noch gewählt wurde', 'jahrhundertelf jahrhundert elf jahrhundertmannschaft traumelf beste spieler legende legenden wahl gewaehlt fussballer des jahres torschuetzenkoenig torschuetzenkoenige goldener ball ballon dor weltfussballer hall of fame auszeichnung ehrung mannschaft des jahres', 'dunkel' ),
 		'tore-des-monats' => array( 'Tore des Monats', 'Die schönsten Tore seit 1971, gewählt in der Sportschau', 'tor tore monat monats jahr jahres sportschau schoenstes schoenste traumtor fallrueckzieher volley hacke scorpion-kick wahl gewaehlt auszeichnung', 'dunkel' ),
 		'elfmeter'        => array( 'Vom Punkt', 'Alle Elfmeter seit 1965 in einem Tor', 'elfmeter elfer strafstoss strafstoesse elfmeterpunkt elfmeterschuetze elfmeterschuetzen punkt verschossen verwandelt', 'dunkel' ),
@@ -98,7 +99,7 @@ function dct_regale() {
 			'geschichte',
 			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'vornamen', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
 			'Spiele und Gegner'      => array( 'rekorde', 'wo-stand-gladbach', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'zuschauer', 'auswaerts', 'anstosszeiten', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
-			'Jahre und Bilder'       => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
+			'Jahre und Bilder'       => array( 'spielzeiten', 'orte', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
 		'saison' => array( 'prognose', 'spieler', 'spieltag', 'vergleich', 'transfers', 'abpfiff', 'rettungsrechner', 'deine-elf', 'stadionheft' ),
@@ -236,6 +237,8 @@ function dct_werkzeug_bild( $slug ) {
 		case 'vornamen':
 			$svg = dct_vornamen_silhouette();
 			break;
+		case 'orte':
+			return dct_orte_silhouette();
 		case 'anstosszeiten':
 			$svg = dct_anstoss_silhouette();
 			break;
@@ -475,11 +478,11 @@ function dct_werkzeug_fund( $w ) {
 			return $n ? dct_mal( $n, true ) . ' ging es nach München' : $w['text'];
 		case 'ueber-ecken':
 			$n = dct_ecken_ringe( DCT_ECKEN_MITTE );
-			return $n ? 'Von ' . dct_gladbacher()[ DCT_ECKEN_MITTE ]['n'] . ' aus nie mehr als ' . dct_zahlwort( max( array_keys( $n ) ) ) : $w['text'];
+			return $n ? dct_gladbacher()[ DCT_ECKEN_MITTE ]['n'] . ' kennt jeden über höchstens ' . dct_zahlwort( max( array_keys( $n ) ) ) . ' Ecken' : $w['text'];
 		case 'ausgerechnet':
 			$n = array_map( 'count', dct_ausger_schuetzen() );
 			arsort( $n );
-			return $n ? dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' traf ' . dct_mal( current( $n ) ) . ' gegen uns' : $w['text'];
+			return $n ? dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' traf ' . dct_mal( current( $n ) ) . ' gegen Gladbach' : $w['text'];
 		case 'nationalspieler':
 			$n = dct_nation_liste();
 			return $n ? count( $n ) . ' für ihr Land, ' . count( array_filter( $n, fn( $e ) => $e['d'] ) ) . ' davon für Deutschland' : $w['text'];
@@ -530,14 +533,17 @@ function dct_werkzeug_fund( $w ) {
 			return $b && $p ? $mal( count( $b ) ) . ' Bökelberg, ' . $mal( count( $p ) ) . ' Borussia-Park' : $w['text'];
 		case 'zuschauer':
 			$z = dct_heim_zuschauer();
-			return isset( $z[2007] ) ? dct_zuschauer_zahl( $z[2007] ) . ' im Schnitt, in der zweiten Liga' : $w['text'];
+			return isset( $z[2007] ) ? dct_zuschauer_zahl( $z[2007] ) . ' Zuschauer im Schnitt in der zweiten Liga' : $w['text'];
 		case 'auswaerts':
 			return $zahl( dct_reise_km( dct_reisen() ) ) . ' Kilometer in ' . count( dct_reise_orte() ) . ' Städte';
+		case 'orte':
+			return ucfirst( dct_zahlwort( count( dct_orte() ) ) ) . ' Orte vom Gründungslokal bis zum Park';
 		case 'anstosszeiten':
 			return dct_anstoss_fund( $w['text'] );
 		case 'minute-fuer-minute':
 			$m = dct_minuten_warten( 1 )[0];
-			return 'Letztes Tor in der ' . $m . '.: ' . dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] );
+			$her = dct_minuten_her( dct_minuten_tore()[ $m ][0]['tag'] );
+			return ucfirst( str_replace( array( 'vor ', 'im ' ), 'seit ', $her ) ) . ' kein Tor in der ' . $m . '. Minute';
 		case 'wie-ging-das-aus':
 			$b = dct_ausgang_kurz( 45, 0, 1 );
 			return array_sum( $b ) ? '0:1 zur Pause, ' . dct_mal( $b[0] ) . ' noch gewonnen' : $w['text'];
@@ -604,7 +610,7 @@ function dct_archiv_faecher() {
 /** Oben im Archiv: ein Sprung zu jedem Fach. */
 function dct_archiv_register() {
 	$f = dct_archiv_faecher();
-	return count( $f ) < 2 ? '' : '<nav class="register" aria-label="Fächer im Archiv"><ul>' . implode( '', array_map( fn( $n ) => '<li><a href="#' . esc_attr( dct_fach_id( $n ) ) . '">' . esc_html( $n ) . '</a></li>', $f ) ) . '</ul></nav>';
+	return count( $f ) < 2 ? '' : '<nav class="register" id="faecher" aria-label="Fächer im Archiv"><ul>' . implode( '', array_map( fn( $n ) => '<li><a href="#' . esc_attr( dct_fach_id( $n ) ) . '">' . esc_html( $n ) . '</a></li>', $f ) ) . '</ul></nav>';
 }
 
 /**
@@ -636,8 +642,9 @@ function dct_fach_foto( $name ) {
  * @param string $name    Name des Fachs, wenn es nur eins ist.
  * @param int    $gross   So viele Seiten stehen darin groß.
  * @param string $dazu_li Noch eine Zeile am Ende.
+ * @param string $erste   Noch eine Zeile am Anfang.
  */
-function dct_stoebern_regal( $art, $welche, $name = '', $gross = 0, $dazu_li = '' ) {
+function dct_stoebern_regal( $art, $welche, $name = '', $gross = 0, $dazu_li = '', $erste = '' ) {
 	$da      = array_column( dct_werkzeuge(), null, 'slug' );
 	$nimm    = fn( $slugs ) => array_values( array_filter( array_map( fn( $slug ) => $da[ $slug ] ?? null, $slugs ) ) );
 	$gruppen = array_filter( array_map( $nimm, array_filter( $welche, 'is_array' ) ) );
@@ -664,7 +671,7 @@ function dct_stoebern_regal( $art, $welche, $name = '', $gross = 0, $dazu_li = '
 	};
 	// Ohne Album bleibt auch sein Eintrag eine Zeile.
 	$album = fn( $w ) => 'fotos' === $w['slug'] && dct_album_heute();
-	$fach  = function ( $name, $drin, $vorn, $dazu_li = '' ) use ( $album, $kachel, $zeile ) {
+	$fach  = function ( $name, $drin, $vorn, $dazu_li = '', $erste = '' ) use ( $album, $kachel, $zeile ) {
 		$id   = dct_fach_id( $name );
 		$foto = dct_fach_foto( $name );
 		$bild = implode( '', array_map( $kachel, array_filter( $drin, $album ) ) );
@@ -673,10 +680,30 @@ function dct_stoebern_regal( $art, $welche, $name = '', $gross = 0, $dazu_li = '
 		}
 		return '<section class="fach" id="' . esc_attr( $id ) . '" aria-labelledby="' . esc_attr( $id ) . '-titel"><div class="fach__kopf"><h2 id="' . esc_attr( $id ) . '-titel">' . esc_html( $name ) . '</h2>' . $bild . '</div><div class="fach__drin">'
 			. ( $vorn ? '<div class="regal__gross">' . implode( '', array_map( $kachel, $vorn ) ) . '</div>' : '' )
-			. '<ul class="regal__liste">' . implode( '', array_map( $zeile, array_filter( $drin, fn( $w ) => ! $album( $w ) ) ) ) . $dazu_li . '</ul></div></section>';
+			. '<ul class="regal__liste">' . $erste . implode( '', array_map( $zeile, array_filter( $drin, fn( $w ) => ! $album( $w ) ) ) ) . $dazu_li . '</ul>'
+			. '<p class="fach__hoch"><a href="#faecher">Zu den Fächern</a></p></div></section>';
 	};
 	return '<div class="regal regal--' . esc_attr( $art ) . '">' . ( $gruppen ? ( $liste ? '<div class="regal__gross"><h2 class="screen-reader-text">Auf einen Blick</h2>' . implode( '', array_map( $kachel, $liste ) ) . '</div>' : '' ) . implode( '', array_map( fn( $n, $drin ) => $fach( $n, $drin, array() ), array_keys( $gruppen ), $gruppen ) )
-		: $fach( $name, array_slice( $liste, $gross ), array_slice( $liste, 0, $gross ), $dazu_li ) ) . '</div>';
+		: $fach( $name, array_slice( $liste, $gross ), array_slice( $liste, 0, $gross ), $dazu_li, $erste ) ) . '</div>';
+}
+
+/**
+ * Eintrag im Regal: die laufende Saison. Im Bild die Punkte aller Vereine von oben nach unten, Gladbach in Grün.
+ */
+function dct_stoebern_saison() {
+	$d   = dct_saison();
+	$url = dct_seite_url( 'saison' );
+	if ( '' === $url || ! dct_tabelle_da( $d ) ) {
+		return '';
+	}
+	$platz = dct_platz( $d );
+	$n     = $d['tabelle'][ $platz - 1 ]['spiele'];
+	$max   = max( 1, ...array_column( $d['tabelle'], 'punkte' ) );
+	$bild  = '';
+	foreach ( $d['tabelle'] as $i => $v ) {
+		$bild .= '<rect' . ( $i === $platz - 1 ? ' class="ist-gladbach"' : '' ) . ' x="8" y="' . ( 4 + $i * 4.6 ) . '" width="' . round( max( 1.5, 144 * $v['punkte'] / $max ), 1 ) . '" height="3.2"/>';
+	}
+	return '<li class="regal__zeile"><div><h3><a href="' . esc_url( $url ) . '">Spielplan und Tabelle</a></h3><p>' . esc_html( "Platz $platz nach " . dct_menge( $n, 'Spiel', 'Spielen' ) ) . '</p></div><div class="regal__bild stoeber stoeber--dunkel"><svg class="saison__klein" viewBox="0 0 160 90" aria-hidden="true" focusable="false">' . $bild . '</svg></div></li>';
 }
 
 /**
@@ -696,7 +723,7 @@ function dct_stoebern_zufall() {
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
 	// Am 6. Januar steht die sechste vorn: die stärksten Bilder kommen zum Start zuerst.
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'wo-stand-gladbach', 'titelrennen', 'zuschauer', 'jahrhundertelf', 'anstosszeiten', 'vornamen', 'ewige-tabelle', 'geburtsorte', 'frauen', 'wie-ging-das-aus', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'kalender', 'jugend', 'orte' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 

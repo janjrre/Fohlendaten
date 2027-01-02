@@ -1617,6 +1617,63 @@ function dct_tb_anstoss() {
 	);
 }
 
+/** „Gladbachs Orte“: derselbe Stadtplan wie auf der Seite, gezeichnet aus bilder/orte.svg. */
+function dct_tb_orte() {
+	$plan = (string) file_get_contents( get_template_directory() . '/bilder/orte.svg' );
+	if ( ! preg_match_all( '/<path(?: fill="(#\w+)")?(?: stroke="(#\w+)" stroke-width="([\d.]+)")?[^>]* d="([^"]+)"/', $plan, $wege, PREG_SET_ORDER ) ) {
+		return null;
+	}
+	$orte = dct_orte();
+	return array(
+		'titel'  => 'Gladbachs Orte',
+		'rubrik' => 'Zehn Orte, eine Geschichte',
+		'jahr'   => '',
+		'fuss'   => number_format( dct_orte_km( 'gruendung', 'park' ), 1, ',', '.' ) . ' Kilometer vom Gründungslokal bis zum Borussia-Park. Karte: © OpenStreetMap',
+		'rechts' => function ( $bild ) use ( $wege, $orte ) {
+			$f  = .6 * DCT_TB_FEIN;
+			$x0 = 600 * DCT_TB_FEIN;
+			dct_tb_flaeche( $bild, 600, 0, 600, 630, '#0a1210' );
+			imagesetclip( $bild, $x0, 0, 1200 * DCT_TB_FEIN - 1, 630 * DCT_TB_FEIN - 1 );
+			foreach ( $wege as list( , $voll, $strich, $dick, $d ) ) {
+				$farbe = dct_tb_farbe( $bild, '' !== $voll ? $voll : $strich );
+				imagesetthickness( $bild, max( 1, (int) round( (float) $dick * $f ) ) );
+				foreach ( explode( 'M', substr( $d, 1 ) ) as $zug ) {
+					preg_match_all( '/-?\d+/', $zug, $z );
+					$x     = 0;
+					$y     = 0;
+					$ecken = array();
+					foreach ( array_chunk( $z[0], 2 ) as $s ) {
+						$x      += (int) $s[0];
+						$y      += (int) $s[1];
+						$ecken[] = array( (int) round( $x0 + $x * $f ), (int) round( $y * $f ) );
+					}
+					if ( '' !== $voll ) {
+						imagefilledpolygon( $bild, array_merge( ...$ecken ), $farbe );
+						continue;
+					}
+					for ( $i = 1, $n = count( $ecken ); $i < $n; $i++ ) {
+						imageline( $bild, $ecken[ $i - 1 ][0], $ecken[ $i - 1 ][1], $ecken[ $i ][0], $ecken[ $i ][1], $farbe );
+					}
+				}
+			}
+			$kreis = fn( $p, $d, $hex ) => imagefilledellipse( $bild, (int) round( $x0 + $p[0] * $f ), (int) round( $p[1] * $f ), (int) round( $d * DCT_TB_FEIN ), (int) round( $d * DCT_TB_FEIN ), dct_tb_farbe( $bild, $hex ) );
+			$punkt = array_map( fn( $o ) => dct_orte_punkt( $o['lage'] ), $orte );
+			for ( $i = 1; $i < 36; $i++ ) {
+				$kreis( array( $punkt['boekelberg'][0] + ( $punkt['park'][0] - $punkt['boekelberg'][0] ) * $i / 36, $punkt['boekelberg'][1] + ( $punkt['park'][1] - $punkt['boekelberg'][1] ) * $i / 36 ), 5, '#46c983' );
+			}
+			foreach ( $punkt as $id => $p ) {
+				$kreis( $p, 'park' === $id ? 34 : 20, '#0a1210' );
+				$kreis( $p, 'park' === $id ? 26 : 13, 'park' === $id ? '#46c983' : '#ffffff' );
+			}
+			foreach ( array( 'boekelberg' => array( 'rechts', -18, 4 ), 'lovers-lane' => array( 'links', 16, 2 ), 'park' => array( 'links', 24, 17 ) ) as $id => list( $wo, $dx, $dy ) ) {
+				dct_tb_text( $bild, $orte[ $id ]['name'], 'titel', 'park' === $id ? 50 : 40, 600 + .6 * $punkt[ $id ][0] + $dx, .6 * $punkt[ $id ][1] + $dy, 'park' === $id ? '#46c983' : '#ffffff', $wo );
+			}
+			imagesetclip( $bild, 0, 0, imagesx( $bild ) - 1, imagesy( $bild ) - 1 );
+		},
+		'spur'   => array( count( $orte ), strlen( $plan ), 2 ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

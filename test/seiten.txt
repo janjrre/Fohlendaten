@@ -28,6 +28,7 @@
 /wo-stand-gladbach/ alt
 /vornamen/ alt
 /anstosszeiten/ alt
+/orte/ alt
 /kalender/ alt
 /kalender/24-september/ alt
 /kalender/24-dezember/
