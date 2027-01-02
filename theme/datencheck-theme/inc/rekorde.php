@@ -223,15 +223,15 @@ function dct_rekord_leute() {
 	usort( $bank, fn( $a, $b ) => $b[0] <=> $a[0] );
 	$aus = array();
 	if ( $bund ) {
-		$aus[] = array( $bund[0]['bu'][0], "Bundes\u{ad}ligaspiele", dct_lager_gesicht( $bund[0]['id'] ), dct_gladbacher_link( $bund[0] ) . ( $alle[0]['id'] !== $bund[0]['id'] ? '. Zählt die zweite Liga mit, liegt ' . dct_gladbacher_link( $alle[0] ) . ' mit ' . $alle[0]['sp'] . ' Spielen vorn' : '' ) . '.', array_map( fn( $e ) => $zeile( $e['bu'][0], dct_gladbacher_link( $e ) ), array_slice( $bund, 1, 4 ) ) );
+		$aus[] = array( $bund[0]['bu'][0], "Bundes\u{ad}ligaspiele", dct_lager_gesicht_immer( $bund[0] ), dct_gladbacher_link( $bund[0] ) . ( $alle[0]['id'] !== $bund[0]['id'] ? '. Zählt die zweite Liga mit, liegt ' . dct_gladbacher_link( $alle[0] ) . ' mit ' . $alle[0]['sp'] . ' Spielen vorn' : '' ) . '.', array_map( fn( $e ) => $zeile( $e['bu'][0], dct_gladbacher_link( $e ) ), array_slice( $bund, 1, 4 ) ) );
 	}
 	if ( $tor && $elf ) {
 		$aus[] = array( $tor[0]['liga'], "Bundes\u{ad}ligatore", dct_lager_gesicht_wer( $tor[0]['wer'] ), $name( $tor[0] ) . '. Mit Pokal und Europa waren es ' . ( $tor[0]['liga'] + $tor[0]['zweite'] + $tor[0]['pokal'] + $tor[0]['europa'] + $tor[0]['relegation'] ) . '.', array_map( fn( $s ) => $zeile( $s['liga'], $name( $s ) ), array_slice( $tor, 1, 4 ) ) );
 		$aus[] = array( $elf[0]['elfer'], 'verwandelte Elfmeter', dct_lager_gesicht_wer( $elf[0]['wer'] ), $name( $elf[0] ) . ', in allen Wettbewerben zusammen.', array_map( fn( $s ) => $zeile( $s['elfer'], $name( $s ) ), array_slice( $elf, 1, 4 ) ) );
 	}
 	if ( $jung && $alt ) {
-		$aus[] = array( $jahre( $jung[0] ), 'Jahre alt, der jüngste Torschütze', dct_lager_gesicht( $jung[0][0]['id'] ), dct_gladbacher_link( $jung[0][0] ) . ' war ' . esc_html( dct_fohlen_alter( $jung[0][0]['g'], $jung[0][1][1] ) ) . ' alt.', array_map( $alter, array_slice( $jung, 1 ) ) );
-		$aus[] = array( $jahre( $alt[0] ), 'Jahre alt, der älteste Torschütze', dct_lager_gesicht( $alt[0][0]['id'] ), dct_gladbacher_link( $alt[0][0] ) . ' war ' . esc_html( dct_fohlen_alter( $alt[0][0]['g'], $alt[0][1][1] ) ) . ' alt.', array_map( $alter, array_slice( $alt, 1 ) ) );
+		$aus[] = array( $jahre( $jung[0] ), 'Jahre alt, der jüngste Torschütze', dct_lager_gesicht_immer( $jung[0][0] ), dct_gladbacher_link( $jung[0][0] ) . ' war ' . esc_html( dct_fohlen_alter( $jung[0][0]['g'], $jung[0][1][1] ) ) . ' alt.', array_map( $alter, array_slice( $jung, 1 ) ) );
+		$aus[] = array( $jahre( $alt[0] ), 'Jahre alt, der älteste Torschütze', dct_lager_gesicht_immer( $alt[0][0] ), dct_gladbacher_link( $alt[0][0] ) . ' war ' . esc_html( dct_fohlen_alter( $alt[0][0]['g'], $alt[0][1][1] ) ) . ' alt.', array_map( $alter, array_slice( $alt, 1 ) ) );
 	}
 	if ( $bank ) {
 		$aus[] = array( $bank[0][0], 'Ligaspiele als Trainer', dct_lager_gesicht_trainer( $bank[0][1], 1970 ), dct_bank_link( $bank[0][1] ) . ', ' . esc_html( dct_aufzaehlung( $bank[0][2] ) . ( preg_match( '/^\D*19(?:[45]\d|6[0-4])/', $bank[0][2][0] ) ? ', gezählt ab dem Aufstieg 1965' : '' ) ) . '.', array_map( fn( $b ) => $zeile( $b[0], dct_bank_link( $b[1] ) ), array_slice( $bank, 1, 4 ) ) );

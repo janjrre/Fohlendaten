@@ -367,7 +367,7 @@ function dct_pokal_auffaellig() {
 	$dfb   = count( array_filter( dct_pokal(), fn( $s ) => $s['gegner'] === $wer && 'DFB-Pokal' === $s['wett'] ) );
 	$aus[] = array( reset( $oft ), 'Spiele gegen ' . dct_gegner_den( $wer ), 'so oft wie gegen keinen anderen' . ( $dfb && $dfb < reset( $oft ) ? ', davon ' . dct_zahlwort( $dfb ) . ' im DFB-Pokal' : '' ) );
 	$start = count( array_filter( dct_pokal_jahre(), fn( $w ) => isset( $w['europa'] ) ) );
-	$aus[] = array( $start, 'Spielzeiten in Europa', 'die längste Pause: von 1996 bis 2012' );
+	$aus[] = array( $start, 'Spielzeiten in Europa', 'am längsten fehlte Gladbach von 1996 bis 2012' );
 	return $aus;
 }
 

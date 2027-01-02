@@ -409,7 +409,7 @@ function dct_saisonleiste( $d ) {
 		$paarung = $s['heim'] ? 'Gladbach gegen ' . $s['gegner'] : $s['gegner'] . ' gegen Gladbach';
 		if ( $s['tore'] ) {
 			$a     = dct_ausgang( $s );
-			$html .= '<li class="ist-' . strtolower( $a[0] ) . '" title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] . ', ' . $a[1] ) . '</span><b aria-hidden="true">' . $a[0] . '</b></li>';
+			$html .= '<li class="ist-' . strtolower( $a[0] ) . '" title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ' ' . $s['tore'][0] . ':' . $s['tore'][1] . ', ' . $a[1] ) . '</span><b aria-hidden="true">' . $a[0] . '</b><small aria-hidden="true">' . (int) $s['tore'][ $s['heim'] ? 0 : 1 ] . ':' . (int) $s['tore'][ $s['heim'] ? 1 : 0 ] . '</small></li>';
 		} else {
 			$html .= '<li title="' . esc_attr( $s['nummer'] . '. Spieltag: ' . $paarung ) . '"><span class="screen-reader-text">' . esc_html( $s['nummer'] . '. Spieltag, ' . $paarung . ': noch nicht gespielt' ) . '</span></li>';
 		}

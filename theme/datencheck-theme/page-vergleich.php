@@ -43,7 +43,7 @@ $dct_eine    = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 	<section class="zweikampf__werte" aria-labelledby="z-wer">
 		<h2 class="screen-reader-text" id="z-wer"><?php echo esc_html( $dct_zwei[0]['name'] . ' und ' . $dct_zwei[1]['name'] ); ?></h2>
 		<div class="zweikampf__namen">
-			<?php foreach ( $dct_zwei as $dct_s ) : ?><p><b aria-hidden="true"><?php echo (int) $dct_s['nr']; ?></b> <a href="<?php echo esc_url( dct_spieler_url( $dct_s['id'] ) ); ?>"><?php echo esc_html( dct_spieler_nachname( $dct_s ) ); ?></a> <small><?php echo esc_html( dct_spieler_pos( $dct_s ) ) . ( dct_spieler_alter( $dct_s ) ? ', <span class="fest">' . (int) dct_spieler_alter( $dct_s ) . ' Jahre</span>' : '' ); ?></small></p><?php endforeach; ?>
+			<?php foreach ( $dct_zwei as $dct_s ) : ?><p><b aria-hidden="true">Nr. <?php echo (int) $dct_s['nr']; ?></b> <a href="<?php echo esc_url( dct_spieler_url( $dct_s['id'] ) ); ?>"><?php echo esc_html( dct_spieler_nachname( $dct_s ) ); ?></a> <small><?php echo esc_html( dct_spieler_pos( $dct_s ) ) . ( dct_spieler_alter( $dct_s ) ? ', <span class="fest">' . (int) dct_spieler_alter( $dct_s ) . ' Jahre</span>' : '' ); ?></small></p><?php endforeach; ?>
 			<div class="zweikampf__urteil"><p data-urteil><?php echo esc_html( dct_spieler_urteil( $dct_zwei[0], $dct_zwei[1], $dct_zeilen ) ); ?></p><?php echo dct_spieler_strich( $dct_zeilen ); // phpcs:ignore WordPress.Security.EscapeOutput -- nur Zahlen ?></div>
 		</div>
 		<?php if ( $dct_kurz && $dct_wertung ) : ?><p class="unterzeile"><?php echo esc_html( implode( ' und ', array_map( fn( $s ) => dct_spieler_ganz( $s ) . ' (' . dct_menge( $s['min'], 'Minute', 'Minuten' ) . ')', $dct_kurz ) ) . ( 1 === count( $dct_kurz ) ? ' hat' : ' haben' ) . ' noch wenig gespielt. Da reicht ein guter Tag, um die Werte zu drehen.' ); ?></p><?php endif; ?>
@@ -81,7 +81,7 @@ $dct_eine    = $dct_zwei && $dct_zwei[0]['gruppe'] === $dct_zwei[1]['gruppe'];
 		</div>
 		<?php endforeach; ?>
 		</div>
-		<p><button type="button" class="knopf" data-bild data-saison="<?php echo esc_attr( dct_spieler_daten()['saison'] ); ?>" hidden>Als Bild teilen</button></p>
+		<p><button type="button" class="archiv__leeren" data-bild data-saison="<?php echo esc_attr( dct_spieler_daten()['saison'] ); ?>" hidden>Als Bild teilen</button></p>
 	</section>
 	<?php if ( $dct_wege ) : ?>
 	<section class="zweikampf__paare" aria-labelledby="z-paare">

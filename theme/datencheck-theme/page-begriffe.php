@@ -15,7 +15,7 @@ while ( have_posts() ) :
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<header class="titelkopf"><h1><?php the_title(); ?></h1>
 			<?php if ( $dct_satz ) : ?><p class="titelkopf__satz"><?php echo wp_kses_post( $dct_satz ); ?></p><?php endif; ?>
-			<nav class="begriffe__liste" aria-label="Begriffe"><ul>
+			<nav class="begriffe__liste begriffe__liste--viele" aria-label="Begriffe"><ul>
 				<?php foreach ( dct_begriffe() as $dct_b ) : ?><li><a href="#<?php echo esc_attr( $dct_b['id'] ); ?>"><?php echo esc_html( $dct_b['name'] ); ?></a></li><?php endforeach; ?>
 			</ul></nav></header>
 			<div class="entry-content"><?php echo $dct_text; // phpcs:ignore WordPress.Security.EscapeOutput -- der Text der Seite, wie the_content() ihn ausgibt ?></div>

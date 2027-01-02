@@ -375,7 +375,7 @@ function dct_vorzeit_baenke_html() {
 			. ( $b['erfolg'] ? '<p class="trainer__titel' . ( str_starts_with( $b['erfolg'], 'Abstieg' ) ? ' ist-ab' : '' ) . '">' . esc_html( $b['erfolg'] ) . '</p>' : '' ) . '</li>';
 	}
 	return '<section class="vorbank" aria-labelledby="t-vorher"><h2 class="ueberschrift" id="t-vorher">Und vor Weisweiler?</h2>'
-		. '<p class="unterzeile">' . esc_html( dct_zahlwort( count( array_unique( $namen ) ), true ) . ' Trainer in 18 Jahren, Fritz Pliska gleich zweimal. Jede Kachel ist eine Spielzeit mit dem Platz am Ende, schwarz in der Oberliga, grau darunter. Rechts oben stehen die Punkte je Spiel in der Oberliga, drei für jeden Sieg.' ) . '</p>'
+		. '<p class="unterzeile">' . esc_html( dct_zahlwort( count( array_unique( $namen ) ), true ) . ' Trainer in 18 Jahren, Fritz Pliska gleich zweimal. Jede Kachel ist eine Spielzeit mit dem Platz am Ende, gefüllt in der Oberliga, weiß darunter. Rechts oben stehen die Punkte je Spiel in der Oberliga, drei für jeden Sieg.' ) . '</p>'
 		. '<ol class="vorbank__liste">' . $html . '</ol>'
 		. '<p class="vorbank__danach">' . dct_vorzeit_text( 'Im April 1964 übernahm {Hennes Weisweiler}. Ein Jahr später stieg Gladbach auf.' ) . '</p>' . dct_wege( array( array( dct_spielzeit_url( 1964 ), 'Zum Aufstieg 1964/65' ) ) )
 		. '<p class="klein">Trainer: <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach/Namen_und_Zahlen#Trainer">Wikipedia</a>. Tabellen: RSSSF. Das ganze Jahr zählt für den, der es begonnen hat.</p></section>';

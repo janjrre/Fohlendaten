@@ -55,7 +55,7 @@ while ( have_posts() ) :
 				<?php if ( $dct_d ) : ?>
 					<div class="saison__leiste">
 						<?php echo dct_saisonleiste( $dct_d ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-						<p class="saison__legende" aria-hidden="true"><span>1. Spieltag</span><span>34. Spieltag</span></p>
+						<p class="saison__legende" aria-hidden="true"><span>1. Spieltag</span><span class="saison__zuerst">Gladbachs Tore zuerst</span><span>34. Spieltag</span></p>
 					</div>
 				<?php endif; ?>
 				<?php if ( $dct_n ) : ?>

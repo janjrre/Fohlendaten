@@ -55,7 +55,7 @@ while ( have_posts() ) :
 				</ul>
 			</section>
 			<?php endforeach; ?>
-			<p class="daheim__teilen mit-js"><button type="button" class="knopf" data-bild>Als Bild teilen</button></p>
+			<p class="daheim__teilen mit-js"><button type="button" data-bild>Als Bild teilen</button></p>
 		</div>
 		<section class="daheim__vergleich" aria-labelledby="h-vergleich">
 			<div class="daheim__text">

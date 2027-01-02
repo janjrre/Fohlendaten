@@ -20,7 +20,7 @@ while ( have_posts() ) :
 			<noscript><p>Zum Mitspielen braucht das Quiz JavaScript. Die Auflösungen lassen sich auch so aufklappen.</p></noscript>
 		</div>
 		<?php $dct_foto = dct_foto( get_post() ); if ( $dct_foto ) : ?>
-			<figure class="quizseite__bild"><?php echo dct_foto_html( $dct_foto[0], 'text', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
+			<figure class="quizseite__bild"><?php echo dct_foto_html( $dct_foto[0], 'motiv', $dct_foto[1], true ); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?><figcaption class="bildtext"><?php echo dct_unterschrift( $dct_foto[0] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figcaption></figure>
 		<?php endif; ?>
 	</main>
 	<?php

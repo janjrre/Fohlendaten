@@ -1854,5 +1854,14 @@ if ( $t_offen ) {
 	$pruefe( 'Kommentarfehler: Grund ohne „Fehler:“, Text und Name wieder im Formular, kein Häkchen', array( str_contains( $t_seite, '<p class="auftakt__vor">Bitte gib eine' ), str_contains( $t_seite, 'Eins &lt;/textarea&gt;&lt;b&gt;zwei&lt;/b&gt; &amp; „drei“</textarea>' ), str_contains( $t_seite, 'value="Käthe &quot;K&quot; Test"' ), (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_seite ) ), array( true, true, true, false ) );
 	$pruefe( 'Kommentarfehler: Mit eigenem Häkchen bleibt es gesetzt, beim doppelten Kommentar gibt es kein Formular', array( (bool) preg_match( '/cookies-consent"[^>]*checked/', $t_fehler( 200, array( 'wp-comment-cookies-consent' => 'yes' ) ) ), str_contains( $t_fehler( 409 ), '<textarea' ) ), array( true, false ) );
 }
+if ( dct_saison() ) {
+	// In den Kästchen der Saisonleiste stehen Gladbachs Tore vorn, also muss die erste Zahl zum Buchstaben passen.
+	preg_match_all( '#<b aria-hidden="true">([SUN])</b><small aria-hidden="true">(\d+):(\d+)</small>#', dct_saisonleiste( dct_saison() ), $t_k, PREG_SET_ORDER );
+	$pruefe( 'Saisonleiste: Ergebnis aus Gladbachs Sicht', array( count( $t_k ) > 0, array_values( array_filter( $t_k, fn( $k ) => 'NUS'[ ( (int) $k[2] <=> (int) $k[3] ) + 1 ] !== $k[1] ) ) ), array( true, array() ) );
+}
+if ( dct_monatstore() ) {
+	// Wer kein freies Porträt hat, bekommt wie überall eine Kachel mit dem Anfangsbuchstaben.
+	$pruefe( 'Tore des Monats: jedes Tor des Jahres mit Bild oder Kachel', array_values( array_filter( dct_monatstore(), fn( $t ) => $t['jahr'] && ! str_contains( dct_monatstor_gross( $t ), 'class="gesicht' ) ) ), array() );
+}
 echo $fehler ? "$fehler Fehler\n" : "Alles richtig\n";
 exit( $fehler ? 1 : 0 );

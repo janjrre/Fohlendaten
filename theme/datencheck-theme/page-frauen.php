@@ -35,7 +35,7 @@ while ( have_posts() ) :
 			</header>
 			<p class="frauen__vorn">Jedes Kästchen ist eine Saison, die Zahl darin der Platz am Ende.</p>
 			<?php echo dct_frauen_treppe(); // phpcs:ignore WordPress.Security.EscapeOutput -- in der Funktion escaped ?>
-			<ul class="frauen__legende" aria-hidden="true"><li><i class="ist-auf"></i>danach aufgestiegen</li><li><i class="ist-ab"></i>danach abgestiegen</li><li><i class="ist-offen"></i>läuft noch</li></ul>
+			<ul class="frauen__legende" aria-hidden="true"><li><i class="ist-auf"></i>danach aufgestiegen</li><li><i class="ist-da"></i>in der Liga geblieben</li><li><i class="ist-ab"></i>danach abgestiegen</li><li><i class="ist-offen"></i>läuft noch</li></ul>
 			<p class="frauen__satz"><?php echo esc_html( ucfirst( dct_mal( $dct_wechsel ) ) . ' in ' . count( $dct_z ) . ' Jahren ging es eine Liga rauf oder runter.' ); ?> 2012 stieg Gladbach ab, weil Würzburg mit gleich vielen Punkten um ein Tor besser war. 2016 stieg Gladbach als Zweiter auf, denn Meister Hoffenheim II durfte nicht: Die erste Mannschaft spielte schon in der Bundesliga. Und als die Saison 2019/20 wegen Corona abgebrochen wurde, standen auf Platz zwei und drei wieder zweite Mannschaften. Also stieg der Vierte auf, Meppen. Gladbach war Fünfter, mit einem Punkt weniger.</p>
 		</div>
 		<section class="frauen__tage" aria-labelledby="f-tage">
