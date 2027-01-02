@@ -5,7 +5,7 @@ Theme und Plugin für [fohlendaten.de](https://fohlendaten.de/), einen unabhäng
 | Ordner | Inhalt |
 |---|---|
 | `theme/datencheck-theme` | Das WordPress-Theme |
-| `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite, Gastzugänge |
+| `plugin/datencheck-werkzeuge` | Blöcke für Fazit, Quellen und Diagramme, Kommentare, Hinweisseite, Gastzugänge, Besucherzähler |
 | `plugin/fohlendaten-fotos` | Freie Fotos zu Spielern, Spielen und Stadien. Hier liegen Code und Angaben, die Bilder stehen im Zweig `fotos` |
 | `plugin/fohlendaten-postfach` | E-Mails in WordPress lesen und schreiben |
 | `werkzeuge` | Bauen und prüfen Spieldaten, Schriften und Stildateien, siehe [WARTUNG](WARTUNG.md) |
@@ -34,6 +34,8 @@ php test/plugin/newsletter-ausgabe.php /tmp/website
 php test/plugin/website.php /tmp/website
 php test/plugin/suche.php /tmp/website
 php test/plugin/gaeste.php /tmp/website
+php test/plugin/zaehler.php /tmp/website
+node test/plugin/zaehler.mjs /tmp/website
 ```
 
 Änderungen am Plugin laufen auf GitHub unter PHP 8.1, 8.3 und 8.4.
