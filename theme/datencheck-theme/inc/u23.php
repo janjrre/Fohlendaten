@@ -37,19 +37,23 @@ function dct_u23_spielzeiten() {
 /** Alle Ligaspiele als Liste, eins nach dem anderen. Gestrichene bleiben draußen, wenn $alle nicht gesetzt ist. */
 function dct_u23_spiele( $jahr = 0, $alle = false ) {
 	static $liste = null;
-	if ( null === $liste ) {
-		$liste = array();
-		foreach ( dct_u23_daten()['spiele'] ?? array() as $j => $gegner ) {
-			foreach ( $gegner as $g ) {
-				foreach ( array( 1, 2 ) as $ort ) {
-					if ( ! empty( $g[ $ort ] ) ) {
-						$liste[] = array( 'jahr' => (int) $j, 'gegner' => $g[0], 'heim' => 1 === $ort, 'tore' => $g[ $ort ][0], 'gegen' => $g[ $ort ][1], 'art' => $g[ $ort ][2] ?? '' );
-					}
+	$liste ??= dct_spiele_liste( dct_u23_daten()['spiele'] ?? array() );
+	return array_filter( $liste, fn( $s ) => ( ! $jahr || $s['jahr'] === $jahr ) && ( $alle || 'x' !== $s['art'] ) );
+}
+
+/** Aus Jahr => Gegner, zu Hause, auswärts wird eine Liste mit einem Eintrag je Spiel. Die Frauen nehmen sie auch. */
+function dct_spiele_liste( $saisons ) {
+	$liste = array();
+	foreach ( $saisons as $jahr => $gegner ) {
+		foreach ( $gegner as $g ) {
+			foreach ( array( 1, 2 ) as $ort ) {
+				if ( ! empty( $g[ $ort ] ) ) {
+					$liste[] = array( 'jahr' => (int) $jahr, 'gegner' => $g[0], 'heim' => 1 === $ort, 'tore' => $g[ $ort ][0], 'gegen' => $g[ $ort ][1], 'art' => $g[ $ort ][2] ?? '' );
 				}
 			}
 		}
 	}
-	return array_filter( $liste, fn( $s ) => ( ! $jahr || $s['jahr'] === $jahr ) && ( $alle || 'x' !== $s['art'] ) );
+	return $liste;
 }
 
 /** Siege, Unentschieden, Niederlagen, Tore und Gegentore. */
@@ -177,34 +181,50 @@ function dct_u23_ergebnis( $e ) {
 	return '<td><b class="' . $wie . '">' . (int) $e[0] . ':' . (int) $e[1] . ( 'w' === $art ? '<sup aria-hidden="true">*</sup>' : '' ) . ( $art ? '<span class="screen-reader-text">, ' . ( 'x' === $art ? 'gestrichen' : 'so gewertet' ) . '</span>' : '' ) . '</b></td>';
 }
 
-/** Eine Saison: oben die Zeile mit Platz, Streifen und Toren, darunter alle Spiele. */
+/** Eine Saison der U23. */
 function dct_u23_saison( $jahr, $z ) {
-	$spiele = dct_u23_spiele( $jahr );
-	$tafel  = '';
-	foreach ( dct_u23_daten()['spiele'][ $jahr ] ?? array() as $g ) {
-		$tafel .= '<tr><th scope="row">' . esc_html( $g[0] ) . '</th>' . dct_u23_ergebnis( $g[1] ) . dct_u23_ergebnis( $g[2] ) . '</tr>';
-	}
-	$so  = fn( $b ) => dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' );
-	$dl  = '';
-	$hoch = dct_u23_hoechste( $spiele );
-	$tief = dct_u23_hoechste( $spiele, false );
-	foreach ( array_filter( array(
-		'Zu Hause'          => $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => $s['heim'] ) ) ),
-		'Auswärts'          => $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => ! $s['heim'] ) ) ),
-		'Höchster Sieg'     => $hoch ? dct_u23_nennen( $hoch ) : '',
-		'Höchste Niederlage' => $tief ? dct_u23_nennen( $tief ) : '',
-	) ) as $was => $wert ) {
-		$dl .= '<div><dt>' . esc_html( $was ) . '</dt><dd>' . esc_html( $wert ) . '</dd></div>';
-	}
-	$hinweis = dct_u23_hinweise()[ $jahr ] ?? '';
-	$dann    = array( 'auf' => 'Aufstieg', 'ab' => 'Abstieg' )[ $z['dann'] ] ?? '';
-	return '<details class="zweite__saison" id="saison-' . esc_attr( str_replace( '/', '-', dct_zeit_name( $jahr ) ) ) . '"><summary>'
-		. '<span class="zweite__platz' . ( 1 === $z['platz'] ? ' ist-erster' : '' ) . '"><span class="screen-reader-text">Platz </span>' . (int) $z['platz'] . '</span>'
+	return dct_saison_klappe( $jahr, $z, dct_u23_daten()['spiele'][ $jahr ] ?? array(), dct_u23_hinweise()[ $jahr ] ?? '', array( 'Wikipedia, ' . dct_zeit_name( $jahr ) => dct_u23_quelle( $jahr ) ) );
+}
+
+/**
+ * Eine Saison zum Aufklappen: oben die Zeile mit Platz, Streifen und Toren, darunter alle Spiele. Die Frauen nehmen sie auch.
+ * $mehr sind weitere Zeilen für die Liste rechts (etwa der Pokal), $ohne ist der Satz, wenn die Ligaspiele fehlen. Gibt es gar nichts aufzuklappen, bleibt nur die Zeile.
+ */
+function dct_saison_klappe( $jahr, $z, $gegner, $hinweis, $quellen, $mehr = array(), $ohne = '' ) {
+	$spiele = array_filter( dct_spiele_liste( array( $jahr => $gegner ) ), fn( $s ) => 'x' !== $s['art'] );
+	$so     = fn( $b ) => dct_menge( $b[0], 'Sieg', 'Siege' ) . ', ' . $b[1] . ' Remis, ' . dct_menge( $b[2], 'Niederlage', 'Niederlagen' );
+	$dann   = array( 'auf' => 'Aufstieg', 'ab' => 'Abstieg' )[ $z['dann'] ] ?? '';
+	$zeile  = '<span class="zweite__platz' . ( 1 === $z['platz'] ? ' ist-erster' : '' ) . '"><span class="screen-reader-text">Platz </span>' . (int) $z['platz'] . '</span>'
 		. '<span class="zweite__jahr"><b>' . esc_html( dct_zeit_name( $jahr ) ) . '</b> <small>' . esc_html( $z['liga'] . ( $dann ? ', ' . $dann : '' ) ) . '</small></span>'
 		. dct_u23_streifen( $z['s'], $z['u'], $z['n'] )
-		. '<span class="zweite__tore"><span class="screen-reader-text">' . esc_html( $so( array( $z['s'], $z['u'], $z['n'] ) ) ) . ', Tore </span>' . esc_html( implode( ':', $z['tore'] ) ) . '</span>'
-		. '</summary><div class="zweite__innen"><table class="zweite__tafel"><caption class="screen-reader-text">' . esc_html( 'Alle Spiele ' . dct_zeit_name( $jahr ) ) . '</caption><thead><tr><th scope="col"><span class="screen-reader-text">Gegner</span></th><th scope="col">Zu Hause</th><th scope="col">Auswärts</th></tr></thead><tbody>' . $tafel . '</tbody></table>'
-		. '<div class="zweite__dazu">' . ( $hinweis ? '<p>' . esc_html( $hinweis ) . '</p>' : '' ) . '<dl><div><dt>Punkte</dt><dd>' . (int) $z['p'] . ' aus ' . count( $spiele ) . ' Spielen</dd></div>' . $dl . '</dl><p class="klein">Ergebnisse: <a href="' . esc_url( dct_u23_quelle( $jahr ) ) . '">' . esc_html( 'Wikipedia, ' . dct_zeit_name( $jahr ) ) . '</a></p></div></div></details>';
+		. '<span class="zweite__tore"><span class="screen-reader-text">' . esc_html( $so( array( $z['s'], $z['u'], $z['n'] ) ) ) . ', Tore </span>' . esc_html( implode( ':', $z['tore'] ) ) . '</span>';
+	$id     = 'saison-' . str_replace( '/', '-', dct_zeit_name( $jahr ) );
+	if ( ! $gegner && ! $mehr ) {
+		return '<div class="zweite__saison ist-nur-zeile" id="' . esc_attr( $id ) . '">' . $zeile . '</div>';
+	}
+	$tafel = '';
+	foreach ( $gegner as $g ) {
+		$tafel .= '<tr><th scope="row">' . esc_html( $g[0] ) . '</th>' . dct_u23_ergebnis( $g[1] ) . dct_u23_ergebnis( $g[2] ) . '</tr>';
+	}
+	$tafel = $tafel ? '<table class="zweite__tafel"><caption class="screen-reader-text">' . esc_html( 'Alle Spiele ' . dct_zeit_name( $jahr ) ) . '</caption><thead><tr><th scope="col"><span class="screen-reader-text">Gegner</span></th><th scope="col">Zu Hause</th><th scope="col">Auswärts</th></tr></thead><tbody>' . $tafel . '</tbody></table>' : '<p class="zweite__ohne">' . esc_html( $ohne ) . '</p>';
+	$hoch  = dct_u23_hoechste( $spiele );
+	$tief  = dct_u23_hoechste( $spiele, false );
+	$dl    = '';
+	foreach ( array_filter( array_merge( array(
+		'Punkte'             => $z['p'] . ' aus ' . ( $z['s'] + $z['u'] + $z['n'] ) . ' Spielen',
+		'Zu Hause'           => $spiele ? $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => $s['heim'] ) ) ) : '',
+		'Auswärts'           => $spiele ? $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => ! $s['heim'] ) ) ) : '',
+		'Höchster Sieg'      => $hoch ? dct_u23_nennen( $hoch ) : '',
+		'Höchste Niederlage' => $tief ? dct_u23_nennen( $tief ) : '',
+	), $mehr ) ) as $was => $wert ) {
+		$dl .= '<div><dt>' . esc_html( $was ) . '</dt><dd>' . esc_html( $wert ) . '</dd></div>';
+	}
+	$links = '';
+	foreach ( $quellen as $name => $url ) {
+		$links .= ( $links ? ', ' : '' ) . '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>';
+	}
+	return '<details class="zweite__saison" id="' . esc_attr( $id ) . '"><summary>' . $zeile . '</summary><div class="zweite__innen">' . $tafel
+		. '<div class="zweite__dazu">' . ( $hinweis ? '<p>' . esc_html( $hinweis ) . '</p>' : '' ) . '<dl>' . $dl . '</dl>' . ( $links ? '<p class="klein">Ergebnisse: ' . $links . '</p>' : '' ) . '</div></div></details>';
 }
 
 /** Große Tage. Jeder Eintrag: wann, große Zahl und was sie zählt (oder leer, dann steht dort ein Foto), Überschrift, Text, Quellen, Foto. */

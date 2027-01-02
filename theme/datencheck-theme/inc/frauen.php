@@ -1,7 +1,7 @@
 <?php
 /**
- * Seite „Die Frauen“ (/frauen/): Gladbachs Frauenmannschaft seit 2003, Saison für Saison als Treppe durch vier Ligen, die beiden Jahre in der Bundesliga Spiel für Spiel und der Stand zur Winterpause.
- * Zahlen in daten/frauen.json. Nach der Saison dort eine Zeile an „spielzeiten“ hängen und „jetzt“ erneuern.
+ * Seite „Die Frauen“ (/frauen/): Gladbachs Frauenmannschaft seit 2003, Saison für Saison als Treppe durch vier Ligen, die beiden Jahre in der Bundesliga, der Stand zur Winterpause und alle Spiele zum Aufklappen.
+ * Zahlen in daten/frauen.json, was die Spalten heißen, steht dort unter „hinweis“. Nach der Saison eine Zeile an „spielzeiten“ hängen, die Spiele unter „spiele“ und „pokal“ eintragen und „jetzt“ erneuern.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -141,6 +141,65 @@ function dct_frauen_gesichter() {
 		),
 		dct_lager()
 	);
+}
+
+/** Was man zu einer Saison wissen muss. Belege: die Saisonartikel der Wikipedia, für 2013/14 die Spielberichte bei soccerdonna.de. */
+function dct_frauen_hinweise() {
+	return array(
+		2012 => 'Gegen Essen II stand es am Ende 2:2. Gewertet wurde das Spiel später als 2:0 für Gladbach.',
+		2013 => 'Zwei Ergebnisse stehen bei der Wikipedia anders, das 4:0 in Bocholt und das 3:2 bei Bochum II. Nur mit unseren geht die Tabelle auf.',
+		2014 => 'Ungeschlagen Meister. In der Tabelle stehen 99:8 Tore, die Spiele ergeben aber 99:9. Wo das eine Gegentor zu viel steht, wissen wir noch nicht.',
+		2019 => 'Wegen Corona war nach 16 Spielen Schluss. Zehn Spiele fanden nicht mehr statt.',
+		2020 => 'Cloppenburg war pleite und zog seine Mannschaft im Oktober zurück. Deshalb sind es nur 16 Spiele.',
+	);
+}
+
+/** Die Saisonartikel der Wikipedia, aus denen die Ergebnisse stammen: Name => Adresse. */
+function dct_frauen_quellen( $jahr, $name ) {
+	$wiki = fn( $artikel, $wo = 'de' ) => "https://$wo.wikipedia.org/wiki/" . str_replace( '%2F', '/', rawurlencode( str_replace( ' ', '_', $artikel ) ) );
+	$zeit = dct_zeit_name( $jahr );
+	$aus  = array();
+	if ( in_array( $jahr, array( 2019, 2020 ), true ) ) { // Die deutschen Artikel nennen für diese Jahre nur die Tabelle.
+		$aus[ "Wikipedia, $zeit (englisch)" ] = $wiki( $jahr . '–' . ( $jahr - 1999 ) . ' 2. Frauen-Bundesliga', 'en' );
+	} elseif ( isset( dct_frauen_daten()['spiele'][ $jahr ] ) ) {
+		$aus[ "Wikipedia, $zeit" ] = $wiki( str_starts_with( $name, '2.' ) ? "2. Frauen-Bundesliga $zeit" : 'Fußball-' . strtok( $name, ' ' ) . " $zeit (Frauen)" );
+	}
+	if ( 2013 === $jahr ) {
+		$aus['Soccerdonna'] = 'https://www.soccerdonna.de/de/vfl-bochum-ii-borussia-moenchengladbach/index/spielbericht_30904.html';
+	}
+	if ( isset( dct_frauen_daten()['pokal'][ $jahr ] ) ) {
+		$aus['zum Pokal'] = $wiki( "DFB-Pokal $zeit (Frauen)" );
+	}
+	if ( 2022 === $jahr ) {
+		$aus['Wikipedia, 2022/23'] = $wiki( 'Fußball-Regionalliga 2022/23 (Frauen)' );
+	}
+	return 'zum Pokal' === array_key_first( $aus ) ? array( 'Wikipedia zum Pokal' => $aus['zum Pokal'] ) : $aus;
+}
+
+/** „9:0 gegen Neckarhausen (auswärts)“, bei Bedarf mit Zusatz. */
+function dct_frauen_nennen( $gegner, $heim, $e, $zusatz = '' ) {
+	return $e[0] . ':' . $e[1] . ' gegen ' . $gegner . ( $heim ? '' : ' (auswärts)' ) . ( $zusatz ? ', ' . $zusatz : '' );
+}
+
+/** Eine Saison zum Aufklappen: die Ligaspiele, dazu der Pokal und die Spiele um Aufstieg oder Klassenerhalt. */
+function dct_frauen_saison( $jahr, $z ) {
+	$d    = dct_frauen_daten();
+	$mehr = array();
+	foreach ( $d['pokal'][ $jahr ] ?? array() as $p ) {
+		$mehr[ 'Pokal, ' . $p[0] ] = dct_frauen_nennen( $p[1], $p[2], $p[3], $p[4] ?? '' );
+	}
+	if ( isset( $d['danach'][ $jahr ] ) ) {
+		list( $wort, $gegner, $heim, $weg ) = $d['danach'][ $jahr ];
+		$mehr[ $wort ]                      = implode( ':', $heim ) . ' und auswärts ' . implode( ':', $weg ) . ' gegen ' . $gegner;
+	}
+	$z['liga'] = $z['name'];
+	$z['dann'] = array( 1 => 'auf', -1 => 'ab' )[ $z['dann'] ] ?? '';
+	return dct_saison_klappe( $jahr, $z, $d['spiele'][ $jahr ] ?? array(), dct_frauen_hinweise()[ $jahr ] ?? '', dct_frauen_quellen( $jahr, $z['name'] ), $mehr, 'Die einzelnen Ligaspiele dieser Saison haben wir noch nicht gefunden, nur die Tabelle.' );
+}
+
+/** Link, der eine fast fertige Mail mit alten Ergebnissen öffnet. */
+function dct_frauen_mail() {
+	return 'mailto:' . dct_sammel_adresse() . '?subject=' . rawurlencode( 'Alte Ergebnisse der Frauen' ) . '&body=' . rawurlencode( "Hallo,\r\n\r\nich habe Ergebnisse, die euch noch fehlen.\r\n\r\nSaison:\r\nSpiele und Ergebnisse:\r\nWoher ich sie habe:\r\n\r\nViele Grüße\r\n" );
 }
 
 /** Steht in den Daten, wann es nach der Winterpause weitergeht, zählt die Tabelle als Stand zur Winterpause: 1 vor diesem Tag, 2 danach, sonst 0. */
