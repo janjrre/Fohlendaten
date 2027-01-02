@@ -58,7 +58,7 @@ function dct_spiele_liste( $saisons ) {
 
 /**
  * Alle Spiele von U23, Frauen, U19 und U17, deren Tag wir kennen, das älteste zuerst. Gestrichene bleiben draußen.
- * Die Tage der Ligaspiele von U23 und Frauen stehen in daten/spieltage.json, die aus dem Pokal und der Relegation in daten/frauen.json unter „tage“. Bei der Jugend steht der Tag in daten/jugend.json gleich neben dem Ergebnis.
+ * Die Tage der Ligaspiele von U23 und Frauen stehen in daten/spieltage.json, die aus dem DFB-Pokal und der Relegation in daten/frauen.json unter „tage“. Im Niederrheinpokal und bei der Jugend steht der Tag gleich neben dem Ergebnis.
  */
 function dct_spiele_mit_tag() {
 	static $aus = null;
@@ -92,6 +92,13 @@ function dct_spiele_mit_tag() {
 	foreach ( $f['tage']['danach'] ?? array() as $jahr => $liste ) {
 		foreach ( $liste as $i => $wann ) {
 			$aus[] = $frauen( $wann, $jahr, $f['danach'][ $jahr ][0], $f['danach'][ $jahr ][1], ! $i, $f['danach'][ $jahr ][ 2 + $i ] );
+		}
+	}
+	foreach ( $f['niederrhein'] ?? array() as $jahr => $liste ) {
+		foreach ( $liste as $p ) {
+			if ( $p[5] && $p[3] ) {
+				$aus[] = $frauen( $p[5], $jahr, 'Niederrheinpokal, ' . $p[0], $p[1], $p[2], $p[3], $p[4] );
+			}
 		}
 	}
 	$aus = array_merge( $aus, dct_jugend_mit_tag() );
@@ -143,6 +150,7 @@ function dct_u23_nennen( $spiele ) {
 /** Was man zu einer Saison wissen muss, damit die Zahlen stimmen. Belege: die Saisonartikel der Wikipedia. */
 function dct_u23_hinweise() {
 	return array(
+		1999 => 'Am 1. Mai 2000 stand die Zweite zu Hause im Endspiel um den Niederrheinpokal. Nach Verlängerung verlor sie 0:1 gegen Wuppertal.',
 		2002 => 'Der Rheydter SV hörte nach neun Spieltagen auf. Gegen Gladbach hatte er da noch nicht gespielt.',
 		2003 => 'In Bergisch Gladbach endete es 0:0. Gewertet wurde das Spiel später als 0:2.',
 		2004 => 'Fortuna Köln stieg nach 18 Spieltagen aus. Gladbachs 4:0 dort wurde gestrichen.',
@@ -230,7 +238,11 @@ function dct_u23_ergebnis( $e ) {
 
 /** Eine Saison der U23. */
 function dct_u23_saison( $jahr, $z ) {
-	return dct_saison_klappe( $jahr, $z, dct_u23_daten()['spiele'][ $jahr ] ?? array(), dct_u23_hinweise()[ $jahr ] ?? '', array( 'Wikipedia, ' . dct_zeit_name( $jahr ) => dct_u23_quelle( $jahr ) ) );
+	$quellen = array( 'Wikipedia, ' . dct_zeit_name( $jahr ) => dct_u23_quelle( $jahr ) );
+	if ( 1999 === $jahr ) {
+		$quellen['zum Niederrheinpokal'] = 'https://de.wikipedia.org/wiki/Niederrheinpokal';
+	}
+	return dct_saison_klappe( $jahr, $z, dct_u23_daten()['spiele'][ $jahr ] ?? array(), dct_u23_hinweise()[ $jahr ] ?? '', $quellen );
 }
 
 /**
@@ -261,8 +273,8 @@ function dct_saison_klappe( $jahr, $z, $gegner, $hinweis, $quellen, $mehr = arra
 		'Punkte'             => $z['p'] . ' aus ' . ( $z['s'] + $z['u'] + $z['n'] ) . ' Spielen',
 		'Zu Hause'           => $spiele ? $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => $s['heim'] ) ) ) : '',
 		'Auswärts'           => $spiele ? $so( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => ! $s['heim'] ) ) ) : '',
-		'Höchster Sieg'      => $hoch ? dct_u23_nennen( $hoch ) : '',
-		'Höchste Niederlage' => $tief ? dct_u23_nennen( $tief ) : '',
+		( $mehr ? 'Höchster Ligasieg' : 'Höchster Sieg' ) => $hoch ? dct_u23_nennen( $hoch ) : '',
+		( $mehr ? 'Höchste Liganiederlage' : 'Höchste Niederlage' ) => $tief ? dct_u23_nennen( $tief ) : '',
 	), $mehr ) ) as $was => $wert ) {
 		$dl .= '<div><dt>' . esc_html( $was ) . '</dt><dd>' . esc_html( $wert ) . '</dd></div>';
 	}
@@ -279,7 +291,7 @@ function dct_u23_tage() {
 	$wiki = fn( $name, $artikel ) => array( $name, 'https://de.wikipedia.org/wiki/' . str_replace( '%2F', '/', rawurlencode( $artikel ) ) );
 	$bmg  = $wiki( 'Wikipedia zum Verein', 'Borussia_Mönchengladbach' );
 	return array(
-		array( '15. August 1997', '', '', 'Zwei Mannschaften, ein Abend, zweimal raus', 'Ein einziges Mal stand die Zweite in der ersten Runde des DFB-Pokals. Am Bökelberg verlor sie 0:1 gegen den VfB Stuttgart. Um dieselbe Uhrzeit spielten die Profis in Hannover. Nach Verlängerung stand es 1:1, im Elfmeterschießen flogen auch sie raus.', array( $wiki( 'Wikipedia', 'DFB-Pokal_1997/98' ) ), 'boekelberg1999' ),
+		array( '15. August 1997', '', '', 'Zwei Mannschaften, ein Abend, zweimal raus', 'Ein einziges Mal stand die Zweite in der ersten Runde des DFB-Pokals. Dafür hatte sie im Endspiel um den Niederrheinpokal Oberhausen im Elfmeterschießen geschlagen. Am Bökelberg verlor sie 0:1 gegen den VfB Stuttgart. Um dieselbe Uhrzeit spielten die Profis in Hannover. Nach Verlängerung stand es 1:1, im Elfmeterschießen flogen auch sie raus.', array( $wiki( 'Wikipedia zum DFB-Pokal', 'DFB-Pokal_1997/98' ), $wiki( 'zum Niederrheinpokal', 'Niederrheinpokal' ) ), 'boekelberg1999' ),
 		array( '1999/00', '11:0', 'gegen Teveren', 'Elf Tore in einem Spiel', 'Höher hat die Zweite seit 1997 kein Ligaspiel gewonnen. Germania Teveren wurde am Ende Letzter. Auswärts war es viel knapper, dort hieß es nur 3:2.', array( $wiki( 'Wikipedia', 'Fußball-Oberliga_Nordrhein_1999/2000' ) ), '' ),
 		array( '2006 bis 2008', '86', 'Tore in einer Saison', 'Rauf, runter, wieder rauf', 'Am 27. Mai 2006 stieg die Zweite in die Regionalliga auf, damals die dritte Liga. Dort hießen die Gegner St. Pauli, Dresden und Magdeburg, und nach einem Jahr ging es wieder runter. Im Jahr darauf wurde Gladbach sofort wieder Meister, mit 86 Toren. Mehr waren es in keiner Saison seit 1997.', array( $bmg ), '' ),
 		array( 'Sommer 2010', '16.', 'Platz', 'Abgestiegen und doch geblieben', 'Gladbach wurde Sechzehnter und war damit eigentlich abgestiegen. Dann bekamen Rot-Weiss Essen, der Bonner SC und Waldhof Mannheim keine Lizenz. Die Zweite blieb drin und wurde im Jahr danach Fünfter.', array( $wiki( 'Wikipedia zur Saison', 'Fußball-Regionalliga_2009/10' ), $bmg ), '' ),

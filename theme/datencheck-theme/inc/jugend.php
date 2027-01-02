@@ -35,18 +35,19 @@ function dct_jugend_spiele( $wer, $jahr = 0 ) {
 function dct_jugend_pokale( $wer, $jahr ) {
 	$d   = dct_jugend_daten();
 	$aus = array( 'Deutsche Meisterschaft' => $d['meister'][ $wer ][ $jahr ] ?? array(), 'DFB-Pokal' => array(), 'Youth League' => array(), 'Niederrheinpokal' => array() );
-	if ( 'u19' === $wer ) {
-		foreach ( $d['pokal'][ $jahr ] ?? array() as $p ) {
-			$aus['DFB-Pokal'][] = array( $p[0], $p[1], array( array( $p[2], $p[3][0] ?? null, $p[3][1] ?? null, $p[5] ) ), $p[4] );
+	foreach ( array(
+		'DFB-Pokal'        => 'u19' === $wer ? $d['pokal'][ $jahr ] ?? array() : array(),
+		'Niederrheinpokal' => $d['niederrhein'][ $wer ][ $jahr ] ?? array(),
+	) as $wett => $liste ) {
+		foreach ( $liste as $p ) {
+			$aus[ $wett ][] = array( $p[0], $p[1], array( array( $p[2], $p[3][0] ?? null, $p[3][1] ?? null, $p[5] ) ), $p[4] );
 		}
+	}
+	if ( 'u19' === $wer ) {
 		foreach ( $d['europa'][ $jahr ] ?? array() as $e ) {
 			$aus['Youth League'][ $e[1] ] ??= array( 'Gruppenphase', $e[1], array(), '' );
 			$aus['Youth League'][ $e[1] ][2][] = array( $e[2], $e[3][0], $e[3][1], $e[0] );
 		}
-	}
-	$n = $d['niederrhein'][ $wer ][ $jahr ] ?? null;
-	if ( $n ) {
-		$aus['Niederrheinpokal'][] = array( 'Endspiel', $n[0], array( array( 2, $n[1][0], $n[1][1], $n[3] ) ), $n[2] );
 	}
 	return array_filter( array_map( 'array_values', $aus ) );
 }
@@ -234,8 +235,8 @@ function dct_jugend_saison( $wer, $jahr ) {
 		'Liga'               => $sp ? dct_jugend_bilanz( $b ) . ' in ' . dct_menge( $sp, 'Spiel', 'Spielen' ) : '',
 		'Zu Hause'           => $spiele ? dct_jugend_bilanz( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => $s['heim'] ) ) ) : '',
 		'Auswärts'           => $spiele ? dct_jugend_bilanz( dct_u23_bilanz( array_filter( $spiele, fn( $s ) => ! $s['heim'] ) ) ) : '',
-		'Höchster Sieg'      => $hoch ? dct_u23_nennen( $hoch ) : '',
-		'Höchste Niederlage' => $tief ? dct_u23_nennen( $tief ) : '',
+		( $pokale ? 'Höchster Ligasieg' : 'Höchster Sieg' ) => $hoch ? dct_u23_nennen( $hoch ) : '',
+		( $pokale ? 'Höchste Liganiederlage' : 'Höchste Niederlage' ) => $tief ? dct_u23_nennen( $tief ) : '',
 	) ) as $was => $wert ) {
 		$dl .= '<div><dt>' . esc_html( $was ) . '</dt><dd>' . esc_html( $wert ) . '</dd></div>';
 	}

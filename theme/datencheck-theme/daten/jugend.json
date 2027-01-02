@@ -1,7 +1,7 @@
 {
  "stand": "2027-01-02",
  "quelle": "Wikipedia (CC BY-SA 4.0), Spielberichte und Spielplan von borussia.de, verglichen mit dfb.de und kicker.de",
- "hinweis": "u19 und u17: Jahr => Runden mit Name, Platz (0 = unbekannt), S, U, N, Tore, Gegentore, Spiele. Spiele: Gegner, zu Hause, auswärts, je Gladbachs Tore, Gegentore, leer, Tag. Ohne Tag fehlen die letzten beiden, null = die einzelnen Spiele fehlen uns. pokal: Jahr => Runde, Gegner, 1 = zu Hause, 0 = auswärts, 2 = neutraler Ort, Ergebnis (null = nur das Elfmeterschießen ist bekannt), Zusatz, Tag. meister: Mannschaft => Jahr => Runde, Gegner, Spiele (1 = zu Hause, Tore, Gegentore, Tag), Zusatz. europa: Jahr => Tag, Gegner, 1 = zu Hause, Ergebnis. niederrhein: Mannschaft => Jahr => Gegner im Endspiel des Niederrheinpokals, Ergebnis, Zusatz, Tag. dazu: was man zu einer Saison wissen muss.",
+ "hinweis": "u19 und u17: Jahr => Runden mit Name, Platz (0 = unbekannt), S, U, N, Tore, Gegentore, Spiele. Spiele: Gegner, zu Hause, auswärts, je Gladbachs Tore, Gegentore, leer, Tag. Ohne Tag fehlen die letzten beiden, null = die einzelnen Spiele fehlen uns. pokal: Jahr => Runde, Gegner, 1 = zu Hause, 0 = auswärts, 2 = neutraler Ort, Ergebnis (null = nur das Elfmeterschießen ist bekannt), Zusatz, Tag. meister: Mannschaft => Jahr => Runde, Gegner, Spiele (1 = zu Hause, Tore, Gegentore, Tag), Zusatz. europa: Jahr => Tag, Gegner, 1 = zu Hause, Ergebnis. niederrhein: Mannschaft => Jahr => Runden im Niederrheinpokal, aufgebaut wie pokal. Sie stammen seit 2019 aus den Spielberichten auf borussia.de, davor fehlen sie uns. dazu: was man zu einer Saison wissen muss.",
  "u19": {
   "2003": [["Bundesliga West", 7, 12, 3, 11, 62, 60, null]],
   "2004": [["Bundesliga West", 6, 10, 6, 10, 48, 43, null]],
@@ -104,21 +104,30 @@
  },
  "niederrhein": {
   "u17": {
-   "2018": ["Schwarz-Weiß Essen", [6, 1], "", "2019-05-30"],
-   "2022": ["Uerdingen", [5, 0], "", "2023-05-17"],
-   "2023": ["Rot-Weiss Essen", [2, 1], "", "2024-06-01"],
-   "2024": ["Duisburg", [0, 1], "", "2025-05-31"],
-   "2025": ["Bocholt", [5, 0], "", "2026-05-30"]
+   "2018": [["1. Runde", "Straelen", 0, [6, 0], "", "2019-02-13"], ["Achtelfinale", "Düsseldorf", 1, [4, 0], "", "2019-03-16"], ["Viertelfinale", "Rot-Weiss Essen", 0, [3, 0], "", "2019-04-17"], ["Halbfinale", "Unterrath", 0, [4, 1], "", "2019-05-21"], ["Endspiel", "Schwarz-Weiß Essen", 2, [6, 1], "", "2019-05-30"]],
+   "2019": [["1. Runde", "Hamborn", 0, [8, 1], "", "2020-01-26"]],
+   "2021": [["1. Runde", "Schwarz-Weiß Essen", 0, [4, 0], "", "2022-02-02"], ["Achtelfinale", "Schonnebeck", 0, [5, 1], "", "2022-03-19"], ["Viertelfinale", "Oberhausen", 0, [3, 4], "nach Verlängerung", "2022-05-11"]],
+   "2022": [["1. Runde", "Kleve", 0, [2, 0], "", "2023-01-22"], ["Achtelfinale", "Solingen-Wald", 0, [5, 1], "", "2023-02-19"], ["Viertelfinale", "Schonnebeck", 0, [4, 0], "", "2023-03-15"], ["Halbfinale", "Duisburg", 0, [2, 0], "", "2023-04-01"], ["Endspiel", "Uerdingen", 2, [5, 0], "", "2023-05-17"]],
+   "2023": [["1. Runde", "Straelen", 0, [3, 0], "", "2024-02-07"], ["Achtelfinale", "Düsseldorf", 1, [2, 1], "", "2024-04-10"], ["Viertelfinale", "Ratingen", 0, [3, 1], "", "2024-04-30"], ["Halbfinale", "Duisburg", 0, [2, 0], "nach Verlängerung", "2024-05-09"], ["Endspiel", "Rot-Weiss Essen", 2, [2, 1], "", "2024-06-01"]],
+   "2024": [["1. Runde", "Reusrath", 0, [9, 0], "", "2025-01-25"], ["Achtelfinale", "Schonnebeck", 0, [4, 0], "", "2025-03-01"], ["Viertelfinale", "Düsseldorf", 1, [2, 1], "", "2025-05-15"], ["Halbfinale", "Rot-Weiss Essen", 1, [5, 2], "", "2025-05-21"], ["Endspiel", "Duisburg", 2, [0, 1], "", "2025-05-31"]],
+   "2025": [["1. Runde", "1. FC Mönchengladbach", 0, [6, 0], "", "2026-02-04"], ["Achtelfinale", "Frintrop", 0, [5, 1], "", "2026-02-25"], ["Viertelfinale", "BV 04 Düsseldorf", 0, [5, 1], "", "2026-03-25"], ["Halbfinale", "Hilden", 0, [4, 1], "", "2026-04-29"], ["Endspiel", "Bocholt", 2, [5, 0], "", "2026-05-30"]],
+   "2026": [["Achtelfinale", "Hilden", 0, [7, 0], "", "2026-08-26"]]
   },
   "u19": {
-   "2022": ["Düsseldorf", [2, 2], "6:5 im Elfmeterschießen", "2023-05-01"]
+   "2018": [["1. Runde", "Broekhuysen", 0, [8, 0], "", "2019-02-20"], ["Achtelfinale", "1. FC Mönchengladbach", 0, [2, 3], "", "2019-03-20"]],
+   "2019": [["1. Runde", "Reuschenberg", 0, [8, 0], "", "2020-01-26"], ["Achtelfinale", "Osterfeld", 0, [13, 0], "", "2020-02-12"]],
+   "2021": [["1. Runde", "Hilden", 0, [0, 1], "", "2022-02-27"]],
+   "2022": [["1. Runde", "PSV Neuss", 0, [22, 0], "", "2023-02-05"], ["Achtelfinale", "Klosterhardt", 0, [7, 0], "", "2023-03-15"], ["Viertelfinale", "Oberhausen", 1, [1, 0], "", "2023-03-29"], ["Halbfinale", "Rot-Weiss Essen", 0, [2, 0], "", "2023-04-22"], ["Endspiel", "Düsseldorf", 2, [2, 2], "6:5 im Elfmeterschießen", "2023-05-01"]],
+   "2023": [["1. Runde", "Ratingen", 0, [1, 0], "", "2024-02-07"], ["Achtelfinale", "FSV Duisburg", 0, [3, 1], "", "2024-03-13"], ["Viertelfinale", "Homberg", 0, [5, 0], "", "2024-04-07"], ["Halbfinale", "Rot-Weiss Essen", 0, [1, 5], "", "2024-05-23"]],
+   "2024": [["1. Runde", "Steele", 0, [4, 0], "", "2025-01-26"], ["Achtelfinale", "Meerbusch", 0, [5, 4], "nach Verlängerung", "2025-03-19"], ["Viertelfinale", "Rot-Weiss Essen", 0, [4, 0], "", "2025-05-07"], ["Halbfinale", "Duisburg", 1, [0, 1], "", "2025-05-14"]],
+   "2025": [["1. Runde", "Wevelinghoven", 0, [10, 0], "", "2026-01-23"], ["Achtelfinale", "St. Tönis", 0, [0, 1], "", "2026-02-25"]]
   }
  },
  "dazu": {
   "u19": {
    "2003": "Die erste Saison der A-Junioren-Bundesliga.",
    "2015": "Bei der Wikipedia stehen 54:44 Tore. Die 26 Spiele ergeben 54:45, so steht es auch beim Kicker.",
-   "2019": "Wegen Corona war nach 20 Spielen Schluss.",
+   "2019": "Wegen Corona war nach 20 Spielen Schluss. Auch das Viertelfinale im Niederrheinpokal gegen Oberhausen fiel aus.",
    "2020": "Nach zwei Spielen kam Corona, danach wurde die Saison abgebrochen. Auch der Pokal endete nach der ersten Runde.",
    "2021": "In dieser Saison spielte jeder nur einmal gegen jeden.",
    "2022": "Im Herbst spielte jeder nur einmal gegen jeden. Im Frühjahr folgte eine Sonderrunde gegen Mannschaften aus ganz Deutschland.",
@@ -130,7 +139,7 @@
   "u17": {
    "2007": "Die erste Saison der B-Junioren-Bundesliga.",
    "2008": "Westdeutscher Meister, und das schon drei Spieltage vor Schluss. Am Ende waren es zwölf Punkte vor Köln.",
-   "2019": "Wegen Corona war nach 20 Spielen Schluss. Schalke hatte einen Punkt mehr, aber auch ein Spiel mehr. Es zählten die Punkte pro Spiel, und so wurde Gladbach Dritter.",
+   "2019": "Wegen Corona war nach 20 Spielen Schluss. Schalke hatte einen Punkt mehr, aber auch ein Spiel mehr. Es zählten die Punkte pro Spiel, und so wurde Gladbach Dritter. Auch das nächste Spiel im Niederrheinpokal fiel aus, es wäre gegen Düsseldorf gegangen.",
    "2020": "Nach vier Spielen kam Corona, danach wurde die Saison abgebrochen. Gladbach stand da ganz oben. Bei der Wikipedia stehen fünf Spiele und 20:6 Tore. Wir finden nur vier, das fünfte gegen Leverkusen wurde einen Tag vorher abgesagt.",
    "2021": "In dieser Saison spielte jeder nur einmal gegen jeden.",
    "2022": "Im Herbst spielte jeder nur einmal gegen jeden. Im Frühjahr folgte eine Sonderrunde gegen Mannschaften aus ganz Deutschland.",

@@ -113,7 +113,7 @@ while ( have_posts() ) :
 		</section>
 		<section class="frauen__alle zweite__liste" aria-labelledby="f-spiele">
 			<h2 class="ueberschrift" id="f-spiele">Jede Saison und fast jedes Spiel</h2>
-			<p class="unterzeile"><?php echo esc_html( $dct_liga . ' Ligaspiele und ' . $dct_cup . ' Spiele im DFB-Pokal, Gladbachs Tore stehen vorn. Tipp auf eine Saison, dann klappt sie auf.' ); ?></p>
+			<p class="unterzeile"><?php echo esc_html( $dct_liga . ' Ligaspiele und ' . $dct_cup . ' Spiele im DFB-Pokal, Gladbachs Tore stehen vorn. Dazu kommt der Niederrheinpokal, den die Frauen fünfmal gewannen: 2003, 2009, 2010, 2011 und 2015. Tipp auf eine Saison, dann klappt sie auf.' ); ?></p>
 			<ul class="zweite__legende" aria-hidden="true"><li><i class="ist-s"></i>gewonnen</li><li><i class="ist-u"></i>unentschieden</li><li><i class="ist-n"></i>verloren</li></ul>
 			<div class="zweite__saisons">
 				<?php
@@ -122,11 +122,11 @@ while ( have_posts() ) :
 				}
 				?>
 			</div>
-			<p class="frauen__fehlt"><?php echo esc_html( 'Von ' . dct_zahlwort( $dct_offen ) . ' Spielzeiten kennen wir nur die Tabelle, aus der Zeit vor 2003 nicht einmal die.' ); ?> Du hast noch alte Spielberichte, Tabellen oder ein Stadionheft? <a href="<?php echo esc_attr( dct_frauen_mail() ); ?>">Schreib uns, was darin steht.</a></p>
+			<p class="frauen__fehlt"><?php echo esc_html( 'Von ' . dct_zahlwort( $dct_offen ) . ' Spielzeiten kennen wir nur die Tabelle, aus der Zeit vor 2003 nicht einmal die. Vom Niederrheinpokal bis 2015 haben wir nur die Endspiele.' ); ?> Du hast noch alte Spielberichte, Tabellen oder ein Stadionheft? <a href="<?php echo esc_attr( dct_frauen_mail() ); ?>">Schreib uns, was darin steht.</a></p>
 		</section>
 		<section class="frauen__fuss">
 			<?php if ( trim( get_the_content() ) !== '' ) : ?><div class="entry-content seitentext"><?php the_content(); ?></div><?php endif; ?>
-			<p class="klein">Zahlen und Ergebnisse stammen aus der <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Nur die <?php echo (int) $dct_klub; ?> Ligaspiele von 2021/22 und 2022/23 haben wir aus den Spielberichten auf <a href="https://www.borussia.de/news">borussia.de</a>. Von den übrigen <?php echo (int) $dct_liga - $dct_klub; ?> stehen 166 in der deutschen und der englischen Ausgabe gleich, 55 haben wir mit <a href="https://www.openligadb.de/">OpenLigaDB</a> verglichen. Bis auf 2014/15 ergeben die Spiele jeder Saison genau die Abschlusstabelle. Ein Stern heißt, dass am grünen Tisch entschieden wurde. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
+			<p class="klein">Zahlen und Ergebnisse stammen aus der <a href="https://de.wikipedia.org/wiki/Borussia_M%C3%B6nchengladbach_(Frauenfu%C3%9Fball)">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>). Nur die <?php echo (int) $dct_klub; ?> Ligaspiele von 2021/22 und 2022/23 und den Niederrheinpokal dieser beiden Jahre haben wir aus den Spielberichten auf <a href="https://www.borussia.de/news">borussia.de</a>. Von den übrigen <?php echo (int) $dct_liga - $dct_klub; ?> stehen 166 in der deutschen und der englischen Ausgabe gleich, 55 haben wir mit <a href="https://www.openligadb.de/">OpenLigaDB</a> verglichen. Bis auf 2014/15 ergeben die Spiele jeder Saison genau die Abschlusstabelle. Ein Stern heißt, dass am grünen Tisch entschieden wurde. Bis 2018 und noch einmal 2020/21 spielte die zweite Liga in zwei Staffeln, der Platz gilt dann für Gladbachs Staffel.</p>
 		</section>
 		<?php else : ?>
 		<div class="titelkopf"><header><h1><?php the_title(); ?></h1><p class="titelkopf__satz">Die Zahlen der Frauen sind gerade nicht da. Schau später noch einmal vorbei.</p></header></div>

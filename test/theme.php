@@ -1811,6 +1811,26 @@ foreach ( array( 'u17', 'u19' ) as $t_w ) {
 	}
 }
 $pruefe( 'Jugend: In Pokal und Endrunde war jede Runde außer der letzten gewonnen (2020/21 war der Pokal danach abgebrochen), Meister wurde die U17 zweimal', array( $t_jk, array_keys( array_filter( $t_jd['meister']['u17'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array_filter( $t_jd['meister']['u19'], fn( $l ) => 'Endspiel' === end( $l )[0] ) ), array( array(), array( 1980, 2024 ), array() ) );
+// Der Niederrheinpokal: 2019/20 brach Corona ihn ab, 2026/27 läuft er noch.
+$t_nr = array( 'frauen' => dct_frauen_daten()['niederrhein'] ) + $t_jd['niederrhein'];
+$t_nw = fn( $p ) => preg_match( '/^(\d+):(\d+) (?:im|nach) Elf/', $p[4], $t_m ) ? $t_m[1] > $t_m[2] : $p[3][0] > $p[3][1];
+$t_ng = array();
+foreach ( $t_nr as $t_w => $t_jahre ) {
+	foreach ( $t_jahre as $t_j => $t_l ) {
+		$t_weiter = array_map( $t_nw, $t_l );
+		$t_tage   = array_column( $t_l, 5 );
+		$t_folge  = $t_tage;
+		sort( $t_folge );
+		if ( in_array( false, array_slice( $t_weiter, 0, -1 ), true ) || $t_folge !== $t_tage || ( end( $t_weiter ) && 'Endspiel' !== end( $t_l )[0] && ! in_array( $t_j, array( 2019, 2026 ), true ) ) ) {
+			$t_ng['falsch'][] = "$t_w $t_j";
+		}
+		if ( end( $t_weiter ) && 'Endspiel' === end( $t_l )[0] ) {
+			$t_ng[ $t_w ][] = $t_j;
+		}
+	}
+}
+$pruefe( 'Niederrheinpokal: Jede Runde außer der letzten ist gewonnen, die Tage laufen vorwärts, und die Titel stimmen (bei den Frauen steht 2003 nur im Text)', $t_ng, array( 'frauen' => array( 2008, 2009, 2010, 2014 ), 'u17' => array( 2018, 2022, 2023, 2025 ), 'u19' => array( 2022 ) ) );
+$pruefe( 'Niederrheinpokal: 14 Spiele der Frauen, 30 der U17 und 20 der U19, und wo nur das Elfmeterschießen bekannt ist, steht es vorn', array( array_map( fn( $l ) => array_sum( array_map( 'count', $l ) ), $t_nr ), dct_frauen_nennen( ...array_slice( $t_nr['frauen'][2007][0], 1, 4 ) ) ), array( array( 'frauen' => 14, 'u17' => 30, 'u19' => 20 ), '3:4 nach Elfmeterschießen gegen Bocholt' ) );
 $t_js = '';
 foreach ( array( 'u17', 'u19' ) as $t_w ) {
 	foreach ( dct_jugend_jahre( $t_w ) as $t_j ) {
@@ -1823,7 +1843,7 @@ $pruefe( 'Jugend: Die kleine Latte hat für jede Saison eine Marke, grün sind L
 // Tage der Spiele von U23, Frauen und Jugend
 $t_st  = dct_spiele_mit_tag();
 $t_roh = json_decode( file_get_contents( get_theme_file_path( 'daten/spieltage.json' ) ), true );
-$pruefe( 'Tage der anderen Mannschaften: Zu jedem gibt es ein Spiel, 410 der U23, 186 der Frauen, 213 der U19 und 168 der U17', array( array_merge( array( 'u23' => 0, 'frauen' => 0, 'u19' => 0, 'u17' => 0 ), array_count_values( array_column( $t_st, 'wer' ) ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 0, true ), fn( $s ) => 'x' === $s['art'] && isset( $t_roh['u23'][ $s['jahr'] ] ) ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 410, 'frauen' => 186, 'u19' => 213, 'u17' => 168 ), 410, 162 ) );
+$pruefe( 'Tage der anderen Mannschaften: Zu jedem gibt es ein Spiel, 410 der U23, 195 der Frauen, 232 der U19 und 193 der U17', array( array_merge( array( 'u23' => 0, 'frauen' => 0, 'u19' => 0, 'u17' => 0 ), array_count_values( array_column( $t_st, 'wer' ) ) ), array_sum( array_map( 'count', $t_roh['u23'] ) ) - count( array_filter( dct_u23_spiele( 0, true ), fn( $s ) => 'x' === $s['art'] && isset( $t_roh['u23'][ $s['jahr'] ] ) ) ), array_sum( array_map( 'count', $t_roh['frauen'] ) ) ), array( array( 'u23' => 410, 'frauen' => 195, 'u19' => 232, 'u17' => 193 ), 410, 162 ) );
 $pruefe( 'Tage der anderen Mannschaften: Kein Spiel außerhalb seiner Saison (die Endspiele der Jugend waren bis Ende Juli), keine Mannschaft zweimal am selben Tag, jede Liga vollständig', array( array_filter( $t_st, fn( $s ) => $s['tag'] < $s['jahr'] . '-07-20' || $s['tag'] > ( $s['jahr'] + 1 ) . ( in_array( $s['wer'], array( 'u19', 'u17' ), true ) ? '-07-31' : '-07-01' ) ), count( array_unique( array_map( fn( $s ) => $s['wer'] . $s['tag'], $t_st ) ) ), array_filter( array_keys( $t_roh['u23'] ), fn( $j ) => count( $t_roh['u23'][ $j ] ) !== count( dct_u23_spiele( $j, true ) ) ), array_filter( array_keys( $t_roh['frauen'] ), fn( $j ) => count( $t_roh['frauen'][ $j ] ) !== count( dct_spiele_liste( array( $j => $t_fb[ $j ] ) ) ) ) ), array( array(), count( $t_st ), array(), array() ) );
 $pruefe( 'Tage der anderen Mannschaften: Was am grünen Tisch entschieden wurde, sagt es dazu', array_values( array_map( fn( $s ) => array( $s['tag'], $s['gegner'], $s['zusatz'] ), array_filter( $t_st, fn( $s ) => 'w' === $s['art'] ) ) ), array( array( '2022-10-09', 'Aachen', 'am grünen Tisch entschieden' ) ) );
 // Kalender
