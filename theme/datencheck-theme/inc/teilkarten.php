@@ -1464,6 +1464,38 @@ function dct_tb_ewig() {
 	);
 }
 
+/** „Wie ging das aus?“: die Spiele mit dem Stand, mit dem die Seite öffnet, Spalte für Spalte von der ersten bis zur 90. Minute. */
+function dct_tb_ausgang() {
+	$alle = dct_ausgang_bei( ...DCT_AUSGANG_START );
+	if ( ! $alle ) {
+		return null;
+	}
+	$zahl = dct_ausgang_zaehlung( $alle );
+	$b    = dct_ausgang_bilanz( $alle );
+	return array(
+		'titel'  => 'Wie ging das aus?',
+		'rubrik' => dct_satzanfang( dct_ausgang_wann( DCT_AUSGANG_START[0] ) ) . ' ' . DCT_AUSGANG_START[1] . ':' . DCT_AUSGANG_START[2],
+		'jahr'   => '',
+		'fuss'   => count( $alle ) . '-mal stand es so, ' . $b[0] . '-mal gewann Gladbach',
+		'rechts' => function ( $bild ) use ( $zahl, $alle ) {
+			$farben = array( '#46c983', '#25a262', '#00803c', '#c3cdc6', '#7c8b83', '#55655c', '#39463f' );
+			foreach ( $zahl as $m => $z ) {
+				$x = 600 + 600 * $m / 91;
+				$y = 0;
+				foreach ( $z as $i => $n ) {
+					$h = 630 * $n / count( $alle );
+					if ( $n ) {
+						dct_tb_flaeche( $bild, (int) round( $x ), (int) round( $y ), (int) ( round( $x + 600 / 91 ) - round( $x ) ), (int) ( round( $y + $h ) - round( $y ) ), $farben[ $i ] );
+					}
+					$y += $h;
+				}
+			}
+			dct_tb_flaeche( $bild, (int) round( 600 + 600 * DCT_AUSGANG_START[0] / 91 ), 0, 6, 630, '#ffffff' );
+		},
+		'spur'   => array( count( $alle ), $b ),
+	);
+}
+
 /** „Kalender“: das ganze Jahr, jeder Tag ein Feld. */
 function dct_tb_kalender() {
 	$arten = array_map( 'dct_tage_art', dct_tage_liste() );

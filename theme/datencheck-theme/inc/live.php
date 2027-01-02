@@ -246,6 +246,7 @@ function dct_live_html( $s, $l, $holen = false ) {
 	}
 	$platz = dct_live_platz( $s, $l, $holen );
 	$html .= $platz ? '<p class="live__platz">' . esc_html( $platz ) . '</p>' : '';
+	$html .= dct_ausgang_live( $s, $l ?? array() );
 	$alle  = $s['pokal'] ? '' : dct_spieltag_link();
 	return $html . '<p class="klein">' . ( ! empty( $l['geholt'] ) ? ( $offen ? 'Noch kein Tor gemeldet. ' : '' ) . 'Stand bei OpenLigaDB um ' . esc_html( wp_date( 'G:i', $l['geholt'] ) . "\u{a0}Uhr" ) . '.' . ( dct_live_still( $l ) ? ' Seitdem kommt von dort nichts mehr, wir fragen weiter nach.' : '' ) : ( empty( $l['gefragt'] ) ? 'Der Spielstand wird geladen.' : 'Von OpenLigaDB ist zu diesem Spiel noch nichts gekommen.' ) ) . '</p>' . ( $alle ? "<p>$alle</p>" : '' );
 }

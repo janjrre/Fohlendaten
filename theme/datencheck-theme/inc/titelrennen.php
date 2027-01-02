@@ -181,7 +181,7 @@ function dct_rennen_worte( $jahr ) {
 	$vor  = array_column( $l, 'vor' );
 	$oben = count( array_filter( $l, fn( $z ) => 1 === $z['platz'] ) );
 	$wann = fn( $w ) => wp_date( 'j. F Y', dct_rennen_spiel( $jahr, 1 + (int) array_search( $w, $vor, true ) )['zeit'] );
-	return 'Erster nach ' . $oben . ' von ' . count( $l ) . ' Spieltagen.' . ( max( $vor ) > 0 ? ' Größter Vorsprung: ' . dct_menge( max( $vor ), 'Punkt', 'Punkte' ) . ' am ' . $wann( max( $vor ) ) . '.' : '' ) . ( min( $vor ) < 0 ? ' Größter Rückstand: ' . dct_menge( -min( $vor ), 'Punkt', 'Punkte' ) . ' am ' . $wann( min( $vor ) ) . '.' : '' );
+	return ( $oben ? 'Erster nach ' . $oben . ' von ' . count( $l ) . ' Spieltagen.' : 'Nach keinem Spieltag Erster.' ) . ( max( $vor ) > 0 ? ' Größter Vorsprung: ' . dct_menge( max( $vor ), 'Punkt', 'Punkte' ) . ' am ' . $wann( max( $vor ) ) . '.' : '' ) . ( min( $vor ) < 0 ? ' Größter Rückstand: ' . dct_menge( -min( $vor ), 'Punkt', 'Punkte' ) . ' am ' . $wann( min( $vor ) ) . '.' : '' );
 }
 
 /** Jahr => Überschrift, Absätze, Foto, Ausschnitt. Die festen Zahlen darin prüft test/theme.php. */
@@ -199,7 +199,7 @@ function dct_rennen_geschichten() {
 		1970 => array(
 			'Punktgleich in den letzten Tag',
 			array(
-				'So eng blieb es in keinem anderen Jahr. 15-mal standen Gladbach und der schärfste Rivale am Ende eines Spieltags mit gleich vielen Punkten da. Am 3. April 1971 brach gegen Bremen beim Stand von 1:1 ein Torpfosten, und aus dem Spiel wurde am grünen Tisch ein 0:2.',
+				'So eng blieb es in keinem anderen Jahr. 15-mal lag Gladbach nach einem Spieltag mit dem schärfsten Rivalen punktgleich. Am 3. April 1971 brach gegen Bremen beim Stand von 1:1 ein Torpfosten, und aus dem Spiel wurde am grünen Tisch ein 0:2.',
 				'Vor dem letzten Tag hatten Gladbach und Bayern je 48 Punkte, Bayern lag wegen eines einzigen Tores vorn. Am 5. Juni 1971 gewann Gladbach 4:1 in Frankfurt, und Bayern verlor 0:2 in Duisburg. Damit verteidigte zum ersten Mal ein Bundesligist seinen Titel.',
 			),
 			'boekelberg-eicken-1973',

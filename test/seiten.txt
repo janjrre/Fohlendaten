@@ -23,6 +23,7 @@
 /ueber-ecken/ alt
 /titelrennen/ alt
 /ewige-tabelle/ alt
+/wie-ging-das-aus/ alt
 /kalender/ alt
 /kalender/24-september/ alt
 /kalender/24-dezember/

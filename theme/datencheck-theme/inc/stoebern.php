@@ -34,6 +34,7 @@ function dct_werkzeuge() {
 		'ausgerechnet'    => array( 'Ausgerechnet', 'Wer gegen Gladbach traf und selbst Gladbacher war oder wurde', 'ausgerechnet ex-gladbacher ex-spieler ehemalige ehemaliger alte bekannte gegentor gegentore tore-gegen-gladbach wiedersehen rueckkehr gegner reus siegtor', 'dunkel' ),
 		'kalender'        => array( 'Kalender', 'Jeder Tag im Jahr mit allen Spielen, Geburtstagen und Fotos von Gladbach', 'kalender jahrestag jahrestage kalenderblatt heute-vor tag-fuer-tag datum monat januar februar maerz april mai juni juli august september oktober november dezember schalttag weihnachten silvester', 'dunkel' ),
 		'titelrennen'     => array( 'Titelrennen', 'Acht Saisons, in denen es um die Meisterschaft ging, Spieltag für Spieltag zum Ansehen', 'titelrennen titelkampf meister meisterschaft meisterschaften meisterjahre meisterkampf deutscher-meister schale meisterschale tabellenfuehrer tabellenfuehrung tabellenspitze spitzenreiter herbstmeister vizemeister zweiter punktgleich vorsprung rueckstand drei-punkte zwei-punkte drei-punkte-regel 12:0', 'dunkel' ),
+		'wie-ging-das-aus' => array( 'Wie ging das aus?', 'Minute und Spielstand einstellen und sehen, wie Gladbachs Spiele von da an endeten', 'spielstand stand fuehrung rueckstand vorsprung pausenstand halbzeitstand halbzeit gedreht drehen wende aufholjagd verspielt noch-gewonnen noch-verloren wahrscheinlichkeit reicht-das wie-endeten verlauf spielverlauf', 'dunkel' ),
 		'ewige-tabelle'   => array( 'Ewige Tabelle', 'Alle Bundesligaspiele seit 1963 in einer Tabelle, mit Gladbachs Weg und dem Vergleich mit jedem anderen Verein', 'ewige tabelle bundesliga ewig aller-zeiten alltime all-time gesamttabelle bundesligatabelle rangliste platz punkte vergleich drei-punkte-regel vorsprung rueckstand abstand koeln bayern hsv dino tasmania', 'dunkel' ),
 		'ueber-ecken'     => array( 'Über wie viele Ecken?', 'Wähl zwei Gladbacher und sieh, über welche Mitspieler sie sich kennen', 'ueber-wie-viele-ecken wie-viele-ecken ueber-ecken mitspieler teamkollege teamkollegen mannschaftskamerad mannschaftskameraden zusammengespielt verbindung verbindungen kennen kennt bekannte kette kevin-bacon', 'dunkel' ),
 		'schiedsrichter'  => array( 'Die Schiedsrichter', 'Wer Gladbach bis 2008 am häufigsten pfiff und wie die Spiele ausgingen', 'schiedsrichter schiri schiris pfeife unparteiischer unparteiische referee gespann linienrichter gelbe karte phantomtor', 'dunkel' ),
@@ -92,7 +93,7 @@ function dct_regale() {
 			'jedes-spiel',
 			'geschichte',
 			'Spieler und Trainer'    => array( 'gladbacher', 'torjaeger', 'jahrhundertelf', 'geburtsorte', 'kamen-und-gingen', 'ueber-ecken', 'ausgerechnet', 'nationalspieler', 'wm-und-em', 'juengste-torschuetzen', 'trainer', 'praesidenten-und-manager' ),
-			'Spiele und Gegner'      => array( 'rekorde', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'ueberraschungen', 'schiedsrichter' ),
+			'Spiele und Gegner'      => array( 'rekorde', 'titelrennen', 'ewige-tabelle', 'duelle', 'tore-des-monats', 'elfmeter', 'spielarchiv', 'zu-hause', 'auswaerts', 'minute-fuer-minute', 'wie-ging-das-aus', 'ueberraschungen', 'schiedsrichter' ),
 			'Jahre und Bilder'       => array( 'spielzeiten', 'kalender', 'saisonschal', 'pokal', 'grosse-abende', 'geburtstag', 'deine-spiele', 'sammelalbum', 'fotos' ),
 			'Frauen, U23 und Jugend' => array( 'frauen', 'die-u23', 'jugend' ),
 		),
@@ -222,6 +223,8 @@ function dct_werkzeug_bild( $slug ) {
 			return dct_ecken_silhouette();
 		case 'titelrennen':
 			return dct_rennen_silhouette();
+		case 'wie-ging-das-aus':
+			return dct_ausgang_silhouette();
 		case 'ewige-tabelle':
 			return dct_ewig_silhouette();
 		case 'kalender':
@@ -472,6 +475,9 @@ function dct_werkzeug_fund( $w ) {
 			return $n ? array_sum( $n ) . '-mal traf in der Liga ein früherer oder späterer Gladbacher gegen uns. ' . dct_gladbacher()[ array_key_first( $n ) ]['n'] . ' war es allein ' . dct_mal( current( $n ) ) . '.' : $w['text'] . '.';
 		case 'kalender':
 			return dct_tage_satz( dct_tage_heute() ) . ' Welcher Tag ist deiner?';
+		case 'wie-ging-das-aus':
+			$b = dct_ausgang_kurz( 45, 0, 1 );
+			return array_sum( $b ) ? 'Zur Pause lag Gladbach in ' . array_sum( $b ) . ' Ligaspielen 0:1 hinten. ' . dct_satzanfang( dct_zahlwort( $b[0] ) ) . ' davon hat es noch gewonnen.' : $w['text'] . '.';
 		case 'ewige-tabelle':
 			return dct_ewig() ? 'In der ewigen Tabelle der Bundesliga ist Gladbach ' . dct_platz_wort( dct_ewig_platz( array_key_last( dct_ewig() ) ), 0 ) . ', ' . dct_ewig_titel( DCT_EWIG_GEGNER, array_slice( dct_ewig_abstand( DCT_EWIG_GEGNER ), -1 )[0] ) . '.' : $w['text'] . '.';
 		case 'titelrennen':
@@ -603,7 +609,7 @@ function dct_stoebern_zufall() {
  */
 function dct_stoebern_drei( $tag ) {
 	$beides  = array( array( 'duelle', 'spielzeiten' ), array( 'zu-hause', 'kamen-und-gingen' ), array( 'saisonschal', 'trainer' ), array( 'grosse-abende', 'zu-hause' ), array( 'trainer', 'duelle' ) );
-	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'titelrennen', 'ewige-tabelle', 'kalender', 'jugend' );
+	$schwarz = array( 'rekorde', 'schiedsrichter', 'torjaeger', 'tore-des-monats', 'wm-und-em', 'jahrhundertelf', 'minute-fuer-minute', 'praesidenten-und-manager', 'ueberraschungen', 'elfmeter', 'geburtsorte', 'frauen', 'nationalspieler', 'ausgerechnet', 'ueber-ecken', 'die-u23', 'titelrennen', 'ewige-tabelle', 'kalender', 'jugend', 'wie-ging-das-aus' );
 	return array_merge( $beides[ $tag % count( $beides ) ], array( $schwarz[ $tag % count( $schwarz ) ] ) );
 }
 
